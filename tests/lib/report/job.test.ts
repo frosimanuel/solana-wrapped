@@ -39,6 +39,7 @@ async function code(p: Promise<unknown>): Promise<string> {
 
 describe("job model", () => {
   let cache: Cache;
+  let currentJobId = "";
   beforeEach(() => {
     cache = createMemoryCache();
   });
@@ -124,6 +125,21 @@ describe("job model", () => {
     expect(s.error?.code).toBe("BUDGET_EXHAUSTED");
     expect(s.diagnostics.stages.at(-1)).toMatchObject({ name: "price", status: "error", error: { code: "BUDGET_EXHAUSTED" } });
     expect(await cache.get(`lock:job:${jobId}`)).toBeNull();
+  });
+
+  it("a step whose lease was taken over does not delete the other holder's lock", async () => {
+    const stages = makeStages([], {
+      classify: async () => {
+        // The lease expired mid-step and another poll claimed the stage with its own token.
+        await cache.set(`lock:job:${currentJobId}`, "other-holder-token");
+        return {};
+      },
+    });
+    const d = deps(cache, { stages });
+    const { jobId } = await startJob(ADDRESS, d);
+    currentJobId = jobId;
+    await stepJob(jobId, d);
+    expect(await cache.get(`lock:job:${jobId}`)).toBe("other-holder-token");
   });
 
   it("an unexpected error is recorded with a generic message, not the raw text", async () => {

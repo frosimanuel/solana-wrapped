@@ -26,7 +26,7 @@ const metrics: MetricsState = {
 };
 
 function input(over: Partial<AssembleInput> = {}): AssembleInput {
-  return { address: "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND", generatedAt: "2026-12-01T12:00:00Z", fetch: fetchState, summary, metrics, pricing: { requested: 80, priced: 60, budgetHit: true }, hidePlaceholderPercentile: false, ...over };
+  return { address: "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND", generatedAt: "2026-12-01T12:00:00Z", fetch: fetchState, summary, metrics, pricing: { requested: 80, priced: 60, failed: 3, budgetHit: true }, hidePlaceholderPercentile: false, ...over };
 }
 
 describe("assembleReport", () => {
@@ -40,6 +40,11 @@ describe("assembleReport", () => {
     expect(report.extras?.coverage.pricedTopTokens).toBe(60);
     const graveyard = report.sections.find((s) => s.kind === "graveyard");
     expect(graveyard?.kind === "graveyard" && graveyard.tokens[0]?.symbol).toBe("WSOL");
+  });
+
+  it("carries the count of tokens that came back unpriced into coverage", () => {
+    const report = reportSchema.parse(assembleReport(input()));
+    expect(report.coverage?.tokensFailed).toBe(3);
   });
 
   it("keeps the percentile and bars when the flag is off", () => {

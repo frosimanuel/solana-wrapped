@@ -10,7 +10,7 @@ export interface AssembleInput {
   readonly fetch: FetchState;
   readonly summary: PricingSummary;
   readonly metrics: MetricsState;
-  readonly pricing: { readonly requested: number; readonly priced: number; readonly budgetHit: boolean };
+  readonly pricing: { readonly requested: number; readonly priced: number; readonly failed: number; readonly budgetHit: boolean };
   /** D-014: a placeholder percentile sample must never be shown in production. */
   readonly hidePlaceholderPercentile: boolean;
 }
@@ -46,6 +46,7 @@ function buildCoverage(input: AssembleInput): ReportCoverage {
     feesUnknown: summary.counts.feesUnknown,
     tokensRequested: pricing.requested,
     tokensPriced: pricing.priced,
+    tokensFailed: pricing.failed,
     pricingBudgetHit: pricing.budgetHit,
     droppedDust: fetch.droppedDust,
     droppedUntouched: fetch.droppedUntouched,

@@ -228,7 +228,7 @@ async function runStage(state: JobState, stage: Stage, deps: JobDeps): Promise<J
 }
 
 /**
- * Advance one stage. The step is a claim on `lock:job:{id}` (SET NX, 30 s lease); a racing or
+ * Advance one stage. The step is a claim on `lock:job:{id}` (SET NX, 65 s lease holding a per-step token); a racing or
  * duplicate call gets the current state back and spends nothing. A claim whose function timed out
  * becomes retryable when the lease expires.
  */
@@ -237,7 +237,8 @@ export async function stepJob(jobId: string, deps: JobDeps = defaultDeps()): Pro
   if (first === null) throw new ApiError("JOB_NOT_FOUND");
   if (first.status !== "running") return first;
 
-  const claimed = await deps.cache.setIfAbsent(lockKey(jobId), deps.now(), LOCK_TTL_SECONDS);
+  const token = randomUUID();
+  const claimed = await deps.cache.setIfAbsent(lockKey(jobId), token, LOCK_TTL_SECONDS);
   if (!claimed) return first;
 
   try {
@@ -254,6 +255,10 @@ export async function stepJob(jobId: string, deps: JobDeps = defaultDeps()): Pro
     }
     return next;
   } finally {
-    await deps.cache.delete(lockKey(jobId));
+    // Compare-and-delete: if the lease expired and another step claimed the stage, its lock is not ours to
+    // release. The Cache interface has no atomic compare-and-delete, so this is read-then-delete; the window
+    // between the two calls is tiny next to the 65 s lease and the worst case is the lock expiring on its own.
+    const holder = await deps.cache.get<string>(lockKey(jobId));
+    if (holder === token) await deps.cache.delete(lockKey(jobId));
   }
 }

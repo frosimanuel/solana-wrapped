@@ -87,6 +87,8 @@ export const coverageSchema = z.object({
   /** Tokens whose daily history was requested, and how many came back usable. */
   tokensRequested: z.number().int().nonnegative(),
   tokensPriced: z.number().int().nonnegative(),
+  /** Tokens CoinGecko has no price history for (404, dead or unknown). Older reports omit it. */
+  tokensFailed: z.number().int().nonnegative().default(0),
   /** The CoinGecko call budget stopped pricing before every token was done. */
   pricingBudgetHit: z.boolean(),
   droppedDust: z.number().int().nonnegative(),

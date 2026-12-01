@@ -24,12 +24,16 @@ export async function GET(_request: Request, context: Context): Promise<Response
         await ensureDoneJob(getCache(), asAddress.address, jobId, demo, Date.now());
         return Response.json({ status: "done", cached: true, jobId, report: demo });
       }
-      const report = await getCache().get(reportKey(asAddress.address));
-      if (report === null) return errorResponse(new ApiError("JOB_NOT_FOUND"));
+      const cached = await getCache().get(reportKey(asAddress.address));
+      if (cached === null) return errorResponse(new ApiError("JOB_NOT_FOUND"));
+      // An invalid cached report is as good as none: answering it would hand /api/share a jobId it cannot serve.
+      const parsed = reportSchema.safeParse(cached);
+      if (!parsed.success) return errorResponse(new ApiError("JOB_NOT_FOUND"));
       const jobId = cachedJobId(asAddress.address);
-      const parsed = reportSchema.safeParse(report);
-      if (parsed.success) await ensureDoneJob(getCache(), asAddress.address, jobId, parsed.data, Date.now());
-      return Response.json({ status: "done", cached: true, jobId, report });
+      // Writes only while the job record is missing, at most once per JOB_TTL window; that one write also
+      // restarts the report's 7-day TTL (D-014). Every other read spends no cache write.
+      await ensureDoneJob(getCache(), asAddress.address, jobId, parsed.data, Date.now());
+      return Response.json({ status: "done", cached: true, jobId, report: parsed.data });
     }
     if (!jobIdSchema.safeParse(id).success) return errorResponse(new ApiError("JOB_NOT_FOUND"));
 

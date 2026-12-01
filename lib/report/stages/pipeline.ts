@@ -2,8 +2,9 @@ import "server-only";
 import { ApiError } from "@/lib/api/errors";
 import type { Cache } from "@/lib/cache/types";
 import { createCoinGeckoClient, type CoinGeckoClient, type RawCandle } from "@/lib/clients/coingecko";
+import { ProviderHttpError } from "@/lib/clients/errors";
 import { createHeliusClient, type HeliusClient } from "@/lib/clients/helius";
-import type { WalletEvent } from "@/lib/events/types";
+import type { AssetAmount, WalletEvent } from "@/lib/events/types";
 import { JOB_TTL_SECONDS, STAGE_NAMES } from "@/lib/report/constants";
 import { deadTokenPercent, rankCandidates, tokenStatus, type Candle as GraveCandle, type TokenStatusKind } from "@/lib/report/graveyard";
 import { loadSample, rankAgainstSample, type LoadSampleResult, type PercentileSample, type SampleMetricKey } from "@/lib/report/percentile/sample";
@@ -81,6 +82,29 @@ async function counted<T>(ctx: StageContext, budgets: readonly BudgetLike[], wor
 
 function shortMint(mint: string): string {
   return `${mint.slice(0, 4)}…${mint.slice(-4)}`;
+}
+
+/** The assets an event touches (null for a failed swap's missing side). */
+function assetsOf(e: WalletEvent): readonly (AssetAmount | null)[] {
+  if (e.kind === "swap") return [e.tokenIn, e.tokenOut];
+  if (e.kind === "other") return [];
+  return [e.asset];
+}
+
+/**
+ * Where the kept window ends after a month that hit the transaction cap. The per-month call knows no
+ * earlier month, so an empty cut falls back to the last kept transaction, then to the month start.
+ */
+function windowEndFor(
+  truncated: boolean,
+  previousEnd: number,
+  cut: { readonly hasInputs: boolean; readonly windowEnd: number },
+  lastKeptBlockTime: number | null,
+  monthStart: number,
+): number {
+  if (!truncated) return previousEnd;
+  if (cut.hasInputs) return cut.windowEnd;
+  return lastKeptBlockTime ?? monthStart;
 }
 
 // ---- classify ----
@@ -171,7 +195,7 @@ function fetchStage(deps: StageDeps): Stage {
             kept: st.kept + cov.transactions,
             truncated: cov.truncated,
             // The per-month call knows no earlier month, so an empty cut falls back to the last kept transaction.
-            windowEnd: cov.truncated ? (lastInput === undefined ? (st.lastBlockTime ?? bucket.start) : cov.windowEnd) : st.windowEnd,
+            windowEnd: windowEndFor(cov.truncated, st.windowEnd, { hasInputs: lastInput !== undefined, windowEnd: cov.windowEnd }, st.lastBlockTime, bucket.start),
             lastBlockTime,
             months: [...st.months, bucket.key],
             monthsFromCache: st.monthsFromCache + cov.monthsFromCache,
@@ -250,8 +274,7 @@ function chooseMints(events: readonly WalletEvent[], cap: number): { mints: stri
   const counts = new Map<string, number>();
   for (const e of events) {
     if (e.failed) continue;
-    const assets = e.kind === "swap" ? [e.tokenIn, e.tokenOut] : e.kind === "other" ? [] : [e.asset];
-    for (const a of assets) {
+    for (const a of assetsOf(e)) {
       if (a === null || isCashMint(a.mint)) continue;
       counts.set(a.mint, (counts.get(a.mint) ?? 0) + 1);
     }
@@ -274,6 +297,11 @@ function priceStage(deps: StageDeps): Stage {
       const windowStart = HISTORY_FROM_SECONDS - PRICE_LOOKBACK_SECONDS;
       let st = previous<PriceState>(ctx, "price");
       const deadline = ctx.now() + deps.stepBudgetMs;
+      // One credit per call on the Analyst plan (the dashboard is the authority; no credit headers exist).
+      // Credits are this step's calls only: `counted` adds the same calls to `calls`, and `runStage` sums
+      // credits across steps, so every return below carries its own step's delta.
+      const callsAtStart = cg.budget.stats().calls;
+      const stepCredits = (): { coingecko: number } => ({ coingecko: cg.budget.stats().calls - callsAtStart });
 
       await counted(ctx, [cg.budget], async () => {
         if (st === null) {
@@ -296,10 +324,19 @@ function priceStage(deps: StageDeps): Stage {
           const mint = state.mints[state.nextMint] as string;
           try {
             const history = await cg.getTokenDayCandleHistory(mint, { windowStartUnix: windowStart, maxPages: 3 });
-            const stored: StoredHistory = { candles: history.candles, coingeckoCoinId: history.coingeckoCoinId, endpoint: history.endpoint };
-            await writeBlob(ctx, `candles:${mint}`, stored);
-            state = { ...state, nextMint: state.nextMint + 1, fetched: [...state.fetched, mint] };
-          } catch {
+            if (history.candles.length === 0) {
+              // The client turns a 404 into empty candles: a dead or unknown token, legitimately unpriced.
+              state = { ...state, nextMint: state.nextMint + 1, failed: [...state.failed, mint] };
+            } else {
+              const stored: StoredHistory = { candles: history.candles, coingeckoCoinId: history.coingeckoCoinId, endpoint: history.endpoint };
+              await writeBlob(ctx, `candles:${mint}`, stored);
+              state = { ...state, nextMint: state.nextMint + 1, fetched: [...state.fetched, mint] };
+            }
+          } catch (err) {
+            // Only a per-mint 404 is "unpriced". A 429, 5xx, budget or network error would mark every
+            // remaining mint failed and cache a broken report, so it fails the stage instead.
+            const isNotFound = err instanceof ProviderHttpError && err.status === 404;
+            if (!isNotFound) throw err;
             state = { ...state, nextMint: state.nextMint + 1, failed: [...state.failed, mint] };
           }
           doneThisStep += 1;
@@ -309,7 +346,7 @@ function priceStage(deps: StageDeps): Stage {
 
       let state = st as unknown as PriceState;
       if (state.nextMint < state.mints.length) {
-        return { data: state as unknown as Record<string, unknown>, repeat: true };
+        return { data: state as unknown as Record<string, unknown>, repeat: true, credits: stepCredits() };
       }
 
       const solPoints = await readBlob<{ timestampMs: number; priceUsd: number }[]>(ctx, "sol");
@@ -333,8 +370,7 @@ function priceStage(deps: StageDeps): Stage {
       const ranked = rankCandidates(tradedByMint);
       const firstTouch = new Map<string, number>();
       for (const e of events) {
-        const assets = e.kind === "swap" ? [e.tokenIn, e.tokenOut] : e.kind === "other" ? [] : [e.asset];
-        for (const a of assets) if (a !== null && !firstTouch.has(a.mint)) firstTouch.set(a.mint, e.blockTime);
+        for (const a of assetsOf(e)) if (a !== null && !firstTouch.has(a.mint)) firstTouch.set(a.mint, e.blockTime);
       }
       const graveyard: GraveyardRow[] = [];
       for (const t of ranked.inCap) {
@@ -349,8 +385,7 @@ function priceStage(deps: StageDeps): Stage {
       state = { ...state, phase: "done", summary };
       return {
         data: state as unknown as Record<string, unknown>,
-        // One credit per call on the Analyst plan; the dashboard is the authority (no credit headers exist).
-        credits: { coingecko: cg.budget.stats().calls },
+        credits: stepCredits(),
       };
     },
   };
@@ -455,7 +490,7 @@ function renderStage(): Stage {
         fetch: fetched,
         summary,
         metrics,
-        pricing: { requested: priceState.requested, priced: priceState.fetched.length, budgetHit: priceState.requested > priceState.mints.length },
+        pricing: { requested: priceState.requested, priced: priceState.fetched.length, failed: priceState.failed.length, budgetHit: priceState.requested > priceState.mints.length },
         hidePlaceholderPercentile: ctx.env.NODE_ENV === "production" && ctx.env.ALLOW_PLACEHOLDER_PERCENTILE !== "1",
       };
       const base = assembleReport(input);

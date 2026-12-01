@@ -136,6 +136,30 @@ describe("GET /api/report/[id] and POST step", () => {
     expect(body.report.address).toBe(ADDRESS);
   });
 
+  it("does not serve a cached report that fails validation, and returns no jobId", async () => {
+    await cache.set(`report:${ADDRESS}:2026`, { address: ADDRESS, year: 2025, generatedAt: "x", sections: [] });
+    const res = await getReport(new Request("http://localhost"), ctx(ADDRESS));
+    expect(res.status).toBe(404);
+    const body = (await res.json()) as { error: { code: string }; jobId?: string };
+    expect(body.error.code).toBe("JOB_NOT_FOUND");
+    expect(body.jobId).toBeUndefined();
+  });
+
+  it("reading a cached report by address writes the job record and refreshes the report once, not on every read", async () => {
+    await cache.set(`report:${ADDRESS}:2026`, { address: ADDRESS, year: 2026, generatedAt: "x", sections: [] });
+    const writes: string[] = [];
+    const original = cache.set.bind(cache);
+    cache.set = async (key, value, ttl) => {
+      writes.push(key);
+      await original(key, value, ttl);
+    };
+    const a = (await (await getReport(new Request("http://localhost"), ctx(ADDRESS))).json()) as { jobId: string };
+    await getReport(new Request("http://localhost"), ctx(ADDRESS));
+    await getReport(new Request("http://localhost"), ctx(ADDRESS));
+    expect(writes.filter((k) => k === `job:${a.jobId}`)).toHaveLength(1);
+    expect(writes.filter((k) => k.startsWith("report:"))).toHaveLength(1);
+  });
+
   it("serves cached reports by address on Vercel in memory mode", async () => {
     process.env.VERCEL = "1";
     await cache.set(`report:${ADDRESS}:2026`, { address: ADDRESS, year: 2026, generatedAt: "x", sections: [] });

@@ -30,9 +30,15 @@ export function cachedJobId(address: string): string {
   return stableUuid(`cached-report:${address}`);
 }
 
-/** Make a done job record for a finished report so POST /api/share can take its jobId. Best effort. */
+/**
+ * Make a done job record for a finished report so POST /api/share can take its jobId. Best effort.
+ * Writes nothing while the job record exists, so reads inside a JOB_TTL window spend no cache writes. When the
+ * record is missing (the first read in a day), it re-sets the report once, which restarts its 7-day TTL
+ * (D-014 "refreshed on access"), and recreates the record.
+ */
 export async function ensureDoneJob(cache: Cache, address: string, jobId: string, report: Report, now: number): Promise<void> {
   try {
+    if ((await cache.get(jobKey(jobId))) !== null) return;
     await cache.set(reportKey(address), report, REPORT_TTL_SECONDS);
     await cache.set(jobKey(jobId), { ...demoJobState(address, now), jobId }, JOB_TTL_SECONDS);
   } catch {

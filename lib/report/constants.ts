@@ -5,7 +5,12 @@ export const REPORT_YEAR = 2026;
 
 export const STAGE_NAMES = ["classify", "fetch-events", "normalize", "price", "metrics", "render"] as const;
 
-export const LOCK_TTL_SECONDS = 30;
+/**
+ * Step lease. Must outlive the step route's `maxDuration` (60 s) and the stage budget (40 s): a step is
+ * only checked against its deadline between units of work, so it can run past the budget, and a shorter
+ * lease would let the next poll claim the same stage and spend the same calls twice.
+ */
+export const LOCK_TTL_SECONDS = 65;
 export const JOB_TTL_SECONDS = 60 * 60 * 24;
 export const REPORT_TTL_SECONDS = 60 * 60 * 24 * 7;
 /** Plan 5.6 proposal: 90 days. */

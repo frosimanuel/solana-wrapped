@@ -230,3 +230,24 @@ combination mark, white wordmark, for dark backgrounds) next to the word "Powere
 `public/brand/coingecko-lockup.svg` as the fallback; the full text "Powered by CoinGecko API" where only text
 fits (alt text, OG alt, meta description). Source and rules: `docs/research/coingecko-brand-kit.md`. The kit
 states no minimum size in text; the footer logo is at least 16 px high until the min-size image is checked.
+
+## D-016 · 2026-12-01 · Code-review fixes on the wiring: pricing errors fail the stage, 65 s lease, read path writes once a day
+**Decision.** (1) The price stage treats only a per-mint CoinGecko 404 (or an empty candle set, which the client
+returns for a 404) as "unpriced" and counts it in a new `coverage.tokensFailed`; a 429, 5xx, budget or network error
+rethrows, the job ends in `error` and nothing is cached. (2) `LOCK_TTL_SECONDS` is 65, above the 40 s stage budget
+and the route's `maxDuration` of 60; a constants test pins both inequalities. The lock holds a per-step random token
+and the step releases it only if it still holds it (read-then-delete; the Cache interface has no atomic
+compare-and-delete). (3) Reading a finished report by address validates it against `reportSchema` (an invalid one is
+`JOB_NOT_FOUND`), and writes to the cache only while the job record is missing: that one write per `JOB_TTL` window
+(24 h) re-sets the report and restarts its 7-day TTL. D-014's "refreshed on access" therefore holds with one-day
+granularity and at most one write a day per address. (4) The share image never returns 500: a failed font load falls
+back to the bundled face, a failed logo load to the text attribution, both with the short cache; the two card routes
+ship `public/fonts/**` and `public/brand/**` through `outputFileTracingIncludes`. (5) Per-step CoinGecko credit delta
+on every step return; `assetsOf` and `windowEndFor` replace the nested ternaries.
+**Why.** `/code-review` (high) on `571584b..2ac0a78`: swallowed pricing errors cached a report with every token
+unpriced; a 30 s lease under a 40 s budget let the next poll re-run the stage and the first run's `finally` deleted
+the second's lock; the client's progress keys never matched the server's (fixed in `2ac0a78`); an unguarded font read
+turned a missing bundle file into a 500 on the OG route; the cached report was re-written on every GET.
+**Rules out.** Swallowing non-404 pricing errors. A lease shorter than the step budget or `maxDuration`. Re-setting
+the report on every read. Mapping a per-job `BudgetExceededError` to the daily `BUDGET_EXHAUSTED` message (it would
+say "try again tomorrow" for a wallet that is simply too big; stays `STAGE_FAILED` until a dedicated code exists).
