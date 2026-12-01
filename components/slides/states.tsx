@@ -1,6 +1,7 @@
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCount } from "@/lib/content/format";
+import type { ProgressCounts } from "@/lib/report/types";
 import {
   ERROR_COPY,
   FALLBACK_BANNER,
@@ -13,13 +14,10 @@ import {
   type ErrorCase,
 } from "@/lib/slides/copy";
 
-export interface LoadingCounts {
-  readonly txs?: number;
-  readonly tokens?: number;
-  readonly wallets?: number;
-}
+/** The job's real progress counts. No line takes a wallet count: the sample size is not part of job progress. */
+export type LoadingCounts = ProgressCounts;
 
-const LINE_COUNT_KEYS: readonly (keyof LoadingCounts | null)[] = ["txs", "tokens", null, "wallets", null];
+const LINE_COUNT_KEYS: readonly (keyof LoadingCounts | null)[] = ["transactions", "tokens", null, null, null];
 
 function fillLine(line: string, count: number | undefined): string {
   if (count === undefined) {

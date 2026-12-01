@@ -33,7 +33,7 @@ afterEach(cleanup);
 describe("ReportRunner", () => {
   it("shows the loading lines with the real counts while the job runs", async () => {
     runReportJob.mockImplementation(async ({ onProgress }) => {
-      onProgress?.({ jobId: "j", current: "fetch-events", done: 1, total: 6, counts: { txs: 321 }, slow: false });
+      onProgress?.({ jobId: "j", current: "fetch-events", done: 1, total: 6, counts: { transactions: 321 }, slow: false });
       return new Promise<PollOutcome>(() => {});
     });
     render(<ReportRunner address={ADDRESS} />);

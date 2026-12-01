@@ -16,13 +16,13 @@ afterEach(cleanup);
 
 describe("LoadingState", () => {
   it("shows the five honest lines and the note, announced politely", () => {
-    const { container } = render(<LoadingState counts={{ txs: 120, tokens: 41, wallets: 1000 }} />);
+    const { container } = render(<LoadingState counts={{ transactions: 120, tokens: 41 }} />);
     expect(container.querySelector("[role='status']")).not.toBeNull();
     expect(screen.getByText(LOADING_NOTE)).toBeTruthy();
     expect(container.querySelectorAll("li").length).toBe(LOADING_LINES.length);
     expect(container.textContent).toContain("found 120 so far");
     expect(container.textContent).toContain("Pricing 41 tokens");
-    expect(container.textContent).toContain("Comparing you with 1,000 wallets");
+    expect(container.textContent).toContain("Comparing you with other wallets");
   });
   it("never invents a count: without one, the placeholder text is dropped", () => {
     const { container } = render(<LoadingState counts={{}} />);

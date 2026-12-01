@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import demoReport from "@/fixtures/report/demo-report.json";
+import { progressOf } from "@/lib/report/job";
 import { mapErrorCode, runReportJob, type PollProgress } from "@/lib/slides/report-client";
 
 const ADDRESS = "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
@@ -55,7 +56,7 @@ describe("runReportJob", () => {
       (url, init) => {
         if (init?.method !== "POST" || url !== `/api/report/${JOB}/step`) return undefined;
         step += 1;
-        if (step < 3) return json(state({ nextStage: step, progress: { done: step, total: 6, current: "fetch-events", counts: { txs: 120 } } }));
+        if (step < 3) return json(state({ nextStage: step, progress: { done: step, total: 6, current: "fetch-events", counts: { transactions: 120 } } }));
         return json(state({ status: "done", nextStage: 6, progress: { done: 6, total: 6, current: null } }));
       },
       (url, init) => (init?.method === undefined && url === `/api/report/${JOB}` ? json({ status: "done", report: demoReport }) : undefined),
@@ -65,7 +66,28 @@ describe("runReportJob", () => {
     expect(out.kind).toBe("done");
     expect(out.kind === "done" && out.jobId).toBe(JOB);
     expect(calls.filter((c) => c.endsWith("/step")).length).toBe(3);
-    expect(seen.some((p) => p.counts.txs === 120)).toBe(true);
+    expect(seen.some((p) => p.counts.transactions === 120)).toBe(true);
+  });
+
+  it("reads the progress counts with the keys the server really emits", async () => {
+    const counts = progressOf({
+      "fetch-events": { kept: 321, monthIndex: 4 },
+      normalize: { swaps: 90 },
+      price: { fetched: ["a", "b"] },
+    }).counts;
+    expect(counts).toEqual({ transactions: 321, months: 4, swaps: 90, tokens: 2 });
+    const { fetchImpl } = fakeFetch([
+      noCache,
+      start,
+      (url, init) =>
+        init?.method === "POST" && url === `/api/report/${JOB}/step`
+          ? json(state({ status: "done", nextStage: 6, progress: { done: 6, total: 6, current: null, counts } }))
+          : undefined,
+      (url, init) => (init?.method === undefined && url === `/api/report/${JOB}` ? json({ status: "done", report: demoReport }) : undefined),
+    ]);
+    const seen: PollProgress[] = [];
+    await runReportJob({ address: ADDRESS, fetchImpl, sleep, onProgress: (p) => seen.push(p) });
+    expect(seen[0]?.counts).toEqual({ transactions: 321, months: 4, swaps: 90, tokens: 2 });
   });
 
   it("honors retryAfterMs from a step", async () => {

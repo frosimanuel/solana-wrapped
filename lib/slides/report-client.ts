@@ -1,13 +1,10 @@
-import { reportSchema, type Report } from "@/lib/report/types";
+import { reportSchema, type ProgressCounts, type Report } from "@/lib/report/types";
 import type { ErrorCase } from "@/lib/slides/copy";
 
 /** Browser side of the report job: cache check, start, step until done. Pure over an injected fetch and sleep. */
 
-export interface PollCounts {
-  readonly txs?: number;
-  readonly tokens?: number;
-  readonly wallets?: number;
-}
+/** Same shape the server emits in `progress.counts`; imported so the two sides cannot drift. */
+export type PollCounts = ProgressCounts;
 
 export interface PollProgress {
   readonly jobId: string | null;
@@ -99,14 +96,19 @@ function retryAfterOf(response: Response): number | undefined {
 function countsOf(progress: unknown): PollCounts {
   if (!isRecord(progress) || !isRecord(progress.counts)) return {};
   const raw = progress.counts;
-  const pick = (key: string): number | undefined => (typeof raw[key] === "number" ? (raw[key] as number) : undefined);
-  const txs = pick("txs");
+  const pick = (key: keyof ProgressCounts): number | undefined => {
+    const value = raw[key];
+    return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+  };
+  const transactions = pick("transactions");
+  const swaps = pick("swaps");
   const tokens = pick("tokens");
-  const wallets = pick("wallets");
+  const months = pick("months");
   return {
-    ...(txs === undefined ? {} : { txs }),
+    ...(transactions === undefined ? {} : { transactions }),
+    ...(swaps === undefined ? {} : { swaps }),
     ...(tokens === undefined ? {} : { tokens }),
-    ...(wallets === undefined ? {} : { wallets }),
+    ...(months === undefined ? {} : { months }),
   };
 }
 
