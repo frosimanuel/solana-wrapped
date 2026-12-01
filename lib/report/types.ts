@@ -3,14 +3,11 @@ import type { Cache } from "@/lib/cache/types";
 import type { STAGE_NAMES } from "./constants";
 import type { Diagnostics, DiagnosticsRecorder, Provider } from "./diagnostics";
 
-// Skeleton: fields grow as the metric lanes land. Every slide carries provenance (data-provenance rule).
-export const provenanceSchema = z.object({
-  source: z.enum(["coingecko", "helius"]),
-  endpoint: z.string().min(1),
-  method: z.string().optional(),
-  window: z.string().optional(),
-});
-export type Provenance = z.infer<typeof provenanceSchema>;
+import { provenanceSchema, type Provenance } from "./provenance-schema";
+import { reportExtrasSchema } from "./extras-schema";
+
+export { provenanceSchema };
+export type { Provenance };
 
 const totalsSlide = z.object({
   kind: z.literal("totals"),
@@ -39,6 +36,13 @@ const percentileSlide = z.object({
   metric: z.string(),
   percentile: z.number().min(0).max(100),
   sampleSize: z.number().int().positive(),
+  /** Sample method, for example "placeholder". Shown next to the number. */
+  method: z.string().optional(),
+  /** True when the sample is the committed placeholder, not real wallets. */
+  placeholder: z.boolean().optional(),
+  /** True when the slide must not be shown (placeholder sample in production, D-014). */
+  hidden: z.boolean().optional(),
+  collectedAt: z.string().optional(),
 });
 
 export const slideSchema = z.discriminatedUnion("kind", [
@@ -49,11 +53,59 @@ export const slideSchema = z.discriminatedUnion("kind", [
 ]);
 export type Slide = z.infer<typeof slideSchema>;
 
+const selectedPunchlineSchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  tone: z.string(),
+  priority: z.number(),
+  isFallback: z.boolean(),
+  pool: z.string(),
+});
+
+/** Degraded states and cost of the run. Every flag here has a user-visible label in the deck. */
+export const coverageSchema = z.object({
+  /** Report window as unix seconds. */
+  from: z.number(),
+  to: z.number(),
+  /** The transaction cap cut the history; the newest transactions are missing. */
+  truncated: z.boolean(),
+  /** Unix seconds up to which history is complete. */
+  windowEnd: z.number(),
+  transactions: z.number().int().nonnegative(),
+  monthsFromCache: z.number().int().nonnegative(),
+  monthsFetched: z.number().int().nonnegative(),
+  parsedEventsCalls: z.number().int().nonnegative(),
+  /** Months whose Parsed Events call failed (labels missing, amounts still exact). */
+  unlabeledMonths: z.number().int().nonnegative(),
+  parserOutage: z.boolean(),
+  malformed: z.number().int().nonnegative(),
+  unpricedSwaps: z.number().int().nonnegative(),
+  noBasis: z.number().int().nonnegative(),
+  unpricedHoldings: z.number().int().nonnegative(),
+  noPriceHistory: z.number().int().nonnegative(),
+  feesUnknown: z.boolean(),
+  /** Tokens whose daily history was requested, and how many came back usable. */
+  tokensRequested: z.number().int().nonnegative(),
+  tokensPriced: z.number().int().nonnegative(),
+  /** The CoinGecko call budget stopped pricing before every token was done. */
+  pricingBudgetHit: z.boolean(),
+  droppedDust: z.number().int().nonnegative(),
+  droppedUntouched: z.number().int().nonnegative(),
+});
+export type ReportCoverage = z.infer<typeof coverageSchema>;
+
 export const reportSchema = z.object({
   address: z.string().min(1),
   year: z.literal(2026),
   generatedAt: z.string(),
   sections: z.array(slideSchema),
+  /** Everything the deck needs beyond `sections` (was SlideExtras). Optional so older reports still parse. */
+  extras: reportExtrasSchema.optional(),
+  /** Dotted punchline metrics as computed at render time (numbers and booleans only). */
+  metrics: z.record(z.string(), z.union([z.number(), z.boolean()])).optional(),
+  punchlines: z.record(z.string(), z.array(selectedPunchlineSchema)).optional(),
+  bestMoment: selectedPunchlineSchema.nullable().optional(),
+  coverage: coverageSchema.optional(),
 });
 export type Report = z.infer<typeof reportSchema>;
 
@@ -94,13 +146,30 @@ export interface Stage {
 
 export type JobStatus = "running" | "done" | "error";
 
+/** Numbers a stage's partial state really carries. Absent until that stage has reported them; never invented. */
+export interface ProgressCounts {
+  readonly transactions?: number;
+  readonly swaps?: number;
+  readonly tokens?: number;
+  readonly months?: number;
+}
+
+export interface JobProgress {
+  readonly done: number;
+  readonly total: number;
+  readonly current: StageName | null;
+  /** The stage the counts below belong to (the latest one that reported any), null before the first report. */
+  readonly stage: StageName | null;
+  readonly counts?: ProgressCounts;
+}
+
 export interface JobState {
   readonly jobId: string;
   readonly address: string;
   readonly status: JobStatus;
   /** Index of the next stage to run. */
   readonly nextStage: number;
-  readonly progress: { readonly done: number; readonly total: number; readonly current: StageName | null };
+  readonly progress: JobProgress;
   readonly outputs: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
   readonly diagnostics: Diagnostics;
   readonly error?: { readonly code: string; readonly message: string };
@@ -112,3 +181,9 @@ export interface JobState {
 
 /** What the API returns: the state without raw stage outputs. */
 export type PublicJobState = Omit<JobState, "outputs">;
+
+/**
+ * Body of POST /api/report/[id]/step. `retryAfterMs` is set while the job is still running and this step did not
+ * move to the next stage: 1500 when another step holds the lease, 250 when the stage asked to repeat.
+ */
+export type StepResponse = PublicJobState & { readonly retryAfterMs?: number };

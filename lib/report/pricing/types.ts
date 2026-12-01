@@ -1,44 +1,15 @@
 import type { Provenance } from "./provenance-types";
 
-export type Mint = string;
+import type {
+  Leg,
+  Mint,
+  PnlEvent,
+  PnlSwapEvent as SwapEvent,
+  PnlTransferInEvent as TransferInEvent,
+  PnlTransferOutEvent as TransferOutEvent,
+} from "@/lib/events/types";
 
-export interface Leg {
-  readonly mint: Mint;
-  /** Decimal-adjusted, > 0. */
-  readonly amount: number;
-  readonly decimals: number;
-}
-
-interface EventBase {
-  readonly signature: string;
-  /** Unix seconds. */
-  readonly blockTime: number;
-  readonly feeLamports: number;
-}
-
-export interface SwapEvent extends EventBase {
-  readonly kind: "swap";
-  /** What the wallet received. */
-  readonly legIn: Leg;
-  /** What the wallet paid. */
-  readonly legOut: Leg;
-  /** Optional per-row SOL/USD (cross-check mode). When set it replaces the daily close for this swap only. */
-  readonly solUsdOverride?: number;
-}
-
-export interface TransferInEvent extends EventBase {
-  readonly kind: "transfer_in";
-  readonly leg: Leg;
-  readonly isAirdrop: boolean;
-}
-
-export interface TransferOutEvent extends EventBase {
-  readonly kind: "transfer_out";
-  readonly leg: Leg;
-}
-
-// TODO(wiring lane): spec section 2.1 puts these in lib/events/types.ts (Helius lane). Structurally identical; re-point when it lands.
-export type PnlEvent = SwapEvent | TransferInEvent | TransferOutEvent;
+export type { Leg, Mint, PnlEvent, SwapEvent, TransferInEvent, TransferOutEvent };
 
 export type Denomination = "usd" | "sol" | "unresolved";
 

@@ -8,13 +8,13 @@ import {
   JOB_TTL_SECONDS,
   LOCK_TTL_SECONDS,
   REPORT_TTL_SECONDS,
-  STAGE_NAMES,
   jobKey,
   lockKey,
   readLimits,
   reportKey,
   type ReportLimits,
 } from "./constants";
+import { createStages } from "./stages/pipeline";
 import { createDiagnostics, emptyDiagnostics, logJobFinished } from "./diagnostics";
 import {
   reportSchema,
@@ -23,6 +23,7 @@ import {
   type Stage,
   type StageContext,
   type StageName,
+  type ProgressCounts,
   type StageOutput,
 } from "./types";
 
@@ -36,17 +37,7 @@ export interface JobDeps {
   readonly ensureReady: () => Promise<void>;
 }
 
-/**
- * Stubs that only record diagnostics. TODO wiring lane: replace each `run` with the real
- * implementation (classify: Stage 0b, fetch-events: Helius, normalize, price, metrics, render).
- */
-function stubStage(name: StageName): Stage {
-  return { name, async run(): Promise<StageOutput> {
-    return { data: { stub: true } };
-  } };
-}
-
-export const defaultStages: readonly Stage[] = STAGE_NAMES.map(stubStage);
+export const defaultStages: readonly Stage[] = createStages();
 
 export function defaultDeps(): JobDeps {
   return {
@@ -70,6 +61,41 @@ function currentStageName(stages: readonly Stage[], index: number): StageName | 
   return stages[index]?.name ?? null;
 }
 
+function num(out: Readonly<Record<string, unknown>> | undefined, key: string): number | undefined {
+  const value = out?.[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+function listLength(out: Readonly<Record<string, unknown>> | undefined, key: string): number | undefined {
+  const value = out?.[key];
+  return Array.isArray(value) ? value.length : undefined;
+}
+
+/** Counts derived from stage outputs (partial state included). Only fields a stage really stored appear. */
+export function progressOf(outputs: JobState["outputs"]): { stage: StageName | null; counts?: ProgressCounts } {
+  const fetched = outputs["fetch-events"];
+  const normalized = outputs.normalize;
+  const priced = outputs.price;
+  const counts: { transactions?: number; swaps?: number; tokens?: number; months?: number } = {};
+  let stage: StageName | null = null;
+  const transactions = num(fetched, "kept");
+  const months = num(fetched, "monthIndex");
+  if (transactions !== undefined) counts.transactions = transactions;
+  if (months !== undefined) counts.months = months;
+  if (fetched !== undefined) stage = "fetch-events";
+  const swaps = num(normalized, "swaps");
+  if (swaps !== undefined) {
+    counts.swaps = swaps;
+    stage = "normalize";
+  }
+  const tokens = listLength(priced, "fetched");
+  if (tokens !== undefined) {
+    counts.tokens = tokens;
+    stage = "price";
+  }
+  return Object.keys(counts).length === 0 ? { stage } : { stage, counts };
+}
+
 function buildState(
   base: Pick<JobState, "jobId" | "address" | "createdAt">,
   patch: Pick<JobState, "status" | "nextStage" | "outputs" | "diagnostics" | "updatedAt"> & Partial<JobState>,
@@ -78,7 +104,7 @@ function buildState(
   return {
     ...base,
     ...patch,
-    progress: { done: patch.nextStage, total: stages.length, current: currentStageName(stages, patch.nextStage) },
+    progress: { done: patch.nextStage, total: stages.length, current: currentStageName(stages, patch.nextStage), ...progressOf(patch.outputs) },
   };
 }
 

@@ -1,3 +1,5 @@
+import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
+
 // Single home for the numbers in docs/specs/pricing-and-pnl.md (section 10). Names match the spec.
 export const LOOKBACK_DAYS = 7;
 export const SOL_LOOKBACK_DAYS = 3;
@@ -21,4 +23,4 @@ export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 export const USDT_MINT = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB";
 export const STABLE_MINTS: ReadonlySet<string> = new Set([USDC_MINT, USDT_MINT]);
 
-export const ATTRIBUTION = "Data by CoinGecko";
+export const ATTRIBUTION = ATTRIBUTION_TEXT;

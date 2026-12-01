@@ -1,4 +1,16 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Stage, StageName } from "@/lib/report/types";
+
+// The real pipeline needs provider keys; this file tests the route contract with stub stages.
+vi.mock("@/lib/report/stages/pipeline", () => ({
+  createStages: (): readonly Stage[] =>
+    (["classify", "fetch-events", "normalize", "price", "metrics", "render"] as readonly StageName[]).map((name) => ({
+      name,
+      async run() {
+        return { data: { stub: true } };
+      },
+    })),
+}));
 import { POST as start } from "@/app/api/report/start/route";
 import { GET as getReport } from "@/app/api/report/[id]/route";
 import { POST as step, maxDuration } from "@/app/api/report/[id]/step/route";

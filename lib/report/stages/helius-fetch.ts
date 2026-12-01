@@ -155,12 +155,30 @@ async function pageMonth(
   }
 }
 
+/**
+ * True when the wallet is one of the transaction's signers. An account key without signer info (a bare string) counts
+ * as signed, so a missing flag can never cost a label. D-014: only these transactions can be the wallet's own swaps;
+ * everything else is a third-party transfer or airdrop that never needs a parser label.
+ */
+export function isSignedByWallet(tx: HeliusFullTransaction, address: string): boolean {
+  for (const key of tx.transaction.message.accountKeys as readonly (string | { readonly pubkey: string; readonly signer?: boolean })[]) {
+    if (typeof key === "string") {
+      if (key === address) return true;
+    } else if (key.pubkey === address) {
+      return key.signer === true;
+    }
+  }
+  return false;
+}
+
 async function labelMonth(
   client: FetchClient,
+  address: string,
   txs: readonly HeliusFullTransaction[],
 ): Promise<{ parsed: ParsedEventEntry[]; labeled: boolean; calls: number }> {
-  if (txs.length === 0) return { parsed: [], labeled: true, calls: 0 };
-  const signatures = txs.map((tx) => tx.transaction.signatures[0] as string);
+  const signedTxs = txs.filter((tx) => isSignedByWallet(tx, address));
+  if (signedTxs.length === 0) return { parsed: [], labeled: true, calls: 0 };
+  const signatures = signedTxs.map((tx) => tx.transaction.signatures[0] as string);
   try {
     const result = await client.parseTransactions(signatures);
     return { parsed: [...result.entries], labeled: true, calls: result.calls };
@@ -210,7 +228,7 @@ export async function fetchWalletTransactions(
       malformed += paged.malformed;
       const sorted = paged.txs.slice().sort(byTime);
       isComplete = paged.exhausted && sorted.length <= remaining;
-      const labels = await labelMonth(deps.client, isComplete ? sorted : sorted.slice(0, remaining));
+      const labels = await labelMonth(deps.client, address, isComplete ? sorted : sorted.slice(0, remaining));
       parsedEventsCalls += labels.calls;
       entry = { txs: sorted, parsed: labels.parsed, labeled: labels.labeled };
       if (isComplete && bucket.isFullMonth) {

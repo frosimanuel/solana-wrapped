@@ -361,13 +361,15 @@ function signed(value: number): string {
  * Report (plus the not-yet-in-Report extras) to everything the deck renders. Pure: no clock, no network.
  * TODO(wiring lane): fold `SlideExtras` into the Report schema and drop the second parameter.
  */
-export function toSlideViewModel(report: Report, extras?: SlideExtras): SlideViewModel {
+export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): SlideViewModel {
+  const extras: SlideExtras | undefined = extrasArg ?? report.extras;
   const period = periodLabel(report.generatedAt);
   const short = shortAddress(report.address);
   const totals = sectionOf(report, "totals");
   const graveyard = sectionOf(report, "graveyard");
   const cfSection = sectionOf(report, "counterfactual");
-  const pctSection = sectionOf(report, "percentile");
+  const pctRaw = sectionOf(report, "percentile");
+  const pctSection = pctRaw?.hidden === true ? undefined : pctRaw;
 
   // Percentile: best of the report's own metric and the extras' bars.
   const bars: PercentileBar[] = (extras?.percentileBars ?? []).map((b) => ({

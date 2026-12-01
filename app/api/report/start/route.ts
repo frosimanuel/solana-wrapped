@@ -4,6 +4,7 @@ import { isDemoWallet } from "@/lib/api/breaker";
 import { startReportBody } from "@/lib/api/schemas";
 import { getCache } from "@/lib/cache";
 import { readLimits } from "@/lib/report/constants";
+import { demoJobId, loadDemoReport } from "@/lib/report/demo";
 import { defaultDeps, startJob } from "@/lib/report/job";
 import { describeAddressError, parseWalletAddress } from "@/lib/solana/address";
 
@@ -23,6 +24,9 @@ export async function POST(request: Request): Promise<Response> {
     const address = parsed.data.address.trim();
 
     const limits = readLimits(process.env);
+    if (loadDemoReport(address, limits) !== null) {
+      return Response.json({ jobId: demoJobId(address) }, { status: 202 });
+    }
     if (!isDemoWallet(address, limits)) {
       const result = await checkRateLimit({
         cache: getCache(),

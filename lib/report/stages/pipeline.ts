@@ -1,0 +1,483 @@
+import "server-only";
+import { ApiError } from "@/lib/api/errors";
+import type { Cache } from "@/lib/cache/types";
+import { createCoinGeckoClient, type CoinGeckoClient, type RawCandle } from "@/lib/clients/coingecko";
+import { createHeliusClient, type HeliusClient } from "@/lib/clients/helius";
+import type { WalletEvent } from "@/lib/events/types";
+import { JOB_TTL_SECONDS, STAGE_NAMES } from "@/lib/report/constants";
+import { deadTokenPercent, rankCandidates, tokenStatus, type Candle as GraveCandle, type TokenStatusKind } from "@/lib/report/graveyard";
+import { loadSample, rankAgainstSample, type LoadSampleResult, type PercentileSample, type SampleMetricKey } from "@/lib/report/percentile/sample";
+import { priceAndMeasure } from "@/lib/report/pricing";
+import { isCashMint } from "@/lib/report/pricing/swap-price";
+import { buildOnchainSeries, buildSolSeries } from "@/lib/report/pricing/price-series";
+import type { DailySeries, Mint } from "@/lib/report/pricing/types";
+import { sanitizeLabel } from "@/lib/report/sanitize";
+import type { Stage, StageContext, StageName, StageOutput } from "@/lib/report/types";
+import { toSlideViewModel } from "@/lib/slides/view-model";
+import { classifyAddress } from "./classify";
+import { HISTORY_FROM_SECONDS, HISTORY_TX_CAP, fetchWalletTransactions, monthBuckets } from "./helius-fetch";
+import { normalizeTransactions } from "./normalize";
+import { toPnlEvents } from "./pnl-adapter";
+import { assembleReport, type AssembleInput } from "./assemble";
+import { summarize, type GraveyardRow, type PricingSummary } from "./summarize";
+
+type Env = Readonly<Record<string, string | undefined>>;
+
+export interface StageDeps {
+  readonly makeHelius: (env: Env) => HeliusClient;
+  readonly makeCoinGecko: (env: Env, cache: Cache) => CoinGeckoClient;
+  readonly loadSample: () => LoadSampleResult;
+  /** A stage that would run longer than this returns `repeat` with its partial state. */
+  readonly stepBudgetMs: number;
+  /** Most mints whose daily history is fetched per report (CoinGecko call budget). */
+  readonly maxPricedMints: number;
+}
+
+export const STEP_BUDGET_MS = 40_000;
+export const MAX_PRICED_MINTS = 60;
+const PRICE_LOOKBACK_SECONDS = 8 * 86400;
+const SYMBOL_LOOKUP_CAP = 12;
+const PRICE_BATCH = 100;
+
+export const defaultStageDeps: StageDeps = {
+  makeHelius: (env) => createHeliusClient({ env }),
+  makeCoinGecko: (env, cache) => createCoinGeckoClient({ env, cache }),
+  loadSample: () => loadSample(),
+  stepBudgetMs: STEP_BUDGET_MS,
+  maxPricedMints: MAX_PRICED_MINTS,
+};
+
+function blobKey(jobId: string, name: string): string {
+  return `job:${jobId}:${name}`;
+}
+
+function previous<T>(ctx: StageContext, stage: StageName): T | null {
+  const out = ctx.outputs[stage];
+  return out === undefined ? null : (out as unknown as T);
+}
+
+async function readBlob<T>(ctx: StageContext, name: string): Promise<T> {
+  const value = await ctx.cache.get<T>(blobKey(ctx.jobId, name));
+  if (value === null) throw new Error(`missing job blob ${name}`);
+  return value;
+}
+
+async function writeBlob(ctx: StageContext, name: string, value: unknown): Promise<void> {
+  await ctx.cache.set(blobKey(ctx.jobId, name), value, JOB_TTL_SECONDS);
+}
+
+interface BudgetLike {
+  stats(): import("@/lib/clients/fetch-with-budget").BudgetStats;
+}
+
+async function counted<T>(ctx: StageContext, budgets: readonly BudgetLike[], work: () => Promise<T>): Promise<T> {
+  const before = budgets.map((b) => b.stats());
+  try {
+    return await work();
+  } finally {
+    budgets.forEach((b, i) => ctx.diagnostics.addCallsFromStats(before[i] as never, b.stats()));
+  }
+}
+
+function shortMint(mint: string): string {
+  return `${mint.slice(0, 4)}…${mint.slice(-4)}`;
+}
+
+// ---- classify ----
+
+function classifyStage(deps: StageDeps): Stage {
+  return {
+    name: "classify",
+    async run(ctx): Promise<StageOutput> {
+      const helius = deps.makeHelius(ctx.env);
+      const c = await counted(ctx, [helius.budget], () => classifyAddress(ctx.address, { getAccountInfo: (a) => helius.getAccountInfo(a) }));
+      if (!c.ok) throw new ApiError(c.code);
+      return { data: { accountExists: c.accountExists, unknownKind: c.unknownKind, kindUnchecked: c.kindUnchecked } };
+    },
+  };
+}
+
+// ---- fetch-events ----
+
+export interface FetchState {
+  readonly from: number;
+  readonly to: number;
+  readonly monthIndex: number;
+  readonly kept: number;
+  readonly truncated: boolean;
+  readonly windowEnd: number;
+  readonly lastBlockTime: number | null;
+  readonly months: readonly string[];
+  readonly monthsFromCache: number;
+  readonly monthsFetched: number;
+  readonly parsedEventsCalls: number;
+  readonly unlabeledMonths: number;
+  readonly malformed: number;
+  readonly droppedDust: number;
+  readonly droppedUntouched: number;
+  readonly complete: boolean;
+}
+
+function fetchStage(deps: StageDeps): Stage {
+  return {
+    name: "fetch-events",
+    async run(ctx): Promise<StageOutput> {
+      const helius = deps.makeHelius(ctx.env);
+      const first = previous<FetchState>(ctx, "fetch-events");
+      let st: FetchState =
+        first ??
+        {
+          from: HISTORY_FROM_SECONDS,
+          to: Math.floor(ctx.now() / 1000),
+          monthIndex: 0,
+          kept: 0,
+          truncated: false,
+          windowEnd: Math.floor(ctx.now() / 1000),
+          lastBlockTime: null,
+          months: [],
+          monthsFromCache: 0,
+          monthsFetched: 0,
+          parsedEventsCalls: 0,
+          unlabeledMonths: 0,
+          malformed: 0,
+          droppedDust: 0,
+          droppedUntouched: 0,
+          complete: false,
+        };
+      const buckets = monthBuckets(st.from, st.to);
+      const deadline = ctx.now() + deps.stepBudgetMs;
+      let credits = 0;
+      let doneThisStep = 0;
+
+      await counted(ctx, [helius.budget], async () => {
+        while (st.monthIndex < buckets.length && !st.truncated) {
+          const outOfTime = ctx.now() >= deadline && doneThisStep > 0;
+          if (outOfTime) return;
+          const bucket = buckets[st.monthIndex] as (typeof buckets)[number];
+          const result = await fetchWalletTransactions(
+            ctx.address,
+            { client: helius, cache: ctx.cache, now: ctx.now },
+            { from: bucket.start, to: bucket.end, maxTransactions: HISTORY_TX_CAP - st.kept },
+          );
+          const normalized = normalizeTransactions(result.inputs, ctx.address);
+          await writeBlob(ctx, `events:${bucket.key}`, normalized.events);
+          const cov = result.coverage;
+          const lastInput = result.inputs[result.inputs.length - 1];
+          const lastBlockTime = lastInput === undefined ? st.lastBlockTime : lastInput.tx.blockTime;
+          credits += cov.credits;
+          st = {
+            ...st,
+            monthIndex: st.monthIndex + 1,
+            kept: st.kept + cov.transactions,
+            truncated: cov.truncated,
+            // The per-month call knows no earlier month, so an empty cut falls back to the last kept transaction.
+            windowEnd: cov.truncated ? (lastInput === undefined ? (st.lastBlockTime ?? bucket.start) : cov.windowEnd) : st.windowEnd,
+            lastBlockTime,
+            months: [...st.months, bucket.key],
+            monthsFromCache: st.monthsFromCache + cov.monthsFromCache,
+            monthsFetched: st.monthsFetched + cov.monthsFetched,
+            parsedEventsCalls: st.parsedEventsCalls + cov.parsedEventsCalls,
+            unlabeledMonths: st.unlabeledMonths + cov.unlabeledMonths,
+            malformed: st.malformed + cov.malformed,
+            droppedDust: st.droppedDust + normalized.dropped.dust,
+            droppedUntouched: st.droppedUntouched + normalized.dropped.untouched,
+          };
+          doneThisStep += 1;
+        }
+      });
+
+      const complete = st.truncated || st.monthIndex >= buckets.length;
+      st = { ...st, complete };
+      return { data: st as unknown as Record<string, unknown>, repeat: !complete, credits: { helius: credits } };
+    },
+  };
+}
+
+// ---- normalize ----
+
+function byOrder(a: WalletEvent, b: WalletEvent): number {
+  if (a.blockTime !== b.blockTime) return a.blockTime - b.blockTime;
+  if (a.slot !== b.slot) return a.slot - b.slot;
+  if (a.signature < b.signature) return -1;
+  return a.signature > b.signature ? 1 : 0;
+}
+
+function normalizeStage(): Stage {
+  return {
+    name: "normalize",
+    async run(ctx): Promise<StageOutput> {
+      const fetched = previous<FetchState>(ctx, "fetch-events");
+      if (fetched === null) throw new Error("fetch-events output missing");
+      const all: WalletEvent[] = [];
+      const seen = new Set<string>();
+      for (const key of fetched.months) {
+        for (const e of await readBlob<WalletEvent[]>(ctx, `events:${key}`)) {
+          const id = `${e.signature}:${e.kind}`;
+          if (seen.has(id)) continue;
+          seen.add(id);
+          all.push(e);
+        }
+      }
+      all.sort(byOrder);
+      await writeBlob(ctx, "events", all);
+      const swaps = all.filter((e) => e.kind === "swap").length;
+      return { data: { events: all.length, swaps } };
+    },
+  };
+}
+
+// ---- price ----
+
+interface PriceState {
+  readonly phase: "tokens" | "done";
+  readonly mints: readonly string[];
+  readonly requested: number;
+  readonly nextMint: number;
+  readonly current: Readonly<Record<string, number>>;
+  readonly dead: readonly string[];
+  readonly fetched: readonly string[];
+  readonly failed: readonly string[];
+  readonly summary?: PricingSummary;
+}
+
+interface StoredHistory {
+  readonly candles: readonly RawCandle[];
+  readonly coingeckoCoinId: string | null;
+  readonly endpoint: string;
+}
+
+function chooseMints(events: readonly WalletEvent[], cap: number): { mints: string[]; requested: number } {
+  const counts = new Map<string, number>();
+  for (const e of events) {
+    if (e.failed) continue;
+    const assets = e.kind === "swap" ? [e.tokenIn, e.tokenOut] : e.kind === "other" ? [] : [e.asset];
+    for (const a of assets) {
+      if (a === null || isCashMint(a.mint)) continue;
+      counts.set(a.mint, (counts.get(a.mint) ?? 0) + 1);
+    }
+  }
+  const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([m]) => m);
+  return { mints: sorted.slice(0, cap), requested: sorted.length };
+}
+
+function tupleCandles(candles: readonly RawCandle[]): GraveCandle[] {
+  return candles.map((c) => [c.timestamp, c.open, c.high, c.low, c.close, c.volumeUsd] as const);
+}
+
+function priceStage(deps: StageDeps): Stage {
+  return {
+    name: "price",
+    async run(ctx): Promise<StageOutput> {
+      const events = await readBlob<WalletEvent[]>(ctx, "events");
+      const cg = deps.makeCoinGecko(ctx.env, ctx.cache);
+      const nowSeconds = Math.floor(ctx.now() / 1000);
+      const windowStart = HISTORY_FROM_SECONDS - PRICE_LOOKBACK_SECONDS;
+      let st = previous<PriceState>(ctx, "price");
+      const deadline = ctx.now() + deps.stepBudgetMs;
+
+      await counted(ctx, [cg.budget], async () => {
+        if (st === null) {
+          const chosen = chooseMints(events, deps.maxPricedMints);
+          const solPoints = events.length === 0 ? [] : await cg.getSolDailyUsd(windowStart, nowSeconds);
+          await writeBlob(ctx, "sol", solPoints);
+          const current: Record<string, number> = {};
+          const dead: string[] = [];
+          for (let i = 0; i < chosen.mints.length; i += PRICE_BATCH) {
+            const prices = await cg.getTokenPrices(chosen.mints.slice(i, i + PRICE_BATCH));
+            Object.assign(current, prices.prices);
+            dead.push(...prices.dead);
+          }
+          st = { phase: "tokens", mints: chosen.mints, requested: chosen.requested, nextMint: 0, current, dead, fetched: [], failed: [] };
+        }
+        let state = st as PriceState;
+        let doneThisStep = 0;
+        while (state.nextMint < state.mints.length) {
+          if (ctx.now() >= deadline && doneThisStep > 0) break;
+          const mint = state.mints[state.nextMint] as string;
+          try {
+            const history = await cg.getTokenDayCandleHistory(mint, { windowStartUnix: windowStart, maxPages: 3 });
+            const stored: StoredHistory = { candles: history.candles, coingeckoCoinId: history.coingeckoCoinId, endpoint: history.endpoint };
+            await writeBlob(ctx, `candles:${mint}`, stored);
+            state = { ...state, nextMint: state.nextMint + 1, fetched: [...state.fetched, mint] };
+          } catch {
+            state = { ...state, nextMint: state.nextMint + 1, failed: [...state.failed, mint] };
+          }
+          doneThisStep += 1;
+        }
+        st = state;
+      });
+
+      let state = st as unknown as PriceState;
+      if (state.nextMint < state.mints.length) {
+        return { data: state as unknown as Record<string, unknown>, repeat: true };
+      }
+
+      const solPoints = await readBlob<{ timestampMs: number; priceUsd: number }[]>(ctx, "sol");
+      const sol: DailySeries | null = solPoints.length === 0 ? null : buildSolSeries(solPoints);
+      const series = new Map<Mint, DailySeries>();
+      const histories = new Map<string, StoredHistory>();
+      for (const mint of state.fetched) {
+        const history = await readBlob<StoredHistory>(ctx, `candles:${mint}`);
+        if (history.candles.length === 0) continue;
+        histories.set(mint, history);
+        const ref = state.current[mint];
+        series.set(mint, buildOnchainSeries({ mint, history, reference: ref === undefined ? null : { usd: ref }, sol }));
+      }
+      const currentPrices = new Map<Mint, number | null>();
+      for (const mint of state.mints) currentPrices.set(mint, state.current[mint] ?? null);
+
+      const asOfRequest = new Date(ctx.now());
+      const priced = priceAndMeasure(toPnlEvents(events), { sol, series, currentPrices }, asOfRequest);
+
+      const tradedByMint = [...priced.ledger.perToken.values()].map((t) => ({ mint: t.mint, usdTraded: t.tradedUsd }));
+      const ranked = rankCandidates(tradedByMint);
+      const firstTouch = new Map<string, number>();
+      for (const e of events) {
+        const assets = e.kind === "swap" ? [e.tokenIn, e.tokenOut] : e.kind === "other" ? [] : [e.asset];
+        for (const a of assets) if (a !== null && !firstTouch.has(a.mint)) firstTouch.set(a.mint, e.blockTime);
+      }
+      const graveyard: GraveyardRow[] = [];
+      for (const t of ranked.inCap) {
+        const history = histories.get(t.mint);
+        if (history === undefined) continue;
+        const touch = firstTouch.get(t.mint) ?? nowSeconds;
+        const status = tokenStatus({ candles: tupleCandles(history.candles), asOf: priced.asOf, firstInteraction: new Date(touch * 1000) });
+        graveyard.push({ mint: t.mint, status: status.status, diedOn: status.diedOn, firstTradedAt: new Date(touch * 1000).toISOString().slice(0, 10) });
+      }
+
+      const summary = summarize({ events, ledger: priced.ledger, counterfactuals: priced.counterfactuals, sol, series, graveyard, asOf: priced.asOf });
+      state = { ...state, phase: "done", summary };
+      return {
+        data: state as unknown as Record<string, unknown>,
+        // One credit per call on the Analyst plan; the dashboard is the authority (no credit headers exist).
+        credits: { coingecko: cg.budget.stats().calls },
+      };
+    },
+  };
+}
+
+// ---- metrics ----
+
+export interface PercentileResult {
+  readonly metric: string;
+  readonly pct: number;
+  readonly n: number;
+  readonly method: string;
+  readonly placeholder: boolean;
+  readonly collectedAt: string;
+}
+
+export interface MetricsState {
+  readonly symbols: Readonly<Record<string, string>>;
+  readonly bars: readonly { readonly key: "trades" | "volume" | "tokens"; readonly topPct: number }[];
+  readonly percentile: PercentileResult | null;
+  readonly sampleAvailable: boolean;
+  readonly deadPercent: number | null;
+}
+
+const BAR_METRICS: readonly (readonly [SampleMetricKey, "trades" | "volume" | "tokens", string])[] = [
+  ["trades", "trades", "Trades"],
+  ["volumeUsd", "volume", "Volume"],
+  ["distinctTokens", "tokens", "Tokens traded"],
+];
+
+function metricValue(summary: PricingSummary, key: SampleMetricKey): number {
+  if (key === "trades") return summary.totals.tradesCount ?? 0;
+  if (key === "distinctTokens") return summary.totals.distinctTokens ?? 0;
+  return summary.totals.volume?.usd ?? 0;
+}
+
+function rankAll(sample: PercentileSample, summary: PricingSummary): Pick<MetricsState, "bars" | "percentile"> {
+  const bars: { key: "trades" | "volume" | "tokens"; topPct: number }[] = [];
+  let best: PercentileResult | null = null;
+  for (const [sampleKey, barKey, label] of BAR_METRICS) {
+    const r = rankAgainstSample(sample, sampleKey, metricValue(summary, sampleKey));
+    if (!r.shown) continue;
+    bars.push({ key: barKey, topPct: Math.min(100, Math.max(1, Math.round(100 - r.pct))) });
+    if (best === null || r.pct > best.pct) {
+      best = { metric: label, pct: r.pct, n: r.n, method: r.method, placeholder: r.placeholder, collectedAt: r.collectedAt };
+    }
+  }
+  return { bars, percentile: best };
+}
+
+function metricsStage(deps: StageDeps): Stage {
+  return {
+    name: "metrics",
+    async run(ctx): Promise<StageOutput> {
+      const priceState = previous<PriceState>(ctx, "price");
+      const summary = priceState?.summary;
+      if (summary === undefined) throw new Error("price summary missing");
+
+      const loaded = deps.loadSample();
+      const ranked = loaded.available ? rankAll(loaded.sample, summary) : { bars: [], percentile: null };
+      const dead = deadTokenPercent(summary.graveyard.map((g) => g.status as TokenStatusKind));
+
+      const wanted = new Set<string>();
+      for (const m of [summary.win?.mint, summary.loss?.mint, summary.headline?.mint, summary.topToken]) if (m) wanted.add(m);
+      for (const c of summary.counterfactuals.slice(0, 5)) wanted.add(c.mint);
+      for (const g of summary.graveyard.filter((r) => r.status === "dead").slice(0, 5)) wanted.add(g.mint);
+      const symbols: Record<string, string> = {};
+      const cg = deps.makeCoinGecko(ctx.env, ctx.cache);
+      await counted(ctx, [cg.budget], async () => {
+        for (const mint of [...wanted].slice(0, SYMBOL_LOOKUP_CAP)) {
+          try {
+            const info = await cg.getTokenInfo(mint);
+            if (info?.symbol) symbols[mint] = sanitizeLabel(info.symbol);
+          } catch {
+            // The short mint stands in; a lookup failure never fails the report.
+          }
+        }
+      });
+      for (const mint of wanted) symbols[mint] ??= shortMint(mint);
+
+      const data: MetricsState = { symbols, bars: ranked.bars, percentile: ranked.percentile, sampleAvailable: loaded.available, deadPercent: dead?.percent ?? null };
+      return { data: data as unknown as Record<string, unknown>, credits: { coingecko: cg.budget.stats().calls } };
+    },
+  };
+}
+
+// ---- render ----
+
+function renderStage(): Stage {
+  return {
+    name: "render",
+    async run(ctx): Promise<StageOutput> {
+      const fetched = previous<FetchState>(ctx, "fetch-events");
+      const priceState = previous<PriceState>(ctx, "price");
+      const metrics = previous<MetricsState>(ctx, "metrics");
+      const summary = priceState?.summary;
+      if (fetched === null || priceState === null || summary === undefined || metrics === null) throw new Error("earlier stage output missing");
+
+      const input: AssembleInput = {
+        address: ctx.address,
+        generatedAt: new Date(ctx.now()).toISOString(),
+        fetch: fetched,
+        summary,
+        metrics,
+        pricing: { requested: priceState.requested, priced: priceState.fetched.length, budgetHit: priceState.requested > priceState.mints.length },
+        hidePlaceholderPercentile: ctx.env.NODE_ENV === "production" && ctx.env.ALLOW_PLACEHOLDER_PERCENTILE !== "1",
+      };
+      const base = assembleReport(input);
+      const vm = toSlideViewModel(base);
+      const punchlines: Record<string, readonly unknown[]> = {};
+      for (const s of vm.slides) punchlines[s.key] = s.punchlines;
+      const numeric: Record<string, number | boolean> = {};
+      for (const [k, v] of Object.entries(vm.metrics)) if (typeof v === "number" || typeof v === "boolean") numeric[k] = v;
+      const report = { ...base, metrics: numeric, punchlines, bestMoment: vm.bestMoment };
+      return { report, data: { sections: base.sections.length, punchlineSlides: Object.keys(punchlines).length } };
+    },
+  };
+}
+
+export function createStages(deps: StageDeps = defaultStageDeps): readonly Stage[] {
+  const byName: Record<StageName, Stage> = {
+    classify: classifyStage(deps),
+    "fetch-events": fetchStage(deps),
+    normalize: normalizeStage(),
+    price: priceStage(deps),
+    metrics: metricsStage(deps),
+    render: renderStage(),
+  };
+  return STAGE_NAMES.map((name) => byName[name]);
+}

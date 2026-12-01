@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "smoke": "tsx --conditions=react-server scripts/smoke.ts"
+    "smoke": "tsx --conditions=react-server scripts/smoke.ts",
+    "demo:bake": "tsx --conditions=react-server scripts/demo-bake.ts",
+    "gen:punchlines": "pnpm tsx scripts/gen-punchlines.ts"
   },
   "dependencies": {
     "@solana/kit": "8.4.0",
