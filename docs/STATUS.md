@@ -5,11 +5,10 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 1 (
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-Wave 3 landed and is committed (attribution `678b9db`, server wiring `37b6f88`, OG card `0ea261e`,
-UI wiring, docs). The app builds and runs end to end on fixtures. Nothing is running right now.
+Wave 3 is committed and the `/code-review` findings on it are fixed (`2ac0a78`, `9a29501`, `0652efa`,
+D-016). The app builds and runs end to end on fixtures. Tree clean, no agent running, no remote yet.
 
 ## Next (from the finish map, in order)
-- [ ] `/code-review` on the wiring commits (37b6f88..HEAD); fix what it finds
 - [ ] Live smoke on two wallets (orchestrator, keys from `.env`), then `pnpm demo:bake` for `DEMO_WALLETS`
       and commit `fixtures/report/<address>.json` (required: the key stops on Dec 31)
 - [ ] GitHub repo (subagent, the moment cube says which account) → unblocks Vercel, AWS, `/verify`
@@ -21,6 +20,9 @@ UI wiring, docs). The app builds and runs end to end on fixtures. Nothing is run
       one-credit-per-call assumption need a decision before the numbers go on a slide
 - [ ] why-both v3 with real-run numbers (parser saving on real wallets, not only the 16-tx fixture)
 - [ ] cNFT go/no-go Dec 10; demo video rehearsal Dec 12, record Dec 13; submit Dec 14
+- [ ] Small follow-ups: a dedicated error code for a per-job call-budget overflow (today it surfaces as
+      `STAGE_FAILED`); copy doc lacks the per-slide `label` list; `docs/design/slides.md` lines 3-6 and its
+      open question about the copy doc are stale; `lib/slides/extras.ts` still duplicates the extras schema
 - [ ] gstack upgrade available (1.99.0.0 → 1.106.1.0); run `/gstack-upgrade` in an interactive session
 
 ## Waiting on cube
@@ -51,6 +53,12 @@ UI wiring, docs). The app builds and runs end to end on fixtures. Nothing is run
   `37b6f88`, OG/Twitter image `0ea261e`, UI wiring, docs sync and README draft. Whole repo after wave 3:
   typecheck 0, test 66 files / 586 tests, lint 0, `pnpm build` exit 0
   (`/Users/cube/casa/solana-wrapped`, `main`). Secret grep: no key-shaped strings.
+- 2026-12-01 · `/code-review` (high) on `571584b..2ac0a78`: 7 findings (swallowed pricing errors, 30 s lease
+  under a 40 s step, client/server progress keys, unguarded font load on the OG route, unvalidated cached report
+  re-written on every GET, nested ternaries, per-step credits). Fixed in `2ac0a78`, `9a29501`, `0652efa`;
+  D-016. Final tree: typecheck 0, test 70 files / 605 tests, lint 0, `pnpm build` exit 0, both card routes
+  trace the 8 font and logo files (`/Users/cube/casa/solana-wrapped`, `main`). Test delta 586 → 605 reconciled
+  per file (+3 site-url, +1 progress keys, +11 wiring fixes, +4 card); no suite lost tests.
 - 2026-12-01 · `/verify` still cannot run: no `origin` remote. Gates run by hand.
 
 ## Agents log
@@ -67,3 +75,5 @@ UI wiring, docs). The app builds and runs end to end on fixtures. Nothing is run
 | 2026-12-01 | general-purpose `readme-draft` | Judge-facing README | `README.md` 233 lines, TODO markers kept |
 | 2026-12-01 | general-purpose `brand-kit` | Official logo files, rules | `public/brand/`, `docs/research/coingecko-brand-kit.md` |
 | 2026-12-01 | fast-worker `docs-sync` | D-014/D-015 wording in copy, design, demo docs | 5 files, 0 old literals left |
+| 2026-12-01 | general-purpose `wiring-server` (resumed) | Review findings 1, 2, 5, 6, 7, RED first | `0652efa`, +11 tests |
+| 2026-12-01 | general-purpose `og-card` (resumed) | Review finding 4, tracing includes | `9a29501`, +4 tests |
