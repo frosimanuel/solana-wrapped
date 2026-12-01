@@ -114,3 +114,26 @@ None of these is a retail wallet, so they do not represent a typical user's trad
 - `last_trade_timestamp` and OHLCV disagreed on one token (CLpXXH).
 - No credit/rate-limit headers exist; the credit weight per endpoint is not visible from the API.
 - Not tested: a retail-style wallet with pump.fun bonding-curve buys, `include_anomalous=true` on a wallet that has anomalies, Jupiter-routed swaps of 3 or more pools in one tx for a non-bot wallet, rate-limit behaviour at 500 RPM, Dec 1-2026-wide behaviour of cursor paging past page 2.
+
+## Addendum: standard endpoints (probe 2)
+
+Appended 2026-12-01 from `docs/research/coingecko-probe-2-2026-12-01.md` (details there). Base `https://pro-api.coingecko.com/api/v3`. Cost per call: unknown for all rows.
+
+| Path | Params used | What it gives |
+|---|---|---|
+| `/coins/{id}/market_chart/range` | `vs_currency=usd`, `from`, `to` (unix s), optional `interval=daily\|hourly` | `prices`, `market_caps`, `total_volumes` as `[ms, value]`. Over 90 days: daily at 00:00Z (335 points for 2026-01-01 to now); 2 to 90 days: hourly unless `interval=daily`. Tested for `solana` and `dogwifcoin`. |
+| `/coins/{id}/history` | `date=DD-MM-YYYY`, `localization=false` | One day's `market_data.current_price/market_cap/total_volume` in 62 currencies, plus `image`, `public_interest_stats`. SOL 2026-06-15 = 71.218 USD, equal to the market_chart point. |
+| `/coins/solana/contract/{mint}` | none | Full coin object (97 KB) with `id` for a listed mint; 404 `{"error":"coin not found"}` for an unlisted mint. |
+| `/coins/{id}` | id = a mint string | 404 `{"error":"coin not found"}` for long-tail mints. |
+| `/onchain/networks/solana/tokens/{mint}` | none | `coingecko_coin_id`, `price_usd`, `fdv_usd`, `total_reserve_in_usd`, `volume_usd`, `market_cap_usd`; `relationships.top_pools` (3 ids). |
+| `/onchain/networks/solana/tokens/{mint}/info` | none | `coingecko_coin_id`, `gt_score`, `categories`, `holders`, `mint_authority`, `freeze_authority`, `is_honeypot`, socials, `description`. |
+| `/onchain/networks/solana/tokens/{mint}/pools` | none | 20 pools in one response, no `meta`/`links`; first = top pool; includes pools where the token is the quote. |
+| `/onchain/networks/solana/tokens/{mint}/ohlcv/day` | `limit`, `currency=usd\|token`, `include_empty_intervals`, `include_inactive_source` | Top-pool candles. Default USD. 183 candles per call. `include_empty_intervals=true` zero-fills (volume 0, OHLC = previous close). Dead token: 404 without `include_inactive_source=true`. |
+| `/onchain/networks/solana/pools/{pool}/ohlcv/day` | `aggregate=1`, `limit` (max 1000), `currency`, `token`, `before_timestamp`, `include_empty_intervals` | Same candle shape per pool; USD default, `currency=token` gives SOL for a WIF/SOL pool. |
+| `/onchain/simple/networks/solana/token_price/{mints}` | comma list; docs: up to 100 | `data.attributes.token_prices{mint: USD string}`; invalid strings omitted; dead token present with `null`. |
+| `/simple/price` | `ids`, `vs_currencies=usd`, `include_24hr_change=true` | `{id:{usd, usd_24h_change}}`. |
+| `/search/trending` | none | `coins` (15), `rwas` (7), `nfts` (7), `categories` (6) trending in 24h, with price, market cap rank and sparkline data. |
+| `/onchain/networks/solana/trending_pools` | `page=1` | 20 pools with price changes, buys/sells/unique traders and volume per window (m5 to h24), reserve, dex in `relationships`. No `launchpad_details`. |
+| `/onchain/networks/solana/new_pools` | `page=1` | 20 newest pools, same fields; dex ids seen: pump-fun, stonkfun, meteora-dbc, meteora-damm-v2. No `launchpad_details`. |
+| `/coins/categories` | none | 782 categories with `id`, `name`, `market_cap`, `volume_24h`, `top_3_coins_id`; `solana-meme-coins` and `pump-fun` exist. |
+| `/coins/markets` | `vs_currency=usd`, `category=solana-meme-coins`, `per_page=20` | 20 coins with price, market cap, rank, ATH/ATL and dates, 24h change. |
