@@ -1,0 +1,101 @@
+# Solana Wrapped
+
+Hackathon entry for **Long Tail: a CoinGecko API Hackathon on Solana** (CoinGecko API × Superteam Earn),
+**Consumer Apps** track. Build window Dec 1 → **Dec 15 2026, 23:59 UTC**. Owner: cube.
+
+A Spotify-Wrapped-style year in review for a Solana wallet. What sets it apart is the long tail:
+counterfactuals ("you sold WIF 4 days before a 10x"), a token graveyard with real death dates, a real
+percentile against a sampled wallet set, punchlines people screenshot, a share card, optional cNFT mint.
+
+## Language
+English for everything: replies, code, comments, commits, docs, subagent prompts and reports.
+Judges read English. cube may write in Spanish; answer in English.
+
+## Where knowledge lives (read in this order)
+1. `docs/VISION.md` — cube's inputs, dated, close to verbatim. **Highest authority.** If anything below
+   contradicts it, VISION wins and the other doc gets fixed.
+2. Orchestrator outputs — this file, `docs/DECISIONS.md`, `docs/STATUS.md`, `docs/plans/`.
+3. Subagent outputs — `docs/research/*`, code. Trusted only after the orchestrator verified them through
+   an independent path.
+
+`CONTEXT.md` is the pre-repo research handoff (hackathon rules, endpoints, unknowns). Still accurate
+unless `docs/research/` says otherwise.
+
+## How we work here (orchestration)
+- The main session is the **orchestrator**. It plans, briefs, answers subagents' questions, reviews and
+  integrates. It does not grind through volume; its context is the scarce resource.
+- **Subagents do the work**: research, scaffolding, API probes, implementation, GitHub operations.
+  Sonnet by default, haiku for mechanical sweeps, opus only for a single critical-judgment pass.
+  Spawn freely and in parallel; one bounded task per agent; one final report each.
+- `plan-ceo-review` / `plan-eng-review` run **in a subagent**. The orchestrator answers the reviewer's
+  questions on cube's behalf from `docs/VISION.md`, then reviews the resulting plan. A question VISION
+  can't answer goes to cube, listed in `docs/STATUS.md › Waiting on cube`.
+- GitHub operations (repo creation, PRs, issues) go to a subagent.
+- **Long-running work** (sampling ~1,000 wallets for percentiles, OHLCV caching, big builds) runs on
+  cube's **AWS dev server**, and only for plans that passed review. Until then, local and small.
+- Every cube input is appended to `docs/VISION.md` **in the same turn**. Every decision goes to
+  `docs/DECISIONS.md`. `docs/STATUS.md` is updated at the end of each turn that moved something.
+
+## Hard rules (hackathon)
+- **Never commit API keys.** `.env` is gitignored; `.env.example` holds names only. A leaked key or
+  fabricated results takes the entry out. Subagents load keys from `.env` and never print them.
+- **CoinGecko data must be core.** Helius is complementary. Every Helius use is justified in
+  `docs/research/why-both.md`: what CoinGecko couldn't give us and what we'd want from it. That analysis
+  is a deliverable for the CoinGecko API team, not an afterthought.
+- **Solana integration is required**: wallet connect plus a read-only paste-address mode so judges can
+  try any wallet. cNFT mint is optional polish.
+- **Only new work from Dec 1 2026.** Nothing reused from older projects beyond generic config.
+- **Attribute data wherever it is shown** ("Data by CoinGecko").
+- The **README must let a judge run it end to end**: setup, `.env.example`, "How CoinGecko API is used",
+  "How Solana is used". Demo video under 3 minutes.
+
+## Stack (proposed; lock after plan review)
+Next.js 15 App Router, TypeScript strict, pnpm, Tailwind v4 + shadcn/ui (new-york), vitest.
+Solana: `@solana/kit` + Wallet Standard (same choice as `~/casa/circus-solana`). Deploy on Vercel.
+Server-side CoinGecko and Helius clients with a disk/KV cache keyed by token and day, so repeated wallets
+and the percentile sample don't re-spend credits.
+
+## Conventions
+- Global rules apply (`~/.claude/rules`): `function` keyword and explicit return types on exports,
+  `readonly` where data is immutable, shadcn components from `components/ui/`, mobile-first at 375px.
+- No nested ternaries. Extract complex conditions into named booleans. Repetition beats a clever
+  abstraction when it reads better.
+- Spec-first, tests-first. Every change adds or extends tests. `pnpm typecheck` and `pnpm test` are
+  **separate gates**; report both with the `pwd` and branch of the same command.
+- Numbers shown to users carry provenance: which endpoint, which cost-basis method, which window.
+  "Real percentile" means we can show the sample and the method.
+- Plain language in product copy. No jargon the consumer-track judge would have to look up.
+
+## Data layer facts (verified by the 2026-12-01 probe; details in docs/research/)
+- Base `https://pro-api.coingecko.com/api/v3`, header `x-cg-pro-api-key`. Analyst plan. No credit or
+  rate-limit headers exist; credit cost is only visible on the dashboard.
+- Wallet trades: `from`/`to` optional, window over 30 days → HTTP 400, 300 rows/page, cursor in
+  `meta.next_cursor`, newest first. Empty window = HTTP 200 with `data: []` (same as "before retention").
+  History proven back to 2025-06-23 on one wallet.
+- Wallet trades **miss pump.fun bonding-curve swaps** (post-graduation `pumpswap` is present) and split
+  multi-hop swaps into one row per pool hop sharing `tx_hash`, no aggregator label. SOL shows as wSOL
+  `So111…112`. This is why Helius builds the trade list (D-006).
+- Wallet PnL is all-time only; balances are a truncated snapshot (50 of 79, no cursor).
+- No price-at-timestamp endpoint. Use token OHLCV (`day|hour|minute`); `day` returns ~183 candles per call
+  whatever `limit` says, so a year is 2 calls with `before_timestamp`. Days without trades are omitted,
+  not zero-filled. Cache per token and day.
+- Graduated pump.fun tokens have no pre-graduation OHLCV (earliest candle = graduation hour);
+  `launchpad_details` carries `completed_at` and the migrated pool.
+- Dead token death date = last candle with volume above a threshold, not `reserve_in_usd` and not
+  `last_trade_timestamp` (both disagreed with OHLCV in the probe).
+- `tokens/multi` is Enterprise-only; no batch OHLCV. `simple/.../token_price` silently drops invalid addresses.
+- Helius: Enhanced Transactions API is deprecated. Use `getTransactionsForAddress` (1,000 tx/call, time
+  filters, 10 credits per 100 tx) plus Parsed Events. Facts from docs until the Helius probe runs.
+
+## CoinGecko tooling in this repo
+- `.mcp.json` (committed, secret-free) starts two servers: `coingecko` through `scripts/mcp-coingecko.sh`,
+  which reads the key from `.env` at launch and reuses the npx-cached `@coingecko/coingecko-mcp`, and
+  `coingecko-docs` at `https://docs.coingecko.com/mcp`. Verified 2026-12-01: the server exposes `execute`
+  (runs SDK calls) and `search_docs`.
+- The `coingecko` agent skill is installed globally (`npx skills add coingecko/skills -g -y`). Use it for
+  any question about endpoints, params, plans or errors before guessing.
+- Details and the unverified bits: `docs/research/coingecko-ai-tooling.md`.
+
+## Commands
+Filled in once the app is scaffolded (`pnpm dev`, `pnpm typecheck`, `pnpm test`, `pnpm probe:*`).
+Until then: `scripts/probe-coingecko.sh <wallet…>` (reads `COINGECKO_API_KEY` from the environment).

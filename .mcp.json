@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "coingecko": {
+      "command": "sh",
+      "args": ["scripts/mcp-coingecko.sh"]
+    },
+    "coingecko-docs": {
+      "type": "http",
+      "url": "https://docs.coingecko.com/mcp"
+    }
+  }
+}

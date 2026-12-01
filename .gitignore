@@ -1,0 +1,51 @@
+# dependencies
+node_modules/
+
+# build output
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# keys and certs
+*.pem
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# ENV: API keys must NEVER be committed. The hackathon disqualifies entries
+# with leaked keys. Only names-only *.example files are tracked.
+.env*
+!.env*.example
+
+# deploy
+.vercel/
+
+# Claude Code: track only shared agents, rules and settings
+.claude/*
+!.claude/agents/
+!.claude/rules/
+!.claude/settings.json
+
+# MCP config (may hold keys); track only the example
+# .mcp.json is committed on purpose: it holds no secret, only a wrapper that reads .env at launch.
+
+# scratch space
+tmp/
+scratch/
+.gstack/
+
+# API response cache (keep the folder)
+data/cache/*
+!data/cache/.gitkeep

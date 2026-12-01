@@ -1,0 +1,59 @@
+# Vision log — cube's inputs
+
+Highest authority in this repo. Append-only, dated, as close to verbatim as useful. The orchestrator writes
+here in the same turn cube says something. If a plan, a doc or code disagrees with this file, this file wins.
+
+## Synthesis (kept current)
+
+- **Product.** A Wrapped-style year in review for a Solana wallet. The differentiator is the long tail:
+  counterfactuals, token graveyard with real death dates, real percentile with the method shown,
+  punchlines over stats, share card with OG image, optional cNFT mint. Don't pitch "first Wrapped"
+  (Soken exists); pitch depth on CoinGecko data and polish.
+- **Data: use both CoinGecko and Helius** to build the most complete version, and ship an analysis of
+  why both were needed. cube expects that analysis to be valuable to the CoinGecko API team and to earn
+  points. CoinGecko stays core (hackathon rule).
+- **Working model.** This session (Fable) is the main orchestrator. It decides which agents to spawn,
+  briefs them, answers their questions, reviews their output, keeps its own context lean. Knowledge
+  hierarchy: cube's inputs → orchestrator outputs → subagent outputs.
+- **Process.** GitHub creation: a subagent, when cube asks. `plan-ceo-review`: a subagent, with the
+  orchestrator answering all the reviewer's questions and reviewing the plan for it. Keep tracking files
+  for everything cube inputs.
+- **Infra.** An AWS dev server is available for long-running tasks so the MacBook isn't tied up. Only for
+  reviewed plans; comes later.
+- **Quality bar.** "As fast and as much quality as possible." Build multi-agentically without worrying
+  about the number of agents.
+
+## Raw log
+
+### 2026-12-01 — pre-repo scratchpad session → `CONTEXT.md`
+Research on the hackathon, the idea, data feasibility, competition, effort and odds. Preserved verbatim
+in `CONTEXT.md`. Decision at the time: probe the unknowns with the key and 3 real wallets, then lock
+CoinGecko-only vs Helius fallback.
+
+### 2026-12-01 — repo init
+> vamos a inicializar todo acá como repo proyecto todo, deberias tener todo lo necesario seteado sino
+> buscalo de proyectos mas generales acá como el de gary old code
+
+Reading: initialize this folder as the project repo, reuse the setup conventions from `~/casa/gary`
+and `~/casa/gary/old_code` (Claude agents, rules, settings, gitignore, CI shape) where they fit.
+
+### 2026-12-01 — orchestration brief
+> this is gonna be the main orchestrator, which is running fable, you decide the new agents you use to
+> achieve everything that's needed on this project, but save up your own context, you spawn agents and
+> reply to them about how to continue
+
+> when i ask you to create a github for this, use a subagent it's straightforward, when i ask you to make
+> a plan-ceo-review, use a subagent but YOU reply all the questions and review the plan for him
+
+> get everything ready to start and start populating this folders claude.md and everything so we achieve
+> the project as fast and as much quality as possible, don't forget to build some files when necessary for
+> taking track of all the things that i'm inputting, everything that i give to you is my vision and it's
+> the higher piece of knowledge, then your output, and then all the subagents outputs, you build really
+> multiagentically so you don't care about spawning multiple agents.
+
+> you can use the AWS dev server for spawning long running tasks so you don't eat all this macbook file
+> with development work, but that's only for reviewed plans and will come later
+
+> we have an helius api key also so if we can do the most complete one with both of them, and also have
+> an analysis of why we had to use both, i think that's gonna be good for the coingecko api team and can
+> earn up more points
