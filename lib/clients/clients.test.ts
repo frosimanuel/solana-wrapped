@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createCoinGeckoClient } from "./coingecko";
 import { MissingApiKeyError, ProviderHttpError, ProviderShapeError } from "./errors";
 import type { FetchImpl } from "./fetch-with-budget";
-import { createHeliusClient } from "./helius";
+import { createHeliusClient, HeliusError } from "./helius";
 
 const SECRET = "sk-test-SECRET-123";
 const ADDR = "11111111111111111111111111111111";
@@ -26,6 +26,13 @@ function fake(respond: () => Response): { fetchImpl: FetchImpl; seen: Seen[] } {
 }
 
 const noWait = { sleep: async () => {}, requestsPerSecond: 1000 };
+
+const heliusRequest = {
+  address: ADDR,
+  limit: 10,
+  transactionDetails: "signatures",
+  maxSupportedTransactionVersion: 1,
+} as const;
 
 describe("coingecko client", () => {
   it("fetches SOL range with the key header and parses points", async () => {
@@ -77,19 +84,20 @@ describe("helius client", () => {
   it("POSTs a JSON-RPC request and returns the result", async () => {
     const f = fake(() => json({ jsonrpc: "2.0", id: "1", result: { data: [] } }));
     const client = createHeliusClient({ ...noWait, fetchImpl: f.fetchImpl, env: { HELIUS_API_KEY: SECRET } });
-    const out = await client.getTransactionsForAddress(ADDR, { limit: 10 });
-    expect(out).toEqual({ data: [] });
+    const out = await client.getTransactionsForAddress(heliusRequest);
+    expect(out).toEqual({ data: [], paginationToken: null, credits: 10 });
     const call = f.seen[0];
     expect(call?.url.startsWith("https://mainnet.helius-rpc.com/?api-key=")).toBe(true);
     expect(call?.init?.method).toBe("POST");
     const body = JSON.parse(String(call?.init?.body)) as { method: string; params: unknown[] };
     expect(body.method).toBe("getTransactionsForAddress");
-    expect(body.params).toEqual([ADDR, { limit: 10 }]);
+    expect(body.params[0]).toBe(ADDR);
+    expect(body.params[1]).toMatchObject({ limit: 10, transactionDetails: "signatures", maxSupportedTransactionVersion: 1 });
   });
 
   it("throws MissingApiKeyError naming HELIUS_API_KEY", async () => {
     const client = createHeliusClient({ ...noWait, fetchImpl: fake(() => json({})).fetchImpl, env: {} });
-    const err = await client.getTransactionsForAddress(ADDR).catch((e: unknown) => e);
+    const err = await client.getTransactionsForAddress(heliusRequest).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(MissingApiKeyError);
     expect((err as Error).message).toContain("HELIUS_API_KEY");
   });
@@ -100,12 +108,13 @@ describe("helius client", () => {
       fetchImpl: fake(() => json({ jsonrpc: "2.0", id: "1", error: { code: -32000, message: "boom" } })).fetchImpl,
       env: { HELIUS_API_KEY: SECRET },
     });
-    const e1 = await rpcErr.getTransactionsForAddress(ADDR).catch((e: unknown) => e);
-    expect(e1).toBeInstanceOf(ProviderShapeError);
+    const e1 = await rpcErr.getTransactionsForAddress(heliusRequest).catch((e: unknown) => e);
+    expect(e1).toBeInstanceOf(HeliusError);
+    expect(e1).toMatchObject({ code: -32000 });
     expect((e1 as Error).message).not.toContain(SECRET);
 
     const http = createHeliusClient({ ...noWait, fetchImpl: fake(() => json({}, 401)).fetchImpl, env: { HELIUS_API_KEY: SECRET } });
-    const e2 = await http.getTransactionsForAddress(ADDR).catch((e: unknown) => e);
+    const e2 = await http.getTransactionsForAddress(heliusRequest).catch((e: unknown) => e);
     expect(e2).toBeInstanceOf(ProviderHttpError);
     expect((e2 as Error).message).not.toContain(SECRET);
   });

@@ -1,0 +1,11 @@
+{
+  "_note": "Trimmed from the probe-2 shape (docs/research/coingecko-probe-2-2026-12-01.md Q1): 335 daily points at 00:00Z, keys prices/market_caps/total_volumes. Prices here: first and last two real values quoted in the probe, middle values synthetic. Test-only.",
+  "prices": [
+    [1767225600000, 124.5210717],
+    [1767312000000, 125.5],
+    [1767398400000, 126.25],
+    [1796083200000, 72.4761695]
+  ],
+  "market_caps": [[1767225600000, 1], [1767312000000, 1], [1767398400000, 1], [1796083200000, 1]],
+  "total_volumes": [[1767225600000, 1], [1767312000000, 1], [1767398400000, 1], [1796083200000, 1]]
+}
