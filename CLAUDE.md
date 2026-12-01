@@ -73,9 +73,11 @@ repeated wallets and the percentile sample don't re-spend credits.
 - Wallet trades: `from`/`to` optional, window over 30 days → HTTP 400, 300 rows/page, cursor in
   `meta.next_cursor`, newest first. Empty window = HTTP 200 with `data: []` (same as "before retention").
   History proven back to 2025-06-23 on one wallet.
-- Wallet trades **miss pump.fun bonding-curve swaps** (post-graduation `pumpswap` is present) and split
+- Wallet trades cover pump.fun bonding-curve swaps only **partially** (Helius probe 2026-12-01: 8 of 8 on
+  one retail wallet, 5 of 13 on another, the missing ones correlate with the transaction version Helius
+  reports as 1), drop some Jupiter hops (7 of 210), report buy amounts pool-side without fees, and split
   multi-hop swaps into one row per pool hop sharing `tx_hash`, no aggregator label. SOL shows as wSOL
-  `So111…112`. This is why Helius builds the trade list (D-006).
+  `So111…112`. This is why Helius builds the trade list (D-006, D-009).
 - Wallet PnL is all-time only; balances are a truncated snapshot (50 of 79, no cursor).
 - No price-at-timestamp endpoint. Use token OHLCV (`day|hour|minute`); `day` returns ~183 candles per call
   whatever `limit` says, so a year is 2 calls with `before_timestamp`. Days without trades are omitted,
@@ -84,9 +86,20 @@ repeated wallets and the percentile sample don't re-spend credits.
   `launchpad_details` carries `completed_at` and the migrated pool.
 - Dead token death date = last candle with volume above a threshold, not `reserve_in_usd` and not
   `last_trade_timestamp` (both disagreed with OHLCV in the probe).
-- `tokens/multi` is Enterprise-only; no batch OHLCV. `simple/.../token_price` silently drops invalid addresses.
-- Helius: Enhanced Transactions API is deprecated. Use `getTransactionsForAddress` (1,000 tx/call, time
-  filters, 10 credits per 100 tx) plus Parsed Events. Facts from docs until the Helius probe runs.
+- Onchain OHLCV candles are **USD by default** (probe 2: WIF day open matches `market_chart` within 0.4% on
+  five dates); `currency=token` returns the SOL-quoted series. `include_empty_intervals=true` zero-fills gaps
+  (OHLC = previous close, volume 0). Dead tokens need `include_inactive_source=true` or the endpoint 404s.
+- SOL/USD for the whole year: one call to `coins/solana/market_chart/range` (daily points at 00:00Z when the
+  range exceeds 90 days). `coins/solana/contract/{mint}` doubles as a mint-to-coin-id lookup (200 or 404);
+  long-tail mints have `coingecko_coin_id: null` and nothing under `coins/*`.
+- `tokens/multi` is Enterprise-only; no batch OHLCV. `simple/.../token_price` silently drops invalid addresses
+  and returns `null` (not dropped) for a dead token.
+- Helius (probed 2026-12-01): `getTransactionsForAddress` works (`limit` ≤ 1000, `transactionDetails` only
+  `signatures` or `full`, `maxSupportedTransactionVersion: 1`, blockTime filters, `paginationToken`; a full
+  1,000-tx page ≈ 1 s and 9.6 MB). The non-deprecated parser is `POST /v1/parsed-events/transactions`
+  (60 signatures per call worked, `inner_swaps` for Jupiter hops, `protocol` labels `pump_fun`,
+  `pump_fun_amm`, `jupiter`). No rate-limit or credit headers; JSON-RPC errors arrive as HTTP 200. DAS
+  `getAsset` carries a current `price_info` (within ~4% of CoinGecko), nothing historical.
 
 ## CoinGecko tooling in this repo
 - `.mcp.json` (committed, secret-free) starts two servers: `coingecko` through `scripts/mcp-coingecko.sh`,
@@ -98,5 +111,8 @@ repeated wallets and the percentile sample don't re-spend credits.
 - Details and the unverified bits: `docs/research/coingecko-ai-tooling.md`.
 
 ## Commands
-Filled in once the app is scaffolded (`pnpm dev`, `pnpm typecheck`, `pnpm test`, `pnpm probe:*`).
-Until then: `scripts/probe-coingecko.sh <wallet…>` (reads `COINGECKO_API_KEY` from the environment).
+`pnpm dev` · `pnpm build` · `pnpm typecheck` · `pnpm test` (vitest, `server-only` aliased to a stub) ·
+`pnpm test:watch` · `pnpm lint` · `pnpm smoke` (live, needs `SMOKE_LIVE=1` and `SMOKE_ADDRESS`).
+Probes: `scripts/probe-coingecko.sh <wallet…>` and `scripts/probe-helius.sh <outdir> <wallet…>`; both read
+their key from the environment (`set -a; source .env; set +a`) and never print it. Heavy commands go through
+`lockf -k /tmp/orca-heavy.lock <cmd>` (machine-wide queue).

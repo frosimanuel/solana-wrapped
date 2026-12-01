@@ -24,6 +24,8 @@ here in the same turn cube says something. If a plan, a doc or code disagrees wi
   about the number of agents.
 - **Go (Dec 1).** Helius key is in `.env`. cube's go: build, probe Helius, compare both APIs on the
   same wallets, and run everything in the plan in parallel. Not a go for AWS (still D-005).
+- **Full force (Dec 1, late).** Everything that can run in parallel, runs in parallel: reviews, tests,
+  probes, specs, content. Not a go for GitHub creation or AWS (both still wait for an explicit ask).
 
 ## Raw log
 
@@ -67,3 +69,12 @@ and `~/casa/gary/old_code` (Claude agents, rules, settings, gitignore, CI shape)
 Context: `HELIUS_API_KEY` is now in `.env` (verified by length only, never printed). Orchestrator reading:
 start the Helius probe and the CoinGecko-vs-Helius comparison, start scaffolding the app, run the plan
 reviews, all in parallel. AWS stays gated on reviewed plans (D-005).
+
+### 2026-12-01 — full force
+
+> run the plan ceo in parallel, the tests, everythig, lets go full force
+
+Context: plan-ceo-review, scaffold (with its test gates) and the Helius probe were already running in
+parallel. Orchestrator reading: widen the fan-out to every lane that has no file conflict with the running
+ones (second CoinGecko probe for the standard endpoints, metric specs with worked examples, punchline and
+slide copy, slide design spec). Implementation lanes per module follow the moment the scaffold lands.

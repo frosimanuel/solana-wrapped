@@ -84,3 +84,64 @@ D-005: it starts only after the plan passes review.
 would cost a day of a 15-day window. The sampler is the one piece that spends remote resources and
 tens of thousands of calls, so it keeps the gate.
 **Rules out.** Serial plan → review → build. Any AWS job before review.
+
+## D-009 · 2026-12-01 · pump.fun coverage in CoinGecko wallet trades is partial, not zero (corrects a D-006 fact)
+**What.** The Helius probe (`docs/research/helius-probe-2026-12-01.md`) found CoinGecko wallet trades
+returning bonding-curve swaps as `pool_dex:"pump-fun"` rows: 8 of 8 on `FKey…` and 5 of 13 on `28K7…`,
+the misses correlating with the transaction version Helius reports as 1. The first probe's "0 rows in 4,030"
+came from bot wallets that never touched the bonding curve.
+**Why it changes nothing in the split.** Helius still builds the trade list: coverage is incomplete and
+unexplained, 7 of 210 Jupiter hops are missing on the dense wallet, buy amounts are pool-side without fees,
+and failed swaps, transfers and airdrops are Helius-only. CoinGecko wallet trades stay the cross-check and
+the no-key fallback. `CLAUDE.md` and `why-both.md` carry the corrected wording.
+**Rules out.** Claiming "CoinGecko misses pump.fun" anywhere in the product or the analysis.
+
+## D-010 · 2026-12-01 · Percentile basis: user and sample counted the same way
+**What.** The user's percentile inputs are computed from the same CoinGecko wallet-trades view the sample is
+built from, so the basis matches by construction. Four metrics (trades, distinct tokens, volume, dead-token
+percent, per `docs/specs/graveyard-totals-percentile.md`); realized PnL is never ranked. The slide says
+"counted the same way as the sample (CoinGecko trade data)". The totals slide keeps the Helius counts, and
+the two can differ; the provenance drawer explains why. Day 3 measures the 25-call cap hit rate and the
+token-death call count; volume and dead-token percent leave the slide if either makes them unreliable.
+**Why.** Outside Voice finding #4: adjacent slides built on different sources disagree for one wallet.
+**Rules out.** Ranking Helius-derived numbers against a CoinGecko-derived sample.
+
+## D-011 · 2026-12-01 · Plan review hardening accepted (CEO review, mode "hold scope")
+**What.** All eight hardening questions and Outside Voice items 1–8 taken as recommended:
+- Redis required for new jobs in production; on Vercel without Redis the app serves only cached reports and
+  demo wallets from the memory adapter (never the file adapter) and says sharing is off. Redis adapter =
+  Upstash REST over plain `fetch`, claims via `SET NX` with a ~30 s lease.
+- Per-IP Redis token bucket plus a global daily credit breaker (env constants, safe defaults); cached reports
+  and demo wallets keep working when tripped; headroom reserved for the judging week (Dec 15–22).
+- Three or four demo reports baked by the pipeline itself from real data (`pnpm demo:bake`), regenerated at
+  the freeze, each with its diagnostics block; slides stream as stages finish; p50 under 20 s warm.
+- Share card addressed by a random share id, payload server-stored, no numbers in the URL, per-IP limit on
+  creation. Token names and symbols sanitized (control and bidi chars, URLs, 24-char cap) before UI, OG and
+  punchlines.
+- A `diagnostics` object per job (calls, credits, cache hits, per-stage ms, typed errors) feeds `why-both.md`
+  and the README figures.
+- Fallback 2 (`getSignaturesForAddress` + `getTransaction`) capped at 500 transactions, then CoinGecko
+  trades mode.
+- Schedule pulled earlier: skeleton deploy (step route, Redis, one OG image) by Dec 3; Dec 3 cutoff for AWS
+  access (else the sampler runs smaller locally); Builder Kit attribution wording checked Dec 2; cNFT is
+  no-go unless every Must is green by Dec 10. Freeze Dec 11 and submit Dec 14 unchanged.
+- Archetype slide added as Could. Must list unchanged.
+**Why.** VISION: judges must be able to run any wallet during judging week; honesty over polish; cuts never
+touch Must or the why-both deliverable.
+
+## D-012 · 2026-12-01 · Spec-lane decisions accepted
+**What.** From `docs/specs/pricing-and-pnl.md`: price lookback 7 days for tokens, 3 days for SOL, never
+forward except the Jan 1 opening price (up to 30 days ahead); USDC and USDT pinned at $1 as cash legs; SOL
+is a cash leg with no PnL line; counterfactual floors ($25 proceeds, peak ≥ 1.2× and ≥ $50 missed, 7 days
+elapsed for partial windows); new outcome "dodged"; candle denomination resolved at load time against a
+reference USD price, `meta.quote` ignored; `asOf = min(requestTime, 2026-12-31)`. From
+`docs/specs/graveyard-totals-percentile.md`: death = last day candle with volume ≥ $100, dead if ≥ 30 days,
+zombie revival tracked; mid-rank percentile, wording "more than X%"; sample artifact stores sorted arrays
+plus a sha256 of the address set, never the addresses; bot rules B1–B3 plus a 10-trade activity floor; one
+leg per swap for volume, max over rows sharing `tx_hash` on the CoinGecko side. From `docs/design/slides.md`:
+dark palette (gain `#38BDF8`, loss `#FB923C`, graveyard `#B4A99A`), fonts Bricolage Grotesque 700 +
+Geist 400/600 (Option A, Space Grotesk + Inter as fallback if OG numerals render unevenly), 1200×630 card
+only in the first release, no light variant. Provenance drawer uses the shadcn Sheet at every width for now
+(no `vaul` dependency).
+**Why.** Each lane documented its reasoning and worked examples; the orchestrator checked them against the
+plan and found no conflict with VISION. Threshold constants stay named and tunable on day 6.
