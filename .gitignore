@@ -49,3 +49,7 @@ scratch/
 # API response cache (keep the folder)
 data/cache/*
 !data/cache/.gitkeep
+
+# scaffold additions
+.vercel
+data/cache/
