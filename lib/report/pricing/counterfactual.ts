@@ -1,0 +1,319 @@
+import {
+  CF_WINDOW_DAYS,
+  COUNTERFACTUAL_TOKEN_CAP,
+  DEATH_VOLUME_USD,
+  MIN_MISSED_USD,
+  MIN_PARTIAL_DAYS,
+  MIN_RATIO,
+  MIN_SELL_USD,
+  MIRROR_MIN_DROP,
+} from "./constants";
+import { addDays, dayOfDate, dayOfUnix, diffDays } from "./dates";
+import { candleUsd } from "./lookup";
+import { counterfactualProvenance, deathProvenance } from "./provenance";
+import type { Provenance } from "./provenance-types";
+import type { BuyRecord, DailySeries, Ledger, Mint, PricingInputs, SellRecord } from "./types";
+
+export type CounterfactualReason =
+  | "below-min-sell"
+  | "too-recent"
+  | "no-price-history"
+  | "no-window-candles"
+  | "beyond-token-cap";
+
+export interface NotQualified {
+  readonly kind: "sell" | "buy";
+  readonly mint: Mint;
+  readonly signature: string;
+  readonly reason: CounterfactualReason;
+}
+
+export type SellOutcome = "missed" | "dodged" | "neutral";
+
+export interface SellCounterfactual {
+  readonly mint: Mint;
+  readonly signature: string;
+  readonly blockTime: number;
+  readonly day: string;
+  readonly qty: number;
+  readonly sellPriceUsd: number;
+  readonly proceedsUsd: number;
+  readonly outcome: SellOutcome;
+  /** A gain exists after the sale but it is under the slide thresholds. */
+  readonly minor: boolean;
+  readonly partial: boolean;
+  readonly windowStart: string;
+  readonly windowEnd: string;
+  readonly windowDays: number;
+  /** Highest close among eligible window days; null when none is eligible. */
+  readonly peakUsd: number | null;
+  readonly peakDay: string | null;
+  readonly daysToPeak: number | null;
+  readonly ratio: number | null;
+  readonly missedUsd: number;
+  readonly savedUsd: number;
+  readonly lastCloseUsd: number;
+  /** Last day with volume >= DEATH_VOLUME_USD over the whole series (onchain only). */
+  readonly deathDay: string | null;
+  readonly provenance: Provenance;
+  readonly deathProvenance: Provenance | null;
+}
+
+export interface BuyCounterfactual {
+  readonly mint: Mint;
+  readonly signature: string;
+  readonly blockTime: number;
+  readonly day: string;
+  readonly qty: number;
+  readonly buyPriceUsd: number;
+  readonly costUsd: number;
+  readonly troughUsd: number;
+  readonly troughDay: string;
+  readonly drop: number;
+  readonly lostUsd: number;
+  readonly partial: boolean;
+  readonly windowStart: string;
+  readonly windowEnd: string;
+  readonly qualifies: boolean;
+  readonly provenance: Provenance;
+}
+
+export interface Counterfactuals {
+  readonly sells: readonly SellCounterfactual[];
+  readonly buys: readonly BuyCounterfactual[];
+  readonly notQualified: readonly NotQualified[];
+  readonly headline:
+    | { readonly kind: "missed"; readonly item: SellCounterfactual }
+    | { readonly kind: "dodged"; readonly item: SellCounterfactual }
+    | null;
+}
+
+interface WindowCandle {
+  readonly day: string;
+  readonly close: number;
+  readonly volumeUsd: number | null;
+}
+
+interface Window {
+  readonly start: string;
+  readonly end: string;
+  readonly partial: boolean;
+  readonly candles: readonly WindowCandle[];
+}
+
+type WindowResult = { readonly ok: true; readonly window: Window } | { readonly ok: false; readonly reason: CounterfactualReason };
+
+function usableSeries(series: DailySeries | undefined): series is DailySeries {
+  return series !== undefined && series.denomination !== "unresolved" && series.candles.size > 0;
+}
+
+function buildWindow(series: DailySeries | undefined, day: string, asOfDay: string, inputs: PricingInputs): WindowResult {
+  if (!usableSeries(series)) return { ok: false, reason: "no-price-history" };
+  const complete = addDays(day, CF_WINDOW_DAYS) < asOfDay;
+  if (!complete && diffDays(day, asOfDay) < MIN_PARTIAL_DAYS) return { ok: false, reason: "too-recent" };
+  const start = addDays(day, 1);
+  const end = complete ? addDays(day, CF_WINDOW_DAYS) : addDays(asOfDay, -1);
+  const candles: WindowCandle[] = [];
+  for (let d = start; d <= end; d = addDays(d, 1)) {
+    const candle = series.candles.get(d);
+    if (candle === undefined) continue;
+    const usd = candleUsd(series, candle, inputs.sol);
+    if (usd === null) continue;
+    candles.push({ day: d, close: usd, volumeUsd: candle.volumeUsd });
+  }
+  if (candles.length === 0) return { ok: false, reason: "no-window-candles" };
+  return { ok: true, window: { start, end, partial: !complete, candles } };
+}
+
+function meetsVolumeFloor(candle: WindowCandle): boolean {
+  return candle.volumeUsd !== null && candle.volumeUsd >= DEATH_VOLUME_USD;
+}
+
+function deathDayOf(series: DailySeries): string | null {
+  let last: string | null = null;
+  for (const [day, candle] of series.candles) {
+    const hasVolume = candle.volumeUsd !== null && candle.volumeUsd >= DEATH_VOLUME_USD;
+    if (hasVolume && (last === null || day > last)) last = day;
+  }
+  return last;
+}
+
+function evaluateSell(sell: SellRecord, series: DailySeries, window: Window): SellCounterfactual {
+  const day = dayOfUnix(sell.blockTime);
+  const isOnchain = series.origin === "onchain/ohlcv/day";
+  const eligible = isOnchain ? window.candles.filter(meetsVolumeFloor) : window.candles;
+
+  let peak: WindowCandle | null = null;
+  for (const c of eligible) {
+    if (peak === null || c.close > peak.close) peak = c;
+  }
+  const last = window.candles[window.candles.length - 1] as WindowCandle;
+  const price = sell.unitPriceUsd;
+  const peakUsd = peak === null ? null : peak.close;
+  const ratio = peakUsd === null ? null : peakUsd / price;
+  const missedUsd = peakUsd === null ? 0 : sell.qty * Math.max(0, peakUsd - price);
+
+  const isDeadAtEnd = isOnchain && !window.candles.some(meetsVolumeFloor);
+  const peakAtOrBelowSell = peakUsd === null || peakUsd <= price;
+  const halved = last.close <= 0.5 * price;
+  const isMissed = ratio !== null && ratio >= MIN_RATIO && missedUsd >= MIN_MISSED_USD;
+  const isDodged = peakAtOrBelowSell && (isDeadAtEnd || halved);
+
+  let outcome: SellOutcome = "neutral";
+  if (isMissed) {
+    outcome = "missed";
+  } else if (isDodged) {
+    outcome = "dodged";
+  }
+  const savedUsd = outcome === "dodged" ? sell.qty * Math.max(0, price - last.close) : 0;
+  const hasGainBelowThresholds = peakUsd !== null && peakUsd > price && outcome === "neutral";
+  const deathDay = isOnchain ? deathDayOf(series) : null;
+
+  return {
+    mint: sell.mint,
+    signature: sell.signature,
+    blockTime: sell.blockTime,
+    day,
+    qty: sell.qty,
+    sellPriceUsd: price,
+    proceedsUsd: sell.proceedsUsd,
+    outcome,
+    minor: hasGainBelowThresholds,
+    partial: window.partial,
+    windowStart: window.start,
+    windowEnd: window.end,
+    windowDays: window.candles.length,
+    peakUsd,
+    peakDay: peak === null ? null : peak.day,
+    daysToPeak: peak === null ? null : diffDays(day, peak.day),
+    ratio,
+    missedUsd,
+    savedUsd,
+    lastCloseUsd: last.close,
+    deathDay,
+    provenance: counterfactualProvenance({
+      seriesEndpoint: series.endpoint,
+      seriesOrigin: series.origin,
+      windowStart: window.start,
+      windowEnd: window.end,
+      peakDay: peak === null ? null : peak.day,
+      isComplete: !window.partial,
+      isMirror: false,
+    }),
+    deathProvenance: isOnchain && deathDay !== null ? deathProvenance(series.endpoint) : null,
+  };
+}
+
+function evaluateBuy(buy: BuyRecord, series: DailySeries, window: Window): BuyCounterfactual {
+  let trough = window.candles[0] as WindowCandle;
+  for (const c of window.candles) {
+    if (c.close < trough.close) trough = c;
+  }
+  const price = buy.unitPriceUsd;
+  const drop = 1 - trough.close / price;
+  const lostUsd = buy.qty * Math.max(0, price - trough.close);
+  const qualifies = buy.costUsd >= MIN_SELL_USD && drop >= MIRROR_MIN_DROP && lostUsd >= MIN_MISSED_USD;
+  return {
+    mint: buy.mint,
+    signature: buy.signature,
+    blockTime: buy.blockTime,
+    day: dayOfUnix(buy.blockTime),
+    qty: buy.qty,
+    buyPriceUsd: price,
+    costUsd: buy.costUsd,
+    troughUsd: trough.close,
+    troughDay: trough.day,
+    drop,
+    lostUsd,
+    partial: window.partial,
+    windowStart: window.start,
+    windowEnd: window.end,
+    qualifies,
+    provenance: counterfactualProvenance({
+      seriesEndpoint: series.endpoint,
+      seriesOrigin: series.origin,
+      windowStart: window.start,
+      windowEnd: window.end,
+      peakDay: trough.day,
+      isComplete: !window.partial,
+      isMirror: true,
+    }),
+  };
+}
+
+function byTimeThenSignature(a: { blockTime: number; signature: string }, b: { blockTime: number; signature: string }): number {
+  if (a.blockTime !== b.blockTime) return a.blockTime - b.blockTime;
+  if (a.signature < b.signature) return -1;
+  if (a.signature > b.signature) return 1;
+  return 0;
+}
+
+function pickHeadline(sells: readonly SellCounterfactual[]): Counterfactuals["headline"] {
+  const missed = sells.filter((s) => s.outcome === "missed").sort((a, b) => b.missedUsd - a.missedUsd || byTimeThenSignature(a, b));
+  const topMissed = missed[0];
+  if (topMissed !== undefined) return { kind: "missed", item: topMissed };
+  const dodged = sells.filter((s) => s.outcome === "dodged").sort((a, b) => b.savedUsd - a.savedUsd || byTimeThenSignature(a, b));
+  const topDodged = dodged[0];
+  if (topDodged !== undefined) return { kind: "dodged", item: topDodged };
+  return null;
+}
+
+/** Spec 6. Pure: reads the ledger's sell and buy records and the loaded series. */
+export function computeCounterfactuals(ledger: Ledger, inputs: PricingInputs, asOf: Date): Counterfactuals {
+  const asOfDay = dayOfDate(asOf);
+  const ranked = [...ledger.perToken.values()].sort((a, b) => {
+    if (a.tradedUsd !== b.tradedUsd) return b.tradedUsd - a.tradedUsd;
+    if (a.mint < b.mint) return -1;
+    if (a.mint > b.mint) return 1;
+    return 0;
+  });
+  const allowed = new Set(ranked.slice(0, COUNTERFACTUAL_TOKEN_CAP).map((t) => t.mint));
+
+  const sells: SellCounterfactual[] = [];
+  const buys: BuyCounterfactual[] = [];
+  const notQualified: NotQualified[] = [];
+
+  for (const sell of [...ledger.sells].sort(byTimeThenSignature)) {
+    const reject = (reason: CounterfactualReason): void => {
+      notQualified.push({ kind: "sell", mint: sell.mint, signature: sell.signature, reason });
+    };
+    if (!allowed.has(sell.mint)) {
+      reject("beyond-token-cap");
+      continue;
+    }
+    if (sell.proceedsUsd < MIN_SELL_USD) {
+      reject("below-min-sell");
+      continue;
+    }
+    const series = inputs.series.get(sell.mint);
+    const result = buildWindow(series, dayOfUnix(sell.blockTime), asOfDay, inputs);
+    if (!result.ok || series === undefined) {
+      reject(result.ok ? "no-price-history" : result.reason);
+      continue;
+    }
+    sells.push(evaluateSell(sell, series, result.window));
+  }
+
+  for (const buy of [...ledger.buys].sort(byTimeThenSignature)) {
+    const reject = (reason: CounterfactualReason): void => {
+      notQualified.push({ kind: "buy", mint: buy.mint, signature: buy.signature, reason });
+    };
+    if (!allowed.has(buy.mint)) {
+      reject("beyond-token-cap");
+      continue;
+    }
+    if (buy.costUsd < MIN_SELL_USD) {
+      reject("below-min-sell");
+      continue;
+    }
+    const series = inputs.series.get(buy.mint);
+    const result = buildWindow(series, dayOfUnix(buy.blockTime), asOfDay, inputs);
+    if (!result.ok || series === undefined) {
+      reject(result.ok ? "no-price-history" : result.reason);
+      continue;
+    }
+    buys.push(evaluateBuy(buy, series, result.window));
+  }
+
+  return { sells, buys, notQualified, headline: pickHeadline(sells) };
+}
