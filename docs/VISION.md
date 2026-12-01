@@ -78,3 +78,10 @@ Context: plan-ceo-review, scaffold (with its test gates) and the Helius probe we
 parallel. Orchestrator reading: widen the fan-out to every lane that has no file conflict with the running
 ones (second CoinGecko probe for the standard endpoints, metric specs with worked examples, punchline and
 slide copy, slide design spec). Implementation lanes per module follow the moment the scaffold lands.
+
+## 2026-12-01 (late evening) · Finish map + AWS swarm
+cube, mid-turn after the eng review cleared: "map everything that we need for this to be finished, from db
+to frontend, to design, to demo video, to every little part, make the plan for EVERYTHING and go full
+force with a swarm of agents in the aws". Read as: (1) a complete finish map covering every workstream to
+submission (data layer, backend, frontend, design, infra, testing, docs, demo video, submission form),
+(2) parallel workers on the AWS dev server, unlocked by the CEO + ENG cleared plan (D-005).
