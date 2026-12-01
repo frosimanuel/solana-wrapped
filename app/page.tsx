@@ -1,4 +1,5 @@
 import { AddressForm } from "@/components/AddressForm";
+import { ConnectButton } from "@/components/wallet/ConnectButton";
 
 export default function Home(): React.JSX.Element {
   return (
@@ -8,6 +9,7 @@ export default function Home(): React.JSX.Element {
         Your 2026 on Solana, including the tokens that died and the sells you regret.
       </p>
       <AddressForm />
+      <ConnectButton />
     </main>
   );
 }
