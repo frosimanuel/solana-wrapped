@@ -21,7 +21,8 @@ export function renderCardResponse(model: CardModel, fonts: readonly CardFont[],
   return new ImageResponse(<CardTree model={model} logoSrc={logoSrc} />, {
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
-    fonts: fonts.map((f) => ({ name: f.name, data: f.data, weight: f.weight, style: f.style })),
+    // An empty array makes Satori throw; undefined selects next/og's bundled default face.
+    ...(fonts.length === 0 ? {} : { fonts: fonts.map((f) => ({ name: f.name, data: f.data, weight: f.weight, style: f.style })) }),
     headers: { "Cache-Control": cacheControl },
   });
 }
@@ -36,11 +37,23 @@ function safeModel(payload: SharePayload | null): { model: CardModel; known: boo
   }
 }
 
-/** Always an image. An unknown id, a bad payload or a cache failure all give the generic card with 200. */
+/**
+ * Always an image. An unknown id, a bad payload, a cache failure, a missing font file or a missing logo
+ * file all give a 200 PNG. A degraded render (no custom fonts, or text attribution instead of the logo)
+ * gets the short cache so a fixed deploy replaces it quickly.
+ * With no fonts passed, next/og falls back to its bundled default face.
+ */
 export async function respondWithCard(shareId: string, deps: RespondDeps): Promise<Response> {
   const payload = await deps.loadPayload(shareId).catch(() => null);
   const { model, known } = safeModel(payload);
-  const fonts = await deps.loadFonts();
-  const logoSrc = deps.loadLogo === undefined ? undefined : await deps.loadLogo();
-  return renderCardResponse(model, fonts, known ? KNOWN_CACHE_CONTROL : FALLBACK_CACHE_CONTROL, logoSrc);
+  const fonts = await deps.loadFonts().catch(() => null);
+  const logoSrc = deps.loadLogo === undefined ? undefined : await deps.loadLogo().catch(() => null);
+  const isDegraded = fonts === null || logoSrc === null;
+  const isLongCacheOk = known && !isDegraded;
+  return renderCardResponse(
+    model,
+    fonts ?? [],
+    isLongCacheOk ? KNOWN_CACHE_CONTROL : FALLBACK_CACHE_CONTROL,
+    logoSrc ?? undefined,
+  );
 }
