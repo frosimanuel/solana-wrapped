@@ -62,3 +62,25 @@ OHLCV, no liquidity history and no death signal. Each side covers the other's ga
 product is about). Using Helius prices (current only, top ~10k tokens) for anything historical.
 **Open.** Helius facts are from docs, not probed; the Helius probe runs once `HELIUS_API_KEY` is in `.env`.
 Credit cost per CoinGecko endpoint is unknown until cube reads the dashboard delta.
+
+## D-007 · 2026-12-01 · Stack locked (closes D-004)
+**What.** Next.js 16.x App Router, React 19.3, TypeScript strict, pnpm, Tailwind 4.3 + shadcn/ui
+(new-york), vitest 5, zod for schemas, `server-only` for API clients, `@solana/kit` 8.4 + Wallet Standard
+for connect, Vercel for hosting. Cache behind one interface: file adapter locally (`data/cache/`,
+gitignored), Upstash Redis via the Vercel Marketplace in production, memory adapter for tests.
+**Why.** The same package set runs on this machine in `circus-solana` (Next 16.4.1, React 19.3.0,
+Tailwind 4.3.3, vitest 5.0.3, `@solana/kit` 8.4.0), so install and config risk is known. Nothing in the
+plan needs a Next 15-only API. Plan §5.3 argues the cache choice; Upstash free-tier limits are checked
+before day 3, with the memory adapter plus a committed SOL-candle seed as the fallback.
+**Rules out.** Next.js 15, `@solana/wallet-adapter-react` (CONTEXT mention; CLAUDE.md and D-004 win),
+Vercel Blob as the cache.
+
+## D-008 · 2026-12-01 · Build starts now, in parallel with the plan reviews
+**What.** On cube's go ("start building and comparing and going with everything") the scaffold, the
+Helius probe with the CoinGecko comparison, the fixtures and the plan reviews run as parallel lanes.
+Review amendments are applied on top of the skeleton. The percentile sampler on AWS stays gated by
+D-005: it starts only after the plan passes review.
+**Why.** The skeleton, cache, clients and fixtures are low-regret whatever the reviews change; waiting
+would cost a day of a 15-day window. The sampler is the one piece that spends remote resources and
+tens of thousands of calls, so it keeps the gate.
+**Rules out.** Serial plan → review → build. Any AWS job before review.

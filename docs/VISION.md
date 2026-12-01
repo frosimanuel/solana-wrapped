@@ -22,6 +22,8 @@ here in the same turn cube says something. If a plan, a doc or code disagrees wi
   reviewed plans; comes later.
 - **Quality bar.** "As fast and as much quality as possible." Build multi-agentically without worrying
   about the number of agents.
+- **Go (Dec 1).** Helius key is in `.env`. cube's go: build, probe Helius, compare both APIs on the
+  same wallets, and run everything in the plan in parallel. Not a go for AWS (still D-005).
 
 ## Raw log
 
@@ -57,3 +59,11 @@ and `~/casa/gary/old_code` (Claude agents, rules, settings, gitignore, CI shape)
 > we have an helius api key also so if we can do the most complete one with both of them, and also have
 > an analysis of why we had to use both, i think that's gonna be good for the coingecko api team and can
 > earn up more points
+
+### 2026-12-01 — go: build, probe Helius, compare, everything in parallel
+
+> the key is there, start building and comparing and going with everything
+
+Context: `HELIUS_API_KEY` is now in `.env` (verified by length only, never printed). Orchestrator reading:
+start the Helius probe and the CoinGecko-vs-Helius comparison, start scaffolding the app, run the plan
+reviews, all in parallel. AWS stays gated on reviewed plans (D-005).

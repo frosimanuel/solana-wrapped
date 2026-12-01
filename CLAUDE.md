@@ -49,11 +49,12 @@ unless `docs/research/` says otherwise.
 - The **README must let a judge run it end to end**: setup, `.env.example`, "How CoinGecko API is used",
   "How Solana is used". Demo video under 3 minutes.
 
-## Stack (proposed; lock after plan review)
-Next.js 15 App Router, TypeScript strict, pnpm, Tailwind v4 + shadcn/ui (new-york), vitest.
-Solana: `@solana/kit` + Wallet Standard (same choice as `~/casa/circus-solana`). Deploy on Vercel.
-Server-side CoinGecko and Helius clients with a disk/KV cache keyed by token and day, so repeated wallets
-and the percentile sample don't re-spend credits.
+## Stack (locked, D-007)
+Next.js 16.x App Router, React 19.3, TypeScript strict, pnpm, Tailwind 4.3 + shadcn/ui (new-york), vitest 5,
+zod. Solana: `@solana/kit` 8.4 + Wallet Standard (same set as `~/casa/circus-solana`). Deploy on Vercel.
+Server-only CoinGecko and Helius clients behind a budget-counting fetch wrapper; cache behind one interface
+(file adapter locally in `data/cache/`, Upstash Redis on Vercel, memory in tests), keyed by token and day so
+repeated wallets and the percentile sample don't re-spend credits.
 
 ## Conventions
 - Global rules apply (`~/.claude/rules`): `function` keyword and explicit return types on exports,
