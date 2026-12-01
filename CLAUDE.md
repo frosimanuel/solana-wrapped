@@ -45,7 +45,8 @@ unless `docs/research/` says otherwise.
 - **Solana integration is required**: wallet connect plus a read-only paste-address mode so judges can
   try any wallet. cNFT mint is optional polish.
 - **Only new work from Dec 1 2026.** Nothing reused from older projects beyond generic config.
-- **Attribute data wherever it is shown** ("Data by CoinGecko").
+- **Attribute data wherever it is shown**: "Powered by CoinGecko API" plus the CoinGecko logo, linked (D-015; one
+  constant in `lib/content/attribution.ts`, never a literal). On every slide and card that shows data.
 - The **README must let a judge run it end to end**: setup, `.env.example`, "How CoinGecko API is used",
   "How Solana is used". Demo video under 3 minutes.
 

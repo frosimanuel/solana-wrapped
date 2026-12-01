@@ -111,7 +111,7 @@ token-death call count; volume and dead-token percent leave the slide if either 
 - Redis required for new jobs in production; on Vercel without Redis the app serves only cached reports and
   demo wallets from the memory adapter (never the file adapter) and says sharing is off. Redis adapter =
   Upstash REST over plain `fetch`, claims via `SET NX` with a ~30 s lease.
-- Per-IP Redis token bucket plus a global daily credit breaker (env constants, safe defaults); cached reports
+- Per-IP Redis token bucket plus a global daily credit breaker (env constants, safe defaults); cached reports (amended by D-014: shipped as a fixed-window hourly counter, not a token bucket)
   and demo wallets keep working when tripped; headroom reserved for the judging week (Dec 15–22).
 - Three or four demo reports baked by the pipeline itself from real data (`pnpm demo:bake`), regenerated at
   the freeze, each with its diagnostics block; slides stream as stages finish; p50 under 20 s warm.
@@ -203,3 +203,30 @@ them open would make the wiring lane guess. The AWS gate follows the global rule
 rule on named machines.
 **Rules out.** Token-bucket rework. Capping missed gains. Showing partial-window counterfactuals as
 outcomes. Any lane editing a path it does not own in the finish map §5.
+
+## D-015 · 2026-12-01 · Attribution wording follows the CoinGecko attribution guide: "Powered by CoinGecko API"
+**Decision.** The single constant in `lib/content/attribution.ts` becomes `ATTRIBUTION_TEXT = "Powered by
+CoinGecko API"` with `ATTRIBUTION_URL = "https://www.coingecko.com/en/api/?utm_source=solana-wrapped&utm_medium=referral"`.
+`components/Attribution.tsx` and `lib/report/pricing/constants.ts` re-export from it; no other literal survives
+(tests import the constant). The CoinGecko logo from the Brand Kit sits next to the text wherever there is room
+(slide footer, share card, OG image, landing, README), unmodified, linked to the same URL. Attribution stays on
+every slide that shows data, not only on the landing page. The constant value changes at wave-3 integration, after
+the running lanes report, so their smoke checks are not broken mid-run.
+**Why.** `docs/research/attribution-and-submission.md` (raw fetch, Dec 1): the guide offers exactly two text
+options, "Data provided by CoinGecko" (market data) and "Powered by CoinGecko API" (listed under both market data
+and on-chain data); it asks for the logo plus link and placement "close to where the data is displayed". Our data
+is largely on-chain (GeckoTerminal endpoints through the CoinGecko API), so the one phrase that covers both
+sections is "Powered by CoinGecko API". The Earn listing says attribution must follow the guide; the Builder Kit's
+"Data by Coingecko API" and our "Data by CoinGecko" are in neither list. Judges are the CoinGecko API team.
+**Also recorded from the same fetch.** The hackathon key ends Dec 31 2026, so baked demo reports are required
+(D-014), and the README says so. "Slides without a working build" and "a template with a new skin" are stated
+disqualifiers: the README's "built during the hackathon" section cites the first commit date and the commit
+history. The listing itself prints no deadline; Dec 15 23:59 UTC comes from the Builder Kit. 500k calls on the
+Analyst key has no stated period: the daily budget stays 5000 until the dashboard says otherwise (D-014).
+**Rules out.** Three attribution constants. Text-only attribution when a logo fits. Attribution on the landing
+page only. Changing the wording again without a new raw fetch.
+**Addendum (same day).** Logo files: `public/brand/coingecko-api-lockup.svg` (the official "CoinGecko API"
+combination mark, white wordmark, for dark backgrounds) next to the word "Powered by" wherever there is room;
+`public/brand/coingecko-lockup.svg` as the fallback; the full text "Powered by CoinGecko API" where only text
+fits (alt text, OG alt, meta description). Source and rules: `docs/research/coingecko-brand-kit.md`. The kit
+states no minimum size in text; the footer logo is at least 16 px high until the min-size image is checked.

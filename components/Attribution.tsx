@@ -1,5 +1,6 @@
-export const ATTRIBUTION_TEXT = "Data by CoinGecko";
-export const ATTRIBUTION_URL = "https://www.coingecko.com/";
+import { ATTRIBUTION_TEXT, ATTRIBUTION_URL } from "@/lib/content/attribution";
+
+export { ATTRIBUTION_TEXT, ATTRIBUTION_URL };
 
 export function Attribution(): React.JSX.Element {
   return (
