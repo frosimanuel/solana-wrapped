@@ -162,3 +162,44 @@ plan and found no conflict with VISION. Threshold constants stay named and tunab
 would misprice every later sell. The volume guard keeps a thin print from being shown as a missed 10x. The
 light wallet package set avoids the Seeker and mobile adapters a read-only connect does not need.
 **Rules out.** Newest-first truncation. Counterfactuals on market_chart series using any volume rule.
+
+## D-014 · 2026-12-01 · Finish map adopted; AWS swarm gated; wave-2 lane questions answered
+**Decision.** `docs/plans/2026-12-02-finish-map.md` is the master plan to submission. Its §5 path
+ownership governs every lane from now on; its timeline holds: skeleton deploy Dec 3, feature freeze
+Dec 11, submit Dec 14, Dec 15 buffer. Wave-2 lane answers:
+- **AWS swarm (VISION 2026-12-01 late evening).** The AWS Orca runtime did not answer on Dec 1 night and
+  the repo has no remote. Prerequisites before any AWS lane: cube starts the EC2 instance (the orchestrator
+  never does), a GitHub remote exists (created when cube says so), the project is set up in Orca on the
+  server, `.env` with keys lives on the server only. Until then the swarm runs locally as Claude subagents;
+  Orca workers are never placed on a substitute machine. Sampler cutoff stays Dec 3 (D-005): local
+  fallback 300 to 500 wallets with the real count shown.
+- **Limiter.** The per-IP limit is a fixed-window hourly counter (10 starts, 120 steps), not a token bucket;
+  D-011's wording is amended. Breaker gates new starts only; demo and cached reports are exempt.
+- **Vercel memory mode (no Redis).** `POST /api/report/start` and `GET /api/report/[id]` serve committed
+  demo reports (`fixtures/report/<address>.json` for `DEMO_WALLETS`) and cached reports; anything else
+  returns `JOBS_UNAVAILABLE`. Demo reports load from the committed files in every cache mode.
+- **Budget and TTLs.** `DAILY_COINGECKO_CALL_BUDGET` stays 5000 until cube reads the dashboard quota (then
+  env). User reports: 7-day TTL refreshed on access. Demo reports: no expiry (files). Share payloads: 90 days.
+- **tsconfig** stays ES2017; use `BigInt(n)`, never change config to silence a check.
+- **Events.** `removed_by_other` stays `other`, counted and not valued. Parsed Events labels are requested
+  only for transactions the wallet signed; the wiring lane measures the saving on the dense fixture and
+  reverts if a signed-swap label goes missing. One event model in `lib/events/types.ts`: normalize produces
+  it, pricing consumes it (wiring lane re-points both).
+- **Pricing.** `missedUsd` stays uncapped (spec text). The mirror trough stays unguarded (spec number).
+  Partial windows are returned but the UI shows only `missed` and `dodged`, plus the "too recent" line.
+  Decimals 0 to 12 accepted.
+- **Slides.** Best moment: priority order from `docs/content/punchlines.md`, ties by magnitude within the
+  same metric. Zero-activity deck is 3 slides (copy doc wins; design doc to be amended). `SlideExtras` is
+  folded into `Report` by the wiring lane. `app/layout.tsx` moves to self-hosted `fontVariables` and the
+  `dark` class (UI lane).
+- **Attribution.** One constant, `lib/content/attribution.ts` (`ATTRIBUTION_TEXT`), used by slides, card,
+  OG image and README. Current value "Data by CoinGecko"; set to the attribution guide's exact wording
+  after a raw fetch on Dec 2.
+- **Upstash env.** The adapter accepts both `UPSTASH_REDIS_REST_*` and `KV_REST_API_*` (already in
+  `.env.example`).
+- **Percentile safety.** The UI and a test refuse `method: "placeholder"` outside development.
+**Why.** Every item above was raised by a lane report or by the finish map's contradiction list; leaving
+them open would make the wiring lane guess. The AWS gate follows the global rule on EC2 and the placement
+rule on named machines.
+**Rules out.** Token-bucket rework. Capping missed gains. Showing partial-window counterfactuals as
+outcomes. Any lane editing a path it does not own in the finish map §5.
