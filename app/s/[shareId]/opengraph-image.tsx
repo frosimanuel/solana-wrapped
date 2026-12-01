@@ -1,0 +1,14 @@
+import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
+import { loadAttributionLogo, loadCardFonts } from "@/lib/card/fonts";
+import { loadSharePayload } from "@/lib/card/load";
+import { respondWithCard } from "@/lib/card/respond";
+
+export const runtime = "nodejs";
+export const size = { width: 1200, height: 630 };
+export const contentType = "image/png";
+export const alt = `Solana Wrapped card. ${ATTRIBUTION_TEXT}.`;
+
+export default async function Image({ params }: { params: Promise<{ shareId: string }> }): Promise<Response> {
+  const { shareId } = await params;
+  return respondWithCard(shareId, { loadPayload: loadSharePayload, loadFonts: loadCardFonts, loadLogo: loadAttributionLogo });
+}

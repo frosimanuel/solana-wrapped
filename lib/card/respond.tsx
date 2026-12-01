@@ -1,0 +1,46 @@
+import { ImageResponse } from "next/og";
+import type { SharePayload } from "@/lib/api/share-card";
+import type { CardFont } from "./fonts";
+import type { SharePayloadLoader } from "./load";
+import { buildCardModel, genericCardModel, type CardModel } from "./model";
+import { CARD_HEIGHT, CARD_WIDTH, CardTree } from "./render";
+
+/** A stored share never changes, so its card can sit on a CDN for a day. */
+export const KNOWN_CACHE_CONTROL = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
+/** The fallback is short-lived: the id may be written a moment later. */
+export const FALLBACK_CACHE_CONTROL = "public, max-age=60, s-maxage=60";
+
+export interface RespondDeps {
+  readonly loadPayload: SharePayloadLoader;
+  readonly loadFonts: () => Promise<readonly CardFont[]>;
+  /** Data URI of the attribution logo; omitted in tests that do not need it. */
+  readonly loadLogo?: () => Promise<string>;
+}
+
+export function renderCardResponse(model: CardModel, fonts: readonly CardFont[], cacheControl: string, logoSrc?: string): ImageResponse {
+  return new ImageResponse(<CardTree model={model} logoSrc={logoSrc} />, {
+    width: CARD_WIDTH,
+    height: CARD_HEIGHT,
+    fonts: fonts.map((f) => ({ name: f.name, data: f.data, weight: f.weight, style: f.style })),
+    headers: { "Cache-Control": cacheControl },
+  });
+}
+
+function safeModel(payload: SharePayload | null): { model: CardModel; known: boolean } {
+  if (payload === null) return { model: genericCardModel(), known: false };
+  try {
+    const model = buildCardModel(payload);
+    return { model, known: model.kind === "report" };
+  } catch {
+    return { model: genericCardModel(), known: false };
+  }
+}
+
+/** Always an image. An unknown id, a bad payload or a cache failure all give the generic card with 200. */
+export async function respondWithCard(shareId: string, deps: RespondDeps): Promise<Response> {
+  const payload = await deps.loadPayload(shareId).catch(() => null);
+  const { model, known } = safeModel(payload);
+  const fonts = await deps.loadFonts();
+  const logoSrc = deps.loadLogo === undefined ? undefined : await deps.loadLogo();
+  return renderCardResponse(model, fonts, known ? KNOWN_CACHE_CONTROL : FALLBACK_CACHE_CONTROL, logoSrc);
+}
