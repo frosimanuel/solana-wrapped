@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { Attribution } from "@/components/Attribution";
 import { Deck } from "@/components/slides/Deck";
-import { LoadingState } from "@/components/slides/states";
+import { ReportRunner } from "@/components/slides/ReportRunner";
 import demoExtras from "@/fixtures/report/demo-extras.json";
 import demoReport from "@/fixtures/report/demo-report.json";
 import { reportSchema } from "@/lib/report/types";
@@ -35,14 +34,9 @@ export default async function WalletPage({ params, searchParams }: PageProps): P
     );
   }
 
-  // TODO(wiring lane): start the job (POST /api/report/start), poll /api/report/[id]/step, then render <Deck/> from
-  // toSlideViewModel(report) or <ErrorState/> for the failure cases. Until then the page shows the loading state.
   return (
-    <main id="main" className={`${fontVariables} mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 py-12 font-sans`}>
-      <h1 className="font-display text-lg">Building your report</h1>
-      <p className="font-mono text-sm break-all text-text-2">{address}</p>
-      <LoadingState counts={{}} />
-      <Attribution />
+    <main id="main" className={`${fontVariables} flex flex-1 flex-col font-sans`}>
+      <ReportRunner address={address} />
     </main>
   );
 }

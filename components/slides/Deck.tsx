@@ -9,6 +9,7 @@ import { CounterfactualSlide } from "@/components/slides/CounterfactualSlide";
 import { GraveyardSlide } from "@/components/slides/GraveyardSlide";
 import { IntroSlide } from "@/components/slides/IntroSlide";
 import { PercentileSlide } from "@/components/slides/PercentileSlide";
+import { ShareProvider, type GetJobId } from "@/components/slides/share-context";
 import { ShareCardSlide } from "@/components/slides/ShareCardSlide";
 import { SolStorySlide } from "@/components/slides/SolStorySlide";
 import { StoryShell, type Mood, type StorySlide } from "@/components/slides/StoryShell";
@@ -53,7 +54,13 @@ function renderSlide(view: SlideView, sharingOff: boolean): React.ReactNode {
   }
 }
 
-export function Deck({ model }: { readonly model: SlideViewModel }): React.JSX.Element {
+export interface DeckProps {
+  readonly model: SlideViewModel;
+  /** Resolves the job id for the share call. Leave out in demo mode: there is no job, so no Share button. */
+  readonly getJobId?: GetJobId;
+}
+
+export function Deck({ model, getJobId }: DeckProps): React.JSX.Element {
   const { banners } = model;
   const slides: StorySlide[] = model.slides.map((view) => {
     const isTotals = view.key === "totals";
@@ -72,5 +79,7 @@ export function Deck({ model }: { readonly model: SlideViewModel }): React.JSX.E
       ),
     };
   });
-  return <StoryShell slides={slides} />;
+  const shell = <StoryShell slides={slides} />;
+  if (getJobId === undefined) return shell;
+  return <ShareProvider value={getJobId}>{shell}</ShareProvider>;
 }

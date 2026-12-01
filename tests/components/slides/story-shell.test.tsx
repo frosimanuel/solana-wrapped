@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { StoryShell, type StorySlide } from "@/components/slides/StoryShell";
+import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 
 afterEach(cleanup);
 
@@ -80,7 +81,7 @@ describe("StoryShell", () => {
 
   it("shows the attribution on every slide and opens the drawer with the info button or i", () => {
     render(<StoryShell slides={slides} />);
-    expect(screen.getByText("Data by CoinGecko")).toBeTruthy();
+    expect(screen.getByLabelText(ATTRIBUTION_TEXT)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "How we computed this" }));
     expect(screen.getByText("How we did it.")).toBeTruthy();
     expect(screen.getByText("/x")).toBeTruthy();

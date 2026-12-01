@@ -1,0 +1,116 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import demoReport from "@/fixtures/report/demo-report.json";
+import { ERROR_COPY, type ErrorCase } from "@/lib/slides/copy";
+import { DEMO_HREF } from "@/lib/slides/demo";
+import type { PollOptions, PollOutcome } from "@/lib/slides/report-client";
+import { reportSchema } from "@/lib/report/types";
+
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("@/components/wallet/WalletProvider", () => ({
+  useWallet: () => ({ wallets: [], address: null, connect: vi.fn(), disconnect: vi.fn(), error: null }),
+}));
+
+const runReportJob = vi.fn<(options: PollOptions) => Promise<PollOutcome>>();
+vi.mock("@/lib/slides/report-client", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/slides/report-client")>();
+  return { ...original, runReportJob: (options: PollOptions) => runReportJob(options) };
+});
+
+import { ReportRunner } from "@/components/slides/ReportRunner";
+
+const ADDRESS = "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
+const report = reportSchema.parse(demoReport);
+
+beforeEach(() => {
+  runReportJob.mockReset();
+  push.mockReset();
+});
+afterEach(cleanup);
+
+describe("ReportRunner", () => {
+  it("shows the loading lines with the real counts while the job runs", async () => {
+    runReportJob.mockImplementation(async ({ onProgress }) => {
+      onProgress?.({ jobId: "j", current: "fetch-events", done: 1, total: 6, counts: { txs: 321 }, slow: false });
+      return new Promise<PollOutcome>(() => {});
+    });
+    render(<ReportRunner address={ADDRESS} />);
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("found 321 so far"));
+  });
+
+  it("shows the taking-longer note when progress says slow", async () => {
+    runReportJob.mockImplementation(async ({ onProgress }) => {
+      onProgress?.({ jobId: "j", current: "price", done: 3, total: 6, counts: {}, slow: true });
+      return new Promise<PollOutcome>(() => {});
+    });
+    render(<ReportRunner address={ADDRESS} />);
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("longer than usual"));
+  });
+
+  it("renders the deck for a finished job", async () => {
+    runReportJob.mockResolvedValue({ kind: "done", report, jobId: "j", cached: false });
+    render(<ReportRunner address={ADDRESS} />);
+    await waitFor(() => expect(screen.getByText("Your Solana year, wrapped")).toBeTruthy());
+  });
+
+  const mapped: readonly (readonly [ErrorCase, string])[] = [
+    ["invalid-address", "INVALID_ADDRESS"],
+    ["not-a-wallet", "NOT_A_WALLET_PROGRAM"],
+    ["job-expired", "JOB_NOT_FOUND"],
+    ["not-ready", "REPORT_NOT_READY"],
+    ["budget-exhausted", "BUDGET_EXHAUSTED"],
+    ["busy", "CACHE_UNAVAILABLE"],
+    ["jobs-off", "JOBS_UNAVAILABLE"],
+    ["unknown", "INTERNAL_ERROR"],
+  ];
+  it.each(mapped)("renders the %s state", async (error, code) => {
+    runReportJob.mockResolvedValue({ kind: "error", error, code, jobId: null });
+    render(<ReportRunner address={ADDRESS} />);
+    expect(await screen.findByText(ERROR_COPY[error].title)).toBeTruthy();
+    expect(screen.getByRole("button", { name: ERROR_COPY[error].action })).toBeTruthy();
+  });
+
+  it("shows the rate-limit hint and resumes the same job on retry", async () => {
+    runReportJob.mockResolvedValueOnce({ kind: "error", error: "rate-limit", code: "RATE_LIMITED", retryAfterSeconds: 30, jobId: "job-9" });
+    runReportJob.mockImplementationOnce(() => new Promise<PollOutcome>(() => {}));
+    render(<ReportRunner address={ADDRESS} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Retry in 30 seconds" }));
+    await waitFor(() => expect(runReportJob).toHaveBeenCalledTimes(2));
+    expect(runReportJob.mock.calls[1]?.[0].resumeJobId).toBe("job-9");
+  });
+
+  it("keeps waiting on the same job after a stall", async () => {
+    runReportJob.mockResolvedValueOnce({ kind: "stalled", jobId: "job-3" });
+    runReportJob.mockImplementationOnce(() => new Promise<PollOutcome>(() => {}));
+    render(<ReportRunner address={ADDRESS} />);
+    fireEvent.click(await screen.findByRole("button", { name: ERROR_COPY.slow.action }));
+    await waitFor(() => expect(runReportJob).toHaveBeenCalledTimes(2));
+    expect(runReportJob.mock.calls[1]?.[0].resumeJobId).toBe("job-3");
+  });
+
+  it("sends the budget and jobs-off cases to the demo, and address errors back to the landing", async () => {
+    runReportJob.mockResolvedValueOnce({ kind: "error", error: "jobs-off", code: "JOBS_UNAVAILABLE", jobId: null });
+    render(<ReportRunner address={ADDRESS} />);
+    fireEvent.click(await screen.findByRole("button", { name: ERROR_COPY["jobs-off"].action }));
+    expect(push).toHaveBeenCalledWith(DEMO_HREF);
+    cleanup();
+    runReportJob.mockResolvedValueOnce({ kind: "error", error: "invalid-address", code: "INVALID_ADDRESS", jobId: null });
+    render(<ReportRunner address={ADDRESS} />);
+    fireEvent.click(await screen.findByRole("button", { name: ERROR_COPY["invalid-address"].action }));
+    expect(push).toHaveBeenCalledWith("/");
+  });
+
+  it("aborts the job when it unmounts", async () => {
+    let signal: AbortSignal | undefined;
+    runReportJob.mockImplementation(async (options) => {
+      signal = options.signal;
+      return new Promise<PollOutcome>(() => {});
+    });
+    const view = render(<ReportRunner address={ADDRESS} />);
+    await act(async () => {});
+    view.unmount();
+    expect(signal?.aborted).toBe(true);
+  });
+});

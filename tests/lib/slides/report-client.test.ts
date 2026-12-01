@@ -1,0 +1,181 @@
+import { describe, expect, it, vi } from "vitest";
+import demoReport from "@/fixtures/report/demo-report.json";
+import { mapErrorCode, runReportJob, type PollProgress } from "@/lib/slides/report-client";
+
+const ADDRESS = "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
+const JOB = "11111111-1111-4111-8111-111111111111";
+
+type Route = (url: string, init?: RequestInit) => Response | Promise<Response> | undefined;
+
+function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
+}
+function apiError(code: string, status: number, headers: Record<string, string> = {}): Response {
+  return json({ error: { code, message: code } }, status, headers);
+}
+function state(over: Record<string, unknown>): Record<string, unknown> {
+  return { jobId: JOB, address: ADDRESS, status: "running", nextStage: 0, progress: { done: 0, total: 6, current: "classify" }, ...over };
+}
+
+/** A fake fetch: each call is answered by the first route that returns a response; calls are recorded. */
+function fakeFetch(routes: readonly Route[]): { fetchImpl: typeof fetch; calls: string[] } {
+  const calls: string[] = [];
+  const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    calls.push(`${init?.method ?? "GET"} ${url}`);
+    for (const route of routes) {
+      const res = await route(url, init);
+      if (res !== undefined) return res;
+    }
+    throw new Error(`unexpected call ${init?.method ?? "GET"} ${url}`);
+  }) as typeof fetch;
+  return { fetchImpl, calls };
+}
+
+const noCache: Route = (url, init) => (init?.method === undefined && url === `/api/report/${ADDRESS}` ? apiError("JOB_NOT_FOUND", 404) : undefined);
+const start: Route = (url, init) => (init?.method === "POST" && url === "/api/report/start" ? json({ jobId: JOB }, 202) : undefined);
+const sleep = vi.fn(async () => {});
+
+describe("runReportJob", () => {
+  it("shows a cached report without starting a job", async () => {
+    const { fetchImpl, calls } = fakeFetch([
+      (url) => (url === `/api/report/${ADDRESS}` ? json({ status: "done", cached: true, report: demoReport }) : undefined),
+    ]);
+    const out = await runReportJob({ address: ADDRESS, fetchImpl, sleep });
+    expect(out.kind).toBe("done");
+    expect(out.kind === "done" && out.cached).toBe(true);
+    expect(calls).toEqual([`GET /api/report/${ADDRESS}`]);
+  });
+
+  it("starts, steps until done, then reads the report", async () => {
+    let step = 0;
+    const { fetchImpl, calls } = fakeFetch([
+      noCache,
+      start,
+      (url, init) => {
+        if (init?.method !== "POST" || url !== `/api/report/${JOB}/step`) return undefined;
+        step += 1;
+        if (step < 3) return json(state({ nextStage: step, progress: { done: step, total: 6, current: "fetch-events", counts: { txs: 120 } } }));
+        return json(state({ status: "done", nextStage: 6, progress: { done: 6, total: 6, current: null } }));
+      },
+      (url, init) => (init?.method === undefined && url === `/api/report/${JOB}` ? json({ status: "done", report: demoReport }) : undefined),
+    ]);
+    const seen: PollProgress[] = [];
+    const out = await runReportJob({ address: ADDRESS, fetchImpl, sleep, onProgress: (p) => seen.push(p) });
+    expect(out.kind).toBe("done");
+    expect(out.kind === "done" && out.jobId).toBe(JOB);
+    expect(calls.filter((c) => c.endsWith("/step")).length).toBe(3);
+    expect(seen.some((p) => p.counts.txs === 120)).toBe(true);
+  });
+
+  it("honors retryAfterMs from a step", async () => {
+    const waits: number[] = [];
+    let step = 0;
+    const { fetchImpl } = fakeFetch([
+      noCache,
+      start,
+      (url, init) => {
+        if (init?.method !== "POST" || !url.endsWith("/step")) return undefined;
+        step += 1;
+        if (step === 1) return json({ ...state({}), retryAfterMs: 1800 });
+        return json(state({ status: "done", nextStage: 6, progress: { done: 6, total: 6, current: null } }));
+      },
+      (url) => (url === `/api/report/${JOB}` ? json({ status: "done", report: demoReport }) : undefined),
+    ]);
+    await runReportJob({ address: ADDRESS, fetchImpl, sleep: async (ms) => void waits.push(ms) });
+    expect(waits).toContain(1800);
+  });
+
+  it("returns the rate-limit error with the Retry-After hint and keeps the job id", async () => {
+    const { fetchImpl } = fakeFetch([
+      noCache,
+      start,
+      (url, init) => (init?.method === "POST" && url.endsWith("/step") ? apiError("RATE_LIMITED", 429, { "Retry-After": "42" }) : undefined),
+    ]);
+    const out = await runReportJob({ address: ADDRESS, fetchImpl, sleep });
+    expect(out).toEqual({ kind: "error", error: "rate-limit", code: "RATE_LIMITED", retryAfterSeconds: 42, jobId: JOB });
+  });
+
+  it("maps JOBS_UNAVAILABLE on start to the jobs-off state", async () => {
+    const { fetchImpl } = fakeFetch([
+      noCache,
+      (url, init) => (init?.method === "POST" && url === "/api/report/start" ? apiError("JOBS_UNAVAILABLE", 503) : undefined),
+    ]);
+    const out = await runReportJob({ address: ADDRESS, fetchImpl, sleep });
+    expect(out).toMatchObject({ kind: "error", error: "jobs-off", code: "JOBS_UNAVAILABLE", jobId: null });
+  });
+
+  it("reports a failed job through its error code", async () => {
+    const { fetchImpl } = fakeFetch([
+      noCache,
+      start,
+      (url, init) =>
+        init?.method === "POST" && url.endsWith("/step")
+          ? json(state({ status: "error", error: { code: "STAGE_FAILED", message: "x" } }))
+          : undefined,
+    ]);
+    const out = await runReportJob({ address: ADDRESS, fetchImpl, sleep });
+    expect(out).toMatchObject({ kind: "error", error: "unknown", code: "STAGE_FAILED" });
+  });
+
+  it("turns a thrown fetch into the unknown error", async () => {
+    const fetchImpl = (async () => {
+      throw new TypeError("network down");
+    }) as typeof fetch;
+    const out = await runReportJob({ address: ADDRESS, fetchImpl, sleep });
+    expect(out).toMatchObject({ kind: "error", error: "unknown" });
+  });
+
+  it("stalls after the attempt cap and flags slow before that", async () => {
+    const { fetchImpl, calls } = fakeFetch([
+      noCache,
+      start,
+      (url, init) => (init?.method === "POST" && url.endsWith("/step") ? json(state({})) : undefined),
+    ]);
+    const seen: PollProgress[] = [];
+    const out = await runReportJob({ address: ADDRESS, fetchImpl, sleep, maxAttempts: 5, slowAfter: 3, onProgress: (p) => seen.push(p) });
+    expect(out).toEqual({ kind: "stalled", jobId: JOB });
+    expect(calls.filter((c) => c.endsWith("/step")).length).toBe(5);
+    expect(seen.some((p) => p.slow)).toBe(true);
+    expect(seen[0]?.slow).toBe(false);
+  });
+
+  it("resumes an existing job without a cache check or a new start", async () => {
+    const { fetchImpl, calls } = fakeFetch([
+      (url, init) =>
+        init?.method === "POST" && url === `/api/report/${JOB}/step`
+          ? json(state({ status: "done", nextStage: 6, progress: { done: 6, total: 6, current: null } }))
+          : undefined,
+      (url) => (url === `/api/report/${JOB}` ? json({ status: "done", report: demoReport }) : undefined),
+    ]);
+    const out = await runReportJob({ address: ADDRESS, fetchImpl, sleep, resumeJobId: JOB });
+    expect(out.kind).toBe("done");
+    expect(calls.some((c) => c.includes("/start"))).toBe(false);
+  });
+
+  it("stops when aborted", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const { fetchImpl } = fakeFetch([]);
+    expect(await runReportJob({ address: ADDRESS, fetchImpl, sleep, signal: controller.signal })).toEqual({ kind: "aborted" });
+  });
+});
+
+describe("mapErrorCode", () => {
+  it.each([
+    ["INVALID_ADDRESS", "invalid-address"],
+    ["INVALID_INPUT", "invalid-address"],
+    ["NOT_A_WALLET_TOKEN_ACCOUNT", "not-a-wallet"],
+    ["NOT_A_WALLET_PROGRAM", "not-a-wallet"],
+    ["JOB_NOT_FOUND", "job-expired"],
+    ["REPORT_NOT_READY", "not-ready"],
+    ["RATE_LIMITED", "rate-limit"],
+    ["BUDGET_EXHAUSTED", "budget-exhausted"],
+    ["CACHE_UNAVAILABLE", "busy"],
+    ["JOBS_UNAVAILABLE", "jobs-off"],
+    ["INTERNAL_ERROR", "unknown"],
+    ["SOMETHING_NEW", "unknown"],
+  ])("%s -> %s", (code, expected) => {
+    expect(mapErrorCode(code)).toBe(expected);
+  });
+});

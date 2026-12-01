@@ -135,6 +135,12 @@ export type ErrorCase =
   | "no-activity"
   | "rate-limit"
   | "missing-key"
+  | "job-expired"
+  | "not-ready"
+  | "budget-exhausted"
+  | "busy"
+  | "jobs-off"
+  | "slow"
   | "unknown";
 
 export const ERROR_COPY: Readonly<Record<ErrorCase, ErrorCopy>> = {
@@ -163,9 +169,42 @@ export const ERROR_COPY: Readonly<Record<ErrorCase, ErrorCopy>> = {
     body: "The app needs a CoinGecko API key in the `.env` file, copied from `.env.example`. A Helius key is optional and makes the report more complete.",
     action: "Open the setup steps",
   },
+  "job-expired": {
+    title: "That report has expired",
+    body: "Reports are only kept for a short while. Start it again and it will be ready in about a minute.",
+    action: "Start again",
+  },
+  "not-ready": {
+    title: "Almost there",
+    body: "That report is not finished yet. Give it a moment and check again.",
+    action: "Check again",
+  },
+  "budget-exhausted": {
+    title: "We hit today's data limit",
+    body: "New wallets are paused until tomorrow so we stay inside our data plan. Saved reports and the demo wallets still work.",
+    action: "Try the demo",
+  },
+  busy: {
+    title: "The service is busy right now",
+    body: "Too many people are using it at once. Your address is fine. Try again in a minute.",
+    action: "Try again",
+  },
+  "jobs-off": {
+    title: "New reports are off here",
+    body: "This copy of the app has new reports switched off. Saved reports and the demo wallets still work.",
+    action: "Try the demo",
+  },
+  slow: {
+    title: "This is taking longer than usual",
+    body: "This wallet has a lot of history. We are still working on it. You can keep waiting, nothing is lost.",
+    action: "Keep waiting",
+  },
   unknown: {
     title: "Something went wrong on our side",
     body: "We could not finish your report. Your address is fine, and nothing was stored.",
     action: "Try again",
   },
 };
+
+/** Shown above the loading lines once a job runs past the usual time. */
+export const SLOW_NOTE = "Taking longer than usual. Big wallets can need a few more minutes, and we are still working.";

@@ -7,6 +7,7 @@ import demoReport from "@/fixtures/report/demo-report.json";
 import { reportSchema } from "@/lib/report/types";
 import { slideExtrasSchema } from "@/lib/slides/extras";
 import { toSlideViewModel } from "@/lib/slides/view-model";
+import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 
 afterEach(cleanup);
 
@@ -15,7 +16,7 @@ describe("Deck (demo wallet)", () => {
     const model = toSlideViewModel(reportSchema.parse(demoReport), slideExtrasSchema.parse(demoExtras));
     render(<Deck model={model} />);
     for (let i = 0; i < model.slides.length; i += 1) {
-      expect(screen.getByText("Data by CoinGecko")).toBeTruthy();
+      expect(screen.getByLabelText(ATTRIBUTION_TEXT)).toBeTruthy();
       expect(screen.getByRole("button", { name: "How we computed this" })).toBeTruthy();
       expect(screen.getByTestId("slide-body").textContent?.length).toBeGreaterThan(0);
       fireEvent.keyDown(window, { key: "ArrowRight" });

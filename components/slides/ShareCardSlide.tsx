@@ -1,5 +1,5 @@
 import { SlideFrame } from "@/components/slides/SlideFrame";
-import { SharingOffNotice } from "@/components/slides/states";
+import { ShareActions } from "@/components/slides/ShareActions";
 import type { ShareCardSlide as View } from "@/lib/slides/view-model";
 
 export interface ShareCardSlideProps {
@@ -7,7 +7,6 @@ export interface ShareCardSlideProps {
   readonly sharingOff?: boolean;
 }
 
-// TODO(wiring lane): the Share and Download buttons call POST /api/share and the card image route (share-card lane).
 export function ShareCardSlide({ view, sharingOff = false }: ShareCardSlideProps): React.JSX.Element {
   const d = view.data;
   return (
@@ -27,7 +26,7 @@ export function ShareCardSlide({ view, sharingOff = false }: ShareCardSlideProps
           </p>
         </div>
       ) : null}
-      {sharingOff ? <SharingOffNotice /> : null}
+      <ShareActions initiallyOff={sharingOff} />
     </SlideFrame>
   );
 }

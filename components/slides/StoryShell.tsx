@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Info } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Attribution } from "@/components/Attribution";
+import { AttributionLink as Attribution } from "@/components/slides/AttributionLink";
 import { ProvenanceDrawer } from "@/components/slides/ProvenanceDrawer";
 import { cn } from "@/lib/utils";
 import type { ProvenanceView } from "@/lib/slides/view-model";
@@ -159,7 +159,11 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
         </div>
 
         <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between px-5 pb-2">
-          <Attribution />
+          <div className="flex items-center gap-2">
+            {/* Room for the official CoinGecko logo, about 16 px high. Filled when the file lands; no placeholder drawn. */}
+            <span data-slot="attribution-logo" className="h-4" />
+            <Attribution />
+          </div>
           <button
             type="button"
             aria-label="How we computed this"

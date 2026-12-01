@@ -65,3 +65,27 @@ describe("notices", () => {
     expect(document.body.textContent).toContain("Jan 1 to September 1 only");
   });
 });
+
+describe("states wiring additions", () => {
+  it("marks the active loading line and shows the slow note", () => {
+    const { container } = render(<LoadingState counts={{}} activeLine={1} slow />);
+    const items = container.querySelectorAll("li");
+    expect(items[1]?.getAttribute("aria-current")).toBe("step");
+    expect(items[0]?.getAttribute("aria-current")).toBeNull();
+    expect(container.textContent).toContain("longer than usual");
+  });
+
+  it("puts the Retry-After hint in the rate-limit action only", () => {
+    render(<ErrorState error="rate-limit" period="2026" onAction={() => {}} retryAfterSeconds={42} />);
+    expect(screen.getByRole("button", { name: "Retry in 42 seconds" })).toBeTruthy();
+    cleanup();
+    render(<ErrorState error="unknown" period="2026" onAction={() => {}} retryAfterSeconds={42} />);
+    expect(screen.getByRole("button", { name: ERROR_COPY.unknown.action })).toBeTruthy();
+  });
+
+  it("has copy for every new case", () => {
+    for (const key of ["job-expired", "not-ready", "budget-exhausted", "busy", "jobs-off", "slow"] as const) {
+      expect(ERROR_COPY[key].title.length).toBeGreaterThan(0);
+    }
+  });
+});

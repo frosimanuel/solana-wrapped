@@ -1,27 +1,20 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { Attribution } from "@/components/Attribution";
+import { fontVariables } from "@/lib/slides/fonts";
 import { Providers } from "./providers";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-
 export const metadata: Metadata = {
   title: "Solana Wrapped",
-  description: "A year in review for any Solana wallet, long tail included.",
+  description:
+    "Paste any Solana wallet and see its year: the sells you regret, the tokens that died, and how you rank against other wallets.",
 };
 
+// The attribution lives where the design puts it: inside every slide, on the share card and in the landing footer.
 export default function RootLayout({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
-        <Providers>
-          {children}
-          <footer className="px-4 py-6 text-center">
-            <Attribution />
-          </footer>
-        </Providers>
+    <html lang="en" className={`dark ${fontVariables} h-full antialiased`}>
+      <body className="flex min-h-full flex-col bg-bg font-sans text-text">
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
