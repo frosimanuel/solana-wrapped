@@ -1,0 +1,47 @@
+// TODO(wiring lane): `lib/report/metrics-keys.ts` did not exist when this lane was written. When it lands, replace
+// this local type with `import type { SlideMetrics } from "@/lib/report/metrics-keys"`. The dotted keys below are
+// exactly the ones used in the `when` expressions of docs/content/punchlines.md.
+export type MetricKey =
+  | "totals.swaps"
+  | "totals.volumeUsd"
+  | "totals.activeDays"
+  | "busiest.swaps"
+  | "pumpfun.graduatedCount"
+  | "pumpswap.tokenCount"
+  | "pnl.totalUsd"
+  | "pnl.unrealizedShare"
+  | "pnl.vsSolUsd"
+  | "win.usd"
+  | "win.multiple"
+  | "win.holdDays"
+  | "loss.exists"
+  | "loss.usd"
+  | "counterfactual.sellCount"
+  | "counterfactual.missedUsd"
+  | "counterfactual.daysEarly"
+  | "counterfactual.multiple"
+  | "counterfactual.sellToPeakDays"
+  | "counterfactual.sellMultipleOfPeak"
+  | "counterfactual.dumpPct"
+  | "counterfactual.avoidedUsd"
+  | "counterfactual.postSaleDropPct"
+  | "graveyard.touched"
+  | "graveyard.deadCount"
+  | "graveyard.deadShare"
+  | "graveyard.shortestLifeDays"
+  | "graveyard.longestLifeDays"
+  | "percentile.bestTopPct"
+  | "percentile.tokens.topPct"
+  | "streaks.longestDays"
+  | "streaks.longestGapDays"
+  | "streaks.returnedAfterGap"
+  | "streaks.nightShare"
+  | "streaks.weekendShare"
+  | "airdrops.count"
+  | "airdrops.valueUsd"
+  | "fees.usd"
+  | "fees.failedCount"
+  | "fees.tipsUsd";
+
+/** Flat metrics for the punchline engine. A missing key means "not counted": templates that read it are suppressed. */
+export type SlideMetrics = Readonly<Partial<Record<MetricKey, number | boolean>>>;

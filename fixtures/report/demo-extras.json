@@ -1,0 +1,136 @@
+{
+  "totals": {
+    "tokenCount": 37,
+    "volumeUsd": 182000,
+    "activeDays": 87,
+    "topToken": {
+      "symbol": "BONK"
+    }
+  },
+  "busiest": {
+    "date": "2026-03-14",
+    "swaps": 63,
+    "volumeUsd": 4100,
+    "busiestHourUtc": 14,
+    "topToken": {
+      "symbol": "WIF"
+    }
+  },
+  "win": {
+    "token": {
+      "symbol": "BONK"
+    },
+    "boughtAt": "2026-03-02",
+    "soldAt": "2026-03-14",
+    "holdDays": 12,
+    "profitUsd": 1400,
+    "multiple": 3.4,
+    "realized": true
+  },
+  "loss": {
+    "token": {
+      "symbol": "MOONCAT"
+    },
+    "boughtAt": "2026-05-09",
+    "soldAt": "2026-05-20",
+    "holdDays": 11,
+    "lossUsd": 620,
+    "realized": true
+  },
+  "counterfactuals": [
+    {
+      "token": {
+        "symbol": "WIF",
+        "mint": "DemoMint4444444444444444444444444444444444"
+      },
+      "soldAt": "2026-03-14",
+      "peakAt": "2026-03-18",
+      "daysBetween": 4,
+      "multiple": 3.4,
+      "missedUsd": 2100,
+      "priced": true
+    },
+    {
+      "token": {
+        "symbol": "POPCAT"
+      },
+      "soldAt": "2026-06-06",
+      "peakAt": "2026-06-20",
+      "daysBetween": 14,
+      "multiple": 2.1,
+      "missedUsd": 640,
+      "priced": true
+    },
+    {
+      "token": {
+        "symbol": "OBSCURE"
+      },
+      "soldAt": "2026-07-01",
+      "priced": false
+    }
+  ],
+  "graveyardDetails": [
+    {
+      "mint": "DemoMint1111111111111111111111111111111111",
+      "firstTradedAt": "2026-01-12",
+      "livedDays": 31
+    },
+    {
+      "mint": "DemoMint2222222222222222222222222222222222",
+      "firstTradedAt": "2026-02-20",
+      "livedDays": 42
+    },
+    {
+      "mint": "DemoMint3333333333333333333333333333333333",
+      "firstTradedAt": "2026-01-12",
+      "livedDays": 203
+    }
+  ],
+  "percentileBars": [
+    {
+      "key": "trades",
+      "topPct": 18
+    },
+    {
+      "key": "volume",
+      "topPct": 12
+    },
+    {
+      "key": "profit",
+      "topPct": 31
+    },
+    {
+      "key": "tokens",
+      "topPct": 24
+    }
+  ],
+  "percentileCollectedAt": "2026-11-28",
+  "airdrops": {
+    "count": 14,
+    "valueUsd": 320,
+    "best": {
+      "token": {
+        "symbol": "JUP"
+      },
+      "usd": 120
+    }
+  },
+  "fees": {
+    "usd": 84,
+    "sol": 0.42,
+    "failedCount": 12,
+    "tipsUsd": 30
+  },
+  "solStory": {
+    "solFromUsd": 124,
+    "solToUsd": 188,
+    "yourResultUsd": 1400,
+    "holdSolResultUsd": 1100
+  },
+  "pnlTotalUsd": 1400,
+  "pnlUnrealizedShare": 0.2,
+  "coverage": {
+    "fallbackMode": false,
+    "sharingOff": false
+  }
+}

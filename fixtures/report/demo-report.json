@@ -1,0 +1,68 @@
+{
+  "address": "DemoWaLLetXKd7Pq9r3mVb2sT5uYhN8cJfAe4GgZ",
+  "year": 2026,
+  "generatedAt": "2026-12-01T12:00:00Z",
+  "sections": [
+    {
+      "kind": "totals",
+      "provenance": {
+        "source": "helius",
+        "endpoint": "getTransactionsForAddress",
+        "method": "One swap per transaction; multi-hop routes count once",
+        "window": "2026-01-01 to 2026-12-01 UTC"
+      },
+      "tradeCount": 1284,
+      "realizedPnlUsd": 1400
+    },
+    {
+      "kind": "graveyard",
+      "provenance": {
+        "source": "coingecko",
+        "endpoint": "/onchain/networks/solana/tokens/{mint}/ohlcv/day",
+        "method": "Dead = last day with volume of $100 or more, then 30 quiet days",
+        "window": "2026-01-01 to 2026-12-01 UTC"
+      },
+      "tokens": [
+        {
+          "mint": "DemoMint1111111111111111111111111111111111",
+          "symbol": "PEPE2",
+          "deathDate": "2026-02-12"
+        },
+        {
+          "mint": "DemoMint2222222222222222222222222222222222",
+          "symbol": "MOONCAT",
+          "deathDate": "2026-04-03"
+        },
+        {
+          "mint": "DemoMint3333333333333333333333333333333333",
+          "symbol": "RUGGY",
+          "deathDate": "2026-08-03"
+        }
+      ]
+    },
+    {
+      "kind": "counterfactual",
+      "provenance": {
+        "source": "coingecko",
+        "endpoint": "/onchain/networks/solana/tokens/{mint}/ohlcv/day",
+        "method": "Highest daily close in the 30 days after the sale",
+        "window": "30 days after each sale"
+      },
+      "mint": "DemoMint4444444444444444444444444444444444",
+      "soldAt": "2026-03-14",
+      "peakMultiple": 3.4
+    },
+    {
+      "kind": "percentile",
+      "provenance": {
+        "source": "coingecko",
+        "endpoint": "/onchain/networks/solana/pools/{pool}/trades",
+        "method": "Mid-rank among sampled active wallets, bots filtered",
+        "window": "Sample collected 2026-11-28"
+      },
+      "metric": "volume",
+      "percentile": 88,
+      "sampleSize": 1000
+    }
+  ]
+}
