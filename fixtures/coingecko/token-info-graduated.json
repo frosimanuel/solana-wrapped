@@ -1,0 +1,48 @@
+{
+  "data": {
+    "id": "solana_569Mcff7sfW4C1JryZN67YUYjNfE6zMhX1Sx4co8pump",
+    "type": "token",
+    "attributes": {
+      "address": "569Mcff7sfW4C1JryZN67YUYjNfE6zMhX1Sx4co8pump",
+      "name": "Groktimus",
+      "symbol": "GROKTIMUS",
+      "decimals": 6,
+      "image_url": "https://assets.geckoterminal.com/94bqapy1crijsoiskoteflglwgmf",
+      "coingecko_coin_id": null,
+      "total_supply": "996309194132841.0",
+      "normalized_total_supply": "996309194.132841",
+      "price_usd": "0.0006288020339",
+      "fdv_usd": "626481.247637579",
+      "total_reserve_in_usd": "31053.11291491607007322374069",
+      "volume_usd": {
+        "h24": "1716547.15404328"
+      },
+      "market_cap_usd": null,
+      "launchpad_details": {
+        "graduation_percentage": 100.0,
+        "completed": true,
+        "completed_at": "2026-11-29T22:22:07.000Z",
+        "migrated_destination_pool_address": "2ubbtHUHAP2oQd9619SKz3nQCFXWSfLQYn4MoPNYQZJf"
+      },
+      "last_trade_timestamp": "1796145832"
+    },
+    "relationships": {
+      "top_pools": {
+        "data": [
+          {
+            "id": "solana_2ubbtHUHAP2oQd9619SKz3nQCFXWSfLQYn4MoPNYQZJf",
+            "type": "pool"
+          },
+          {
+            "id": "solana_5WksGJZCyxgHtZPjh6rnh1aEidL1p5YdTvpPv8aUpMEH",
+            "type": "pool"
+          },
+          {
+            "id": "solana_GLn59oGGtPEz8BmVZsVuixQyMpVidoWt5xjPcqTKmb96",
+            "type": "pool"
+          }
+        ]
+      }
+    }
+  }
+}

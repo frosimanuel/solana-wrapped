@@ -1,0 +1,171 @@
+{
+  "data": {
+    "id": "m7VmSjdSN6isudY6PVRa7GuZbG8rPBpB2X2DGHR5awz",
+    "type": "wallet_balance",
+    "attributes": {
+      "wallet_address": "m7VmSjdSN6isudY6PVRa7GuZbG8rPBpB2X2DGHR5awz",
+      "total_value_usd": "1437102.35241459",
+      "total_holdings": 79,
+      "networks": [
+        {
+          "network": "solana",
+          "value_usd": "1437102.35241459",
+          "holdings": 79,
+          "last_updated_at": "2026-12-01T17:27:30Z"
+        }
+      ],
+      "balances": [
+        {
+          "network": "solana",
+          "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "token_type": "spl",
+          "name": "USD Coin",
+          "symbol": "USDC",
+          "decimals": 6,
+          "coingecko_coin_id": "usd-coin",
+          "balance_raw": "351187179420",
+          "balance": "351187.17942",
+          "price_usd": "1.0008759906",
+          "value_usd": "351494.816088012",
+          "h24_price_change_percentage": "-0.315129660671873",
+          "total_reserve_in_usd": "314458620.0"
+        },
+        {
+          "network": "solana",
+          "address": "MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1",
+          "token_type": "spl",
+          "name": "Micron Technology - Backpack Securities",
+          "symbol": "MU",
+          "decimals": 6,
+          "coingecko_coin_id": "micron-technology-backpack-securities",
+          "balance_raw": "200921858",
+          "balance": "200.921858",
+          "price_usd": "722.3852297732",
+          "value_usd": "145142.982557788",
+          "h24_price_change_percentage": "3.7378243519",
+          "total_reserve_in_usd": "1817754.0"
+        },
+        {
+          "network": "solana",
+          "address": "SKHYhSjuRWHgikq8eRKbtBbpABgJSkd7ytQV14i9EQ3",
+          "token_type": "spl",
+          "name": "SK Hynix - Backpack Securities",
+          "symbol": "SKHY",
+          "decimals": 6,
+          "coingecko_coin_id": "sk-hynix-backpack-securities",
+          "balance_raw": "799914349",
+          "balance": "799.914349",
+          "price_usd": "134.3118111204",
+          "value_usd": "107437.944955386",
+          "h24_price_change_percentage": "3.2265173253",
+          "total_reserve_in_usd": "1747441.0"
+        },
+        {
+          "network": "solana",
+          "address": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+          "token_type": "spl",
+          "name": "NVIDIA xStock",
+          "symbol": "NVDAx",
+          "decimals": 8,
+          "coingecko_coin_id": "nvidia-xstock",
+          "balance_raw": "63648671951",
+          "balance": "636.48671951",
+          "price_usd": "158.118582869",
+          "value_usd": "100640.37810386",
+          "h24_price_change_percentage": "4.2440690434",
+          "total_reserve_in_usd": "4211466.0"
+        },
+        {
+          "network": "solana",
+          "address": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
+          "token_type": "spl",
+          "name": "Circle xStock",
+          "symbol": "CRCLx",
+          "decimals": 8,
+          "coingecko_coin_id": "circle-xstock",
+          "balance_raw": "200622531773",
+          "balance": "2006.22531773",
+          "price_usd": "49.883720865",
+          "value_usd": "100077.983741939",
+          "h24_price_change_percentage": "3.1496446105",
+          "total_reserve_in_usd": "2822164.2"
+        },
+        {
+          "network": "solana",
+          "address": "Dfh5DzRgSvvCFDoYc2ciTkMrbDfRKybA4SoFbPmApump",
+          "token_type": "spl",
+          "name": "Pippin",
+          "symbol": "pippin",
+          "decimals": 6,
+          "coingecko_coin_id": "pippin",
+          "balance_raw": "6330059425569",
+          "balance": "6330059.425569",
+          "price_usd": "0.01422764412",
+          "value_usd": "90061.8327654474",
+          "h24_price_change_percentage": "-5.66562513184637",
+          "total_reserve_in_usd": "1637278.0"
+        },
+        {
+          "network": "solana",
+          "address": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+          "token_type": "spl",
+          "name": "Tesla xStock",
+          "symbol": "TSLAx",
+          "decimals": 8,
+          "coingecko_coin_id": "tesla-xstock",
+          "balance_raw": "18686516030",
+          "balance": "186.8651603",
+          "price_usd": "422.2495850437",
+          "value_usd": "78903.7363957995",
+          "h24_price_change_percentage": "2.8361608057",
+          "total_reserve_in_usd": "1680084.0"
+        },
+        {
+          "network": "solana",
+          "address": "98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g",
+          "token_type": "spl",
+          "name": "HYPE",
+          "symbol": "HYPE",
+          "decimals": 9,
+          "coingecko_coin_id": "wormhole-bridged-hype",
+          "balance_raw": "816547398470",
+          "balance": "816.54739847",
+          "price_usd": "68.5146763784",
+          "value_usd": "55945.4807537965",
+          "h24_price_change_percentage": "5.6584786541",
+          "total_reserve_in_usd": "3950487.0"
+        },
+        {
+          "network": "solana",
+          "address": "So11111111111111111111111111111111111111112",
+          "token_type": "spl",
+          "name": "Wrapped SOL",
+          "symbol": "SOL",
+          "decimals": 9,
+          "coingecko_coin_id": "wrapped-solana",
+          "balance_raw": "684947492340",
+          "balance": "684.94749234",
+          "price_usd": "73.3767952222",
+          "value_usd": "50259.2518833916",
+          "h24_price_change_percentage": "-0.198034048244109",
+          "total_reserve_in_usd": "16099135000.0"
+        },
+        {
+          "network": "solana",
+          "address": "NVDAVuiB7hwd3m5Wa1JuHNovPaPG6BH1QNztbKFxNjv",
+          "token_type": "spl",
+          "name": "Nvidia - Backpack Securities",
+          "symbol": "NVDA",
+          "decimals": 6,
+          "coingecko_coin_id": "nvidia-backpack-securities",
+          "balance_raw": "302173566",
+          "balance": "302.173566",
+          "price_usd": "157.7758605787",
+          "value_usd": "47675.6944197846",
+          "h24_price_change_percentage": "3.5682027138",
+          "total_reserve_in_usd": "1004941.25"
+        }
+      ]
+    }
+  }
+}
