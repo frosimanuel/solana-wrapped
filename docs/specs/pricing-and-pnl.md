@@ -126,6 +126,8 @@ Outcome kind per sell:
 - `neutral`: otherwise.
 `market_chart/range` series have `volumeUsd = null`; they can be `missed` or `dodged` by the `<= 0.5 * P` branch only.
 
+Peak-volume guard (eng review E6, D-013): on onchain series the peak used for `missed` is the highest close among window days with `volumeUsd >= DEATH_VOLUME_USD`; days below the floor are ignored for the peak so a thin-liquidity print is never called a missed gain. `market_chart/range` series skip the guard (no per-day volume).
+
 **The ONE slide counterfactual**: among `missed` sells, the largest `missedUsd` (ties: earlier sell). If none, the largest `savedUsd` `dodged` as a fallback ("the one that got away" becomes "the bullet you dodged"). If none, no counterfactual slide. Cited fields: token, sell date, qty, sell price, peak, peak date, source endpoint.
 Sells of the same token on the same day are **not merged** for ranking; the slide may show the sum for the day as a secondary line.
 

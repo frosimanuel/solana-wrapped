@@ -145,3 +145,20 @@ only in the first release, no light variant. Provenance drawer uses the shadcn S
 (no `vaul` dependency).
 **Why.** Each lane documented its reasoning and worked examples; the orchestrator checked them against the
 plan and found no conflict with VISION. Threshold constants stay named and tunable on day 6.
+
+## D-013 · 2026-12-01 · Eng review answers (E6, E7) and the wallet-connect package set
+**What.**
+- Counterfactual peak-volume guard (E6): kept, onchain candle series only. The peak is the highest close
+  among window days with `volumeUsd >= DEATH_VOLUME_USD` ($100); `market_chart/range` series carry no per-day
+  volume and skip the guard. `docs/specs/pricing-and-pnl.md` §6 amended to match the plan.
+- History cap (E7): `HISTORY_TX_CAP = 5000` transactions, **oldest first** (`sortOrder: "asc"`, verified by
+  the Helius probe), window labelled "Jan 1 to <date>", `coverage.truncated = true`. Replaces the "keep the
+  newest" wording in the helius-stage brief.
+- Wallet connect uses the core Wallet Standard packages (`@wallet-standard/app`, `base`, `features` 1.1.1)
+  on top of `@solana/kit`, read-only: the address only, never a signature or a transaction. Test tooling:
+  jsdom 31 and Testing Library (react 16.3, dom 10.4), enabled per test file. Paste-address stays the primary
+  path; mobile browsers without an extension use paste.
+**Why.** Oldest-first keeps opening positions and the moving-average basis correct; a truncated recent slice
+would misprice every later sell. The volume guard keeps a thin print from being shown as a missed 10x. The
+light wallet package set avoids the Seeker and mobile adapters a read-only connect does not need.
+**Rules out.** Newest-first truncation. Counterfactuals on market_chart series using any volume rule.
