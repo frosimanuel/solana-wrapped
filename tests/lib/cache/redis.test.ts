@@ -1,0 +1,115 @@
+import { describe, expect, it } from "vitest";
+import { createRedisCache } from "@/lib/cache/redis";
+import { CacheUnavailableError } from "@/lib/cache/errors";
+
+interface Call {
+  readonly url: string;
+  readonly auth: string | null;
+  readonly body: unknown;
+}
+
+function fakeFetch(replies: readonly unknown[]): { fetchImpl: typeof fetch; calls: Call[] } {
+  const calls: Call[] = [];
+  let i = 0;
+  const fetchImpl = (async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+    const headers = new Headers(init?.headers);
+    calls.push({
+      url: String(input),
+      auth: headers.get("authorization"),
+      body: JSON.parse(String(init?.body)),
+    });
+    const reply = replies[i] ?? { result: null };
+    i += 1;
+    return Response.json(reply);
+  }) as typeof fetch;
+  return { fetchImpl, calls };
+}
+
+const base = { url: "https://redis.example", token: "tok" };
+
+describe("redis cache over Upstash REST", () => {
+  it("get sends GET and parses JSON", async () => {
+    const { fetchImpl, calls } = fakeFetch([{ result: JSON.stringify({ n: 1 }) }]);
+    const cache = createRedisCache({ ...base, fetchImpl });
+    expect(await cache.get("k")).toEqual({ n: 1 });
+    expect(calls[0]).toEqual({ url: "https://redis.example", auth: "Bearer tok", body: ["GET", "k"] });
+  });
+
+  it("get returns null for a missing key", async () => {
+    const { fetchImpl } = fakeFetch([{ result: null }]);
+    expect(await createRedisCache({ ...base, fetchImpl }).get("k")).toBeNull();
+  });
+
+  it("set without TTL", async () => {
+    const { fetchImpl, calls } = fakeFetch([{ result: "OK" }]);
+    await createRedisCache({ ...base, fetchImpl }).set("k", { a: 1 });
+    expect(calls[0]?.body).toEqual(["SET", "k", '{"a":1}']);
+  });
+
+  it("set with TTL", async () => {
+    const { fetchImpl, calls } = fakeFetch([{ result: "OK" }]);
+    await createRedisCache({ ...base, fetchImpl }).set("k", 5, 60);
+    expect(calls[0]?.body).toEqual(["SET", "k", "5", "EX", 60]);
+  });
+
+  it("delete sends DEL", async () => {
+    const { fetchImpl, calls } = fakeFetch([{ result: 1 }]);
+    await createRedisCache({ ...base, fetchImpl }).delete("k");
+    expect(calls[0]?.body).toEqual(["DEL", "k"]);
+  });
+
+  it("setIfAbsent sends SET EX NX and maps OK to true", async () => {
+    const { fetchImpl, calls } = fakeFetch([{ result: "OK" }, { result: null }]);
+    const cache = createRedisCache({ ...base, fetchImpl });
+    expect(await cache.setIfAbsent("lock", "x", 30)).toBe(true);
+    expect(await cache.setIfAbsent("lock", "x", 30)).toBe(false);
+    expect(calls[0]?.body).toEqual(["SET", "lock", '"x"', "EX", 30, "NX"]);
+  });
+
+  it("increment sets the expiry only on the first hit", async () => {
+    const { fetchImpl, calls } = fakeFetch([{ result: 1 }, { result: 1 }, { result: 2 }]);
+    const cache = createRedisCache({ ...base, fetchImpl });
+    expect(await cache.increment("c", 3600)).toBe(1);
+    expect(await cache.increment("c", 3600)).toBe(2);
+    expect(calls.map((c) => c.body)).toEqual([["INCR", "c"], ["EXPIRE", "c", 3600], ["INCR", "c"]]);
+  });
+
+  it("increment by an amount uses INCRBY and expires when the key is new", async () => {
+    const { fetchImpl, calls } = fakeFetch([{ result: 5 }, { result: 1 }]);
+    const cache = createRedisCache({ ...base, fetchImpl });
+    expect(await cache.increment("c", 60, 5)).toBe(5);
+    expect(calls.map((c) => c.body)).toEqual([["INCRBY", "c", 5], ["EXPIRE", "c", 60]]);
+  });
+
+  it("ping sends PING", async () => {
+    const { fetchImpl, calls } = fakeFetch([{ result: "PONG" }]);
+    await createRedisCache({ ...base, fetchImpl }).ping();
+    expect(calls[0]?.body).toEqual(["PING"]);
+  });
+
+  it("maps HTTP errors, Redis errors and network failures to CacheUnavailableError", async () => {
+    const http = createRedisCache({ ...base, fetchImpl: (async () => new Response("no", { status: 500 })) as typeof fetch });
+    await expect(http.get("k")).rejects.toBeInstanceOf(CacheUnavailableError);
+    const redisErr = createRedisCache({ ...base, fetchImpl: fakeFetch([{ error: "ERR boom" }]).fetchImpl });
+    await expect(redisErr.get("k")).rejects.toBeInstanceOf(CacheUnavailableError);
+    const net = createRedisCache({
+      ...base,
+      fetchImpl: (async () => {
+        throw new TypeError("fetch failed");
+      }) as typeof fetch,
+    });
+    await expect(net.ping()).rejects.toBeInstanceOf(CacheUnavailableError);
+  });
+
+  it("never leaks the token or url in the error message", async () => {
+    const net = createRedisCache({
+      ...base,
+      fetchImpl: (async () => {
+        throw new TypeError("fetch failed https://redis.example tok");
+      }) as typeof fetch,
+    });
+    const err = await net.get("k").catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(CacheUnavailableError);
+    expect(String((err as Error).message)).not.toMatch(/tok|redis\.example/);
+  });
+});

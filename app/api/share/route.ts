@@ -1,9 +1,37 @@
-import { notImplemented } from "@/lib/api/not-implemented";
+import { randomBytes } from "node:crypto";
+import { ApiError, errorResponse, toErrorResponse } from "@/lib/api/errors";
 import { shareBody } from "@/lib/api/schemas";
+import { buildSharePayload } from "@/lib/api/share-card";
+import { getCache, getCacheMode, isVercelEnv } from "@/lib/cache";
+import { SHARE_TTL_SECONDS, reportKey, shareKey } from "@/lib/report/constants";
+import { getJob } from "@/lib/report/job";
+import { reportSchema } from "@/lib/report/types";
 
 export async function POST(request: Request): Promise<Response> {
-  const body: unknown = await request.json().catch(() => null);
-  const parsed = shareBody.safeParse(body);
-  if (!parsed.success) return Response.json({ error: "invalid input" }, { status: 400 });
-  return notImplemented();
+  try {
+    const body: unknown = await request.json().catch(() => null);
+    const parsed = shareBody.safeParse(body);
+    if (!parsed.success) return errorResponse(new ApiError("INVALID_INPUT"));
+
+    // Sharing needs the shared cache; on Vercel without Redis the UI falls back to download-only (plan 5.6).
+    const sharingOff = isVercelEnv(process.env) && getCacheMode() !== "redis";
+    if (sharingOff) {
+      return errorResponse(new ApiError("CACHE_UNAVAILABLE", "Sharing is off on this deployment. You can still download the card."));
+    }
+
+    const cache = getCache();
+    const job = await getJob(parsed.data.jobId);
+    if (job === null) return errorResponse(new ApiError("JOB_NOT_FOUND"));
+    if (job.status !== "done") return errorResponse(new ApiError("REPORT_NOT_READY"));
+
+    const stored = await cache.get(reportKey(job.address));
+    const report = reportSchema.safeParse(stored);
+    if (!report.success) return errorResponse(new ApiError("REPORT_NOT_READY"));
+
+    const shareId = randomBytes(9).toString("base64url");
+    await cache.set(shareKey(shareId), buildSharePayload(report.data, Date.now()), SHARE_TTL_SECONDS);
+    return Response.json({ shareId });
+  } catch (err) {
+    return toErrorResponse(err);
+  }
 }

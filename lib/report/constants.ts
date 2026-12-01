@@ -1,0 +1,78 @@
+// One home for every name and default that governs report jobs, limits and TTLs.
+// Env names are read through `readLimits`; nothing here holds a secret.
+
+export const REPORT_YEAR = 2026;
+
+export const STAGE_NAMES = ["classify", "fetch-events", "normalize", "price", "metrics", "render"] as const;
+
+export const LOCK_TTL_SECONDS = 30;
+export const JOB_TTL_SECONDS = 60 * 60 * 24;
+export const REPORT_TTL_SECONDS = 60 * 60 * 24 * 7;
+/** Plan 5.6 proposal: 90 days. */
+export const SHARE_TTL_SECONDS = 60 * 60 * 24 * 90;
+export const RATE_WINDOW_SECONDS = 60 * 60;
+export const BREAKER_TTL_SECONDS = 60 * 60 * 48;
+
+/** The breaker holds back `judgingWeekReserve` calls per day until this instant (Dec 15 2026 00:00 UTC). */
+export const JUDGING_WEEK_START_MS = Date.UTC(2026, 11, 15, 0, 0, 0);
+
+export interface ReportLimits {
+  readonly startsPerHour: number;
+  readonly stepsPerHour: number;
+  readonly dailyCoingeckoCallBudget: number;
+  readonly judgingWeekReserve: number;
+  readonly demoWallets: readonly string[];
+}
+
+export const DEFAULT_LIMITS: ReportLimits = {
+  startsPerHour: 10,
+  stepsPerHour: 120,
+  dailyCoingeckoCallBudget: 5000,
+  judgingWeekReserve: 1000,
+  demoWallets: [],
+};
+
+export const ENV_NAMES = {
+  startsPerHour: "START_LIMIT_PER_HOUR",
+  stepsPerHour: "STEP_LIMIT_PER_HOUR",
+  dailyCoingeckoCallBudget: "DAILY_COINGECKO_CALL_BUDGET",
+  judgingWeekReserve: "JUDGING_WEEK_RESERVE",
+  demoWallets: "DEMO_WALLETS",
+} as const;
+
+type Env = Readonly<Record<string, string | undefined>>;
+
+function readCount(env: Env, name: string, fallback: number): number {
+  const raw = env[name];
+  if (raw === undefined || raw.trim() === "") return fallback;
+  const n = Number(raw);
+  const isUsable = Number.isFinite(n) && n >= 0;
+  return isUsable ? Math.floor(n) : fallback;
+}
+
+export function readLimits(env: Env): ReportLimits {
+  const demo = (env[ENV_NAMES.demoWallets] ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => s !== "");
+  return {
+    startsPerHour: readCount(env, ENV_NAMES.startsPerHour, DEFAULT_LIMITS.startsPerHour),
+    stepsPerHour: readCount(env, ENV_NAMES.stepsPerHour, DEFAULT_LIMITS.stepsPerHour),
+    dailyCoingeckoCallBudget: readCount(env, ENV_NAMES.dailyCoingeckoCallBudget, DEFAULT_LIMITS.dailyCoingeckoCallBudget),
+    judgingWeekReserve: readCount(env, ENV_NAMES.judgingWeekReserve, DEFAULT_LIMITS.judgingWeekReserve),
+    demoWallets: demo,
+  };
+}
+
+export function jobKey(jobId: string): string {
+  return `job:${jobId}`;
+}
+export function lockKey(jobId: string): string {
+  return `lock:job:${jobId}`;
+}
+export function reportKey(address: string): string {
+  return `report:${address}:${REPORT_YEAR}`;
+}
+export function shareKey(shareId: string): string {
+  return `share:${shareId}`;
+}

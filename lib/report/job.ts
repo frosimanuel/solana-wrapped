@@ -1,0 +1,233 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import { getBreakerState, isDemoWallet, recordCoingeckoCalls } from "@/lib/api/breaker";
+import { ApiError } from "@/lib/api/errors";
+import { ensureCacheReady, getCache, getCacheMode, isVercelEnv, type CacheMode } from "@/lib/cache";
+import type { Cache } from "@/lib/cache/types";
+import {
+  JOB_TTL_SECONDS,
+  LOCK_TTL_SECONDS,
+  REPORT_TTL_SECONDS,
+  STAGE_NAMES,
+  jobKey,
+  lockKey,
+  readLimits,
+  reportKey,
+  type ReportLimits,
+} from "./constants";
+import { createDiagnostics, emptyDiagnostics, logJobFinished } from "./diagnostics";
+import {
+  reportSchema,
+  type JobState,
+  type PublicJobState,
+  type Stage,
+  type StageContext,
+  type StageName,
+  type StageOutput,
+} from "./types";
+
+export interface JobDeps {
+  readonly cache: Cache;
+  readonly mode: CacheMode;
+  readonly env: Readonly<Record<string, string | undefined>>;
+  readonly now: () => number;
+  readonly stages: readonly Stage[];
+  readonly limits: ReportLimits;
+  readonly ensureReady: () => Promise<void>;
+}
+
+/**
+ * Stubs that only record diagnostics. TODO wiring lane: replace each `run` with the real
+ * implementation (classify: Stage 0b, fetch-events: Helius, normalize, price, metrics, render).
+ */
+function stubStage(name: StageName): Stage {
+  return { name, async run(): Promise<StageOutput> {
+    return { data: { stub: true } };
+  } };
+}
+
+export const defaultStages: readonly Stage[] = STAGE_NAMES.map(stubStage);
+
+export function defaultDeps(): JobDeps {
+  return {
+    cache: getCache(),
+    mode: getCacheMode(),
+    env: process.env,
+    now: Date.now,
+    stages: defaultStages,
+    limits: readLimits(process.env),
+    ensureReady: ensureCacheReady,
+  };
+}
+
+export function toPublicState(state: JobState): PublicJobState {
+  const { outputs: _outputs, ...rest } = state;
+  void _outputs;
+  return rest;
+}
+
+function currentStageName(stages: readonly Stage[], index: number): StageName | null {
+  return stages[index]?.name ?? null;
+}
+
+function buildState(
+  base: Pick<JobState, "jobId" | "address" | "createdAt">,
+  patch: Pick<JobState, "status" | "nextStage" | "outputs" | "diagnostics" | "updatedAt"> & Partial<JobState>,
+  stages: readonly Stage[],
+): JobState {
+  return {
+    ...base,
+    ...patch,
+    progress: { done: patch.nextStage, total: stages.length, current: currentStageName(stages, patch.nextStage) },
+  };
+}
+
+export async function getJob(jobId: string, deps: JobDeps = defaultDeps()): Promise<JobState | null> {
+  return deps.cache.get<JobState>(jobKey(jobId));
+}
+
+export async function startJob(
+  address: string,
+  deps: JobDeps = defaultDeps(),
+): Promise<{ readonly jobId: string; readonly state: JobState }> {
+  const needsRedis = isVercelEnv(deps.env) && deps.mode !== "redis";
+  if (needsRedis) throw new ApiError("JOBS_UNAVAILABLE");
+  await deps.ensureReady();
+
+  const now = deps.now();
+  const cached = await deps.cache.get(reportKey(address));
+  const jobId = randomUUID();
+  const base = { jobId, address, createdAt: now };
+
+  if (cached !== null) {
+    const state = buildState(
+      base,
+      { status: "done", nextStage: deps.stages.length, outputs: {}, diagnostics: emptyDiagnostics(), updatedAt: now, cached: true },
+      deps.stages,
+    );
+    await deps.cache.set(jobKey(jobId), state, JOB_TTL_SECONDS);
+    return { jobId, state };
+  }
+
+  if (!isDemoWallet(address, deps.limits)) {
+    const breaker = await getBreakerState({ cache: deps.cache, limits: deps.limits, now });
+    if (breaker.tripped) throw new ApiError("BUDGET_EXHAUSTED");
+  }
+
+  const state = buildState(
+    base,
+    { status: "running", nextStage: 0, outputs: {}, diagnostics: emptyDiagnostics(), updatedAt: now },
+    deps.stages,
+  );
+  await deps.cache.set(jobKey(jobId), state, JOB_TTL_SECONDS);
+  return { jobId, state };
+}
+
+function describeFailure(err: unknown): { code: string; message: string } {
+  if (err instanceof ApiError) return { code: err.code, message: err.message };
+  // Raw error text can carry URLs or keys; never store it.
+  return { code: "STAGE_FAILED", message: "This step failed. Please try again." };
+}
+
+async function runStage(state: JobState, stage: Stage, deps: JobDeps): Promise<JobState> {
+  const diagnostics = createDiagnostics(state.diagnostics);
+  const before = diagnostics.snapshot();
+  const started = deps.now();
+  const ctx: StageContext = {
+    jobId: state.jobId,
+    address: state.address,
+    outputs: state.outputs,
+    cache: diagnostics.instrumentCache(deps.cache),
+    env: deps.env,
+    diagnostics,
+    now: deps.now,
+  };
+
+  let output: StageOutput = {};
+  let failure: { code: string; message: string } | undefined;
+  try {
+    output = await stage.run(ctx);
+  } catch (err) {
+    failure = describeFailure(err);
+  }
+
+  if (failure === undefined && output.report !== undefined) {
+    const parsed = reportSchema.safeParse(output.report);
+    if (parsed.success) {
+      await deps.cache.set(reportKey(state.address), parsed.data, REPORT_TTL_SECONDS);
+    } else {
+      failure = { code: "REPORT_INVALID", message: "The report could not be built. Please try again." };
+    }
+  }
+
+  for (const provider of ["coingecko", "helius"] as const) {
+    diagnostics.addCalls(provider, output.calls?.[provider] ?? 0);
+    diagnostics.addCredits(provider, output.credits?.[provider] ?? 0);
+  }
+  const ms = Math.max(0, deps.now() - started);
+  if (failure !== undefined) {
+    diagnostics.recordStage({ name: stage.name, ms, status: "error", error: failure });
+  } else {
+    diagnostics.recordStage({ name: stage.name, ms, status: output.status ?? "ok" });
+  }
+  const after = diagnostics.snapshot();
+
+  const coingeckoSpent = after.calls.coingecko - before.calls.coingecko;
+  if (!isDemoWallet(state.address, deps.limits)) {
+    await recordCoingeckoCalls(deps.cache, coingeckoSpent, deps.now());
+  }
+
+  const base = { jobId: state.jobId, address: state.address, createdAt: state.createdAt };
+  const updatedAt = deps.now();
+  if (failure !== undefined) {
+    return buildState(base, { status: "error", nextStage: state.nextStage, outputs: state.outputs, diagnostics: after, updatedAt, error: failure }, deps.stages);
+  }
+
+  const outputs =
+    output.data === undefined ? state.outputs : { ...state.outputs, [stage.name]: output.data };
+  const nextStage = output.repeat === true ? state.nextStage : state.nextStage + 1;
+  const isLast = nextStage >= deps.stages.length;
+  const finished = isLast || output.done === true;
+  return buildState(
+    base,
+    {
+      status: finished ? "done" : "running",
+      nextStage: finished ? deps.stages.length : nextStage,
+      outputs,
+      diagnostics: after,
+      updatedAt,
+    },
+    deps.stages,
+  );
+}
+
+/**
+ * Advance one stage. The step is a claim on `lock:job:{id}` (SET NX, 30 s lease); a racing or
+ * duplicate call gets the current state back and spends nothing. A claim whose function timed out
+ * becomes retryable when the lease expires.
+ */
+export async function stepJob(jobId: string, deps: JobDeps = defaultDeps()): Promise<JobState> {
+  const first = await deps.cache.get<JobState>(jobKey(jobId));
+  if (first === null) throw new ApiError("JOB_NOT_FOUND");
+  if (first.status !== "running") return first;
+
+  const claimed = await deps.cache.setIfAbsent(lockKey(jobId), deps.now(), LOCK_TTL_SECONDS);
+  if (!claimed) return first;
+
+  try {
+    // Re-read: a previous holder may have finished between our read and our claim.
+    const current = (await deps.cache.get<JobState>(jobKey(jobId))) ?? first;
+    if (current.status !== "running") return current;
+    const stage = deps.stages[current.nextStage];
+    if (stage === undefined) return current;
+
+    const next = await runStage(current, stage, deps);
+    await deps.cache.set(jobKey(jobId), next, JOB_TTL_SECONDS);
+    if (next.status !== "running") {
+      logJobFinished({ jobId, address: next.address, status: next.status, diagnostics: next.diagnostics });
+    }
+    return next;
+  } finally {
+    await deps.cache.delete(lockKey(jobId));
+  }
+}
