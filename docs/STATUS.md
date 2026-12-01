@@ -4,13 +4,14 @@ Living tracker. The orchestrator updates it at the end of every turn that moved 
 Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 1.
 
 ## Now
-- [ ] Helius probe once `HELIUS_API_KEY` is in `.env` (details under Next)
-
-## Next
+- [ ] `plan-ceo-review` then `plan-eng-review` via subagents on `docs/plans/2026-12-01-mvp-plan.md`, when
+  cube asks. Orchestrator answers the reviewers from VISION; open product calls listed in plan §9 and §10.
 - [ ] Helius probe once `HELIUS_API_KEY` is in `.env`: `getTransactionsForAddress` depth, Parsed Events on
   pump.fun / Meteora / Jupiter swaps, free-plan access, credits per call → `docs/research/helius-probe-*.md`
-- [ ] Write the plan → `docs/plans/`; run `plan-ceo-review` then `plan-eng-review` via subagents
-- [ ] Scaffold the app (stack per D-004, locked at plan review)
+
+## Next
+- [ ] Lock the stack (D-004 follow-up; orchestrator recommends Next.js 16.x, plan §5.8)
+- [ ] Scaffold the app
 - [ ] GitHub repo (subagent, when cube asks)
 
 ## Waiting on cube
@@ -18,7 +19,7 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 1.
 - One or two of your own Solana wallet addresses for testing (public data, fine to paste). The probe used
   bot wallets only; a retail wallet with pump.fun bonding-curve buys is the missing test case.
 - CoinGecko dashboard: credit delta after the 84 probe calls on 2026-12-01 (the API exposes no credit
-  headers). Mix was about 37 wallet-trades calls, 30 token/OHLCV calls, 17 other.
+  headers). The call mix is in the probe report, Verdict 3.
 - GitHub target: personal account `frosimanuel` or an org? Public from day one (judges must run it)?
 - AWS dev server access details, when we get to reviewed plans
 
@@ -36,6 +37,8 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 1.
 - 2026-12-01 · D-006: CoinGecko ↔ Helius split recorded
 - 2026-12-01 · `docs/research/why-both.md` v1 (feature map, CoinGecko gaps with probe evidence, Helius gaps per docs, 11 API requests)
 - 2026-12-01 · Initial commit on `main`
+- 2026-12-01 · MVP plan draft `docs/plans/2026-12-01-mvp-plan.md` (9 sections, day-by-day to Dec 15) with
+  orchestrator review notes in §10. Ready for `plan-ceo-review`.
 
 ## Agents log
 | Date | Agent | Task | Output |
@@ -46,3 +49,4 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 1.
 | 2026-12-01 | general-purpose | Helius API research | `docs/research/helius-api.md`, 122 lines, docs only (no key yet). |
 | 2026-12-01 | api-prober | CoinGecko probe, budget 120 calls | 84 calls, `docs/research/coingecko-probe-2026-12-01.md` (116 lines), `scripts/probe-coingecko.sh`. Raw JSON in session scratchpad. |
 | 2026-12-01 | fast-worker | `why-both.md` draft | `docs/research/why-both.md`, 130 lines, reviewed by orchestrator (one heading made factual). Flagged: CONTEXT percentile estimate of ~70k calls is optimistic for dense wallets. |
+| 2026-12-01 | general-purpose | MVP plan draft | `docs/plans/2026-12-01-mvp-plan.md`, 360 lines, read in full by the orchestrator. Three riskiest assumptions: Helius unprobed, SOL candle denomination, percentile bot filter. Orchestrator added §10. |

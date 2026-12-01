@@ -108,7 +108,7 @@ CoinGecko:
 
 ## What we would want from the CoinGecko API
 
-1. A price-at-timestamp endpoint for Solana tokens. Evidence: none exists; we page OHLCV at about 183 day candles per call (WIF 183, 182, 184).
+1. A price-at-timestamp endpoint for Solana tokens addressed by mint. `coins/{id}/history` and `coins/{id}/market_chart/range` exist for coins that have a CoinGecko id, but the long tail has no id; for those we page onchain OHLCV at about 183 day candles per call (WIF 183, 182, 184).
 2. Batch OHLCV, or `tokens/multi` outside Enterprise. Evidence: `tokens/multi` is Enterprise only (CONTEXT); a wallet with many tokens costs one OHLCV call series per token.
 3. Bonding-curve (pre-graduation) trade and OHLCV indexing for graduated pump.fun tokens. Evidence: GROKTIMUS earliest candle is the graduation hour, bonding pool `2vMbS9...` has 1 candle and empty trades; 0 of 4,030 wallet trades are `pump-fun`.
 4. Credit and rate-limit response headers. Evidence: none of 84 responses carried one.
