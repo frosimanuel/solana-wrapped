@@ -7,7 +7,7 @@ Status: draft v1, 2026-12-01. Run top to bottom on the morning of Dec 12 or 13 2
 - [ ] Slides 2, 6, 7, 8, 11, 12 render with real data (shots 4 to 8) [slides-ui, pricing-engine, graveyard-metrics]
 - [ ] Provenance drawer "How we computed this" on every number, desktop Sheet (shot 7) [slides-ui]
 - [ ] Percentile artifact committed: 1,000-wallet sample, method, collection date (shot 7) [percentile-sample, AWS run]
-- [ ] Share card plus share page working, footer "Data by CoinGecko" on the image (shot 8) [share-card]
+- [ ] Share card plus share page working, footer "Powered by" + CoinGecko API logo on the image (shot 8) [share-card]
 - [ ] Wallet connect, read-only, works with the test wallet on mobile frame (shot 9) [wallet-connect]
 - [ ] Helius stage live, so wallet A returns its full trade list (shot 10 claim) [helius-stage]
 - [ ] `?demo=1` loads baked reports and works with no keys [fixtures]
@@ -23,7 +23,7 @@ Status: draft v1, 2026-12-01. Run top to bottom on the morning of Dec 12 or 13 2
 - [ ] cube's own wallet is not shown unless cube agrees.
 
 ## What to verify on screen, every shot
-- [ ] "Data by CoinGecko" visible on every slide and on the share card.
+- [ ] "Powered by" + CoinGecko API logo visible on every slide and on the share card.
 - [ ] Browser console is empty (no red errors, no failed requests) before and after each take.
 - [ ] No secrets visible: no `.env`, no API keys in the URL bar, DevTools network tab closed, no key in terminal behind the window.
 - [ ] No private addresses: only the two demo wallets, shown short (`Ab3d...x9Qz`) wherever the app shortens them. Do not paste or show any other wallet, no real names, no exchange or friend wallets.

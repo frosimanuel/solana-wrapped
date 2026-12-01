@@ -14,6 +14,9 @@ Contrast numbers below were computed with the WCAG 2.x relative-luminance formul
   7 graveyard, 8 percentile, 9 airdrops-and-fees, 10 sol-story, 11 closing-card, 12 share-card.
   Slides whose data is missing render their empty state (never skipped silently, except 9 which may be
   dropped when both airdrops and fees are absent; dot count then drops to 11).
+- **Zero-activity deck (D-014).** A wallet with no trades in the period gets 3 slides, not 12: intro, a "nothing
+  happened this year" slide (the totals empty state), and the closing card. The dot count is 3. The best moment is
+  picked by `punchlines.md` priority, then magnitude; the UI shows only missed or dodged counterfactuals.
 - **Advance.** Tap right 65% of the card = next, left 35% = previous. Horizontal swipe (threshold 48 px or
   velocity 0.3 px/ms). Keyboard: ArrowRight / Space / Enter = next, ArrowLeft = previous, Home / End,
   `Esc` closes the drawer, `i` opens the drawer of the current slide. No auto-advance (judges read at
@@ -31,8 +34,10 @@ Contrast numbers below were computed with the WCAG 2.x relative-luminance formul
 - **Reduced motion.** Under `prefers-reduced-motion: reduce`: no enter animation, no number count-up,
   slide change is an instant swap (opacity only, 0 ms), backdrop glow static. Information is identical.
 - **Attribution.** Every slide, same position: fixed footer line inside the card, bottom, above the safe
-  area: `Data by CoinGecko` 12 px / 16 line-height, weight 500, color `text-2` (7.93:1 on bg), centered,
-  with a 44 px-tall link to coingecko.com in a new tab (the link wraps the text, `rel="noopener"`).
+  area: the prefix "Powered by" (D-015) 12 px / 16 line-height, weight 500, color `text-2` (7.93:1 on bg) plus the official
+  CoinGecko API logo lockup (`public/brand/coingecko-api-lockup.svg`, 16 px high), centered, both inside one 44 px-tall link
+  to the URL in `lib/content/attribution.ts` in a new tab (`rel="noopener"`). Where only text fits, the full text
+  "Powered by CoinGecko API". Both come from the one constant in `lib/content/attribution.ts`, never a literal.
   Footer never overlaps content: slide body has `pb-14`. On the share card it is part of the image
   (section 4). Footer is part of `StoryShell`, so no slide can forget it.
 - **Provenance trigger.** Info icon (lucide `Info`, 20 px glyph in a 44 px button) top-right of the hero
@@ -66,7 +71,7 @@ looked for and the window), and uses `text-2` for the sentence. Never show 0, N/
 |                                    |
 |  Jan 1 to Dec 1. Year still open.  |  t-sm, text-2
 |  [ Start  > ]                      |  Button, 48 px high
-| Data by CoinGecko                  |
+| Powered by [CG API logo]           |
 ```
 Hero: the words "Your 2026" at `t-hero` (this is the one slide whose hero is text). Punchline: none.
 Empty: "No 2026 activity" state (section 6), no Start button, offers "Try an example wallet".
@@ -81,7 +86,7 @@ Animation: headline lines rise with the shared stagger. Drawer: window and what 
 |  ------------------------------    |
 |  $182k  volume     SOL  top token  |  2 stat tiles, t-xl value, t-sm label
 |  P: "You swapped more than a day"  |
-| Data by CoinGecko                  |
+| Powered by [CG API logo]           |
 ```
 Hero: swap count, `t-hero`, tabular numerals. Secondary: distinct tokens, USD volume (3 significant
 digits, "$182k"), most-traded token as `TokenChip`. Punchline under the tiles. Empty: "0 swaps".
@@ -288,7 +293,7 @@ flexbox only, no `grid`, no CSS variables (inline hex from the same token file),
 |  "Sold WIF 4 days before a 10x."                        |
 |  [ 184 swaps ] [ 37 tokens ] [ Top 12% ]                |
 |  Top 12% of 1,000 sampled wallets, by realized profit   |
-|  Data by CoinGecko                solanawrapped.app/xxxx|
+|  Powered by [CG API logo]         solanawrapped.app/xxxx|
 ```
 ### 1080x1920 story
 ```
@@ -297,14 +302,14 @@ flexbox only, no `grid`, no CSS variables (inline hex from the same token file),
 |  [BEST MOMENT, 120 px, up to 5 lines]   |
 |  [chip][chip][chip]  stacked, 1 per row |
 |  Top 12% of 1,000 sampled wallets       |
-|  Data by CoinGecko                      |  bottom 260 px kept clear for the story UI
+|  Powered by [CG API logo]             |  bottom 260 px kept clear for the story UI
 |  solanawrapped.app/xxxx                 |
 ```
 - **Fields (all required except where noted).** Address shortened to first 4 and last 4 with an ellipsis
   character (`Hq48…cR3e`); year with "so far" until Dec 31; the one best moment (the single punchline with
   the highest priority, chosen by the report, one sentence); 3 stat chips (swaps, tokens, one of
   top-token / best percentile); percentile line with sample size and "sampled" wording (hidden if the
-  wallet has under 5 swaps, replaced by nothing, no placeholder); attribution `Data by CoinGecko` at
+  wallet has under 5 swaps, replaced by nothing, no placeholder); attribution "Powered by" + the logo lockup (24 px high on the 1200 px OG card) at
   `t-xs` equivalent (24 px on 1200 wide so it stays 12 px when a feed scales it down to ~600 px); site URL.
 - **Never on it.** Full PnL table, any list longer than 3 items, raw numbers with more than 3 significant
   digits ("$4.2k", "184", not "$4,213.87"), the full address, token logos fetched from remote URLs,
@@ -317,7 +322,7 @@ flexbox only, no `grid`, no CSS variables (inline hex from the same token file),
   three files at about 40 KB each = ~120 KB, hard cap 300 KB total. No raster images, no remote images.
   Wordmark dot is a CSS square. JSX and inline styles < 20 KB. Expected total ~150 KB; fail the build
   step in `scripts/` (check script) if `assets/fonts` exceeds 300 KB. Alt text: "Solana Wrapped card
-  for Hq48…cR3e: <best moment>. Data by CoinGecko."
+  for Hq48…cR3e: <best moment>. Powered by CoinGecko API."
 
 ## 5. Components
 
@@ -427,3 +432,15 @@ type ProvenanceDrawerProps = {
    id a short opaque slug or the address?
 4. Story variant 1080x1920: ship in the first release, or only 1200x630 (the story is a Should-level extra)?
 5. Light share-card variant (plan Should #5): confirm it stays out of scope for the build window so no light tokens are built.
+
+### OG rendering notes (share-card lane, 2026-12-02)
+- Implementation: `lib/card/model.ts` (pure payload to `CardModel`), `lib/card/render.tsx` (Satori tree),
+  `lib/card/respond.tsx` (`ImageResponse`, cache headers, fallback), `app/s/[shareId]/opengraph-image.tsx`.
+  `pnpm tsx scripts/render-card.ts [demo.png] [fallback.png]` renders both offline (ImageResponse runs outside Next).
+- Fonts actually loaded: Bricolage Grotesque 700 and Geist 600 only (244,132 bytes, unsubsetted; no fonttools on the
+  machine). Geist 400 is not loaded, so body text on the card renders at 600. Cap in tests: 300 KB.
+- Numerals check (D-012): "1,284", "$4.2K", "3.4x" and 0 to 9 in Bricolage 700 render evenly at 128 to 168 px,
+  so Option A stays. Triangles for gain/loss are inline SVG, not font glyphs.
+- Headline priority: percentile (hidden under 5 swaps), then counterfactual multiple, then swaps, then graveyard count.
+  The payload has no punchline text, so "best moment sentence" from the layout sketch is not on the card yet.
+- No site URL on the card (domain not decided). Story variant (1080x1920) not built.

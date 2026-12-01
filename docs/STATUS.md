@@ -1,29 +1,25 @@
 # Status
 
 Living tracker. The orchestrator updates it at the end of every turn that moved something.
-Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 1 (night).
+Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 1 (late night).
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-Wave 3 lanes running locally (the AWS runtime did not answer; see Waiting on cube):
-- [ ] `wiring-server` → real stages into `defaultStages`, one event model in `lib/events/types.ts`,
-  `Report` with slide data, demo reports served from `fixtures/report/`, `pnpm demo:bake` (live-gated),
-  end-to-end job test on fixtures.
-- [ ] `ui-wiring` → poll loop on `/w/[address]`, honest loading lines per stage, error states per code,
-  `?demo=1`, connect chip, share and download buttons, `app/layout.tsx` fonts + dark class.
-- [ ] `og-card` → `app/s/[shareId]/opengraph-image.tsx` 1200×630 from `SharePayload`, Option A fonts with
-  the numerals check (Option B fallback), attribution test, PNG rendered for the orchestrator to look at.
-- [ ] `attribution-check` → raw fetch of the CoinGecko attribution guide, Builder Kit and the Earn listing →
-  `docs/research/attribution-and-submission.md`.
+Wave 3 landed and is committed (attribution `678b9db`, server wiring `37b6f88`, OG card `0ea261e`,
+UI wiring, docs). The app builds and runs end to end on fixtures. Nothing is running right now.
 
 ## Next (from the finish map, in order)
-- [ ] Verify wave 3 (own test runs, count diff, secret grep), commit per lane, `/code-review` on wiring
+- [ ] `/code-review` on the wiring commits (37b6f88..HEAD); fix what it finds
 - [ ] Live smoke on two wallets (orchestrator, keys from `.env`), then `pnpm demo:bake` for `DEMO_WALLETS`
+      and commit `fixtures/report/<address>.json` (required: the key stops on Dec 31)
 - [ ] GitHub repo (subagent, the moment cube says which account) → unblocks Vercel, AWS, `/verify`
 - [ ] Skeleton deploy on Vercel + Upstash by **Dec 3**; measure Redis commands per job
 - [ ] Sampler measurements Dec 3 (100-call slice), run Dec 5 to 7 (AWS or local-small), artifact Dec 8
-- [ ] README for judges: outline Dec 2, draft Dec 7 with screenshots from the deployed app
-- [ ] why-both v3 with real-run numbers; design doc amended for the 3-slide zero-activity deck (D-014)
+- [ ] Decide the CoinGecko-only fallback (no Helius key): wire it or drop the banner and the flag
+- [ ] README: screenshots from the deployed app (Dec 7); resolve the remaining `TODO(verify)` and
+      `TODO(submit)` markers; the "if you had held SOL" definition, tip detection (always 0) and the
+      one-credit-per-call assumption need a decision before the numbers go on a slide
+- [ ] why-both v3 with real-run numbers (parser saving on real wallets, not only the 16-tx fixture)
 - [ ] cNFT go/no-go Dec 10; demo video rehearsal Dec 12, record Dec 13; submit Dec 14
 - [ ] gstack upgrade available (1.99.0.0 → 1.106.1.0); run `/gstack-upgrade` in an interactive session
 
@@ -39,7 +35,7 @@ Wave 3 lanes running locally (the AWS runtime did not answer; see Waiting on cub
 - Open the Earn submit form once (login) and paste the field list (Dec 3).
 - Upstash free-tier limits as shown in your console; spending OK for Vercel Pro or paid Upstash only if
   free limits fail.
-- D-013 / D-014 override if you disagree with any answer.
+- D-013 / D-014 / D-015 override if you disagree with any answer (D-015 changed the attribution text).
 
 ## Done
 - 2026-12-01 · `CONTEXT.md` handoff; `CLAUDE.md`, `docs/VISION.md`, `docs/DECISIONS.md`, `docs/STATUS.md`
@@ -48,9 +44,13 @@ Wave 3 lanes running locally (the AWS runtime did not answer; see Waiting on cub
 - 2026-12-01 · Next.js 16 scaffold (`de5cdd7`); MVP plan CEO + ENG cleared (`70235b6`, `372084b`);
   why-both v2; wallet connect (`2d40355`); VISION entry for the finish map (`b94981e`)
 - 2026-12-01 · Wave 2 verified and committed: job pipeline `24a78f4`, Helius stages `e04d2ad`,
-  graveyard/totals/percentile `43da529`, slides `fd140b8`, pricing `be43ebc`. Whole repo after the five:
-  typecheck 0, test 48 files / 450 tests, lint 0 (`/Users/cube/casa/solana-wrapped`, `main`).
-- 2026-12-01 · Finish map (626 lines) and demo video plan (`docs/demo/`, 4 files, 2:30 script); D-014.
+  graveyard/totals/percentile `43da529`, slides `fd140b8`, pricing `be43ebc` (450 tests).
+- 2026-12-01 · Finish map (626 lines) and demo video plan (`docs/demo/`, 4 files, 2:30 script); D-014
+  (`571584b`).
+- 2026-12-01 · Wave 3 verified and committed: attribution D-015 + official logo `678b9db`, server wiring
+  `37b6f88`, OG/Twitter image `0ea261e`, UI wiring, docs sync and README draft. Whole repo after wave 3:
+  typecheck 0, test 66 files / 586 tests, lint 0, `pnpm build` exit 0
+  (`/Users/cube/casa/solana-wrapped`, `main`). Secret grep: no key-shaped strings.
 - 2026-12-01 · `/verify` still cannot run: no `origin` remote. Gates run by hand.
 
 ## Agents log
@@ -60,4 +60,10 @@ Wave 3 lanes running locally (the AWS runtime did not answer; see Waiting on cub
 | 2026-12-01 | fast-worker `port-helius-tests` | Port old client tests to the new API | 7 → 7 tests, green |
 | 2026-12-01 | general-purpose `finish-map` | Master plan | `docs/plans/2026-12-02-finish-map.md`, 11 contradictions listed |
 | 2026-12-01 | general-purpose `demo-video` | Script, storyboard, recording plan, checklist | `docs/demo/`, 289 lines |
-| 2026-12-01 | general-purpose ×4 | Wave 3: wiring-server, ui-wiring, og-card, attribution-check | running |
+| 2026-12-01 | general-purpose `wiring-server` | Real stages, demo reports, bake, route contract | 9 new test files, 588 tests at its end |
+| 2026-12-01 | general-purpose `ui-wiring` | Poll loop, landing, share, connect chip, layout | lint 0, smoke build left to orchestrator |
+| 2026-12-01 | general-purpose `og-card` | OG/Twitter image, card model, fonts, PNG review | 33 tests, 3 PNGs reviewed |
+| 2026-12-01 | general-purpose `attribution-check` | Raw fetch of guide, Builder Kit, listing | `docs/research/attribution-and-submission.md` |
+| 2026-12-01 | general-purpose `readme-draft` | Judge-facing README | `README.md` 233 lines, TODO markers kept |
+| 2026-12-01 | general-purpose `brand-kit` | Official logo files, rules | `public/brand/`, `docs/research/coingecko-brand-kit.md` |
+| 2026-12-01 | fast-worker `docs-sync` | D-014/D-015 wording in copy, design, demo docs | 5 files, 0 old literals left |

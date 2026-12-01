@@ -1,7 +1,7 @@
 # Slide copy, landing, loading and errors
 
 Status: draft v1, 2026-12-01. Companion to `punchlines.md` (placeholders and number formats are defined there).
-Every slide, the landing page and the share card carry a small footer line: **Data by CoinGecko**. Leave room for it
+Every slide, the landing page and the share card carry a small footer line: **Powered by CoinGecko API** (D-015; on slides and cards the prefix "Powered by" plus the logo lockup in one link, as text only where no logo fits). Leave room for it
 (one line, small type, bottom of the slide, above the safe area on mobile). Period label `{period}` is "2026" once the
 year is over and "2026 so far" until Dec 31. The drawer is the "How we computed this" panel one tap away; each drawer is
 two sentences and names its sources in words. Prices always come from CoinGecko's daily history; the transaction list comes from
@@ -25,7 +25,7 @@ multiples `3.4x`; dates `March 14`; percent `62%`; addresses `Ab3d...x9Qz` (firs
 - Sub-line: Trades, tokens and dollars moved. The big picture before the stories.
 - Fields: trades `1,284 trades`; tokens `37 tokens`; volume `$1.2K traded`; most-traded token `{topToken}`; fees line is on slide 9, not here. Punchline from the `totals` pool.
 - Drawer: A trade is one swap of one token for another, counted once even if it went through several steps. Dollar amounts use CoinGecko's daily prices for each token on the day you traded.
-- Empty state: No trades in {period}. (Shows a `totals-zero-*` punchline and the closing card only.)
+- Empty state: No trades in {period}. (Zero-activity deck, D-014: intro, this empty state and the closing card, 3 slides.)
 
 ### 3. busiest-day
 - Headline: Your busiest day
@@ -93,7 +93,7 @@ multiples `3.4x`; dates `March 14`; percent `62%`; addresses `Ab3d...x9Qz` (firs
 ### 12. share-card
 - Headline: Your share card
 - Sub-line: One moment, ready to post. Only a short address shows on the image.
-- Fields: one punchline (best moment by default, see `punchlines.md` Rules 2 and 3); up to three stats; short address `Ab3d...x9Qz`; period `{period}`; "Data by CoinGecko"; a moment picker (list of punchlines from the slides); light and dark variants if built.
+- Fields: one punchline (best moment by default, see `punchlines.md` Rules 2 and 3); up to three stats; short address `Ab3d...x9Qz`; period `{period}`; "Powered by" + CoinGecko API logo; a moment picker (list of punchlines from the slides); light and dark variants if built.
 - Drawer: The card is a picture made from the numbers on your slides, using your transactions from the Solana chain and CoinGecko's daily prices. We keep only the card image and its share page so the link can preview, and nothing else about you.
 - Empty state: We could not build a card for this wallet yet. Try another moment or refresh.
 
@@ -107,7 +107,7 @@ multiples `3.4x`; dates `March 14`; percent `62%`; addresses `Ab3d...x9Qz` (firs
 - Connect wallet, in one sentence: Connect a wallet and we fill in your address for you; we only read the address and never ask you to sign or pay.
 - Just paste an address, in one sentence: Or paste any address to see a public wallet, no wallet app needed.
 - Privacy line: Public on-chain data only. We store nothing except your share card.
-- Footer: Data by CoinGecko. For fun, not financial advice.
+- Footer: Powered by CoinGecko API. For fun, not financial advice.
 - Fallback banner (only when no Helius key): Some meme-coin trades from launch sites may be missing, so this report can be a little incomplete.
 
 ## Loading screen (honest progress lines)
@@ -122,6 +122,11 @@ One line per pipeline stage, shown in order, the active one animated. `N` comes 
 
 Under the list: "Busy wallets can take up to a minute. Nothing is stored while we wait." Partial results (call budget reached) use the notice "We priced the top {N} tokens. Smaller ones are left out of the dollar numbers."
 
+Other notices, exact strings from `lib/slides/copy.ts`:
+- Slow job (shown above the loading lines once a job runs past the usual time): "Taking longer than usual. Big wallets can need a few more minutes, and we are still working."
+- Truncated history: "This report covers Jan 1 to {date} only, because the wallet has a very long history."
+- Sharing off (no share link): "Sharing is off right now, so there is no link to copy. You can still download your card as an image."
+
 ## Error copy
 
 Each error has a title, a body and one action.
@@ -133,4 +138,10 @@ Each error has a title, a body and one action.
 | no activity in the period | Nothing to show yet | We found no trades for this wallet in {period}. It may be new, or it may only hold tokens. | Try an example wallet |
 | rate limit hit | We are a little busy | Our data provider asked us to slow down. Give it a minute and we will pick up where we left off. | Retry in 60 seconds |
 | missing API key (judge running locally) | Add your CoinGecko key to run this | The app needs a CoinGecko API key in the `.env` file, copied from `.env.example`. A Helius key is optional and makes the report more complete. | Open the setup steps |
-| network or unknown | Something went wrong on our side | We could not finish your report. Your address is fine, and nothing was stored. | Try again |
+| report expired (`job-expired`) | That report has expired | Reports are only kept for a short while. Start it again and it will be ready in about a minute. | Start again |
+| report not finished (`not-ready`) | Almost there | That report is not finished yet. Give it a moment and check again. | Check again |
+| daily data budget used (`budget-exhausted`) | We hit today's data limit | New wallets are paused until tomorrow so we stay inside our data plan. Saved reports and the demo wallets still work. | Try the demo |
+| service busy (`busy`) | The service is busy right now | Too many people are using it at once. Your address is fine. Try again in a minute. | Try again |
+| new reports off (`jobs-off`) | New reports are off here | This copy of the app has new reports switched off. Saved reports and the demo wallets still work. | Try the demo |
+| slow job (`slow`) | This is taking longer than usual | This wallet has a lot of history. We are still working on it. You can keep waiting, nothing is lost. | Keep waiting |
+| network or unknown (`unknown`) | Something went wrong on our side | We could not finish your report. Your address is fine, and nothing was stored. | Try again |

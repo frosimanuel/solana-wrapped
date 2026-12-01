@@ -30,7 +30,7 @@ App colors seen on screen: ground `#0B0B14`, gain blue `#38BDF8`, loss orange `#
 - Asset: Wallet A, live run (preferred) or an earlier real recording.
 
 ## Shot 4 (10 s, frame D)
-- Frame: Slide 2 (totals). Footer "Data by CoinGecko" stays in frame.
+- Frame: Slide 2 (totals). Footer "Powered by" + CoinGecko API logo stays in frame.
 - Camera or cursor: Cursor off the card. One tap on the right edge at the end.
 - Transition out: The app's own slide advance.
 - Asset: Wallet A, slide 2.
@@ -78,7 +78,7 @@ App colors seen on screen: ground `#0B0B14`, gain blue `#38BDF8`, loss orange `#
 - Asset: README on the deployed branch.
 
 ## Shot 12 (12 s, frame D)
-- Frame: End card: "Solana Wrapped", live URL, repo URL, "Data by CoinGecko".
+- Frame: End card: "Solana Wrapped", live URL, repo URL, "Powered by" + CoinGecko API logo.
 - Camera or cursor: Static. Text fades in. Hold 4 s with the music tail, no voice.
 - Transition out: Fade to black 0.5 s.
 - Asset: Edit graphic. URL and repo are TBD until deploy.
@@ -86,6 +86,6 @@ App colors seen on screen: ground `#0B0B14`, gain blue `#38BDF8`, loss orange `#
 ## Notes
 - Durations sum to 150 s (2:30): 8+6+12+10+20+14+18+9+7+24+10+12.
 - Optional insert, 5 s after shot 7: wallet B, one empty-state line ("No dead tokens. Everything you touched is still trading."). Cut it first if the video runs long.
-- Every slide shot must show the footer "Data by CoinGecko". Check it on each take.
+- Every slide shot must show the footer "Powered by" + CoinGecko API logo. Check it on each take.
 - Record shots 3 to 8 as one continuous run, then cut. One session keeps state consistent.
 - Share-card link preview: use a real X preview screenshot or skip it. No mock-up.
