@@ -5,22 +5,19 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Live at `2a7533b` (Dec 2).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc exit 0; vitest
-exit 0, 110 files, 1103 tests (1100 passed, 3 expected failures: 2 in `tests/lib/design/contrast.test.ts`, 1 in
-`tests/lib/report/demo-fixtures.test.ts` pinning the FKey SOL rounding mismatch), 0 skipped; eslint exit 0. Vercel status
-for `2a7533b` is success (Ready). `scripts/check-prod-honesty.sh` on production exits 0 (14 PASS, 0 failed); the
-landing link is `/w/5FZf…ftiJ` (mihao) and starting it returns the baked demo job, no live job.
-Live since `4bc1621`:
-- the real bake of mihao, FKey and 28K through `pnpm demo:bake` (lane 6, `bc7758e`, D-033). Each has one percentile line
-  from the real 300-wallet sample. Lane spend: 235 CoinGecko and 119 Helius calls.
-- mihao is the example wallet. `DEMO_WALLETS` on Vercel Production is now mihao, FKey and 28K.
-- `demo-report.json` no longer claims 1,000 wallets.
-- what-if hierarchy (lane 13, `ab5cc37`): the top item's amount is the one display figure.
-- the honesty check covers mihao (`2a7533b`).
-Running:
-- `deck-type-scale` (lane 14): off-scale font sizes across the deck, plus two what-if copy fixes.
-- `sol-punchline-rerender` (lane 15): `{vsSol}` uses the same precision as the slide row (FKey says "$238" against a
-  row of "$237.66"), and a zero-call `pnpm demo:rerender` for baked punchlines.
+**Live at `1cec598` (Dec 2).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc exit 0; vitest
+exit 0, 112 files, 1118 tests (1116 passed, 2 expected failures, both in `tests/lib/design/contrast.test.ts`), 0 skipped;
+eslint exit 0. Vercel status for `1cec598` is success (Ready). `scripts/check-prod-honesty.sh` on production exits 0
+(14 PASS, 0 failed).
+Live since `2a7533b`:
+- every deck font size on the style.md scale (lane 14, `1cec598`): punchlines at body 17px; a hero figure is display
+  (96px) while it fits one line at 375, otherwise headline (40px), no step between; `punchlineClassName` is gone.
+  Screens: `docs/media/screens/deck-slide-{1..7}-mihao-{375,1280}.png`.
+- what-if: the compact SOL section no longer repeats the source line; "Also sold:" lists other symbols once.
+- `{vsSol}` follows the Difference row precision (lane 15, `daa851b`): FKey's punchline says $237.66, same as the row.
+  `pnpm demo:rerender` re-renders baked punchline text offline with zero calls.
+Running: lanes 16 `deck-copy-polish`, 17 `ux-flows-leftovers`, 18 `why-both-per-stage` (briefs in
+`docs/plans/next-lanes.md`).
 Fk42 engine re-check stays optional (after Dec 3 UTC).
 
 Handoff (D-028). Wave 6 ran fifteen lanes from 01:30 to 02:10 UTC on Dec 2 and landed: per-buy SOL and dodged

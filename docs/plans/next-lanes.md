@@ -67,8 +67,11 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 11 | `video-record` | Dec 13 | sonnet |
 | 12 | `final-scan` | Dec 14, on the commit that will be submitted | sonnet |
 | 13 | `whatif-hierarchy` | done, `ab5cc37` | sonnet |
-| 14 | `deck-type-scale` | now (lane 6 landed as `bc7758e`, live at `2a7533b`) | sonnet |
-| 15 | `sol-punchline-rerender` | now, beside lane 14 | sonnet |
+| 14 | `deck-type-scale` | done, `1cec598` (live) | sonnet |
+| 15 | `sol-punchline-rerender` | done, `daa851b` (live) | sonnet |
+| 16 | `deck-copy-polish` | now (live at `1cec598`) | sonnet |
+| 17 | `ux-flows-leftovers` | now, beside 16 and 18 | haiku |
+| 18 | `why-both-per-stage` | now, beside 16 and 17 | sonnet |
 
 ---
 
@@ -711,6 +714,142 @@ Under 300 words:
 - the re-render command and its idempotence result;
 - every punchline that changed, before and after;
 - the gates.
+
+### Model
+sonnet.
+
+## Shared rules block for lanes 16 to 18 (paste verbatim)
+Never commit API keys; load keys with `set -a; source .env; set +a` and never print, log or write them; never
+`cat .env`; never run `git checkout/restore/mv/stash/reset/rebase`; commit only owned paths with
+`git add <paths>`, never `-A`; never push; partial work commits as `wip(<lane>):` with what remains in the body;
+heavy commands (typecheck, full vitest, next build) under `lockf -k /tmp/orca-heavy.lock <cmd>` and in the
+background with output to a file; kill any dev server you start; English only; no em dashes in docs. Lane commit
+trailer: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. A local dev server must start with
+`DEMO_WALLETS=5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ,FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND,28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K`,
+otherwise `/w/<address>` starts a live job that spends credits. Full-suite failures in files another running lane
+owns are not yours: list them, do not fix them.
+
+## Lane 16: `deck-copy-polish`
+
+Added by the Opus orchestrator after reviewing lane 14 (`1cec598`) on its mihao screenshots.
+
+### Goal
+1. **The what-if SOL rows must add up on screen.** mihao shows "Your result +$5.2K", "Held SOL -$3.7K",
+   "Difference +$9K": a reader adds 5.2 and 3.7 and gets 8.9. This was an explicit requirement of `whatif-polish`
+   (the hero difference and the two rows must add up on screen). Pick one rule in `lib/content/sol-figures.ts` so the
+   three shown strings always add up exactly (for example: when compact rounding breaks the sum, show all three at the
+   next precision, such as $5,249 / -$3,711 / +$8,960). Never change a number's meaning, only its precision. The
+   `{vsSol}` punchline and the share card must keep showing the same string as the Difference row (lane 15's
+   invariant). Add a property-style test over the three baked wallets plus edge cases (exact tie, cents, sign flip).
+2. **One source sentence on what-if.** The slide's source line reads "... CoinGecko daily prices. SOL/USD daily prices
+   from CoinGecko." (`SOL_PROVENANCE_LINE` in `lib/slides/copy.ts:101` appended to the slide's own line). Say it once,
+   for example "Token and SOL/USD daily prices from CoinGecko." Provenance stays complete: which endpoint family,
+   which window.
+3. **No punchline may contradict its slide.** FKey and 28K show "No 'if only I had waited' moments for you. Either you
+   held, or your timing was clean." on the what-if slide, while the same slide shows holding SOL would have earned
+   more (FKey: -$237.66). Fix the selection rule (and the template in `docs/content/punchlines.md` if needed, then
+   `scripts/gen-punchlines.ts`) so the no-miss line never sits beside a losing SOL comparison. Then run
+   `pnpm demo:rerender` and quote every punchline that changed, before and after.
+4. **The rest of the app on the type scale.** Lane 14 covered `components/slides/**`. Remaining off-scale sizes:
+   `components/slides/CardSlide.tsx:18` `text-[32px]`, `components/slides/IntroSlide.tsx:20` `text-[40px]` (use
+   `text-headline`), `components/landing/Landing.tsx:26` `text-[128px]` (allowed for a short display word; use a
+   token or leave it with a comment citing style.md). Move `components/Attribution.tsx`,
+   `components/wallet/ConnectChip.tsx` and `app/dev/states/page.tsx` off the alias classes (`text-xs/sm/lg/xl/hero`)
+   onto the named tokens, then delete the aliases from `app/globals.css`. `components/slides/states.tsx:209`
+   `Notice` is a boxed, filled note (full border, `bg-surface`): style.md allows only horizontal 1px rules and no
+   boxes; make it a meta line under a hairline rule.
+
+### Owned paths
+`components/**`, `app/**/*.tsx`, `app/globals.css`, `lib/slides/copy.ts`, `lib/slides/view-model.ts` (what-if and SOL
+fields only), `lib/content/**`, `docs/content/punchlines.md`, `fixtures/report/**` (punchlines only, through
+`pnpm demo:rerender`), `tests/components/**`, `tests/lib/slides/**`, `tests/lib/content/**`,
+`tests/lib/report/demo-fixtures.test.ts`, `docs/media/screens/*.png`.
+
+### Rules
+The shared rules block above. No provider calls (no keys needed). Lane 18 owns `lib/clients/**`, `lib/report/**`
+(fixtures excluded) and `docs/research/why-both.md`, `docs/research/cost-model.md`; lane 17 owns
+`docs/design/ux-flows.md` and the `## Next` section of `docs/STATUS.md`. Read them, never write them. Dev server on
+port 3116.
+
+### Gates
+`pnpm typecheck`, full `pnpm test`, `pnpm lint`, each with exit code, pwd and branch; per-file test counts before and
+after for touched test files. Screenshot loop at 375x812 and 1280x800 (CDP device emulation, deviceScaleFactor 2) for
+the what-if slide of mihao and FKey and for every screen whose classes changed; overwrite the existing
+`docs/media/screens/` files of the same name. Then list five things a default shadcn page also has on those
+screenshots, fix each, and report the final list.
+
+### Report format
+Under 350 words: commit sha; the add-up rule and the three wallets' rows before and after; the new source sentence;
+every changed punchline before and after; class changes; screenshots written; gates; anything seen outside scope.
+
+### Model
+sonnet.
+
+## Lane 17: `ux-flows-leftovers`
+
+### Goal
+1. `docs/design/ux-flows.md` matches the code, with code strings copied verbatim: "Connect a wallet" is not a code
+   label (1.2, 3.1); the 1.2 footer copy differs from `components/landing/Landing.tsx`; the 1.2 "Paste" button does
+   not exist; the 3.3 bodies for BUDGET_EXHAUSTED, WALLET_TOO_LARGE and JOBS_UNAVAILABLE differ from
+   `lib/slides/copy.ts`; 3.3 asks for an `offline` case that already exists; remove the loading icons in 1.3, 6 and 7
+   (style.md bans loaders that do not reflect a real step and icons); the R2 risk paragraph describes the old retry
+   (read `components/slides/ReportRunner.tsx` and `lib/slides/report-client.ts` for the current one). Also update any
+   example wallet mention to mihao (`lib/slides/demo.ts` `EXAMPLE_WALLET_ADDRESS`).
+2. Rewrite the `## Next` section of `docs/STATUS.md` (that section only). It is stale: it lists `live-smoke`,
+   `style-tokens` and `security-fixes` as pending. Check each item against `git log --oneline -120`,
+   `docs/plans/2026-12-02-finish-map.md` and `docs/plans/next-lanes.md`; drop what is done (cite the commit), keep what
+   is open, ordered by date (lane 8 readme-screens Dec 7, sampler artifact Dec 8, cNFT go/no-go Dec 10, freeze review
+   Dec 11, video Dec 12 to 13, final scan and submit Dec 14). Every kept item names its lane or doc.
+
+### Owned paths
+`docs/design/ux-flows.md`; the `## Next` section of `docs/STATUS.md` (nothing else in that file).
+
+### Rules
+The shared rules block above. Docs only: no code, no tests, no dev server. If code and doc disagree, the code wins
+unless `docs/VISION.md` says otherwise; list any such case in the report instead of editing code.
+
+### Gates
+`git diff --stat` shows only the two owned files. Quote every code string you copied with its `file:line`.
+
+### Report format
+Under 250 words: commit sha; each ux-flows fix with its source `file:line`; the new Next list; items you could not
+confirm.
+
+### Model
+sonnet (judgment on what is done; haiku guessed wrong on this repo before).
+
+## Lane 18: `why-both-per-stage`
+
+### Goal
+Turn the "47% to 91%" estimate in `docs/research/why-both.md` into one measured number.
+1. The budget-counting fetch wrapper (`lib/clients/fetch-with-budget.ts`) records calls per pipeline stage and per
+   endpoint family (for example `onchain/networks/solana/tokens/{mint}/ohlcv`, `coins/solana/market_chart/range`,
+   Helius `getTransactionsForAddress`, Helius parsed-events). The pipeline sets the stage label; the report
+   meta (`calls`) gains a `byStage` breakdown. Tests first: a fake fetch, two stages, exact counts.
+2. Measure on a cold cache, with no fixture writes: run the bake path (or `pnpm smoke` with `SMOKE_LIVE=1`) for FKey
+   and 28K with the cache pointed at an empty directory under the session scratchpad, output to the scratchpad.
+   Spend cap for the whole lane: 120 CoinGecko calls and 60 Helius calls. Record the split.
+3. Write the measured rows into `docs/research/why-both.md` (the "Calls per stage" table and the estimate paragraph
+   near line 100) and `docs/research/cost-model.md` section 4. Replace the range with the measured share of calls
+   the missing endpoint would remove, showing the arithmetic. Every number names its run, date and command.
+
+### Owned paths
+`lib/clients/**`, `lib/report/**` (never `fixtures/`), `scripts/demo-bake.ts` and any smoke script it needs (no output
+under `fixtures/`), `tests/lib/clients/**`, `tests/lib/report/**` except `tests/lib/report/demo-fixtures.test.ts`,
+`docs/research/why-both.md`, `docs/research/cost-model.md`.
+
+### Rules
+The shared rules block above. Never write `fixtures/report/**` (lane 16 owns the punchlines there). Never print a
+Helius RPC URL (the key is a query param): save response bodies only, never command lines, never `curl -v`. Stop at
+the spend cap and report what you have.
+
+### Gates
+`pnpm typecheck`, full `pnpm test`, `pnpm lint`, each with exit code, pwd and branch; per-file test counts before and
+after; the calls spent per provider.
+
+### Report format
+Under 300 words: commit sha; the per-stage table for both wallets; the measured share that replaces the range; calls
+spent; gates.
 
 ### Model
 sonnet.

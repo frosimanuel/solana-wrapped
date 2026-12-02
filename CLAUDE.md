@@ -121,6 +121,8 @@ repeated wallets and the percentile sample don't re-spend credits.
 ## Commands
 `pnpm dev` · `pnpm build` · `pnpm typecheck` · `pnpm test` (vitest, `server-only` aliased to a stub) ·
 `pnpm test:watch` · `pnpm lint` · `pnpm smoke` (live, needs `SMOKE_LIVE=1` and `SMOKE_ADDRESS`).
+`pnpm demo:bake` (real bake of the demo wallets, spends credits) · `pnpm demo:rerender` (re-renders the baked
+punchline text offline, zero calls: use it after a copy, template or rounding change instead of a re-bake).
 Probes: `scripts/probe-coingecko.sh <wallet…>` and `scripts/probe-helius.sh <outdir> <wallet…>`; both read
 their key from the environment (`set -a; source .env; set +a`) and never print it. Heavy commands go through
 `lockf -k /tmp/orca-heavy.lock <cmd>` (machine-wide queue).

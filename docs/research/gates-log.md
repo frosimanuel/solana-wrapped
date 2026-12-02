@@ -154,3 +154,20 @@ Against `4bc1621`: per-file call sites, before to after: `what-if-slide` 3 to 5,
 from loops), `view-model` 43 to 43 (three FKey assertions moved with the re-bake's fresher prices: SOL gap $238.29 to
 $237.66). No file lost tests. `DEMO_WALLETS` on Vercel Production was overridden with mihao, FKey and 28K before the
 push; honesty check 2 proves it (the mihao start returns the deterministic demo jobId).
+
+## 2026-12-02, commit `1cec598` (orchestrator, export of HEAD)
+Same method as above. Combined commit: lane 15 (`daa851b`), the docs commit `0d0ded7` and lane 14 (`1cec598`).
+
+| Gate | Command | Exit | Result |
+|---|---|---|---|
+| typecheck | `tsc --noEmit -p tsconfig.json` | 0 | 0 errors |
+| tests | `vitest run` | 0 | 112 files, 1118 tests: 1116 passed, 2 expected failures (contrast), 0 skipped |
+| lint | `eslint .` | 0 | clean |
+| deploy | Vercel status for `1cec598` | success | Ready |
+| production | `scripts/check-prod-honesty.sh` | 0 | 14 PASS, 0 failed checks |
+
+Against `2a7533b`: per-file call sites, before to after: `hero-number` 8 to 10, `token-chip` 5 to 6, `trades-slide` 0 to
+1 (new), `what-if-slide` 5 to 8, `sol-figures` 5 to 7, `demo-fixtures` 6 to 7, `rerender-punchlines` 0 to 4 (new),
+`deck` 7 to 7 (one assertion changed). No file lost tests. Expected failures drop from 3 to 2: the FKey SOL rounding pin in
+`demo-fixtures` became a plain passing test once `{vsSol}` followed the row precision.
+

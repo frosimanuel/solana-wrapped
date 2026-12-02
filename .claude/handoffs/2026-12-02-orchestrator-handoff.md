@@ -4,6 +4,14 @@ For the session that continues this project (Opus orchestrating, Sonnet workers)
 session's context; everything you need is in files. Read this file, then the read order below, then start lanes from
 `docs/plans/next-lanes.md`. Do not re-derive decisions already in `docs/DECISIONS.md`. D-028 records this handoff.
 
+## Update, Opus orchestrator session, Dec 2 04:10 UTC
+Live at `1cec598` (gates on the export: 112 files, 1118 tests, 1116 passed, 2 expected fail; Vercel Ready; honesty 14
+PASS). Landed since 03:18: lane 6 real bake of mihao, FKey and 28K (`bc7758e`; mihao is the landing example and
+`DEMO_WALLETS` on Vercel Production is mihao, FKey, 28K), lane 13 what-if hierarchy (`ab5cc37`), lane 15 `{vsSol}`
+precision plus `pnpm demo:rerender` (`daa851b`), lane 14 type scale (`1cec598`). Lanes 16 to 18 in
+`docs/plans/next-lanes.md` are the next work. Local dev servers must set `DEMO_WALLETS` (mihao, FKey, 28K) or
+`/w/<address>` starts a live job that spends credits.
+
 ## Update, Opus orchestrator session, Dec 2 03:18 UTC
 Live at `bcee634` (gates on the export, Vercel Ready, honesty 13 PASS); docs at `4ff2f0e`. Lanes 1 to 5 of
 `docs/plans/next-lanes.md` are done, plus the scout sell-anchor (D-030 2) and the first what-if polish. Running:
@@ -157,4 +165,5 @@ not as a `sections[]` entry, so check which one the view-model reads before call
 - `.claude/*` is gitignored; `.claude/handoffs/` is now an exception so this file travels with the repo.
 - Baked fixtures (`fixtures/report/*.json`) store rendered punchline text (`punchlines.*.text`). A change to
   `slideFields` in `lib/slides/view-model.ts`, to templates or to rounding does not reach the examples until they
-  are re-baked.
+  are re-baked. Since `daa851b`, `pnpm demo:rerender` re-renders that text offline (zero calls, deterministic);
+  a full `pnpm demo:bake` is only for changes to the data itself.
