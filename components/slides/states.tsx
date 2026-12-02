@@ -54,7 +54,13 @@ function lineStatus(index: number, activeLine: number | undefined): LineStatus {
   return "pending";
 }
 
-const MARKER: Readonly<Record<LineStatus, string>> = { done: "\u2713", active: "\u203a", pending: "" };
+const LINE_CLASS: Readonly<Record<LineStatus, string>> = {
+  done: "flex gap-3 text-text",
+  active: "flex gap-3 font-semibold text-text",
+  pending: "flex gap-3 text-text-2",
+};
+
+const MARKER: Readonly<Record<LineStatus, string>> = { done: "\u2713", active: "\u2192", pending: "" };
 
 export function LoadingState({ counts, activeLine, percent, slow = false }: LoadingStateProps): React.JSX.Element {
   return (
@@ -71,9 +77,9 @@ export function LoadingState({ counts, activeLine, percent, slow = false }: Load
               key={line}
               {...(isActive ? { "aria-current": "step" as const } : {})}
               data-status={status}
-              className={status === "pending" ? "flex gap-3 text-text-2" : "flex gap-3 text-text"}
+              className={LINE_CLASS[status]}
             >
-              <span aria-hidden="true" className={status === "done" ? "m-stamp w-4 shrink-0" : "w-4 shrink-0"}>
+              <span aria-hidden="true" className={status === "done" ? "m-stamp w-4 shrink-0 font-semibold" : "w-4 shrink-0 font-semibold"}>
                 {MARKER[status]}
               </span>
               <span className="flex-1">
@@ -130,13 +136,13 @@ export function ErrorState({ error, period, onAction, retryAfterSeconds }: Error
   const body = copy.body.replaceAll("{period}", period).replaceAll("{minutes}", String(minutes));
   return (
     <div role="alert" className="m-settle flex flex-col items-start gap-4">
-      <h2 className="font-display text-lg">{copy.title}</h2>
+      <h2 className="font-display text-xl font-extrabold tracking-tight">{copy.title}</h2>
       <p className="text-md text-text-2">{body}</p>
       <button
         type="button"
         onClick={onAction}
         disabled={isWaiting}
-        className="min-h-12 rounded-button bg-text px-5 font-semibold text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
+        className="min-h-12 rounded-button bg-text px-5 font-semibold text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:border disabled:border-line disabled:bg-transparent disabled:text-text-2"
       >
         {action}
       </button>
@@ -152,11 +158,13 @@ export interface StateScreenProps {
 /** The frame every loading and error screen shares: title, the address in mono, the state, attribution. */
 export function StateScreen({ address, children }: StateScreenProps): React.JSX.Element {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 py-12">
-      <h1 className="font-display text-lg">Your Solana year, wrapped</h1>
-      <p className="font-mono text-sm break-all text-text-2">{address}</p>
-      {children}
-      <AttributionLink />
+    <div className="mx-auto flex min-h-svh w-full max-w-md lg:mx-0 lg:ml-12 flex-1 flex-col gap-6 px-5 pt-8 pb-8">
+      <h1 className="text-xs font-semibold tracking-[0.08em] text-text uppercase">Your Solana year, wrapped</h1>
+      <p className="font-mono text-xs break-all text-text-2">{address}</p>
+      <div className="flex flex-col gap-6 pt-6">{children}</div>
+      <div className="mt-auto pt-12">
+        <AttributionLink />
+      </div>
     </div>
   );
 }

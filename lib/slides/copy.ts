@@ -188,7 +188,7 @@ export const ERROR_COPY: Readonly<Record<ErrorCase, ErrorCopy>> = {
     action: "Keep waiting",
   },
   offline: {
-    title: "You seem to be offline",
+    title: "No connection",
     body: "You seem to be offline. Check your connection.",
     action: "Try again",
   },
