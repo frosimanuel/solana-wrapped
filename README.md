@@ -1,74 +1,90 @@
 # Solana Wrapped
 
-A year-in-review for any Solana wallet, covering calendar 2026 in UTC. Paste an address and get a short
-deck of slides: your trades, your best and toughest trade, a graveyard of tokens that stopped trading with the
-day each one did, a comparison with holding SOL, and a share card. When your year has one, it also shows a
-moment where you sold and the price then climbed ("missed") or fell ("dodged"). Each slide carries a line you
-can screenshot. A percentile against a sampled set of wallets is built but still runs on a placeholder sample,
-so it is hidden in production (see "Honesty and provenance").
+A year-in-review for any Solana wallet, covering calendar 2026 in UTC. Paste an address and get a short deck of
+slides: your trades, your best and toughest trade, a graveyard of tokens that stopped trading with the day each one
+did, a comparison with holding SOL, and a share card. When your year has one, it also shows a moment where you sold
+and the price then climbed ("missed") or fell ("dodged"). Each slide carries a line you can screenshot.
 
-Built for the **Long Tail: a CoinGecko API Hackathon on Solana**, Consumer Apps track. Prices and token facts
-come from the CoinGecko API. The wallet's transaction list comes from Helius.
+The example wallet to open first is mihao (`5FZf...ftiJ`). Its deck opens on a real sale: you sold mihao on November
+10, five days before it went 12x, and the sale left $9.7K on the table. That report covers January 1 to November 13
+only, because the wallet is so busy that the 5,000-transaction cap ends the history there. The deck says so.
+
+Built for the **Long Tail: a CoinGecko API Hackathon on Solana**, Consumer Apps track. Prices, price history and
+token facts come from the CoinGecko API. The wallet's transaction list comes from Helius.
 
 Live app: https://solana-wrapped-rosy.vercel.app
 
-## The 7 screens
+Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind 4 and shadcn/ui, `@solana/kit` with Wallet
+Standard, zod and vitest. Deployed on Vercel. The cache is Upstash Redis in production and files locally.
 
-A wallet with full data gets seven slides. A slide with no data is skipped, so a thin wallet gets five or six.
+## The deck
+
+The three baked wallets get **six slides**. A slide with no data is skipped, so a thin wallet gets fewer.
 Spec: `docs/design/screens.md`.
 
-1. **Your year.** The hook: trades, tokens, and how many of them stopped trading.
-2. **In numbers.** Trades, tokens, active days and fees for the year.
+1. **Your year.** The hook. When a wallet has a missed sale, this slide leads with it.
+2. **In numbers.** Trades, tokens, active days and fees, plus how far the history reaches.
 3. **Best and toughest trade.** The best and the worst trade, each dated.
 4. **The graveyard.** Tokens that stopped trading, with the last day each had real volume.
-5. **What if.** Either a sale followed by a later climb or fall (missed or dodged), or your result against holding SOL.
-6. **How you compare.** Your rank against a sample of wallets, with the sample size and method. Hidden until the real sample exists.
-7. **Your card.** The closing line and the share image.
+5. **What if.** A sale followed by a later climb or fall (missed or dodged), or your result against holding SOL.
+6. **Your card.** The closing line and the share image.
 
-Screenshots: `docs/media/screens/` holds two layout sheets only (`parts-375.png`, `parts-1280.png`). Per-slide
-screenshots are planned, Dec 11, after the visual re-skin.
+A seventh slide, "How you compare", ranks a wallet against a sample of other wallets. It is **hidden** right now, so
+no rank appears anywhere in the app. See "Percentile method" below for why.
+
+Screenshots taken from the live app:
+
+![Landing](docs/media/screens/landing-1280.png)
+
+![What if, mihao](docs/media/screens/deck-slide-5-mihao-1280.png)
+
+![Graveyard, 28K](docs/media/screens/deck-slide-4-graveyard-1280.png)
+
+More captures, including the 375 px phone layouts and every error state, are in `docs/media/screens/`.
 
 ## Run it
 
 Prerequisites: Node.js 24 (built and tested on 24.21.0; the repo sets no `engines` field) and pnpm 11
-(`package.json` pins `pnpm@11.24.0`).
+(`package.json` pins `pnpm@11.24.0`; `corepack enable` or `npm i -g pnpm@11.24.0` installs it).
 
 ```bash
 pnpm install
-cp .env.example .env     # fill in the keys; names are listed below
-pnpm dev                 # http://localhost:3000
+cp .env.example .env     # keep the DEMO_WALLETS line; add the two API keys only for new wallets
+pnpm dev                 # http://localhost:3000  (PORT=3100 pnpm dev for another port)
 ```
 
-`.env.example` lists these names (never commit `.env`; it is gitignored):
+For a production build use `pnpm build && pnpm start`. `.env.example` lists these names (never commit `.env`; it
+is gitignored):
 
 | Variable | Needed? | What it does |
 |---|---|---|
 | `COINGECKO_API_KEY` | Required for a new wallet | CoinGecko Pro key, sent as `x-cg-pro-api-key`. Analyst plan. |
 | `HELIUS_API_KEY` | Required for a new wallet | The wallet's transaction list and parsed swaps. |
-| `NEXT_PUBLIC_SOLANA_CLUSTER` | Optional | Cluster name (`mainnet-beta`). No code reads it today; reserved for the planned cNFT. |
+| `NEXT_PUBLIC_SOLANA_CLUSTER` | Optional | Cluster name (`mainnet-beta`). Not read by any code today; reserved for the planned cNFT. |
 | `NEXT_PUBLIC_SITE_URL` | Optional locally | Public base URL for share links. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` or `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional locally | Either pair turns on the Upstash Redis cache. Locally the file cache is the default. |
 | `START_LIMIT_PER_HOUR`, `STEP_LIMIT_PER_HOUR` | Optional | Per-IP limits (defaults 10 and 120). |
 | `DAILY_COINGECKO_CALL_BUDGET`, `JUDGING_WEEK_RESERVE` | Optional | CoinGecko daily breaker (defaults 5000 and 1000). |
 | `DAILY_HELIUS_CALL_BUDGET` | Optional | Helius daily breaker (default 2000). |
-| `DEMO_WALLETS` | Optional | Comma-separated addresses served from baked reports. `.env.example` sets the two below. |
-| `SMOKE_ADDRESS`, `SMOKE_LIVE` | Only for `pnpm smoke` | See "Tests". |
+| `DEMO_WALLETS` | Optional | Comma-separated addresses served from baked reports. Unset means the three baked wallets below; set but empty means none; a value replaces the list. |
+| `SMOKE_ADDRESS`, `SMOKE_LIVE` | Only for `pnpm smoke` | See "How to test". |
 
-**Try it with no key.** Two real wallets are baked into `fixtures/report/` and open without any provider call.
-Keep the `DEMO_WALLETS` line from `.env.example`, run `pnpm dev`, and open:
+**Try it with no key.** Three real wallets are baked into `fixtures/report/` and open without any provider call.
+With `DEMO_WALLETS` unset (the default) or copied from `.env.example`, run `pnpm dev` and open:
 
+- `http://localhost:3000/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ` (mihao, the lead example: a missed sale)
 - `http://localhost:3000/w/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND`
-- `http://localhost:3000/w/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K`
+- `http://localhost:3000/w/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K` (the better graveyard)
 
-The same two paths work on the live app. Both were produced by the real pipeline (live CoinGecko and Helius) on
-2026-12-02 and re-baked after; both wallets traded only in October, so they show the graveyard and the numbers
-and not every slide.
+The same paths work on the live app. All three were produced by the real pipeline (live CoinGecko and Helius) on
+2026-12-02. Each wallet's `fixtures/report/<address>.meta.json` records its calls. Setting `DEMO_WALLETS` to an
+empty value turns the baked list off; those wallets are then treated like any other address and fail without keys.
 
-**Any other address** needs both keys. If one is missing, the job fails with a "missing key" message that names
-the variable. A wallet with no 2026 activity gets a plain "nothing to show" page.
+**Any other address** needs both keys. A missing key is answered with its own message before any job starts. A
+wallet with no 2026 activity gets a plain "nothing to show" page.
 
-A `?demo=1` URL still exists and shows a synthetic deck (invented tokens, labelled "Demo data, not a real
-wallet"). It is a development fixture, not a real report. Removing it from production is planned, Dec 3.
+`?demo=1` works only under `pnpm dev`. It shows a synthetic deck labelled "Demo data, not a real wallet". Production
+never serves it.
 
 **Helius key for judges running their own copy.** Helius lists a Free plan at $0 per month with 1M credits per
 month, 10 RPC requests per second, 2 per second for DAS and 2 per second for Enhanced APIs, and "Parsed Events"
@@ -76,11 +92,11 @@ included at 10 credits per request. Source: https://www.helius.dev/docs/billing/
 2026-12-01. Whether `getTransactionsForAddress` and `POST /v1/parsed-events/transactions` run on the Free plan:
 **not confirmed.** The docs page for `getTransactionsForAddress` (https://www.helius.dev/docs/rpc/gettransactionsforaddress)
 states its credit cost (10 credits per 100 full transactions) but names no plans. If a Free key is refused on that
-method, use the two baked wallets above. We have not yet run a full report on a Free key.
+method, use the three baked wallets above. We have not yet run a full report on a Free key.
 
 ## How CoinGecko API is used
 
-CoinGecko is the source of every price and token fact. Plan: **Analyst**. Base URL
+CoinGecko is the source of every price and every token death date. Plan: **Analyst**. Base URL
 `https://pro-api.coingecko.com/api/v3`. All calls are in `lib/clients/coingecko.ts`, behind a server-only
 fetch wrapper that counts calls (`lib/clients/fetch-with-budget.ts`).
 
@@ -89,17 +105,21 @@ fetch wrapper that counts calls (`lib/clients/fetch-with-budget.ts`).
 | `onchain/networks/solana/tokens/{mint}/ohlcv/day` | The price of each token on the day you traded it, the later highs and lows behind missed and dodged, and the last day a token had real volume (its death date). USD candles, about 183 per call, paged with `before_timestamp`. Dead tokens need `include_inactive_source=true` or the endpoint returns 404. |
 | `onchain/networks/solana/tokens/{mint}/info` | Name, symbol, image and `launchpad_details` (pump.fun graduation). Capped at 12 lookups per report. |
 | `onchain/simple/networks/solana/token_price/{mints}` | Current price of what you still hold, 100 mints per call. A dead token returns `null` and is shown as dead. |
-| `coins/solana/market_chart/range` | SOL price in USD for each day of 2026, one call. Values SOL legs, fees and the "vs holding SOL" card. |
+| `coins/solana/market_chart/range` | SOL price in USD for each day of 2026, one call. Values SOL legs, fees and the "vs holding SOL" comparison. |
 | `coins/{id}/market_chart/range` | Same shape, for tokens CoinGecko lists as a coin. |
-| `onchain/networks/solana/wallets/{address}/trades` | Only the percentile sampler script (`scripts/sample-wallets.ts`) uses it, offline. The report does not call it (see "How Solana is used"). |
+| `onchain/networks/solana/wallets/{address}/trades` | Used by the percentile sampler script (`scripts/sample-wallets.ts`) and by `pnpm compare:coverage`, both offline. The report itself does not call it (see "Why both APIs"). |
 
 The mint-to-coin-id lookup is `meta.base.coingecko_coin_id` on the OHLCV response.
+
+**Calls per report.** The three baked reports cost 133 CoinGecko calls (mihao, 5,000 transactions, 60 tokens
+priced), 32 (28K) and 17 (FKey), alongside 51, 17 and 16 Helius calls. Source: `calls` in
+`fixtures/report/*.meta.json`. Cost grows with the number of distinct tokens, and the app prices the top 60 by
+value; a report that hits that limit says so on its slides.
 
 **Budget.** The app counts its own CoinGecko calls (the API sends no credit headers). The default daily breaker
 is 5,000 calls (`DAILY_COINGECKO_CALL_BUDGET`), and 1,000 per day are held back for judging week, which starts
 2026-12-15 00:00 UTC (`JUDGING_WEEK_RESERVE`, `JUDGING_WEEK_START_MS` in `lib/report/constants.ts`). When the
-breaker trips, new wallets get a "budget exhausted" message. Baked wallets are not affected. A report cost 17
-and 31 calls on the two live runs (`fixtures/report/*.meta.json`).
+breaker trips, new wallets get a "budget exhausted" message. Baked wallets are not affected.
 
 **Missed and dodged.** Both are about a sale, and both look at the 30 days after it (`CF_WINDOW_DAYS`), using
 daily closes (`lib/report/pricing/counterfactual.ts`).
@@ -110,47 +130,65 @@ daily closes (`lib/report/pricing/counterfactual.ts`).
   amount shown is what you would have lost by holding.
 - Sales under $25, sales less than 7 days old, and tokens with no price history are skipped. On onchain candles,
   days under the volume floor cannot set the peak.
-- Neither shows on the two baked wallets. A showcase wallet that has one is planned, Dec 11.
+- mihao shows a missed sale. Neither FKey nor 28K has one; they show the comparison with holding SOL instead.
 
 **Cost basis.** Moving average, not FIFO. Each swap is priced from the day's candle of the token you got or gave;
-SOL legs use the SOL price of that day.
+SOL legs use the SOL price of that day. "Held SOL" compares each buy with holding SOL from that day until you sold.
 
 ## How Solana is used
 
 - **Wallet connect.** `components/wallet/` uses Wallet Standard (`@wallet-standard/app`, `base`, `features`) on
-  `@solana/kit`. It reads the public address and nothing else: no signing, no transactions. A check with
-  Phantom on desktop and a phone is planned, Dec 5. Where no wallet extension exists, paste the address.
-- **Paste an address, read-only.** Any valid Solana address works (`lib/solana/address.ts`). A token account or a
-  program address is rejected with a plain message, and an account that never existed counts as an empty wallet.
+  `@solana/kit`. It reads the public address and nothing else: no signing, no transactions. On a phone without an
+  extension, the landing links to open the page inside Phantom or Solflare (`lib/solana/wallet/deeplinks.ts`). A
+  check with Phantom on a real device is not recorded yet. Where no wallet exists, paste the address.
+- **Paste an address, read-only.** Any valid Solana address works (`lib/solana/address.ts`), so a judge with no
+  wallet can try any public address. A token account or a program address is rejected with a plain message, and an
+  account that never existed counts as an empty wallet.
 - **Helius for the transaction list.** `getTransactionsForAddress` returns the wallet's 2026 history, and
   `POST /v1/parsed-events/transactions` adds the swap protocol label (Jupiter, pump.fun, pump.fun AMM) and hop
   counts. Amounts come from the transaction's balance changes, not from the parsed events. The cap is 5,000
-  transactions per wallet, oldest first (`HISTORY_TX_CAP`); a wallet with more is marked `truncated` and the report
-  says so. Why both providers, with the probe numbers and what we would ask CoinGecko to build:
-  [docs/research/why-both.md](docs/research/why-both.md).
-- **cNFT mint.** Next, not shipped. The spike recommends a user-signed Metaplex Core mint on devnet only,
-  built only if every must-have is green on Dec 10 (`docs/research/cnft-spike.md`). Nothing in the app mints today.
+  transactions per wallet, oldest first (`HISTORY_TX_CAP`); a wallet with more is marked `truncated`, the report
+  ends where the cap does, and the slides say so. mihao is such a wallet.
+- **cNFT mint.** Next, not shipped. The spike recommends a user-signed Metaplex Core mint on devnet only
+  (`docs/research/cnft-spike.md`). Nothing in the app mints today.
+
+## Why both APIs
+
+CoinGecko's wallet trades endpoint is the obvious source for a trade list, and we measured it. On the two wallets
+compared, it saw every transaction it listed but missed swaps Helius saw: 1 of 15 on FKey and 22 of 55 on 28K
+(`docs/research/evidence/coverage.md`, generated by `pnpm compare:coverage <wallet...>`, which spends credits on a
+new wallet). The misses are mostly pump.fun bonding-curve swaps. So Helius builds the trade list and CoinGecko prices
+everything. The probe numbers, and a ranked list of 11 requests that would let CoinGecko alone do the job, are in
+[docs/research/why-both.md](docs/research/why-both.md).
+
+## Percentile method
+
+The "How you compare" slide ranks a wallet against a sample of other wallets. It is hidden, and no rank is claimed
+anywhere in the app, README or card. Why:
+
+- The sample is built from CoinGecko wallet trades on active pools (`scripts/sample-wallets.ts`). It started with
+  527 probed wallets. Rules B1 to B3 dropped 218 as bots and 9 more were inactive. A freeze review then found that
+  about three quarters of what remained were bot-like clusters, and D-036 added rule B4: drop a wallet whose average
+  trade is under $1. That left **59 wallets**.
+- The slide needs at least 100 wallets (`MIN_SAMPLE_SIZE`), so with 59 it hides itself, and so do its punchline and
+  every "how you rank" sentence. It returns on its own if a larger sample passes the same rules.
+- `data/percentile-sample.json` keeps sorted metric arrays and a hash of the sampled set, not addresses.
+
+Full method, counts, constants and caveats: [docs/research/percentile-method.md](docs/research/percentile-method.md).
 
 ## Honesty and provenance
 
-- Every number carries its endpoint, cost-basis method and window (2026-01-01 to the report date, UTC) in the
-  provenance drawer on each slide. A visible source line on the slide itself is not on every surface yet; the
-  rest are planned, Dec 11.
-- **Percentile.** `data/percentile-sample.json` is a placeholder: 20 invented values, `method: "placeholder"`. In
-  production (`NODE_ENV=production`) a percentile against a placeholder, or against fewer than 100 wallets
-  (`MIN_SAMPLE_SIZE`), is hidden, for baked and fresh reports alike (`lib/report/demo.ts`, `hideUnrealPercentile`).
-  The real sample of about 300 active wallets is planned, Dec 8. Once it exists the slide will read "more than X%
-  of N sampled wallets" and the method panel will list how the wallets were found. The file keeps sorted metric
-  arrays and a hash, not addresses.
+- Every number carries its endpoint, cost-basis method and window in the Method drawer on each slide. Windows start
+  on 2026-01-01 UTC and end on the report date, or earlier when the 5,000-transaction cap applies.
 - **What is stored, and for how long.** A finished report is kept 7 days (`REPORT_TTL_SECONDS`) and a job record 24
   hours (`JOB_TTL_SECONDS`). A share payload (sanitized) is kept 90 days (`SHARE_TTL_SECONDS`).
   Per-token price pages are cached per token and day. Rate-limit and breaker counters expire after an hour
-  and 48 hours.- **Where it is approximate.** Graduated pump.fun tokens have no price before graduation, so those trades show
+  and 48 hours.
+- **Where it is approximate.** Graduated pump.fun tokens have no price before graduation, so those trades show
   "No price history for this token". Prices are daily candles, not the exact swap price. Multi-hop swaps are merged
   into one event. A token CoinGecko cannot price is left out of money totals and labelled. When a cap applies the
   report says "truncated".
-- Baked reports are produced by the real pipeline on real wallets. The `?demo=1` deck is the exception and is
-  labelled as synthetic (see "Run it").
+- Baked reports are produced by the real pipeline on real wallets. Nothing in them is typed by hand.
 - **Built during the hackathon.** The first commit is dated 2026-12-01. Nothing is reused from older projects
   beyond generic config.
 
@@ -163,9 +201,10 @@ CoinGecko breaker (5,000) and a Helius breaker (2,000) stop spend from a public 
 A report is a resumable job with a 65-second lease so two polls cannot spend the same calls twice. The app
 sends `Content-Security-Policy` (frame-ancestors none, no objects, same-origin forms), `X-Frame-Options: DENY`,
 `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`. The review and what was fixed are in
-`docs/research/security-review.md`. A secret scan of the final commit is planned, Dec 14.
+`docs/research/security-review.md`. A scan of the tree, the full git history and production for leaked keys is in
+`docs/research/secret-scan-final.md` (`bash scripts/secret-scan.sh`); it is rerun on the submitted commit.
 
-## Tests
+## How to test
 
 Run from the repo root. Typecheck and tests are separate gates, and tests do not typecheck.
 
@@ -176,13 +215,28 @@ pnpm lint
 pnpm build
 ```
 
-Counts: on 2026-12-02, commit `7d2fc15`, run on an export of that commit: typecheck exit 0 (0 errors); tests exit 0 with
-113 files and 1147 tests (1145 passed, 2 expected failures, 0 skipped, 0 todo; the 2 expected failures in
-`tests/lib/design/contrast.test.ts` record colour pairs the design must never use); lint exit 0; build passed on Vercel.
-These are not final numbers. Details in `docs/research/gates-log.md`.
+The dated results of each gate, with the commit they ran on, are in `docs/research/gates-log.md`. The suite has two
+expected failures in `tests/lib/design/contrast.test.ts` (`it.fails`): they record colour pairs the design must
+never use.
+
+Checks against production, none of which start a live job:
+- `pnpm smoke:prod` smoke-tests the deployed app.
+- `pnpm check:prod-honesty` (`scripts/check-prod-honesty.sh`) checks the three baked wallets on production: no
+  synthetic demo, no placeholder percentile, retention copy present.
+- `pnpm compare:coverage <wallet...>` regenerates the CoinGecko-versus-Helius table (spends credits on a new wallet).
 
 Live smoke test (calls the real providers, spends credits): `SMOKE_LIVE=1 SMOKE_ADDRESS=<address> pnpm smoke`.
 It needs both keys and skips without `SMOKE_LIVE=1`.
+
+## Limits
+
+- History is capped at 5,000 transactions per wallet, so very busy wallets end early (mihao ends on November 13).
+- Prices are daily candles. Trades in tokens CoinGecko has no price history for are not valued.
+- No rank is shown: the sample is 59 wallets and the floor is 100.
+- New wallets need both API keys, and a free Helius key is untested.
+- Wallet connect has not been checked on a real phone or with Phantom on a device.
+- There is no cNFT mint.
+- The daily call breaker can stop new wallets; baked wallets always open.
 
 ## Attribution
 
@@ -194,12 +248,18 @@ unmodified lockup from the official brand kit (`public/brand/coingecko-api-locku
 
 ## Demo video
 
-Planned, Dec 12 to 13, under 3 minutes. Plan: `docs/plans/demo-video.md`.
+Not recorded yet. Plan: `docs/plans/demo-video.md`.
 
 ## More docs
 
 - [docs/research/why-both.md](docs/research/why-both.md): why CoinGecko plus Helius, with probe numbers.
+- [docs/research/evidence/coverage.md](docs/research/evidence/coverage.md): the coverage comparison table.
+- [docs/research/percentile-method.md](docs/research/percentile-method.md): how the sample was built and why the rank is hidden.
+- [docs/research/security-review.md](docs/research/security-review.md) and [docs/research/secret-scan-final.md](docs/research/secret-scan-final.md).
+- [docs/research/prod-honesty.md](docs/research/prod-honesty.md) and [docs/research/judge-review.md](docs/research/judge-review.md).
+- [docs/research/cost-model.md](docs/research/cost-model.md) and [docs/research/gates-log.md](docs/research/gates-log.md).
 - [docs/DECISIONS.md](docs/DECISIONS.md): every design decision, dated.
+- [docs/design/](docs/design/): screens, style, card, motion.
 - [docs/plans/](docs/plans/): the MVP plan and the finish map.
 - [docs/specs/](docs/specs/): pricing, PnL, graveyard and percentile specs.
 
