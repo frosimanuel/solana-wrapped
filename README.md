@@ -176,9 +176,10 @@ pnpm lint
 pnpm build
 ```
 
-Counts: to be filled in by Dec 14 from a run on the final commit. On 2026-12-02 a run on a tree with
-unfinished slide work reported 65 typecheck errors, all in slide components and their tests mid-edit
-(`pnpm typecheck` exit 2), and the full test run had not finished, so no passing count is claimed here.
+Counts: on 2026-12-02, commit `c77c46d`, run on an export of that commit: typecheck exit 0 (0 errors); tests exit 1 with
+101 files and 921 tests (918 passed, 3 failed, 0 skipped, 0 todo); lint exit 1 (1 error); build not run locally
+(Next refused the symlinked `node_modules` in the export). These are not final numbers. Details in
+`docs/research/gates-log.md`.
 
 Live smoke test (calls the real providers, spends credits): `SMOKE_LIVE=1 SMOKE_ADDRESS=<address> pnpm smoke`.
 It needs both keys and skips without `SMOKE_LIVE=1`.
