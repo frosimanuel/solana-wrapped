@@ -65,13 +65,21 @@ fi
 for p in landing report share404; do
   if text "$TMP/$p.html" | grep -qiE 'nothing (is|was) stored'; then fail "3 stored copy $p" "found"; else pass "3 stored copy $p" "absent"; fi
 done
-for p in report share404; do
-  if text "$TMP/$p.html" | grep -qiE '7 days' && text "$TMP/$p.html" | grep -qiE '90 days'; then
-    pass "3 retention $p" "$(text "$TMP/$p.html" | grep -oiE '[^.]{0,30}7 days[^.]{0,40}' | head -1 | tr -s ' ')"
-  else
-    fail "3 retention $p" "7 days / 90 days not both present"
-  fi
-done
+# report needs both windows; the share gone page describes only the share window.
+check_retention() { # name file required-pattern...
+  local name="$1" file="$2" pat
+  shift 2
+  for pat in "$@"; do
+    if ! text "$file" | grep -qiE "$pat"; then fail "3 retention $name" "missing '$pat'"; return; fi
+  done
+  local pre='[^.]{0,30}' post='[^.]{0,40}' ev
+  ev="$(text "$file" | grep -oiE "$pre$1$post" | head -1 | tr -s ' ')"
+  pass "3 retention $name" "$ev"
+}
+if [ -z "${HONESTY_SOURCE_ONLY:-}" ]; then
+  check_retention report "$TMP/report.html" '7 days' '90 days'
+  check_retention share404 "$TMP/share404.html" '90 days'
+fi
 [ "$share_status" = 404 ] || echo "NOTE share 404 page returned HTTP $share_status, not 404"
 
 # Check 4: ?demo=1 never shows the synthetic fixture.
