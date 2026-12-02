@@ -176,9 +176,10 @@ pnpm lint
 pnpm build
 ```
 
-Counts: on 2026-12-02, commit `06ccbfa`, run on an export of that commit: typecheck exit 0 (0 errors); tests exit 0 with
-102 files and 966 tests (964 passed, 2 expected failures, 0 skipped, 0 todo; the 2 expected failures in
-`tests/lib/design/contrast.test.ts` record colour pairs the design must never use); lint exit 0; build passed on Vercel.
+Counts: on 2026-12-02, commit `f7fcf33`, run on an export of that commit: typecheck exit 0 (0 errors); tests exit 0 with
+104 files and 981 tests (978 passed, 3 expected failures, 0 skipped, 0 todo; 2 expected failures in
+`tests/lib/design/contrast.test.ts` record colour pairs the design must never use, 1 in
+`tests/lib/report/pricing/missed-audit.test.ts` records a known bug being fixed); lint exit 0; build passed on Vercel.
 These are not final numbers. Details in `docs/research/gates-log.md`.
 
 Live smoke test (calls the real providers, spends credits): `SMOKE_LIVE=1 SMOKE_ADDRESS=<address> pnpm smoke`.

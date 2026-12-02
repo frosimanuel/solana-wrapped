@@ -5,18 +5,20 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Live at `06ccbfa` (Dec 2, about 02:40 UTC).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc
-exit 0; vitest exit 0, 102 files, 966 tests (964 passed, 2 expected failures in `tests/lib/design/contrast.test.ts`,
-0 skipped); eslint exit 0. The Vercel deployment for `06ccbfa` is Ready. `scripts/check-prod-honesty.sh` on production
-exits 0 (percentile hidden on both baked wallets, no synthetic demo link, retention copy, `?demo=1` refused; note: the
-share gone page answers HTTP 200, not 404). Live since `f4880ee`: the landing rebuilt on the Input, Button and Nav parts
-(`0644d88`), the loading and error states with their screenshot loop (`8349e27`, `9afe568`, `bea7a9e`, `5160434`), the
-7-slide visual pass (`ea13af6`: plain TokenChip, spec-table rows, inverted graveyard and card, motion on heroes), the
-restored no-navigation-while-disconnected test (`621a32f`), seller-first wallet discovery (`6659ff5`), and D-029.
-Running: `missed-audit` (why seller-first wallets show no 3x miss in the engine; D-029 holds the 3x line until it
-reports) and the sampler (PID 43638, 249 kept at 02:35 UTC; it stops at the daily cap, rerun after 00:00 UTC Dec 3).
-The shared dev server on port 3100 is stopped. Screens: `docs/media/screens/deck-slide-6-percentile-*.png` is a dev
-shot of the 20-wallet placeholder sample, which production hides; README screens come from production (lane 8).
+**Live at `f7fcf33` (Dec 2, about 02:52 UTC).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc
+exit 0; vitest exit 0, 104 files, 981 tests (978 passed, 3 expected failures: 2 in `tests/lib/design/contrast.test.ts`,
+1 in `tests/lib/report/pricing/missed-audit.test.ts` recording the mint-cap bug; 0 skipped); eslint exit 0. The Vercel
+deployment for `f7fcf33` is Ready. `scripts/check-prod-honesty.sh` on production exits 0, 0 failed checks, including
+the new "share gone status" check (HTTP 404). Live since `06ccbfa`: the share gone page answers 404 (`a941bbb`),
+ConnectButton on style tokens (`18eb080`), inverted slides fill the viewport, the loading comparison line hidden until a
+real sample backs it, a 60 s default wait on a 429 without Retry-After (`e102e00`, `0f7e61a`), plain what-if rows, one
+rank phrasing, bare Totals figures, no repeated Trades sentence (`1765564`), the missed audit (`f7fcf33`).
+The sampler finished: 300 wallets kept of 527 probed, 6,201 calls (`data/cache/percentile-sample.local-300.json`).
+D-030 records the audit outcome. Running: `percentile-swap` (lane 5: the real 300-wallet sample, provenance and caveats,
+real N on the loading line), `mint-rank-fix` (D-030 1), `scout-sell-anchor` (D-030 2), `docs-reconcile`. Queued:
+`whatif-polish` after lane 5; Fk42 engine re-check on Dec 3 UTC; lane 6 after both. The dev server on port 3100 stays
+up for lane 5's screenshots and is stopped when it reports. Screens: `deck-slide-6-percentile-*.png` is still a dev
+shot of the placeholder sample until lane 5 reshoots it; README screens come from production (lane 8).
 
 Handoff (D-028). Wave 6 ran fifteen lanes from 01:30 to 02:10 UTC on Dec 2 and landed: per-buy SOL and dodged
 counterfactuals with re-baked fixtures (`e25bbc1`), the 7-slide deck model as wip (`d3f749a`), motion module
@@ -170,4 +172,16 @@ when" note per group (VISION 2026-12-02 01:20 UTC). Nothing is listed here twice
   rank rows read "Top 95%" for a low rank; inverted slides at 1280 are an ink column on paper, not a full ink page.
 - Orchestrator: gates on an export of `06ccbfa`, pushed `f4880ee..06ccbfa`, Vercel Ready, honesty check exit 0, dev
   server on 3100 stopped, D-029 recorded.
+- `small-fixes` (sonnet): `a941bbb` (share gone page 404, honesty check "share gone status"), `18eb080` (ConnectButton
+  on meta and ink-2). Orchestrator confirmed the 404 with curl on dev and, after the push, on production.
+- `deck-shell-fix` (sonnet): `e102e00`, `0f7e61a`. Sent back once: the dev badge covered a footer and the loading shots
+  were stale; reshoot verified by path and size. Code accepted.
+- `deck-copy-fix` (sonnet): `1765564`. Orchestrator viewed what-if and percentile at 375. Follow-ups queued as
+  `whatif-polish`: the hero ($238 behind) does not add up from the rows shown (-$237, +$0.28), and the SOL figure is a
+  second display-size element on the slide; the percentile rows wrap at 375 (moved to lane 5); a doc comment in
+  `copy.ts` landed above the wrong constant (lane 5).
+- `missed-audit` (sonnet): `f7fcf33`. 44 of 45 sells under the 7-day gate; one engine bug (`chooseMints` ranks by count);
+  with the gate lifted the engine finds Fk42 at 14x and 16x. 0 API calls. Outcome recorded as D-030.
+- Orchestrator: gates on an export of `f7fcf33` (no test file lost tests: per-file counts checked on the 5 modified
+  files), pushed `06ccbfa..f7fcf33`, Vercel Ready, honesty exit 0, D-030 recorded, four lanes launched.
 

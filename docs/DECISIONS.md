@@ -403,6 +403,22 @@ line first would hide a bug in the headline feature.
 **Rules out.** Changing `MISSED_MIN_RATIO`, `CF_WINDOW_DAYS` or the engine before the audit; lane 6 (`bake-demo-wallets`)
 baking a new lead wallet before this decision is revisited.
 
+## D-030 · 2026-12-02 · After the missed audit: fix the mint cap and the scout, keep the 3x line and the 7-day gate
+**Decision.** Per `docs/research/missed-audit.md` (`f7fcf33`): (1) the engine's priced-mint cap keeps its size
+(`MAX_PRICED_MINTS` = 60) but `chooseMints` ranks by traded USD instead of event count, so a wallet with more than 60
+tokens never loses its biggest sells to `no-price-history` (lane `mint-rank-fix`); (2) the scout anchors on a real sell:
+a sell at least 7 days before asOf, the peak after that sell and inside its 30-day window, measured on daily closes
+against that sell's own price, the same rule the engine applies (lane `scout-sell-anchor`); (3) `MISSED_MIN_RATIO` (3x),
+`CF_WINDOW_DAYS` (30) and `MIN_PARTIAL_DAYS` (7) stay. Fk42KRyrdwMWxbjgTNnpfEZgcYT1SbBAqfP21SbGbQo8 is re-checked
+through the real engine once its 2026-11-26 sells are 7 days old (Dec 3 UTC); lane 6 picks the lead demo wallet only
+from wallets whose miss the engine itself shows.
+**Why.** 44 of 45 audited sells were under 7 days old, so the scout and the engine were filtering for opposite things.
+With the gate lifted the engine does find large misses (Fk42 at 14x and 16x on closes), so it is not blind; it is the
+scout that picked tokens too young to judge. A miss shown after fewer than 7 days of prices would be a guess, and the
+product promises real numbers. The cap bug is real: on 44S7 the top token by dollars was not priced.
+**Rules out.** Lowering `MIN_PARTIAL_DAYS` for fresh-token regrets; reading intraday highs for the miss (closes only);
+baking a lead demo wallet from the scout's claim alone.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

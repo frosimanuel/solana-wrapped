@@ -63,3 +63,18 @@ covers the first (exactly one push after connect, none on remount). Nothing asse
 Against `f4880ee`: one more file (`tests/components/slides/slide-helpers.test.ts`, from `ea13af6`) and 45 more tests
 (connect-guard, landing-parts, deck-states, scout-widen, deck-slides). No suite was removed in this range.
 
+## 2026-12-02, commit `f7fcf33` (orchestrator, export of HEAD)
+`git archive f7fcf33` into the scratchpad, `node_modules` linked, each gate under `lockf -k /tmp/orca-heavy.lock`.
+
+| Gate | Command | Exit | Result |
+|---|---|---|---|
+| typecheck | `tsc --noEmit -p tsconfig.json` | 0 | 0 errors |
+| tests | `vitest run` | 0 | 104 files, 981 tests: 978 passed, 3 expected failures (2 in `tests/lib/design/contrast.test.ts`, 1 in `tests/lib/report/pricing/missed-audit.test.ts`), 0 skipped |
+| lint | `eslint .` | 0 | clean |
+| deploy | Vercel status for `f7fcf33` | success | Ready |
+| production | `scripts/check-prod-honesty.sh` | 0 | 0 failed checks, share gone status HTTP 404 |
+
+Against `06ccbfa`: two more files (`tests/components/slides/deck-shell-fix.test.tsx`,
+`tests/lib/report/pricing/missed-audit.test.ts`) and 15 more tests. Per-file counts on the modified files, before to
+after: `pages.test.tsx` 6 to 7, `deck.test.tsx` 3 to 7, `states.test.tsx` 18 to 18, `ConnectButton.test.tsx` 6 to 7,
+`view-model.test.ts` 33 to 36. No suite was removed and no file lost tests.

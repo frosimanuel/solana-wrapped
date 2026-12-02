@@ -9,6 +9,19 @@ Lanes still in flight at handover (do not double-assign their files): `wallet-sc
 `readme-refresh` (`README.md`), `slide-model-7`, `card-reskin`, `a11y-parts`. Wait for each one's commit before
 starting the lane below that owns the same file.
 
+**Update 03:00 UTC Dec 2 (Opus orchestrator).** `f7fcf33` is live (gates on export, Vercel Ready, honesty exit 0). The
+sampler finished at N = 300 (`data/cache/percentile-sample.local-300.json`); the missed audit reported (D-030). Running:
+- `percentile-swap` (lane 5, extended): real 300-wallet artifact, provenance and caveats in the drawer, real N on the
+  loading comparison line, percentile rows on one line at 375, offline refresh of the baked fixtures' percentile section.
+  Owns lane 5's paths plus `lib/slides/view-model.ts`, `components/slides/PercentileSlide.tsx`, the N wiring files and
+  `fixtures/report/{FKey,28K7}*.json` (percentile section only).
+- `mint-rank-fix`: D-030 (1), `chooseMints` ranks by traded value. Owns `lib/report/stages/pipeline.ts` and its tests.
+- `scout-sell-anchor`: D-030 (2), the scout measures a miss the way the engine does. Owns the scout script, test, doc.
+- `docs-reconcile` (lane 7 rewritten): `docs/design/ux-flows.md` and `docs/design/landing.md` match the code.
+Queued: `whatif-polish` after lane 5 (shares `view-model.ts` and `copy.ts`): the hero difference and the two rows must
+add up on screen ($238 vs -$237 and +$0.28), the SOL figure drops from display to headline size so the counterfactual
+stays the one giant thing (style.md: one idea per screen). Lane 6 after the Dec 3 UTC Fk42 engine check and the scout run.
+
 **Update 02:50 UTC Dec 2 (after `06ccbfa` went live).** Running, with disjoint owned paths and the shared dev server on
 port 3100 (orchestrator stops it when the three UI lanes report):
 - `missed-audit`: why seller-first wallets show no 3x miss in the engine; writes `docs/research/missed-audit.md`, may add
