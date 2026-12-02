@@ -5,10 +5,16 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Deploy blocked (02:05 UTC Dec 2).** The Vercel build for `b9dca3e` failed: `next build` typechecks the whole repo
-(tsconfig includes `**/*.ts`), and `tests/lib/slides/view-model.test.ts` has 17 type errors. Production still serves
-`edd78a3`. A red typecheck anywhere, tests included, blocks every deploy. Lane `unblock-deploy` is fixing it; the
-orchestrator pushes when `pnpm typecheck` and `pnpm build` exit 0 locally.
+**Deploy unblocked (02:15 UTC Dec 2).** `d66b5c9` is pushed and Ready on Vercel. The orchestrator checked an export of
+HEAD: tsc 0 errors, the 10 touched test files 112/112. Production now carries the fixes for judge-review gaps 1 to 3;
+lane 2 `prod-honesty` is confirming them on the live site. Local only (not pushed): `f2e74fe` share page (2 tests in
+`tests/app/pages/pages.test.tsx` stay red until its follow-up lands) and `c77c46d` kill-safe sampler (orchestrator
+re-ran the sampler and percentile tests: 60/60). Running: lane 1 `gates-head`, lane 2 `prod-honesty`, lane 3
+`deck-visual-pass`, `wallet-scout-2` (caps CoinGecko 220 / Helius 80), the share-page follow-up (payload provenance,
+ux-flows 1.6 items, pages test), and the live sampler (PID 43638: 72 kept, 2,344 calls at 02:20 UTC; the 8,000 daily
+cap stops it near 150 to 160 kept, rerun after 00:00 UTC Dec 3 per `docs/research/sampler-run-300.md`). Dropped:
+the `what-if-dodged` lane, because `pickCounterfactuals` already reads dodged rows (`lib/slides/view-model.ts:300-305`,
+pinned by tests in `fb25992`).
 
 Handoff (D-028). Wave 6 ran fifteen lanes from 01:30 to 02:10 UTC on Dec 2 and landed: per-buy SOL and dodged
 counterfactuals with re-baked fixtures (`e25bbc1`), the 7-slide deck model as wip (`d3f749a`), motion module
@@ -119,3 +125,20 @@ when" note per group (VISION 2026-12-02 01:20 UTC). Nothing is listed here twice
   (12 briefs, dependency table), finish-map ticks. Top findings: production stale until the push, fixtures carry the
   placeholder percentile (hidden at request time, verify live), no counterfactual `sections[]` entry in the baked
   fixtures (rows live under `extras.counterfactuals`), demo link hardcoded to FKey, gates not re-run since `252211c`.
+
+### Agents log · wave 7 (Dec 2, from 02:05 UTC, Opus orchestrates)
+- `unblock-deploy` (sonnet): `fb25992`, view-model tests on the 7-slide model, 33/33. Orchestrator check on an export
+  of HEAD: tsc 0 errors. Pushed with `d66b5c9`; Vercel Ready.
+- `red-tests` (sonnet): `5b5afc9`, `f6e19ad`, `d66b5c9` (tests plus `slides.md`, `slides-copy.md`). Each stale test was
+  traced to its decision or copy-audit line. Orchestrator re-ran the 10 touched files on exported HEAD: 112/112.
+- `docs-reconcile` (haiku): `d7ec11a`. `why-both-cost` (sonnet): `820632b`, estimate of a 47% to 91% cut per report;
+  the range narrows once a live smoke records the per-stage call split.
+- `wallet-scout-resume` (sonnet): `e629f93`. No shortlist: second-precision probe timestamps defeated the cache and
+  spent 70 of 80 CoinGecko calls. Fixed with `dayFloor`, the `--cg-cap/--helius-cap` flags and `ranked.json`.
+  `wallet-scout-2` is now running.
+- `sampler-resume` (sonnet): `c77c46d`, kill-safe sampler (append-only log, atomic checkpoints every 10 kept wallets,
+  SIGTERM writes the artifact, `--offline` replay gave 48 kept wallets at 0 calls). The live run is in progress; the
+  artifact is `data/cache/percentile-sample.local-300.json`.
+- `share-page-loop` (sonnet): `f2e74fe`, share page through 3 loop rounds. Sent back for: the screenshot payload was
+  built by hand (it must come from the real builder and fixture), the ux-flows 1.6 sentence and the "See a demo" link,
+  and `pages.test.tsx`.
