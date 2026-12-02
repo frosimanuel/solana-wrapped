@@ -1,8 +1,13 @@
 import type { CgSampleApi, KvStore } from "./types";
 
+export type CapKind = "max-calls" | "daily-cap";
+
 export class SamplerCapReached extends Error {
-  constructor(readonly maxCalls: number) {
-    super(`--max-calls cap reached (${maxCalls})`);
+  constructor(
+    readonly maxCalls: number,
+    readonly kind: CapKind = "max-calls",
+  ) {
+    super(kind === "daily-cap" ? `daily cap reached (${maxCalls} calls today)` : `--max-calls cap reached (${maxCalls})`);
     this.name = "SamplerCapReached";
   }
 }

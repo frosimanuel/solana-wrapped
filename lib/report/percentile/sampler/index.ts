@@ -1,5 +1,6 @@
 export * from "./artifact";
 export * from "./collect";
+export * from "./disk-store";
 export * from "./metrics";
 export * from "./plan";
 export * from "./run";

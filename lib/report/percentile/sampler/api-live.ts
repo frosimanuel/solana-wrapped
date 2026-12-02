@@ -8,10 +8,10 @@ const BASE = "https://pro-api.coingecko.com/api/v3/onchain/networks/solana";
 
 /**
  * Live CoinGecko client for the sampler. The key is read by the caller from the environment, sent only in the header,
- * and never logged. Listing endpoints and the cursor parameter name are unverified (TODO: confirm on the calibration slice).
+ * and never logged. Listing paths and the `cursor` parameter were confirmed live on 2026-12-02 (docs/research/sampler-measurements.md).
  */
-export function createLiveApi(apiKey: string, maxCalls: number, fetchImpl?: FetchImpl): CgSampleApi {
-  const budget = createBudgetedFetch({ provider: "coingecko-sampler", maxCalls, requestsPerSecond: SAMPLE_RPS, fetchImpl });
+export function createLiveApi(apiKey: string, maxCalls: number, fetchImpl?: FetchImpl, requestsPerSecond: number = SAMPLE_RPS): CgSampleApi {
+  const budget = createBudgetedFetch({ provider: "coingecko-sampler", maxCalls, requestsPerSecond, fetchImpl });
 
   interface Body {
     readonly data: readonly { readonly attributes: Readonly<Record<string, unknown>> }[];
