@@ -59,6 +59,7 @@ data/cache/
 data/cards/
 
 # demo recordings stay out of the repo (unlisted YouTube), see docs/plans/demo-video.md
+docs/media/demo/final/
 docs/media/demo/*.mp4
 docs/media/demo/*.mov
 docs/media/demo/*.wav
