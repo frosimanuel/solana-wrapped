@@ -43,10 +43,11 @@ Product behaviour a judge can check
 - [ ] Every number has a provenance drawer entry: endpoint, cost-basis method, window [CLAUDE, PLAN §2.3].
 - [ ] Degraded states are honest: truncated history ("Jan 1 to <date>"), (the no-Helius fallback banner is dropped, D-019 `536690c`),
       "no price history" labels, breaker "daily limit reached", "sharing is off" [PLAN §3, §11].
-- [ ] Share page unfurls with OG and Twitter tags; the card is 1200x630 [D-012] (D).
-- [ ] 3 to 4 baked demo reports (2 baked live, `7c25d6a`, `fixtures/report/`) load instantly and keep working when the breaker has tripped [D-011] (A).
-- [ ] Dead-simple first run: a judge cloning the repo gets a working app with only `COINGECKO_API_KEY`
-      set (Helius optional, Redis optional) [PLAN §5.4] (H, G).
+- [x] Share page unfurls with OG and Twitter tags; the card is 1200x630 [D-012] (D). Checked 2026-12-02 by GET on production share `/s/oqIyyyb87kwM`: `og:*` and `twitter:*` tags present, `og:image:width` 1200, height 630, `opengraph-image` and `twitter-image` return 200 `image/png`, 1200 x 630.
+- [ ] 3 to 4 baked demo reports (3 baked, `fixtures/report/`) load instantly and keep working when the breaker has tripped [D-011] (A). Open: the three load (`GET /api/report/<wallet>` on production, `status: done`, cached, about 0.3 s each, 2026-12-02), but the breaker-tripped path is covered by code only and was never exercised live.
+- [ ] Dead-simple first run: a judge cloning the repo runs `cp .env.example .env` and sees the three baked
+      wallets with no keys; any new wallet needs both `COINGECKO_API_KEY` and `HELIUS_API_KEY`, and a missing key
+      shows a clear "key is missing" state (Helius is required, D-019, D-035; Redis optional) [PLAN §5.4] (H, G).
 
 Attribution and honesty
 - [~] "Data by CoinGecko" is rendered wherever CoinGecko data appears: every slide, the share card, the
@@ -65,7 +66,7 @@ Quality gates (on the final commit, each reported with `pwd` and branch of the s
 - [ ] `pnpm test` exit 0, with per-suite count diff against the Dec 1 baseline (51 tests scaffold, 59
       after wallet connect) showing no suite lost tests.
 - [ ] `pnpm lint` exit 0.
-- [ ] `pnpm build` exit 0.
+- [x] `pnpm build` exit 0. Checked 2026-12-02 in `/Users/cube/casa/solana-wrapped`, branch `main` at `97d75f3` plus uncommitted changes from other lanes, under `lockf`: exit 0 (and `judge-first-run` got exit 0 in a clean clone at `57ccb50`).
 - [ ] `pnpm smoke` with `SMOKE_LIVE=1` passes on 3 wallets including cube's own (two baked wallets done, `7c25d6a`).
 - [~] Production smoke against the Vercel URL: paste, step loop, report, share, OG fetch. First run 8 of 8 (`8c8cdbc`, `scripts/smoke-prod.ts`); re-run after the security redeploy in progress (`deploy-env`).
 - [~] The README run-through succeeds from a clean clone, by an agent that has not seen the repo (H, G). README claims checked against the code `28f5774`; judge walk-through in progress (`judge-review`).

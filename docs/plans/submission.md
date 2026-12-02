@@ -38,7 +38,7 @@ Entry: Long Tail, a CoinGecko API Hackathon on Solana (CoinGecko API x Superteam
 | Demo video | TBD Dec 13 (unlisted YouTube; under 3:00; target 2:30) | URL | waiting on cube, see section 5 |
 | X handle | TBD cube | handle | waiting on cube |
 | Video description (YouTube) | The 100-word blurb in `docs/plans/demo-video.md` section 7, plus the three links | none | reuse as is |
-| Screenshots (2 to 4) | `docs/media/slide-intro.png`, `slide-graveyard.png`, `slide-what-if.png`, `share-card.png`; README already links them | 2 to 4 | by Dec 12 (taken after the re-skin) |
+| Screenshots (2 to 4) | Chosen from `docs/media/screens/` (for example `deck-slide-1-mihao-1280.png`, `deck-slide-5-mihao-1280.png`) and `docs/media/cards/`; the README lane (lane 8) picks and embeds the final set after the freeze. The names `slide-intro.png`, `slide-graveyard.png`, `slide-what-if.png` and `share-card.png` do not exist | 2 to 4 | by Dec 12 (taken after the re-skin) |
 | Anything else (docs, deck) | `docs/research/why-both.md`, linked from the description and README | none | true today |
 
 Chosen one-liner: **Variant B**. It names the product action in plain words, carries the long-tail hook, and
@@ -49,17 +49,16 @@ Chosen description: **2A**, trimmed to the limit. 2B is the paste for the CoinGe
 
 ## 2. Variants
 
-### 2.1 One-liner, three variants (under 120 characters each)
+### 2.1 One-liner, two variants (under 120 characters each)
 
 | Id | Text (with tags) | Characters (stripped) |
 |---|---|---|
 | A | Paste any Solana wallet and get your 2026 as a short story, with the dead tokens and the day each one died (true today). | 107 |
 | B | A year in review for any Solana wallet: your best and worst trades, and the tokens that died, with the date (true today). | 108 |
-| C | See what your Solana wallet did in 2026, and how it ranked against a sample of other wallets (by Dec 8). | 93 |
 
-Notes. C depends on the real percentile (sampler run, by Dec 8); today the sample is 20 placeholder values and the
-slide is a fabricated-number risk (judge-review section 5). If C is not true on Dec 14, it is not used. A is the
-fallback if B reads too dry on the form.
+Notes. There is no one-liner C. The percentile slide is hidden (D-036: the sample is under `MIN_SAMPLE_SIZE`, 100
+wallets, after the dust rule), so no variant and no sentence in this file claims a rank. A rank claim returns only if
+the sample reaches 100 wallets and production shows the slide. On 2026-12-02 production still served the rank (`hidden: false` in `/api/report/<wallet>`) until the D-036 rebuild is live; re-check on Dec 14. A is the fallback if B reads too dry on the form.
 
 Counts are from a script on the stripped text; re-run on the final strings and keep each at or under 119.
 
@@ -86,11 +85,11 @@ Stripped: 240 words (counted).
 Draft with tags:
 
 ```
-Solana Wrapped turns a wallet's 2026 into a short deck, and almost every number in it is a CoinGecko API call (true today). We built it to see how far the onchain endpoints can carry a consumer product.
+Solana Wrapped turns a wallet's 2026 into a short deck, and every price and every token death date in it comes from the CoinGecko API (true today). Trade counts, active days and fees come from Helius. We built it to see how far the onchain endpoints can carry a consumer product.
 
-What CoinGecko drives: the daily USD price of every token the wallet traded, from onchain OHLCV, including long-tail mints with no coin page (true today); the SOL price for the whole year in one market_chart/range call (true today); token info and pump.fun graduation dates (true today); and each dead token's death date, defined as the last day candle with volume at or above $100 (true today). A report costs 17 to 31 calls on the two wallets we measured (true today). Calls are cached by token and day (true today).
+What CoinGecko drives: the daily USD price of every token the wallet traded, from onchain OHLCV, including long-tail mints with no coin page (true today); the SOL price for the whole year in one market_chart/range call (true today); token info and pump.fun graduation dates (true today); and each dead token's death date, defined as the last day candle with volume at or above $100 (true today). A report cost 17, 32 and 133 CoinGecko calls on the three baked wallets (`calls.coingecko` in `fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.meta.json`, `28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.meta.json` and `5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.meta.json`) (true today). Calls are cached by token and day (true today).
 
-Where it fell short, we measured it. Wallet trades missed 8 of 13 pump.fun swaps on one wallet and 7 of 210 Jupiter hops on another (true today). So Helius builds the trade list and CoinGecko prices it (true today). The write-up has 11 ranked requests, each with a payload sketch and the call count it would save (true today). A script that diffs the two providers on any wallet is planned (by Dec 12).
+Where it fell short, we measured it. Wallet trades missed 8 of 13 pump.fun swaps on one wallet and 7 of 210 Jupiter hops on another (true today). So Helius builds the trade list and CoinGecko prices it (true today). The write-up has 11 ranked requests; four have payload sketches and the top one has a measured saving (34 of 49 calls, `docs/research/why-both.md` section 5) (true today). A script that diffs the two providers on any wallet exists (`pnpm compare:coverage <wallet>`, `scripts/compare-coverage.ts`) (true today).
 
 Every slide and card carries "Powered by CoinGecko API" with the logo, linked (by Dec 11). Every number has a provenance drawer: endpoint, cost-basis method, window (true today).
 
@@ -106,14 +105,14 @@ Source: `docs/research/why-both.md` sections 2 and 4. All figures are measured t
 With tags:
 
 ```
-Why both providers: CoinGecko prices everything, Helius lists everything (true today). In our probes CoinGecko's wallet trades caught 5 of 13 pump.fun swaps on one wallet and missed 7 of 210 Jupiter hops on another, and report buy amounts without fees (true today). Helius returned every swap, with exact wallet-side amounts (true today). Helius has no price history at all (true today). So Helius builds the trade list, CoinGecko supplies every price and death date, and our write-up lists 11 requests that would remove the second provider (true today).
+Why both providers: CoinGecko prices everything, Helius lists everything (true today). In our probes CoinGecko's wallet trades caught 5 of 13 pump.fun swaps on one wallet and missed 7 of 210 Jupiter hops on another, and report buy amounts without fees (true today). Helius returned every swap, with exact wallet-side amounts (true today). Helius has no price history at all (true today). So Helius builds the trade list, CoinGecko supplies every price and death date, and our write-up lists 11 ranked requests to CoinGecko; request 2, complete wallet trades, is the one that would let CoinGecko build the trade list alone (opinion, `docs/research/why-both.md` section 5) (true today).
 ```
 
 Stripped: 79 words (counted).
 
 Honesty notes on this paragraph:
 - It says "in our probes" and "on one wallet", as `why-both.md` does. It does not say CoinGecko "misses pump.fun" (D-009 correction on record).
-- The 17 and 31 call counts are single runs on two wallets.
+- The 17, 32 and 133 call counts are single bakes of three wallets (the baked metas named in 2B). The 34 of 49 saving is from two cold runs, 17 + 32 (`docs/research/measurements/2026-12-02-run-l18-by-stage.jsonl`); the 133-call wallet is not in it.
 - The paragraph is the only place the form should name Helius; the one-liner stays CoinGecko-first.
 
 ## 4. Checklist for Dec 14
@@ -122,7 +121,7 @@ Run in order, with a clean browser profile (a private window) and no logged-in V
 
 1. Links, in a private window, on desktop and on a phone off Wi-Fi:
    - [ ] https://solana-wrapped-rosy.vercel.app opens in under 3 s, no login wall, no Vercel preview banner.
-   - [ ] The demo button opens a real baked wallet (`/w/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K`), not the `DemoWaLLet` report.
+   - [ ] The demo button opens a real baked wallet (`/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ`, mihao, D-033), not the `DemoWaLLet` report.
    - [ ] https://github.com/frosimanuel/solana-wrapped opens, is public, shows the last commit, the MIT licence and the README.
    - [ ] The video URL opens (see 2).
    - [ ] The X post (or profile) opens and links the live app and the video.
@@ -147,16 +146,16 @@ Run in order, with a clean browser profile (a private window) and no logged-in V
    - [ ] "Powered by CoinGecko API" plus the logo, linked, on landing, every slide, the share card, the OG image, the share page and the README (D-015; text from `lib/content/attribution.ts`).
    - [ ] The footer on the 7-slide deck and on the empty and error states that show data.
 6. Claims audit, re-run against `docs/research/judge-review.md` section 3 (each row must now read "true" on production):
-   - [ ] Run the section 5 check from that file against production (placeholder percentile, `DemoWaLLet` count must print 0).
-   - [ ] "what you missed and what you dodged": at least one baked wallet shows a real sell-then-climb, or the sentence is cut from the description and the README.
-   - [ ] "a real percentile against a sampled set": the sample is real, its size and date are on the slide, or the sentence is cut (one-liner C and 2B's related lines go too).
+   - [ ] Run `scripts/check-prod-honesty.sh` against production (`failed checks: 0`; the `DemoWaLLet` count must print 0). It checks that no visible percentile is a placeholder, not that a sample is large enough.
+   - [ ] "what you missed and what you dodged": mihao shows a real sell-then-climb (what-if slide, D-033, D-037). Re-check on the submitted commit, or cut the sentence from the description and the README.
+   - [ ] No sentence in the form, README or video claims a rank or percentile while the slide is hidden (D-036). If the sample reaches 100 wallets and the slide is live, add the claim back with the sample size and date from the slide.
    - [ ] "Dodged" is described correctly (a sale followed by a price fall), in the README and anywhere else it appears.
    - [ ] "Nothing is stored" appears nowhere (reports are kept 7 days, share links 90 days, D-014).
    - [ ] "?demo=1 shows a baked report" matches what the code does.
    - [ ] "does not spend credits again" reads "API calls" (D-018).
-   - [ ] "Connect a wallet ... Phantom and others" was tested with Phantom by Dec 5; if not, the sentence is cut.
+   - [ ] "Connect a wallet ... Phantom and others" was tested with Phantom by Dec 5; still open on Dec 2 (`docs/WAITING-ON-CUBE.md`); if not tested, the sentence is cut.
    - [ ] Every "(by Dec N)" tag in this file is true or its sentence is deleted.
-   - [ ] +$303 and every other number in the video and the form matches the re-baked fixture (the D-021 formula).
+   - [ ] Every number in the video and the form matches the re-baked fixture (the D-021 formula). For `28K7...` the beat-SOL figure is now about $268 (`metrics.pnl.vsSolUsd` in `fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json`), not $303.
 7. Form:
    - [ ] Paste the stripped text only; no tags, no em dashes, no emoji.
    - [ ] Submit, then open the submission page signed out if Earn allows it, and save a screenshot of the confirmation.
@@ -170,8 +169,8 @@ Run in order, with a clean browser profile (a private window) and no logged-in V
 4. **Prize wallet or payout details** if the form asks. USDC cash goes to a wallet or through Earn's own flow; not known until the form is open. Nothing here is filled by an agent.
 5. **CoinGecko account email** for the API-plan winners' private form (needed within 14 days of Dec 22 if we place).
 6. **The real form field list and limits.** Open the Earn submission form once while signed in, paste the field names and any character limits into section 1, so the defaults here can be replaced.
-7. **Demo wallet permission.** `28K7...RV8K` is a stranger's public wallet from our probe, shown as a short address only. Cube confirms that is acceptable, or supplies his own wallet (demo-video open point 3, screens.md open question 1).
+7. **Demo wallet permission.** `28K7...RV8K` and the lead example mihao (`5FZf...ftiJ`, D-033) are strangers' public wallets from our probes, shown as short addresses only. Cube confirms that is acceptable, or supplies his own wallet (demo-video open point 3, screens.md open question 1).
 8. **Helius tier statement** in the README: cube states which Helius plan he runs and whether a judge can use a Free key (judge-review gap 7).
 9. **The Dec 10 cNFT go or no-go.** The draft says nothing about cNFT. If cube decides "go", add one sentence to 2A and the "How Solana is used" tag line; the cNFT spike recommends cutting it (judge-review section 6).
-10. **AWS go** for the full sampler run, which decides whether one-liner C and the percentile sentences survive.
+10. **AWS go** for topping up the percentile sample (D-036 hides the slide until 100 real wallets remain). Without it, no rank claim appears anywhere.
 11. **Anything personal in the text** (a first-person line, a thank-you, a hashtag). The drafts contain none.

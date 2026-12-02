@@ -1,9 +1,11 @@
 # Judge review: if we froze on Dec 2
 
-**Status after Dec 2:** gaps 1 to 3 are fixed in `main` (`731b76e`, `d3f749a`) but NOT yet live. The Vercel build
-for `b9dca3e` failed on a type error in a test file, so production still serves `edd78a3`. Do not read the
-"Verified on the live app" section below as current until a deployment of a fixed hash is Ready and the section 5
-check passes. The findings below describe the Dec 2 state and are kept as written.
+**Status, 2026-12-02 (lane 25):** the Dec 2 build failure is resolved. Production now serves the fixed code: the landing
+has no `DemoWaLLet`, the example link is a baked wallet, the report page shows the 7 and 90 day retention copy, and
+`?demo=1` shows no `DemoMint` (GET re-check against https://solana-wrapped-rosy.vercel.app; `docs/research/prod-honesty.md`
+has the detail). The "Verified on the live app" section below is still the Dec 2 morning state, kept as written: its
+percentile rows describe a 20-value placeholder, which is no longer what ships (a real 300-wallet sample was shown, and D-036
+now hides it again until 100 real wallets remain). For current claims use `docs/research/freeze-review.md`.
 
 Date 2026-12-02. Branch `main` at `aa32bb5`; uncommitted lanes were not judged.
 **Verified** = I read the file or fetched the live URL. **Inferred** = my judgment of what a judge would do.
