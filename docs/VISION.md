@@ -85,3 +85,12 @@ to frontend, to design, to demo video, to every little part, make the plan for E
 force with a swarm of agents in the aws". Read as: (1) a complete finish map covering every workstream to
 submission (data layer, backend, frontend, design, infra, testing, docs, demo video, submission form),
 (2) parallel workers on the AWS dev server, unlocked by the CEO + ENG cleared plan (D-005).
+
+### 2026-12-01 — GitHub repo
+
+> create the github repo, public, personal account
+
+Context: answers the "GitHub: personal account or org? Public from day one?" question in STATUS. Orchestrator
+reading: one public repo named `solana-wrapped` on the personal `gh` account, created by a subagent after a
+full-history secret scan, `main` pushed as is, no GitHub Actions workflows (minutes cost money). Public from the
+first push means the whole history is public, so the scan runs before `gh repo create`, never after.

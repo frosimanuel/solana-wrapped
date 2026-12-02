@@ -6,12 +6,12 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 Wave 3 is committed and the `/code-review` findings on it are fixed (`2ac0a78`, `9a29501`, `0652efa`,
-D-016). The app builds and runs end to end on fixtures. Tree clean, no agent running, no remote yet.
+D-016). The app builds and runs end to end on fixtures. The public repo exists:
+https://github.com/frosimanuel/solana-wrapped (D-017), `main` tracks `origin/main`. Tree clean, no agent running.
 
 ## Next (from the finish map, in order)
 - [ ] Live smoke on two wallets (orchestrator, keys from `.env`), then `pnpm demo:bake` for `DEMO_WALLETS`
       and commit `fixtures/report/<address>.json` (required: the key stops on Dec 31)
-- [ ] GitHub repo (subagent, the moment cube says which account) → unblocks Vercel, AWS, `/verify`
 - [ ] Skeleton deploy on Vercel + Upstash by **Dec 3**; measure Redis commands per job
 - [ ] Sampler measurements Dec 3 (100-call slice), run Dec 5 to 7 (AWS or local-small), artifact Dec 8
 - [ ] Decide the CoinGecko-only fallback (no Helius key): wire it or drop the banner and the flag
@@ -29,8 +29,6 @@ D-016). The app builds and runs end to end on fixtures. Tree clean, no agent run
 - **AWS:** start the dev server (EC2 `i-097a8a3a83507d0c3`, us-east-2) or say "start it"; the orchestrator
   never starts EC2 on its own. The Orca runtime at the server did not answer on Dec 1 night. Also the
   AWS MCP connector needs a fresh sign-in (claude.ai connector settings) if you want it used.
-- **GitHub:** personal account or org? Public from day one? "Create it" unblocks Vercel, AWS checkout
-  and `/verify`. Needed Dec 2.
 - One or two of your own wallet addresses for the demo (public data). Placeholders: the two retail
   pump.fun wallets from the probe.
 - CoinGecko dashboard: credit delta after the 123 probe calls on Dec 1, and the daily quota (Dec 4).
@@ -59,7 +57,12 @@ D-016). The app builds and runs end to end on fixtures. Tree clean, no agent run
   D-016. Final tree: typecheck 0, test 70 files / 605 tests, lint 0, `pnpm build` exit 0, both card routes
   trace the 8 font and logo files (`/Users/cube/casa/solana-wrapped`, `main`). Test delta 586 → 605 reconciled
   per file (+3 site-url, +1 progress keys, +11 wiring fixes, +4 card); no suite lost tests.
-- 2026-12-01 · `/verify` still cannot run: no `origin` remote. Gates run by hand.
+- 2026-12-01 · `/verify` could not run before the remote existed; gates ran by hand through `87f126b`.
+- 2026-12-01 · GitHub repo created and `main` pushed (`87f126b`): https://github.com/frosimanuel/solana-wrapped,
+  public, personal account, six topics, no workflows. Full-history secret scan before the push: only
+  `.env.example` among sensitive file names, 38 key-shaped hits all synthetic or variable references, `.mcp.json`
+  and the MCP wrapper hold no key. Verified by the orchestrator with `git remote -v`, `git status -sb`
+  (`## main...origin/main`) and `gh repo view` (D-017). `/verify` is unblocked.
 
 ## Agents log
 | Date | Agent | Task | Output |
@@ -77,3 +80,4 @@ D-016). The app builds and runs end to end on fixtures. Tree clean, no agent run
 | 2026-12-01 | fast-worker `docs-sync` | D-014/D-015 wording in copy, design, demo docs | 5 files, 0 old literals left |
 | 2026-12-01 | general-purpose `wiring-server` (resumed) | Review findings 1, 2, 5, 6, 7, RED first | `0652efa`, +11 tests |
 | 2026-12-01 | general-purpose `og-card` (resumed) | Review finding 4, tracing includes | `9a29501`, +4 tests |
+| 2026-12-01 | general-purpose `github-create` | History secret scan, public repo, push, topics | https://github.com/frosimanuel/solana-wrapped, 0 files changed |

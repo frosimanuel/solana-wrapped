@@ -251,3 +251,19 @@ turned a missing bundle file into a 500 on the OG route; the cached report was r
 **Rules out.** Swallowing non-404 pricing errors. A lease shorter than the step budget or `maxDuration`. Re-setting
 the report on every read. Mapping a per-job `BudgetExceededError` to the daily `BUDGET_EXHAUSTED` message (it would
 say "try again tomorrow" for a wallet that is simply too big; stays `STAGE_FAILED` until a dedicated code exists).
+
+## D-017 · 2026-12-01 · Public repo `solana-wrapped` on the personal GitHub account, history scanned before the first push
+**Decision.** The repo lives at https://github.com/frosimanuel/solana-wrapped (account type `User`, visibility
+public, default branch `main`, remote `origin` over ssh). Topics: solana, coingecko, coingecko-api, hackathon,
+nextjs, typescript. No `.github/workflows` and none planned until a human decides to spend Actions minutes. Before
+`gh repo create` the subagent scanned the whole history: added file names matching env/secret/credential/pem/key
+patterns (only `.env.example`), key-shaped strings in `git log -p --all` (38 hits, all synthetic test UUIDs,
+CoinGecko response ids in fixtures, variable references like `$COINGECKO_API_KEY` or the "CG-GT Logos" brand-kit
+path), `.gitignore` coverage of `.env*`, `data/cache/`, `data/cards/`, and that `.mcp.json` and
+`scripts/mcp-coingecko.sh` read the key from `.env` instead of holding one.
+**Why.** cube: "create the github repo, public, personal account" (VISION 2026-12-01 — GitHub repo). A public
+repo publishes its history, so the scan is a gate, not a follow-up. The repo unblocks Vercel, the AWS checkout
+and `/verify` (which needed an `origin` remote).
+**Rules out.** An org account, a private repo flipped public later, a different name if `solana-wrapped` were
+taken (stop and ask instead), any workflow file, and any history rewrite: a key found later means rotating the
+key, not rewriting `main`.
