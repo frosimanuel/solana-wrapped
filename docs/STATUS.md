@@ -1,37 +1,39 @@
 # Status
 
 Living tracker. The orchestrator updates it at the end of every turn that moved something.
-Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 1 (late night).
+Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (01:00 UTC).
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-Wave 3 is committed and the `/code-review` findings on it are fixed (`2ac0a78`, `9a29501`, `0652efa`,
-D-016). The app builds and runs end to end on fixtures. The public repo exists:
-https://github.com/frosimanuel/solana-wrapped (D-017), `main` tracks `origin/main`. Wave 4 running since Dec 2
-00:20 UTC, five lanes in parallel with disjoint file ownership: `live-smoke` (two real wallets, fixes, demo bake,
-owns `lib/report/**` minus job/percentile, `lib/clients/**`, `lib/events/**`, `app/api/**`, `fixtures/**`),
-`vercel-deploy` (link, env names, Upstash attempt, prod deploy of committed HEAD, `scripts/smoke-prod.ts`,
-`docs/research/deploy.md`), `sampler-measure` (day-3 measurements ≤ 400 calls, local-small readiness, no run),
-`followups` (D-018, `WALLET_TOO_LARGE` code, slide labels, extras schema, fallback investigation),
-`readme-verify` (`TODO(verify)` markers). Orchestrator pushes `main` when the wave lands.
+Wave 4 landed and wave 5 is running (Dec 2, 00:30 to 01:30 UTC, cube: never under ten agents). Production is live and
+open at **https://solana-wrapped-rosy.vercel.app** (Vercel project linked to the GitHub repo, Upstash Redis free plan,
+redis mode confirmed: start, six steps, report, share and OG image all 200 anonymously; `scripts/smoke-prod.ts` 8 of 8).
+Per-deployment and team URLs are behind Vercel login on purpose; judges use the alias. The look is decided (D-020,
+`docs/design/style.md`) and the front end is being rebuilt against it: specs first (`design-screens` opus, `design-ux`,
+`design-motion`, `design-copy-audit`), parts and tokens second (`style-tokens`), per-screen builders third. In parallel:
+`security-fixes` (D-022), `test-top10` (audit items as new files), `docs-sync` (path scrub, CLAUDE.md fact, README,
+finish-map ticks), `demo-script`, `cnft-spike`, `live-smoke` and `sampler-measure` still running from wave 4.
+Orchestrator pushes `main` after each verified landing; the push deploys production through the Git connection.
 
 ## Next (from the finish map, in order)
-- [ ] Live smoke on two wallets (orchestrator, keys from `.env`), then `pnpm demo:bake` for `DEMO_WALLETS`
-      and commit `fixtures/report/<address>.json` (required: the key stops on Dec 31)
-- [ ] Skeleton deploy on Vercel + Upstash by **Dec 3**; measure Redis commands per job
-- [ ] Sampler measurements Dec 3 (100-call slice), run Dec 5 to 7 (AWS or local-small), artifact Dec 8
-- [ ] Decide the CoinGecko-only fallback (no Helius key): wire it or drop the banner and the flag
-- [ ] README: screenshots from the deployed app (Dec 7); resolve the remaining `TODO(verify)` and
-      `TODO(submit)` markers; the "if you had held SOL" definition, tip detection (always 0) and the
-      one-credit-per-call assumption need a decision before the numbers go on a slide
-- [ ] why-both v3 with real-run numbers (parser saving on real wallets, not only the 16-tx fixture)
-- [ ] cNFT go/no-go Dec 10; demo video rehearsal Dec 12, record Dec 13; submit Dec 14
-- [ ] Small follow-ups: a dedicated error code for a per-job call-budget overflow (today it surfaces as
-      `STAGE_FAILED`); copy doc lacks the per-slide `label` list; `docs/design/slides.md` lines 3-6 and its
-      open question about the copy doc are stale; `lib/slides/extras.ts` still duplicates the extras schema
+- [ ] `live-smoke` lands: fill the four `TODO(live-run)` slots in `docs/research/why-both.md`; commit the two baked
+      reports in `fixtures/report/`; then the D-021 SOL per-buy fix and the D-019 fallback removal (both touch
+      `lib/report/**`, which `live-smoke` owns until it reports)
+- [ ] `style-tokens` lands → per-screen builders (landing, loading, slides, share page + OG card on `lib/design/tokens.ts`)
+      with the screenshot loop as the exit gate; README screenshots from `docs/media/screens/`
+- [ ] `security-fixes` lands → redeploy (push), set `DAILY_HELIUS_CALL_BUDGET` on Vercel, re-run `pnpm smoke:prod`
+- [ ] Sampler: `sampler-measure` report → decide run size and day (local-small or AWS), artifact by Dec 8
+- [ ] cNFT go/no-go from `docs/research/cnft-spike.md` (Dec 10 at the latest)
+- [ ] Demo video: rehearsal Dec 12, record Dec 13 (`docs/plans/demo-video.md`); submit Dec 14
 - [ ] gstack upgrade available (1.99.0.0 → 1.106.1.0); run `/gstack-upgrade` in an interactive session
 
 ## Waiting on cube
+- **Vercel Hobby terms** for a hackathon entry (finish map F.5): confirm it is fine, or say "go Pro" before Dec 9.
+- **Spend alerts** on the CoinGecko and Helius dashboards (the security review's condition 2); and the **CoinGecko
+  dashboard credit delta** for the Dec 1 and 2 runs (D-018: we say "calls" until the dashboard confirms one credit per call).
+- **Vercel Firewall rate-limit rule** on `/api/*` if the free plan allows it (review condition 4); otherwise the app's
+  own limiter is the only gate.
+- **Key rotation** after Dec 22 (public repo, D-022).
 - **AWS:** start the dev server (EC2 `i-097a8a3a83507d0c3`, us-east-2) or say "start it"; the orchestrator
   never starts EC2 on its own. The Orca runtime at the server did not answer on Dec 1 night. Also the
   AWS MCP connector needs a fresh sign-in (claude.ai connector settings) if you want it used.
@@ -87,3 +89,16 @@ owns `lib/report/**` minus job/percentile, `lib/clients/**`, `lib/events/**`, `a
 | 2026-12-01 | general-purpose `wiring-server` (resumed) | Review findings 1, 2, 5, 6, 7, RED first | `0652efa`, +11 tests |
 | 2026-12-01 | general-purpose `og-card` (resumed) | Review finding 4, tracing includes | `9a29501`, +4 tests |
 | 2026-12-01 | general-purpose `github-create` | History secret scan, public repo, push, topics | https://github.com/frosimanuel/solana-wrapped, 0 files changed |
+
+### Agents log · wave 4 and 5 (Dec 2)
+| Lane | Result | Commit |
+|---|---|---|
+| github-create | public repo, scan clean (D-017) | `6830b12` docs |
+| vercel-deploy | production alias live, Upstash free, smoke:prod 8/8, env names set | `8c8cdbc` |
+| followups | `WALLET_TOO_LARGE`, extras re-export, D-018 provenance + tips gate, slide table + test; found the SOL aggregate (D-021) and the dead fallback (D-019) | `90970d5` `fcccb2d` `85e9a4a` `b3a7fdc` |
+| readme-verify | four markers kept with reasons, five wrong claims fixed | `28f5774` |
+| why-both-v3 | 13-row need table, ranked requests, 4 `TODO(live-run)` slots, 9 doc/code contradictions listed | `3d5adb7` |
+| wrapped-landscape | 10 + 10 lists, nearest competitors, X/Reddit unreachable (secondhand) | `c1f8612` |
+| security-review | 2 high, 4 medium, 7 low, keys clean, conditionally safe | `c260316` |
+| test-audit | 73 files / 640 tests exit 0, top 10 with exact tests | `252211c` |
+| orchestrator | VISION entries, style file (D-020), D-019 to D-022 | `fc159b7` `8b496d8` |

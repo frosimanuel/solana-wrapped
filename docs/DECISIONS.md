@@ -283,3 +283,54 @@ provenance on every shown number and forbids claiming a cost we have not seen on
 **Rules out.** A SOL counterfactual priced at hourly or trade-time resolution (no price-at-timestamp endpoint,
 daily points are what we can source and show); rendering tips at all while detection is absent; the word
 "credits" anywhere a user can read it.
+
+## D-019 · 2026-12-02 · The CoinGecko-only fallback (no Helius key) is removed, not wired
+**Decision.** Drop `coverage.fallbackMode`, the `FallbackBanner`, its copy and the fixtures that carry the flag. A
+missing Helius key becomes a dedicated, clear error at startup (and a README line: the key is required), and the
+`missing-key` copy stops calling the Helius key optional. Owner: a worker after the `live-smoke` lane releases
+`lib/report/**`.
+**Why.** The `followups` investigation (Dec 2): the flag is hard-coded `false` and nothing sets it; today a missing key
+ends in the generic "unknown" error; wiring a CoinGecko-only trade list needs a wallet-trades client, a normalizer for
+split hops, wSOL and missing fees, a non-Helius classify stage and a no-key e2e test (1.5 to 2.5 days) for a path no
+judge will use while the demo reports are baked and the key is present. Removing it is 1 to 2 hours and makes the
+product honest: Helius is required and `docs/research/why-both.md` says why.
+**Rules out.** Keeping a banner for a mode that cannot happen; claiming a "CoinGecko-only mode" anywhere a judge reads.
+
+## D-020 · 2026-12-02 · The look lives in `docs/design/style.md`; parts come from the libraries, the look does not
+**Decision.** Every front-end lane follows cube's method (VISION 2026-12-02): parts fetched from ui.shadcn.com, beui.dev
+and rareui.com; the look from three references the orchestrator described in `docs/design/style.md` (space, type,
+contrast, five lines each) which no build agent ever sees by URL. One typeface (Bricolage Grotesque, static 400/600/800),
+one accent (`#FF4F00`, one block per screen, never text under 40px), paper `#F4F1EA` and ink `#111111`, radius 0, no
+shadows, hairline horizontal rules only, no card grids, no hero with two buttons. The graveyard slide and the final
+card may invert ink and paper; nothing else does. `lib/design/tokens.ts` is the single source for the screens and the
+share image. The exit gate for every screen is the screenshot loop: list five things a default shadcn page also has,
+fix each, repeat until the list is empty; the final screenshots land in `docs/media/screens/`.
+**Why.** cube: "it's VERY easy for agents to re-skin a component once they have the code and a rule to re-skin it
+against. the parts are everyone's, the look is mine". A paper-and-ink editorial look is distinct from the dark neon of
+every crypto dashboard, screenshots well on X, and does not fight the CoinGecko lockup (green and yellow) the way a
+chartreuse or green accent would.
+**Rules out.** Dark mode as default, gradients, glass, a second typeface, Geist in the stack, colored badges, shimmer
+skeletons, icon buttons, recoloring the CoinGecko logo (an inverted slide puts the lockup on a paper plate instead).
+
+## D-021 · 2026-12-02 · The SOL counterfactual code moves to the per-buy formula; D-018 stands
+**Decision.** `lib/report/stages/assemble.ts` and `summarize.ts` compute one aggregate (all buys × SOL change from the
+first event day to the last daily point). D-018 and the slide's own drawer copy define the per-buy version (each buy paid
+in SOL, SOL/USD on the buy day versus the sell day or the as-of date). The code is the thing that changes, with a test
+that fails on the aggregate; until it lands the SOL slide is not shown in the demo video.
+**Why.** The slide currently claims more than the code does; a judge reading the drawer and recomputing would catch it.
+**Rules out.** Rewriting D-018 to match the shortcut; shipping the slide with the aggregate under per-buy copy.
+
+## D-022 · 2026-12-02 · Security posture before the URL is shared
+**Decision.** Apply tonight, from `docs/research/security-review.md`: demo wallets never skip the limiter or breaker
+unless their fixture loaded, with the fixtures traced into the functions (HIGH-1); IPv6 bucketed by /64 and a daily
+Helius call budget (`DAILY_HELIUS_CALL_BUDGET`, default 2000) next to the CoinGecko one (HIGH-2); the breaker checked on
+every step and one running job per wallet (MEDIUM-1); `POST /api/share` rate-limited (MEDIUM-2); unknown share ids on the
+image routes cached for an hour at the edge (MEDIUM-3); CSP, nosniff, referrer and permissions headers (MEDIUM-4);
+atomic INCR+EXPIRE, body size and content-type checks, server-side address validation, `server-only` markers. Judges
+and the submission use the open alias `https://solana-wrapped-rosy.vercel.app` only; per-deployment and team URLs
+stay behind Vercel login. Both provider keys rotate after the hackathon because the repo is public. LOW-2, LOW-5 and
+LOW-7 stay as they are.
+**Why.** The review found no key path to the client or logs and no guessable ids; the remaining risk is cost and
+availability against two provider keys on a public URL, which is exactly what the hackathon week cannot absorb.
+**Rules out.** A Vercel password or SSO on production (judges must open it anonymously); a Pro plan for firewall rules
+unless the free limits fail (cube's call); exposing per-job call counts to users (LOW-7 stays internal).
