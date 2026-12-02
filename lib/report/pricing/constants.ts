@@ -9,7 +9,8 @@ export const MIN_SELL_USD = 25;
 export const MIN_MISSED_USD = 50;
 export const MIN_RATIO = 1.2;
 export const MIN_PARTIAL_DAYS = 7;
-export const DEATH_VOLUME_USD = 100;
+// One value for the death rule: the graveyard owns it and pricing re-exports it.
+export { DEATH_VOLUME_USD } from "../graveyard/constants";
 export const DENOM_TOLERANCE = 0.25;
 export const DUST_USD = 1;
 export const MIRROR_MIN_DROP = 0.5;

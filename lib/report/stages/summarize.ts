@@ -1,6 +1,6 @@
 import type { WalletEvent } from "@/lib/events/types";
 import { LAMPORTS_PER_SOL } from "@/lib/events/types";
-import type { Counterfactuals } from "@/lib/report/pricing";
+import type { Counterfactuals, SellCounterfactual } from "@/lib/report/pricing";
 import { dayOfUnix, diffDays } from "@/lib/report/pricing/dates";
 import { closeUsd, solUsd } from "@/lib/report/pricing/lookup";
 import type { DailySeries, Ledger, Mint } from "@/lib/report/pricing/types";
@@ -25,6 +25,7 @@ export interface WinLoss {
 }
 
 export interface CounterfactualRow {
+  readonly kind: "missed" | "dodged";
   readonly mint: Mint;
   readonly soldAt: string;
   readonly peakAt: string | null;
@@ -32,6 +33,12 @@ export interface CounterfactualRow {
   readonly multiple: number | null;
   readonly missedUsd: number | null;
   readonly priced: boolean;
+  /** Dodged rows only. */
+  readonly salePriceUsd?: number;
+  readonly lowAt?: string | null;
+  readonly diedAt?: string | null;
+  readonly dropPct?: number | null;
+  readonly savedUsd?: number;
 }
 
 export interface GraveyardRow {
@@ -128,6 +135,30 @@ function winLoss(ledger: Ledger, mint: Mint | null, side: "win" | "loss"): WinLo
   return { mint, usd: Math.abs(pnl), multiple: proceeds / basis, boughtAt, soldAt, holdDays: Math.max(0, diffDays(boughtAt, soldAt)) };
 }
 
+/** Percent fall from the sale price to the window's lowest close; null when there is no candle to measure. */
+function dropPctOf(s: SellCounterfactual): number | null {
+  if (s.lowUsd === null || !(s.sellPriceUsd > 0)) return null;
+  return Math.min(100, Math.max(0, (1 - s.lowUsd / s.sellPriceUsd) * 100));
+}
+
+function dodgedRow(s: SellCounterfactual): CounterfactualRow {
+  return {
+    kind: "dodged",
+    mint: s.mint,
+    soldAt: s.day,
+    peakAt: null,
+    daysBetween: null,
+    multiple: null,
+    missedUsd: null,
+    priced: true,
+    salePriceUsd: s.sellPriceUsd,
+    lowAt: s.lowDay,
+    diedAt: s.deadAtEnd ? s.deathDay : null,
+    dropPct: dropPctOf(s),
+    savedUsd: s.savedUsd,
+  };
+}
+
 export function summarize(input: SummarizeInput): PricingSummary {
   const { events, ledger, counterfactuals, sol, series } = input;
   const usd = swapUsdBySignature(ledger);
@@ -149,8 +180,13 @@ export function summarize(input: SummarizeInput): PricingSummary {
 
   const cfRows: CounterfactualRow[] = [];
   for (const s of counterfactuals.sells) {
+    if (s.outcome === "dodged") {
+      cfRows.push(dodgedRow(s));
+      continue;
+    }
     if (s.outcome !== "missed" || s.minor) continue;
     cfRows.push({
+      kind: "missed",
       mint: s.mint,
       soldAt: s.day,
       peakAt: s.peakDay,
@@ -166,7 +202,7 @@ export function summarize(input: SummarizeInput): PricingSummary {
       unpricedMints.add(n.mint);
       const sell = ledger.sells.find((s) => s.signature === n.signature);
       const soldAt = sell === undefined ? asOfDay : isoDay(sell.blockTime);
-      cfRows.push({ mint: n.mint, soldAt, peakAt: null, daysBetween: null, multiple: null, missedUsd: null, priced: false });
+      cfRows.push({ kind: "missed", mint: n.mint, soldAt, peakAt: null, daysBetween: null, multiple: null, missedUsd: null, priced: false });
     }
   }
 

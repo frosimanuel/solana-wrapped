@@ -135,12 +135,18 @@ function buildExtras(input: AssembleInput, coverage: ReportCoverage): ReportExtr
         ? undefined
         : { token: ref(loss.mint, metrics), boughtAt: loss.boughtAt, soldAt: loss.soldAt, holdDays: loss.holdDays, lossUsd: loss.usd, realized: true },
     counterfactuals: summary.counterfactuals.map((c) => ({
+      kind: c.kind,
       token: ref(c.mint, metrics),
       soldAt: c.soldAt,
       peakAt: c.peakAt ?? undefined,
       daysBetween: c.daysBetween ?? undefined,
       multiple: c.multiple ?? undefined,
       missedUsd: c.missedUsd ?? undefined,
+      salePriceUsd: c.salePriceUsd,
+      lowAt: c.lowAt ?? undefined,
+      diedAt: c.diedAt ?? undefined,
+      dropPct: c.dropPct ?? undefined,
+      savedUsd: c.savedUsd,
       priced: c.priced,
     })),
     graveyardDetails,
@@ -168,7 +174,6 @@ function buildExtras(input: AssembleInput, coverage: ReportCoverage): ReportExtr
     pnlUnrealizedShare:
       summary.pnl.totalUsd === 0 ? undefined : Math.min(1, Math.max(0, summary.pnl.unrealizedUsd / summary.pnl.totalUsd)),
     coverage: {
-      fallbackMode: false,
       pricedTopTokens: coverage.pricingBudgetHit && coverage.tokensPriced > 0 ? coverage.tokensPriced : undefined,
       truncatedAt: coverage.truncated ? isoDay(coverage.windowEnd) : undefined,
       sharingOff: false,

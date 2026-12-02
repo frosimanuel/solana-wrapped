@@ -138,9 +138,17 @@ describe("qualification", () => {
   });
 
   it("has no window candles: reason no-window-candles", () => {
-    const s = makeSeries("T", [["2026-03-01", 1, 1000]]);
+    // A market_chart series carries no volume, so an empty window cannot be read as "stopped trading".
+    const s = makeSeries("T", [["2026-03-01", 1, null]], "usd", "coins/market_chart/range");
     const r = run([sell("T", 100, 100, "2026-03-01T12:00:00Z", "s")], [s]);
     expect(r.notQualified.find((n) => n.signature === "s")?.reason).toBe("no-window-candles");
+  });
+
+  it("an onchain series that ends on the sale day is dodged as stopped trading, not rejected", () => {
+    const s = makeSeries("T", [["2026-03-01", 1, 1000]]);
+    const r = run([sell("T", 100, 100, "2026-03-01T12:00:00Z", "s")], [s]);
+    expect(r.notQualified.find((n) => n.signature === "s")).toBeUndefined();
+    expect(r.sells[0]).toMatchObject({ outcome: "dodged", stoppedTrading: true, deathDay: "2026-03-01", windowDays: 0 });
   });
 
   it("classifies missed only at ratio >= 1.2 and missed >= 50", () => {
