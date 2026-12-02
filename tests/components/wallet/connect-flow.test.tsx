@@ -124,6 +124,25 @@ describe("ConnectButton flow", () => {
   });
 });
 
+describe("ConnectButton while disconnected", () => {
+  it("does not navigate while disconnected", async () => {
+    install(fakeWallet(["solana:mainnet"]).wallet);
+    render(
+      <WalletProvider>
+        <ConnectButton />
+      </WalletProvider>,
+    );
+    // The wallet is registered but never connected: the button offers to connect.
+    await screen.findByRole("button", { name: "FakeWallet" });
+    // Let any mount effects settle before asserting.
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.queryByRole("link", { name: /view your report/i })).toBeNull();
+    expect(push).not.toHaveBeenCalled();
+  });
+});
+
 describe("ConnectButton without a wallet", () => {
   it("on a phone: offers Phantom and Solflare in-app browser links for the current page", async () => {
     setUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148");
