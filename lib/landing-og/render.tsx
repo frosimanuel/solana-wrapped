@@ -15,7 +15,7 @@ export const LANDING_OG_WIDTH = 1200;
 export const LANDING_OG_HEIGHT = 630;
 
 export const LANDING_OG_HEADLINE = "Your Solana year, wrapped";
-export const LANDING_OG_SUBLINE = "Paste any wallet. See the sells you regret, the tokens that died, and how you rank.";
+export const LANDING_OG_SUBLINE = "Paste any wallet. See the sale you made too early, the tokens that died, and what it all came to.";
 export const LANDING_OG_ALT = `Solana Wrapped: ${LANDING_OG_HEADLINE}. ${ATTRIBUTION_TEXT}.`;
 
 /** Official light-background lockup from the brand kit (public/brand/README.md), viewBox 1000x182. */

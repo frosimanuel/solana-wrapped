@@ -28,8 +28,8 @@ export function Landing(): React.JSX.Element {
           <span className="relative">Your Solana</span>{" "}
           <span className="bg-accent box-decoration-clone px-1">year.</span>
         </h1>
-        <p className="max-w-[28ch] text-body text-foreground md:max-w-[36ch]">
-          Paste any wallet and see its 2026, including the tokens that died on it.
+        <p className="max-w-[28ch] text-body text-balance text-foreground md:max-w-[36ch]">
+          The sale you made too early, the tokens that died, and what it all came to.
         </p>
         <div data-slot="landing-form" className="w-full max-w-[480px]">
           <LandingForm />

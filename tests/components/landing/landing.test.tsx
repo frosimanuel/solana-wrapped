@@ -40,6 +40,13 @@ describe("Landing", () => {
     expect(screen.getByRole("link", { name: /example/i }).getAttribute("href")).toBe(EXAMPLE_WALLET_HREF);
   });
 
+  it("says what the year contains, in the review wording", () => {
+    render(<Landing />);
+    expect(
+      screen.getByText("The sale you made too early, the tokens that died, and what it all came to."),
+    ).toBeTruthy();
+  });
+
   it("never says Spotify or first Wrapped", () => {
     const { container } = render(<Landing />);
     const text = (container.textContent ?? "").toLowerCase();

@@ -4,6 +4,7 @@ vi.mock("next/font/local", () => ({ default: () => ({ variable: "font-test", cla
 import { metadata } from "@/app/layout";
 import Image, { alt, contentType, size } from "@/app/opengraph-image";
 import TwitterImage, { size as twitterSize } from "@/app/twitter-image";
+import { LANDING_OG_SUBLINE } from "@/lib/landing-og/render";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47];
@@ -25,6 +26,12 @@ describe("landing Open Graph and Twitter tags (D-035)", () => {
     const text = JSON.stringify({ title: metadata.title, d: metadata.description, og: metadata.openGraph, tw: metadata.twitter });
     expect(text).not.toMatch(/spotify/i);
     expect(text).not.toMatch(/\bfirst\b/i);
+  });
+
+  it("does not promise a rank while the percentile is hidden (D-036)", () => {
+    const text = JSON.stringify({ d: metadata.description, og: metadata.openGraph, tw: metadata.twitter });
+    expect(text).not.toMatch(/rank/i);
+    expect(LANDING_OG_SUBLINE).not.toMatch(/rank/i);
   });
 
   it("declares a 1200x630 png with the attribution in its alt text", () => {

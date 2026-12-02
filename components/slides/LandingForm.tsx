@@ -56,14 +56,11 @@ export function LandingForm(): React.JSX.Element {
         <Button type="submit" className="mt-2 self-start">
           Show my year
         </Button>
+        <Button asChild variant="secondary" className="min-h-11 self-start text-body normal-case">
+          <Link href={EXAMPLE_WALLET_HREF}>See an example wallet</Link>
+        </Button>
       </form>
       <ConnectButton />
-      <p className="text-meta text-ink-2">
-        No wallet at hand?{" "}
-        <Link href={EXAMPLE_WALLET_HREF} className="text-foreground underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-          See an example wallet
-        </Link>
-      </p>
     </div>
   );
 }

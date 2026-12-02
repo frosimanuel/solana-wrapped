@@ -56,6 +56,18 @@ describe("LandingForm", () => {
     expect(screen.getByRole("button", { name: "Phantom" })).toBeTruthy();
   });
 
+  it("puts the example button right after the submit and before the wallet connect (freeze-review 6)", () => {
+    render(<LandingForm />);
+    const example = screen.getByRole("link", { name: /see an example wallet/i });
+    expect(example.getAttribute("data-slot")).toBe("button");
+    expect(example.getAttribute("class")).toMatch(/min-h-11/);
+    const submitBtn = screen.getByRole("button", { name: /show my year/i });
+    const connect = screen.getByText("or connect a wallet");
+    const after = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(submitBtn.compareDocumentPosition(example) & after).toBeTruthy();
+    expect(example.compareDocumentPosition(connect) & after).toBeTruthy();
+  });
+
   it("is built on Input and Button: hairline input, ink submit, no box, radius, mono or red", () => {
     const { container } = render(<LandingForm />);
     const input = screen.getByLabelText(/^solana wallet$/i);

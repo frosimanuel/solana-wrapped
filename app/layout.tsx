@@ -5,7 +5,7 @@ import { Providers } from "./providers";
 import "./globals.css";
 
 const DESCRIPTION =
-  "Paste any Solana wallet and see its year: the sells you regret, the tokens that died, and how you rank against other wallets.";
+  "Paste any Solana wallet and see its year: the sale you made too early, the tokens that died, and what it all came to.";
 const SOCIAL_TITLE = "Your Solana year, wrapped";
 
 // D-035: the image comes from app/opengraph-image.tsx and app/twitter-image.tsx (file convention). metadataBase makes
