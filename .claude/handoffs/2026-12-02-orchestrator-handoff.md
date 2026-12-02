@@ -4,6 +4,15 @@ For the session that continues this project (Opus orchestrating, Sonnet workers)
 session's context; everything you need is in files. Read this file, then the read order below, then start lanes from
 `docs/plans/next-lanes.md`. Do not re-derive decisions already in `docs/DECISIONS.md`. D-028 records this handoff.
 
+## Update, Opus orchestrator session, Dec 2 03:18 UTC
+Live at `bcee634` (gates on the export, Vercel Ready, honesty 13 PASS); docs at `4ff2f0e`. Lanes 1 to 5 of
+`docs/plans/next-lanes.md` are done, plus the scout sell-anchor (D-030 2) and the first what-if polish. Running:
+`whatif-polish-2` (compact SOL section, one-line rows at 375, no scroll, dev badge off, one rounded SOL difference for
+slide, `{vsSol}` punchline and share card) and lane 6 `bake-demo-wallets` in **phase A only** (bot check, dry-run
+bakes in the scratchpad). Phase B (the real bake) is resumed by the orchestrator after `whatif-polish-2` lands:
+baked fixtures store rendered punchline text, so any change to punchline fields or rounding needs a re-bake.
+STATUS "Now" has the details.
+
 ## Read order (30 minutes, in this order)
 1. `docs/VISION.md`: cube's inputs, verbatim and dated. Highest authority. If any doc contradicts it, VISION wins.
 2. `CLAUDE.md`: rules, stack, verified data-layer facts, commands.
@@ -146,3 +155,6 @@ not as a `sections[]` entry, so check which one the view-model reads before call
   `--max-calls` to force a write produced a 0-wallet artifact and truncated the wallet log. Let a run finish, or give the
   sampler a checkpoint before relying on a kill.
 - `.claude/*` is gitignored; `.claude/handoffs/` is now an exception so this file travels with the repo.
+- Baked fixtures (`fixtures/report/*.json`) store rendered punchline text (`punchlines.*.text`). A change to
+  `slideFields` in `lib/slides/view-model.ts`, to templates or to rounding does not reach the examples until they
+  are re-baked.
