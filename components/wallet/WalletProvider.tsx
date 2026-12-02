@@ -4,15 +4,21 @@ import { getWallets } from "@wallet-standard/app";
 import type { Wallet } from "@wallet-standard/base";
 import { StandardConnect, StandardDisconnect, StandardEvents } from "@wallet-standard/features";
 import type { StandardConnectFeature, StandardDisconnectFeature } from "@wallet-standard/features";
+import { isTestNetworkOnly } from "@/lib/solana/wallet/deeplinks";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 export type WalletOption = { readonly name: string; readonly icon: string };
 
+export type ConnectedAccount = { readonly address: string; readonly testNetworkOnly: boolean };
+
 export type WalletContextValue = {
   readonly wallets: readonly WalletOption[];
   readonly address: string | null;
+  /** True when the connected account lists only devnet or testnet chains. The address is still usable. */
+  readonly testNetworkOnly: boolean;
   readonly error: string | null;
-  readonly connect: (walletName: string) => Promise<void>;
+  /** Resolves with the account on success, null on failure. The caller decides whether to navigate. */
+  readonly connect: (walletName: string) => Promise<ConnectedAccount | null>;
   readonly disconnect: () => Promise<void>;
 };
 
@@ -59,25 +65,34 @@ export function WalletProvider({ children }: { children: React.ReactNode }): Rea
   const wallets = useSyncExternalStore(subscribeWallets, snapshotWallets, serverWallets);
   const [active, setActive] = useState<Wallet | null>(null);
   const [address, setAddress] = useState<string | null>(null);
+  const [testNetworkOnly, setTestNetworkOnly] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Follow account changes the wallet reports (user switches account, locks the wallet).
   useEffect(() => {
     if (active === null) return;
     const events = active.features[StandardEvents] as
-      | { on: (event: "change", listener: (p: { accounts?: readonly { address: string }[] }) => void) => () => void }
+      | {
+          on: (
+            event: "change",
+            listener: (p: { accounts?: readonly { address: string; chains?: readonly string[] }[] }) => void,
+          ) => () => void;
+        }
       | undefined;
     if (events === undefined) return;
     return events.on("change", (props) => {
       if (props.accounts === undefined) return;
-      setAddress(props.accounts[0]?.address ?? null);
+      // Account switch or lock: update the state only. Navigation is never triggered from here.
+      const next = props.accounts[0];
+      setAddress(next?.address ?? null);
+      setTestNetworkOnly(isTestNetworkOnly(next?.chains));
     });
   }, [active]);
 
   const connect = useCallback(
-    async (walletName: string): Promise<void> => {
+    async (walletName: string): Promise<ConnectedAccount | null> => {
       const wallet = wallets.find((w) => w.name === walletName);
-      if (wallet === undefined) return;
+      if (wallet === undefined) return null;
       setError(null);
       try {
         // standard:connect only asks the wallet to share its public address. No signing.
@@ -86,12 +101,16 @@ export function WalletProvider({ children }: { children: React.ReactNode }): Rea
         const first = accounts[0];
         if (first === undefined) {
           setError("The wallet did not share an account.");
-          return;
+          return null;
         }
+        const testNetwork = isTestNetworkOnly(first.chains);
         setActive(wallet);
         setAddress(first.address);
+        setTestNetworkOnly(testNetwork);
+        return { address: first.address, testNetworkOnly: testNetwork };
       } catch {
         setError("Could not connect. Try again or paste an address instead.");
+        return null;
       }
     },
     [wallets],
@@ -101,6 +120,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }): Rea
     const wallet = active;
     setActive(null);
     setAddress(null);
+    setTestNetworkOnly(false);
     if (wallet === null) return;
     const feature = wallet.features[StandardDisconnect] as
       | StandardDisconnectFeature[typeof StandardDisconnect]
@@ -116,11 +136,12 @@ export function WalletProvider({ children }: { children: React.ReactNode }): Rea
     () => ({
       wallets: wallets.map((w) => ({ name: w.name, icon: w.icon })),
       address,
+      testNetworkOnly,
       error,
       connect,
       disconnect,
     }),
-    [wallets, address, error, connect, disconnect],
+    [wallets, address, testNetworkOnly, error, connect, disconnect],
   );
 
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
