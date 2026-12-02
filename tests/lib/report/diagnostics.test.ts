@@ -10,6 +10,7 @@ describe("diagnostics recorder", () => {
       cacheHits: 0,
       cacheMisses: 0,
       stages: [],
+      byStage: {},
     });
   });
 
@@ -29,6 +30,29 @@ describe("diagnostics recorder", () => {
     const after = { provider: "coingecko", calls: 9, retries: 1, maxCalls: 150 };
     d.addCallsFromStats(before, after);
     expect(d.snapshot().calls.coingecko).toBe(5);
+  });
+
+  it("adds per-stage family deltas keyed by provider and family", () => {
+    const d = createDiagnostics();
+    const before = { provider: "coingecko", calls: 1, retries: 0, maxCalls: 150, byStage: { price: { ohlcv: 1 } } };
+    const after = { provider: "coingecko", calls: 6, retries: 0, maxCalls: 150, byStage: { price: { ohlcv: 4, range: 1 }, metrics: { range: 2 } } };
+    d.addCallsFromStats(before, after);
+    d.addCallsFromStats(
+      { provider: "helius", calls: 0, retries: 0, maxCalls: 200, byStage: {} },
+      { provider: "helius", calls: 2, retries: 0, maxCalls: 200, byStage: { "fetch-events": { getTransactionsForAddress: 2 } } },
+    );
+    expect(d.snapshot().byStage).toEqual({
+      price: { "coingecko:ohlcv": 3, "coingecko:range": 1 },
+      metrics: { "coingecko:range": 2 },
+      "fetch-events": { "helius:getTransactionsForAddress": 2 },
+    });
+  });
+
+  it("resumes byStage from an old snapshot that has none", () => {
+    const old = { ...createDiagnostics().snapshot() } as Record<string, unknown>;
+    delete old.byStage;
+    const d = createDiagnostics(old as never);
+    expect(d.snapshot().byStage).toEqual({});
   });
 
   it("ignores stats for unknown providers", () => {

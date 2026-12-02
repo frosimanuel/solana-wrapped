@@ -37,7 +37,7 @@ describe("bakeGuard", () => {
 describe("bakeWallet", () => {
   const fake: PipelineRunner = async () => ({
     report: report as never,
-    diagnostics: { ...emptyDiagnostics(), calls: { coingecko: 7, helius: 3 }, credits: { coingecko: 7, helius: 30 } },
+    diagnostics: { ...emptyDiagnostics(), calls: { coingecko: 7, helius: 3 }, credits: { coingecko: 7, helius: 30 }, byStage: { price: { "coingecko:ohlcv": 7 } } },
     cacheMode: "memory",
   });
 
@@ -50,6 +50,7 @@ describe("bakeWallet", () => {
       address: ADDRESS,
       bakedAt: "2026-12-01T00:00:00.000Z",
       calls: { coingecko: 7, helius: 3 },
+      byStage: { price: { "coingecko:ohlcv": 7 } },
       credits: { coingecko: 7, helius: 30 },
       cacheMode: "memory",
     });

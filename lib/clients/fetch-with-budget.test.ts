@@ -113,3 +113,44 @@ describe("createBudgetedFetch", () => {
     expect(JSON.stringify(h.budget.stats())).not.toContain("SECRET");
   });
 });
+
+describe("createBudgetedFetch per stage and family", () => {
+  function staged(statuses: readonly number[] = [200]) {
+    let i = 0;
+    const budget = createBudgetedFetch({
+      provider: "test",
+      maxCalls: 100,
+      requestsPerSecond: 1000,
+      fetchImpl: async () => res(statuses[Math.min(i++, statuses.length - 1)] ?? 200),
+      familyOf: (url) => (url.includes("/ohlcv") ? "ohlcv" : "other"),
+      sleep: async () => undefined,
+    });
+    return budget;
+  }
+
+  it("counts exact calls per stage and per family", async () => {
+    const b = staged();
+    b.setStage("price");
+    await b.fetch("https://x.test/a/ohlcv");
+    await b.fetch("https://x.test/a/ohlcv");
+    await b.fetch("https://x.test/b");
+    b.setStage("metrics");
+    await b.fetch("https://x.test/b");
+    expect(b.stats().byStage).toEqual({ price: { ohlcv: 2, other: 1 }, metrics: { other: 1 } });
+    expect(b.stats().calls).toBe(4);
+  });
+
+  it("counts retry attempts under the stage and family of the request", async () => {
+    const b = staged([500, 200]);
+    b.setStage("price");
+    await b.fetch("https://x.test/a/ohlcv");
+    expect(b.stats().byStage).toEqual({ price: { ohlcv: 2 } });
+    expect(b.stats().calls).toBe(2);
+  });
+
+  it("uses the stage 'unstaged' and family 'other' when none is set", async () => {
+    const b = createBudgetedFetch({ provider: "test", maxCalls: 5, requestsPerSecond: 1000, fetchImpl: async () => res(200) });
+    await b.fetch("https://x.test/a");
+    expect(b.stats().byStage).toEqual({ unstaged: { other: 1 } });
+  });
+});

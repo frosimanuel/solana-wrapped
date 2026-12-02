@@ -143,9 +143,27 @@ export interface CoinGeckoClient {
   readonly budget: BudgetedFetch;
 }
 
+const MINT_SEGMENT = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+/** Endpoint family of a CoinGecko URL: path without query, mint segments collapsed. */
+export function coingeckoFamilyOf(url: string): string {
+  const withoutQuery = url.split("?")[0] ?? url;
+  const path = withoutQuery.startsWith(`${COINGECKO_BASE_URL}/`) ? withoutQuery.slice(COINGECKO_BASE_URL.length + 1) : withoutQuery;
+  return path
+    .split("/")
+    .map((segment) => {
+      if (MINT_SEGMENT.test(segment)) return "{mint}";
+      const parts = segment.split(",");
+      if (parts.length > 1 && parts.every((p) => MINT_SEGMENT.test(p))) return "{mints}";
+      return segment;
+    })
+    .join("/");
+}
+
 export function createCoinGeckoClient(options: CoinGeckoClientOptions = {}): CoinGeckoClient {
   const budget = createBudgetedFetch({
     provider: "coingecko",
+    familyOf: coingeckoFamilyOf,
     maxCalls: options.maxCalls ?? 500,
     requestsPerSecond: options.requestsPerSecond ?? 3,
     fetchImpl: options.fetchImpl,

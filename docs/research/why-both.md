@@ -2,7 +2,7 @@
 
 Audience: the CoinGecko API team and the hackathon judges. This document says what the app computes, which CoinGecko endpoint serves each data need, where it fell short in our probes, which Helius method fills the gap, and what we would ask CoinGecko to build so the second provider is not needed.
 
-Status: 2026-12-02. CoinGecko facts come from two probes (84 calls, then 32 calls, Analyst plan). Helius facts come from one probe (68 Helius calls, 7 CoinGecko calls, plan tier not inspectable). A live end-to-end run of the app on two real wallets (2026-12-02, 00:50 to 01:01 UTC, live CoinGecko and Helius) supplies the "live run" figures below. Anything taken only from provider docs says "per docs". Where the live run did not record a figure, the text says "not recorded".
+Status: 2026-12-02. CoinGecko facts come from two probes (84 calls, then 32 calls, Analyst plan). Helius facts come from one probe (68 Helius calls, 7 CoinGecko calls, plan tier not inspectable). A live end-to-end run of the app on two real wallets (2026-12-02, 00:50 to 01:01 UTC, live CoinGecko and Helius) supplies the "live run" figures below. Anything taken only from provider docs says "per docs". Run L18 (per-stage call counts, 2026-12-02 04:12 UTC) is named where used. Where no run recorded a figure, the text says "not recorded".
 
 Sources, cited by short name below:
 - `probe` = `docs/research/coingecko-probe-2026-12-01.md` (the addendum "standard endpoints" is part of it)
@@ -54,7 +54,7 @@ Helius returned no price history, no candle, no liquidity, no death signal and n
 
 ### Calls per stage for a typical wallet (CoinGecko)
 
-From the code, not from a run. The stage cap is `MAX_PRICED_MINTS = 60` (`lib/report/stages/pipeline.ts`), history is capped at `maxPages: 3` per mint, price batch is 100 mints.
+The first five rows are from the code; the "Measured" rows come from Run L18 (per-stage counts read from `byStage` in the meta files written by `scripts/measure-stages.ts`, kept in the session scratchpad, not committed). The stage cap is `MAX_PRICED_MINTS = 60` (`lib/report/stages/pipeline.ts`), history is capped at `maxPages: 3` per mint, price batch is 100 mints.
 
 | Stage | Calls | Basis |
 |---|---|---|
@@ -63,8 +63,18 @@ From the code, not from a run. The stage cap is `MAX_PRICED_MINTS = 60` (`lib/re
 | price: day history | 2 to 3 per mint, at most 180 | one page covers about 6 months; paging stops once a page reaches the window start, or when a page is empty (a token that traded for a few weeks costs a second, empty call) |
 | metrics: symbols | at most 12 | `tokens/{mint}/info`, cached |
 | Totals for one report | at most 1 + 1 + 180 + 12 | upper bound by code |
-| Measured, live run, `FKey...` (14 trades, 6 tokens requested, 6 priced, 0 failed) | 17 CoinGecko calls in total; per-stage split not recorded | Live run, 2026-12-02. Wall time 9.5 s: classify 0.3 s, fetch-events 3.4 s, price 4.8 s, metrics 1.0 s |
-| Measured, live run, `28K7...` (12 tokens requested, 12 priced, 0 failed) | 32 CoinGecko calls on the first run, 31 after the dead-token fix; per-stage split not recorded | Live run, 2026-12-02. Wall time 18.6 s: classify 0.3 s, fetch-events 5.0 s, price 10.9 s, metrics 2.4 s |
+| Measured, Run L18, `FKey...`: price, SOL/USD | 1 | `coins/solana/market_chart/range` |
+| Measured, Run L18, `FKey...`: price, current prices | 1 | `onchain/simple/networks/solana/token_price/{mints}` |
+| Measured, Run L18, `FKey...`: price, day history (6 tokens) | 12 | `onchain/networks/solana/tokens/{mint}/ohlcv/day`, 2 pages per token |
+| Measured, Run L18, `FKey...`: metrics, symbols | 3 | `onchain/networks/solana/tokens/{mint}/info` |
+| **Measured, Run L18, `FKey...`: total** | **17** | 1 + 1 + 12 + 3 = 17, equals the baked meta (`fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.meta.json`, 17) |
+| Measured, Run L18, `28K7...`: price, SOL/USD | 1 | `coins/solana/market_chart/range` |
+| Measured, Run L18, `28K7...`: price, current prices | 1 | `token_price/{mints}` |
+| Measured, Run L18, `28K7...`: price, day history (12 tokens) | 24 | `ohlcv/day`, 2 pages per token |
+| Measured, Run L18, `28K7...`: metrics, symbols | 6 | `tokens/{mint}/info` |
+| **Measured, Run L18, `28K7...`: total** | **32** | 1 + 1 + 24 + 6 = 32, equals the baked meta (32) |
+| Wall times, earlier live run, `FKey...` | 9.5 s | Live run, 2026-12-02 00:50 to 01:01 UTC: classify 0.3 s, fetch-events 3.4 s, price 4.8 s, metrics 1.0 s |
+| Wall times, earlier live run, `28K7...` | 18.6 s | classify 0.3 s, fetch-events 5.0 s, price 10.9 s, metrics 2.4 s |
 | Measured, cache-hit second run of the same wallet | Not recorded. The 31-call run of `28K7...` came after a code fix and its cache state was not recorded, so it is not a cache-hit measurement | |
 
 The app counts its own calls because no response carries a credit header (probe §Headers found). Whether one call costs one credit is unconfirmed until the dashboard delta is read (D-018).
@@ -82,8 +92,8 @@ The app counts its own calls because no response carries a credit header (probe 
 | Address pre-check | `getAccountInfo` | One call per report (`lib/report/stages/classify.ts`) |
 
 Helius per-report calls, from the code: `getAccountInfo` 1; `getTransactionsForAddress` `ceil(tx per month / 1000)` per calendar month that is not cached; Parsed Events `ceil(signed tx / 60)` per month.
-- Live run (2026-12-02): `FKey...` made 16 Helius calls for 36 transactions, 29 events, 20 swaps and 14 trades. `28K7...` made 17 Helius calls for 87 transactions (11 failed swaps among them). Per-stage Helius calls and Helius credits were not recorded. Any credit figure in this document (for example 10 credits per 100 transactions in the percentile row) is an estimate from provider docs, not read from a dashboard.
-- Parser savings (Parsed Events calls avoided by the signer filter, as signed tx count vs total tx count) were not recorded in the live run. The only related figures are the event counts above (29 events from 36 transactions on `FKey...`).
+- Live run (2026-12-02): `FKey...` made 16 Helius calls for 36 transactions, 29 events, 20 swaps and 14 trades. `28K7...` made 17 Helius calls for 87 transactions (11 failed swaps among them). Run L18 (2026-12-02, same command as the table above) split the Helius calls per stage. `FKey...` 16 = classify 1 (`getAccountInfo`) + fetch-events 12 (`getTransactionsForAddress`) + 3 (`parsed-events/transactions`). `28K7...` 17 = 1 + 12 + 4. Helius credits were still not read from a dashboard. Any credit figure in this document (for example 10 credits per 100 transactions in the percentile row) is an estimate from provider docs, not read from a dashboard.
+- Parser savings (Parsed Events calls avoided by the signer filter, as signed tx count vs total tx count) were not recorded in the live run or in Run L18. The only related figures are the event counts above (29 events from 36 transactions on `FKey...`).
 
 What Helius does not give (so CoinGecko stays core): no historical price or OHLCV, current price only and only for part of the long tail (CLAUDIA priced, an airdrop token null), no liquidity or reserve history, no death signal, no launchpad or graduation metadata, no cross-wallet sample. Parsed Events amounts are venue-reported, not wallet-side, and one pump.fun sell named a seller that did not match the wallet whose balance dropped (helius-probe §Q3). That is why the code uses it for labels only.
 
@@ -93,11 +103,10 @@ Ranked by how much each costs the app today.
 
 1. Multi-mint or year-length historical prices for onchain tokens. Pain: about 183 day candles per call, so 2 calls per token for a year, up to 3 in our paging loop; no batch (`tokens/multi` is Enterprise, per docs). A wallet with 60 priced tokens costs up to 180 calls for pricing alone, and the percentile sampler budgets 6,000 token-death calls (top 25 tokens per wallet, one page each, cached) on top of up to 24,000 wallet-trade calls (`lib/report/percentile/sampler/plan.ts`). Sketch: `GET /onchain/networks/solana/ohlcv/day?mints=a,b,c&from=&to=` returning `{mint: [[ts,o,h,l,c,v], ...]}`, or `/tokens/{mint}/price?at=<unix>` for a point price.
    **Measured cost of request 1, and what it would save.** All figures are calls, not credits (D-018: credit cost per call is unconfirmed until the dashboard is read).
-   - Measured per report (`fixtures/report/*.meta.json`, `calls.coingecko`): `FKey...` 17 calls for 6 priced tokens; `28K7...` 32 calls for 12 priced tokens. The per-stage split was not recorded.
-   - Fixed calls that a batch endpoint does not touch: 1 SOL/USD plus 1 current-price call (`ceil(6/100)` and `ceil(12/100)` both equal 1), from the stage table in section 3. The rest is day-candle history plus symbol lookups (at most 6 and 12 for these wallets, `SYMBOL_LOOKUP_CAP` 12).
-   - History calls, bounded: `FKey...` 17 - 2 = 15 minus 0 to 6 symbol calls = 9 to 15. `28K7...` 32 - 2 = 30 minus 0 to 12 = 18 to 30.
-   - Estimate, assuming the batch endpoint returns every token of one report in one call (a wallet with up to 60 priced tokens would need `ceil(60 / batch size)` calls): history drops to 1 call. Saving = (history - 1) / total. `FKey...`: (9 - 1) / 17 = 47% up to (15 - 1) / 17 = 82%. `28K7...`: (18 - 1) / 32 = 53% up to (30 - 1) / 32 = 91%.
-   - **Estimate: this endpoint cuts our calls per report by at least 47% and up to 91%, depending on how many of the calls we could not split out were symbol lookups.** The recorded per-stage split (`SMOKE_LIVE=1 pnpm smoke`, `docs/research/cost-model.md` §4) would turn the range into one number.
+   - Measured per report (Run L18 (2026-12-02, 04:12 UTC, cold memory cache, `SMOKE_LIVE=1 MEASURE_OUT_DIR=<scratchpad>/lane18 pnpm tsx --conditions=react-server scripts/measure-stages.ts <address>`, one wallet per command), `byStage` in each meta file, spend 49 CoinGecko and 33 Helius calls in total): `FKey...` 17 CoinGecko calls = 1 SOL/USD + 1 current prices + 12 day-candle history + 3 symbol lookups. `28K7...` 32 = 1 + 1 + 24 + 6. Both match the baked totals (17 and 32).
+   - Calls the batch endpoint would remove: the day-candle history calls, 12 and 24. It would not touch SOL/USD, current prices or symbol lookups (`tokens/{mint}/info` is request 10, not request 1).
+   - Arithmetic, assuming one batch call returns every token of one report, so history drops to 1 call: saving = (history - 1) / total. `FKey...`: (12 - 1) / 17 = 11 / 17 = 64.7%. `28K7...`: (24 - 1) / 32 = 23 / 32 = 71.9%. Pooled over the two wallets: (11 + 23) / (17 + 32) = 34 / 49 = **69.4%**.
+   - **Measured: a multi-mint year-length history endpoint would remove 34 of the 49 CoinGecko calls in these two cold reports, 69.4% (64.7% and 71.9% per wallet).** It replaces the old 47% to 91% estimate. Counting the 33 Helius calls of the same two runs, the share of all provider calls is 34 / 82 = 41.5%. Limits: two wallets, one cold run each, calls not credits (D-018), and a wallet with more tokens than one batch holds would need `ceil(tokens / batch size)` calls instead of 1.
    - Sampler, token-death stage: the plan budgets 6 calls per kept wallet after the shared per-mint cache, 6,000 for 1,000 kept wallets (`docs/research/sampler-measurements.md` §e and projection). The measured projection for 1,000 kept wallets is 20,858 calls in total (same file), so death-date calls are 6,000 / 20,858 = 28.8% of the sampler's calls. That is a plan figure, not a measurement: the death-call count per kept wallet was not measured (same file, §e).
    - Sampler, last overnight run: 1,816 calls on the sampler's ledger plus 31 on two retries = 1,847 CoinGecko calls, 217 wallets probed, 47 kept. The run was stopped early at 01:43:56 UTC and a per-stage split is not committed (`.claude/handoffs/2026-12-02-orchestrator-handoff.md`, "State at handoff").
    - Per-transaction evidence for request 2 (13 pump.fun swaps and the version-1 pattern): `docs/research/evidence/coverage.md` and the table in section 7. On `28K7...` 22 of 55 Helius swaps are missing from CoinGecko wallet trades (22 / 55 = 40.0%), all version 1; every transaction hash is in `docs/research/evidence/coverage-28K7hJ.json`.
@@ -120,7 +129,7 @@ Ranked by how much each costs the app today.
 - Comparison windows: `Hq48` 2026-11-02 to 2026-11-30, `GxDC` a 15-minute slice on 2026-01-29, `FKey` 2026-10-02 to 10-31, `28K7` 2026-10-06 to 11-05.
 - Correction on record: the first probe's "0 bonding-curve rows in 4,030 wallet trades" came from bot wallets that never touched the curve. It measured those wallets, not CoinGecko coverage (D-009). We do not claim CoinGecko misses pump.fun.
 - Not tested: CoinGecko cursor paging past page 2; rate limits at 500 RPM; `token_price` above 10 addresses; the `pools?sort=h24_volume_usd_desc` listing and the cursor parameter name in the sampler; cause of the version-1 misses; 21 of 60 GxDC transactions leave an unexplained residual in an intermediate mint; pump.fun sell `3JEjv6aa` names a different seller; Parsed Events pagination on large wallets; Wallet API price coverage beyond three mints; exact credit cost per endpoint.
-- Live run: two wallets only (`FKey...`, `28K7...`), one run each plus one repeat of `28K7...`, 2026-12-02. Per-stage call counts, Helius credits, cache-hit calls and signer-filter savings were not recorded. Wall times are single runs, not averages.
+- Live runs: two wallets only (`FKey...`, `28K7...`). The 2026-12-02 00:50 to 01:01 UTC run (one each plus one repeat of `28K7...`) did not record per-stage counts. Run L18 (2026-12-02, 04:12 UTC, cold cache) did, for CoinGecko and Helius calls. Helius credits, cache-hit calls and signer-filter savings were still not recorded. Wall times are single runs, not averages.
 - Provenance: every number here is quoted from a probe doc, the live run named above, or read from the code named beside it. The Helius credit figure is an estimate from docs.
 
 ## 7. Reproduce

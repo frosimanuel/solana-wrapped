@@ -11,12 +11,16 @@ export interface StageRecord {
   readonly error?: { readonly code: string; readonly message: string };
 }
 
+/** stage -> "<provider>:<endpoint family>" -> HTTP attempts. */
+export type CallsByStage = Readonly<Record<string, Readonly<Record<string, number>>>>;
+
 export interface Diagnostics {
   readonly calls: Readonly<Record<Provider, number>>;
   readonly credits: Readonly<Record<Provider, number>>;
   readonly cacheHits: number;
   readonly cacheMisses: number;
   readonly stages: readonly StageRecord[];
+  readonly byStage: CallsByStage;
 }
 
 export interface DiagnosticsRecorder {
@@ -37,6 +41,7 @@ export function emptyDiagnostics(): Diagnostics {
     cacheHits: 0,
     cacheMisses: 0,
     stages: [],
+    byStage: {},
   };
 }
 
@@ -50,6 +55,8 @@ export function createDiagnostics(initial: Diagnostics = emptyDiagnostics()): Di
   let cacheHits = initial.cacheHits;
   let cacheMisses = initial.cacheMisses;
   const stages: StageRecord[] = [...initial.stages];
+  const byStage: Record<string, Record<string, number>> = {};
+  for (const [stage, families] of Object.entries(initial.byStage ?? {})) byStage[stage] = { ...families };
 
   return {
     addCalls(provider, n): void {
@@ -61,6 +68,15 @@ export function createDiagnostics(initial: Diagnostics = emptyDiagnostics()): Di
     addCallsFromStats(before, after): void {
       if (!isProvider(after.provider)) return;
       calls[after.provider] += Math.max(0, after.calls - before.calls);
+      for (const [stage, families] of Object.entries(after.byStage ?? {})) {
+        for (const [family, count] of Object.entries(families)) {
+          const delta = count - (before.byStage?.[stage]?.[family] ?? 0);
+          if (delta <= 0) continue;
+          const bucket = (byStage[stage] ??= {});
+          const key = `${after.provider}:${family}`;
+          bucket[key] = (bucket[key] ?? 0) + delta;
+        }
+      }
     },
     recordStage(record): void {
       stages.push(record);
@@ -86,6 +102,7 @@ export function createDiagnostics(initial: Diagnostics = emptyDiagnostics()): Di
         cacheHits,
         cacheMisses,
         stages: stages.map((s) => ({ ...s })),
+        byStage: Object.fromEntries(Object.entries(byStage).map(([k, v]) => [k, { ...v }])),
       };
     },
   };

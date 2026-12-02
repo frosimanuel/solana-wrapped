@@ -59,7 +59,7 @@ The Analyst key is free until Dec 31, 2026. The repo does not hold the plan's da
 | 3 | Helius credits, per day / Dec 1 to 31 | 20,000 per day; 500,000 per month | 2,000 calls x at most 10 credits (`lib/clients/helius.ts`, docs figure) = 20,000. Free plan has 1M credits a month (`docs/research/helius-api.md`) |
 | 4 | Upstash Free commands | 250,000 per month | Half of the 500K a month limit (`docs/research/hosting-limits-2026-12-01.md`) |
 
-Helius credits per wallet: both baked reports record 120 (`fixtures/report/*.meta.json`), which is 12 monthly windows x 10. Parsed Events cost is not counted by the app (`lib/clients/helius.ts`). Adding its docs price of 10 per request for the 3 to 4 remaining calls gives about 150 to 160 credits per wallet (projection), so about 19,000 a day at the 117-wallet cap.
+Helius credits per wallet: both baked reports record 120 (`fixtures/report/*.meta.json`), which is 12 monthly windows x 10. Parsed Events cost is not counted by the app (`lib/clients/helius.ts`). Run L18 (2026-12-02 04:12 UTC, `scripts/measure-stages.ts`, cold cache) counted them: 3 calls on `FKey...`, 4 on `28K7...`, next to 12 `getTransactionsForAddress` and 1 `getAccountInfo` each. Adding the docs price of 10 per request for those 3 to 4 calls gives 150 to 160 credits per wallet (projection), so about 19,000 a day at the 117-wallet cap.
 
 Other free-tier numbers to watch (`docs/research/hosting-limits-2026-12-01.md`, `docs/research/deploy.md`): Vercel Hobby 1,000,000 function invocations a month, 4 CPU-hours active CPU, 360 GB-hours memory, 100 GB transfer; Upstash 250 MB data and 10 GB bandwidth. A wallet takes 1 start plus 6 steps plus polling (`docs/research/deploy.md`); the total is not measured. Hobby commercial-use terms are unconfirmed.
 
@@ -67,7 +67,7 @@ Other free-tier numbers to watch (`docs/research/hosting-limits-2026-12-01.md`, 
 
 | Not measured | Command that measures it |
 |---|---|
-| CoinGecko calls per stage (price, symbols, SOL) | `SMOKE_LIVE=1 SMOKE_ADDRESS=<wallet> pnpm smoke`, read `diagnostics` per stage; the baked metas hold totals only |
+| ~~CoinGecko calls per stage~~ Measured by Run L18 (2026-12-02 04:12 UTC, `SMOKE_LIVE=1 MEASURE_OUT_DIR=<dir> pnpm tsx --conditions=react-server scripts/measure-stages.ts <wallet>`): `FKey...` 17 = SOL/USD 1 + current prices 1 + `ohlcv/day` 12 + `info` 3; `28K7...` 32 = 1 + 1 + 24 + 6. Helius: 1 + 12 + 3 (`FKey...`), 1 + 12 + 4 (`28K7...`). Day-candle history is 34 of 49 CoinGecko calls, 69.4% (`docs/research/why-both.md` §5, request 1). New wallets now get `byStage` in the bake meta | Rerun the same command for any wallet |
 | Cache-hit second run, and a second wallet sharing tokens | Run `pnpm smoke` twice against the same file-cache dir (`data/cache/`), then once with a different wallet; compare `calls.coingecko` in each output |
 | CoinGecko credits per call | Read the dashboard delta for the 100-call slice (`docs/research/sampler-measurements.md`, "Dashboard-read instructions") |
 | Helius credits per call, incl. Parsed Events | Read the Helius dashboard usage before and after one `pnpm smoke` run of `28K7...`; compare with 120 recorded |

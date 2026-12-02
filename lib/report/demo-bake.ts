@@ -52,6 +52,7 @@ export interface BakeMeta {
   readonly address: string;
   readonly bakedAt: string;
   readonly calls: Diagnostics["calls"];
+  readonly byStage: Diagnostics["byStage"];
   readonly credits: Diagnostics["credits"];
   readonly cacheMode: string;
 }
@@ -76,6 +77,7 @@ export async function bakeWallet(address: string, options: BakeOptions): Promise
     address,
     bakedAt: new Date(now()).toISOString(),
     calls: result.diagnostics.calls,
+    byStage: result.diagnostics.byStage,
     credits: result.diagnostics.credits,
     cacheMode: result.cacheMode,
   };

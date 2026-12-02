@@ -69,10 +69,12 @@ async function writeBlob(ctx: StageContext, name: string, value: unknown): Promi
 }
 
 interface BudgetLike {
+  setStage(stage: string): void;
   stats(): import("@/lib/clients/fetch-with-budget").BudgetStats;
 }
 
-async function counted<T>(ctx: StageContext, budgets: readonly BudgetLike[], work: () => Promise<T>): Promise<T> {
+async function counted<T>(ctx: StageContext, stage: StageName, budgets: readonly BudgetLike[], work: () => Promise<T>): Promise<T> {
+  budgets.forEach((b) => b.setStage(stage));
   const before = budgets.map((b) => b.stats());
   try {
     return await work();
@@ -115,7 +117,7 @@ function classifyStage(deps: StageDeps): Stage {
     name: "classify",
     async run(ctx): Promise<StageOutput> {
       const helius = deps.makeHelius(ctx.env);
-      const c = await counted(ctx, [helius.budget], () => classifyAddress(ctx.address, { getAccountInfo: (a) => helius.getAccountInfo(a) }));
+      const c = await counted(ctx, "classify", [helius.budget], () => classifyAddress(ctx.address, { getAccountInfo: (a) => helius.getAccountInfo(a) }));
       if (!c.ok) throw new ApiError(c.code);
       return { data: { accountExists: c.accountExists, unknownKind: c.unknownKind, kindUnchecked: c.kindUnchecked } };
     },
@@ -174,7 +176,7 @@ function fetchStage(deps: StageDeps): Stage {
       let credits = 0;
       let doneThisStep = 0;
 
-      await counted(ctx, [helius.budget], async () => {
+      await counted(ctx, "fetch-events", [helius.budget], async () => {
         while (st.monthIndex < buckets.length && !st.truncated) {
           const outOfTime = ctx.now() >= deadline && doneThisStep > 0;
           if (outOfTime) return;
@@ -358,7 +360,7 @@ function priceStage(deps: StageDeps): Stage {
       const callsAtStart = cg.budget.stats().calls;
       const stepCredits = (): { coingecko: number } => ({ coingecko: cg.budget.stats().calls - callsAtStart });
 
-      await counted(ctx, [cg.budget], async () => {
+      await counted(ctx, "price", [cg.budget], async () => {
         if (st === null) {
           const solPoints = events.length === 0 ? [] : await cg.getSolDailyUsd(windowStart, nowSeconds);
           const chosen = chooseMints(events, deps.maxPricedMints, solPoints);
@@ -510,7 +512,7 @@ function metricsStage(deps: StageDeps): Stage {
       for (const g of summary.graveyard.filter((r) => r.status === "dead").slice(0, 5)) wanted.add(g.mint);
       const symbols: Record<string, string> = {};
       const cg = deps.makeCoinGecko(ctx.env, ctx.cache);
-      await counted(ctx, [cg.budget], async () => {
+      await counted(ctx, "metrics", [cg.budget], async () => {
         for (const mint of [...wanted].slice(0, SYMBOL_LOOKUP_CAP)) {
           try {
             const info = await cg.getTokenInfo(mint);

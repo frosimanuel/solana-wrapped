@@ -184,9 +184,25 @@ export function creditsForPage(details: "signatures" | "full", rows: number): nu
   return Math.max(1, Math.ceil(rows / 100)) * 10;
 }
 
+/** Helius family: the JSON-RPC method for RPC calls, the path for parsed events. Never the query (it holds the key). */
+export function heliusFamilyOf(url: string, init?: RequestInit): string {
+  const path = (url.split("?")[0] ?? url).replace("https://mainnet.helius-rpc.com/", "").replace(/^v1\//, "");
+  if (path !== "") return path;
+  const body = init?.body;
+  if (typeof body !== "string") return "rpc-unknown";
+  try {
+    const parsed: unknown = JSON.parse(body);
+    const method = typeof parsed === "object" && parsed !== null ? (parsed as { method?: unknown }).method : undefined;
+    return typeof method === "string" ? method : "rpc-unknown";
+  } catch {
+    return "rpc-unknown";
+  }
+}
+
 export function createHeliusClient(options: HeliusClientOptions = {}): HeliusClient {
   const budget = createBudgetedFetch({
     provider: "helius",
+    familyOf: heliusFamilyOf,
     maxCalls: options.maxCalls ?? 200,
     requestsPerSecond: options.requestsPerSecond ?? 5,
     fetchImpl: options.fetchImpl,

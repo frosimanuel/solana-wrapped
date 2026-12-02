@@ -19,17 +19,25 @@ export interface BudgetedFetchOptions {
   readonly fetchImpl?: FetchImpl;
   readonly now?: () => number;
   readonly sleep?: (ms: number) => Promise<void>;
+  /** Names the endpoint family of a request. Must never return the query string or a key. */
+  readonly familyOf?: (url: string, init?: RequestInit) => string;
 }
+
+/** stage label -> endpoint family -> HTTP attempts (retries included). */
+export type CallsByStage = Readonly<Record<string, Readonly<Record<string, number>>>>;
 
 export interface BudgetStats {
   readonly provider: string;
   readonly calls: number;
   readonly retries: number;
   readonly maxCalls: number;
+  readonly byStage?: CallsByStage;
 }
 
 export interface BudgetedFetch {
   readonly fetch: FetchImpl;
+  /** Labels every following call with a pipeline stage. */
+  setStage(stage: string): void;
   stats(): BudgetStats;
 }
 
@@ -50,6 +58,9 @@ export function createBudgetedFetch(options: BudgetedFetchOptions): BudgetedFetc
   const sleep = options.sleep ?? defaultSleep;
   const capacity = Math.max(1, options.requestsPerSecond);
 
+  const familyOf = options.familyOf ?? (() => "other");
+  const byStage: Record<string, Record<string, number>> = {};
+  let stage = "unstaged";
   let calls = 0;
   let retries = 0;
   let tokens = capacity;
@@ -78,6 +89,9 @@ export function createBudgetedFetch(options: BudgetedFetchOptions): BudgetedFetc
     }
     await takeToken();
     calls += 1;
+    const family = typeof input === "string" ? familyOf(input, init) : "other";
+    const bucket = (byStage[stage] ??= {});
+    bucket[family] = (bucket[family] ?? 0) + 1;
     return fetchImpl(input, init);
   }
 
@@ -93,8 +107,13 @@ export function createBudgetedFetch(options: BudgetedFetchOptions): BudgetedFetc
 
   return {
     fetch: budgetedFetch,
+    setStage(next: string): void {
+      stage = next;
+    },
     stats(): BudgetStats {
-      return { provider: options.provider, calls, retries, maxCalls: options.maxCalls };
+      const copy: Record<string, Record<string, number>> = {};
+      for (const [name, families] of Object.entries(byStage)) copy[name] = { ...families };
+      return { provider: options.provider, calls, retries, maxCalls: options.maxCalls, byStage: copy };
     },
   };
 }

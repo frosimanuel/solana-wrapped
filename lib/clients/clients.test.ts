@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createCoinGeckoClient } from "./coingecko";
+import { coingeckoFamilyOf, createCoinGeckoClient } from "./coingecko";
 import { MissingApiKeyError, ProviderHttpError, ProviderShapeError } from "./errors";
 import type { FetchImpl } from "./fetch-with-budget";
-import { createHeliusClient, HeliusError } from "./helius";
+import { createHeliusClient, HeliusError, heliusFamilyOf } from "./helius";
 
 const SECRET = "sk-test-SECRET-123";
 const ADDR = "11111111111111111111111111111111";
@@ -117,5 +117,29 @@ describe("helius client", () => {
     const e2 = await http.getTransactionsForAddress(heliusRequest).catch((e: unknown) => e);
     expect(e2).toBeInstanceOf(ProviderHttpError);
     expect((e2 as Error).message).not.toContain(SECRET);
+  });
+});
+
+describe("endpoint families", () => {
+  const mint = "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm";
+  it("collapses CoinGecko mints, drops the query string", () => {
+    expect(coingeckoFamilyOf(`https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/${mint}/ohlcv/day?limit=1&x=y`)).toBe(
+      "onchain/networks/solana/tokens/{mint}/ohlcv/day",
+    );
+    expect(coingeckoFamilyOf("https://pro-api.coingecko.com/api/v3/coins/solana/market_chart/range?vs_currency=usd")).toBe(
+      "coins/solana/market_chart/range",
+    );
+    expect(coingeckoFamilyOf(`https://pro-api.coingecko.com/api/v3/onchain/simple/networks/solana/token_price/${mint},${mint}`)).toBe(
+      "onchain/simple/networks/solana/token_price/{mints}",
+    );
+  });
+  it("names Helius calls by JSON-RPC method or parsed-events path, never the key", () => {
+    const rpc = "https://mainnet.helius-rpc.com/?api-key=SECRET";
+    const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTransactionsForAddress", params: [] });
+    expect(heliusFamilyOf(rpc, { method: "POST", body })).toBe("getTransactionsForAddress");
+    expect(heliusFamilyOf("https://mainnet.helius-rpc.com/v1/parsed-events/transactions?api-key=SECRET", { method: "POST", body: "{}" })).toBe(
+      "parsed-events/transactions",
+    );
+    expect(heliusFamilyOf(rpc, { method: "POST", body: "not json" })).toBe("rpc-unknown");
   });
 });
