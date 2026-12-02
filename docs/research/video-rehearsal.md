@@ -69,7 +69,8 @@ whose ids were not recorded). They are public pages of the same baked wallet and
 Medium
 1. **Share confirmation hidden at 375 x 812.** "Link copied." renders behind the footer until the slide body scrolls about
    141 px. The script scrolls 141 px after pressing Share. Repro: open `/w/5FZf..ftiJ`, go to slide 6, press Share,
-   look at the bottom of the screen. Not fixed (product code is out of scope).
+   look at the bottom of the screen. Found and left by the rehearsal (product code was
+   out of its scope); fixed after it in `4c5e213`, so the script no longer scrolls.
 
 Low
 2. **No connect button without a wallet extension.** The desktop connect button is not rendered in headless Chrome, so shot 13
