@@ -60,3 +60,23 @@ SCOUT_LIVE=1 pnpm exec tsx --conditions=react-server scripts/scout-wallets.ts --
 ```
 Expect about 70 CoinGecko for probes plus about 60 per scored wallet (2 wallets in this cap). Then per shortlisted wallet:
 confirm one "missed" row against cached CoinGecko OHLCV and check one public explorer label page (record "no label" or the label).
+
+## Third run (lane wallet-scout-2, resume): caps spent, still no shortlist
+Run with `--cg-cap 220 --helius-cap 80`. Spent **CoinGecko 195 of 220, Helius 32 of 80** (script's own final line; cache hits 14).
+Discovery 210 candidates from 16 pools, 70 probed, 17 kept as non-bots, 6 counted, 4 within 400 signatures
+(`data/cache/scout/ranked.json`). The script stopped on "budget cap (not enough left for another wallet)" after scoring 2:
+
+| Address | 2026 txs | Swaps | Moments | Figure (from `data/cache/scout/results.jsonl`) |
+|---|---|---|---|---|
+| FjYgjTBBcMmAjJg7KXKG2ame4wQYBAXdghjefHereW9C | 130 | 56 ($122 volume, 9 active days) | best | GPU 2.8x, +$2, held 0 days |
+| HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS | 24 | 1 ($779, 6 active days) | dodged | NKT sold 2026-07-04, fell 58%, $174 saved |
+
+Neither has a "missed" moment, neither reports a graveyard of 3, and no explorer label check was made. **No wallet qualifies; nothing is recommended.**
+Not yet scored (in band): Ehg6Dn1bsENcGgTQdcfe3fw69ESrprvFCixwFMG5Pfj9 (171 txs), 5WgHt6RUPix8MFEMgefFQat4pUHb4HLR6u7L1ri5i8nb (304 txs).
+A scored wallet costs 120 CoinGecko calls (FjYg) down to 5 (HfzG); the 70 probes are now cached for this UTC day only.
+
+Next run (needs about 150+ CoinGecko; use a new cap decided by the orchestrator):
+```
+cd /Users/cube/casa/solana-wrapped && set -a && source .env && set +a && \
+SCOUT_LIVE=1 pnpm exec tsx --conditions=react-server scripts/scout-wallets.ts --cg-cap 220 --helius-cap 80
+```
