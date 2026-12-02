@@ -134,3 +134,36 @@ SCOUT_LIVE=1 pnpm exec tsx --conditions=react-server scripts/scout-wallets.ts --
 ```
 Today's listing and OHLCV responses are cached (UTC day); a different day rebuys them. More Helius budget is the binding limit (about 15 per scored wallet).
 `--rescore` re-scores wallets already in results.jsonl (cache-backed, about 1 to 10 CoinGecko each) and `--only <prefix,prefix>` narrows it.
+
+## Fifth run (lane scout-sell-anchor, 2026-12-02): sell-anchored rule, engine-confirmed qualifiers
+
+### The rule (D-030 (2)), measured the way the engine measures it
+Per sell, via the real `computeCounterfactuals` (stub ledger, closes from OHLCV):
+- The sell must be at least `MIN_PARTIAL_DAYS` (7) days before asOf (2026-12-02).
+- Window = daily closes from sell day+1 to +30 (`CF_WINDOW_DAYS`), capped at asOf. Closes only, never highs; days under `DEATH_VOLUME_USD` volume do not count.
+- Ratio = window max close / that sell's own price (not a wallet average, not the day low).
+- Scout line on top of the engine: ratio >= 3 and missed USD >= 50. A peak before the sell, or 31+ days after, does not count.
+- Evidence kept per sell in `data/cache/scout/anchored.json`: mint, symbol, sell day, sell price, units, USD, peak close day, peak close, ratio, window days.
+
+### Discovery
+Stage A offline (zero calls) over the sampler cache (527 probed wallets, 300 kept), sell-day candle low as a generous proxy price. Stage B reads the real price, units and USD from CoinGecko wallet trades. Stage C runs the real pipeline on the top 5 by missed USD.
+
+### Calls
+First run: CoinGecko 133, Helius 0. Confirm run: CoinGecko 369, Helius 150 (cap hit), cache hits 172. Cumulative about 502 CoinGecko and 150 Helius, under the 1,500 / 150 caps.
+
+### Qualifiers (top 5 by total missed USD; best sell shown)
+| Wallet | Token | Sell day | Sell price | Peak close (day) | Ratio | Missed USD | Engine |
+|---|---|---|---|---|---|---|---|
+| DM5CjwMf...94fWq | SI | 2026-09-30 | 0.000447 | 0.004108 (10-01) | 9.19x | 9,991 | confirmed 9.16x, $9,986, 183 swaps |
+| ESzv76Md...Wu5 | SIDOOR | 2026-11-22 | 0.000256 | 0.001009 (11-29) | 3.94x | 5,361 | confirmed 3.93x, 158 swaps |
+| 5FZfE9Zp...ftiJ | mihao | 2026-11-10 | 0.001435 | 0.018180 (11-15) | 12.67x | 9,704 | confirmed 12.2x, $9,672, 133 swaps |
+| 3DW8rAgF...mm | LARPCHECK | 2026-10-12 | 0.000211 | 0.001294 (10-18) | 6.14x | 1,565 | not run: Helius cap (STAGE_FAILED) |
+| BaJxG5X7...5or | WASTED | 2026-11-05 | 0.000686 | 0.005575 (11-14) | 8.12x | 6,803 | not run: Helius cap (STAGE_FAILED) |
+
+DM5C has 32 qualifying sells across 11 mints, which looks like a bot; check an explorer label before it leads anything.
+
+### Fk42KRyr...GbQo8
+Engine run failed on the Helius cap (STAGE_FAILED), so there is no engine result today. Its 2026-11-26 sells are under 7 days old; re-check on Dec 3 UTC (needs about 40 to 50 Helius calls).
+
+### Recommendation
+Lead demo wallet: 5FZf...ftiJ (mihao, 12.2x on closes, $9,672 missed, engine-confirmed, only 3 qualifying sells so it reads as a person). Re-verify before baking.

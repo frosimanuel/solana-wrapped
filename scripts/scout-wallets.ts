@@ -5,12 +5,16 @@
 // re-spends nothing and the call caps are hard. Keys and Helius URLs are never written to disk or printed.
 // Writes: reads only. It never touches fixtures/, lib/ or scripts/demo-bake.ts.
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { classifyWallet } from "../lib/report/percentile/bots";
 import { collectCandidates } from "../lib/report/percentile/sampler/collect";
 import { createLiveApi } from "../lib/report/percentile/sampler/api-live";
+import { MIN_MISSED_USD, MIN_SELL_USD } from "../lib/report/pricing/constants";
+import { computeCounterfactuals } from "../lib/report/pricing/counterfactual";
+import { dayOfUnix } from "../lib/report/pricing/dates";
+import type { DailySeries, Ledger, PricingInputs } from "../lib/report/pricing/types";
 import type { Report } from "../lib/report/types";
 
 // ---- pure part: ranking and scoring (unit tested) ----
@@ -186,10 +190,6 @@ export function dayFloor(nowSec: number): number {
 // ---- token-seeded discovery (pure, unit tested) ----
 
 export const SEED_MIN_RISE = 5;
-export const SELLER_MIN_RATIO = 3;
-export const SELLER_MIN_USD = 25;
-export const SELLER_MAX_USD = 50_000;
-export const SELLER_MAX_TRADES = 20;
 const DAY_VOLUME_FLOOR_USD = 100;
 
 export interface PoolListed {
@@ -250,80 +250,136 @@ export function isSeedToken(profile: TokenProfile | null): boolean {
   return profile !== null && profile.riseMultiple >= SEED_MIN_RISE;
 }
 
-export interface TraderRow {
-  readonly address: string;
-  readonly totalBuyUsd: number;
-  readonly totalSellUsd: number;
-  readonly buyCount: number;
-  readonly sellCount: number;
-  readonly avgSellPriceUsd: number;
-  readonly tokenBalance: number | null;
-  readonly label: string | null;
+// ---- sell-anchored qualifying rule (D-030 item 2; pure, unit tested) ----
+// The rule is the engine's own: `computeCounterfactuals` runs on a one-sell ledger, so the 7-day gate (`MIN_PARTIAL_DAYS`),
+// the 30-day window (`CF_WINDOW_DAYS`, capped at asOf), the closes-only peak and the volume floor cannot drift from the product.
+// The scout only adds its stricter thresholds on top: ratio >= MISSED_MIN_RATIO and missed USD >= MIN_MISSED_USD.
+
+export const ANCHOR_MIN_MISSED_USD = MIN_MISSED_USD;
+
+export interface AnchorSell {
+  readonly wallet: string;
+  readonly mint: string;
+  readonly signature: string;
+  readonly blockTime: number;
+  readonly qty: number;
+  /** This sell's own price, never a wallet average. */
+  readonly unitPriceUsd: number;
+  readonly proceedsUsd: number;
 }
 
-function num(value: unknown): number {
-  const n = Number(value);
-  return Number.isFinite(n) ? n : 0;
+/** Everything needed to audit a pick without replaying anything. */
+export interface SellEvidence {
+  readonly wallet: string;
+  readonly mint: string;
+  readonly symbol: string | null;
+  readonly signature: string;
+  readonly sellDay: string;
+  readonly sellPriceUsd: number;
+  readonly qty: number;
+  readonly proceedsUsd: number;
+  readonly peakCloseDay: string;
+  readonly peakCloseUsd: number;
+  readonly ratio: number;
+  readonly missedUsd: number;
+  /** Candles inside the window (days with a candle), not the calendar length. */
+  readonly windowDays: number;
+  readonly windowStart: string;
+  readonly windowEnd: string;
+  /** True when the window was cut at asOf (sell less than 30 days old). */
+  readonly partialWindow: boolean;
 }
 
-/** Trader rows of `tokens/{mint}/top_traders` (string numbers in the API). */
-export function parseTopTraders(json: unknown): readonly TraderRow[] {
-  const traders = (json as { data?: { attributes?: { traders?: unknown } } } | null)?.data?.attributes?.traders;
-  if (!Array.isArray(traders)) return [];
-  return traders.flatMap((raw) => {
-    const t = raw as Record<string, unknown>;
-    if (typeof t.address !== "string") return [];
-    const labelText = typeof t.label === "string" ? t.label : "";
-    const nameText = typeof t.name === "string" ? t.name : "";
-    const joined = labelText !== "" ? labelText : nameText;
-    const label = joined === "" ? null : joined;
-    return [
-      {
-        address: t.address,
-        totalBuyUsd: num(t.total_buy_usd),
-        totalSellUsd: num(t.total_sell_usd),
-        buyCount: num(t.total_buy_count),
-        sellCount: num(t.total_sell_count),
-        avgSellPriceUsd: num(t.average_sell_price_usd),
-        tokenBalance: t.token_balance === null || t.token_balance === undefined ? null : num(t.token_balance),
-        label,
-      },
-    ];
-  });
-}
+export type AnchorVerdict =
+  | { readonly qualifies: true; readonly evidence: SellEvidence }
+  | { readonly qualifies: false; readonly reason: string; readonly ratio: number | null };
 
-/** peakHigh over the wallet's average sell price when it looks like a small human who exited; null otherwise. */
-export function sellerRatio(t: TraderRow, peakHigh: number): number | null {
-  const small = t.buyCount + t.sellCount <= SELLER_MAX_TRADES;
-  const sizeOk = t.totalSellUsd >= SELLER_MIN_USD && t.totalSellUsd <= SELLER_MAX_USD;
-  const exited = t.tokenBalance === null || t.tokenBalance * t.avgSellPriceUsd < 0.2 * t.totalSellUsd;
-  if (t.label !== null || t.sellCount < 1 || !small || !sizeOk || !exited || !(t.avgSellPriceUsd > 0)) return null;
-  const ratio = peakHigh / t.avgSellPriceUsd;
-  return ratio >= SELLER_MIN_RATIO ? ratio : null;
-}
-
-export interface SellerHit {
-  readonly address: string;
-  readonly mints: readonly string[];
-  readonly bestRatio: number;
-}
-
-/** Wallets that exited several rising tokens first, then the biggest peak-over-sell ratio. Tokens that hit more than once is the cheap sign of a graveyard too. */
-export function aggregateSellers(entries: readonly { readonly mint: string; readonly peakHigh: number; readonly traders: readonly TraderRow[] }[]): readonly SellerHit[] {
-  const byAddress = new Map<string, { mints: string[]; bestRatio: number }>();
-  for (const entry of entries) {
-    for (const trader of entry.traders) {
-      const ratio = sellerRatio(trader, entry.peakHigh);
-      if (ratio === null) continue;
-      const hit = byAddress.get(trader.address) ?? { mints: [], bestRatio: 0 };
-      hit.mints.push(entry.mint);
-      hit.bestRatio = Math.max(hit.bestRatio, ratio);
-      byAddress.set(trader.address, hit);
-    }
+function seriesFromOhlcv(mint: string, ohlcv: readonly (readonly number[])[]): DailySeries {
+  const candles = new Map<string, { day: string; close: number; volumeUsd: number | null }>();
+  for (const row of ohlcv) {
+    if (row.length < 6) continue;
+    const day = dayOfUnix(row[0] as number);
+    candles.set(day, { day, close: row[4] as number, volumeUsd: row[5] as number });
   }
-  return [...byAddress.entries()]
-    .map(([address, hit]) => ({ address, mints: hit.mints, bestRatio: hit.bestRatio }))
-    .sort((a, b) => b.mints.length - a.mints.length || b.bestRatio - a.bestRatio || a.address.localeCompare(b.address));
+  return { mint, denomination: "usd", candles, origin: "onchain/ohlcv/day", endpoint: `onchain/networks/solana/tokens/${mint}/ohlcv/day`, coingeckoCoinId: null };
+}
+
+/**
+ * One sell against the token's day candles [ts, o, h, l, c, volumeUsd], judged by the engine. Closes only: the open, high and
+ * low of a candle never enter. A sell under MIN_PARTIAL_DAYS old, a peak before the sell, or a peak after the 30-day window
+ * all fail here because the engine's window does not contain them.
+ */
+export function anchoredMiss(sell: AnchorSell, ohlcv: readonly (readonly number[])[], asOf: Date, symbol: string | null = null): AnchorVerdict {
+  const ledger = {
+    perToken: new Map([[sell.mint, { mint: sell.mint, tradedUsd: sell.proceedsUsd }]]),
+    sells: [{ mint: sell.mint, signature: sell.signature, blockTime: sell.blockTime, qty: sell.qty, unitPriceUsd: sell.unitPriceUsd, proceedsUsd: sell.proceedsUsd }],
+    buys: [],
+  } as unknown as Ledger;
+  const inputs: PricingInputs = { sol: null, series: new Map([[sell.mint, seriesFromOhlcv(sell.mint, ohlcv)]]), currentPrices: new Map() };
+  const result = computeCounterfactuals(ledger, inputs, asOf);
+  const cf = result.sells[0];
+  if (cf === undefined) return { qualifies: false, reason: result.notQualified[0]?.reason ?? "not-evaluated", ratio: null };
+  const enough = cf.ratio !== null && cf.ratio >= MISSED_MIN_RATIO && cf.missedUsd >= ANCHOR_MIN_MISSED_USD;
+  if (!enough || cf.ratio === null || cf.peakUsd === null || cf.peakDay === null) return { qualifies: false, reason: "below-threshold", ratio: cf.ratio };
+  return {
+    qualifies: true,
+    evidence: {
+      wallet: sell.wallet,
+      mint: sell.mint,
+      symbol,
+      signature: sell.signature,
+      sellDay: cf.day,
+      sellPriceUsd: cf.sellPriceUsd,
+      qty: cf.qty,
+      proceedsUsd: cf.proceedsUsd,
+      peakCloseDay: cf.peakDay,
+      peakCloseUsd: cf.peakUsd,
+      ratio: cf.ratio,
+      missedUsd: cf.missedUsd,
+      windowDays: cf.windowDays,
+      windowStart: cf.windowStart,
+      windowEnd: cf.windowEnd,
+      partialWindow: cf.partial,
+    },
+  };
+}
+
+export interface AnchoredWallet {
+  readonly wallet: string;
+  readonly totalMissedUsd: number;
+  readonly best: SellEvidence;
+  readonly sells: readonly SellEvidence[];
+}
+
+/** Wallets by total missed USD over their qualifying sells (biggest first), best single sell inside each. */
+export function aggregateAnchored(evidence: readonly SellEvidence[]): readonly AnchoredWallet[] {
+  const byWallet = new Map<string, SellEvidence[]>();
+  for (const e of evidence) {
+    const list = byWallet.get(e.wallet) ?? [];
+    list.push(e);
+    byWallet.set(e.wallet, list);
+  }
+  const out: AnchoredWallet[] = [];
+  for (const [wallet, sells] of byWallet) {
+    const sorted = [...sells].sort((a, b) => b.missedUsd - a.missedUsd || a.signature.localeCompare(b.signature));
+    const best = sorted[0] as SellEvidence;
+    out.push({ wallet, totalMissedUsd: sorted.reduce((s, e) => s + e.missedUsd, 0), best, sells: sorted });
+  }
+  return out.sort((a, b) => b.totalMissedUsd - a.totalMissedUsd || a.wallet.localeCompare(b.wallet));
+}
+
+/** A raw CoinGecko wallet trade row (attributes) that sold `mint`: the sell's own price, amount and USD. Null when it is not a priced sell. */
+export function sellFromTradeAttributes(wallet: string, attrs: Record<string, unknown>): AnchorSell | null {
+  const isSell = attrs.kind === "sell";
+  const mint = attrs.from_token_address;
+  const hash = attrs.tx_hash;
+  const when = Date.parse(String(attrs.block_timestamp));
+  const qty = Number(attrs.from_token_amount);
+  const price = Number(attrs.price_from_in_usd);
+  const proceeds = Number(attrs.volume_in_usd);
+  const usable = typeof mint === "string" && typeof hash === "string" && Number.isFinite(when) && qty > 0 && price > 0 && proceeds > 0;
+  if (!isSell || !usable) return null;
+  return { wallet, mint, signature: hash, blockTime: Math.floor(when / 1000), qty, unitPriceUsd: price, proceedsUsd: proceeds };
 }
 
 export function shortAddress(address: string): string {
@@ -421,7 +477,6 @@ function createCountingFetch(cacheDir: string, caps: { readonly coingecko: numbe
 // ---- live run ----
 
 const YEAR_START = Date.UTC(2026, 0, 1) / 1000;
-const WSOL = "So11111111111111111111111111111111111111112";
 const HELIUS_RPC = "https://mainnet.helius-rpc.com/";
 /** The pipeline takes about 20 Helius calls and up to 60+ CoinGecko calls for one wallet. */
 const PIPELINE_MIN_HELIUS = 18;
@@ -434,11 +489,14 @@ interface Args {
   readonly dir: string;
   readonly cgCap: number;
   readonly heliusCap: number;
-  readonly discovery: "tokens" | "pools";
-  readonly listings: number;
-  readonly seedTokens: number;
-  readonly traderTokens: number;
-  readonly sellerCandidates: number;
+  readonly discovery: "anchored" | "pools";
+  readonly samplerDir: string;
+  /** CoinGecko calls the exact-price stage may spend (one per wallet and sell day). */
+  readonly exactCap: number;
+  /** Engine runs on the top qualifiers. */
+  readonly confirm: number;
+  /** Extra wallets (full addresses, comma separated) to run through the engine without a scout claim. */
+  readonly confirmAlso: readonly string[];
   readonly rescore: boolean;
   /** Address prefixes to score (comma separated); empty means all. */
   readonly only: readonly string[];
@@ -453,11 +511,11 @@ function parseArgs(argv: readonly string[]): Args {
   const i = argv.indexOf("--dir");
   return { probes: num("--probes", 70), heliusRank: num("--helius-rank", 14), pools: num("--pools", 8), dir: i >= 0 ? String(argv[i + 1]) : CACHE_DIR, cgCap: num("--cg-cap", CG_CAP),
     heliusCap: num("--helius-cap", HELIUS_CAP),
-    discovery: argv.includes("--discovery") && argv[argv.indexOf("--discovery") + 1] === "pools" ? "pools" : "tokens",
-    listings: Math.min(6, num("--listings", 6)),
-    seedTokens: num("--seed-tokens", 60),
-    traderTokens: num("--trader-tokens", 12),
-    sellerCandidates: num("--seller-candidates", 30),
+    discovery: argv.includes("--discovery") && argv[argv.indexOf("--discovery") + 1] === "pools" ? "pools" : "anchored",
+    samplerDir: argv.includes("--sampler-dir") ? String(argv[argv.indexOf("--sampler-dir") + 1]) : "data/cache/sampler",
+    exactCap: num("--exact-cap", 400),
+    confirmAlso: argv.includes("--confirm-also") ? String(argv[argv.indexOf("--confirm-also") + 1]).split(",").filter((a) => a !== "") : [],
+    confirm: argv.includes("--confirm") ? Number(argv[argv.indexOf("--confirm") + 1]) || 0 : 0,
     rescore: argv.includes("--rescore"),
     only: argv.includes("--only") ? String(argv[argv.indexOf("--only") + 1]).split(",").filter((a) => a !== "") : [],
   };
@@ -491,54 +549,6 @@ async function heliusSignatureCount(apiKey: string, address: string): Promise<nu
   return more ? SKIP_ABOVE_TX + 1 : json.result.data.length;
 }
 
-const CG_ONCHAIN = "https://pro-api.coingecko.com/api/v3/onchain/networks/solana";
-
-async function cgJson(cgKey: string, pathAndQuery: string): Promise<unknown | null> {
-  const response = await fetch(`${CG_ONCHAIN}${pathAndQuery}`, { headers: { "x-cg-pro-api-key": cgKey, accept: "application/json" } });
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`CoinGecko HTTP ${response.status} for ${pathAndQuery.split("?")[0]}`);
-  return response.json();
-}
-
-/**
- * Seller-first discovery: tokens that rose at least SEED_MIN_RISE times in 2026 (found through pool listings and one day-OHLCV call
- * each), then the top sellers of each (one top_traders call each), keeping small wallets that exited well under the peak.
- * The OHLCV URL is the one the pipeline uses, so the scoring run reuses these responses from the disk cache.
- */
-async function discoverBySellers(cgKey: string, args: Args, log: (line: string) => void): Promise<readonly SellerHit[]> {
-  const listings = ["/trending_pools?page=1", "/new_pools?page=1", "/new_pools?page=2", "/pools?sort=h24_volume_usd_desc&page=2", "/pools?sort=h24_volume_usd_desc&page=3", "/pools?sort=h24_volume_usd_desc&page=4"];
-  const pools: PoolListed[] = [];
-  for (const listing of listings.slice(0, args.listings)) pools.push(...parsePoolListing(await cgJson(cgKey, listing)));
-  const yearIso = new Date(YEAR_START * 1000).toISOString();
-  const seen = new Set<string>();
-  const mints: string[] = [];
-  // Pools created in 2026 first: a token that is both young and listed is the likelier pump or dump.
-  const ordered = [...pools.filter((p) => p.createdAt >= yearIso), ...pools.filter((p) => p.createdAt < yearIso)];
-  for (const pool of ordered) {
-    if (seen.has(pool.mint) || pool.mint === WSOL) continue;
-    seen.add(pool.mint);
-    mints.push(pool.mint);
-  }
-  log(`seed: ${pools.length} pools, ${mints.length} distinct tokens, checking up to ${args.seedTokens}`);
-
-  const entries: { mint: string; peakHigh: number; traders: readonly TraderRow[] }[] = [];
-  let checked = 0;
-  for (const mint of mints) {
-    if (checked >= args.seedTokens || entries.length >= args.traderTokens) break;
-    checked += 1;
-    const ohlcv = (await cgJson(cgKey, `/tokens/${mint}/ohlcv/day?limit=1000&include_inactive_source=true`)) as { data?: { attributes?: { ohlcv_list?: number[][] } } } | null;
-    const profile = profileToken(ohlcv?.data?.attributes?.ohlcv_list ?? [], YEAR_START);
-    if (!isSeedToken(profile) || profile === null) continue;
-    const traders = parseTopTraders(await cgJson(cgKey, `/tokens/${mint}/top_traders?traders=50&sort=total_sell_usd_desc&include_address_label=true`));
-    entries.push({ mint, peakHigh: profile.peakHigh, traders });
-    log(`seed token ${shortAddress(mint)}: ${profile.riseMultiple.toFixed(1)}x up, ${Math.round(profile.dropFromPeak * 100)}% off peak, ${traders.length} traders`);
-  }
-  const hits = aggregateSellers(entries);
-  writeFileSync(path.join(args.dir, "sellers.json"), JSON.stringify(hits.slice(0, 200), null, 2));
-  log(`seed: ${checked} tokens checked, ${entries.length} rose ${SEED_MIN_RISE}x or more, ${hits.length} candidate sellers`);
-  return hits;
-}
-
 interface ResultLine {
   readonly address: string;
   readonly txCount: number;
@@ -548,6 +558,203 @@ interface ResultLine {
   readonly figures: readonly MomentFigure[];
   readonly missedAny?: string | null;
   readonly summary?: { readonly swaps: number; readonly volumeUsd: number; readonly activeDays: number };
+}
+
+// ---- sell-anchored scan (impure: reads the sampler cache, spends CoinGecko only for exact sell prices) ----
+
+export interface SamplerRow {
+  readonly id: string;
+  readonly txHash: string;
+  readonly timestamp: number;
+  readonly kind: string;
+  readonly fromToken: string;
+  readonly volumeUsd: number;
+}
+
+export interface ProxyHit {
+  readonly wallet: string;
+  readonly mint: string;
+  readonly signature: string;
+  readonly blockTime: number;
+  readonly proxyMissedUsd: number;
+}
+
+/**
+ * Stage A, zero calls. Sampler rows carry no token amounts, so the sell's price is unknown here. The sell-day candle LOW is
+ * the most generous price the sell could have had: a sell that does not reach the line even at the low is dropped, and one that
+ * does is only a candidate until stage B reads its real price. The verdict itself still comes from `anchoredMiss`.
+ */
+export function proxyCandidates(wallet: string, rows: readonly SamplerRow[], ohlcvByMint: ReadonlyMap<string, readonly (readonly number[])[]>, asOf: Date): readonly ProxyHit[] {
+  const seen = new Set<string>();
+  const hits: ProxyHit[] = [];
+  for (const row of rows) {
+    if (row.kind !== "sell" || seen.has(row.id) || !(row.volumeUsd >= MIN_SELL_USD)) continue;
+    seen.add(row.id);
+    const candles = ohlcvByMint.get(row.fromToken);
+    if (candles === undefined) continue;
+    const day = dayOfUnix(row.timestamp);
+    const dayCandle = candles.find((c) => c.length >= 6 && dayOfUnix(c[0] as number) === day);
+    const low = dayCandle === undefined ? 0 : (dayCandle[3] as number);
+    if (!(low > 0)) continue;
+    const verdict = anchoredMiss(
+      { wallet, mint: row.fromToken, signature: row.txHash, blockTime: row.timestamp, qty: row.volumeUsd / low, unitPriceUsd: low, proceedsUsd: row.volumeUsd },
+      candles,
+      asOf,
+    );
+    if (verdict.qualifies) hits.push({ wallet, mint: row.fromToken, signature: row.txHash, blockTime: row.timestamp, proxyMissedUsd: verdict.evidence.missedUsd });
+  }
+  return hits;
+}
+
+interface SamplerData {
+  readonly keptWallets: readonly string[];
+  readonly rowsByWallet: ReadonlyMap<string, SamplerRow[]>;
+  readonly ohlcv: ReadonlyMap<string, readonly (readonly number[])[]>;
+}
+
+function readSampler(dir: string): SamplerData {
+  const kept: string[] = [];
+  for (const line of readFileSync(path.join(dir, "wallets-300.jsonl"), "utf8").split("\n")) {
+    if (line.trim() === "") continue;
+    const entry = JSON.parse(line) as { wallet: string; kept: boolean };
+    if (entry.kept) kept.push(entry.wallet);
+  }
+  const rowsByWallet = new Map<string, SamplerRow[]>();
+  const ohlcv = new Map<string, readonly (readonly number[])[]>();
+  for (const shard of readdirSync(dir, { withFileTypes: true })) {
+    if (!shard.isDirectory()) continue;
+    for (const name of readdirSync(path.join(dir, shard.name))) {
+      const entry = JSON.parse(readFileSync(path.join(dir, shard.name, name), "utf8")) as { key: string; value: string };
+      const key = JSON.parse(entry.key) as string[];
+      const value = JSON.parse(entry.value) as unknown;
+      if (key[0] === "ohlcv" && Array.isArray(value)) ohlcv.set(String(key[1]), value as number[][]);
+      if (key[0] === "walletTrades") {
+        const rows = (value as { rows?: SamplerRow[] }).rows ?? [];
+        const list = rowsByWallet.get(String(key[1])) ?? [];
+        list.push(...rows);
+        rowsByWallet.set(String(key[1]), list);
+      }
+    }
+  }
+  return { keptWallets: kept, rowsByWallet, ohlcv };
+}
+
+interface RunContext {
+  readonly cgKey: string;
+  readonly args: Args;
+  readonly counter: Counter;
+  readonly log: (line: string) => void;
+  readonly env: Readonly<Record<string, string | undefined>>;
+}
+
+const CG_BASE = "https://pro-api.coingecko.com/api/v3/onchain/networks/solana";
+
+async function cgFetchJson(cgKey: string, pathAndQuery: string): Promise<unknown | null> {
+  const response = await fetch(`${CG_BASE}${pathAndQuery}`, { headers: { "x-cg-pro-api-key": cgKey, accept: "application/json" } });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`CoinGecko HTTP ${response.status} for ${pathAndQuery.split("?")[0]}`);
+  return response.json();
+}
+
+async function runAnchored(ctx: RunContext): Promise<void> {
+  const { cgKey, args, counter, log } = ctx;
+  const asOf = new Date();
+  const sampler = readSampler(args.samplerDir);
+  log(`stage A: ${sampler.keptWallets.length} kept wallets, ${sampler.ohlcv.size} cached tokens (0 calls)`);
+
+  // Stage A: candidates per wallet, ranked by the generous proxy.
+  const hitsByWallet = new Map<string, ProxyHit[]>();
+  for (const wallet of sampler.keptWallets) {
+    const hits = proxyCandidates(wallet, sampler.rowsByWallet.get(wallet) ?? [], sampler.ohlcv, asOf);
+    if (hits.length > 0) hitsByWallet.set(wallet, [...hits]);
+  }
+  const rankedWallets = [...hitsByWallet.entries()]
+    .map(([wallet, hits]) => ({ wallet, hits, proxy: hits.reduce((s, h) => s + h.proxyMissedUsd, 0) }))
+    .sort((a, b) => b.proxy - a.proxy || a.wallet.localeCompare(b.wallet));
+  log(`stage A: ${rankedWallets.length} wallets with at least one candidate sell, ${rankedWallets.reduce((s, w) => s + w.hits.length, 0)} sells`);
+
+  // Stage B: the real price of each candidate sell, one wallet-trades call per wallet and sell day.
+  const evidence: SellEvidence[] = [];
+  const rejected: { wallet: string; mint: string; signature: string; reason: string; ratio: number | null }[] = [];
+  const stageBStart = counter.coingecko;
+  let stoppedEarly = false;
+  stageB: for (const entry of rankedWallets) {
+    const byDay = new Map<number, ProxyHit[]>();
+    for (const hit of entry.hits) {
+      const dayStart = dayFloor(hit.blockTime);
+      byDay.set(dayStart, [...(byDay.get(dayStart) ?? []), hit]);
+    }
+    for (const [dayStart, hits] of byDay) {
+      if (counter.coingecko - stageBStart >= args.exactCap) {
+        stoppedEarly = true;
+        break stageB;
+      }
+      const wanted = new Set(hits.map((h) => `${h.signature}|${h.mint}`));
+      let cursor = "";
+      for (let page = 0; page < 3; page += 1) {
+        const body = (await cgFetchJson(cgKey, `/wallets/${entry.wallet}/trades?from=${dayStart}&to=${dayStart + 86399}&per_page=300${cursor}`)) as {
+          data?: { attributes?: Record<string, unknown> }[];
+          meta?: { next_cursor?: string | null };
+        } | null;
+        for (const row of body?.data ?? []) {
+          const sell = sellFromTradeAttributes(entry.wallet, row.attributes ?? {});
+          if (sell === null || !wanted.has(`${sell.signature}|${sell.mint}`)) continue;
+          const verdict = anchoredMiss(sell, sampler.ohlcv.get(sell.mint) ?? [], asOf);
+          if (verdict.qualifies) evidence.push(verdict.evidence);
+          else rejected.push({ wallet: sell.wallet, mint: sell.mint, signature: sell.signature, reason: verdict.reason, ratio: verdict.ratio });
+        }
+        const next = body?.meta?.next_cursor;
+        if (typeof next !== "string" || next === "") break;
+        cursor = `&cursor=${encodeURIComponent(next)}`;
+      }
+    }
+  }
+  const qualifiers = aggregateAnchored(evidence);
+  log(`stage B: ${evidence.length} sells qualify in ${qualifiers.length} wallets, ${rejected.length} rejected at the real price${stoppedEarly ? " (exact cap reached)" : ""}`);
+
+  // Symbols for the top qualifiers only (one call per token).
+  const symbols = new Map<string, string | null>();
+  for (const q of qualifiers.slice(0, 12)) {
+    for (const e of q.sells.slice(0, 3)) {
+      if (symbols.has(e.mint)) continue;
+      const info = (await cgFetchJson(cgKey, `/tokens/${e.mint}/info`)) as { data?: { attributes?: { symbol?: string } } } | null;
+      symbols.set(e.mint, info?.data?.attributes?.symbol ?? null);
+    }
+  }
+  const withSymbols = qualifiers.map((q) => ({
+    ...q,
+    best: { ...q.best, symbol: symbols.get(q.best.mint) ?? q.best.symbol },
+    sells: q.sells.map((e) => ({ ...e, symbol: symbols.get(e.mint) ?? e.symbol })),
+  }));
+  writeFileSync(path.join(args.dir, "anchored.json"), JSON.stringify({ asOf: asOf.toISOString(), qualifiers: withSymbols, rejected }, null, 2));
+  for (const q of withSymbols.slice(0, 15)) {
+    log(`${shortAddress(q.wallet)} total missed $${q.totalMissedUsd.toFixed(0)} over ${q.sells.length} sells; best ${q.best.symbol ?? shortAddress(q.best.mint)} sold ${q.best.sellDay} at ${q.best.sellPriceUsd.toPrecision(4)}, peak close ${q.best.peakCloseUsd.toPrecision(4)} on ${q.best.peakCloseDay}, ${q.best.ratio.toFixed(1)}x, $${q.best.missedUsd.toFixed(0)}`);
+  }
+
+  // Stage C: the real engine on the top qualifiers.
+  if (args.confirm > 0 || args.confirmAlso.length > 0) {
+    const { runLivePipeline } = await import("../lib/report/demo-bake");
+    const confirmFile = path.join(args.dir, "confirm.jsonl");
+    const targets: { wallet: string; best: SellEvidence | null }[] = [...withSymbols.slice(0, args.confirm).map((q) => ({ wallet: q.wallet, best: q.best })), ...args.confirmAlso.map((wallet) => ({ wallet, best: null }))];
+    for (const q of targets) {
+      let line: Record<string, unknown>;
+      try {
+        const run = await runLivePipeline(q.wallet, ctx.env);
+        const rows = (run.report.extras?.counterfactuals ?? []).filter((c) => c.kind === "missed");
+        line = {
+          wallet: q.wallet,
+          expected: q.best,
+          engineMissed: rows.map((c) => ({ symbol: c.token.symbol, mint: c.token.mint ?? null, soldAt: c.soldAt, peakAt: c.peakAt ?? null, multiple: c.multiple ?? null, missedUsd: c.missedUsd ?? null, priced: c.priced })),
+          engineMissedForExpectedMint: rows.filter((c) => q.best !== null && c.token.mint === q.best.mint).map((c) => ({ soldAt: c.soldAt, multiple: c.multiple ?? null, missedUsd: c.missedUsd ?? null })),
+          swaps: run.report.extras?.totals.tokenCount ?? 0,
+        };
+      } catch (error) {
+        line = { wallet: q.wallet, expected: q.best, error: error instanceof ScoutBudgetError ? error.message : String(error instanceof Error ? error.message : "failed") };
+      }
+      appendFileSync(confirmFile, `${JSON.stringify(line)}\n`);
+      log(`confirm ${shortAddress(q.wallet)}: ${JSON.stringify(line.engineMissedForExpectedMint ?? line.error)}`);
+    }
+  }
 }
 
 async function main(argv: readonly string[], env: Readonly<Record<string, string | undefined>>): Promise<number> {
@@ -570,21 +777,20 @@ async function main(argv: readonly string[], env: Readonly<Record<string, string
   const log = (line: string): void => console.log(`[cg ${counter.coingecko}/${args.cgCap} helius ${counter.helius}/${args.heliusCap} cache ${counter.cacheHits}] ${line}`);
   let stopReason = "finished";
 
+  if (args.discovery === "anchored") {
+    try {
+      await runAnchored({ cgKey, args, counter, log, env });
+    } catch (error) {
+      const capHit = error instanceof ScoutBudgetError;
+      console.log(JSON.stringify({ stopReason: capHit ? `budget cap (${error.provider})` : `error: ${error instanceof Error ? error.message : "unknown"}` }));
+    }
+    console.log(JSON.stringify({ calls: { coingecko: counter.coingecko, helius: counter.helius }, cacheHits: counter.cacheHits }));
+    return 0;
+  }
+
   try {
     let addresses: readonly string[];
-    if (args.discovery === "tokens") {
-      const hits = await discoverBySellers(cgKey, args, log);
-      const already = existsSync(resultsFile) && !args.rescore
-        ? new Set(
-            readFileSync(resultsFile, "utf8")
-              .split("\n")
-              .filter((l) => l.trim() !== "")
-              .map((l) => (JSON.parse(l) as { address: string }).address),
-          )
-        : new Set<string>();
-      const wanted = (address: string): boolean => args.only.length === 0 || args.only.some((prefix) => address.startsWith(prefix));
-      addresses = hits.filter((h) => !already.has(h.address) && wanted(h.address)).slice(0, args.sellerCandidates).map((h) => h.address);
-    } else {
+    {
       // 1. discovery: mid-rank and trending pools (the top pools repeat the same arbitrage bots, see sampler-measurements).
       const api = createLiveApi(cgKey, args.cgCap);
       const found = await collectCandidates(api, {
