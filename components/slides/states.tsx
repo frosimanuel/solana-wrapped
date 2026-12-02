@@ -2,13 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AttributionLink } from "@/components/slides/AttributionLink";
 import { formatCount } from "@/lib/content/format";
 import type { ProgressCounts } from "@/lib/report/types";
 import {
   ERROR_COPY,
   LOADING_LINES,
   LOADING_NOTE,
+  RATE_LIMIT_COUNTDOWN_MAX_SECONDS,
+  RATE_LIMIT_LONG_COPY,
+  RATE_LIMIT_RETRY_LABEL,
   PARTIAL_NOTICE,
   SHARING_OFF_NOTICE,
   SLOW_NOTE,
@@ -42,6 +45,17 @@ export interface LoadingStateProps {
   readonly slow?: boolean;
 }
 
+type LineStatus = "done" | "active" | "pending";
+
+function lineStatus(index: number, activeLine: number | undefined): LineStatus {
+  if (activeLine === undefined) return "pending";
+  if (index < activeLine) return "done";
+  if (index === activeLine) return "active";
+  return "pending";
+}
+
+const MARKER: Readonly<Record<LineStatus, string>> = { done: "\u2713", active: "\u203a", pending: "" };
+
 export function LoadingState({ counts, activeLine, percent, slow = false }: LoadingStateProps): React.JSX.Element {
   return (
     <div role="status" aria-live="polite" className="flex flex-col gap-6">
@@ -50,28 +64,28 @@ export function LoadingState({ counts, activeLine, percent, slow = false }: Load
         {LOADING_LINES.map((line, i) => {
           const key = LINE_COUNT_KEYS[i] ?? null;
           const count = key === null ? undefined : counts[key];
-          const isActive = activeLine === i;
-          const isPending = activeLine !== undefined && i > activeLine;
-          let lineClass: string | undefined;
-          if (isPending) lineClass = "text-text-2";
+          const status = lineStatus(i, activeLine);
+          const isActive = status === "active";
           return (
             <li
               key={line}
               {...(isActive ? { "aria-current": "step" as const } : {})}
-              className={lineClass}
+              data-status={status}
+              className={status === "pending" ? "flex gap-3 text-text-2" : "flex gap-3 text-text"}
             >
-              {fillLine(line, count)}
-              {isActive ? <span aria-hidden="true" className="m-draw-rule mt-1 block h-px w-full bg-ink" /> : null}
+              <span aria-hidden="true" className={status === "done" ? "m-stamp w-4 shrink-0" : "w-4 shrink-0"}>
+                {MARKER[status]}
+              </span>
+              <span className="flex-1">
+                {fillLine(line, count)}
+                {isActive ? <span aria-hidden="true" className="m-draw-rule mt-1 block h-px w-full bg-ink" /> : null}
+              </span>
             </li>
           );
         })}
       </ul>
       {slow ? <p className="text-sm text-text">{SLOW_NOTE}</p> : null}
       <p className="text-sm text-text-2">{LOADING_NOTE}</p>
-      <div className="flex flex-col gap-3" aria-hidden="true">
-        <Skeleton className="h-16 w-2/3" />
-        <Skeleton className="h-24 w-full" />
-      </div>
     </div>
   );
 }
@@ -80,7 +94,7 @@ export interface ErrorStateProps {
   readonly error: ErrorCase;
   readonly period: string;
   readonly onAction: () => void;
-  /** From the server's Retry-After header. Only changes the action label of the rate-limit case. */
+  /** From the server's Retry-After header. Only changes the rate-limit case. */
   readonly retryAfterSeconds?: number;
 }
 
@@ -101,15 +115,23 @@ function useCountdown(seconds: number | undefined): number | undefined {
   return Math.max(0, seconds - ticks);
 }
 
+/** True when the rate-limit wait is too long for a countdown: the one action is the example wallet instead of a retry. */
+export function isLongRateLimit(error: ErrorCase, retryAfterSeconds: number | undefined): boolean {
+  return error === "rate-limit" && retryAfterSeconds !== undefined && retryAfterSeconds > RATE_LIMIT_COUNTDOWN_MAX_SECONDS;
+}
+
 export function ErrorState({ error, period, onAction, retryAfterSeconds }: ErrorStateProps): React.JSX.Element {
-  const copy = ERROR_COPY[error];
-  const left = useCountdown(error === "rate-limit" ? retryAfterSeconds : undefined);
+  const isLong = isLongRateLimit(error, retryAfterSeconds);
+  const copy = isLong ? RATE_LIMIT_LONG_COPY : ERROR_COPY[error];
+  const left = useCountdown(error === "rate-limit" && !isLong ? retryAfterSeconds : undefined);
   const isWaiting = left !== undefined && left > 0;
-  const action = isWaiting ? `Retry in ${left}s` : copy.action;
+  const action = isWaiting ? RATE_LIMIT_RETRY_LABEL.replace("{N}", String(left)) : copy.action;
+  const minutes = Math.max(1, Math.ceil((retryAfterSeconds ?? 0) / 60));
+  const body = copy.body.replaceAll("{period}", period).replaceAll("{minutes}", String(minutes));
   return (
-    <div role="alert" className="flex flex-col items-start gap-4">
+    <div role="alert" className="m-settle flex flex-col items-start gap-4">
       <h2 className="font-display text-lg">{copy.title}</h2>
-      <p className="text-md text-text-2">{copy.body.replaceAll("{period}", period)}</p>
+      <p className="text-md text-text-2">{body}</p>
       <button
         type="button"
         onClick={onAction}
@@ -118,6 +140,23 @@ export function ErrorState({ error, period, onAction, retryAfterSeconds }: Error
       >
         {action}
       </button>
+    </div>
+  );
+}
+
+export interface StateScreenProps {
+  readonly address: string;
+  readonly children: React.ReactNode;
+}
+
+/** The frame every loading and error screen shares: title, the address in mono, the state, attribution. */
+export function StateScreen({ address, children }: StateScreenProps): React.JSX.Element {
+  return (
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 py-12">
+      <h1 className="font-display text-lg">Your Solana year, wrapped</h1>
+      <p className="font-mono text-sm break-all text-text-2">{address}</p>
+      {children}
+      <AttributionLink />
     </div>
   );
 }

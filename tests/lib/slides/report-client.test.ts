@@ -140,12 +140,12 @@ describe("runReportJob", () => {
     expect(out).toMatchObject({ kind: "error", error: "unknown", code: "STAGE_FAILED" });
   });
 
-  it("turns a thrown fetch into the unknown error", async () => {
+  it("turns a thrown fetch into the offline error", async () => {
     const fetchImpl = (async () => {
       throw new TypeError("network down");
     }) as typeof fetch;
     const out = await runReportJob({ address: ADDRESS, fetchImpl, sleep });
-    expect(out).toMatchObject({ kind: "error", error: "unknown" });
+    expect(out).toMatchObject({ kind: "error", error: "offline", code: "NETWORK" });
   });
 
   it("stalls after the attempt cap and flags slow before that", async () => {
@@ -197,6 +197,7 @@ describe("mapErrorCode", () => {
     ["CACHE_UNAVAILABLE", "busy"],
     ["JOBS_UNAVAILABLE", "jobs-off"],
     ["INTERNAL_ERROR", "unknown"],
+    ["NETWORK", "offline"],
     ["SOMETHING_NEW", "unknown"],
   ])("%s -> %s", (code, expected) => {
     expect(mapErrorCode(code)).toBe(expected);

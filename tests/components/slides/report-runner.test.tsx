@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import demoReport from "@/fixtures/report/demo-report.json";
-import { ERROR_COPY, type ErrorCase } from "@/lib/slides/copy";
+import { ERROR_COPY, RATE_LIMIT_LONG_COPY, type ErrorCase } from "@/lib/slides/copy";
 import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 import type { PollOptions, PollOutcome } from "@/lib/slides/report-client";
 import { reportSchema } from "@/lib/report/types";
@@ -64,6 +64,7 @@ describe("ReportRunner", () => {
     ["wallet-too-large", "WALLET_TOO_LARGE"],
     ["busy", "CACHE_UNAVAILABLE"],
     ["jobs-off", "JOBS_UNAVAILABLE"],
+    ["offline", "NETWORK"],
     ["unknown", "INTERNAL_ERROR"],
   ];
   it.each(mapped)("renders the %s state", async (error, code) => {
@@ -90,6 +91,15 @@ describe("ReportRunner", () => {
     fireEvent.click(await screen.findByRole("button", { name: ERROR_COPY["rate-limit"].action }, { timeout: 3000 }));
     await waitFor(() => expect(runReportJob).toHaveBeenCalledTimes(2));
     expect(runReportJob.mock.calls[1]?.[0].resumeJobId).toBe("job-9");
+  });
+
+  it("sends a long Retry-After to the example wallet instead of a retry that would fail", async () => {
+    runReportJob.mockResolvedValueOnce({ kind: "error", error: "rate-limit", code: "RATE_LIMITED", retryAfterSeconds: 2400, jobId: "job-9" });
+    render(<ReportRunner address={ADDRESS} />);
+    expect(await screen.findByText(/about 40 minutes/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: RATE_LIMIT_LONG_COPY.action }));
+    expect(push).toHaveBeenCalledWith(EXAMPLE_WALLET_HREF);
+    expect(runReportJob).toHaveBeenCalledTimes(1);
   });
 
   it("keeps waiting on the same job after a stall", async () => {

@@ -63,6 +63,7 @@ const ERROR_CASES: Readonly<Record<string, ErrorCase>> = {
 };
 
 export function mapErrorCode(code: string): ErrorCase {
+  if (code === "NETWORK") return "offline";
   return ERROR_CASES[code] ?? "unknown";
 }
 

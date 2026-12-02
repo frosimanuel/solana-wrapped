@@ -123,6 +123,7 @@ export type ErrorCase =
   | "busy"
   | "jobs-off"
   | "slow"
+  | "offline"
   | "unknown";
 
 export const ERROR_COPY: Readonly<Record<ErrorCase, ErrorCopy>> = {
@@ -186,12 +187,30 @@ export const ERROR_COPY: Readonly<Record<ErrorCase, ErrorCopy>> = {
     body: "This wallet has a lot of history. We are still working on it. You can keep waiting, nothing is lost.",
     action: "Keep waiting",
   },
+  offline: {
+    title: "You seem to be offline",
+    body: "You seem to be offline. Check your connection.",
+    action: "Try again",
+  },
   unknown: {
     title: "Something went wrong on our side",
     body: "We could not finish your report. Your address is fine. Try again in a minute.",
     action: "Try again",
   },
 };
+
+/** Longest Retry-After (seconds) that still gets a live countdown button. Above it the wait is about the hourly window. */
+export const RATE_LIMIT_COUNTDOWN_MAX_SECONDS = 90;
+
+/** Rate limit with a long wait (ux-flows 3.3): no retry that would fail, the one action is the example wallet. */
+export const RATE_LIMIT_LONG_COPY: ErrorCopy = {
+  title: ERROR_COPY["rate-limit"].title,
+  body: "You have used this connection's reports for the hour. You can try again in about {minutes} minutes.",
+  action: "Try an example wallet",
+};
+
+/** Label of the disabled rate-limit button while the short countdown runs. */
+export const RATE_LIMIT_RETRY_LABEL = "Retry in {N}s";
 
 /** Shown above the loading lines once a job runs past the usual time. */
 export const SLOW_NOTE = "Taking longer than usual. Big wallets can need a few more minutes, and we are still working.";

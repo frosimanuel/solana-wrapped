@@ -2,9 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AttributionLink } from "@/components/slides/AttributionLink";
 import { Deck } from "@/components/slides/Deck";
-import { ErrorState, LoadingState, type LoadingCounts } from "@/components/slides/states";
+import { ErrorState, isLongRateLimit, LoadingState, StateScreen, type LoadingCounts } from "@/components/slides/states";
 import { ConnectChip } from "@/components/wallet/ConnectChip";
 import type { Report } from "@/lib/report/types";
 import type { ErrorCase } from "@/lib/slides/copy";
@@ -96,7 +95,11 @@ export function ReportRunner({ address }: { readonly address: string }): React.J
     return jobId;
   }, [address]);
 
-  function onErrorAction(error: ErrorCase): void {
+  function onErrorAction(error: ErrorCase, retryAfterSeconds: number | undefined): void {
+    if (isLongRateLimit(error, retryAfterSeconds)) {
+      router.push(EXAMPLE_WALLET_HREF);
+      return;
+    }
     if (error === "invalid-address" || error === "not-a-wallet") {
       router.push("/");
       return;
@@ -131,7 +134,7 @@ export function ReportRunner({ address }: { readonly address: string }): React.J
       <ErrorState
         error={phase.error}
         period="2026"
-        onAction={() => onErrorAction(phase.error)}
+        onAction={() => onErrorAction(phase.error, phase.retryAfterSeconds)}
         {...(phase.retryAfterSeconds === undefined ? {} : { retryAfterSeconds: phase.retryAfterSeconds })}
       />
     ) : (
@@ -143,12 +146,5 @@ export function ReportRunner({ address }: { readonly address: string }): React.J
       />
     );
 
-  return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 py-12">
-      <h1 className="font-display text-lg">Your Solana year, wrapped</h1>
-      <p className="font-mono text-sm break-all text-text-2">{address}</p>
-      {body}
-      <AttributionLink />
-    </div>
-  );
+  return <StateScreen address={address}>{body}</StateScreen>;
 }

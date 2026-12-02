@@ -1,15 +1,23 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   EmptyState,
   ErrorState,
   LoadingState,
+  isLongRateLimit,
   PartialNotice,
+  StateScreen,
   SharingOffNotice,
   TruncatedNotice,
 } from "@/components/slides/states";
-import { ERROR_COPY, LOADING_LINES, LOADING_NOTE, SHARING_OFF_NOTICE } from "@/lib/slides/copy";
+import {
+  ERROR_COPY,
+  LOADING_LINES,
+  LOADING_NOTE,
+  RATE_LIMIT_LONG_COPY,
+  SHARING_OFF_NOTICE,
+} from "@/lib/slides/copy";
 
 afterEach(cleanup);
 
@@ -83,5 +91,91 @@ describe("states wiring additions", () => {
     for (const key of ["job-expired", "not-ready", "budget-exhausted", "wallet-too-large", "busy", "jobs-off", "slow"] as const) {
       expect(ERROR_COPY[key].title.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("loading screen", () => {
+  it("has no skeleton shimmer and no pulse", () => {
+    const { container } = render(<LoadingState counts={{}} activeLine={0} />);
+    expect(container.querySelector("[data-slot='skeleton']")).toBeNull();
+    expect(container.innerHTML).not.toContain("animate-pulse");
+  });
+  it("marks earlier lines done, the current one active, later ones pending", () => {
+    const { container } = render(<LoadingState counts={{}} activeLine={2} />);
+    const status = Array.from(container.querySelectorAll("li")).map((li) => li.getAttribute("data-status"));
+    expect(status).toEqual(["done", "done", "active", "pending", "pending"]);
+    expect(container.querySelectorAll(".m-draw-rule").length).toBe(1);
+  });
+  it("offers no action while it waits", () => {
+    render(<LoadingState counts={{}} activeLine={0} />);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+});
+
+describe("every error case has its copy and exactly one action", () => {
+  const cases = Object.keys(ERROR_COPY) as (keyof typeof ERROR_COPY)[];
+  for (const key of cases) {
+    it(`${key}: title, body, one button`, () => {
+      const onAction = vi.fn();
+      render(<ErrorState error={key} period="2026" onAction={onAction} />);
+      const alert = screen.getByRole("alert");
+      expect(alert.textContent).toContain(ERROR_COPY[key].title);
+      expect(alert.textContent).toContain(ERROR_COPY[key].body.replaceAll("{period}", "2026"));
+      const buttons = screen.getAllByRole("button");
+      expect(buttons).toHaveLength(1);
+      expect(buttons[0]?.textContent).toBe(ERROR_COPY[key].action);
+      buttons[0]?.click();
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+  }
+  it("offline says so in the words of ux-flows 3.3", () => {
+    expect(ERROR_COPY.offline.body).toBe("You seem to be offline. Check your connection.");
+  });
+});
+
+describe("rate limit (ux-flows 3.3)", () => {
+  it("at 90 s or less shows a disabled countdown that is enabled at zero", () => {
+    vi.useFakeTimers();
+    try {
+      render(<ErrorState error="rate-limit" period="2026" onAction={() => undefined} retryAfterSeconds={90} />);
+      const button = screen.getByRole("button") as HTMLButtonElement;
+      expect(button.textContent).toBe("Retry in 90s");
+      expect(button.disabled).toBe(true);
+      expect(screen.getByRole("alert").textContent).toContain(ERROR_COPY["rate-limit"].body);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("above 90 s says how many minutes and offers only the example wallet", () => {
+    expect(isLongRateLimit("rate-limit", 91)).toBe(true);
+    expect(isLongRateLimit("rate-limit", 90)).toBe(false);
+    expect(isLongRateLimit("rate-limit", undefined)).toBe(false);
+    expect(isLongRateLimit("busy", 3600)).toBe(false);
+    render(<ErrorState error="rate-limit" period="2026" onAction={() => undefined} retryAfterSeconds={3600} />);
+    expect(screen.getByRole("alert").textContent).toContain(
+      "You have used this connection's reports for the hour. You can try again in about 60 minutes.",
+    );
+    const button = screen.getByRole("button") as HTMLButtonElement;
+    expect(button.textContent).toBe(RATE_LIMIT_LONG_COPY.action);
+    expect(button.disabled).toBe(false);
+    expect(document.body.textContent).not.toContain("{minutes}");
+  });
+  it("rounds the minutes up", () => {
+    render(<ErrorState error="rate-limit" period="2026" onAction={() => undefined} retryAfterSeconds={100} />);
+    expect(screen.getByRole("alert").textContent).toContain("about 2 minutes");
+  });
+});
+
+describe("StateScreen", () => {
+  it("shows the title, the address and the attribution around the state", () => {
+    render(
+      <StateScreen address="Addr1111">
+        <p>inside</p>
+      </StateScreen>,
+    );
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Your Solana year, wrapped");
+    expect(screen.getByText("Addr1111")).toBeTruthy();
+    expect(screen.getByText("inside")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /coingecko/i })).toBeTruthy();
   });
 });
