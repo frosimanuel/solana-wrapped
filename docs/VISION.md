@@ -105,3 +105,56 @@ wave in parallel, every lane that has no file conflict with another: live smoke 
 bake, the Vercel + Upstash skeleton deploy (Hobby and free tiers only), the sampler day-3 measurements (no full
 run until the daily quota is known), the small follow-ups with the three numeric definitions (D-018), and the
 README `TODO(verify)` markers. Still gated: the full sampler run, AWS (cube starts it), cNFT (Dec 10 go/no-go).
+
+## 2026-12-02 (00:30 UTC) · Front-end method, think every screen, 10+ agents for the hour
+
+### 2026-12-02 — the front-end method (parts are everyone's, the look is mine)
+
+> para todo lo que es front, me gustaria que vayas por este estilo:
+>
+> for the parts (it fetches the component code from here):
+> - ui.shadcn.com
+> - beui.dev
+> - rareui.com
+>
+> for the look (you pick 3 references here and describe them, the agent never sees them):
+> - fontsinuse.com
+> - are.na
+> - siteinspire.com
+>
+> the style file is 5 lines each on how the 3 references handle space, type and contrast, plus a banned list:
+> one typeface, one accent, no card grids, no hero with two buttons
+>
+> the prompt:
+>
+> "fetch button, input, card, nav and dialog from the libraries. read style.md. replace every default token
+> (font, color, radius, shadow, spacing) with the values in it before placing anything. write the layout spec
+> in words first, build second, screenshot third. then list 5 things in the screenshot a default shadcn page
+> also has, fix each, repeat until the list is empty"
+>
+> it's VERY easy for agents to re-skin a component once they have the code and a rule to re-skin it against.
+> the parts are everyone's, the look is mine
+>
+> the easiest way I found to get a unique UI out of the same libraries everyone else uses
+
+Context: method for every front-end lane from now on. The orchestrator picks the three look references and
+writes `docs/design/style.md` (5 lines each on space, type, contrast, plus the banned list); build agents read
+the style file and fetch component code from the three part libraries, never the references. The build prompt
+above is used verbatim, with the screenshot loop ("5 things a default shadcn page also has") as the exit gate.
+
+### 2026-12-02 — think every part, every animation, every screen
+
+> con tus subagentes, y que esté muy bien pensada cada parte, cada animacion, cada pantalla, tanto desde
+> negocio, desde uiux, desde que es lo que es interesante mostrar, etc etc.
+
+Context: before building, dedicated lanes think each screen through from three angles: business (what is
+interesting to show, what gets screenshotted, what a consumer-track judge remembers), UX (flows, states, mobile,
+accessibility) and motion (every animation specified, reduced-motion fallback). Specs first, build second.
+
+### 2026-12-02 — ten agents minimum for the next hour
+
+> Por la proxima hora no quiero que haya menos de 10 subagentes corriendo nunca, vamos a fondo con la ultima hora
+> que nos queda del usage semanal, para quemarlo todo
+
+Context: from 00:30 to about 01:30 UTC on Dec 2 the orchestrator keeps at least ten subagents running and refills
+the pool as lanes finish; the weekly usage window closes after this hour and cube wants it spent on the project.
