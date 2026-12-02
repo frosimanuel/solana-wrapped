@@ -5,16 +5,19 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Deploy unblocked (02:15 UTC Dec 2).** `d66b5c9` is pushed and Ready on Vercel. The orchestrator checked an export of
-HEAD: tsc 0 errors, the 10 touched test files 112/112. Production now carries the fixes for judge-review gaps 1 to 3;
-lane 2 `prod-honesty` is confirming them on the live site. Local only (not pushed): `f2e74fe` share page (2 tests in
-`tests/app/pages/pages.test.tsx` stay red until its follow-up lands) and `c77c46d` kill-safe sampler (orchestrator
-re-ran the sampler and percentile tests: 60/60). Running: lane 1 `gates-head`, lane 2 `prod-honesty`, lane 3
-`deck-visual-pass`, `wallet-scout-2` (caps CoinGecko 220 / Helius 80), the share-page follow-up (payload provenance,
-ux-flows 1.6 items, pages test), and the live sampler (PID 43638: 72 kept, 2,344 calls at 02:20 UTC; the 8,000 daily
-cap stops it near 150 to 160 kept, rerun after 00:00 UTC Dec 3 per `docs/research/sampler-run-300.md`). Dropped:
-the `what-if-dodged` lane, because `pickCounterfactuals` already reads dodged rows (`lib/slides/view-model.ts:300-305`,
-pinned by tests in `fb25992`).
+**Live at `f4880ee` (Dec 2, about 02:45 UTC).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc
+exit 0; vitest exit 0, 101 files, 921 tests (919 passed, 2 expected failures in `tests/lib/design/contrast.test.ts`);
+eslint exit 0. The Vercel deployment for `f4880ee` is Ready. `scripts/check-prod-honesty.sh` on production exits 0 with
+12 PASS: percentile hidden on both baked wallets, no synthetic demo link, retention copy (report 7 and 90 days; the share
+gone page 90 days), and `?demo=1` refused. Live since the last update: the share page (`f2e74fe`, `3749f4f`, screenshots
+from the real FKey payload), the kill-safe sampler (`c77c46d`), the honesty check (`1067e20`, `ab8f7d0`), motion wired and
+pulses gone (`11e8053`), the retry label "Retry in {N}s" per ux-flows 3.3 (`11e8053`, `5fce765`), and the lint fix in
+`states.tsx` (`f4880ee`). Running: `deck-slides` (7-slide screenshot loop), `deck-states` (13 state cases plus the
+over-90-second rate limit), `landing-parts` (landing on parts, `FORM_FIT` removed), `scout-widen` (targeted discovery,
+caps CoinGecko 600 / Helius 200), `connect-guard` (restores the deleted no-navigation-while-disconnected test), and the
+sampler (PID 43638, 98 kept at 02:40 UTC; it stops at the daily cap, rerun after 00:00 UTC Dec 3). One shared
+`next dev` on port 3100 serves every lane's screenshots; the orchestrator stops it when they report. Dropped: the
+`what-if-dodged` lane (`pickCounterfactuals` already reads dodged rows, `lib/slides/view-model.ts:300-305`).
 
 Handoff (D-028). Wave 6 ran fifteen lanes from 01:30 to 02:10 UTC on Dec 2 and landed: per-buy SOL and dodged
 counterfactuals with re-baked fixtures (`e25bbc1`), the 7-slide deck model as wip (`d3f749a`), motion module
@@ -142,3 +145,13 @@ when" note per group (VISION 2026-12-02 01:20 UTC). Nothing is listed here twice
 - `share-page-loop` (sonnet): `f2e74fe`, share page through 3 loop rounds. Sent back for: the screenshot payload was
   built by hand (it must come from the real builder and fixture), the ux-flows 1.6 sentence and the "See a demo" link,
   and `pages.test.tsx`.
+- `prod-honesty` follow-up (sonnet): `ab8f7d0`, check 3 needs only "90 days" on the share gone page and still bans
+  "nothing is stored" everywhere. Orchestrator re-ran the script on production after the `f4880ee` deploy: exit 0, 12 PASS.
+- `deck-visual-pass` (sonnet): `11e8053`, `5fce765`, `f4880ee`. Motion wired, pulses removed, both lane-1 reds fixed. The
+  per-slide pass and screenshots did not start; split into `deck-slides` and `deck-states`.
+- `wallet-scout-2` (sonnet): `3132b53`, 2 wallets scored, none qualify (caps ran out; one wallet cost 120 CoinGecko
+  calls). Followed by `scout-widen`.
+- Orchestrator: gates on an export of `f4880ee` (above), pushed `d66b5c9..f4880ee`, Vercel Ready, honesty check green,
+  README "Counts:" and `docs/research/gates-log.md` refreshed. Found that nothing asserted "no navigation while
+  disconnected" after `de106d8` deleted `ConnectButton.wired.test.tsx`; `connect-guard` restores it.
+

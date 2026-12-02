@@ -29,3 +29,22 @@ Now 921 tests, 101 files. Suites that lost tests:
 Skipped or todo: none. Suites that grew: routes (23 -> 27), card/model (18 -> 32), view-model (20 -> 33), sample-wallets (3 -> 7), job (21 -> 26), report-client (24 -> 26), and 5 others by 1 to 3. 25 new test files were added (hardening 29, a11y-static 16, compare-coverage 11, metadata 11, count-up 11, contrast 11, and others).
 
 Next step: fix the three failing tests and the lint error, then rerun. Build must be re-checked on Vercel after the push.
+
+## 2026-12-02, commit `f4880ee` (orchestrator, export of HEAD)
+
+Run in `scratchpad/head-check` (a `git archive HEAD` export with `node_modules` symlinked), binaries called directly.
+
+| Gate | Command | Exit | Result |
+|---|---|---|---|
+| typecheck | `tsc --noEmit -p tsconfig.json` | 0 | 0 errors |
+| tests | `vitest run` | 0 | 101 files, 921 tests: 919 passed, 2 expected failures (`it.fails` in `tests/lib/design/contrast.test.ts`, since `12763d6`) |
+| lint | `eslint .` | 0 | 0 problems |
+| build | Vercel production build | Ready | deployment for `f4880ee` |
+
+The three reds on `c77c46d` are closed: `pages.test` x2 by `3749f4f`, `report-runner` by `11e8053` (label "Retry in {N}s"
+per ux-flows 3.3). The lint error at `components/slides/states.tsx:91` is closed by `f4880ee`. Suites that shrank since
+the wave-5 baseline: copy-doc (12 to 7 slides, D-023) and states (fallback banner removed with `fallbackMode`, D-023),
+both legitimate. `tests/components/wallet/ConnectButton.wired.test.tsx` was deleted inside docs commit `de106d8`; its
+two cases were navigate on connect and no navigation while disconnected. `tests/components/wallet/connect-flow.test.tsx`
+covers the first (exactly one push after connect, none on remount). Nothing asserted the second on `f4880ee`
+(`ConnectButton.test.tsx` has no router assertion); the `connect-guard` lane restores it.

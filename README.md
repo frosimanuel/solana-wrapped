@@ -176,10 +176,10 @@ pnpm lint
 pnpm build
 ```
 
-Counts: on 2026-12-02, commit `c77c46d`, run on an export of that commit: typecheck exit 0 (0 errors); tests exit 1 with
-101 files and 921 tests (918 passed, 3 failed, 0 skipped, 0 todo); lint exit 1 (1 error); build not run locally
-(Next refused the symlinked `node_modules` in the export). These are not final numbers. Details in
-`docs/research/gates-log.md`.
+Counts: on 2026-12-02, commit `f4880ee`, run on an export of that commit: typecheck exit 0 (0 errors); tests exit 0 with
+101 files and 921 tests (919 passed, 2 expected failures, 0 skipped, 0 todo; the 2 expected failures in
+`tests/lib/design/contrast.test.ts` record colour pairs the design must never use); lint exit 0; build passed on Vercel.
+These are not final numbers. Details in `docs/research/gates-log.md`.
 
 Live smoke test (calls the real providers, spends credits): `SMOKE_LIVE=1 SMOKE_ADDRESS=<address> pnpm smoke`.
 It needs both keys and skips without `SMOKE_LIVE=1`.
