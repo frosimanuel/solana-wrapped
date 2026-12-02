@@ -48,7 +48,7 @@ export function caveats(truncated: number): readonly string[] {
     "Active wallets only: we sampled wallets that traded recently in large, trending and new pools, so this is not all of Solana.",
     "Counts only trades CoinGecko sees; it misses pump.fun bonding-curve swaps, so the sampled wallets are undercounted.",
     "Obvious bots are removed, including wallets whose average trade is under $1 (dust); some remain.",
-    `${truncated} wallets with very heavy activity were read only partially, so their numbers are lower bounds and your rank may be overstated.`,
+    `${truncated} ${truncated === 1 ? "wallet" : "wallets"} with very heavy activity ${truncated === 1 ? "was" : "were"} read only partially, so ${truncated === 1 ? "its numbers are a lower bound" : "their numbers are lower bounds"} and your rank may be overstated.`,
   ];
 }
 

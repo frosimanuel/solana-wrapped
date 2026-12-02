@@ -5,6 +5,7 @@ import { parseSample, parseWalletTradeRows, type WalletTradeRow } from "@/lib/re
 import {
   buildWindows,
   collectCandidates,
+  caveats,
   fetchWalletRows,
   runSampler,
   sampleSetSha256,
@@ -285,5 +286,10 @@ describe("trade rows from fixtures feed the pipeline types", () => {
   it("parses the retail fixture", () => {
     const rows = parseWalletTradeRows(JSON.parse(readFileSync("fixtures/coingecko/wallet-trades-Hq48-30d.json", "utf8")));
     expect(rows.length).toBe(16);
+  });
+
+  it("caveats() pluralises the partially read wallets", () => {
+    expect(caveats(1)[3]).toBe("1 wallet with very heavy activity was read only partially, so its numbers are a lower bound and your rank may be overstated.");
+    expect(caveats(5)[3]).toContain("5 wallets with very heavy activity were read only partially, so their numbers are lower bounds");
   });
 });

@@ -8,7 +8,7 @@
     "from": "2026-01-01",
     "to": "2026-12-01"
   },
-  "scriptGitSha": "8199f36",
+  "scriptGitSha": "9056bf4",
   "pools": [
     {
       "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
@@ -499,6 +499,6 @@
     "Active wallets only: we sampled wallets that traded recently in large, trending and new pools, so this is not all of Solana.",
     "Counts only trades CoinGecko sees; it misses pump.fun bonding-curve swaps, so the sampled wallets are undercounted.",
     "Obvious bots are removed, including wallets whose average trade is under $1 (dust); some remain.",
-    "1 wallets with very heavy activity were read only partially, so their numbers are lower bounds and your rank may be overstated."
+    "1 wallet with very heavy activity was read only partially, so its numbers are a lower bound and your rank may be overstated."
   ]
 }
