@@ -3,11 +3,22 @@
 import { notFound, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { ErrorState, LoadingState, StateScreen } from "@/components/slides/states";
+import fixture from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
 import type { ErrorCase } from "@/lib/slides/copy";
 
 // Dev-only gallery of the loading and error screens (docs/design/states-loop.md). 404 in production.
 // `?case=<id>` renders one screen alone, which is what the screenshot loop uses.
-const ADDRESS = "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND";
+// Every number on these screens is that wallet's own, read from its baked report, so a screenshot never disagrees
+// with a wallet a judge can open. `transactions` is what the runner shows as "found N so far" (job.ts: fetch-events
+// `kept`, which the report stores as `coverage.transactions`); `tokens` is "Pricing N tokens" (price `fetched`,
+// stored as `coverage.tokensPriced`).
+const ADDRESS: string = fixture.address;
+const COUNTS = { transactions: fixture.coverage.transactions, tokens: fixture.coverage.tokensPriced } as const;
+// Pipeline stages: classify, fetch-events, normalize, price, metrics, render. Percent is stages done over six.
+const STAGES = 6;
+function percentAfter(done: number): number {
+  return Math.round((done / STAGES) * 100);
+}
 
 interface GalleryCase {
   readonly id: string;
@@ -27,9 +38,9 @@ function error(id: ErrorCase, retryAfterSeconds?: number): React.JSX.Element {
 }
 
 const CASES: readonly GalleryCase[] = [
-  { id: "loading", label: "Loading, stage 2 of 5", render: () => <LoadingState counts={{ transactions: 1240, tokens: 41 }} activeLine={1} percent={38} /> },
+  { id: "loading", label: "Loading, stage 2 of 5", render: () => <LoadingState counts={COUNTS} activeLine={1} percent={percentAfter(3)} /> },
   { id: "loading-start", label: "Loading, no count yet", render: () => <LoadingState counts={{}} /> },
-  { id: "slow", label: "Loading, past the usual time", render: () => <LoadingState counts={{ transactions: 8300 }} activeLine={0} percent={20} slow /> },
+  { id: "slow", label: "Loading, past the usual time", render: () => <LoadingState counts={{ transactions: COUNTS.transactions }} activeLine={0} percent={percentAfter(1)} slow /> },
   { id: "invalid-address", label: "Invalid address", render: () => error("invalid-address") },
   { id: "not-a-wallet", label: "Not a wallet", render: () => error("not-a-wallet") },
   { id: "job-expired", label: "Report expired", render: () => error("job-expired") },
