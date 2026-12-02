@@ -56,6 +56,7 @@ const ERROR_CASES: Readonly<Record<string, ErrorCase>> = {
   REPORT_NOT_READY: "not-ready",
   RATE_LIMITED: "rate-limit",
   BUDGET_EXHAUSTED: "budget-exhausted",
+  WALLET_TOO_LARGE: "wallet-too-large",
   CACHE_UNAVAILABLE: "busy",
   JOBS_UNAVAILABLE: "jobs-off",
   INTERNAL_ERROR: "unknown",

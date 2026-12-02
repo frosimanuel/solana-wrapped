@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { getBreakerState, isDemoWallet, recordCoingeckoCalls } from "@/lib/api/breaker";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, ERROR_TABLE } from "@/lib/api/errors";
 import { ensureCacheReady, getCache, getCacheMode, isVercelEnv, type CacheMode } from "@/lib/cache";
 import type { Cache } from "@/lib/cache/types";
 import {
@@ -14,6 +14,7 @@ import {
   reportKey,
   type ReportLimits,
 } from "./constants";
+import { BudgetExceededError } from "@/lib/clients/fetch-with-budget";
 import { createStages } from "./stages/pipeline";
 import { createDiagnostics, emptyDiagnostics, logJobFinished } from "./diagnostics";
 import {
@@ -151,6 +152,9 @@ export async function startJob(
 
 function describeFailure(err: unknown): { code: string; message: string } {
   if (err instanceof ApiError) return { code: err.code, message: err.message };
+  // A per-job call budget overflow means this wallet is too big for one job. It is not the daily
+  // breaker (D-016), so it never says "try again tomorrow".
+  if (err instanceof BudgetExceededError) return { code: "WALLET_TOO_LARGE", message: ERROR_TABLE.WALLET_TOO_LARGE.message };
   // Raw error text can carry URLs or keys; never store it.
   return { code: "STAGE_FAILED", message: "This step failed. Please try again." };
 }

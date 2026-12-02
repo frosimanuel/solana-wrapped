@@ -101,7 +101,7 @@ export function ReportRunner({ address }: { readonly address: string }): React.J
       router.push("/");
       return;
     }
-    if (error === "budget-exhausted" || error === "jobs-off" || error === "no-activity") {
+    if (error === "budget-exhausted" || error === "wallet-too-large" || error === "jobs-off" || error === "no-activity") {
       router.push(DEMO_HREF);
       return;
     }

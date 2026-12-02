@@ -10,6 +10,7 @@ export type ApiErrorCode =
   | "REPORT_NOT_READY"
   | "RATE_LIMITED"
   | "BUDGET_EXHAUSTED"
+  | "WALLET_TOO_LARGE"
   | "CACHE_UNAVAILABLE"
   | "JOBS_UNAVAILABLE"
   | "INTERNAL_ERROR";
@@ -35,6 +36,7 @@ export const ERROR_TABLE: Readonly<Record<ApiErrorCode, ErrorSpec>> = {
     status: 429,
     message: "We have hit today's data limit for new wallets. Saved reports and the demo wallets still work. Try again tomorrow.",
   },
+  WALLET_TOO_LARGE: { status: 422, message: "This wallet has more activity than we can process right now." },
   CACHE_UNAVAILABLE: { status: 503, message: "The service is busy right now. Please try again in a minute." },
   JOBS_UNAVAILABLE: {
     status: 503,

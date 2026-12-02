@@ -61,6 +61,7 @@ describe("ReportRunner", () => {
     ["job-expired", "JOB_NOT_FOUND"],
     ["not-ready", "REPORT_NOT_READY"],
     ["budget-exhausted", "BUDGET_EXHAUSTED"],
+    ["wallet-too-large", "WALLET_TOO_LARGE"],
     ["busy", "CACHE_UNAVAILABLE"],
     ["jobs-off", "JOBS_UNAVAILABLE"],
     ["unknown", "INTERNAL_ERROR"],
@@ -70,6 +71,14 @@ describe("ReportRunner", () => {
     render(<ReportRunner address={ADDRESS} />);
     expect(await screen.findByText(ERROR_COPY[error].title)).toBeTruthy();
     expect(screen.getByRole("button", { name: ERROR_COPY[error].action })).toBeTruthy();
+  });
+
+  it("sends a too-large wallet to the demo instead of retrying", async () => {
+    runReportJob.mockResolvedValue({ kind: "error", error: "wallet-too-large", code: "WALLET_TOO_LARGE", jobId: "job-1" });
+    render(<ReportRunner address={ADDRESS} />);
+    fireEvent.click(await screen.findByRole("button", { name: ERROR_COPY["wallet-too-large"].action }));
+    expect(push).toHaveBeenCalledWith(DEMO_HREF);
+    expect(runReportJob).toHaveBeenCalledTimes(1);
   });
 
   it("shows the rate-limit hint and resumes the same job on retry", async () => {

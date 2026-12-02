@@ -79,7 +79,7 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
     headline: "Freebies and fees",
     subline: "Free tokens, plus the small per-transaction charge Solana calls a network fee.",
     drawer:
-      "Free tokens are valued at the price on the day they arrived, from CoinGecko's daily history, and tiny dust amounts are left out. Fees and tips come straight from your transactions on the Solana chain, converted to dollars at that day's SOL price.",
+      "Free tokens are valued at the price on the day they arrived, from CoinGecko's daily history, and tiny dust amounts are left out. Fees come straight from your transactions on the Solana chain, converted to dollars at that day's SOL price.",
     empty: "No free tokens found and almost no fees. A light footprint.",
   },
   "sol-story": {
@@ -107,6 +107,9 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
     empty: "We could not build a card for this wallet yet. Try another moment or refresh.",
   },
 };
+
+/** D-018: provenance line shown with the "if you had held SOL" comparison. */
+export const SOL_PROVENANCE_LINE = "SOL/USD daily prices from CoinGecko";
 
 export const LOADING_LINES: readonly string[] = [
   "Reading your transactions from the Solana chain... (found {N} so far)",
@@ -138,6 +141,7 @@ export type ErrorCase =
   | "job-expired"
   | "not-ready"
   | "budget-exhausted"
+  | "wallet-too-large"
   | "busy"
   | "jobs-off"
   | "slow"
@@ -182,6 +186,11 @@ export const ERROR_COPY: Readonly<Record<ErrorCase, ErrorCopy>> = {
   "budget-exhausted": {
     title: "We hit today's data limit",
     body: "New wallets are paused until tomorrow so we stay inside our data plan. Saved reports and the demo wallets still work.",
+    action: "Try the demo",
+  },
+  "wallet-too-large": {
+    title: "This wallet is too busy for us",
+    body: "This wallet has more activity than we can process right now. Your address is fine. Try the demo to see how a report looks.",
     action: "Try the demo",
   },
   busy: {

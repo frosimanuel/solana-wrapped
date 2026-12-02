@@ -84,7 +84,7 @@ describe("states wiring additions", () => {
   });
 
   it("has copy for every new case", () => {
-    for (const key of ["job-expired", "not-ready", "budget-exhausted", "busy", "jobs-off", "slow"] as const) {
+    for (const key of ["job-expired", "not-ready", "budget-exhausted", "wallet-too-large", "busy", "jobs-off", "slow"] as const) {
       expect(ERROR_COPY[key].title.length).toBeGreaterThan(0);
     }
   });

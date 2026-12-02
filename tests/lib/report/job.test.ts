@@ -4,6 +4,7 @@ import { createMemoryCache } from "@/lib/cache/memory";
 import type { Cache } from "@/lib/cache/types";
 import { DEFAULT_LIMITS } from "@/lib/report/constants";
 import { defaultStages, getJob, startJob, stepJob, type JobDeps } from "@/lib/report/job";
+import { BudgetExceededError } from "@/lib/clients/fetch-with-budget";
 import type { Stage, StageName } from "@/lib/report/types";
 
 const ADDRESS = "11111111111111111111111111111111";
@@ -125,6 +126,22 @@ describe("job model", () => {
     expect(s.error?.code).toBe("BUDGET_EXHAUSTED");
     expect(s.diagnostics.stages.at(-1)).toMatchObject({ name: "price", status: "error", error: { code: "BUDGET_EXHAUSTED" } });
     expect(await cache.get(`lock:job:${jobId}`)).toBeNull();
+  });
+
+  it("maps a per-job call-budget overflow to WALLET_TOO_LARGE, not STAGE_FAILED or BUDGET_EXHAUSTED (D-016)", async () => {
+    const stages = makeStages([], {
+      "fetch-events": async () => {
+        throw new BudgetExceededError("helius", 300);
+      },
+    });
+    const d = deps(cache, { stages });
+    const { jobId } = await startJob(ADDRESS, d);
+    let s = await stepJob(jobId, d);
+    s = await stepJob(jobId, d);
+    expect(s.status).toBe("error");
+    expect(s.error?.code).toBe("WALLET_TOO_LARGE");
+    expect(s.error?.message).toBe("This wallet has more activity than we can process right now.");
+    expect(s.error?.message).not.toContain("helius");
   });
 
   it("a step whose lease was taken over does not delete the other holder's lock", async () => {
