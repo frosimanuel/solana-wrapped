@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Attribution } from "@/components/landing/Attribution";
 import { Button } from "@/components/ui/button";
 import { Nav, NavItem, NavLink, NavList } from "@/components/ui/nav";
 import { loadSharePayload } from "@/lib/card/load";
 import { buildCardModel, type CardModel } from "@/lib/card/model";
-import { SHARE_DAYS, retentionCopy } from "@/lib/card/retention";
+import { retentionCopy } from "@/lib/card/retention";
 import { fontVariables } from "@/lib/slides/fonts";
 import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 
@@ -38,15 +39,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 const EXPLAINER = "A year of one Solana wallet's trading: what it sold, what it missed, what died.";
 const OWN_COPY = "Paste any Solana address to see your own. No wallet connection needed.";
-const GONE_COPY = `The link may be mistyped, or it is older than ${SHARE_DAYS} days. Share links last ${SHARE_DAYS} days, then they are deleted.`;
 
 export default async function SharePage({ params }: PageProps): Promise<React.JSX.Element> {
   const { shareId } = await params;
   const payload = await loadSharePayload(shareId);
-  const model = payload === null ? null : buildCardModel(payload);
+  // Unknown or expired: the segment not-found.tsx renders the gone state with HTTP 404.
+  if (payload === null) notFound();
+  const model = buildCardModel(payload);
   const imageSrc = `/s/${encodeURIComponent(shareId)}/opengraph-image`;
-  const heading = model === null ? "That card is gone." : titleFor(model);
-  const lead = model === null ? GONE_COPY : EXPLAINER;
 
   return (
     <main id="main" className={`${fontVariables} mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-12 px-6 py-8 font-sans md:px-12`}>
@@ -61,24 +61,22 @@ export default async function SharePage({ params }: PageProps): Promise<React.JS
       </Nav>
 
       <div className="flex flex-col gap-4">
-        <h1 className="text-headline font-extrabold">{heading}</h1>
-        <p className="text-body">{lead}</p>
+        <h1 className="text-headline font-extrabold">{titleFor(model)}</h1>
+        <p className="text-body">{EXPLAINER}</p>
       </div>
 
-      {model === null ? null : (
-        // eslint-disable-next-line @next/next/no-img-element -- dynamic og route, next/image adds nothing
-        <img src={imageSrc} alt={model.alt} width={1200} height={630} className="h-auto w-full" />
-      )}
+      {/* eslint-disable-next-line @next/next/no-img-element -- dynamic og route, next/image adds nothing */}
+      <img src={imageSrc} alt={model.alt} width={1200} height={630} className="h-auto w-full" />
 
       <div className="flex flex-col gap-6">
-        {model === null ? null : <p className="text-body">{OWN_COPY}</p>}
+        <p className="text-body">{OWN_COPY}</p>
         <Button asChild className="w-fit">
           <Link href="/">Make yours</Link>
         </Button>
         <Button asChild variant="link" size="default" className="w-fit">
           <Link href={EXAMPLE_WALLET_HREF}>See a demo</Link>
         </Button>
-        {model === null ? null : <p className="max-w-[56ch] text-meta text-ink-2">{retentionCopy()}</p>}
+        <p className="max-w-[56ch] text-meta text-ink-2">{retentionCopy()}</p>
       </div>
 
       <footer className="mt-auto">

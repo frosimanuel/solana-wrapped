@@ -7,7 +7,10 @@ import { buildCardModel } from "@/lib/card/model";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock("next/font/local", () => ({
   default: () => ({ variable: "font-var", className: "font-cls" }),
 }));
@@ -21,6 +24,7 @@ vi.mock("@/lib/card/load", () => ({ loadSharePayload: (id: string) => loadShareP
 import RootLayout, { metadata } from "@/app/layout";
 import Home from "@/app/page";
 import SharePage, { generateMetadata } from "@/app/s/[shareId]/page";
+import ShareGone from "@/app/s/[shareId]/not-found";
 
 afterEach(() => {
   cleanup();
@@ -94,10 +98,17 @@ describe("share page", () => {
     expect(screen.queryByText(/nothing was stored/i)).toBeNull();
   });
 
-  it("renders the gone state with make yours and the demo link, and no retention note", async () => {
+  it("answers 404 for an unknown or expired share id (notFound), not a 200 page", async () => {
     loadSharePayload.mockResolvedValue(null);
-    render(await SharePage({ params: Promise.resolve({ shareId: "nope" }) }));
+    await expect(SharePage({ params: Promise.resolve({ shareId: "nope" }) })).rejects.toMatchObject({
+      digest: "NEXT_HTTP_ERROR_FALLBACK;404",
+    });
+  });
+
+  it("the share not-found view keeps the gone copy, make yours, the demo link, and no retention note", () => {
+    render(<ShareGone />);
     expect(screen.getByText("That card is gone.")).toBeTruthy();
+    expect(screen.getByText(/older than 90 days/)).toBeTruthy();
     expect(screen.getByRole("link", { name: /make yours/i }).getAttribute("href")).toBe("/");
     expect(screen.getByRole("link", { name: /see a demo/i }).getAttribute("href")).toBe(EXAMPLE_WALLET_HREF);
     expect(screen.queryByText(/works for 90 days/)).toBeNull();

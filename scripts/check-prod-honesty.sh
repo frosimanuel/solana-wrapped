@@ -80,7 +80,7 @@ if [ -z "${HONESTY_SOURCE_ONLY:-}" ]; then
   check_retention report "$TMP/report.html" '7 days' '90 days'
   check_retention share404 "$TMP/share404.html" '90 days'
 fi
-[ "$share_status" = 404 ] || echo "NOTE share 404 page returned HTTP $share_status, not 404"
+if [ "$share_status" = 404 ]; then pass "3 share gone status" "HTTP 404"; else fail "3 share gone status" "unknown share id returned HTTP $share_status, expected 404"; fi
 
 # Check 4: ?demo=1 never shows the synthetic fixture.
 for u in "/w/${WALLETS[0]}?demo=1" "/w/11111111111111111111111111111111?demo=1"; do
