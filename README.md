@@ -61,7 +61,7 @@ Keys in `.env` (names only here, see `.env.example` for comments):
 |---|---|---|
 | `COINGECKO_API_KEY` | Required | CoinGecko Pro key, sent as `x-cg-pro-api-key`. Powers every price. |
 | `HELIUS_API_KEY` | Required for full reports | Complete transaction list and parsed swaps. |
-| `NEXT_PUBLIC_SOLANA_CLUSTER` | Optional | Cluster used by the wallet connect code. |
+| `NEXT_PUBLIC_SOLANA_CLUSTER` | Optional | Solana cluster name (`mainnet-beta`). Reserved for the optional cNFT mint; no code reads it today. |
 | `NEXT_PUBLIC_SITE_URL` | Optional locally | Public base URL, used to build share links. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` or `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional locally | Upstash Redis. Either pair turns on the Redis cache. Locally the file cache is the default, so you can leave these empty. |
 | `START_LIMIT_PER_HOUR`, `STEP_LIMIT_PER_HOUR` | Optional | Per-IP limits (defaults 10 and 120). |
@@ -90,7 +90,7 @@ the CoinGecko API (Analyst plan, base URL `https://pro-api.coingecko.com/api/v3`
 
 | Endpoint | What it powers in the product | Cache key |
 |---|---|---|
-| `onchain/networks/solana/tokens/{mint}/ohlcv/day` | Price of every token on the day you traded it, your profit and loss, the peaks and troughs behind the counterfactuals, and the last day a token had real volume (graveyard death date). USD candles, about 183 per call, paged with `before_timestamp`. | Per token and page: `cg:ohlcv:day:{mint}:before:{timestamp}:{includeInactive}`. The newest page is keyed by the day. |
+| `onchain/networks/solana/tokens/{mint}/ohlcv/day` | Price of every token on the day you traded it, your profit and loss, the peaks and troughs behind the counterfactuals, and the last day a token had real volume (graveyard death date). USD candles, about 183 per call, paged with `before_timestamp`. | Per token and page: `cg:ohlcv:day:{mint}:before:{timestamp}:{includeInactive}`. The newest page is `cg:ohlcv:day:{mint}:latest:{day}:{includeInactive}`. |
 | `onchain/networks/solana/tokens/{mint}/info` | Token name, symbol, image, and `launchpad_details` (pump.fun graduation date and pool). | `cg:token_info:{mint}` |
 | `onchain/simple/networks/solana/token_price/{mints}` | Current price, used for what you still hold. 100 mints per call. A dead token returns `null`, and we show it as dead. | `cg:token_price:{mint}` |
 | `coins/solana/market_chart/range` | SOL price in USD for each day of 2026. Used to value SOL legs, fees and the "your trades vs holding SOL" card. One call covers the year. | `cg:market_chart:{coinId}:{from}:{to}:{day or final}` |
@@ -163,7 +163,7 @@ slide that shows data, the share card, the share page and this README. The text 
 4. One cache interface with three adapters: file (`data/cache/`, the local default), Upstash Redis on Vercel,
    memory in tests.
 5. A report is a resumable job. `POST /api/report/start` creates it, `POST /api/report/{id}/step` runs one
-   stage under a 30-second lease, and `GET /api/report/{id}` reads the state and the finished report.
+   stage under a 65-second lease, and `GET /api/report/{id}` reads the state and the finished report.
 6. Stages: classify, fetch events (Helius), normalize, price (CoinGecko), metrics, render.
 7. Baked demo reports live in `fixtures/report/` and load without a job or a provider call.
 8. Share: `POST /api/share` stores a sanitized payload (90-day TTL), `GET /api/share/{shareId}` reads it.
@@ -172,7 +172,7 @@ slide that shows data, the share card, the share page and this README. The text 
    breaker with a reserve held back for judging week. Demo wallets are exempt.
 10. Slides are plain React components in `components/slides/`, fed by one view model (`lib/slides/`).
 
-<!-- TODO(verify before submit): confirm sharing and the OG image work on the deployed app (the stages are wired; an end-to-end job test runs on fixtures in tests/e2e). -->
+<!-- TODO(verify before submit): confirm sharing and the OG image work on the deployed app (the stages are wired; job tests run on fixtures in tests/lib/report/e2e). -->
 
 ## Data provenance and honesty
 
@@ -182,7 +182,7 @@ slide that shows data, the share card, the share page and this README. The text 
 - Nothing is made up. Demo reports are produced by the real pipeline on real wallets, not written by hand.
 - What is approximate:
   - Graduated pump.fun tokens have no price history before graduation (the first candle is the graduation hour).
-    Trades before that moment have no CoinGecko price, and those tokens show "No price history for this one".
+    Trades before that moment have no CoinGecko price, and those tokens show "No price history for this token".
   - Multi-hop swaps are merged into one event from Helius data. Buy amounts can differ slightly from pool-side numbers.
   - Coverage caps: 5,000 transactions per wallet, and a limit on how many token price lookups one report may
     spend. When a cap applies, the report says so ("truncated") instead of hiding it.
