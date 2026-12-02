@@ -126,18 +126,18 @@ describe("toSlideViewModel (FKey wallet)", () => {
     expect(t.loss).toMatchObject({ token: { symbol: "AI" }, amount: "$59", detail: "bought and sold October 3", multiple: null, realized: true, dead: true });
   });
 
-  it("what-if shows the SOL comparison: holding SOL beat a -$238 year", () => {
+  it("what-if shows the SOL comparison: holding SOL beat a -$237 year", () => {
     const w = whatIfData(vm);
     expect(w.sol).toMatchObject({
-      hero: "Holding SOL instead would have beaten you by $238.29.",
+      hero: "Holding SOL instead would have beaten you by $237.66.",
       rangeLabel: "SOL since you started",
       yoursLabel: "Your result",
       holdLabel: "Held SOL, from each buy day",
       solRange: "$118 to $72",
       solChange: "-39%",
-      yours: "-$238.01",
+      yours: "-$237.38",
       ifSol: "+$0.28",
-      difference: "$238.29 behind holding SOL",
+      difference: "$237.66 behind holding SOL",
       ahead: false,
       tie: false,
       provenanceLine: SOL_PROVENANCE_LINE,
@@ -236,7 +236,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
 
   it("card carries the labelled result and chips", () => {
     const c = cardData(vm);
-    expect(c.result).toEqual({ label: "Your 2026 result, sold plus still held", value: "-$238", isGain: false });
+    expect(c.result).toEqual({ label: "Your 2026 result, sold plus still held", value: "-$237", isGain: false });
     expect(c.chips).toEqual([
       { key: "trades", text: "14 trades" },
       { key: "dead", text: "3 dead tokens" },

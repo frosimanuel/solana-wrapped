@@ -57,12 +57,12 @@
       "provenance": {
         "source": "coingecko",
         "endpoint": "/onchain/networks/solana/pools/{pool}/trades",
-        "method": "Mid-rank among sampled active wallets, bots filtered",
-        "window": "Sample collected 2026-11-28"
+        "method": "Synthetic dev fixture: invented numbers, no wallet sample",
+        "window": "No sample collected"
       },
       "metric": "volume",
       "percentile": 88,
-      "sampleSize": 1000
+      "sampleSize": 1
     }
   ]
 }

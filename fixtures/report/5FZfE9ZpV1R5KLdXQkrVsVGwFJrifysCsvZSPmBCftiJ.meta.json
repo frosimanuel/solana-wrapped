@@ -1,0 +1,13 @@
+{
+  "address": "5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ",
+  "bakedAt": "2026-12-02T03:34:22.956Z",
+  "calls": {
+    "coingecko": 133,
+    "helius": 51
+  },
+  "credits": {
+    "coingecko": 133,
+    "helius": 630
+  },
+  "cacheMode": "memory"
+}

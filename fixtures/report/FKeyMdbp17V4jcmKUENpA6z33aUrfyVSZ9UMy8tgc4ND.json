@@ -1,7 +1,7 @@
 {
   "address": "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND",
   "year": 2026,
-  "generatedAt": "2026-12-02T01:31:32.844Z",
+  "generatedAt": "2026-12-02T03:34:32.527Z",
   "sections": [
     {
       "kind": "totals",
@@ -157,11 +157,11 @@
     "solStory": {
       "solFromUsd": 118.38176764361535,
       "solToUsd": 72.41233049724302,
-      "yourResultUsd": -238.0105524280111,
+      "yourResultUsd": -237.38396684827288,
       "holdSolResultUsd": 0.28079377124088817
     },
-    "pnlTotalUsd": -238.0105524280111,
-    "pnlUnrealizedShare": 0.09799040019381366,
+    "pnlTotalUsd": -237.38396684827288,
+    "pnlUnrealizedShare": 0.09560950558021386,
     "coverage": {
       "sharingOff": false
     }
@@ -171,9 +171,9 @@
     "totals.volumeUsd": 914.7447577066322,
     "totals.activeDays": 3,
     "busiest.swaps": 7,
-    "pnl.totalUsd": -238.0105524280111,
-    "pnl.unrealizedShare": 0.09799040019381366,
-    "pnl.vsSolUsd": -238.291346199252,
+    "pnl.totalUsd": -237.38396684827288,
+    "pnl.unrealizedShare": 0.09560950558021386,
+    "pnl.vsSolUsd": -237.66,
     "loss.exists": true,
     "loss.usd": 59.089057007649075,
     "counterfactual.sellCount": 2,
@@ -224,22 +224,31 @@
       },
       {
         "id": "pnl-lost-to-sol",
-        "text": "Putting the same money into SOL and going for a walk would have made about $238 more. Useful to know, annoying to read.",
+        "text": "Holding SOL and taking a walk would have earned $238 more. Annoying, and useful.",
         "tone": "roast",
         "priority": 2,
         "isFallback": false,
         "pool": "pnl"
       }
     ],
-    "percentile": [],
+    "percentile": [
+      {
+        "id": "pct-top25-roast",
+        "text": "Top 18% for trading volume among the 300 wallets we sampled. The podium is close enough to wave at.",
+        "tone": "roast",
+        "priority": 2,
+        "isFallback": false,
+        "pool": "percentile"
+      }
+    ],
     "card": []
   },
   "bestMoment": null,
   "coverage": {
     "from": 1767225600,
-    "to": 1796175079,
+    "to": 1796182463,
     "truncated": false,
-    "windowEnd": 1796175079,
+    "windowEnd": 1796182463,
     "transactions": 36,
     "monthsFromCache": 0,
     "monthsFetched": 12,

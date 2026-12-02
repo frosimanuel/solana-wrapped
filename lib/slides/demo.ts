@@ -9,8 +9,8 @@ export const DEMO_HREF = `/w/${DEMO_ADDRESS}?demo=1`;
 
 /**
  * The example wallet the landing and the error screens link to: the first address in `DEMO_WALLETS` (.env.example),
- * a real wallet whose report is baked in fixtures/report/ and served in every cache mode (D-014).
+ * mihao (5FZf...ftiJ, D-033): a real wallet with a 12.2x missed sell, baked in fixtures/report/ and served in every cache mode (D-014).
  * Hardcoded because `DEMO_WALLETS` is a server-only variable. To switch examples, change this one constant.
  */
-export const EXAMPLE_WALLET_ADDRESS = "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND";
+export const EXAMPLE_WALLET_ADDRESS = "5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ";
 export const EXAMPLE_WALLET_HREF = `/w/${EXAMPLE_WALLET_ADDRESS}`;

@@ -1,7 +1,7 @@
 {
   "address": "28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K",
   "year": 2026,
-  "generatedAt": "2026-12-02T01:31:19.447Z",
+  "generatedAt": "2026-12-02T03:34:48.966Z",
   "sections": [
     {
       "kind": "totals",
@@ -217,7 +217,7 @@
     "busiest.swaps": 11,
     "pnl.totalUsd": 157.33712289014784,
     "pnl.unrealizedShare": 0,
-    "pnl.vsSolUsd": 268.5409653356874,
+    "pnl.vsSolUsd": 268,
     "win.usd": 312.84710078374775,
     "win.multiple": 3.5513898153801677,
     "win.holdDays": 0,
@@ -262,7 +262,7 @@
     "graveyard": [
       {
         "id": "gy-quick",
-        "text": "One of your tokens lasted just less than a day from its first trade to its last. Short, bright, memorable.",
+        "text": "One token lasted less than a day from first trade to last. Short, bright, memorable.",
         "tone": "roast",
         "priority": 2,
         "isFallback": false,
@@ -280,14 +280,23 @@
       },
       {
         "id": "pnl-beat-sol",
-        "text": "You beat plain old SOL by about $269. Your trading earned its keep.",
+        "text": "You beat plain old SOL by about $268. Your trading earned its keep.",
         "tone": "warm",
         "priority": 2,
         "isFallback": false,
         "pool": "pnl"
       }
     ],
-    "percentile": [],
+    "percentile": [
+      {
+        "id": "pct-top25-roast",
+        "text": "Top 16% for trading volume among the 300 wallets we sampled. The podium is close enough to wave at.",
+        "tone": "roast",
+        "priority": 2,
+        "isFallback": false,
+        "pool": "percentile"
+      }
+    ],
     "card": []
   },
   "bestMoment": {
@@ -300,9 +309,9 @@
   },
   "coverage": {
     "from": 1767225600,
-    "to": 1796175056,
+    "to": 1796182472,
     "truncated": false,
-    "windowEnd": 1796175056,
+    "windowEnd": 1796182472,
     "transactions": 87,
     "monthsFromCache": 0,
     "monthsFetched": 12,
