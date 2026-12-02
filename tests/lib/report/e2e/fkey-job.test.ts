@@ -86,6 +86,23 @@ function placeholderSample(): LoadSampleResult {
   };
 }
 
+/** A non-placeholder sample of `size` wallets, built in memory and fed through StageDeps.loadSample. */
+function realSample(size: number): () => LoadSampleResult {
+  return () => {
+    const values = Array.from({ length: size }, (_, i) => i + 1);
+    return {
+      available: true,
+      sample: {
+        collectedAt: "2026-12-01T00:00:00Z",
+        method: "coingecko-wallet-trades-v1",
+        sampleSize: size,
+        metrics: { trades: values, distinctTokens: values, volumeUsd: values, deadTokenPct: null },
+        sampleSetSha256: "1".repeat(64),
+      },
+    };
+  };
+}
+
 function stagesFor(parserDown = false, sample?: () => LoadSampleResult): ReturnType<typeof createStages> {
   return createStages({
     ...defaultStageDeps,
@@ -126,14 +143,14 @@ describe("end to end on fixtures: the FKey wallet", () => {
     expect(totals?.kind === "totals" && totals.tradeCount).toBeGreaterThanOrEqual(1);
     expect(report.coverage).toBeDefined();
     expect(report.coverage?.transactions).toBe(3);
-    const percentile = report.sections.find((s) => s.kind === "percentile");
-    // Protects: the FKey job ranks against the committed sample (real values read from the artifact).
+    // Protects (D-036): the committed sample has fewer than MIN_SAMPLE_SIZE wallets, so the report carries no rank.
     const artifact = loadSample();
     if (!artifact.available) throw new Error("committed sample missing");
-    expect(percentile?.kind === "percentile" && percentile.method).toBe(artifact.sample.method);
-    expect(percentile?.kind === "percentile" && percentile.sampleSize).toBe(artifact.sample.sampleSize);
-    expect(percentile?.kind === "percentile" && percentile.sampleSize).toBe(300);
-    expect(percentile?.kind === "percentile" && percentile.placeholder).toBe(false);
+    expect(artifact.sample.sampleSize).toBe(59);
+    expect(artifact.sample.sampleSize).toBeLessThan(100);
+    expect(report.sections.some((s) => s.kind === "percentile")).toBe(false);
+    expect(report.extras?.percentileBars ?? []).toEqual([]);
+    expect(Object.keys(report.metrics ?? {}).some((k) => k.startsWith("percentile."))).toBe(false);
     const lines = Object.values(report.punchlines ?? {}).flat();
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.every((l) => l.text.trim().length > 0)).toBe(true);
@@ -157,11 +174,27 @@ describe("end to end on fixtures: the FKey wallet", () => {
     expect(slide?.emptyText).not.toBeNull();
   });
 
-  it("shows the real sample in production without any flag", async () => {
+  it("shows no rank in production from the committed 59-wallet sample (D-036)", async () => {
     const report = (await runToEnd(depsFor({ NODE_ENV: "production" }))).report;
+    expect(report.sections.some((s) => s.kind === "percentile")).toBe(false);
+    expect(report.extras?.percentileBars ?? []).toEqual([]);
+    expect(Object.keys(report.metrics ?? {}).some((k) => k.startsWith("percentile."))).toBe(false);
+    expect(toSlideViewModel(report).slides.some((x) => x.key === "percentile")).toBe(false);
+  });
+
+  it("shows a rank in production from a real sample of 100 wallets", async () => {
+    const report = (await runToEnd(depsFor({ NODE_ENV: "production" }, false, realSample(100)))).report;
     const pct = report.sections.find((s) => s.kind === "percentile");
     expect(pct?.kind === "percentile" && pct.hidden).toBeFalsy();
+    expect(pct?.kind === "percentile" && pct.placeholder).toBe(false);
+    expect(pct?.kind === "percentile" && pct.sampleSize).toBe(100);
     expect((report.extras?.percentileBars ?? []).length).toBeGreaterThan(0);
+  });
+
+  it("hides the rank in production from a real sample of 99 wallets", async () => {
+    const report = (await runToEnd(depsFor({ NODE_ENV: "production" }, false, realSample(99)))).report;
+    expect(report.sections.some((s) => s.kind === "percentile")).toBe(false);
+    expect(report.extras?.percentileBars ?? []).toEqual([]);
   });
 
   it("keeps the placeholder visible in production with the dev flag", async () => {
