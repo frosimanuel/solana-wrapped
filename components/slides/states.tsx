@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { AttributionLink } from "@/components/slides/AttributionLink";
 import { formatCount } from "@/lib/content/format";
@@ -138,14 +139,9 @@ export function ErrorState({ error, period, onAction, retryAfterSeconds }: Error
     <div role="alert" className="m-settle flex flex-col items-start gap-4">
       <h2 className="font-display text-xl font-extrabold tracking-tight">{copy.title}</h2>
       <p className="text-md text-text-2">{body}</p>
-      <button
-        type="button"
-        onClick={onAction}
-        disabled={isWaiting}
-        className="min-h-12 rounded-button bg-text px-5 font-semibold text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:border disabled:border-line disabled:bg-transparent disabled:text-text-2"
-      >
+      <Button type="button" onClick={onAction} disabled={isWaiting}>
         {action}
-      </button>
+      </Button>
     </div>
   );
 }

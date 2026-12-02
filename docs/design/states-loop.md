@@ -13,8 +13,8 @@ Loading state: a 2 px ink progress line (real percent, or a static third when th
 fixed 16 px marker column: a check for done lines (stamp), an arrow for the running line, nothing for pending ones. The running
 line is semibold ink with a 1 px hairline that draws in under it (`m-draw-rule`); pending lines are grey. Slow adds one ink
 sentence above the retention note. No skeleton blocks, no pulse, no button.
-Error state: the title as the one big thing (40 px, weight 800, tight), body in grey beneath, one solid ink button. Rate limit up to
-90 s: the button is a hairline box, grey, reading "Retry in {N}s", enabled at zero. Rate limit over 90 s: body gives minutes
+Error state: the title as the one big thing (40 px, weight 800, tight), body in grey beneath, one `Button` part at its default label style (uppercase, tracked, like the landing). Rate limit up to
+90 s: the part's disabled look, reading "Retry in {N}s", enabled at zero. Rate limit over 90 s: body gives minutes
 rounded up, action "Try an example wallet". The attribution sits at the very bottom like a folio.
 Motion: error block uses `m-settle`; the done check `m-stamp`; the running rule `m-draw-rule`. Reduced motion is handled by
 `lib/motion/motion.css` (durations 0, fill-mode both), so the final state is what shows.
@@ -31,8 +31,7 @@ Shared with a default page: (1) title and error heading are the same size and we
 orphans "ND"; (3) the running-line marker is a tiny glyph sitting low; (4) the attribution floats right under the button;
 (5) the disabled button is a grey-filled block with opacity, the stock disabled look.
 Fixes: title became a 12 px tracked uppercase label and the error title 40 px extrabold; address at 12 px fits one line; markers
-semibold in a fixed column, arrow instead of a chevron; attribution pushed to the bottom (`mt-auto`); disabled is transparent with
-a hairline border and grey text.
+semibold in a fixed column, arrow instead of a chevron; attribution pushed to the bottom (`mt-auto`); disabled was a hairline box.
 
 ## Round 2
 
@@ -47,3 +46,5 @@ logo checked again after the slides lane changed it.
 Remaining list: empty. Open notes: the long rate-limit is only reachable when `Retry-After` is above 90 s; an unknown
 `Retry-After` keeps the generic body and an enabled "Try again" (the header is always sent by the server, so this is the
 offline-proxy edge).
+
+Round 4 (orchestrator review): the action is now the `Button` part, so labels match the landing and share page (label style comes from `components/ui/label-style`, not from the states code). Disabled look is the part's own grey block. Five shots had captured the Next build-error overlay and were re-shot after a clean check of each page.
