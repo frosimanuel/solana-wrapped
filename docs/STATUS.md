@@ -5,19 +5,18 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Live at `f4880ee` (Dec 2, about 02:45 UTC).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc
-exit 0; vitest exit 0, 101 files, 921 tests (919 passed, 2 expected failures in `tests/lib/design/contrast.test.ts`);
-eslint exit 0. The Vercel deployment for `f4880ee` is Ready. `scripts/check-prod-honesty.sh` on production exits 0 with
-12 PASS: percentile hidden on both baked wallets, no synthetic demo link, retention copy (report 7 and 90 days; the share
-gone page 90 days), and `?demo=1` refused. Live since the last update: the share page (`f2e74fe`, `3749f4f`, screenshots
-from the real FKey payload), the kill-safe sampler (`c77c46d`), the honesty check (`1067e20`, `ab8f7d0`), motion wired and
-pulses gone (`11e8053`), the retry label "Retry in {N}s" per ux-flows 3.3 (`11e8053`, `5fce765`), and the lint fix in
-`states.tsx` (`f4880ee`). Running: `deck-slides` (7-slide screenshot loop), `deck-states` (13 state cases plus the
-over-90-second rate limit), `landing-parts` (landing on parts, `FORM_FIT` removed), `scout-widen` (targeted discovery,
-caps CoinGecko 600 / Helius 200), `connect-guard` (restores the deleted no-navigation-while-disconnected test), and the
-sampler (PID 43638, 98 kept at 02:40 UTC; it stops at the daily cap, rerun after 00:00 UTC Dec 3). One shared
-`next dev` on port 3100 serves every lane's screenshots; the orchestrator stops it when they report. Dropped: the
-`what-if-dodged` lane (`pickCounterfactuals` already reads dodged rows, `lib/slides/view-model.ts:300-305`).
+**Live at `06ccbfa` (Dec 2, about 02:40 UTC).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc
+exit 0; vitest exit 0, 102 files, 966 tests (964 passed, 2 expected failures in `tests/lib/design/contrast.test.ts`,
+0 skipped); eslint exit 0. The Vercel deployment for `06ccbfa` is Ready. `scripts/check-prod-honesty.sh` on production
+exits 0 (percentile hidden on both baked wallets, no synthetic demo link, retention copy, `?demo=1` refused; note: the
+share gone page answers HTTP 200, not 404). Live since `f4880ee`: the landing rebuilt on the Input, Button and Nav parts
+(`0644d88`), the loading and error states with their screenshot loop (`8349e27`, `9afe568`, `bea7a9e`, `5160434`), the
+7-slide visual pass (`ea13af6`: plain TokenChip, spec-table rows, inverted graveyard and card, motion on heroes), the
+restored no-navigation-while-disconnected test (`621a32f`), seller-first wallet discovery (`6659ff5`), and D-029.
+Running: `missed-audit` (why seller-first wallets show no 3x miss in the engine; D-029 holds the 3x line until it
+reports) and the sampler (PID 43638, 249 kept at 02:35 UTC; it stops at the daily cap, rerun after 00:00 UTC Dec 3).
+The shared dev server on port 3100 is stopped. Screens: `docs/media/screens/deck-slide-6-percentile-*.png` is a dev
+shot of the 20-wallet placeholder sample, which production hides; README screens come from production (lane 8).
 
 Handoff (D-028). Wave 6 ran fifteen lanes from 01:30 to 02:10 UTC on Dec 2 and landed: per-buy SOL and dodged
 counterfactuals with re-baked fixtures (`e25bbc1`), the 7-slide deck model as wip (`d3f749a`), motion module
@@ -154,4 +153,21 @@ when" note per group (VISION 2026-12-02 01:20 UTC). Nothing is listed here twice
 - Orchestrator: gates on an export of `f4880ee` (above), pushed `d66b5c9..f4880ee`, Vercel Ready, honesty check green,
   README "Counts:" and `docs/research/gates-log.md` refreshed. Found that nothing asserted "no navigation while
   disconnected" after `de106d8` deleted `ConnectButton.wired.test.tsx`; `connect-guard` restores it.
+- `connect-guard` (sonnet): `621a32f`, the test "does not navigate while disconnected" (17 tests in
+  `connect-flow.test.tsx`). Orchestrator mutation check on an export: the test fails when `ConnectButton` navigates from
+  an effect.
+- `landing-parts` (sonnet): `0644d88`, landing on the Input, Button and Nav parts, `FORM_FIT` removed, screens at 375 and
+  1280.
+- `deck-states` (sonnet): `8349e27`, `9afe568`, `bea7a9e`, `5160434`. Sent back twice: 5 screenshots were the Next build
+  error overlay, and the `/dev/states` gallery showed invented counts beside the real FKey address. Now the counts come
+  from the FKey fixture (`coverage.transactions` 36, `coverage.tokensPriced` 6); orchestrator checked the fixture and
+  viewed the reshot loading screen.
+- `scout-widen` (sonnet): `6659ff5`, seller-first discovery. No wallet reaches a 3x miss within 30 days (best 44S7, 1.8x,
+  $76). It proposed 1.5x/$50; held by D-029 until `missed-audit` reports. Calls: CoinGecko 352/600, Helius 187/200.
+- `deck-slides` (sonnet): `ea13af6`, 7 slides through the 5-things loop, 14 screenshots. Orchestrator viewed the
+  graveyard, what-if, percentile (375) and card (1280) shots. Follow-ups found: the what-if "SOL went" row spans the
+  wallet's first transaction to today while "Holding SOL" counts from each buy day (FKey: SOL -39% beside +$0.28);
+  rank rows read "Top 95%" for a low rank; inverted slides at 1280 are an ink column on paper, not a full ink page.
+- Orchestrator: gates on an export of `06ccbfa`, pushed `f4880ee..06ccbfa`, Vercel Ready, honesty check exit 0, dev
+  server on 3100 stopped, D-029 recorded.
 

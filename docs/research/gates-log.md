@@ -48,3 +48,18 @@ both legitimate. `tests/components/wallet/ConnectButton.wired.test.tsx` was dele
 two cases were navigate on connect and no navigation while disconnected. `tests/components/wallet/connect-flow.test.tsx`
 covers the first (exactly one push after connect, none on remount). Nothing asserted the second on `f4880ee`
 (`ConnectButton.test.tsx` has no router assertion); the `connect-guard` lane restores it.
+
+## 2026-12-02, commit `06ccbfa` (orchestrator, export of HEAD)
+`git archive 06ccbfa` into the scratchpad, `node_modules` linked, each gate under `lockf -k /tmp/orca-heavy.lock`.
+
+| Gate | Command | Exit | Result |
+|---|---|---|---|
+| typecheck | `tsc --noEmit -p tsconfig.json` | 0 | 0 errors |
+| tests | `vitest run` | 0 | 102 files, 966 tests: 964 passed, 2 expected failures (`tests/lib/design/contrast.test.ts`), 0 skipped |
+| lint | `eslint .` | 0 | clean |
+| deploy | Vercel status for `06ccbfa` | success | Ready |
+| production | `scripts/check-prod-honesty.sh` | 0 | 0 failed checks; note: the share gone page answers HTTP 200 |
+
+Against `f4880ee`: one more file (`tests/components/slides/slide-helpers.test.ts`, from `ea13af6`) and 45 more tests
+(connect-guard, landing-parts, deck-states, scout-widen, deck-slides). No suite was removed in this range.
+
