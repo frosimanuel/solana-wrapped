@@ -1,3 +1,4 @@
+import { ProviderHttpError } from "../../../clients/errors";
 import { createBudgetedFetch, type FetchImpl } from "../../../clients/fetch-with-budget";
 import { SAMPLE_RPS } from "../constants";
 import { parseWalletTradeRows } from "../rows";
@@ -23,7 +24,12 @@ export function createLiveApi(apiKey: string, maxCalls: number, fetchImpl?: Fetc
 
   async function get<T>(pathAndQuery: string): Promise<T> {
     const res = await budget.fetch(`${BASE}${pathAndQuery}`, { headers: { "x-cg-pro-api-key": apiKey, accept: "application/json" } });
-    if (!res.ok) throw new Error(`CoinGecko HTTP ${res.status} for ${pathAndQuery.split("?")[0]}`);
+    if (!res.ok) {
+      const error = new ProviderHttpError("coingecko-sampler", res.status);
+      // Keep the path (no query, no key) in the message so a log line says which endpoint failed.
+      error.message = `CoinGecko HTTP ${res.status} for ${pathAndQuery.split("?")[0]}`;
+      throw error;
+    }
     return (await res.json()) as T;
   }
 

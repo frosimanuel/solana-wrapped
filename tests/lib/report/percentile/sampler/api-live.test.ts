@@ -118,8 +118,7 @@ describe("createLiveApi walletTrades empty and over-window responses (audit-2)",
     expect(Number(url.searchParams.get("to")) - Number(url.searchParams.get("from"))).toBeGreaterThan(30 * 86_400);
   });
 
-  // BUG(audit-2): createLiveApi throws a plain Error("CoinGecko HTTP 400 ..."), so callers cannot tell a window error from a 5xx by type (ProviderHttpError carries .status).
-  it.fails("audit-2: the 400 is a typed error carrying the HTTP status", async () => {
+  it("audit-2: the 400 is a typed error carrying the HTTP status", async () => {
     const { impl } = fakeFetch(() => ({ body: fixture("wallet-trades-error-400-window.json"), status: 400 }));
     const err = await api(impl).walletTrades(WALLET, FROM - 40 * 86_400, TO, null).catch((e: unknown) => e);
     expect(err).toHaveProperty("status", 400);
