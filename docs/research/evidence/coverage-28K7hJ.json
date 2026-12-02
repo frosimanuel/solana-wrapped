@@ -1,0 +1,354 @@
+{
+  "wallet": "28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K",
+  "generatedAt": "2026-12-02T01:34:54.118Z",
+  "window": {
+    "from": 1767225600,
+    "to": 1796169599,
+    "fromIso": "2026-01-01T00:00:00.000Z",
+    "toIso": "2026-12-01T23:59:59.000Z"
+  },
+  "callsThisRun": {
+    "coingecko": 0,
+    "helius": 0,
+    "heliusCredits": 0,
+    "heliusParsedEventsCalls": 0
+  },
+  "callsSpentTotal": {
+    "coingecko": 12,
+    "helius": 16,
+    "heliusCredits": 120,
+    "heliusParsedEventsCalls": 4
+  },
+  "heliusTransactions": 87,
+  "heliusUnlabeledMonths": 0,
+  "report": {
+    "counts": {
+      "heliusSwaps": 55,
+      "heliusFailedSwaps": 11,
+      "cgRows": 33,
+      "cgTransactions": 33,
+      "both": 33,
+      "onlyHelius": 22,
+      "onlyCg": 0,
+      "cgMultiRowTransactions": 0,
+      "cgMultiRowInBoth": 0,
+      "cgRowsInMultiRowTransactions": 0,
+      "cgRowsWithSolLeg": 33,
+      "cgTransactionsWithSolLeg": 33,
+      "amountCompared": 32,
+      "amountDiffering": 21,
+      "cgLowerThanHelius": 20,
+      "cgHigherThanHelius": 1,
+      "sumAbsDiffSol": 0.1878685349999995,
+      "maxAbsDiffSol": 0.028238506999999746
+    },
+    "byProtocol": {
+      "pump_fun": {
+        "heliusSwaps": 12,
+        "inBoth": 6
+      },
+      "pump_fun_amm": {
+        "heliusSwaps": 43,
+        "inBoth": 27
+      }
+    },
+    "byVersion": {
+      "0": {
+        "heliusSwaps": 28,
+        "inBoth": 28
+      },
+      "1": {
+        "heliusSwaps": 25,
+        "inBoth": 3
+      },
+      "legacy": {
+        "heliusSwaps": 2,
+        "inBoth": 2
+      }
+    },
+    "onlyHelius": [
+      {
+        "signature": "3JEjv6aaTTAC2GLeQvVLswct7kD4SY4ywjKGBdV5P2LJ5jSh6Gn4qXMsNsRJekaTdJZ8Exz3GbtQT8uYC6j7JWh",
+        "protocol": "pump_fun",
+        "version": "1"
+      },
+      {
+        "signature": "5rSsgxGyQAELrcrFsiSVYZXSadMtTwLvqD8eG7aGfjmyXxWmd7sjFx5XbMhKCEBE64TSJsUawZsPfpgGb4tFadwQ",
+        "protocol": "pump_fun",
+        "version": "1"
+      },
+      {
+        "signature": "21rUUtKudkVSDMqbesh3FRr3UAf23GGpcj9X8SxeZBY2cSzv8956dQQVZtzBXFATB5JhDzbc4bVPnWtZqrUXGeC4",
+        "protocol": "pump_fun",
+        "version": "1"
+      },
+      {
+        "signature": "3xPvA1kWzJcnFM9vN2NTPtbjVfzXoN3HCqT1QRNzMNkym87zYwDxNSPbPsQUeQhbPNLhhpp5wG12GMrBw5gCzM6a",
+        "protocol": "pump_fun",
+        "version": "1"
+      },
+      {
+        "signature": "mGevpfYDbdaj85UGhdLJ9BjjKfKqrZ9DtgPCvWBLrM4Et53adeG1Vc2VDYinvu4nyNRaRcqdgrbaK2FHbWZVUUQ",
+        "protocol": "pump_fun",
+        "version": "1"
+      },
+      {
+        "signature": "3HAdr78HqSLPk3ayraoP3wBnWQp55quMfvJfVcGsnGpJAZRKCUmoft3S8sfpGPU1dxhmLQyhorhYzmP321knkBbA",
+        "protocol": "pump_fun_amm",
+        "version": "1"
+      },
+      {
+        "signature": "4T9VbDrkMpKKgJi6PUo22yj6Mqiyr7Jatd9SsxgE1p4jeSnqAedqcZAvHdjcRNgJR4gvkrNbBcAjiviEud15MNHF",
+        "protocol": "pump_fun_amm",
+        "version": "1"
+      },
+      {
+        "signature": "4Bv5ACUbSCuoFsYhVdKmBgaogEw63NznV2UByBdkxfoKZnuXDxa3e6q4rHwpHp7eeQNQY5tb1QbPYaKKtETg7qNX",
+        "protocol": "pump_fun_amm",
+        "version": "1"
+      },
+      {
+        "signature": "3UG1cHh3kyC5DgvrDSFxGvqhoXGHX5FDSSwvE74KpFb9X42gPmWjeaAyZxBmcAqnPbHPq2BUvZb5eupreG1W2xcf",
+        "protocol": "pump_fun_amm",
+        "version": "1"
+      },
+      {
+        "signature": "2GuCs8NZu1d3iGHyR6dEy9fBCKmTcSmwYzpj3THBSUpXSNQJkg7p27mXfbQk6ii4z8u3UippvAtfXwbZY2M2MyMs",
+        "protocol": "pump_fun_amm",
+        "version": "1"
+      },
+      {
+        "signature": "3bZ3fh2bnFdG8m5ZKVnjxtTdZjstXXy5dmDHqP1Mu5fx2L1AM1YNiphPFUwUvFDnsZFStncwoFi2Eov8rTJoy9xr",
+        "protocol": "pump_fun_amm",
+        "version": "1"
+      },
+      {
+        "signature": "4h8AytkZ3zEsnMYXpqYq4LdkEpSEJFMV4xWY7zWGD8t7bvKxw3JYAth6AS7xfpjZ8Q4U6QbqXkniQ2WhguK64552",
+        "protocol": "pump_fun_amm",
+        "version": "1"
+      },
+      {
+        "signature": "3ifv9PeyXWWPWJZ2Ct3dNyayW1F5S8eQamDdh4czLpuuXxkr3xonnzCUriddE8A9p3WjkVD41E3zAPKWXBWuPqgf",
+        "protocol": "pump_fun_amm",
+        "version": "1"
+      },
+      {
+        "signature": "CM9JXoP2LURZWQSjC97ofqA1W7c4uJFxbJKu2rH6pXwnK5vR7V75A2X48o52Tx9RWo1nJYtSnzTGNwxft8mwMXT",
+        "protocol": "pump_fun_amm",
+        "version": "1"
+      },
+      {
+        "signature": "3HFoeUyBPNZ9pLgbBTqRvFtBhRYepj2X8XGyvYkjzdH6WmyfU8T7wHsqTrUi8mLqs8LQbFbYmgEfpzmtcmrXNrba",
+        "protocol": "pump_fun_amm",
+        "version": "1"
+      },
+      {
+        "signature": "3wGJDGjXPPxyKB1Wg6poHosam6oPtpdmnpHsVgozGwDjf8CFd2AJjqgovaZbGb6ZMUAjQq8FArRbwzQYCMCjNPtQ",
+        "protocol": "pump_fun_amm",
+        "version": "1"
+      },
+      {
+        "signature": "4Th1nbNRKJY1dtEaNSJ89uhhyDufY9r29vHRudGgno14JxNgXo27X66HTDUfZZPfxKxeNVbyyU7zRJe1tYWoBUBh",
+        "protocol": "pump_fun_amm",
+        "version": "1"
+      },
+      {
+        "signature": "3DFM4jCzELUuxvdBoT2AXgwwmCy8mFSgGZtAEhfN3apvi519tytuyoLTLR3NQ6ysVP1FayL4884LhKDPasTqkGbz",
+        "protocol": "pump_fun_amm",
+        "version": "1"
+      },
+      {
+        "signature": "3VKzvQfwbLkyuBYQULRR7Bdz6z9ThXNpgrPanAWEAuE4LfHvP5pjzDi2XxgV3YA8WAyTgK565z86zfmDEsNF6cFj",
+        "protocol": "pump_fun_amm",
+        "version": "1"
+      },
+      {
+        "signature": "3PYFxWzNi42sRsE57Vf6DTtaZemvMSyAq2rAzhSxB1RkRCQT5zfxFgeZKdhxkUbFFExMpwwdEpoJfv8nePAU6BVi",
+        "protocol": "pump_fun_amm",
+        "version": "1"
+      },
+      {
+        "signature": "3qz6wTqJ3xGikdCHRf19DsSrG6cevzmtpXUTm3H7WFSEpixr9t9GYjr9ju5w9qzDfC4ASYCkJCZmFnUTKAbJGoH1",
+        "protocol": "pump_fun",
+        "version": "1"
+      },
+      {
+        "signature": "4ZUZZDUsUXcv1fP4gzF9Zrui5EhB7rcTTppc6TNfiCJUUFNHJYhXmHcm6wjBQ89qTaJPPNjcfCTyJkDGcG4bXWv3",
+        "protocol": "pump_fun_amm",
+        "version": "1"
+      }
+    ],
+    "onlyCg": [],
+    "onlyCgByReason": {},
+    "amountDiffs": [
+      {
+        "txHash": "48WVmgZp8Ptt6sQJC2Sz7vzGkAVn22kiC7uxLX3274U6LXXxdE8XLgaepj771anFQUjDpbpBJrZpXBRsMW6nbzj4",
+        "side": "buy",
+        "heliusSol": 2.050515811,
+        "cgSol": 2.022277304,
+        "diffSol": -0.028238506999999746,
+        "cgRows": 1
+      },
+      {
+        "txHash": "YeLjwgsi76cAhRWQWMnTc77SHYE9ahsAQ8ggP98L7VgkfbFRkRoTsuNho5dXXaViKSQ6UNnExCNyWqDbnUDAu7S",
+        "side": "buy",
+        "heliusSol": 0.645479441,
+        "cgSol": 0.634587061,
+        "diffSol": -0.010892380000000035,
+        "cgRows": 1
+      },
+      {
+        "txHash": "3Tk5UcQJiwh4MQubRJabBYLnsDybDJUNFVYtmLxXLMq3g5HccvbfJrCABF6zKhmvkep71S7uRLLRyJHp6QtkDQAP",
+        "side": "buy",
+        "heliusSol": 1.630572283,
+        "cgSol": 1.609394488,
+        "diffSol": -0.021177795000000055,
+        "cgRows": 1
+      },
+      {
+        "txHash": "389eynuERN4nouYJyYmgaVyukK48AwtyGRH6nCBcwB7WJSxCUevBtYpwnCgsbQpHuWyTDzsKh8WRYCXRcZPF3xHz",
+        "side": "buy",
+        "heliusSol": 0.010275611,
+        "cgSol": 0.007332393,
+        "diffSol": -0.002943218,
+        "cgRows": 1
+      },
+      {
+        "txHash": "2cP6fwxdcjau6qTFj3fHvXuraBM3WnNsDi7UBxeZ6Lahd8TyaZWn6sk9ZhruqbXMDkRESbjCDSJVAWSYbhDHdjgr",
+        "side": "buy",
+        "heliusSol": 0.007045053,
+        "cgSol": 0.004143658,
+        "diffSol": -0.002901395,
+        "cgRows": 1
+      },
+      {
+        "txHash": "52hCTCb4X6dkcJQVnsT4WW9YPhh1rqqehTJVbtsRazwT4sgTFCymjjiBbEMUySLzkcddgZgGFDk8q8k6xWYoxURp",
+        "side": "buy",
+        "heliusSol": 0.134922688,
+        "cgSol": 0.130432244,
+        "diffSol": -0.00449044400000001,
+        "cgRows": 1
+      },
+      {
+        "txHash": "5hBdr12Cjt7yomNQ6gRUsequqho1eHxhehDKjqEgEWmLmWEH6PUwiop4KB7sTdU1V2p4BMWGm3Xi9EFr5rWWCWqf",
+        "side": "buy",
+        "heliusSol": 0.357148254,
+        "cgSol": 0.351469839,
+        "diffSol": -0.005678414999999992,
+        "cgRows": 1
+      },
+      {
+        "txHash": "4ScJEvgHVD6EqJyseJVV73uvhpHNu1HBWgycZ9k4sVZdEYwYDrWJ6bs6AFLLs141KPgFvzj5zF3PsmwtUQVS1wvc",
+        "side": "buy",
+        "heliusSol": 0.676107079,
+        "cgSol": 0.669426179,
+        "diffSol": -0.00668089999999999,
+        "cgRows": 1
+      },
+      {
+        "txHash": "3BPhbPoCDPiivjHXhh3SyxZNcXhHcediRhgX9yYCdRTU9UeeHveJqQKb2bHaz4Z1iZyi6x9L6QTaY9FsQQzKEG4v",
+        "side": "buy",
+        "heliusSol": 0.023441779,
+        "cgSol": 0.020378361,
+        "diffSol": -0.0030634179999999983,
+        "cgRows": 1
+      },
+      {
+        "txHash": "2xRKtMuNWEdVuKF9bKkMBGcrmwsEGoX8W1Q4A4K9zpMRrY7UdMHQrQu5xHwrRpA8dwSiC9M9PMkyXfy3J13uAsxX",
+        "side": "buy",
+        "heliusSol": 0.092727446,
+        "cgSol": 0.088979388,
+        "diffSol": -0.0037480579999999986,
+        "cgRows": 1
+      },
+      {
+        "txHash": "ufRX7k5FniiYywa5YNKhgfc6z5ctxdyDUw6kDdFzaEBM2RSTtx7haCjWzM5iBW8The5PXKQjjQ8bsMZ3QoruXvW",
+        "side": "buy",
+        "heliusSol": 0.185523314,
+        "cgSol": 0.183690079,
+        "diffSol": -0.0018332349999999886,
+        "cgRows": 1
+      },
+      {
+        "txHash": "f4pWU5uJ7WcxKhB1xHSX1vv6EuhfEtfLJJRt7y5uy5GHbEHtNVRu1SgqV7LhxNWsejH3Zt6SfMmAbWP9XPiG7Xu",
+        "side": "buy",
+        "heliusSol": 0.272020961,
+        "cgSol": 0.266501227,
+        "diffSol": -0.005519733999999998,
+        "cgRows": 1
+      },
+      {
+        "txHash": "289ij9dY1n488snDRJtnvaWia7P9Eu63s1rPvF5v72NvkpNuysui8B3ZmzwCS1okLiG2sTv3GaTZKzcvCfLa4Z1f",
+        "side": "buy",
+        "heliusSol": 0.182715205,
+        "cgSol": 0.178068038,
+        "diffSol": -0.00464716699999998,
+        "cgRows": 1
+      },
+      {
+        "txHash": "2nxqQffrppi8bymMsYaAJJzqdwVmzGyFcwLFuj3LDJ7uBoXx2RtghqiSinYSKe7GieSoswLUpveMpdDUSsZiQ33i",
+        "side": "buy",
+        "heliusSol": 0.002257577,
+        "cgSol": 0.002235268,
+        "diffSol": -0.000022309000000000304,
+        "cgRows": 1
+      },
+      {
+        "txHash": "54Kft6Vjbp6uxGKDBm3SgM82g8BfGe73CRxXqU1MT7edonqPAD57WcLpye24bjKdJEDH8ECa5kcfdwNV9xR9VSNb",
+        "side": "buy",
+        "heliusSol": 0.046543733,
+        "cgSol": 0.046073913,
+        "diffSol": -0.0004698199999999958,
+        "cgRows": 1
+      },
+      {
+        "txHash": "66gZqW6BHUBKosQ4kMx12utXMafJeWuEiNMYo8qK11omb5GgZ1CodnMvPybKGBA1qossLYReDsCLq6Cm5C7KCb4w",
+        "side": "buy",
+        "heliusSol": 1.820176991,
+        "cgSol": 1.794880939,
+        "diffSol": -0.02529605200000007,
+        "cgRows": 1
+      },
+      {
+        "txHash": "3rTmHxYfNyXqm4fxF61tHuBPrxdqoJgQsRG2YdnJ6rD3TWDoVYA1CDExRPyRiCUb8Nro1w3jWBqWXsP5EruZBqBr",
+        "side": "sell",
+        "heliusSol": 1.885878858,
+        "cgSol": 1.909750744,
+        "diffSol": 0.023871885999999787,
+        "cgRows": 1
+      },
+      {
+        "txHash": "33iw6yP3yZri5FRkLZWJdHcP7BPwgtY3iQp795hS2TwHKJSjPSHNbcguQjLiuwD6J2iAb1oVbeAt2bv8tXSpJEXh",
+        "side": "buy",
+        "heliusSol": 0.982187707,
+        "cgSol": 0.967237201,
+        "diffSol": -0.01495050600000003,
+        "cgRows": 1
+      },
+      {
+        "txHash": "3ZoFsaTLP243b5EavYrVeQtgoMc2G6PzUdmsVq79opTtw1F28vFp7EMnpHA4wdEpWQzo6NrZwy185bgBUJpMKavj",
+        "side": "buy",
+        "heliusSol": 0.764974258,
+        "cgSol": 0.756082325,
+        "diffSol": -0.008891932999999907,
+        "cgRows": 1
+      },
+      {
+        "txHash": "31LBE9Eg38Ebzakwsd8UGy3rCHkKRoXsLmGFAYSQKnSeyhbvBZ4AX5bgBkeiRJfr9zjag47FGzZ92JKAPe8UK2Hi",
+        "side": "buy",
+        "heliusSol": 0.817699275,
+        "cgSol": 0.809609341,
+        "diffSol": -0.00808993399999991,
+        "cgRows": 1
+      },
+      {
+        "txHash": "44QyKiH2AvQh4KDfbiXXnF99FizuCv7ZSG2m6V6Wbxy75yUuC2Tg3MdS9z7EnDJJsfdnGPfX4wrcXzrEjsLiA1Wd",
+        "side": "buy",
+        "heliusSol": 0.450494469,
+        "cgSol": 0.44603304,
+        "diffSol": -0.004461429000000017,
+        "cgRows": 1
+      }
+    ]
+  }
+}

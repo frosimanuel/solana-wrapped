@@ -113,3 +113,31 @@ Ranked by how much each costs the app today.
 - Not tested: CoinGecko cursor paging past page 2; rate limits at 500 RPM; `token_price` above 10 addresses; the `pools?sort=h24_volume_usd_desc` listing and the cursor parameter name in the sampler; cause of the version-1 misses; 21 of 60 GxDC transactions leave an unexplained residual in an intermediate mint; pump.fun sell `3JEjv6aa` names a different seller; Parsed Events pagination on large wallets; Wallet API price coverage beyond three mints; exact credit cost per endpoint.
 - Live run: two wallets only (`FKey...`, `28K7...`), one run each plus one repeat of `28K7...`, 2026-12-02. Per-stage call counts, Helius credits, cache-hit calls and signer-filter savings were not recorded. Wall times are single runs, not averages.
 - Provenance: every number here is quoted from a probe doc, the live run named above, or read from the code named beside it. The Helius credit figure is an estimate from docs.
+
+## 7. Reproduce
+
+One command compares CoinGecko and Helius coverage of the same wallets and saves the evidence:
+
+```
+set -a; source .env; set +a
+pnpm compare:coverage FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND 28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K
+```
+
+- Script: `scripts/compare-coverage.ts` (unit tests in `tests/scripts/compare-coverage.test.ts`). It reuses `fetchWalletTransactions` and `normalizeTransactions`, so the Helius side is exactly the list the app builds. CoinGecko is `wallets/{address}/trades` in 29-day windows from 2026-01-01 to the end of the previous UTC day, cursor-paged. Joined on `tx_hash`. Hard caps: 150 CoinGecko and 40 Helius calls, stopping before the cap. Responses are cached in `data/cache/compare/` (gitignored), so a re-run the same UTC day costs no calls. Keys come from the environment and are never written anywhere.
+- Evidence: `docs/research/evidence/coverage.md` (method, table, breakdowns) and `docs/research/evidence/coverage-FKeyMd.json`, `coverage-28K7hJ.json` (every join result by transaction hash).
+- Measured 2026-12-02, window 2026-01-01 to 2026-12-01, calls spent: CoinGecko 24, Helius 31.
+
+| | `FKeyMd...` | `28K7hJ...` |
+|---|---|---|
+| Helius swaps (not failed) | 15 | 55 |
+| In both | 14 | 33 |
+| Only in Helius | 1 (pump_fun, version 0) | 22 (16 pump_fun_amm, 6 pump_fun; all 22 are version 1) |
+| Only in CoinGecko | 0 | 0 |
+| CoinGecko transactions split in several rows | 0 | 0 |
+| SOL amounts that differ by more than 0.1% | 14 of 14 (CoinGecko lower 9, higher 5) | 21 of 32 (CoinGecko lower 20, higher 1) |
+
+What the numbers say about the gaps above:
+- Confirmed: CoinGecko misses swaps that Helius sees. The misses on `28K7...` follow the transaction version Helius reports: version 1 swaps are in CoinGecko 3 of 25 times (12%); version 0 and legacy 30 of 30. On `FKey...` the one miss is a version 0 pump.fun swap, so the version is not the only cause.
+- Confirmed: SOL amounts differ from the wallet's own balance change by up to 0.04 SOL per swap here, mostly lower on buys (pool side, no fees).
+- Not reproduced: multi-hop splitting (0 split transactions in 47 CoinGecko transactions) and dropped hops. These two wallets are retail pump.fun traders with no Jupiter routes, so the 7.9% and 7-of-210 figures from bot wallets are neither confirmed nor contradicted. Run the script on a router-heavy wallet to measure them.
+- Nothing is only in CoinGecko for these wallets, so Helius is a superset here, with the caveat that Helius swap detection also depends on our normalizer.

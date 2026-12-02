@@ -13,7 +13,8 @@
     "smoke": "tsx --conditions=react-server scripts/smoke.ts",
     "smoke:prod": "tsx scripts/smoke-prod.ts",
     "demo:bake": "tsx --conditions=react-server scripts/demo-bake.ts",
-    "gen:punchlines": "pnpm tsx scripts/gen-punchlines.ts"
+    "gen:punchlines": "pnpm tsx scripts/gen-punchlines.ts",
+    "compare:coverage": "tsx --conditions=react-server scripts/compare-coverage.ts"
   },
   "dependencies": {
     "@solana/kit": "8.4.0",

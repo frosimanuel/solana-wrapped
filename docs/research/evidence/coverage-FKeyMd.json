@@ -1,0 +1,181 @@
+{
+  "wallet": "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND",
+  "generatedAt": "2026-12-02T01:34:54.037Z",
+  "window": {
+    "from": 1767225600,
+    "to": 1796169599,
+    "fromIso": "2026-01-01T00:00:00.000Z",
+    "toIso": "2026-12-01T23:59:59.000Z"
+  },
+  "callsThisRun": {
+    "coingecko": 0,
+    "helius": 0,
+    "heliusCredits": 0,
+    "heliusParsedEventsCalls": 0
+  },
+  "callsSpentTotal": {
+    "coingecko": 12,
+    "helius": 15,
+    "heliusCredits": 120,
+    "heliusParsedEventsCalls": 3
+  },
+  "heliusTransactions": 36,
+  "heliusUnlabeledMonths": 0,
+  "report": {
+    "counts": {
+      "heliusSwaps": 15,
+      "heliusFailedSwaps": 5,
+      "cgRows": 14,
+      "cgTransactions": 14,
+      "both": 14,
+      "onlyHelius": 1,
+      "onlyCg": 0,
+      "cgMultiRowTransactions": 0,
+      "cgMultiRowInBoth": 0,
+      "cgRowsInMultiRowTransactions": 0,
+      "cgRowsWithSolLeg": 14,
+      "cgTransactionsWithSolLeg": 14,
+      "amountCompared": 14,
+      "amountDiffering": 14,
+      "cgLowerThanHelius": 9,
+      "cgHigherThanHelius": 5,
+      "sumAbsDiffSol": 0.24359966700000016,
+      "maxAbsDiffSol": 0.03945959200000004
+    },
+    "byProtocol": {
+      "pump_fun": {
+        "heliusSwaps": 15,
+        "inBoth": 14
+      }
+    },
+    "byVersion": {
+      "0": {
+        "heliusSwaps": 15,
+        "inBoth": 14
+      }
+    },
+    "onlyHelius": [
+      {
+        "signature": "4jXUMHWbPqpbbbtFArxCg51AavogTrAg2kDBRW53HZoccFbfAh5K1UtXJRqoNPdSdbh2AUA1nsKpCA7JFRyzfcRt",
+        "protocol": "pump_fun",
+        "version": "0"
+      }
+    ],
+    "onlyCg": [],
+    "onlyCgByReason": {},
+    "amountDiffs": [
+      {
+        "txHash": "3YwqVRnEZRy7ARVCKiqBP8VtnXX6ud8pNBnqqKXtCCFw2MUVzgq4V5GB9rXcttUSLjnsEsAq7cufNbLWmarUP6ZU",
+        "side": "buy",
+        "heliusSol": 1.49634848,
+        "cgSol": 1.456888888,
+        "diffSol": -0.03945959200000004,
+        "cgRows": 1
+      },
+      {
+        "txHash": "5imGWXquiMjqL2ipFfJSFCfUPzUZnCZvvw5nQ6QEHRDNe1fHQBND6L2EJr12hP5tF9BNxbivb7oNY9QTzHZ1yJLU",
+        "side": "sell",
+        "heliusSol": 1.115264817,
+        "cgSol": 1.141812881,
+        "diffSol": 0.026548063999999982,
+        "cgRows": 1
+      },
+      {
+        "txHash": "22mjjf7LjQzmjfs9gYxPiMxqDwZgQfiAMAw9wVckNx1cy1WB9RewenC7JWTp2GjuWBodRy7n78G2BoK3w5yR2jwx",
+        "side": "buy",
+        "heliusSol": 1.00351384,
+        "cgSol": 0.977777777,
+        "diffSol": -0.025736063000000087,
+        "cgRows": 1
+      },
+      {
+        "txHash": "5QNmGGuh5tz2HwoFqxBq7kDaT9nRm2rfG1LaCXWhY1LwKWDyKMFbVP1edKgWwP6cT2QCnQbRMAeNyQgdPkt7DSWF",
+        "side": "buy",
+        "heliusSol": 0.102,
+        "cgSol": 0.097777777,
+        "diffSol": -0.004222222999999997,
+        "cgRows": 1
+      },
+      {
+        "txHash": "5qvqs4HTnXg5KyehwELVk1dDSjUxd4qWCRbRA6utM2jxJyT7pNgaHbauPey1r31QceQ3xBWFSHdiUsScH5w9Mjk7",
+        "side": "sell",
+        "heliusSol": 0.653740991,
+        "cgSol": 0.669726114,
+        "diffSol": 0.01598512299999999,
+        "cgRows": 1
+      },
+      {
+        "txHash": "2RfHWi91PoBDNxeBa8WHkSCBoRVSyyYnfF5uraxcXnMPpvW5Gn7M1zhcU2nYz6SSJsBBt6UTLgb2GVgBFa6aPdEZ",
+        "side": "buy",
+        "heliusSol": 0.60351384,
+        "cgSol": 0.586666666,
+        "diffSol": -0.01684717400000002,
+        "cgRows": 1
+      },
+      {
+        "txHash": "3pS4M9Szf6A3PrbTMZNZqrwTKiX9Ff8oVPXmXuvR1Ymij71CNNZTfA5b7tjCiQUub9WHZuPaJf29X7FpJ397uG2q",
+        "side": "buy",
+        "heliusSol": 0.062,
+        "cgSol": 0.058666666,
+        "diffSol": -0.0033333340000000003,
+        "cgRows": 1
+      },
+      {
+        "txHash": "3TXBTeN6pK3S2xg615BXAesPmotG9Q1roXF9aQNqmBpYM9oc1uR4ZrZj737a5GTEc2YGbErbqL38yLsD4xq8bTV1",
+        "side": "sell",
+        "heliusSol": 0.167247414,
+        "cgSol": 0.17209811,
+        "diffSol": 0.004850695999999988,
+        "cgRows": 1
+      },
+      {
+        "txHash": "25nj57L6rpD7hQ1sZ4aoCCk1mhsvZWo178Lo3tjF3GXmXEL7sEX2bUzpMW44uDozyFhbxAxvkoXxGBY53QyvL7UJ",
+        "side": "buy",
+        "heliusSol": 1.25351384,
+        "cgSol": 1.222222221,
+        "diffSol": -0.031291619000000104,
+        "cgRows": 1
+      },
+      {
+        "txHash": "5BPn85nzWwsHkrMz7mf9KdFAkPb5vdZBVWqvcr9fwa3FniqjdCxWJtAWqZSRs4QKkJiKi3Vu13JHAnCw6bt3SHXR",
+        "side": "sell",
+        "heliusSol": 0.9750903,
+        "cgSol": 0.998430175,
+        "diffSol": 0.02333987500000001,
+        "cgRows": 1
+      },
+      {
+        "txHash": "4kdYfy6CjUfiUEqQCyXZvougBSEeNQ5bKWK3qWCumKpQdWdtJcaPWrC1X2VZKptE8wSsknBKce6ZQ2Jek5nhynNC",
+        "side": "buy",
+        "heliusSol": 0.96351384,
+        "cgSol": 0.938666666,
+        "diffSol": -0.024847173999999916,
+        "cgRows": 1
+      },
+      {
+        "txHash": "3juSe8GuTS3EANw4eHMqa83ykMkKdjyQv5WH98AeahFHD2QJEhN26VD7hWu6eCtgvaq3kdNsozEJy9vf1gspmgjr",
+        "side": "sell",
+        "heliusSol": 0.453520944,
+        "cgSol": 0.46492361,
+        "diffSol": 0.011402666000000006,
+        "cgRows": 1
+      },
+      {
+        "txHash": "4pkqukm7xdBweMpLKGxNAN1wWgzCUhxrB1w9PLPtwpX1KaSGLZyB2uosAdxE1qdAwswmT3U8hncDYgczMLz8JXLJ",
+        "side": "buy",
+        "heliusSol": 0.40351384,
+        "cgSol": 0.39111111,
+        "diffSol": -0.012402730000000028,
+        "cgRows": 1
+      },
+      {
+        "txHash": "5738DDf8KxSCzd6oULwuYZsMxrn2hSozcwacygkTExxSAeNuysjCBB9KorcWavdq3id1D61pELJS5LLQTsbxCzzr",
+        "side": "buy",
+        "heliusSol": 0.062,
+        "cgSol": 0.058666666,
+        "diffSol": -0.0033333340000000003,
+        "cgRows": 1
+      }
+    ]
+  }
+}
