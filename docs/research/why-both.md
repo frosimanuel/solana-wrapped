@@ -2,13 +2,14 @@
 
 Audience: the CoinGecko API team and the hackathon judges. This document says what the app computes, which CoinGecko endpoint serves each data need, where it fell short in our probes, which Helius method fills the gap, and what we would ask CoinGecko to build so the second provider is not needed.
 
-Status: 2026-12-01. CoinGecko facts come from two probes (84 calls, then 32 calls, Analyst plan). Helius facts come from one probe (68 Helius calls, 7 CoinGecko calls, plan tier not inspectable). Anything taken only from provider docs says "per docs". Slots written `TODO(live-run: ...)` are numbers that only a real-wallet run can give; they are not estimates.
+Status: 2026-12-02. CoinGecko facts come from two probes (84 calls, then 32 calls, Analyst plan). Helius facts come from one probe (68 Helius calls, 7 CoinGecko calls, plan tier not inspectable). A live end-to-end run of the app on two real wallets (2026-12-02, 00:50 to 01:01 UTC, live CoinGecko and Helius) supplies the "live run" figures below. Anything taken only from provider docs says "per docs". Where the live run did not record a figure, the text says "not recorded".
 
 Sources, cited by short name below:
 - `probe` = `docs/research/coingecko-probe-2026-12-01.md` (the addendum "standard endpoints" is part of it)
 - `probe 2` = `docs/research/coingecko-probe-2-2026-12-01.md`
 - `helius-probe` = `docs/research/helius-probe-2026-12-01.md`
 - `helius-api` = `docs/research/helius-api.md` (docs research, not measured)
+- `live run` = the app's pipeline run end to end on two wallets, 2026-12-02 00:50 to 01:01 UTC, with the `scripts/smoke.ts` call counters (commit `7c25d6a`)
 - `D-006`, `D-009`, `D-013`, `D-014` = `docs/DECISIONS.md`
 
 ## 1. What the app computes
@@ -34,6 +35,7 @@ Gap numbers are measured unless marked "per docs". "Request" is a concrete featu
 | Token metadata and graduation | `GET /onchain/networks/solana/tokens/{mint}/info` | `coingecko_coin_id`, `launchpad_details {completed, completed_at, graduation_percentage, migrated_destination_pool_address}`, `categories`, `gt_score` | `launchpad_details` is absent from pool listings, only in token info (probe 2 §Q5) | DAS has no launchpad field (helius-probe §Q6) | `launchpad_details` on pool rows |
 | Current price (share card, held-token value) | `GET /onchain/simple/networks/solana/token_price/{mints}` | USD strings; dead token returns its key with `null` | Invalid addresses are silently dropped, no warning. 10 addresses tested, the code sends 100 (docs max) (probe 2 §Q4) | Wallet API and DAS `price_info` cover part of the long tail, current only (helius-probe §Q6) | A `dropped` list in the response |
 | Death date | Day OHLCV above, last candle with volume at or above `DEATH_VOLUME_USD` ($100); `lib/report/graveyard/constants.ts` | The only series that shows a collapse | `last_trade_timestamp` on token info disagreed with OHLCV: CLpXXH reported 2026-01-28, had volume candles to 2026-12-01 (probe §Dead-token check). A $0.02 candle is dust, so a threshold is our decision | None: Helius has no liquidity or death signal | One consistent `last_active_at` per token |
+| Price denomination of dead tokens | Same day OHLCV (USD by default, SOL with `currency=token`) plus `GET /onchain/simple/networks/solana/token_price/{mints}` as the reference | OHLCV for a live token can be checked against its current `token_price` (probe 2 §Q2) | A dead token has no current `token_price` (`null`), and the OHLCV response carries no field we trust that says USD or SOL. With no reference the denomination could not be confirmed, so its counterfactuals came out unpriced (live run, 2026-12-02) | The wallet's own swaps give a reference: Helius wallet-side amounts times CoinGecko SOL/USD, divided by the token amount (`lib/report/stages/swap-references.ts`), voted against the nearest candle (`lib/report/pricing/price-series.ts`) | An explicit quote or denomination field on OHLCV and `token_price`, and a last known price for inactive tokens |
 | Percentile sample | `GET /onchain/networks/solana/pools?sort=h24_volume_usd_desc&page=`, `/trending_pools?page=1`, `/new_pools?page=`, `/pools/{pool}/trades[?cursor=]` (reads `tx_from_address`), then wallet trades above | The only way to find wallets that did not paste themselves; no Helius credits spent on strangers (D-006) | We found no record of the `pools?sort=` listing in the probe docs (the sampler's own comment says its listing endpoints are unverified); credit cost per call unobservable | Per-wallet fetch would be 10 credits per 100 tx (per docs); we chose not to | Wallet-level aggregate stats for a set of wallets |
 
 ## 3. Where CoinGecko is the only source
@@ -44,7 +46,7 @@ Helius returned no price history, no candle, no liquidity, no death signal and n
 |---|---|---|
 | Long-tail token price over time | `onchain/networks/solana/tokens/{mint}/ohlcv/day` | Only series found for a mint with `coingecko_coin_id: null` (HOMELESS, GROKTIMUS; probe 2 §Q3) |
 | SOL/USD | `coins/solana/market_chart/range` | Needed to value every SOL leg |
-| Mint to coin id | `meta.base.coingecko_coin_id` in the OHLCV response (fixture `fixtures/coingecko/ohlcv-day-WIF-page1.json`); `coins/solana/contract/{mint}` also works (200 or 404, probe 2 §Q3) but the code does not call it | Decides whether the listed-coin path applies; null for long-tail mints, `/coins/{mint}` returns 404 |
+| Mint to coin id | `meta.base.coingecko_coin_id` in the OHLCV response (fixture `fixtures/coingecko/ohlcv-day-WIF-page1.json`); `coins/solana/contract/{mint}` would give the same answer (200 or 404, probe 2 §Q3) but is not called | Decides whether the listed-coin path applies; null for long-tail mints, `/coins/{mint}` returns 404 |
 | Death date | day OHLCV, `include_inactive_source=true` | See table |
 | Launchpad and graduation | `tokens/{mint}/info` | Graduation date and flag |
 | Names and symbols on slides | `tokens/{mint}/info`, capped at 12 per report (`SYMBOL_LOOKUP_CAP`) | Used for the 5 headline slots |
@@ -61,8 +63,9 @@ From the code, not from a run. The stage cap is `MAX_PRICED_MINTS = 60` (`lib/re
 | price: day history | 2 to 3 per mint, at most 180 | one page covers about 6 months; paging stops once a page reaches the window start, or when a page is empty (a token that traded for a few weeks costs a second, empty call) |
 | metrics: symbols | at most 12 | `tokens/{mint}/info`, cached |
 | Totals for one report | at most 1 + 1 + 180 + 12 | upper bound by code |
-| Measured, typical wallet | TODO(live-run: CoinGecko calls per stage for 2 real wallets, from the diagnostics call counters) | |
-| Measured, cache-hit second run of the same wallet | TODO(live-run: calls on a repeat run) | |
+| Measured, live run, `FKey...` (14 trades, 6 tokens requested, 6 priced, 0 failed) | 17 CoinGecko calls in total; per-stage split not recorded | Live run, 2026-12-02. Wall time 9.5 s: classify 0.3 s, fetch-events 3.4 s, price 4.8 s, metrics 1.0 s |
+| Measured, live run, `28K7...` (12 tokens requested, 12 priced, 0 failed) | 32 CoinGecko calls on the first run, 31 after the dead-token fix; per-stage split not recorded | Live run, 2026-12-02. Wall time 18.6 s: classify 0.3 s, fetch-events 5.0 s, price 10.9 s, metrics 2.4 s |
+| Measured, cache-hit second run of the same wallet | Not recorded. The 31-call run of `28K7...` came after a code fix and its cache state was not recorded, so it is not a cache-hit measurement | |
 
 The app counts its own calls because no response carries a credit header (probe §Headers found). Whether one call costs one credit is unconfirmed until the dashboard delta is read (D-018).
 
@@ -79,8 +82,8 @@ The app counts its own calls because no response carries a credit header (probe 
 | Address pre-check | `getAccountInfo` | One call per report (`lib/report/stages/classify.ts`) |
 
 Helius per-report calls, from the code: `getAccountInfo` 1; `getTransactionsForAddress` `ceil(tx per month / 1000)` per calendar month that is not cached; Parsed Events `ceil(signed tx / 60)` per month.
-- TODO(live-run: Helius calls and credits per stage for 2 real wallets)
-- TODO(live-run: parser savings, meaning Parsed Events calls avoided by the signer filter on real wallets, as signed tx count vs total tx count)
+- Live run (2026-12-02): `FKey...` made 16 Helius calls for 36 transactions, 29 events, 20 swaps and 14 trades. `28K7...` made 17 Helius calls for 87 transactions (11 failed swaps among them). Per-stage Helius calls and Helius credits were not recorded. Any credit figure in this document (for example 10 credits per 100 transactions in the percentile row) is an estimate from provider docs, not read from a dashboard.
+- Parser savings (Parsed Events calls avoided by the signer filter, as signed tx count vs total tx count) were not recorded in the live run. The only related figures are the event counts above (29 events from 36 transactions on `FKey...`).
 
 What Helius does not give (so CoinGecko stays core): no historical price or OHLCV, current price only and only for part of the long tail (CLAUDIA priced, an airdrop token null), no liquidity or reserve history, no death signal, no launchpad or graduation metadata, no cross-wallet sample. Parsed Events amounts are venue-reported, not wallet-side, and one pump.fun sell named a seller that did not match the wallet whose balance dropped (helius-probe §Q3). That is why the code uses it for labels only.
 
@@ -92,12 +95,13 @@ Ranked by how much each costs the app today.
 2. Complete wallet trades: version-1 transactions, every hop, fee-inclusive wallet-side amounts, a route id. Pain: 5 of 13 swaps on `28K7...` (version-1 1 of 9), 7 of 210 hops absent, 0.761 SOL gap on an 80.7 SOL buy, 7.9% of tx hashes split across rows. This is the reason a second provider builds the trade list. Sketch: each row gains `route_id`, `wallet_in`, `wallet_out`, `fee_usd`; one row per `tx_hash` with a `legs[]` array.
 3. A year-scale wallet-trades path and a retention signal. Pain: HTTP 400 above 30 days, at least 12 windows; empty window equals "outside retention". Sketch: allow `from`/`to` up to 366 days with cursor paging, and return `meta.indexed_from` per wallet.
 4. Pre-graduation pump.fun candles. Pain: GROKTIMUS earliest candle is the graduation hour; bonding pool has 1 candle. Every curve buy has to be priced from our own swap or labelled "no price history".
-5. Credit and rate-limit response headers, and a per-endpoint credit table. Pain: none of 84 responses carried one; our budgets count calls and guess cost.
-6. A consistent last-activity signal. Pain: `last_trade_timestamp` vs OHLCV disagreed for CLpXXH (2026-01-28 vs candles to 2026-12-01). Sketch: `last_volume_at` and `last_volume_usd` on token info, computed from the same series as OHLCV.
-7. Time-scoped PnL and paginated balances. Pain: all-time only; 50 of 79 holdings.
-8. Documentation fixes: `include_inactive_source` defaults to false and dead tokens 404 without it; `include_empty_intervals=true` returns the 6-month window ending at the last candle, not today (HOMELESS: 108 candles default, 183 with the flag, 175 of them zero volume); `token_price` silently drops invalid addresses; whether `token_price` above 10 addresses works as documented.
-9. Mint to coin id in one batch call. Pain: today it arrives as a side effect of an OHLCV response or one `info` call per mint.
-10. Wallet-level aggregates for a set of wallets, so a percentile does not need about 1,000 sampled wallets at up to 25 calls each.
+5. A quote or denomination field on onchain OHLCV and `token_price`, and a last known price for inactive tokens. Pain: a dead token has no current `token_price`, so we could not confirm whether its OHLCV is USD (default) or SOL (`currency=token`), and its counterfactuals came out unpriced. We derive a USD reference from the wallet's own swaps (Helius amounts times SOL/USD) and vote it against the nearest candle within 2 days, accepting a swap price inside the candle's high-low range or a close within 25% (`lib/report/stages/swap-references.ts`, `lib/report/pricing/price-series.ts`). That works only for tokens the wallet itself traded, and it needs the second provider's amounts. Request: an explicit quote field on the OHLCV response and on `token_price`, and `token_price` (or a last known price with its date) for inactive tokens.
+6. Credit and rate-limit response headers, and a per-endpoint credit table. Pain: none of 84 responses carried one; our budgets count calls and guess cost.
+7. A consistent last-activity signal. Pain: `last_trade_timestamp` vs OHLCV disagreed for CLpXXH (2026-01-28 vs candles to 2026-12-01). Sketch: `last_volume_at` and `last_volume_usd` on token info, computed from the same series as OHLCV.
+8. Time-scoped PnL and paginated balances. Pain: all-time only; 50 of 79 holdings.
+9. Documentation fixes: `include_inactive_source` defaults to false and dead tokens 404 without it; `include_empty_intervals=true` returns the 6-month window ending at the last candle, not today (HOMELESS: 108 candles default, 183 with the flag, 175 of them zero volume); `token_price` silently drops invalid addresses; whether `token_price` above 10 addresses works as documented.
+10. Mint to coin id in one batch call. Pain: today it arrives as a side effect of an OHLCV response or one `info` call per mint.
+11. Wallet-level aggregates for a set of wallets, so a percentile does not need about 1,000 sampled wallets at up to 25 calls each.
 
 ## 6. Method and caveats
 
@@ -107,5 +111,5 @@ Ranked by how much each costs the app today.
 - Comparison windows: `Hq48` 2026-11-02 to 2026-11-30, `GxDC` a 15-minute slice on 2026-01-29, `FKey` 2026-10-02 to 10-31, `28K7` 2026-10-06 to 11-05.
 - Correction on record: the first probe's "0 bonding-curve rows in 4,030 wallet trades" came from bot wallets that never touched the curve. It measured those wallets, not CoinGecko coverage (D-009). We do not claim CoinGecko misses pump.fun.
 - Not tested: CoinGecko cursor paging past page 2; rate limits at 500 RPM; `token_price` above 10 addresses; the `pools?sort=h24_volume_usd_desc` listing and the cursor parameter name in the sampler; cause of the version-1 misses; 21 of 60 GxDC transactions leave an unexplained residual in an intermediate mint; pump.fun sell `3JEjv6aa` names a different seller; Parsed Events pagination on large wallets; Wallet API price coverage beyond three mints; exact credit cost per endpoint.
-- Not measured yet: everything marked `TODO(live-run: ...)` above.
-- Provenance: every number here is quoted from a probe doc or read from the code named beside it. None is a new measurement.
+- Live run: two wallets only (`FKey...`, `28K7...`), one run each plus one repeat of `28K7...`, 2026-12-02. Per-stage call counts, Helius credits, cache-hit calls and signer-filter savings were not recorded. Wall times are single runs, not averages.
+- Provenance: every number here is quoted from a probe doc, the live run named above, or read from the code named beside it. The Helius credit figure is an estimate from docs.
