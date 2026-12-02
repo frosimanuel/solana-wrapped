@@ -5,18 +5,19 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Live at `e3dd9fd` (Dec 2).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc exit 0; vitest
-exit 0, 105 files, 985 tests (983 passed, 2 expected failures in `tests/lib/design/contrast.test.ts`, 0 skipped);
-eslint exit 0. Vercel status for `e3dd9fd` is success (Ready). `scripts/check-prod-honesty.sh` on production exits 0,
-0 failed checks. Live since `f7fcf33`: the priced-mint cap ranks by traded USD, then count, then mint (`5149fb1`,
-D-030 1; the missed-audit test is now a plain `it`), ux-flows and landing docs match the code (`cf71c9c`, `da64ad7`),
-D-031 (two example-wallet labels by place).
-Running: `percentile-swap` (lane 5: the real 300-wallet sample, provenance and caveats, real N on the loading line;
-its edits are in the working tree, not committed), `scout-sell-anchor` (D-030 2), `ux-flows-leftovers` (haiku, the
-seven ux-flows spots the docs lane listed). Queued: `whatif-polish` after lane 5; Fk42 engine re-check on Dec 3 UTC;
-lane 6 after both. The dev server on port 3100 stays up for lane 5's screenshots and is stopped when it reports.
-Screens: `deck-slide-6-percentile-*.png` is still a dev shot of the placeholder sample until lane 5 reshoots it;
-README screens come from production (lane 8).
+**Live at `bcee634` (Dec 2).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc exit 0; vitest
+exit 0, 107 files, 1019 tests (1017 passed, 2 expected failures in `tests/lib/design/contrast.test.ts`, 0 skipped);
+eslint exit 0. Vercel status for `bcee634` is success (Ready). `scripts/check-prod-honesty.sh` on production exits 0
+(13 PASS, 0 failed), including the percentile check on the FKey example.
+Live since `e3dd9fd`: the real 300-wallet percentile sample with provenance and caveats (lane 5: `a75481d`, `decc0fa`,
+`6cfa5ac`); ux-flows leftovers (`46b42a3`); the wallet scout anchored on real sells and measured by the counterfactual
+engine (`46a93eb`, D-030 2, shortlist in the lane 6 brief); what-if SOL rows that add up to the shown difference, with
+one display figure per screen (`bcee634`).
+Running: `whatif-polish-2` (compact SOL section beside counterfactuals, rows on one line at 375, no scroll at
+375x812, dev badge off in screenshots, and one rounded SOL difference shared by the slide, the `{vsSol}` punchline and
+the share card); `bake-demo-wallets` phase A (lane 6: bot check on the shortlist, dry-run bakes into the scratchpad, no
+fixture writes). Phase B, the real bake, starts after `whatif-polish-2` lands, because baked fixtures store rendered
+punchline text. Fk42 engine re-check stays optional (after Dec 3 UTC).
 
 Handoff (D-028). Wave 6 ran fifteen lanes from 01:30 to 02:10 UTC on Dec 2 and landed: per-buy SOL and dodged
 counterfactuals with re-baked fixtures (`e25bbc1`), the 7-slide deck model as wip (`d3f749a`), motion module

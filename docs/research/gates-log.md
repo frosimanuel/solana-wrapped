@@ -94,3 +94,32 @@ Against `f7fcf33`: one more file (`tests/lib/report/stages/pipeline-choose-mints
 `tests/lib/report/pricing/missed-audit.test.ts` stays at 1 test, flipped from `it.fails` to `it` (expected failures
 3 to 2). No other test file changed; no suite lost tests. Targeted re-run in the main checkout: those two files,
 5 passed.
+
+## 2026-12-02, commit `6cfa5ac` (orchestrator, export of HEAD)
+Same method as above.
+
+| Gate | Command | Exit | Result |
+|---|---|---|---|
+| typecheck | `tsc --noEmit -p tsconfig.json` | 0 | 0 errors |
+| tests | `vitest run` | 0 | 106 files, 1002 tests: 1000 passed, 2 expected failures (`tests/lib/design/contrast.test.ts`), 0 skipped |
+| lint | `eslint .` | 0 | clean |
+| deploy | Vercel status for `6cfa5ac` | success | Ready |
+| production | `scripts/check-prod-honesty.sh` | 0 | 0 failed checks; percentile FKey shows no visible placeholder |
+
+Against `e3dd9fd`: per-file counts on the modified test files, before to after: `deck` 7 to 7, `report-runner` 10 to 11,
+`card/model` 32 to 33, `demo-percentile` 5 to 6, `fkey-job` 5 to 6, `percentile` 12 to 12, `swap` 0 to 8 (new),
+`view-model` 36 to 40. No file lost tests. The placeholder guards still run, now on injected placeholder payloads.
+
+## 2026-12-02, commit `bcee634` (orchestrator, export of HEAD)
+Same method as above.
+
+| Gate | Command | Exit | Result |
+|---|---|---|---|
+| typecheck | `tsc --noEmit -p tsconfig.json` | 0 | 0 errors |
+| tests | `vitest run` | 0 | 107 files, 1019 tests: 1017 passed, 2 expected failures (`tests/lib/design/contrast.test.ts`), 0 skipped |
+| lint | `eslint .` | 0 | clean |
+| deploy | Vercel status for `bcee634` | success | Ready |
+| production | `scripts/check-prod-honesty.sh` | 0 | 13 PASS, 0 failed checks |
+
+Against `6cfa5ac`: per-file counts, before to after: `hero-number` 7 to 8, `what-if-slide` 0 to 2 (new),
+`view-model` 40 to 43, `scout-wallets` 13 to 24. No file lost tests.
