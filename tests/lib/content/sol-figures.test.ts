@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
 import { buildCardModel } from "@/lib/card/model";
-import { roundSolFigures } from "@/lib/content/sol-figures";
+import { formatSolGap, roundSolFigures } from "@/lib/content/sol-figures";
 import type { SharePayload } from "@/lib/api/share-card";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel } from "@/lib/slides/view-model";
@@ -79,5 +79,22 @@ describe("one rounded SOL difference on slide, punchline and card", () => {
       const isCardEven = cardFor(yours, held).headline === "Even";
       expect({ pair: [yours, held], tie: viewFor(yours, held).sol.tie }).toEqual({ pair: [yours, held], tie: isCardEven });
     }
+  });
+});
+
+describe("the {vsSol} punchline field follows the Difference row's precision", () => {
+  it("cents when a figure is under $10: -0.28 vs 237.38 reads $237.66 in the row and the punchline", () => {
+    const { sol, punchlines } = viewFor(-0.28, 237.38);
+    expect(sol.differenceAmount).toBe("$237.66");
+    const line = punchlines.find((p) => p.id === "pnl-lost-to-sol");
+    expect(line?.text).toContain("$237.66 more");
+    expect(formatSolGap(-0.28, 237.38)).toBe("$237.66");
+  });
+
+  it("whole dollars when every figure is $10 or more: 100.6 vs -167.6 reads $269 in both", () => {
+    const { sol, punchlines } = viewFor(100.6, -167.6);
+    expect(sol.differenceAmount).toBe("$269");
+    expect(punchlines.find((p) => p.id === "pnl-beat-sol")?.text).toContain("$269");
+    expect(formatSolGap(100.6, -167.6)).toBe("$269");
   });
 });

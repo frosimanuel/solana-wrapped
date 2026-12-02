@@ -74,13 +74,13 @@ export function hashAddress(address: string): number {
   return h >>> 0;
 }
 
-type FieldKind = "count" | "money" | "multiple" | "duration" | "date" | "percentWhole" | "raw" | "token" | "sol" | "topPct";
+type FieldKind = "count" | "money" | "multiple" | "duration" | "date" | "percentWhole" | "raw" | "token" | "sol" | "topPct" | "solGap";
 
 const FIELD_KINDS: Readonly<Record<string, FieldKind>> = {
   swaps: "count", tokens: "count", busiestSwaps: "count", deadCount: "count", touched: "count", activeDays: "count",
   airdropCount: "count", failed: "count", graduated: "count", pumpswapTokens: "count", sampleSize: "count",
   volume: "money", profit: "money", loss: "money", missed: "money", avoided: "money", airdropValue: "money",
-  fees: "money", tips: "money", vsSol: "money",
+  fees: "money", tips: "money", vsSol: "solGap",
   multiple: "multiple",
   daysEarly: "duration", days: "duration", holdDays: "duration", shortLife: "duration", longLife: "duration",
   gapDays: "duration", longestStreak: "duration",
@@ -102,6 +102,8 @@ function formatField(name: string, raw: number | string, period: string): string
   if (kind === undefined) return null;
   if (kind === "token") return truncateDisplay(String(raw), TOKEN_DISPLAY_MAX);
   if (kind === "raw") return String(raw);
+  // The view model passes the Difference row's own string (cents or whole dollars); a bare number is a plain amount.
+  if (kind === "solGap" && typeof raw === "string") return raw;
   if (kind === "topPct") {
     const rank = Number(raw);
     if (Number.isNaN(rank)) return null;
@@ -113,6 +115,7 @@ function formatField(name: string, raw: number | string, period: string): string
   switch (kind) {
     case "count":
       return formatCount(n);
+    case "solGap":
     case "money":
       return formatMoney(n);
     case "multiple":

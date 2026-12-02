@@ -1,6 +1,6 @@
 import { formatCount, formatDate, formatDuration, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 import { bestMoment, selectDeck } from "@/lib/content/select";
-import { isSolTie, roundSolFigures } from "@/lib/content/sol-figures";
+import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures } from "@/lib/content/sol-figures";
 import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
 import type { Provenance, Report } from "@/lib/report/types";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
@@ -326,10 +326,7 @@ function solChangePct(s: NonNullable<SlideExtras["solStory"]>): number {
   return Math.round(((s.solToUsd - s.solFromUsd) / s.solFromUsd) * 100);
 }
 
-function solMoney(value: number, cents: boolean): string {
-  if (!cents) return formatMoney(value);
-  return `$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
+const solMoney = formatSolMoney;
 
 function solSigned(value: number, cents: boolean): string {
   const sign = value >= 0 ? "+" : "-";
@@ -598,7 +595,7 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct 
     };
   }
   if (extras?.solStory) {
-    slideFields["sol-story"] = { vsSol: Math.abs(roundSolFigures(extras.solStory.yourResultUsd, extras.solStory.holdSolResultUsd).diff) };
+    slideFields["sol-story"] = { vsSol: formatSolGap(extras.solStory.yourResultUsd, extras.solStory.holdSolResultUsd) };
   }
   if (extras?.win) slideFields.card = { profit: extras.win.profitUsd };
   const pnlTotal = extras?.pnlTotalUsd ?? totals?.realizedPnlUsd;

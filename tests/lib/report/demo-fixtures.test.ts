@@ -53,14 +53,9 @@ describe.each(BAKED)("baked demo report %s", (address) => {
     for (const r of ranks) expect(rank).toContain(r.replace(/^top/, "Top"));
   });
 
-  // Known gap (reported, outside lane 6 paths): lib/content/select.ts formats {vsSol} with formatMoney (whole dollars)
-  // while the slide shows cents when any SOL figure is under $10, so FKey reads "$238" vs "$237.66".
-  // it.fails flips to a failure once the punchline follows roundSolFigures, which is the cue to drop it.
   const slide = slideOf(report, "what-if");
   const gap = slide.key === "what-if" && slide.data?.sol != null ? (slide.data.sol.difference.split(" ")[0] ?? null) : null;
-  const hasCents = gap !== null && gap.includes(".");
-  const solCheck = hasCents ? it.fails : it;
-  solCheck("the SOL punchline figure equals the Difference row", () => {
+  it("the SOL punchline figure equals the Difference row", () => {
     if (gap === null) return;
     const solLines = (report.punchlines?.["what-if"] ?? []).filter((p) => p.pool === "pnl");
     for (const line of solLines) expect(line.text).toContain(gap);

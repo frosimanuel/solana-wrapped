@@ -1,3 +1,5 @@
+import { formatMoney } from "@/lib/content/format";
+
 export interface SolFigures {
   readonly yours: number;
   readonly held: number;
@@ -36,4 +38,19 @@ export function isSolTie(yours: number, held: number): boolean {
   const isSmallGap = gap < SOL_TIE_ABSOLUTE_USD || gap < Math.abs(yours) * SOL_TIE_RELATIVE;
   const isShownZero = figures.diff === 0;
   return (isSmallGap && sameDirection) || isShownZero;
+}
+
+/**
+ * One dollar string for a SOL figure: cents when `cents` is set (see roundSolFigures), otherwise the usual compact
+ * money format. The slide rows and the `{vsSol}` punchline field both come through here.
+ */
+export function formatSolMoney(value: number, cents: boolean): string {
+  if (!cents) return formatMoney(value);
+  return `$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+/** The gap between your result and held SOL as the slide's Difference row prints it (always positive). */
+export function formatSolGap(yours: number, held: number): string {
+  const figures = roundSolFigures(yours, held);
+  return formatSolMoney(Math.abs(figures.diff), figures.cents);
 }
