@@ -35,16 +35,27 @@ The new session starts from `.claude/handoffs/2026-12-02-orchestrator-handoff.md
 and `docs/plans/next-lanes.md`.
 
 ## Next (from the finish map, in order)
-- [ ] `live-smoke` lands: fill the four `TODO(live-run)` slots in `docs/research/why-both.md`; commit the two baked
-      reports in `fixtures/report/`; then the D-021 SOL per-buy fix and the D-019 fallback removal (both touch
-      `lib/report/**`, which `live-smoke` owns until it reports)
-- [ ] `style-tokens` lands → per-screen builders (landing, loading, slides, share page + OG card on `lib/design/tokens.ts`)
-      with the screenshot loop as the exit gate; README screenshots from `docs/media/screens/`
-- [ ] `security-fixes` lands → redeploy (push), set `DAILY_HELIUS_CALL_BUDGET` on Vercel, re-run `pnpm smoke:prod`
-- [ ] Sampler: `sampler-measure` report → decide run size and day (local-small or AWS), artifact by Dec 8
-- [ ] cNFT go/no-go from `docs/research/cnft-spike.md` (Dec 10 at the latest)
-- [ ] Demo video: rehearsal Dec 12, record Dec 13 (`docs/plans/demo-video.md`); submit Dec 14
-- [ ] gstack upgrade available (1.99.0.0 → 1.106.1.0); run `/gstack-upgrade` in an interactive session
+Done and dropped from this list: `live-smoke` (why-both live figures `c91c77e`, two baked reports `7c25d6a`, D-021 and
+D-019 `afd7a41`, `92e5a8a`); `style-tokens` and the per-screen builders (`e6e292e`, landing `0644d88`, states `9afe568`,
+deck `ea13af6`, share page `f2e74fe`); `security-fixes` (`a78ae05`) and the redeploy (production live at `1cec598`,
+`scripts/check-prod-honesty.sh` 14 PASS); the sampler artifact (real 300-wallet sample swapped in `a75481d`).
+- [ ] Running now: lanes 16 `deck-copy-polish`, 17 `ux-flows-leftovers` (this list and `docs/design/ux-flows.md`),
+      18 `why-both-per-stage`; briefs in `docs/plans/next-lanes.md`
+- [ ] Set `DAILY_HELIUS_CALL_BUDGET` on Vercel (still pending in the finish map, item 2 of the deploy workstream; cube's
+      value is asked in `docs/WAITING-ON-CUBE.md`), then re-run `pnpm smoke:prod`
+- [ ] Dec 3 or later: Fk42 engine re-check (optional, its 11-26 sells need to be 7 days old; lane 6 note in
+      `docs/plans/next-lanes.md`)
+- [ ] Dec 7: lane 8 `readme-screens` (production screenshots at 1280 and 375, remove every README `TODO`, Free-Helius
+      answer from `docs/WAITING-ON-CUBE.md`)
+- [ ] Dec 8: the full 1,000-wallet sampler run, only if cube starts AWS or says "run it local overnight"
+      (D-025, `docs/WAITING-ON-CUBE.md` Data); the 300-wallet sample is live meanwhile
+- [ ] Dec 10: cNFT stays out unless cube says "build it" (D-026; spike in `docs/research/cnft-spike.md`)
+- [ ] Dec 11: freeze. Lane 9 `freeze-review` (adversarial rescore, claims audit); re-bake with `pnpm demo:bake` if
+      copy changed
+- [ ] Dec 12 to 13: lane 10 `video-rehearsal` then lane 11 `video-record` (`docs/plans/demo-video.md`); under 3 minutes
+- [ ] Dec 14: lane 12 `final-scan` (keys in tree and history, production honesty), then submit on Earn
+      (`docs/plans/submission.md`)
+- [ ] gstack upgrade available (1.99.0.0 to 1.106.1.0); run `/gstack-upgrade` in an interactive session
 
 ## Waiting on cube
 Everything only cube can do lives in **`docs/WAITING-ON-CUBE.md`**, grouped by the piece it unblocks with a "ready

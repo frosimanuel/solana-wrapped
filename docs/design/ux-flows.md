@@ -38,12 +38,12 @@ Rules that apply everywhere:
 - Spec: Show my year is the only filled button. Wallet buttons and "See an example wallet" are text (`WORD` in `ConnectButton.tsx:11`, `LandingForm.tsx:63`). No hero with two buttons (VISION front-end method).
 
 ### 1.3 Loading
-- Cache fast path first: `GET /api/report/<address>` (`lib/slides/report-client.ts:151-160`). A hit shows the deck with no loading screen.
+- Cache fast path first: `GET /api/report/<address>` (`lib/slides/report-client.ts:151-158`). A hit shows the deck with no loading screen.
 - Job: start, then step calls back to back with no fixed interval. Wait between steps is the server's `retryAfterMs` (250 ms repeat of the same stage, 1500 ms when another call holds the lease), else 1500 ms if the next stage did not change, else 0 (`report-client.ts:45-48, 200-205`).
 - Durations (from `docs/research/deploy.md:41-50`): cached wallet answers in 0.2 to 0.35 s per call. A small wallet (35 tx) took 6 steps of 0.37 to 4.19 s each. A full Helius page of 1,000 transactions is about 1 s (CLAUDE.md). Copy promises "up to a minute" (`LOADING_NOTE`, `lib/slides/copy.ts:111-112`). History cap is 5,000 transactions, oldest first (D-013).
 - Per-step visibility, what the user sees:
 
-| Server stage | Line highlighted | Text (from `LOADING_LINES`, `copy.ts:114-120`) | Count shown |
+| Server stage | Line highlighted | Text (from `LOADING_LINES`, `copy.ts:103-109`) | Count shown |
 |---|---|---|---|
 | classify, fetch-events | 1 | "Reading your transactions from the Solana chain... (found {N} so far)" | transactions |
 | normalize, price | 2 | "Pricing {N} tokens with CoinGecko's daily history..." | tokens |
@@ -51,11 +51,11 @@ Rules that apply everywhere:
 | (none) | 4 | "Comparing you with {N} wallets..." | wallets in the sample |
 | render | 5 | "Writing your punchlines..." | none |
 
-- Now: `STAGE_LINE` maps metrics to line index 2 and render to 4, so line 4 ("Comparing you") is never the active line (`ReportRunner.tsx:16-23`). Spec: map `metrics` to line 3 for its first half and show line 4 while the percentile is computed; if the server cannot tell the two apart, highlight line 4 together with line 3. Never invent a number: show `{N}` only when `progress.counts` carries it, otherwise drop the parenthesis (`report-client.ts:97-114`).
-- Now: each line has a text marker in an `aria-hidden` span (`components/slides/states.tsx:86, 109-115`): done = "✓", active = "→" plus a short drawn rule under its text, pending = no marker and dimmed text. The active line has `aria-current="step"`. The loading screen has no icons and no spinner.
-- Spec: a pending line must not rely on color alone (WCAG 1.4.1). Which marker set to use (text markers as built, or the check, spinner and waiting dot in `docs/design/slides.md`) is open; see section 7.
+- Now: `STAGE_LINE` maps metrics to line index 2 and render to 4, so line 4 ("Comparing you") is never the active line (`ReportRunner.tsx:15-22`). That line is also left out of the list unless the sample is real (`hasRealSample`, `states.tsx:95`; `COMPARE_LINE_INDEX = 3`, `states.tsx:28`), so a placeholder sample shows four lines. Winner: code. Never invent a number: show `{N}` only when `progress.counts` carries it (`report-client.ts:98-115`), otherwise drop the parenthesis.
+- Now: each line has a text marker in an `aria-hidden` span (`components/slides/states.tsx:86, 109-112`): done = "✓", active = "→" plus a short drawn rule under its text (`states.tsx:114`), pending = no marker and dimmed text. The active line has `aria-current="step"` (`states.tsx:105`). The loading screen has no icons and no spinner.
+- Decided: text markers only. `docs/design/style.md` bans icons and loaders that do not reflect a real step, so no spinner or waiting dot is added. A pending line still must not rely on color alone (WCAG 1.4.1): its position under the active line and the missing marker carry the state.
 - Slow notice: after 25 steps (`DEFAULT_SLOW_AFTER`) show `SLOW_NOTE`. Slides.md wants elapsed seconds after 20 s. Winner: code (attempt count is deterministic and testable); add no timer.
-- Stall: after 90 steps (`DEFAULT_MAX_ATTEMPTS`) the `slow` error screen with "Keep waiting" resumes the same job id (`ReportRunner.tsx:66-71, 108-112`).
+- Stall: after 90 steps (`DEFAULT_MAX_ATTEMPTS`) the `slow` error screen with "Keep waiting" resumes the same job id (`ReportRunner.tsx:71-76, 117-120`).
 - Refresh or Back during loading: Now: the job id lives only in a ref (`ReportRunner.tsx:46`), so a refresh starts a new job. Spec: store `{address, jobId}` in `sessionStorage` (wrapped in try/catch) and resume it; ignore a stored id older than 24 h (`JOB_TTL`).
 - Leaving the page: Spec: no confirm dialog. The job continues server-side for its 65 s lease and the next visit hits the cache once done.
 
@@ -67,7 +67,7 @@ Rules that apply everywhere:
 - Progress indicator: `<ol aria-label="Progress">` of 44 px buttons with a 4 px bar, "Slide N of M: title", `aria-current="step"`. Now: fill is `i <= index`, so current and seen look the same. Winner: slides.md (current brighter). Spec: seen = 60% text color, current = full text color plus 6 px height, unseen = 20%.
 - Back: previous slide; on slide 1 the left tap and ArrowLeft do nothing (no wrap).
 - Skip to end: Now: only dots, End key and the share slide. Spec: a text control "Skip to end" is not added (it undermines the deck); the End key and the dots stay. Decision rationale: judge may be in a hurry, and the dots already give a one-tap path.
-- Exit: Now: none (no close, no wordmark). Winner: slides.md (top bar with wordmark and close). Spec: top-left wordmark link "Solana Wrapped" is the exit to `/`, 44 px tall; no confirm dialog. On the report page the ConnectChip moves into the top bar's right side so nothing is fixed on top of the dots (`ReportRunner.tsx:121-123` and the `top-2` demo chip both overlap the dots now).
+- Exit: Now: none (no close, no wordmark). Winner: slides.md (top bar with wordmark and close). Spec: top-left wordmark link "Solana Wrapped" is the exit to `/`, 44 px tall; no confirm dialog. On the report page the ConnectChip moves into the top bar's right side so nothing is fixed on top of the dots (`ReportRunner.tsx:130-132` and the `top-2` demo chip both overlap the dots now).
 - Autoplay: none. Recommendation held: hold-to-pause is unnecessary because nothing auto-advances (D-017 / slides.md section 1).
 - Format: story format (one idea per full-height frame), not a scroll page. Body content that overflows the 375 x 640 viewport scrolls vertically inside the frame. Now: content has `pointer-events-none` with only `a` and `button` re-enabled, which probably blocks touch scroll of an `overflow-y-auto` body (`StoryShell.tsx`). Spec: remove `pointer-events-none` from the scroll container; put the tap zones in a layer that does not cover the scrolling body's pointer scrolling (use `touch-action: pan-y` on the body and decide tap vs scroll by movement under 10 px).
 - Safe areas: Now: none. Spec: shell padding `padding-top: max(12px, env(safe-area-inset-top))`, `padding-bottom: max(12px, env(safe-area-inset-bottom))`, left and right `env(safe-area-inset-*)`; `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` (no viewport export exists in `app/` today, grep 2026-12-01). Frame height `100dvh`, never `100vh`.
@@ -98,13 +98,13 @@ Rules that apply everywhere:
 - Story variant 1080 x 1920 (slides.md section 4): not built; remains an open question (Q4).
 
 ### 1.7 Connect wallet path
-- Now: `ConnectButton` lists Wallet Standard wallets with `standard:connect` and a `solana:*` chain; read-only, address only (`components/wallet/WalletProvider.tsx`). With none, it shows "No wallet found" and a "Get Phantom" link (`ConnectButton.tsx:33-42`). On connect, an effect calls `router.push("/w/<address>")` whenever `address` is non-null (`ConnectButton.tsx:65-69`).
-- Bug: the effect re-fires when the user presses Back to `/`, so Back traps them. Spec: navigate only from the click handler after `connect()` resolves, never from an effect. If the wallet is already connected when landing mounts, show the chip "Connected: Hq48...cR3e" with a primary-looking button replaced by text link "View your report", not an automatic jump.
-- No wallet installed, desktop: "No wallet found. Paste an address instead." plus link "Get a wallet" (secondary). Focus returns to the input.
-- No wallet installed, mobile (most judges on phones): extension wallets do not exist in mobile Safari or Chrome. Spec copy: "Wallets on phones open this page inside their own app." Two text links: "Open in Phantom" and "Open in Solflare", each a deep link that loads the current site URL inside the wallet's in-app browser. Proposed formats, UNVERIFIED (builder tests on a real phone before shipping): `https://phantom.app/ul/browse/<encoded site url>?ref=<encoded origin>` and `https://solflare.com/ul/v1/browse/<encoded site url>?ref=<encoded origin>`. If either fails, drop the link and keep only "Paste an address instead". Paste stays the primary path (VISION).
-- Wallet shares no account: "The wallet did not share an account." (as built). Connect throws: "Could not connect. Try again or paste an address instead." (as built).
-- Devnet: Now no check. Wallet Standard accounts expose `chains`. Spec: if the connected account lists only `solana:devnet` or `solana:testnet` (no `solana:mainnet`), do not navigate; show "That wallet is on a test network. Switch to Mainnet in the wallet, or paste an address." Action: none beyond the paste input. Account switch: follow the `change` event; if the address changes while on a report page, the chip shows "View your wallet's report (Abcd...wxyz)" and does not navigate.
-- Chip size: Now `min-h-8` (`ConnectChip.tsx`). Spec: 44 px.
+- Now: `ConnectButton` lists Wallet Standard wallets with `standard:connect` and a `solana:*` chain; read-only, address only (`components/wallet/WalletProvider.tsx`). With wallets it shows the line "or connect a wallet" and one text button per wallet, named as the wallet names itself (`ConnectButton.tsx:87-93`).
+- Back is safe: navigation happens only in the click handler after `connect()` resolves, never from an effect (`ConnectButton.tsx:129-138`). If a wallet is already connected when landing mounts, the row reads "Connected: Hq48...cR3e" with the text links "View your report" and "Disconnect" (`ConnectButton.tsx:42-50`), not an automatic jump.
+- No wallet, desktop: "No wallet found" plus the link "Get Phantom" (`ConnectButton.tsx:77-80`).
+- No wallet, phone (user agent matches Android, iPhone, iPad or iPod): "No wallet in this browser. Paste an address above, or open this page in" followed by the links "Phantom" and "Solflare" (`ConnectButton.tsx:63-70`). Each opens the current page in the wallet's in-app browser: `https://phantom.com/ul/browse/<encoded page url>?ref=<encoded origin>` and `https://solflare.com/ul/v1/browse/<encoded page url>?ref=<encoded origin>` (`lib/solana/wallet/deeplinks.ts:11-17`, formats read from the wallets' docs on 2026-12-01). Not yet tried on a real phone: that is a manual check (section 10). Paste stays the primary path (VISION).
+- Wallet shares no account: "The wallet did not share an account." (`WalletProvider.tsx:103`). Connect throws: "Could not connect. Try again or paste an address instead." (`WalletProvider.tsx:112`).
+- Test network: when the account lists only `solana:devnet` or `solana:testnet` (`isTestNetworkOnly`, `deeplinks.ts:25-30`), the page does not navigate (`ConnectButton.tsx:135`) and shows "Your year in review reads mainnet only. This wallet is on a test network." (`ConnectButton.tsx:53`).
+- Chip size: `min-h-11` (44 px) (`ConnectChip.tsx:8`).
 
 ## 2. Screens and ownership
 
@@ -118,9 +118,8 @@ Landing `/`; Report `/w/<address>` (loading, error, deck); Demo `/w/<DEMO_ADDRES
 |---|---|---|---|
 | Idle | Input, buttons | "Paste any address" placeholder | Show my year |
 | Typing, invalid (after blur or submit) | Inline error under input, `role="alert"`, meta-size text under the rule, no icon | see 4.1 | Fix the input (focus stays in it) |
-| Submitting | Button disabled, "Opening..." | | none |
 | No wallet | see 1.7 | | Paste address |
-| Example wallet | Link under the connect control | "See an example wallet" | Open the example wallet |
+| Example wallet | Link under the connect control (`LandingForm.tsx:61-66`) to mihao, `EXAMPLE_WALLET_ADDRESS` (`lib/slides/demo.ts:15`, D-033) | "See an example wallet" | Open the example wallet |
 | Rate-limited, budget exhausted, too large | Surface on the report screen, not on landing (the check happens in `start`) | | |
 
 ### 3.2 Report screen states (loading and deck)
@@ -241,7 +240,7 @@ Now: the footer has an empty placeholder `<span data-slot="attribution-logo">` n
 | Drawer | Sheet at all widths | Drawer on mobile | code (no vaul, decided in `ProvenanceDrawer.tsx`) |
 | Info trigger | Footer | Top right | code position, but moved into the top bar when it is built |
 | Top bar, wordmark, close | none | yes | slides.md |
-| Loading stage markers | text "✓" done, "→" active, none pending (`states.tsx:86`) | check, spinner, waiting dot | open; not decided here (see 1.3) |
+| Loading stage markers | text "✓" done, "→" active, none pending (`states.tsx:86`) | check, spinner, waiting dot | code (style.md bans icons and loaders that do not reflect a real step) |
 | Slow indicator | attempts (25) | seconds (20) | code |
 | Current vs seen dot | same | current brighter | slides.md |
 | Zero-activity screen with 3 example buttons | single "nothing" slide, 3-slide deck | 3 example buttons | code deck (D-014) plus one action "Try an example wallet" |
@@ -251,8 +250,8 @@ Now: the footer has an empty placeholder `<span data-slot="attribution-logo">` n
 ## 8. Top five UX risks for a judge trying a random wallet
 
 R1. Demo and share dead end. `?demo=1` has no share, and Download disappears when sharing is off while the notice promises it. A judge who only tries the demo never sees the share flow. Fix: 1.5 demo and sharing-off specs.
-R2. Random wallet hits a wall with weak recovery. A rate limit shows a disabled "Retry in {N}s" countdown when the wait is 90 s or less (60 s when the server sends no Retry-After header), and a longer wait gets the minutes and only the "Try an example wallet" action, so no retry is offered that would fail straight away (3.3). Budget exhausted and too-large lead to the example wallet. A refresh starts a new job, because the job id is kept only in a ref (`ReportRunner.tsx:46`); the `sessionStorage` resume in 1.3 is not built. Open: that resume, and whether a 60 s default fits an hourly window.
-R3. Connect wallet traps and dead-ends. The redirect effect breaks Back, mobile has no wallet so "Get Phantom" is a dead link, and devnet is not detected. Fix: 1.7.
+R2. Random wallet hits a wall with weak recovery. A rate limit shows a disabled "Retry in {N}s" countdown when the wait is 90 s or less (60 s when the server sends no Retry-After header), and a longer wait gets the minutes and only the "Try an example wallet" action, so no retry is offered that would fail straight away (3.3). Budget exhausted and too-large lead to the example wallet. A refresh starts a new job, because the job id is kept only in a ref (`ReportRunner.tsx:46`); the `sessionStorage` resume in 1.3 is not built (no `sessionStorage` use in `app/`, `components/` or `lib/`, checked 2026-12-02). Open: that resume, and whether a 60 s default fits an hourly window.
+R3. Connect wallet: closed in code. Navigation happens only on the click (Back works), phones get the Phantom and Solflare in-app links, and a test-network wallet gets a notice (1.7). What remains is a manual check of both deep links on a real phone (section 10).
 R4. Mobile deck mechanics. Chips overlap the progress dots, no exit, no safe-area padding (notch and home bar), and `pointer-events-none` likely blocks scrolling of long slides at 360 x 640 or large text. Fix: 1.4.
 R5. Trust copy that is false or vague. "Nothing is stored while we wait", "nothing was stored" and "Nothing was stored about you" contradict the 24 h job, 7 day report and 90 day share retention (and the full address kept in the share payload); a missing Helius key shows a generic error instead of an incomplete-but-working report. Fix: copy changes in 3.2, 3.3, 1.6, and the fallback wiring.
 
