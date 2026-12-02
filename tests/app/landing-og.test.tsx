@@ -1,0 +1,47 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/font/local", () => ({ default: () => ({ variable: "font-test", className: "font-test" }) }));
+import { metadata } from "@/app/layout";
+import Image, { alt, contentType, size } from "@/app/opengraph-image";
+import TwitterImage, { size as twitterSize } from "@/app/twitter-image";
+import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
+
+const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47];
+
+describe("landing Open Graph and Twitter tags (D-035)", () => {
+  it("sets a title, a description and the large Twitter card", () => {
+    expect(metadata.openGraph?.title).toBeTruthy();
+    expect(metadata.openGraph?.description).toBeTruthy();
+    expect(metadata.twitter).toMatchObject({ card: "summary_large_image" });
+    expect(metadata.twitter?.title).toBeTruthy();
+    expect(metadata.twitter?.description).toBeTruthy();
+  });
+
+  it("resolves absolute URLs through metadataBase with no required env var", () => {
+    expect(metadata.metadataBase).toBeInstanceOf(URL);
+  });
+
+  it("never writes Spotify or 'first' in the tags", () => {
+    const text = JSON.stringify({ title: metadata.title, d: metadata.description, og: metadata.openGraph, tw: metadata.twitter });
+    expect(text).not.toMatch(/spotify/i);
+    expect(text).not.toMatch(/\bfirst\b/i);
+  });
+
+  it("declares a 1200x630 png with the attribution in its alt text", () => {
+    expect(size).toEqual({ width: 1200, height: 630 });
+    expect(twitterSize).toEqual({ width: 1200, height: 630 });
+    expect(contentType).toBe("image/png");
+    expect(alt).toContain(ATTRIBUTION_TEXT);
+  });
+
+  it("renders a png at 1200x630 from both routes", async () => {
+    for (const render of [Image, TwitterImage]) {
+      const res = await render();
+      expect(res.headers.get("content-type")).toBe("image/png");
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      expect(PNG_MAGIC.every((b, i) => bytes[i] === b)).toBe(true);
+      const view = new DataView(bytes.buffer, bytes.byteOffset);
+      expect([view.getUint32(16), view.getUint32(20)]).toEqual([1200, 630]);
+    }
+  });
+});

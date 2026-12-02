@@ -223,3 +223,9 @@ describe("runReportJob URL-encodes the address (LOW-4)", () => {
     expect(calls).toContain("GET /api/report/x%2Fy");
   });
 });
+
+describe("mapErrorCode MISSING_KEY (D-035)", () => {
+  it("maps the server code to the missing-key copy", () => {
+    expect(mapErrorCode("MISSING_KEY")).toBe("missing-key");
+  });
+});

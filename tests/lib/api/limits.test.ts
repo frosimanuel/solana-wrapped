@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createMemoryCache } from "@/lib/cache/memory";
 import { clientIp, checkRateLimit } from "@/lib/api/rate-limit";
 import { getBreakerState, isDemoWallet, recordCoingeckoCalls } from "@/lib/api/breaker";
-import { readLimits, DEFAULT_LIMITS, JUDGING_WEEK_START_MS } from "@/lib/report/constants";
+import { BAKED_DEMO_WALLETS, readLimits, DEFAULT_LIMITS, JUDGING_WEEK_START_MS } from "@/lib/report/constants";
 
 describe("readLimits", () => {
   it("uses safe defaults", () => {
@@ -11,7 +11,7 @@ describe("readLimits", () => {
     expect(l.stepsPerHour).toBe(120);
     expect(l.dailyCoingeckoCallBudget).toBe(5000);
     expect(l.judgingWeekReserve).toBe(DEFAULT_LIMITS.judgingWeekReserve);
-    expect(l.demoWallets).toEqual([]);
+    expect(l.demoWallets).toEqual([...BAKED_DEMO_WALLETS]); // D-035: unset is the baked list, not none
   });
   it("reads env and ignores junk", () => {
     const l = readLimits({

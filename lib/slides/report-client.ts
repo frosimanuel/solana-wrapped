@@ -59,6 +59,7 @@ const ERROR_CASES: Readonly<Record<string, ErrorCase>> = {
   WALLET_TOO_LARGE: "wallet-too-large",
   CACHE_UNAVAILABLE: "busy",
   JOBS_UNAVAILABLE: "jobs-off",
+  MISSING_KEY: "missing-key",
   INTERNAL_ERROR: "unknown",
 };
 

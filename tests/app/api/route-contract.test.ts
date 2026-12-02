@@ -56,10 +56,17 @@ interface StepBody {
 let cache: Cache;
 beforeEach(() => {
   state.fetchCalls = 0;
+  // D-035: a live job needs both provider keys, so a test that starts one declares them (dummy values, never sent).
+  process.env.HELIUS_API_KEY = "test-helius-key";
+  process.env.COINGECKO_API_KEY = "test-coingecko-key";
   cache = createMemoryCache();
   setCacheForTesting(cache, "memory");
 });
-afterEach(() => resetCacheForTesting());
+afterEach(() => {
+  delete process.env.HELIUS_API_KEY;
+  delete process.env.COINGECKO_API_KEY;
+  resetCacheForTesting();
+});
 
 describe("route contract for the UI lane", () => {
   it("adds retryAfterMs when a stage repeats and when the lease is held", async () => {

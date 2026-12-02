@@ -3,9 +3,10 @@ import { checkRateLimit, clientIp } from "@/lib/api/rate-limit";
 import { readJsonBody } from "@/lib/api/body";
 import { startReportBody } from "@/lib/api/schemas";
 import { getCache } from "@/lib/cache";
-import { readLimits } from "@/lib/report/constants";
+import { readLimits, reportKey } from "@/lib/report/constants";
 import { demoJobId, loadDemoReport } from "@/lib/report/demo";
 import { defaultDeps, startJob } from "@/lib/report/job";
+import { hasProviderKeys } from "@/lib/report/keys";
 import { describeAddressError, parseWalletAddress } from "@/lib/solana/address";
 
 export async function POST(request: Request): Promise<Response> {
@@ -26,6 +27,11 @@ export async function POST(request: Request): Promise<Response> {
     const limits = readLimits(process.env);
     if (loadDemoReport(address, limits) !== null) {
       return Response.json({ jobId: demoJobId(address) }, { status: 202 });
+    }
+    // D-035: a live job needs both provider keys. Refuse before the limiter, the breaker or a job exists. A wallet whose
+    // finished report is already cached needs no provider, so it still goes through to startJob.
+    if (!hasProviderKeys(process.env) && (await getCache().get(reportKey(address))) === null) {
+      throw new ApiError("MISSING_KEY");
     }
     // A demo wallet whose fixture loaded was served above. Anything else, a demo address with a missing
     // fixture included, is an ordinary address: limiter, breaker and accounting all apply (HIGH-1).

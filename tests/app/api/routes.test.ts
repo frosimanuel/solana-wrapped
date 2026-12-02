@@ -38,6 +38,9 @@ beforeEach(() => {
   cache = createMemoryCache();
   setCacheForTesting(cache, "memory");
   delete process.env.DEMO_WALLETS;
+  // D-035: a live job needs both provider keys, so a test that starts one declares them (dummy values, never sent).
+  process.env.HELIUS_API_KEY = "test-helius-key";
+  process.env.COINGECKO_API_KEY = "test-coingecko-key";
   delete process.env.START_LIMIT_PER_HOUR;
   delete process.env.STEP_LIMIT_PER_HOUR;
   delete process.env.VERCEL;

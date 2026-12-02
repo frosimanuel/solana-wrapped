@@ -23,6 +23,17 @@ export const BREAKER_TTL_SECONDS = 60 * 60 * 48;
 /** The breaker holds back `judgingWeekReserve` calls per day until this instant (Dec 15 2026 00:00 UTC). */
 export const JUDGING_WEEK_START_MS = Date.UTC(2026, 11, 15, 0, 0, 0);
 
+/**
+ * D-035: the wallets whose reports are committed under fixtures/report/<address>.json. They are the default when
+ * `DEMO_WALLETS` is unset, so a clean clone shows working examples with no `.env`. The first one is the landing example
+ * (lib/slides/demo.ts). tests/lib/report/baked-wallets.test.ts keeps this list equal to the committed files.
+ */
+export const BAKED_DEMO_WALLETS: readonly string[] = [
+  "5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ",
+  "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND",
+  "28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K",
+];
+
 export interface ReportLimits {
   readonly startsPerHour: number;
   readonly stepsPerHour: number;
@@ -38,7 +49,7 @@ export const DEFAULT_LIMITS: ReportLimits = {
   dailyCoingeckoCallBudget: 5000,
   dailyHeliusCallBudget: 2000,
   judgingWeekReserve: 1000,
-  demoWallets: [],
+  demoWallets: BAKED_DEMO_WALLETS,
 };
 
 export const ENV_NAMES = {
@@ -61,10 +72,15 @@ function readCount(env: Env, name: string, fallback: number): number {
 }
 
 export function readLimits(env: Env): ReportLimits {
-  const demo = (env[ENV_NAMES.demoWallets] ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter((s) => s !== "");
+  // D-035: unset means the baked wallets; set but empty means none; a set value overrides.
+  const rawDemo = env[ENV_NAMES.demoWallets];
+  const demo =
+    rawDemo === undefined
+      ? [...BAKED_DEMO_WALLETS]
+      : rawDemo
+          .split(",")
+          .map((s) => s.trim())
+          .filter((s) => s !== "");
   return {
     startsPerHour: readCount(env, ENV_NAMES.startsPerHour, DEFAULT_LIMITS.startsPerHour),
     stepsPerHour: readCount(env, ENV_NAMES.stepsPerHour, DEFAULT_LIMITS.stepsPerHour),

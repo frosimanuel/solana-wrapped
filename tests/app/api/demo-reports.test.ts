@@ -24,12 +24,17 @@ beforeEach(() => {
   dir = mkdtempSync(path.join(os.tmpdir(), "demo-reports-"));
   process.env.DEMO_REPORT_DIR = dir;
   process.env.DEMO_WALLETS = DEMO;
+  // D-035: a live job needs both provider keys, so a test that starts one declares them (dummy values, never sent).
+  process.env.HELIUS_API_KEY = "test-helius-key";
+  process.env.COINGECKO_API_KEY = "test-coingecko-key";
   setCacheForTesting(createMemoryCache(), "memory");
 });
 afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
   delete process.env.DEMO_REPORT_DIR;
   delete process.env.DEMO_WALLETS;
+  delete process.env.HELIUS_API_KEY;
+  delete process.env.COINGECKO_API_KEY;
   delete process.env.VERCEL;
   resetCacheForTesting();
 });

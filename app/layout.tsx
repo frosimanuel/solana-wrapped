@@ -4,11 +4,18 @@ import { fontVariables } from "@/lib/slides/fonts";
 import { Providers } from "./providers";
 import "./globals.css";
 
+const DESCRIPTION =
+  "Paste any Solana wallet and see its year: the sells you regret, the tokens that died, and how you rank against other wallets.";
+const SOCIAL_TITLE = "Your Solana year, wrapped";
+
+// D-035: the image comes from app/opengraph-image.tsx and app/twitter-image.tsx (file convention). metadataBase makes
+// its URL absolute from NEXT_PUBLIC_SITE_URL or Vercel's VERCEL_URL, so no new env var is required.
 export const metadata: Metadata = {
   metadataBase: resolveSiteUrl(process.env),
   title: "Solana Wrapped",
-  description:
-    "Paste any Solana wallet and see its year: the sells you regret, the tokens that died, and how you rank against other wallets.",
+  description: DESCRIPTION,
+  openGraph: { type: "website", siteName: "Solana Wrapped", title: SOCIAL_TITLE, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: SOCIAL_TITLE, description: DESCRIPTION },
 };
 
 // The attribution lives where the design puts it: inside every slide, on the share card and in the landing footer.

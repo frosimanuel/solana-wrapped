@@ -163,9 +163,9 @@ export const ERROR_COPY: Readonly<Record<ErrorCase, ErrorCopy>> = {
     action: "Try again",
   },
   "missing-key": {
-    title: "A key is missing, so we cannot run this",
-    body: "This copy of the app needs both a CoinGecko key and a Helius key. The Helius key is required: it reads the trades. The README has the setup steps.",
-    action: "Open the setup steps",
+    title: "This copy cannot read new wallets yet",
+    body: "It has no data keys set up, so it can only show the example wallets. Running it yourself? New wallets need both a CoinGecko key and a Helius key (Helius reads the trades); the README has the steps.",
+    action: "Try an example wallet",
   },
   "job-expired": {
     title: "That report has expired",

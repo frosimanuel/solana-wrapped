@@ -14,6 +14,7 @@ export type ApiErrorCode =
   | "WALLET_TOO_LARGE"
   | "CACHE_UNAVAILABLE"
   | "JOBS_UNAVAILABLE"
+  | "MISSING_KEY"
   | "INTERNAL_ERROR";
 
 interface ErrorSpec {
@@ -42,6 +43,11 @@ export const ERROR_TABLE: Readonly<Record<ApiErrorCode, ErrorSpec>> = {
   JOBS_UNAVAILABLE: {
     status: 503,
     message: "New reports are switched off on this deployment. Saved reports and the demo wallets still work.",
+  },
+  // D-035. 503 like JOBS_UNAVAILABLE: a setup problem on this deployment, not a bad request. Never names a value.
+  MISSING_KEY: {
+    status: 503,
+    message: "This deployment is missing a data key (CoinGecko or Helius), so it cannot build new reports. The example wallets still work.",
   },
   INTERNAL_ERROR: { status: 500, message: "Something went wrong on our side. Please try again." },
 };
