@@ -170,6 +170,11 @@ function search(
   return null;
 }
 
+/** Start of the UTC day. Probe windows use it so request URLs repeat within a day and the disk cache hits on a rerun. */
+export function dayFloor(nowSec: number): number {
+  return Math.floor(nowSec / 86400) * 86400;
+}
+
 export function shortAddress(address: string): string {
   return `${address.slice(0, 4)}...${address.slice(-4)}`;
 }
@@ -275,6 +280,8 @@ interface Args {
   readonly heliusRank: number;
   readonly pools: number;
   readonly dir: string;
+  readonly cgCap: number;
+  readonly heliusCap: number;
 }
 
 function parseArgs(argv: readonly string[]): Args {
@@ -284,7 +291,7 @@ function parseArgs(argv: readonly string[]): Args {
     return Number.isInteger(n) && n > 0 ? n : fallback;
   }
   const i = argv.indexOf("--dir");
-  return { probes: num("--probes", 70), heliusRank: num("--helius-rank", 14), pools: num("--pools", 8), dir: i >= 0 ? String(argv[i + 1]) : CACHE_DIR };
+  return { probes: num("--probes", 70), heliusRank: num("--helius-rank", 14), pools: num("--pools", 8), dir: i >= 0 ? String(argv[i + 1]) : CACHE_DIR, cgCap: num("--cg-cap", CG_CAP), heliusCap: num("--helius-cap", HELIUS_CAP) };
 }
 
 async function heliusSignatureCount(apiKey: string, address: string): Promise<number> {
@@ -338,16 +345,16 @@ async function main(argv: readonly string[], env: Readonly<Record<string, string
   }
   const args = parseArgs(argv);
   mkdirSync(args.dir, { recursive: true });
-  const counting = createCountingFetch(args.dir, { coingecko: CG_CAP, helius: HELIUS_CAP });
+  const counting = createCountingFetch(args.dir, { coingecko: args.cgCap, helius: args.heliusCap });
   counting.install();
   const { counter } = counting;
   const resultsFile = path.join(args.dir, "results.jsonl");
-  const log = (line: string): void => console.log(`[cg ${counter.coingecko}/${CG_CAP} helius ${counter.helius}/${HELIUS_CAP} cache ${counter.cacheHits}] ${line}`);
+  const log = (line: string): void => console.log(`[cg ${counter.coingecko}/${args.cgCap} helius ${counter.helius}/${args.heliusCap} cache ${counter.cacheHits}] ${line}`);
   let stopReason = "finished";
 
   try {
     // 1. discovery: mid-rank and trending pools (the top pools repeat the same arbitrage bots, see sampler-measurements).
-    const api = createLiveApi(cgKey, CG_CAP);
+    const api = createLiveApi(cgKey, args.cgCap);
     const found = await collectCandidates(api, {
       mix: { top: 0, mid: args.pools, trending: args.pools, new: 0 },
       pagesPerPool: 1,
@@ -357,7 +364,7 @@ async function main(argv: readonly string[], env: Readonly<Record<string, string
     log(`discovery: ${found.candidates.length} candidates from ${found.pools.length} pools`);
 
     // 2. bot probe on the newest 30 days (1 CoinGecko call each), keep non-bots, remember how busy they are now.
-    const now = Math.floor(Date.now() / 1000);
+    const now = dayFloor(Math.floor(Date.now() / 1000));
     const probes: ProbeStats[] = [];
     let probed = 0;
     for (const address of found.candidates) {
@@ -374,10 +381,11 @@ async function main(argv: readonly string[], env: Readonly<Record<string, string
     const chosen = selectForHelius(probes, args.heliusRank);
     const counted: RankInput[] = [];
     for (const p of chosen) {
-      if (counter.helius >= HELIUS_CAP - PIPELINE_MIN_HELIUS * 2) break;
+      if (counter.helius >= args.heliusCap - PIPELINE_MIN_HELIUS * 2) break;
       counted.push({ address: p.address, txCount: await heliusSignatureCount(heliusKey, p.address) });
     }
     const ranked = rankCandidates(counted);
+    writeFileSync(path.join(args.dir, "ranked.json"), JSON.stringify(ranked, null, 2));
     log(`rank: ${counted.length} counted, ${ranked.length} within 400 tx; top ${ranked
       .slice(0, 5)
       .map((r) => `${shortAddress(r.address)}=${r.txCount}`)
@@ -387,7 +395,7 @@ async function main(argv: readonly string[], env: Readonly<Record<string, string
     const { runLivePipeline } = await import("../lib/report/demo-bake");
     const scored: ResultLine[] = [];
     for (const candidate of ranked) {
-      const nearCap = HELIUS_CAP - counter.helius < PIPELINE_MIN_HELIUS || CG_CAP - counter.coingecko < PIPELINE_MIN_CG;
+      const nearCap = args.heliusCap - counter.helius < PIPELINE_MIN_HELIUS || args.cgCap - counter.coingecko < PIPELINE_MIN_CG;
       if (nearCap) {
         stopReason = "budget cap (not enough left for another wallet)";
         break;

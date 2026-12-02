@@ -1,4 +1,4 @@
-# Wallet scout (partial, no shortlist yet)
+# Wallet scout (partial, still no shortlist)
 
 Status: **wip**. The script and ranking are built and tested; the first live run found no pipeline candidates because
 of a bug in the transaction-count check (fixed afterward, not yet re-run). No wallet has been scored, so there is no
@@ -37,3 +37,26 @@ SCOUT_LIVE=1 pnpm exec tsx --conditions=react-server scripts/scout-wallets.ts
 preferred wallets within the remaining budget (about 222 CoinGecko, 72 Helius; roughly 3 wallets). Results append to
 `data/cache/scout/results.jsonl` with moments and figures; then fill the shortlist here. Strangers' wallets: show short
 addresses only, and check each on an explorer for exchange/bot/celebrity labels before baking.
+
+## Second run (lane wallet-scout-2): budget spent, no shortlist
+Run with `--cg-cap 80 --helius-cap 80` (new flags, caps now per run). Spent **CoinGecko 70 of 80, Helius 1 of 80**; 16 cache hits
+(the 8 Helius counts and discovery). Fewer than the 30 CoinGecko calls one pipeline run needs remained, so the script stopped
+before scoring any wallet. No wallet has a counterfactual of kind "missed" checked, no label check was made, and nothing here
+recommends a wallet.
+
+Why the budget went: the bot probe URL carried `now` to the second, so the 70 probe responses from run 1 never matched the cache
+and were bought again. Fixed: probe windows now start at the UTC day floor (`dayFloor`, tested), so a rerun on the same UTC day
+re-spends nothing. Run 2 itself was on a different `now`, so its 70 responses are cached under a URL that cannot be rebuilt;
+the next run pays the 70 probes once more (use `--cg-cap` of at least 150), and from then on they are cached. The script now also writes
+`data/cache/scout/ranked.json` (address and 2026 signature count) right after ranking, so the addresses are no longer lost.
+
+Counts seen in run 2 (short addresses only): Gdax...X8x1=87, 5Lkz...ur3f=49, FjYg...eW9C=130, HfzG...YgMS=24 (thin),
+Ehg6...Pfj9=171, one more in band; a ninth wallet was counted from the cache. These are candidates only.
+
+## Resume (recommended next run)
+```
+cd /Users/cube/casa/solana-wrapped && set -a && source .env && set +a && \
+SCOUT_LIVE=1 pnpm exec tsx --conditions=react-server scripts/scout-wallets.ts --cg-cap 220 --helius-cap 80
+```
+Expect about 70 CoinGecko for probes plus about 60 per scored wallet (2 wallets in this cap). Then per shortlisted wallet:
+confirm one "missed" row against cached CoinGecko OHLCV and check one public explorer label page (record "no label" or the label).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findCover, rankCandidates, scoreMoments, selectForHelius, txBand } from "../../scripts/scout-wallets";
+import { dayFloor, findCover, rankCandidates, scoreMoments, selectForHelius, txBand } from "../../scripts/scout-wallets";
 
 describe("txBand", () => {
   it("bands by transaction count", () => {
@@ -82,5 +82,14 @@ describe("findCover", () => {
     const cover = findCover(wallets.map((w) => ({ ...w, moments: [...w.moments] })));
     expect(cover?.map((w) => w.address)).toEqual(["a", "b", "c"]);
     expect(findCover([{ address: "a", moments: ["missed"] }])).toBeNull();
+  });
+});
+
+describe("dayFloor", () => {
+  it("is stable within a UTC day so cached probe URLs repeat", () => {
+    const start = Date.UTC(2026, 11, 1) / 1000;
+    expect(dayFloor(start + 5)).toBe(start);
+    expect(dayFloor(start + 86399)).toBe(start);
+    expect(dayFloor(start + 86400)).toBe(start + 86400);
   });
 });
