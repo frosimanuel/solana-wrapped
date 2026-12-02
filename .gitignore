@@ -56,3 +56,8 @@ data/cache/
 
 # Rendered share-card PNGs from scripts/render-card.ts
 data/cards/
+
+# demo recordings stay out of the repo (unlisted YouTube), see docs/plans/demo-video.md
+docs/media/demo/*.mp4
+docs/media/demo/*.mov
+docs/media/demo/*.wav
