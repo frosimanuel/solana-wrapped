@@ -9,6 +9,14 @@ Lanes still in flight at handover (do not double-assign their files): `wallet-sc
 `readme-refresh` (`README.md`), `slide-model-7`, `card-reskin`, `a11y-parts`. Wait for each one's commit before
 starting the lane below that owns the same file.
 
+Update 02:45 UTC Dec 2 (Opus orchestrator). Lanes 1, 2, 4 and 7 are done; lane 3 landed its motion and red fixes
+(`11e8053`, `5fce765`, `f4880ee`) and was split in two, now running: `deck-slides` (the 7 slides, `components/ui/**`,
+`app/globals.css`, `lib/motion/**`) and `deck-states` (`states.tsx`, `ReportRunner.tsx`, `lib/slides/report-client.ts`,
+`app/dev/states/`, and the state and error entries of `lib/slides/copy.ts`). Also running: `landing-parts`
+(`components/landing/**`, `LandingForm.tsx`, `app/page.tsx`), `scout-widen` (the scout script, its test and doc), and
+`connect-guard` (`tests/components/wallet/connect-flow.test.tsx`). Lane 5 `percentile-swap` must wait for the
+`deck-states` commit before it edits `lib/slides/copy.ts`. Lane 6 waits for `scout-widen` to report qualifying wallets.
+
 Orchestrator steps between lanes (not lanes): push `main` after lane 1 is green; set Vercel env vars named in a
 lane's report; tick the finish map with the commit hash after an independent check.
 
