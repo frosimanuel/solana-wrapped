@@ -5,6 +5,11 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Deploy blocked (02:05 UTC Dec 2).** The Vercel build for `b9dca3e` failed: `next build` typechecks the whole repo
+(tsconfig includes `**/*.ts`), and `tests/lib/slides/view-model.test.ts` has 17 type errors. Production still serves
+`edd78a3`. A red typecheck anywhere, tests included, blocks every deploy. Lane `unblock-deploy` is fixing it; the
+orchestrator pushes when `pnpm typecheck` and `pnpm build` exit 0 locally.
+
 Handoff (D-028). Wave 6 ran fifteen lanes from 01:30 to 02:10 UTC on Dec 2 and landed: per-buy SOL and dodged
 counterfactuals with re-baked fixtures (`e25bbc1`), the 7-slide deck model as wip (`d3f749a`), motion module
 (`d56f498`), wallet flow (`3eab028`), placeholder-percentile guard on baked reports (`731b76e`), smoke:prod 10/10
@@ -43,7 +48,7 @@ when" note per group (VISION 2026-12-02 01:20 UTC). Nothing is listed here twice
   why-both v2; wallet connect (`2d40355`); VISION entry for the finish map (`b94981e`)
 - 2026-12-01 · Wave 2 verified and committed: job pipeline `24a78f4`, Helius stages `e04d2ad`,
   graveyard/totals/percentile `43da529`, slides `fd140b8`, pricing `be43ebc` (450 tests).
-- 2026-12-01 · Finish map (626 lines) and demo video plan (`docs/demo/`, 4 files, 2:30 script); D-014
+- 2026-12-01 · Finish map (626 lines) and demo video plan (`docs/demo/`, 4 files, 2:30 script; superseded by `docs/plans/demo-video.md`, removed in `d7ec11a`); D-014
   (`571584b`).
 - 2026-12-01 · Wave 3 verified and committed: attribution D-015 + official logo `678b9db`, server wiring
   `37b6f88`, OG/Twitter image `0ea261e`, UI wiring, docs sync and README draft. Whole repo after wave 3:
@@ -68,7 +73,7 @@ when" note per group (VISION 2026-12-02 01:20 UTC). Nothing is listed here twice
 | 2026-12-01 | general-purpose ×5 | Wave 2 lanes | 5 commits, 5 reports, 450 tests total |
 | 2026-12-01 | fast-worker `port-helius-tests` | Port old client tests to the new API | 7 → 7 tests, green |
 | 2026-12-01 | general-purpose `finish-map` | Master plan | `docs/plans/2026-12-02-finish-map.md`, 11 contradictions listed |
-| 2026-12-01 | general-purpose `demo-video` | Script, storyboard, recording plan, checklist | `docs/demo/`, 289 lines |
+| 2026-12-01 | general-purpose `demo-video` | Script, storyboard, recording plan, checklist | `docs/demo/`, 289 lines (removed in `d7ec11a`) |
 | 2026-12-01 | general-purpose `wiring-server` | Real stages, demo reports, bake, route contract | 9 new test files, 588 tests at its end |
 | 2026-12-01 | general-purpose `ui-wiring` | Poll loop, landing, share, connect chip, layout | lint 0, smoke build left to orchestrator |
 | 2026-12-01 | general-purpose `og-card` | OG/Twitter image, card model, fonts, PNG review | 33 tests, 3 PNGs reviewed |

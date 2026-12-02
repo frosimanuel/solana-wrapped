@@ -191,3 +191,12 @@ Context: one opus reviewer (`state-review`) audits the whole state, decides wher
 writes the handoff (`.claude/handoffs/2026-12-02-orchestrator-handoff.md`), D-023 to D-028 and the waiting doc, tells
 every running lane to commit (partial work as `wip(<lane>):`) and pushes `main`. From about 02:15 UTC a new session
 (Opus orchestrating, Sonnet workers) continues from those files (D-028).
+
+### 2026-12-02 (about 02:05 UTC) — Opus orchestrates from here
+> seguimos con opus acá ahora orquestando
+
+Context: cube switched this same session to Opus (`claude-opus-5-5`) right after the handoff package landed (`b9dca3e`).
+The session keeps the orchestrator role under D-028 and runs from the handoff file and `docs/plans/next-lanes.md`.
+First finding on taking over: the Vercel build for `b9dca3e` failed on the 17 type errors in
+`tests/lib/slides/view-model.test.ts` (`next build` typechecks every `*.ts` in the repo, tests included), so
+production still serves `edd78a3`.
