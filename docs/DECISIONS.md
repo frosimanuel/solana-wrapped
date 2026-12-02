@@ -427,6 +427,30 @@ state's fallback action reads "Try an example wallet" (`lib/slides/copy.ts`). Th
 (this one failed, try that one). The verb carries that difference in two words.
 **Rules out.** Forcing one label across both places for consistency's sake; a third variant.
 
+## D-032 · 2026-12-02 · Fill the percentile punchline gaps in content; Rule 1 stays
+**Decision.** Every band of `percentile.bestTopPct` (≤1, ≤10, 10–25, 25–40, 40–60, 60–75, ≥75) gets at least one warm
+and one non-warm line, plus neutral fallbacks for the percentile pool; `skipFallback` comes off the percentile slide.
+A punchline that names a rank uses the same phrase and rounded number as the slide's `rankText` ("Top X%" up to 25,
+"Ahead of N%" beyond). The empty card line is diagnosed and fixed or proven intended. Lane `punchline-gaps`.
+**Why.** Lane 6's dry runs of five real wallets (Dec 2) gave an empty percentile line every time: the what-if slide
+always opens warm, every top-band percentile line was warm, Rule 1 blocked them, and the pool had no neutral fallback
+(the rule's own escape). FKey (Top 18%) and 28K (Top 16%) matched no template at all. The lead example wallet ranks
+Top 3% and said nothing about it.
+**Rules out.** Softening Rule 1 (tone variety is the point of the deck); hand-editing `templates.generated.ts`;
+a punchline rank that disagrees with the slide by a rounding step.
+
+## D-033 · 2026-12-02 · Lead example wallet is mihao; bake through `pnpm demo:bake`
+**Decision.** The third baked example is `5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ`: the engine shows its sell of
+mihao on 2026-11-10 at 12.2x and $9,672 missed (same figures as the scout), real content on all 7 slides, Top 3% on
+volume against the 300-wallet sample. FKey and 28K are re-baked with it. The bake runs the production path
+(`pnpm demo:bake`), not lane 6's cache-reusing scratch script, after `whatif-polish-2` and `punchline-gaps` land.
+**Why.** Bot check set before the numbers (bot if ≥40 trades per active day, ≥25% sub-minute round trips, or ≥200
+active days): mihao 10.3 per day, 1% sub-minute, 62 days, passes. SIDOOR (`ESzv…UWs5`) fails on rate (43.9). SI
+(`DM5C…4fWq`, 183 tokens, 32 qualifying sells) passes the thresholds but keeps a bot flag open, so it is skipped.
+Baked fixtures store rendered punchline text, so baking before the rounding and punchline fixes would freeze old text.
+The production path costs an estimated ≤250 CoinGecko and ≈90 Helius calls, inside the lane budget (1,500 / 300).
+**Rules out.** SIDOOR or SI as the lead; writing fixtures from a scratch script that production never runs.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
