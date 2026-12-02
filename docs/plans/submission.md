@@ -58,7 +58,7 @@ Chosen description: **2A**, trimmed to the limit. 2B is the paste for the CoinGe
 
 Notes. There is no one-liner C. The percentile slide is hidden (D-036: the sample is under `MIN_SAMPLE_SIZE`, 100
 wallets, after the dust rule), so no variant and no sentence in this file claims a rank. A rank claim returns only if
-the sample reaches 100 wallets and production shows the slide. On 2026-12-02 production still served the rank (`hidden: false` in `/api/report/<wallet>`) until the D-036 rebuild is live; re-check on Dec 14. A is the fallback if B reads too dry on the form.
+the sample reaches 100 wallets and production shows the slide. Live since `83ec36b` (2026-12-02, honesty check 1b passes on all three baked wallets); re-check on Dec 14. A is the fallback if B reads too dry on the form.
 
 Counts are from a script on the stripped text; re-run on the final strings and keep each at or under 119.
 
@@ -89,14 +89,14 @@ Solana Wrapped turns a wallet's 2026 into a short deck, and every price and ever
 
 What CoinGecko drives: the daily USD price of every token the wallet traded, from onchain OHLCV, including long-tail mints with no coin page (true today); the SOL price for the whole year in one market_chart/range call (true today); token info and pump.fun graduation dates (true today); and each dead token's death date, defined as the last day candle with volume at or above $100 (true today). A report cost 17, 32 and 133 CoinGecko calls on the three baked wallets (`calls.coingecko` in `fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.meta.json`, `28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.meta.json` and `5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.meta.json`) (true today). Calls are cached by token and day (true today).
 
-Where it fell short, we measured it. Wallet trades missed 8 of 13 pump.fun swaps on one wallet and 7 of 210 Jupiter hops on another (true today). So Helius builds the trade list and CoinGecko prices it (true today). The write-up has 11 ranked requests; four have payload sketches and the top one has a measured saving (34 of 49 calls, `docs/research/why-both.md` section 5) (true today). A script that diffs the two providers on any wallet exists (`pnpm compare:coverage <wallet>`, `scripts/compare-coverage.ts`) (true today).
+Where it fell short, we measured it. Wallet trades missed 22 of 55 pump.fun swaps on one wallet and 1 of 15 on another (true today). So Helius builds the trade list and CoinGecko prices it (true today). The write-up has 11 ranked requests; four have payload sketches and the top one has a measured saving (34 of 49 calls, `docs/research/why-both.md` section 5) (true today). A script that diffs the two providers on any wallet exists (`pnpm compare:coverage <wallet>`, `scripts/compare-coverage.ts`) (true today).
 
 Every slide and card carries "Powered by CoinGecko API" with the logo, linked (by Dec 11). Every number has a provenance drawer: endpoint, cost-basis method, window (true today).
 
 Read it: docs/research/why-both.md in the repo.
 ```
 
-Stripped: 209 words (counted).
+Stripped: 207 words (counted).
 
 ## 3. "Why both CoinGecko and Helius" paragraph (80 words, for the description)
 
@@ -105,10 +105,10 @@ Source: `docs/research/why-both.md` sections 2 and 4. All figures are measured t
 With tags:
 
 ```
-Why both providers: CoinGecko prices everything, Helius lists everything (true today). In our probes CoinGecko's wallet trades caught 5 of 13 pump.fun swaps on one wallet and missed 7 of 210 Jupiter hops on another, and report buy amounts without fees (true today). Helius returned every swap, with exact wallet-side amounts (true today). Helius has no price history at all (true today). So Helius builds the trade list, CoinGecko supplies every price and death date, and our write-up lists 11 ranked requests to CoinGecko; request 2, complete wallet trades, is the one that would let CoinGecko build the trade list alone (opinion, `docs/research/why-both.md` section 5) (true today).
+Why both providers: CoinGecko prices everything, Helius lists everything (true today). On two wallets we compared, CoinGecko's wallet trades caught 33 of 55 pump.fun swaps and 14 of 15, and report buy amounts without fees (true today). Helius listed every swap CoinGecko had, with wallet-side amounts (true today). Helius has no price history at all (true today). So Helius builds the trade list, CoinGecko supplies every price and death date, and our write-up lists 11 ranked requests to CoinGecko; request 2, complete wallet trades, is the one that would let CoinGecko build the trade list alone (opinion, `docs/research/why-both.md` section 5) (true today).
 ```
 
-Stripped: 79 words (counted).
+Stripped: 74 words (counted).
 
 Honesty notes on this paragraph:
 - It says "in our probes" and "on one wallet", as `why-both.md` does. It does not say CoinGecko "misses pump.fun" (D-009 correction on record).
