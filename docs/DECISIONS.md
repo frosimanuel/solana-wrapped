@@ -267,3 +267,19 @@ and `/verify` (which needed an `origin` remote).
 **Rules out.** An org account, a private repo flipped public later, a different name if `solana-wrapped` were
 taken (stop and ask instead), any workflow file, and any history rewrite: a key found later means rotating the
 key, not rewriting `main`.
+
+## D-018 · 2026-12-01 · Three numeric definitions fixed before any number goes on a slide
+**Decision.** (1) "If you had held SOL": for each buy paid in SOL, counterfactual value = boughtUsd × (solTo /
+solFrom − 1), where solFrom is the SOL/USD daily point on the buy day and solTo the daily point on the sell day,
+or on the as-of date while still held; source `coins/solana/market_chart/range`; the slide carries the provenance
+line "SOL/USD daily prices from CoinGecko". (2) Tips: detection is not implemented, so the value is always 0 and no
+tip line is ever rendered; any tip stat is gated on a positive value and the copy doc marks it optional.
+(3) Credits: user-facing copy says "N CoinGecko API calls", never "credits", until cube's dashboard delta confirms
+the per-call cost; the internal budget keeps counting calls, and every live run on Dec 1 and 2 is logged with its
+exact call count and UTC window so the dashboard delta can confirm or refute one credit per call.
+**Why.** The finish map (D-014) listed the three as open before the numbers reach a slide; the metric spec's formula
+is the one the lanes implemented; a "0 tips" line reads as a bug to a consumer-track judge; CLAUDE.md requires
+provenance on every shown number and forbids claiming a cost we have not seen on the dashboard.
+**Rules out.** A SOL counterfactual priced at hourly or trade-time resolution (no price-at-timestamp endpoint,
+daily points are what we can source and show); rendering tips at all while detection is absent; the word
+"credits" anywhere a user can read it.

@@ -94,3 +94,14 @@ Context: answers the "GitHub: personal account or org? Public from day one?" que
 reading: one public repo named `solana-wrapped` on the personal `gh` account, created by a subagent after a
 full-history secret scan, `main` pushed as is, no GitHub Actions workflows (minutes cost money). Public from the
 first push means the whole history is public, so the scan runs before `gh repo create`, never after.
+
+### 2026-12-01 — keep going deep
+
+> segui avanzando a fondo con todo lo que falta
+> cuantos subagentes tenes trabajando?
+
+Context: no agent was running (the GitHub one had reported). Orchestrator reading: launch the next finish-map
+wave in parallel, every lane that has no file conflict with another: live smoke on two real wallets and the demo
+bake, the Vercel + Upstash skeleton deploy (Hobby and free tiers only), the sampler day-3 measurements (no full
+run until the daily quota is known), the small follow-ups with the three numeric definitions (D-018), and the
+README `TODO(verify)` markers. Still gated: the full sampler run, AWS (cube starts it), cNFT (Dec 10 go/no-go).
