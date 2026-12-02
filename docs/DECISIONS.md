@@ -419,6 +419,14 @@ product promises real numbers. The cap bug is real: on 44S7 the top token by dol
 **Rules out.** Lowering `MIN_PARTIAL_DAYS` for fresh-token regrets; reading intraday highs for the miss (closes only);
 baking a lead demo wallet from the scout's claim alone.
 
+## D-031 · 2026-12-02 · Two example-wallet labels, by place
+**Decision.** The landing link reads "See an example wallet" (`components/slides/LandingForm.tsx:64`); every error
+state's fallback action reads "Try an example wallet" (`lib/slides/copy.ts`). The docs follow each location
+(`docs/design/ux-flows.md`, `docs/design/landing.md`, commits `cf71c9c`, `da64ad7`).
+**Why.** On the landing the example is an offer next to the main action (look first); on an error it is a recovery
+(this one failed, try that one). The verb carries that difference in two words.
+**Rules out.** Forcing one label across both places for consistency's sake; a third variant.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

@@ -111,6 +111,8 @@ G5L1 one sell (3.59x, $274; an outlier price 1.42e-5 vs the wallet's 1.2e-4 to 1
 traded by count, so it got no series and its $794 sell became `no-price-history`. 20 of the top 25 mints by USD have
 a series, so the cap drops high-value tokens that were traded few times. Test: `tests/lib/report/pricing/missed-audit.test.ts`
 (`it.fails`, passes as an expected failure while the bug exists).
+**Fixed in `5149fb1`** (D-030): `chooseMints` ranks by traded USD (cash leg of each swap), then count, then mint;
+the test is now a plain `it`.
 
 Note: even if geeg had been priced, the 12-01 sell is 1 day old and would still be `too-recent`.
 

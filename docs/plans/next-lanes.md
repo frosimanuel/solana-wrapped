@@ -21,6 +21,12 @@ sampler finished at N = 300 (`data/cache/percentile-sample.local-300.json`); the
 Queued: `whatif-polish` after lane 5 (shares `view-model.ts` and `copy.ts`): the hero difference and the two rows must
 add up on screen ($238 vs -$237 and +$0.28), the SOL figure drops from display to headline size so the counterfactual
 stays the one giant thing (style.md: one idea per screen). Lane 6 after the Dec 3 UTC Fk42 engine check and the scout run.
+Done since: `mint-rank-fix` (`5149fb1`, verified: `AssetAmount.amount` is the human decimal, 5 targeted tests green),
+`docs-reconcile` (`cf71c9c`, `da64ad7`; D-031). Leftover for a small docs lane (`ux-flows-leftovers`, haiku, owns
+`docs/design/ux-flows.md` only): "Connect a wallet" is not a code label (1.2, 3.1); the 1.2 footer copy differs from
+`components/landing/Landing.tsx:40`; the 1.2 "Paste" button does not exist; 3.3 bodies for BUDGET_EXHAUSTED,
+WALLET_TOO_LARGE and JOBS_UNAVAILABLE differ from `copy.ts`; 3.3 asks for an `offline` case that already exists;
+loading icons in 1.3, 6 and 7; the R2 risk paragraph describes the old retry. Copy the code strings verbatim.
 
 **Update 02:50 UTC Dec 2 (after `06ccbfa` went live).** Running, with disjoint owned paths and the shared dev server on
 port 3100 (orchestrator stops it when the three UI lanes report):
