@@ -2,11 +2,11 @@
 // The real run (SAMPLE_LIVE=1 + COINGECKO_API_KEY) belongs on the AWS dev server after plan review (D-005).
 // Usage: tsx scripts/sample-wallets.ts [--out path] [--max-calls n] [--as-of YYYY-MM-DD]
 //          [--target kept-wallets] [--candidates n] [--wallet-log path.jsonl]
-//          [--cache-dir dir] [--daily-cap n | SAMPLE_DAILY_CAP=n] [--rps n]
+//          [--offline] [--cache-dir dir] [--daily-cap n | SAMPLE_DAILY_CAP=n] [--rps n]
 // Live runs are resumable: every request is cached on disk under --cache-dir (default data/cache/sampler), so a
 // restart re-spends nothing, and a per-UTC-day call ledger in the same directory enforces the daily cap.
 import { execSync } from "node:child_process";
-import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { TOKEN_CALL_CAP, SAMPLE_CALL_CAP } from "../lib/report/percentile/constants";
@@ -20,7 +20,10 @@ import {
   createLiveApi,
   DEFAULT_PLAN,
   runSampler,
+  SamplerCapReached,
+  writeFileAtomic,
   withCache,
+  type CgSampleApi,
   type KvStore,
   type WalletLogLine,
 } from "../lib/report/percentile/sampler";
@@ -29,6 +32,31 @@ export interface CliDeps {
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly fetchImpl?: (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
   readonly write: (line: string) => void;
+  /** Aborts the run cleanly (SIGINT and SIGTERM in the direct run): the current wallet finishes, the artifact is written. */
+  readonly signal?: AbortSignal;
+}
+
+/** Offline mode: any request that is not already in the cache ends the run with stop reason "cache-miss". */
+function createOfflineApi(): CgSampleApi {
+  function miss(): never {
+    throw new SamplerCapReached(0, "cache-miss");
+  }
+  return { listPools: miss, poolTradeAddresses: miss, walletTrades: miss, tokenOhlcvDay: miss };
+}
+
+function readLoggedWallets(file: string): Set<string> {
+  const seen = new Set<string>();
+  if (!existsSync(file)) return seen;
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    if (line.trim() === "") continue;
+    try {
+      const wallet = (JSON.parse(line) as { wallet?: unknown }).wallet;
+      if (typeof wallet === "string") seen.add(wallet);
+    } catch {
+      // A torn last line from a kill is skipped.
+    }
+  }
+  return seen;
 }
 
 const DEFAULT_AS_OF = "2026-12-01";
@@ -56,7 +84,8 @@ function gitSha(): string {
 }
 
 export async function main(argv: readonly string[], deps: CliDeps): Promise<number> {
-  const live = deps.env.SAMPLE_LIVE === "1";
+  const offline = argv.includes("--offline");
+  const live = deps.env.SAMPLE_LIVE === "1" && !offline;
   const asOf = argValue(argv, "--as-of") ?? DEFAULT_AS_OF;
   const plan = budgetPlan(DEFAULT_PLAN);
   const maxCallsArg = argValue(argv, "--max-calls");
@@ -86,9 +115,9 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
     return 1;
   }
   const cacheDirArg = argValue(argv, "--cache-dir");
-  const cacheDir = cacheDirArg ?? (live ? DEFAULT_CACHE_DIR : undefined);
+  const cacheDir = cacheDirArg ?? (live || offline ? DEFAULT_CACHE_DIR : undefined);
   const walletLogPath = argValue(argv, "--wallet-log");
-  const defaultOut = live ? "data/percentile-sample.json" : "data/cache/percentile-sample.dry-run.json";
+  const defaultOut = live || offline ? "data/percentile-sample.json" : "data/cache/percentile-sample.dry-run.json";
   const out = argValue(argv, "--out") ?? defaultOut;
 
   let apiKey = "";
@@ -105,7 +134,10 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
     return 1;
   }
 
-  deps.write(live ? "LIVE RUN" : "DRY RUN (fixtures, 0 network calls)");
+  let modeLabel = "DRY RUN (fixtures, 0 network calls)";
+  if (live) modeLabel = "LIVE RUN";
+  if (offline) modeLabel = "OFFLINE REPLAY (cache only, 0 network calls)";
+  deps.write(modeLabel);
   deps.write(`as of ${asOf}; per-wallet cap ${SAMPLE_CALL_CAP}; token cap ${TOKEN_CALL_CAP}; --max-calls ${maxCalls}`);
   deps.write("Budget plan (max case, spec section 5):");
   for (const s of plan.stages) deps.write(`  ${s.stage.padEnd(18)} ${String(s.maxCalls).padStart(7)}  ${s.basis}`);
@@ -116,17 +148,21 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
     live && dailyCap !== undefined && cacheDir !== undefined ? createCallLedger({ dir: cacheDir, dailyCap }) : undefined;
   const innerFetch = deps.fetchImpl ?? ((input: string | URL | Request, init?: RequestInit) => fetch(input, init));
   const countedFetch = ledger === undefined ? innerFetch : createLedgerFetch(innerFetch, ledger);
-  const base = live ? createLiveApi(apiKey, maxCalls, countedFetch, rps) : createFixtureApi(windows[0]!.from);
+  let base: CgSampleApi;
+  if (offline) base = createOfflineApi();
+  else if (live) base = createLiveApi(apiKey, maxCalls, countedFetch, rps);
+  else base = createFixtureApi(windows[0]!.from);
   const memory = new Map<string, string>();
   const cacheStore: KvStore = cacheDir === undefined ? memory : createDiskStore(cacheDir);
   const api = withCache(base, cacheStore);
   if (ledger !== undefined) deps.write(`daily cap ${ledger.dailyCap} calls (UTC day), already used today ${ledger.usedToday()}; cache ${cacheDir}`);
-  if (walletLogPath !== undefined) {
-    mkdirSync(path.dirname(path.resolve(walletLogPath)), { recursive: true });
-    writeFileSync(walletLogPath, "");
-  }
+  // The wallet log is append-only: never truncated, and a replayed wallet that is already in it is not logged twice.
+  const loggedWallets = walletLogPath === undefined ? new Set<string>() : readLoggedWallets(walletLogPath);
+  if (walletLogPath !== undefined) mkdirSync(path.dirname(path.resolve(walletLogPath)), { recursive: true });
   function onWallet(line: WalletLogLine): void {
-    if (walletLogPath !== undefined) appendFileSync(walletLogPath, `${JSON.stringify(line)}\n`);
+    if (walletLogPath === undefined || loggedWallets.has(line.wallet)) return;
+    loggedWallets.add(line.wallet);
+    appendFileSync(walletLogPath, `${JSON.stringify(line)}\n`);
   }
   const targetCandidates = candidatesArg ?? (target === undefined ? DEFAULT_PLAN.targetCandidates : target * CANDIDATES_PER_KEPT);
 
@@ -144,18 +180,25 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
     scriptGitSha: gitSha(),
     method: live ? "coingecko-wallet-trades-v1" : "dry-run-fixtures",
     generatedAt: new Date().toISOString().slice(0, 10),
+    signal: deps.signal,
+    onCheckpoint: (artifact, kept) => {
+      writeFileAtomic(out, `${JSON.stringify(artifact, null, 2)}\n`);
+      deps.write(`checkpoint: kept ${kept}; artifact ${out}`);
+    },
     onProgress: (p) => {
       if (p.kept % 50 === 0) deps.write(`progress: probed ${p.probed}, kept ${p.kept}, calls ${p.calls}`);
     },
   });
 
-  mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
-  writeFileSync(out, `${JSON.stringify(result.artifact, null, 2)}\n`);
+  writeFileAtomic(out, `${JSON.stringify(result.artifact, null, 2)}\n`);
   const logPath = `${out}.log.json`;
+  let modeLabelShort = "dry-run";
+  if (live) modeLabelShort = "live";
+  if (offline) modeLabelShort = "offline";
   const log = {
-    mode: live ? "live" : "dry-run",
+    mode: modeLabelShort,
     networkCalls: live ? result.log.totalCalls : 0,
-    simulatedCalls: live ? 0 : result.log.totalCalls,
+    simulatedCalls: live || offline ? 0 : result.log.totalCalls,
     stoppedByCap: result.log.stoppedByCap,
     stopReason: result.log.stopReason,
     targetKept: target ?? null,
@@ -167,7 +210,7 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
     callsByEndpoint: result.log.callsByEndpoint,
     counts: result.artifact.counts,
   };
-  writeFileSync(logPath, `${JSON.stringify(log, null, 2)}\n`);
+  writeFileAtomic(logPath, `${JSON.stringify(log, null, 2)}\n`);
 
   deps.write(`${log.networkCalls} network calls, ${log.simulatedCalls} simulated; stopped by cap: ${log.stoppedByCap}`);
   deps.write(`sample size ${result.artifact.sampleSize}; artifact ${out}; log ${logPath}`);
@@ -176,7 +219,15 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
 
 const isDirectRun = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isDirectRun) {
-  main(process.argv.slice(2), { env: process.env, write: (l) => console.log(l) }).then(
+  const controller = new AbortController();
+  function onSignal(name: string): void {
+    if (controller.signal.aborted) process.exit(130);
+    console.log(`${name} received: finishing the current wallet, then writing the artifact (send again to force quit)`);
+    controller.abort();
+  }
+  process.on("SIGINT", () => onSignal("SIGINT"));
+  process.on("SIGTERM", () => onSignal("SIGTERM"));
+  main(process.argv.slice(2), { env: process.env, write: (l) => console.log(l), signal: controller.signal }).then(
     (code) => process.exit(code),
     (error: unknown) => {
       console.error(error instanceof Error ? error.message : "sampler failed");

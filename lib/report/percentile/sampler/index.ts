@@ -1,4 +1,5 @@
 export * from "./artifact";
+export * from "./atomic-write";
 export * from "./collect";
 export * from "./disk-store";
 export * from "./metrics";

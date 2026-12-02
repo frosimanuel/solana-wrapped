@@ -1,13 +1,16 @@
 import type { CgSampleApi, KvStore } from "./types";
 
-export type CapKind = "max-calls" | "daily-cap";
+export type CapKind = "max-calls" | "daily-cap" | "cache-miss";
 
 export class SamplerCapReached extends Error {
   constructor(
     readonly maxCalls: number,
     readonly kind: CapKind = "max-calls",
   ) {
-    super(kind === "daily-cap" ? `daily cap reached (${maxCalls} calls today)` : `--max-calls cap reached (${maxCalls})`);
+    let message = `--max-calls cap reached (${maxCalls})`;
+    if (kind === "daily-cap") message = `daily cap reached (${maxCalls} calls today)`;
+    if (kind === "cache-miss") message = "offline mode: request not in the cache";
+    super(message);
     this.name = "SamplerCapReached";
   }
 }

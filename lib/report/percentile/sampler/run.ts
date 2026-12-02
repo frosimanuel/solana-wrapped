@@ -25,6 +25,11 @@ export interface SamplerOptions {
   /** One call per probed wallet, after its verdict and (when kept) metrics. Feeds the per-wallet JSON-lines log. */
   readonly onWallet?: (line: WalletLogLine) => void;
   /** Called after each wallet with running counts (progress for the JSON log). */
+  /** Stop cleanly (finish the current wallet, then return the artifact) once this signal aborts. SIGINT and SIGTERM map here. */
+  readonly signal?: AbortSignal;
+  /** Called with a fresh artifact every `checkpointEvery` kept wallets, so a kill loses at most that many. */
+  readonly onCheckpoint?: (artifact: SampleArtifact, kept: number) => void;
+  readonly checkpointEvery?: number;
   readonly onProgress?: (p: { readonly probed: number; readonly kept: number; readonly calls: number }) => void;
 }
 
@@ -42,7 +47,7 @@ export interface WalletLogLine {
   readonly deadTokenPct: number | null;
 }
 
-export type StopReason = "kept-target" | "max-calls" | "daily-cap" | "candidates-exhausted";
+export type StopReason = "kept-target" | "max-calls" | "daily-cap" | "cache-miss" | "aborted" | "candidates-exhausted";
 
 export interface RunLog {
   readonly stopReason: StopReason;
@@ -70,6 +75,7 @@ export async function runSampler(baseApi: CgSampleApi, options: SamplerOptions):
   let probed = 0;
   let truncated = 0;
   let stoppedByCap = false;
+  let aborted = false;
   let stopReason: StopReason = "candidates-exhausted";
   const keptTarget = options.keptTarget;
   let candidatesFound = 0;
@@ -81,6 +87,40 @@ export async function runSampler(baseApi: CgSampleApi, options: SamplerOptions):
   const volumeUsd: number[] = [];
   const deadTokenPct: number[] = [];
   const keptAddresses: string[] = [];
+
+  function buildArtifact(): SampleArtifact {
+    const metricsHidden = tokens.exceeded || deadTokenPct.length === 0;
+    return {
+      version: 1,
+      collectedAt: options.generatedAt,
+      method: options.method,
+      sampleSize: trades.length,
+      asOf: options.asOf,
+      window: { from: YEAR_START_ISO, to: options.asOf },
+      scriptGitSha: options.scriptGitSha,
+      pools,
+      counts: {
+        seedRows,
+        candidates: candidatesFound,
+        probed,
+        droppedBot: dropped,
+        droppedInactive,
+        sampleSize: trades.length,
+        truncated,
+        tokenCalls: tokens.tokenCalls,
+        callsByEndpoint: counter.byEndpoint(),
+        constants: SAMPLER_CONSTANTS,
+      },
+      metrics: {
+        trades: sortedAscending(trades),
+        distinctTokens: sortedAscending(distinctTokens),
+        volumeUsd: sortedAscending(volumeUsd),
+        deadTokenPct: metricsHidden ? null : sortedAscending(deadTokenPct),
+      },
+      sampleSetSha256: sampleSetSha256(keptAddresses),
+      caveats: [...caveats(truncated)],
+    };
+  }
 
   try {
     counter.stage = "seed";
@@ -115,6 +155,10 @@ export async function runSampler(baseApi: CgSampleApi, options: SamplerOptions):
 
     for (const wallet of seeds.candidates) {
       if (keptTarget !== undefined && keptAddresses.length >= keptTarget) break;
+      if (options.signal?.aborted === true) {
+        aborted = true;
+        break;
+      }
       counter.stage = "bot-probe";
       const probe = await api.walletTrades(wallet, windows[0]!.from, windows[0]!.to, null);
       probed += 1;
@@ -149,47 +193,26 @@ export async function runSampler(baseApi: CgSampleApi, options: SamplerOptions):
       if (pct !== null) deadTokenPct.push(pct);
       logWallet(wallet, verdict, { truncated: fetched.truncated, trades: m.trades, distinctTokens: m.distinctTokens, volumeUsd: m.volumeUsd, deadTokenPct: pct });
       options.onProgress?.({ probed, kept: keptAddresses.length, calls: counter.total() });
+      const every = options.checkpointEvery ?? 10;
+      if (options.onCheckpoint !== undefined && keptAddresses.length % every === 0) {
+        options.onCheckpoint(buildArtifact(), keptAddresses.length);
+      }
     }
-    stopReason = keptTarget !== undefined && keptAddresses.length >= keptTarget ? "kept-target" : "candidates-exhausted";
+    const reachedTarget = keptTarget !== undefined && keptAddresses.length >= keptTarget;
+    if (aborted) stopReason = "aborted";
+    else if (reachedTarget) stopReason = "kept-target";
+    else stopReason = "candidates-exhausted";
   } catch (error) {
     const isCap = error instanceof SamplerCapReached || (error instanceof Error && error.name === "BudgetExceededError");
     if (!isCap) throw error;
     stoppedByCap = true;
-    stopReason = error instanceof SamplerCapReached && error.kind === "daily-cap" ? "daily-cap" : "max-calls";
+    stopReason = "max-calls";
+    if (error instanceof SamplerCapReached && error.kind === "daily-cap") stopReason = "daily-cap";
+    if (error instanceof SamplerCapReached && error.kind === "cache-miss") stopReason = "cache-miss";
   }
 
+  const artifact = buildArtifact();
   const stages = Object.entries(counter.byStage()).map(([stage, calls]) => ({ stage, calls }));
-  const metricsHidden = tokens.exceeded || deadTokenPct.length === 0;
-  const artifact: SampleArtifact = {
-    version: 1,
-    collectedAt: options.generatedAt,
-    method: options.method,
-    sampleSize: trades.length,
-    asOf: options.asOf,
-    window: { from: YEAR_START_ISO, to: options.asOf },
-    scriptGitSha: options.scriptGitSha,
-    pools,
-    counts: {
-      seedRows,
-      candidates: candidatesFound,
-      probed,
-      droppedBot: dropped,
-      droppedInactive,
-      sampleSize: trades.length,
-      truncated,
-      tokenCalls: tokens.tokenCalls,
-      callsByEndpoint: counter.byEndpoint(),
-      constants: SAMPLER_CONSTANTS,
-    },
-    metrics: {
-      trades: sortedAscending(trades),
-      distinctTokens: sortedAscending(distinctTokens),
-      volumeUsd: sortedAscending(volumeUsd),
-      deadTokenPct: metricsHidden ? null : sortedAscending(deadTokenPct),
-    },
-    sampleSetSha256: sampleSetSha256(keptAddresses),
-    caveats: [...caveats(truncated)],
-  };
 
   return {
     artifact,
