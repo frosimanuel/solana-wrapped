@@ -66,6 +66,7 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 10 | `video-rehearsal` | Dec 12 | sonnet |
 | 11 | `video-record` | Dec 13 | sonnet |
 | 12 | `final-scan` | Dec 14, on the commit that will be submitted | sonnet |
+| 13 | `whatif-hierarchy` | now (added after `4bc1621` went live) | sonnet |
 
 ---
 
@@ -531,3 +532,65 @@ next step (submit).
 
 ### Model
 sonnet
+
+## Lane 13: `whatif-hierarchy`
+
+Added by the Opus orchestrator after `4bc1621` went live.
+
+### Goal
+The what-if slide has no single dominant figure. `components/slides/WhatIfSlide.tsx:80` sets the hero sentence at
+28px, which is off the type scale in `docs/design/style.md` (display 96 or 128, headline 40, body 17, label 12, meta 13).
+The punchline under it carries the same weight, and the FKey hero wraps to 3 lines at 375. The amount also shows
+twice, in the hero sentence's meaning and again in the item row ("About $9,672 left behind").
+Restore style.md's rule "a number is a headline: the figure is the largest thing on the page, the sentence explains it
+below". With counterfactual items on the slide:
+- the top item's amount (left behind or avoided) is the one display figure (`HeroNumber`, display size, tabular, with
+  its unit);
+- the sentence that explains it sits under it at a size on the scale;
+- the item row stops repeating the amount, keeping only the token, the sell date and the multiple if the view has it;
+- the compact SOL section stays as it is;
+- the punchline sits at body size.
+Optionally, one meta line names the other dodged or missed items ("Also: X, Y"), with no extra figures.
+Without items, `DisplaySol` stays the display figure, unchanged.
+Also report, without fixing, every font size in `components/slides/**` that is off the scale.
+
+### Read first
+`docs/design/style.md` (all of it), `docs/design/motion.md`, `docs/design/screens.md` (what-if entry),
+`components/slides/WhatIfSlide.tsx`, `components/slides/HeroNumber.tsx`, `components/slides/SlideFrame.tsx`, and the
+what-if part of `lib/slides/view-model.ts`.
+
+### Owned paths
+- `components/slides/WhatIfSlide.tsx` and `tests/components/slides/what-if-slide.test.tsx`;
+- the what-if slide's view building in `lib/slides/view-model.ts`, only if the display figure needs a numeric field,
+  with `tests/lib/slides/view-model.test.ts`;
+- `docs/media/screens/what-if-*.png`.
+
+### Rules
+- Layout only. Do not change anything `selectDeck` reads, any punchline template or pool, or any rounding. The baked
+  reports store rendered punchline text, and this lane must not force a re-bake. If the design needs one of those
+  changes, stop and report.
+- Method from style.md: write the layout spec in words first, build second, screenshot third. Then list 5 things in
+  the screenshot that a default shadcn page also has, fix each, and repeat until the list is empty.
+- Screenshots at 375x812 and 1280x800 with headless Chrome, for every baked example wallet that has counterfactual
+  items. Use a dev server on port 3113 and kill it before reporting. No scroll at 375x812.
+- Accent at most once per screen, never on text under 40px. No em dashes, no nested ternaries, English only.
+- Never run git checkout, restore, mv, stash, reset or rebase. Commit only your owned paths with an explicit
+  `git add <paths>`, never `-A`. Do not push. Lane trailer: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+- Lane 6 (`bake-demo-wallets`) is rewriting `fixtures/report/**`, `lib/slides/demo.ts` and `app/page.tsx` at the same
+  time. Read them, never write them. A screenshot may show an older or newer fixture; that is fine.
+
+### Gates
+Run under `lockf -k /tmp/orca-heavy.lock`: `pnpm typecheck`, then `pnpm test` (full), then `pnpm lint`, each with its
+exit code, pwd and branch. Plus the per-file test counts before and after for every test file you touched.
+
+### Report format
+Under 350 words:
+- the commit sha;
+- the layout spec in words (5 lines at most);
+- the shadcn-defaults list from each round and what you fixed;
+- the screenshot paths;
+- the off-scale font sizes found in `components/slides/**` (file:line, size, which scale step it should be);
+- gate results and per-file counts.
+
+### Model
+sonnet.

@@ -5,20 +5,18 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Live at `bcee634` (Dec 2).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc exit 0; vitest
-exit 0, 107 files, 1019 tests (1017 passed, 2 expected failures in `tests/lib/design/contrast.test.ts`, 0 skipped);
-eslint exit 0. Vercel status for `bcee634` is success (Ready). `scripts/check-prod-honesty.sh` on production exits 0
-(13 PASS, 0 failed), including the percentile check on the FKey example.
-Live since `e3dd9fd`: the real 300-wallet percentile sample with provenance and caveats (lane 5: `a75481d`, `decc0fa`,
-`6cfa5ac`); ux-flows leftovers (`46b42a3`); the wallet scout anchored on real sells and measured by the counterfactual
-engine (`46a93eb`, D-030 2, shortlist in the lane 6 brief); what-if SOL rows that add up to the shown difference, with
-one display figure per screen (`bcee634`).
-Running: `whatif-polish-2` (compact SOL section beside counterfactuals, rows on one line at 375, no scroll at
-375x812, dev badge off in screenshots, and one rounded SOL difference shared by the slide, the `{vsSol}` punchline and
-the share card); `punchline-gaps` (D-032: percentile lines for every rank band and tone, the empty card line).
-Lane 6 phase A is done (D-033): mihao (`5FZf…ftiJ`) is the lead example, 12.2x and $9,672 missed through the engine,
-Top 3% on volume; SIDOOR fails the bot check, SI is skipped. Phase B, the real bake through `pnpm demo:bake`, starts
-after both running lanes land, because baked fixtures store rendered punchline text. Fk42 engine re-check stays optional (after Dec 3 UTC).
+**Live at `4bc1621` (Dec 2).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc exit 0; vitest
+exit 0, 109 files, 1086 tests (1084 passed, 2 expected failures in `tests/lib/design/contrast.test.ts`, 0 skipped);
+eslint exit 0. Vercel status for `4bc1621` is success (Ready). `scripts/check-prod-honesty.sh` on production exits 0
+(13 PASS, 0 failed).
+Live since `bcee634`: percentile punchlines for every rank band and tone, a neutral fallback, and a rank phrase that
+matches the slide (`8d7ad4c`, D-032); a compact SOL section beside the counterfactuals, with one rounded SOL difference
+shared by the slide, the `{vsSol}` punchline and the share card (`4bc1621`). The baked example reports still carry
+punchline text rendered before these two commits (no percentile line yet); lane 6 phase B re-bakes them.
+Running: lane 6 phase B (`bake-demo-wallets`, D-033): the real bake of mihao (`5FZf…ftiJ`, lead example), FKey and
+28K through `pnpm demo:bake`, the landing example link moved to mihao, and the `sampleSize: 1000` fix in
+`demo-report.json`; `whatif-hierarchy` (lane 13: one display figure on the what-if slide, type-scale audit of the deck).
+Fk42 engine re-check stays optional (after Dec 3 UTC).
 
 Handoff (D-028). Wave 6 ran fifteen lanes from 01:30 to 02:10 UTC on Dec 2 and landed: per-buy SOL and dodged
 counterfactuals with re-baked fixtures (`e25bbc1`), the 7-slide deck model as wip (`d3f749a`), motion module

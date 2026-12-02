@@ -123,3 +123,18 @@ Same method as above.
 
 Against `6cfa5ac`: per-file counts, before to after: `hero-number` 7 to 8, `what-if-slide` 0 to 2 (new),
 `view-model` 40 to 43, `scout-wallets` 13 to 24. No file lost tests.
+
+## 2026-12-02, commit `4bc1621` (orchestrator, export of HEAD)
+Same method as above.
+
+| Gate | Command | Exit | Result |
+|---|---|---|---|
+| typecheck | `tsc --noEmit -p tsconfig.json` | 0 | 0 errors |
+| tests | `vitest run` | 0 | 109 files, 1086 tests: 1084 passed, 2 expected failures (`tests/lib/design/contrast.test.ts`), 0 skipped |
+| lint | `eslint .` | 0 | clean |
+| deploy | Vercel status for `4bc1621` | success | Ready |
+| production | `scripts/check-prod-honesty.sh` | 0 | 13 PASS, 0 failed checks |
+
+Against `bcee634`: per-file counts, before to after: `deck` 7 to 7, `what-if-slide` 2 to 3, `parse-punchlines` 6 to 6,
+`percentile-gaps` 0 to 6 (new), `sol-figures` 0 to 5 (new). No file lost tests. The test total grows by 67 (61 + 5 + 1):
+`percentile-gaps` generates one test per rank band and previous tone in `for` loops, so its 6 call sites run 61 tests.
