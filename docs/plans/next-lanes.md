@@ -66,7 +66,8 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 10 | `video-rehearsal` | Dec 12 | sonnet |
 | 11 | `video-record` | Dec 13 | sonnet |
 | 12 | `final-scan` | Dec 14, on the commit that will be submitted | sonnet |
-| 13 | `whatif-hierarchy` | now (added after `4bc1621` went live) | sonnet |
+| 13 | `whatif-hierarchy` | done, `ab5cc37` | sonnet |
+| 14 | `deck-type-scale` | lane 6 phase B landed (keeps lane 6's final full-suite gate clean) | sonnet |
 
 ---
 
@@ -591,6 +592,67 @@ Under 350 words:
 - the screenshot paths;
 - the off-scale font sizes found in `components/slides/**` (file:line, size, which scale step it should be);
 - gate results and per-file counts.
+
+### Model
+sonnet.
+
+## Lane 14: `deck-type-scale`
+
+Added by the Opus orchestrator from lane 13's audit (`ab5cc37`).
+
+### Goal
+Every font size in the deck sits on the scale in `docs/design/style.md`: display 96 (128 when the figure is short),
+headline 40, body 17, label 12, meta 13. Lane 13 found these off the scale:
+- `components/slides/SlideFrame.tsx`, the punchline at `text-lg` (24px). Set it to body (`text-md`, 17px, extrabold)
+  on every slide, as the what-if slide already does, then remove the `punchlineClassName` prop that lane 13 added.
+- `components/slides/TradesSlide.tsx:7`, 48px. Use display if it is the screen's one figure, otherwise headline.
+- `components/slides/HeroNumber.tsx:23`, fit-down steps of 84, 60 and 44px for long figures.
+  - First, list which figures in the baked reports (`fixtures/report/*.json`) trigger each step at 375 and 1280.
+  - The preferred fix is a compact money format before stepping down (for example `$1.2M`), then 96, then 40.
+  - Never crop a figure and never wrap a figure onto two lines: a number the reader cannot read is worse than a smaller one.
+  - If compact formatting would change a figure that a punchline also states, stop and report. Punchline text is baked.
+- `components/slides/TokenChip.tsx:45`, 10px. Use label (12px).
+- Legacy aliases that resolve to scale values but are not scale names:
+  - `text-sm` (13px, meta) in `states.tsx:120,209` and `ShareActions.tsx:95`;
+  - `text-xs` (12px, label) in `states.tsx:193,194`;
+  - `text-xl` (40px, headline) in `states.tsx:170`.
+  Rename them to the scale tokens. Keep the aliases in `app/globals.css` only if other code still uses them; list it.
+Two what-if copy fixes from the lane 13 screenshots, layout only:
+- The compact SOL section's "SOL/USD daily prices from CoinGecko" repeats the slide's source line. Keep one.
+- "Also: Art" in the item row reads oddly when the symbol is a word. Make it plainly a list of tokens, for example
+  "Also sold: ART, X".
+
+### Read first
+`docs/design/style.md`, `docs/design/motion.md`, `components/slides/**`, `app/globals.css` (type tokens), and
+`docs/media/screens/what-if-FKey-375.png`.
+
+### Owned paths
+`components/slides/**`, `components/share/ShareActions.tsx`, `tests/components/slides/**`, `tests/components/share/**`,
+`docs/media/screens/*.png` for screens you re-shoot. `app/globals.css` only to drop an alias nothing uses.
+
+### Rules
+- Layout and type only. Do not change `lib/content/**`, `lib/slides/view-model.ts` punchline selection, templates or
+  rounding. Baked punchline text must stay valid without a re-bake.
+- Use style.md's method: spec in words, build, screenshot, then list 5 things a default shadcn page also has, and fix
+  each until the list is empty.
+- Screenshots: every slide for the lead example wallet (mihao, from `lib/slides/demo.ts`) at 375x812 and 1280x800.
+  Nothing scrolls at 375x812 and every row stays on one line at 375. Use a dev server on port 3114 and kill it
+  before reporting.
+- Never run git checkout, restore, mv, stash, reset or rebase. Commit only owned paths, with an explicit
+  `git add <paths>`. Do not push. Use the lane trailer.
+
+### Gates
+Under `lockf -k /tmp/orca-heavy.lock`: `pnpm typecheck`, full `pnpm test` and `pnpm lint`, each with its exit code, pwd
+and branch. Report per-file test counts before and after for every test file you touched.
+
+### Report format
+Under 350 words:
+- the commit sha;
+- each off-scale size, old to new;
+- the HeroNumber findings (which figures, which steps);
+- screenshot paths;
+- the shadcn-defaults rounds;
+- the gates.
 
 ### Model
 sonnet.
