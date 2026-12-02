@@ -3,8 +3,7 @@
 // events touch each mint (`chooseMints` in lib/report/stages/pipeline.ts). A wallet with more tokens than the cap
 // loses its biggest trade if that trade is a single swap: in the audit, wallet 44S7K1pt...RADa45 had its top-USD token
 // (geeg, $1,634 traded, rank 1 of 102) left without a price series, so its $794 sell came out as "no-price-history".
-// `it.fails` keeps the suite green while the bug exists; when the stage ranks by traded value this test starts passing
-// and vitest reports it, which is the cue to turn it into a plain `it`.
+// Fixed by D-030 (1): `chooseMints` now ranks by traded USD, so this is a plain regression test.
 import { describe, expect, it } from "vitest";
 import { createMemoryCache } from "@/lib/cache/memory";
 import { createCoinGeckoClient } from "@/lib/clients/coingecko";
@@ -98,7 +97,7 @@ async function runPrice(maxPricedMints: number): Promise<StageOutput> {
 }
 
 describe("missed-audit G1: priced-mint cap ranks by event count, not by traded value", () => {
-  it.fails("with room for one token, the 50 SOL token is the one that gets a price series", async () => {
+  it("with room for one token, the 50 SOL token is the one that gets a price series", async () => {
     const out = await runPrice(1);
     const state = out.data as { mints: string[] };
     expect(state.mints).toEqual([ONE_BIG]);

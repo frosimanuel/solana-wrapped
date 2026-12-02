@@ -1,10 +1,10 @@
 import "server-only";
 import { ApiError } from "@/lib/api/errors";
 import type { Cache } from "@/lib/cache/types";
-import { createCoinGeckoClient, type CoinGeckoClient, type RawCandle } from "@/lib/clients/coingecko";
+import { createCoinGeckoClient, type CoinGeckoClient, type RawCandle, type SolPricePoint } from "@/lib/clients/coingecko";
 import { ProviderHttpError } from "@/lib/clients/errors";
 import { createHeliusClient, type HeliusClient } from "@/lib/clients/helius";
-import type { AssetAmount, WalletEvent } from "@/lib/events/types";
+import { SOL_MINT, type AssetAmount, type WalletEvent } from "@/lib/events/types";
 import { swapReferencesByMint } from "./swap-references";
 import { JOB_TTL_SECONDS, STAGE_NAMES } from "@/lib/report/constants";
 import { deadTokenPercent, rankCandidates, tokenStatus, type Candle as GraveCandle, type TokenStatusKind } from "@/lib/report/graveyard";
@@ -271,16 +271,70 @@ interface StoredHistory {
   readonly endpoint: string;
 }
 
-function chooseMints(events: readonly WalletEvent[], cap: number): { mints: string[]; requested: number } {
+/** SOL/USD at the point nearest to `blockTime` (seconds). Null when there are no points. */
+function solUsdNear(points: readonly SolPricePoint[], blockTime: number): number | null {
+  let best: SolPricePoint | null = null;
+  let bestGap = Number.POSITIVE_INFINITY;
+  for (const p of points) {
+    const gap = Math.abs(p.timestampMs / 1000 - blockTime);
+    if (gap < bestGap) {
+      best = p;
+      bestGap = gap;
+    }
+  }
+  return best === null ? null : best.priceUsd;
+}
+
+/** USD value of a cash leg: stables are 1 USD, SOL uses the nearest daily SOL/USD point, anything else is unknown. */
+function cashLegUsd(a: AssetAmount, blockTime: number, solPoints: readonly SolPricePoint[]): number {
+  const amount = Number(a.amount);
+  if (!Number.isFinite(amount)) return 0;
+  if (a.mint === SOL_MINT) return amount * (solUsdNear(solPoints, blockTime) ?? 0);
+  return amount;
+}
+
+/**
+ * Picks which mints get a daily price history under `cap`.
+ *
+ * Rank: traded USD, then event count, then mint string (ascending), so the order is deterministic.
+ * Normalized events carry no USD, and no token price exists yet at this stage (pricing is what this choice feeds).
+ * The best value measure available is the cash side of each swap: for a swap between a token and SOL or a stable,
+ * the cash leg's amount (SOL converted with the nearest daily SOL/USD point, stables at 1) is credited to the token.
+ * Token-token swaps, transfers and airdrops have no cash leg and add 0 value (they still count as events).
+ * Ranking by event count alone (the old rule) dropped a token traded once for a large sum under the cap.
+ *
+ * Exported for tests.
+ */
+export function chooseMints(
+  events: readonly WalletEvent[],
+  cap: number,
+  solPoints: readonly SolPricePoint[] = [],
+): { mints: string[]; requested: number } {
   const counts = new Map<string, number>();
+  const values = new Map<string, number>();
   for (const e of events) {
     if (e.failed) continue;
     for (const a of assetsOf(e)) {
       if (a === null || isCashMint(a.mint)) continue;
       counts.set(a.mint, (counts.get(a.mint) ?? 0) + 1);
     }
+    if (e.kind !== "swap" || e.tokenIn === null || e.tokenOut === null) continue;
+    const inIsCash = isCashMint(e.tokenIn.mint);
+    const outIsCash = isCashMint(e.tokenOut.mint);
+    if (inIsCash && !outIsCash) {
+      values.set(e.tokenOut.mint, (values.get(e.tokenOut.mint) ?? 0) + cashLegUsd(e.tokenIn, e.blockTime, solPoints));
+    } else if (outIsCash && !inIsCash) {
+      values.set(e.tokenIn.mint, (values.get(e.tokenIn.mint) ?? 0) + cashLegUsd(e.tokenOut, e.blockTime, solPoints));
+    }
   }
-  const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([m]) => m);
+  const sorted = [...counts.entries()]
+    .sort((a, b) => {
+      const valueDiff = (values.get(b[0]) ?? 0) - (values.get(a[0]) ?? 0);
+      if (valueDiff !== 0) return valueDiff;
+      if (b[1] !== a[1]) return b[1] - a[1];
+      return a[0] < b[0] ? -1 : 1;
+    })
+    .map(([m]) => m);
   return { mints: sorted.slice(0, cap), requested: sorted.length };
 }
 
@@ -306,8 +360,8 @@ function priceStage(deps: StageDeps): Stage {
 
       await counted(ctx, [cg.budget], async () => {
         if (st === null) {
-          const chosen = chooseMints(events, deps.maxPricedMints);
           const solPoints = events.length === 0 ? [] : await cg.getSolDailyUsd(windowStart, nowSeconds);
+          const chosen = chooseMints(events, deps.maxPricedMints, solPoints);
           await writeBlob(ctx, "sol", solPoints);
           const current: Record<string, number> = {};
           const dead: string[] = [];
