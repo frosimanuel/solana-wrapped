@@ -3,7 +3,7 @@ import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tg
 import wallet28Json from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
 import { hideUnrealPercentile } from "@/lib/report/demo";
 import { reportSchema, type Report } from "@/lib/report/types";
-import { SOL_PROVENANCE_LINE } from "@/lib/slides/copy";
+import { rankText, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX } from "@/lib/slides/copy";
 import { toSlideViewModel, type SlideViewModel } from "@/lib/slides/view-model";
 
 // Expected values below were derived by hand from the two committed fixtures (D-023 7-slide model),
@@ -91,9 +91,9 @@ describe("toSlideViewModel (FKey wallet)", () => {
     const t = totalsData(vm);
     expect(t.hero).toBe("Your whole year on Solana happened in 3 days.");
     expect(t.tradeCount).toBe("14");
-    expect(t.activeDays).toBe("3 active days");
-    expect(t.tokens).toBe("6 tokens");
-    expect(t.volume).toBe("$915 traded");
+    expect(t.activeDays).toBe("3");
+    expect(t.tokens).toBe("6");
+    expect(t.volume).toBe("$915");
     expect(t.topToken?.symbol).toBe("Art");
     expect(t.busiestLine).toBe("Busiest day: October 3, 7 trades");
   });
@@ -122,14 +122,17 @@ describe("toSlideViewModel (FKey wallet)", () => {
   it("trades slide has a loss and no win; the loss token is dead", () => {
     const t = tradesData(vm);
     expect(t.win).toBeNull();
-    expect(t.hero).toBe("Your toughest trade cost $59.");
+    expect(t).not.toHaveProperty("hero");
     expect(t.loss).toMatchObject({ token: { symbol: "AI" }, amount: "$59", detail: "bought and sold October 3", multiple: null, realized: true, dead: true });
   });
 
   it("what-if shows the SOL comparison: holding SOL beat a -$238 year", () => {
     const w = whatIfData(vm);
     expect(w.sol).toMatchObject({
-      hero: "SOL fell 39%, and holding it would have beaten you by $238.",
+      hero: "Holding SOL instead would have beaten you by $238.",
+      rangeLabel: "SOL since you started",
+      yoursLabel: "Your result",
+      holdLabel: "Held SOL, from each buy day",
       solRange: "$118 to $72",
       solChange: "-39%",
       yours: "-$238",
@@ -139,6 +142,25 @@ describe("toSlideViewModel (FKey wallet)", () => {
       tie: false,
       provenanceLine: SOL_PROVENANCE_LINE,
     });
+  });
+
+  it("what-if SOL hero never leans on the SOL move, which covers a longer window than the comparison", () => {
+    const sol = whatIfData(vm).sol;
+    expect(sol?.hero).not.toMatch(/fell|rose|%/);
+        expect(sol?.holdLabel).toContain("each buy day");
+  });
+
+  it("percentile rows say 'More than N of every 100' unless the rank is a real compliment", () => {
+    const p = percentileData(vm);
+    expect(p.bars.map((b) => b.text)).toEqual(["More than 5 of every 100", "More than 20 of every 100", "More than 17 of every 100"]);
+  });
+
+  it("rankText keeps 'Top X%' only up to TOP_PHRASE_MAX", () => {
+    expect(TOP_PHRASE_MAX).toBe(25);
+    expect(rankText(8)).toBe("Top 8%");
+    expect(rankText(25)).toBe("Top 25%");
+    expect(rankText(26)).toBe("More than 74 of every 100");
+    expect(rankText(95)).toBe("More than 5 of every 100");
   });
 
   it("what-if lists the dodged tokens, biggest saving first", () => {
@@ -198,7 +220,7 @@ describe("toSlideViewModel (28K wallet)", () => {
   it("totals hero and busiest line", () => {
     const t = totalsData(vm);
     expect(t.hero).toBe("Your whole year on Solana happened in 6 days.");
-    expect(t.volume).toBe("$2.1K traded");
+    expect(t.volume).toBe("$2.1K");
     expect(t.busiestLine).toBe("Busiest day: December 1, 11 trades");
   });
 
@@ -216,14 +238,14 @@ describe("toSlideViewModel (28K wallet)", () => {
 
   it("trades slide: best $313 at 3.6x, toughest $102, both dead", () => {
     const t = tradesData(vm);
-    expect(t.hero).toBe("Your best trade made $313. Your toughest cost $102.");
+    expect(t).not.toHaveProperty("hero");
     expect(t.win).toMatchObject({ token: { symbol: "TARD" }, amount: "$313", multiple: "3.6x", detail: "3.6x, bought and sold October 6", dead: true });
     expect(t.loss).toMatchObject({ token: { symbol: "PlagueNut" }, amount: "$102", dead: true });
   });
 
   it("what-if SOL card: ahead by $269", () => {
     const sol = whatIfData(vm).sol;
-    expect(sol).toMatchObject({ hero: "SOL fell 13%, and you still came out $269 ahead of it.", ahead: true, tie: false, yours: "+$157", ifSol: "-$111" });
+    expect(sol).toMatchObject({ hero: "You came out $269 ahead of just holding SOL.", ahead: true, tie: false, yours: "+$157", ifSol: "-$111" });
   });
 
   it("what-if lists dodged tokens, biggest saving first, capped at 3", () => {

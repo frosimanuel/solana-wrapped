@@ -87,6 +87,15 @@ export const WHAT_IF_SOURCE = {
 export const RESULT_LABEL = "Your 2026 result, sold plus still held";
 
 /** D-018: provenance line shown with the "if you had held SOL" comparison. */
+/** Rank is phrased "Top X%" only up to this X; above it a "top" would read as praise for a low rank. */
+export const TOP_PHRASE_MAX = 25;
+
+/** One plain phrasing for a rank. "Top X%" only where X is a real compliment, otherwise how many wallets you beat. */
+export function rankText(topPct: number): string {
+  if (topPct <= TOP_PHRASE_MAX) return `Top ${topPct}%`;
+  return `More than ${100 - topPct} of every 100`;
+}
+
 export const SOL_PROVENANCE_LINE = "SOL/USD daily prices from CoinGecko";
 
 export const LOADING_LINES: readonly string[] = [

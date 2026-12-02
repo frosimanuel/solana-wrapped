@@ -50,4 +50,32 @@ describe("Deck (demo wallet)", () => {
     // The fees line that does exist on this slide is still there, so the absence is not an empty render.
     expect(screen.getByText(/12 failed transactions/)).toBeTruthy();
   });
+
+  it("totals rows show a bare figure, the unit lives only in the label", () => {
+    renderAt("totals");
+    expect(screen.queryByText(/active days?$/i, { selector: "dd" })).toBeNull();
+    expect(screen.queryByText(/traded$/, { selector: "dd" })).toBeNull();
+    expect(screen.getByText("Active days", { selector: "dt" }).nextElementSibling?.textContent).toMatch(/^\d+$/);
+  });
+
+  it("trades slide has no hidden lead sentence that repeats the figures", () => {
+    renderAt("trades");
+    const hidden = document.querySelectorAll("p.sr-only");
+    for (const p of Array.from(hidden)) expect(p.textContent).not.toMatch(/Your best trade made|Your toughest/);
+  });
+
+  it("what-if SOL block names its windows in the row labels", () => {
+    renderAt("what-if");
+    expect(screen.getByText("SOL since you started", { selector: "dt" })).toBeTruthy();
+    expect(screen.getByText("Held SOL, from each buy day", { selector: "dt" })).toBeTruthy();
+  });
+
+  it("percentile rows never read 'Top N%' for a rank above the threshold", () => {
+    renderAt("percentile");
+    const texts = screen.getAllByText(/^(Top \d+%|More than \d+ of every 100)$/).map((el) => el.textContent ?? "");
+    for (const t of texts) {
+      const m = /^Top (\d+)%$/.exec(t);
+      if (m) expect(Number(m[1])).toBeLessThanOrEqual(25);
+    }
+  });
 });

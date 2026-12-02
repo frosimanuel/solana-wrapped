@@ -39,7 +39,6 @@ export function TradesSlide({ view }: { readonly view: View }): React.JSX.Elemen
     <SlideFrame view={view}>
       {d ? (
         <>
-          <p className="sr-only">{d.hero}</p>
           {d.win ? <Half half={d.win} kind="win" secondary={false} /> : null}
           {d.loss ? (
             <div className={hasBoth ? "border-t border-line pt-6" : ""}>

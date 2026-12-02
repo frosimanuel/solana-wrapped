@@ -143,3 +143,12 @@ Each error has a title, a body and one action. Exact strings from `ERROR_COPY` i
 | `jobs-off` | New reports are off on this demo | New reports are switched off here. The example wallet is ready to view. | Try an example wallet |
 | `slow` | This is taking longer than usual | This wallet has a lot of history. We are still working on it. You can keep waiting, nothing is lost. | Keep waiting |
 | `unknown` | Something went wrong on our side | We could not finish your report. Your address is fine. Try again in a minute. | Try again |
+
+## Deck copy fixes (lane deck-copy-fix, 2026-12-02)
+
+Each change and why. The task named `docs/design/slides-copy.md`; the copy doc lives here.
+
+- **What if, SOL block.** Before: rows "SOL went $118 to $72 (-39%)", "You", "Holding SOL +$0.28", hero "SOL fell 39%, and holding it would have beaten you by $238." The SOL row runs from the wallet's first transaction of any kind; the holding row prices each buy on its own day. A reader saw "SOL fell yet holding made money". After: row labels "SOL since you started", "Your result", "Held SOL, from each buy day" (a note under the table was tried and clipped the provenance line at 375x812, so the explanation lives in the labels; "since you started" means the first transaction of any kind, the held-SOL row prices each buy on its own day). Hero: "You came out $X ahead of just holding SOL." or "Holding SOL instead would have beaten you by $X." It no longer quotes a SOL move from a window the comparison does not use. Still missing: the first-transaction date (see the lane report).
+- **Percentile rows.** Before: "Top 95%" on a low rank. After: `rankText()` in `lib/slides/copy.ts`; "Top X%" only up to `TOP_PHRASE_MAX` (25), otherwise "More than N of every 100". Same function for the hero.
+- **Totals rows.** The view model now holds bare figures ("3", "6", "$915"); the unit is the row label. The component no longer trims strings.
+- **Trades.** The lead sentence ("Your best trade made $313. Your toughest cost $102.") repeated the two hero figures and the punchline. The field is removed from the view model and the hidden paragraph from the component; each hero figure keeps its own full accessible label.

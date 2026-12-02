@@ -2,7 +2,7 @@ import { formatCount, formatDate, formatDuration, formatMoney, formatMultiple, t
 import { bestMoment, selectDeck } from "@/lib/content/select";
 import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
 import type { Provenance, Report } from "@/lib/report/types";
-import { RESULT_LABEL, SLIDE_COPY, SOL_PROVENANCE_LINE, WHAT_IF_SOURCE } from "@/lib/slides/copy";
+import { rankText, RESULT_LABEL, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_SOURCE } from "@/lib/slides/copy";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import type { SlideMetrics } from "@/lib/slides/metrics";
 
@@ -15,7 +15,6 @@ const GRAVEYARD_TOKEN_CAP = 25;
 /** Under this many swaps a rank is not fair (screens.md slide 6). */
 const MIN_SWAPS_FOR_RANK = 5;
 /** "Top N%" is only said out loud at this rank or better; below it the same number is said the other way round. */
-const TOP_HEADLINE_MAX = 25;
 /** A busiest day under this many trades did not "stand out". */
 const BUSIEST_MIN_SWAPS = 3;
 const THIN_ACTIVE_DAYS = 10;
@@ -69,6 +68,7 @@ export type TotalsSlide = Common<"totals"> & {
     readonly hero: string;
     /** Trade count as a string, for the big number. */
     readonly tradeCount: string;
+    /** Bare figures: "3", "6", "$915". The unit lives in the row label, never in the value. */
     readonly activeDays: string;
     readonly tokens: string;
     readonly volume: string;
@@ -93,7 +93,7 @@ export interface TradeHalf {
 }
 
 export type TradesSlide = Common<"trades"> & {
-  readonly data: { readonly hero: string; readonly win: TradeHalf | null; readonly loss: TradeHalf | null } | null;
+  readonly data: { readonly win: TradeHalf | null; readonly loss: TradeHalf | null } | null;
 };
 
 export interface Tombstone {
@@ -136,8 +136,12 @@ export interface WhatIfItem {
 }
 
 export interface SolCard {
-  /** "SOL fell 13%, and you still came out $303 ahead of it." */
+  /** "You came out $303 ahead of just holding SOL." Never leans on the SOL move: that covers a longer window than the comparison. */
   readonly hero: string;
+  /** Row labels that say which window each number covers (the held-SOL label carries its own explanation, there is no room for a note). */
+  readonly rangeLabel: string;
+  readonly yoursLabel: string;
+  readonly holdLabel: string;
   readonly solRange: string;
   readonly solChange: string;
   readonly yours: string;
@@ -318,24 +322,22 @@ function solCard(s: NonNullable<SlideExtras["solStory"]>): SolCard {
   const sameDirection = (s.yourResultUsd >= 0) === (s.holdSolResultUsd >= 0);
   const isSmallGap = gap < SOL_TIE_ABSOLUTE_USD || gap < Math.abs(s.yourResultUsd) * SOL_TIE_RELATIVE;
   const tie = isSmallGap && sameDirection;
-  let move: string;
-  if (pct < 0) move = `SOL fell ${Math.abs(pct)}%`;
-  else if (pct > 0) move = `SOL rose ${pct}%`;
-  else move = "SOL ended where it started";
   let hero: string;
   if (tie) {
     const average = (s.yourResultUsd + s.holdSolResultUsd) / 2;
     const rounded = Math.round(Math.abs(average) / 10) * 10;
     hero = `You and SOL had the same year: both about ${formatMoney(rounded)} ${average >= 0 ? "up" : "down"}.`;
   } else if (ahead) {
-    const still = pct < 0 ? "still " : "";
-    hero = `${move}, and you ${still}came out ${formatMoney(gap)} ahead of it.`;
+    hero = `You came out ${formatMoney(gap)} ahead of just holding SOL.`;
   } else {
-    hero = `${move}, and holding it would have beaten you by ${formatMoney(gap)}.`;
+    hero = `Holding SOL instead would have beaten you by ${formatMoney(gap)}.`;
   }
   const changeText = pct >= 0 ? `+${pct}%` : `-${Math.abs(pct)}%`;
   return {
     hero,
+    rangeLabel: "SOL since you started",
+    yoursLabel: "Your result",
+    holdLabel: "Held SOL, from each buy day",
     solRange: `${formatMoney(s.solFromUsd)} to ${formatMoney(s.solToUsd)}`,
     solChange: changeText,
     yours: signed(s.yourResultUsd),
@@ -402,13 +404,6 @@ function tradeHalf(
   const isDead = half.token.mint !== undefined && deadMints.has(half.token.mint);
   void kind;
   return { token: token(half.token), amount: formatMoney(amountUsd), detail, multiple, realized: half.realized, dead: isDead };
-}
-
-function tradesHero(win: TradeHalf | null, loss: TradeHalf | null): string {
-  if (win && loss) return `Your best trade made ${win.amount}. Your toughest cost ${loss.amount}.`;
-  if (win) return `Your best trade made ${win.amount}.`;
-  if (loss) return `Your toughest trade cost ${loss.amount}.`;
-  return "";
 }
 
 function crossRefLine(
@@ -633,7 +628,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
     key: b.key,
     label: BAR_LABELS[b.key],
     topPct: b.topPct,
-    text: `Top ${b.topPct}%`,
+    text: rankText(b.topPct),
     note: b.key === "profit" ? "Trades visible to CoinGecko" : null,
   }));
   let topPctInfo: TopPct | null = null;
@@ -643,7 +638,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
     if (bars.length === 0) {
       const key = metricLabel(pctSection.metric);
       const barKey = (Object.keys(BAR_LABELS) as (keyof typeof BAR_LABELS)[]).find((k) => BAR_LABELS[k] === key);
-      if (barKey) bars.push({ key: barKey, label: BAR_LABELS[barKey], topPct: own, text: `Top ${own}%`, note: barKey === "profit" ? "Trades visible to CoinGecko" : null });
+      if (barKey) bars.push({ key: barKey, label: BAR_LABELS[barKey], topPct: own, text: rankText(own), note: barKey === "profit" ? "Trades visible to CoinGecko" : null });
     }
   }
   if (bars.length > 0 && pctSection) {
@@ -712,9 +707,9 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
         ? {
             hero: totalsHero(tradeCount, extras.totals.activeDays),
             tradeCount: formatCount(tradeCount),
-            activeDays: plural(extras.totals.activeDays, "active day", "active days"),
-            tokens: plural(extras.totals.tokenCount, "token", "tokens"),
-            volume: `${formatMoney(extras.totals.volumeUsd)} traded`,
+            activeDays: formatCount(extras.totals.activeDays),
+            tokens: formatCount(extras.totals.tokenCount),
+            volume: formatMoney(extras.totals.volumeUsd),
             topToken: extras.totals.topToken ? token(extras.totals.topToken) : null,
             busiestLine:
               busiest && busiest.swaps >= BUSIEST_MIN_SWAPS ? `Busiest day: ${date(busiest.date)}, ${plural(busiest.swaps, "trade", "trades")}` : null,
@@ -731,7 +726,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   const tradesEntries = [...entriesFrom(w?.provenance), ...entriesFrom(l?.provenance)];
   const trades: TradesSlide = {
     ...common("trades", tradesEntries.length > 0 ? tradesEntries : baseEntries, winHalf !== null || lossHalf !== null),
-    data: winHalf || lossHalf ? { hero: tradesHero(winHalf, lossHalf), win: winHalf, loss: lossHalf } : null,
+    data: winHalf || lossHalf ? { win: winHalf, loss: lossHalf } : null,
   };
 
   // 4. Graveyard
@@ -840,8 +835,8 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   let heroRank = "";
   let heroNote = "";
   if (topPctInfo) {
-    const isTop = topPctInfo.value <= TOP_HEADLINE_MAX;
-    heroRank = isTop ? `Top ${topPctInfo.value}%` : `More than ${100 - topPctInfo.value} of every 100`;
+    const isTop = topPctInfo.value <= TOP_PHRASE_MAX;
+    heroRank = rankText(topPctInfo.value);
     heroNote = isTop ? `for ${topPctInfo.label}, among the wallets we sampled` : `wallets we sampled, for ${topPctInfo.label}`;
   }
   const percentileSlide: PercentileSlide = {
@@ -864,13 +859,13 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   if (moment) cardMoment = moment.text;
   else if (hasCrossRef) cardMoment = crossRefs[0] ?? "";
   else if (deadTokens.length > 0 && tokenCount !== null) cardMoment = `${deadTokens.length} of the ${tokenCount} tokens you touched have stopped trading.`;
-  else if (topPctInfo && topPctInfo.value <= TOP_HEADLINE_MAX) cardMoment = `${heroRank} for ${topPctInfo.label}.`;
+  else if (topPctInfo && topPctInfo.value <= TOP_PHRASE_MAX) cardMoment = `${heroRank} for ${topPctInfo.label}.`;
   else if (totals) cardMoment = `${plural(tradeCount, "trade", "trades")} in ${period}.`;
   const chips: CardChip[] = [];
   if (totals) chips.push({ key: "trades", text: plural(tradeCount, "trade", "trades") });
   if (deadTokens.length > 0) chips.push({ key: "dead", text: `${plural(deadTokens.length, "dead token", "dead tokens")}` });
   else if (extras?.totals.topToken) chips.push({ key: "topToken", text: `Top token ${truncateDisplay(extras.totals.topToken.symbol, TOKEN_CHIP_MAX)}` });
-  if (topPctInfo && topPctInfo.value <= TOP_HEADLINE_MAX) chips.push({ key: "rank", text: `Top ${topPctInfo.value}% of ${formatCount(pctSection?.sampleSize ?? 0)} sampled wallets` });
+  if (topPctInfo && topPctInfo.value <= TOP_PHRASE_MAX) chips.push({ key: "rank", text: `Top ${topPctInfo.value}% of ${formatCount(pctSection?.sampleSize ?? 0)} sampled wallets` });
   const card: CardSlide = {
     ...common("card", baseEntries, !isZeroActivity),
     punchlines: isZeroActivity ? (deck.card ?? []) : [],

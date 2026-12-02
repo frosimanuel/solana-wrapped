@@ -24,9 +24,9 @@ function Sol({ sol }: { readonly sol: SolCard }): React.JSX.Element {
     <div className="flex flex-col gap-4">
       <HeroNumber value={sol.difference} a11yLabel={sol.hero} tone={sol.ahead ? "gain" : "loss"} signed={!sol.tie} accent={sol.ahead && !sol.tie} />
       <Spec>
-        <Row label="SOL went" value={`${sol.solRange} (${sol.solChange})`} />
-        <Row label="You" value={sol.yours} />
-        <Row label="Holding SOL" value={sol.ifSol} />
+        <Row label={sol.rangeLabel} value={`${sol.solRange} (${sol.solChange})`} />
+        <Row label={sol.yoursLabel} value={sol.yours} />
+        <Row label={sol.holdLabel} value={sol.ifSol} />
       </Spec>
       <p className="text-meta text-text-2">{sol.provenanceLine}</p>
     </div>
