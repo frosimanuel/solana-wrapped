@@ -69,9 +69,9 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 13 | `whatif-hierarchy` | done, `ab5cc37` | sonnet |
 | 14 | `deck-type-scale` | done, `1cec598` (live) | sonnet |
 | 15 | `sol-punchline-rerender` | done, `daa851b` (live) | sonnet |
-| 16 | `deck-copy-polish` | now (live at `1cec598`) | sonnet |
-| 17 | `ux-flows-leftovers` | now, beside 16 and 18 | haiku |
-| 18 | `why-both-per-stage` | now, beside 16 and 17 | sonnet |
+| 16 | `deck-copy-polish` | done, `7d2fc15` (live) | sonnet |
+| 17 | `ux-flows-leftovers` | done, `e8e1b89` (live) | haiku |
+| 18 | `why-both-per-stage` | done, `081a0b8` `9c4d037` `f04473b` (live) | sonnet |
 
 ---
 

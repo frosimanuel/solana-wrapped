@@ -171,3 +171,21 @@ Against `2a7533b`: per-file call sites, before to after: `hero-number` 8 to 10, 
 `deck` 7 to 7 (one assertion changed). No file lost tests. Expected failures drop from 3 to 2: the FKey SOL rounding pin in
 `demo-fixtures` became a plain passing test once `{vsSol}` followed the row precision.
 
+## 2026-12-02, commits `f04473b` and `7d2fc15` (orchestrator, export of HEAD)
+Same method as above, two pushes. `f04473b` = lane 18 (`081a0b8`, `9c4d037`) plus the orchestrator's measurement record.
+`7d2fc15` = lane 16 on top.
+
+| Gate | Command | `f04473b` | `7d2fc15` |
+|---|---|---|---|
+| typecheck | `tsc --noEmit -p tsconfig.json` | exit 0, 0 errors | exit 0, 0 errors |
+| tests | `vitest run` | exit 0, 112 files, 1125 tests: 1123 passed, 2 expected failures | exit 0, 113 files, 1147 tests: 1145 passed, 2 expected failures |
+| lint | `eslint .` | exit 0 | exit 0 |
+| deploy | Vercel status | success | success |
+| production | `scripts/check-prod-honesty.sh` / `pnpm smoke:prod` | 14 PASS / 10/10 | 14 PASS / 10/10 |
+
+Per-file call sites, `1cec598` to `f04473b`: `clients` 7 to 9, `fetch-with-budget` 10 to 13, `diagnostics` 9 to 11,
+`demo-bake` 6 to 6 (one assertion changed). `f04473b` to `7d2fc15`: `share-actions` 6 to 7, `states` 18 to 19,
+`select` 19 to 21, `sol-figures` 7 to 12 (7 to 23 at runtime through `it.each`), `type-scale` 0 to 2 (new),
+`what-if-slide` 8 to 8. No file lost tests; expected failures stay at 2. Lane 18 reported 113 files and 1145 passed for
+its own commit because the shared tree held lane 16's uncommitted tests; the export count above is the one that counts.
+

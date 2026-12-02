@@ -176,8 +176,8 @@ pnpm lint
 pnpm build
 ```
 
-Counts: on 2026-12-02, commit `1cec598`, run on an export of that commit: typecheck exit 0 (0 errors); tests exit 0 with
-112 files and 1118 tests (1116 passed, 2 expected failures, 0 skipped, 0 todo; the 2 expected failures in
+Counts: on 2026-12-02, commit `7d2fc15`, run on an export of that commit: typecheck exit 0 (0 errors); tests exit 0 with
+113 files and 1147 tests (1145 passed, 2 expected failures, 0 skipped, 0 todo; the 2 expected failures in
 `tests/lib/design/contrast.test.ts` record colour pairs the design must never use); lint exit 0; build passed on Vercel.
 These are not final numbers. Details in `docs/research/gates-log.md`.
 

@@ -1,23 +1,27 @@
 # Status
 
 Living tracker. The orchestrator updates it at the end of every turn that moved something.
-Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (01:00 UTC).
+Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (04:45 UTC).
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Live at `1cec598` (Dec 2).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc exit 0; vitest
-exit 0, 112 files, 1118 tests (1116 passed, 2 expected failures, both in `tests/lib/design/contrast.test.ts`), 0 skipped;
-eslint exit 0. Vercel status for `1cec598` is success (Ready). `scripts/check-prod-honesty.sh` on production exits 0
-(14 PASS, 0 failed).
-Live since `2a7533b`:
-- every deck font size on the style.md scale (lane 14, `1cec598`): punchlines at body 17px; a hero figure is display
-  (96px) while it fits one line at 375, otherwise headline (40px), no step between; `punchlineClassName` is gone.
-  Screens: `docs/media/screens/deck-slide-{1..7}-mihao-{375,1280}.png`.
-- what-if: the compact SOL section no longer repeats the source line; "Also sold:" lists other symbols once.
-- `{vsSol}` follows the Difference row precision (lane 15, `daa851b`): FKey's punchline says $237.66, same as the row.
-  `pnpm demo:rerender` re-renders baked punchline text offline with zero calls.
-Running: lanes 16 `deck-copy-polish`, 17 `ux-flows-leftovers`, 18 `why-both-per-stage` (briefs in
-`docs/plans/next-lanes.md`).
+**Live at `7d2fc15` (Dec 2, ~04:45 UTC).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc exit
+0; vitest exit 0, 113 files, 1147 tests (1145 passed, 2 expected failures, both in `tests/lib/design/contrast.test.ts`),
+0 skipped; eslint exit 0. Vercel status for `7d2fc15` is success. `scripts/check-prod-honesty.sh` exits 0 (14 PASS);
+`pnpm smoke:prod` 10/10. The FKey demo job on production serves the new SOL punchline and no "if only I had waited" line.
+Live since `1cec598`:
+- lane 16 `deck-copy-polish` (`7d2fc15`): the three SOL rows add up as printed (compact when the compact strings sum,
+  whole dollars otherwise: mihao now +$5,245 / -$3,714 / +$8,959); the what-if source is one sentence ("Token and
+  SOL/USD daily prices from CoinGecko."); rule 12 drops `cf-none` when the SOL comparison on the same slide is negative
+  (FKey); every size on the style.md scale and the alias block deleted; `Notice` is a hairline meta line; the
+  sharing-off notice no longer promises a download. Re-rendered with `pnpm demo:rerender`, zero calls.
+- lane 18 `why-both-per-stage` (`081a0b8`, `9c4d037`, record `f04473b`): per-stage, per-endpoint call counts in the
+  diagnostics; measured on two cold reports, a multi-mint history endpoint removes 34 of 49 CoinGecko calls (69.4%),
+  replacing the 47% to 91% estimate. Source: `docs/research/measurements/2026-12-02-run-l18-by-stage.jsonl`.
+- lane 17 `ux-flows-leftovers` (`e8e1b89`): ux-flows matches the code.
+Open from lane 16: the style.md "five default-shadcn things" pass was not run on its new screenshots; it goes to lane 9
+`freeze-review` together with the inverted-slide logo plate (style.md says paper plate on ink slides; the build puts the
+white-wordmark lockup bare on ink and on an ink plate on paper).
 Fk42 engine re-check stays optional (after Dec 3 UTC).
 
 Handoff (D-028). Wave 6 ran fifteen lanes from 01:30 to 02:10 UTC on Dec 2 and landed: per-buy SOL and dodged
