@@ -1,10 +1,21 @@
 # Status
 
 Living tracker. The orchestrator updates it at the end of every turn that moved something.
-Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (13:30 UTC).
+Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (14:00 UTC).
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Live at `97d75f3` (Dec 2, ~13:50 UTC).** Wave A is live. Gates on an export of HEAD: tsc 0, vitest 117 files / 1167
+passed / 2 expected failures, eslint 0; Vercel success; honesty 14 PASS; `smoke:prod` 10/10 (`docs/research/gates-log.md`).
+Lanes 9 (freeze review), 12 (secret pre-scan), 19 (style exit gate, scrollable slides, light lockup), 20 (judge first run)
+and 21 (D-035 baked default, missing-key error, landing OG) are in it. The freeze review scored 30/50 (CoinGecko judge) and
+27/50 (consumer judge), "not ready to record", and lists ten must-fix items.
+**Running:** lanes 22 `percentile-dust-rule` (D-036: the rank hides), 23 `freeze-copy` (D-037), 24 `landing-cta`,
+25 `docs-claims`. The percentile sample was about 75% bot dust, so until lane 22 is live the rank on production is
+misleading; the top-up that brings it back waits on cube.
+**Next:** gates, push and production checks for lanes 22 to 25, then wave B (lane 8 README and screenshots, lane 10 video).
+
+## Before `97d75f3`
 **Live at `7d2fc15` (Dec 2, ~04:16 UTC).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc exit
 0; vitest exit 0, 113 files, 1147 tests (1145 passed, 2 expected failures, both in `tests/lib/design/contrast.test.ts`),
 0 skipped; eslint exit 0. Vercel status for `7d2fc15` is success. `scripts/check-prod-honesty.sh` exits 0 (14 PASS);

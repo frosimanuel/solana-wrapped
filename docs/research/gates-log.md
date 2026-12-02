@@ -189,3 +189,19 @@ Per-file call sites, `1cec598` to `f04473b`: `clients` 7 to 9, `fetch-with-budge
 `what-if-slide` 8 to 8. No file lost tests; expected failures stay at 2. Lane 18 reported 113 files and 1145 passed for
 its own commit because the shared tree held lane 16's uncommitted tests; the export count above is the one that counts.
 
+## 2026-12-02, commit `97d75f3` (orchestrator, export of HEAD)
+Pushed together: `00378f9` (lane 12), `57cfa98` (lane 20), `577cbd5`, `688271e` (lane 21), `f7bddf3` (lane 9), `97d75f3`
+(lane 19). Gates on a `git archive` export of `97d75f3`, main checkout's `node_modules`.
+
+| Gate | Command | Result |
+|---|---|---|
+| typecheck | `tsc --noEmit -p tsconfig.json` | exit 0 |
+| tests | `vitest run` | exit 0, 117 files, 1169 tests: 1167 passed, 2 expected failures |
+| lint | `eslint .` | exit 0 |
+| deploy | Vercel status for `97d75f3` | success |
+| production | `scripts/check-prod-honesty.sh` / `pnpm smoke:prod` | exit 0, 14 PASS / exit 0, 10/10 |
+
+Per-file call sites under `tests/`, `7d2fc15` to `97d75f3`: 923 to 945 (+22, matching the 1147 to 1169 run counts):
+`missing-key` 0 to 8, `landing-og` 0 to 5, `baked-wallets` 0 to 4, `coingecko-mark` 0 to 2 (all new), `report-runner`
+11 to 12, `story-shell` 7 to 8, `report-client` 14 to 15. No file lost tests. The light lockup's sha256 on disk
+(`73dc208d...3a531a2`) matches the brand kit record in `coingecko-brand-kit.md`.
