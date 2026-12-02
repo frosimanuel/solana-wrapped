@@ -39,10 +39,11 @@ Done and dropped from this list: `live-smoke` (why-both live figures `c91c77e`, 
 D-019 `afd7a41`, `92e5a8a`); `style-tokens` and the per-screen builders (`e6e292e`, landing `0644d88`, states `9afe568`,
 deck `ea13af6`, share page `f2e74fe`); `security-fixes` (`a78ae05`) and the redeploy (production live at `1cec598`,
 `scripts/check-prod-honesty.sh` 14 PASS); the sampler artifact (real 300-wallet sample swapped in `a75481d`).
-- [ ] Running now: lanes 16 `deck-copy-polish`, 17 `ux-flows-leftovers` (this list and `docs/design/ux-flows.md`),
-      18 `why-both-per-stage`; briefs in `docs/plans/next-lanes.md`
-- [ ] Set `DAILY_HELIUS_CALL_BUDGET` on Vercel (still pending in the finish map, item 2 of the deploy workstream; cube's
-      value is asked in `docs/WAITING-ON-CUBE.md`), then re-run `pnpm smoke:prod`
+- [ ] Running now: lanes 16 `deck-copy-polish` (plus goal 5: the sharing-off notice promises a card download that
+      does not exist) and 18 `why-both-per-stage`; briefs in `docs/plans/next-lanes.md`. Lane 17 done (`e8e1b89`).
+- [x] `DAILY_HELIUS_CALL_BUDGET` is set on Vercel Production (the name shows in `vercel env ls production`, value not
+      read; checked Dec 2). `BASE_URL=https://solana-wrapped-rosy.vercel.app pnpm smoke:prod` on `1cec598`: exit 0,
+      10/10. cube can still change the value (`docs/WAITING-ON-CUBE.md`, Data).
 - [ ] Dec 3 or later: Fk42 engine re-check (optional, its 11-26 sells need to be 7 days old; lane 6 note in
       `docs/plans/next-lanes.md`)
 - [ ] Dec 7: lane 8 `readme-screens` (production screenshots at 1280 and 375, remove every README `TODO`, Free-Helius
@@ -50,8 +51,8 @@ deck `ea13af6`, share page `f2e74fe`); `security-fixes` (`a78ae05`) and the rede
 - [ ] Dec 8: the full 1,000-wallet sampler run, only if cube starts AWS or says "run it local overnight"
       (D-025, `docs/WAITING-ON-CUBE.md` Data); the 300-wallet sample is live meanwhile
 - [ ] Dec 10: cNFT stays out unless cube says "build it" (D-026; spike in `docs/research/cnft-spike.md`)
-- [ ] Dec 11: freeze. Lane 9 `freeze-review` (adversarial rescore, claims audit); re-bake with `pnpm demo:bake` if
-      copy changed
+- [ ] Dec 11: freeze. Lane 9 `freeze-review` (adversarial rescore, claims audit); `pnpm demo:rerender` if copy or
+      rounding changed (zero calls), `pnpm demo:bake` only if the data changed
 - [ ] Dec 12 to 13: lane 10 `video-rehearsal` then lane 11 `video-record` (`docs/plans/demo-video.md`); under 3 minutes
 - [ ] Dec 14: lane 12 `final-scan` (keys in tree and history, production honesty), then submit on Earn
       (`docs/plans/submission.md`)

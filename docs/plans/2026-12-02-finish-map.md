@@ -243,7 +243,7 @@ Exists: Next.js scaffold, `.env.example`, `.gitignore`, public GitHub remote (D-
 Remains:
 1. [x] (done, `6830b12`, D-017) GitHub repo (subagent, only when cube asks [VIS]); decide visibility (public from day one is
    expected; judges need a public repo [LIST]); history secret scan before public.
-2. [~] (`deploy-env`; project linked `8c8cdbc`, `DAILY_HELIUS_CALL_BUDGET` pending) Vercel project linked to the repo; env vars set in Vercel only: `COINGECKO_API_KEY`, `HELIUS_API_KEY`,
+2. [x] (`deploy-env`; project linked `8c8cdbc`, `DAILY_HELIUS_CALL_BUDGET` set on Vercel Production, seen in `vercel env ls` on Dec 2; smoke:prod 10/10 on `1cec598`) Vercel project linked to the repo; env vars set in Vercel only: `COINGECKO_API_KEY`, `HELIUS_API_KEY`,
    Upstash pair, `NEXT_PUBLIC_SITE_URL`, limiter and breaker constants.
 3. [x] Upstash via Marketplace (A item 1). (done, `8c8cdbc`)
 4. [x] (done, `8c8cdbc`, live at https://solana-wrapped-rosy.vercel.app) Skeleton deploy by Dec 3: landing, `/api/report/start` and `/step` with Redis, one OG image.
