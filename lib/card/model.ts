@@ -1,5 +1,6 @@
 import type { SharePayload, ShareMoments } from "@/lib/api/share-card";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
+import { isSolTie, roundSolFigures } from "@/lib/content/sol-figures";
 import { formatDate, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 
 export type LineTone = "gain" | "loss" | "neutral";
@@ -171,8 +172,6 @@ const MISSED_MIN_RATIO = 2;
 const WIN_MIN_RATIO = 2;
 const GRAVEYARD_MIN_DEAD = 3;
 const PERCENTILE_MAX_TOP = 50;
-/** screens.md: a gap under $25 between you and SOL reads as the same year. */
-const SOL_TIE_USD = 25;
 
 function onDate(iso: string | undefined): string {
   if (iso === undefined) return "";
@@ -228,8 +227,9 @@ function graveyardLead(count: number): Lead | null {
 
 function solLead(sol: ShareMoments["sol"], hideAmounts: boolean): Lead | null {
   if (sol === undefined || !Number.isFinite(sol.yourResultUsd) || !Number.isFinite(sol.holdSolResultUsd)) return null;
-  const gap = sol.yourResultUsd - sol.holdSolResultUsd;
-  const isTie = Math.abs(gap) < SOL_TIE_USD;
+  // Same rounding as the slide rows: the card shows the figure the slide shows, and the tie rule is the slide's.
+  const gap = roundSolFigures(sol.yourResultUsd, sol.holdSolResultUsd).diff;
+  const isTie = isSolTie(sol.yourResultUsd, sol.holdSolResultUsd);
   if (isTie) return { moment: "sol", headline: "Even", label: "with just holding SOL over the same stretch" };
   if (gap < 0) return { moment: "sol", headline: "Behind SOL", label: "on the same stretch, against just holding it" };
   if (hideAmounts) return { moment: "sol", headline: "Ahead of SOL", label: "against just holding SOL over the same stretch" };

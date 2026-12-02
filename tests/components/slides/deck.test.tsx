@@ -66,7 +66,7 @@ describe("Deck (demo wallet)", () => {
 
   it("what-if SOL block names its windows in the row labels", () => {
     renderAt("what-if");
-    expect(screen.getByText("SOL since you started", { selector: "dt" })).toBeTruthy();
+    expect(screen.getByText("Against just holding SOL")).toBeTruthy();
     expect(screen.getByText("Held SOL, from each buy day", { selector: "dt" })).toBeTruthy();
   });
 

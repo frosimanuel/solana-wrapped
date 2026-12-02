@@ -36,6 +36,7 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: [...SECURITY_HEADERS] }];
   },
   /* config options here */
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {

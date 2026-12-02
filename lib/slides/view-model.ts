@@ -1,5 +1,6 @@
 import { formatCount, formatDate, formatDuration, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 import { bestMoment, selectDeck } from "@/lib/content/select";
+import { isSolTie, roundSolFigures } from "@/lib/content/sol-figures";
 import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
 import type { Provenance, Report } from "@/lib/report/types";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
@@ -21,8 +22,6 @@ const BUSIEST_MIN_SWAPS = 3;
 const THIN_ACTIVE_DAYS = 10;
 const FAILED_LINE_MIN = 10;
 const FREE_TOKENS_LINE_MIN_USD = 10;
-const SOL_TIE_ABSOLUTE_USD = 25;
-const SOL_TIE_RELATIVE = 0.05;
 const MAX_WHAT_IF_ITEMS = 3;
 
 export interface TokenView {
@@ -150,6 +149,12 @@ export interface SolCard {
   readonly yours: string;
   readonly ifSol: string;
   readonly difference: string;
+  /** `+$269` or `-$269` (zero shows `$0`): the last row of the compact SOL section. */
+  readonly differenceSigned: string;
+  /** Small uppercase label of the compact section. */
+  readonly sectionLabel: string;
+  /** The SOL price path as one plain meta line, kept out of the rows so every row fits on one line at 375px. */
+  readonly priceLine: string;
   /** The amount of `difference` alone, `$238.29`: the display figure when the slide has no counterfactual items. */
   readonly differenceAmount: string;
   /** The words of `difference` after the amount, `behind holding SOL`. */
@@ -321,22 +326,6 @@ function solChangePct(s: NonNullable<SlideExtras["solStory"]>): number {
   return Math.round(((s.solToUsd - s.solFromUsd) / s.solFromUsd) * 100);
 }
 
-/**
- * One precision for the three SOL figures (your result, held SOL, difference), so the rows subtract on screen:
- * cents when any of the three is under $10 in absolute value (a cents row next to a whole-dollar row is what made
- * "-$237" and "+$0.28" read as a $237 gap), whole dollars otherwise. The difference is computed from the
- * rounded values, never from the raw ones. From $1K up formatMoney shortens to "$1.2K", which is display only.
- */
-function roundSolFigures(yours: number, held: number): { readonly yours: number; readonly held: number; readonly diff: number; readonly cents: boolean } {
-  const rawDiff = yours - held;
-  const hasSmallFigure = [yours, held, rawDiff].some((v) => Math.abs(v) < 10);
-  const step = hasSmallFigure ? 100 : 1;
-  const round = (v: number): number => Math.round(v * step) / step;
-  const roundedYours = round(yours);
-  const roundedHeld = round(held);
-  return { yours: roundedYours, held: roundedHeld, diff: round(roundedYours - roundedHeld), cents: hasSmallFigure };
-}
-
 function solMoney(value: number, cents: boolean): string {
   if (!cents) return formatMoney(value);
   return `$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -355,10 +344,7 @@ function solCard(s: NonNullable<SlideExtras["solStory"]>): SolCard {
   const ahead = diff >= 0;
   const directionWords = ahead ? "ahead of" : "behind";
   const pct = solChangePct(s);
-  const sameDirection = (s.yourResultUsd >= 0) === (s.holdSolResultUsd >= 0);
-  const isSmallGap = gap < SOL_TIE_ABSOLUTE_USD || gap < Math.abs(s.yourResultUsd) * SOL_TIE_RELATIVE;
-  const isShownZero = diff === 0;
-  const tie = (isSmallGap && sameDirection) || isShownZero;
+  const tie = isSolTie(s.yourResultUsd, s.holdSolResultUsd);
   let hero: string;
   if (tie) {
     const average = (s.yourResultUsd + s.holdSolResultUsd) / 2;
@@ -380,6 +366,9 @@ function solCard(s: NonNullable<SlideExtras["solStory"]>): SolCard {
     yours: solSigned(figures.yours, figures.cents),
     ifSol: solSigned(figures.held, figures.cents),
     difference: `${gapText} ${directionWords} holding SOL`,
+    differenceSigned: diff === 0 ? solMoney(0, figures.cents) : solSigned(diff, figures.cents),
+    sectionLabel: "Against just holding SOL",
+    priceLine: `SOL went from ${formatMoney(s.solFromUsd)} to ${formatMoney(s.solToUsd)} (${changeText}) since you started.`,
     differenceAmount: gapText,
     differenceCaption: `${directionWords} holding SOL`,
     ahead,
@@ -488,7 +477,7 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct 
     const pnl = extras.pnlTotalUsd ?? totals?.realizedPnlUsd;
     if (pnl !== undefined) m["pnl.totalUsd"] = pnl;
     if (extras.pnlUnrealizedShare !== undefined) m["pnl.unrealizedShare"] = extras.pnlUnrealizedShare;
-    if (extras.solStory) m["pnl.vsSolUsd"] = extras.solStory.yourResultUsd - extras.solStory.holdSolResultUsd;
+    if (extras.solStory) m["pnl.vsSolUsd"] = roundSolFigures(extras.solStory.yourResultUsd, extras.solStory.holdSolResultUsd).diff;
     if (extras.win) {
       m["win.usd"] = extras.win.profitUsd;
       m["win.multiple"] = extras.win.multiple;
@@ -609,7 +598,7 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct 
     };
   }
   if (extras?.solStory) {
-    slideFields["sol-story"] = { vsSol: Math.abs(extras.solStory.yourResultUsd - extras.solStory.holdSolResultUsd) };
+    slideFields["sol-story"] = { vsSol: Math.abs(roundSolFigures(extras.solStory.yourResultUsd, extras.solStory.holdSolResultUsd).diff) };
   }
   if (extras?.win) slideFields.card = { profit: extras.win.profitUsd };
   const pnlTotal = extras?.pnlTotalUsd ?? totals?.realizedPnlUsd;

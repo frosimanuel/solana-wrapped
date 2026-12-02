@@ -27,7 +27,17 @@ describe("WhatIfSlide size rule (one display figure per screen)", () => {
     expect(view.data?.items.length).toBeGreaterThan(0);
     const { container } = render(<WhatIfSlide view={view} />);
     expect(displayFigures(container)).toHaveLength(0);
-    expect(container.textContent).toContain("behind holding SOL");
+    expect(container.textContent).toContain("Against just holding SOL");
+  });
+
+  it("with items the SOL section is compact: label, three one-line rows ending in Difference, and no accent anywhere", () => {
+    const view = whatIfView(true);
+    const { container } = render(<WhatIfSlide view={view} />);
+    const labels = Array.from(container.querySelectorAll("dt")).map((dt) => dt.textContent);
+    expect(labels.slice(-3)).toEqual(["Your result", "Held SOL, from each buy day", "Difference"]);
+    expect(container.querySelector(".bg-accent")).toBeNull();
+    expect(container.textContent).not.toContain("SOL since you started");
+    expect(container.textContent).not.toContain("SOL went from");
   });
 
   it("without items the SOL difference is the one display-size figure", () => {
