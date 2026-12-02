@@ -307,6 +307,14 @@ export const TEMPLATES: readonly Template[] = [
     "tone": "warm"
   },
   {
+    "id": "pct-top1-roast",
+    "pool": "percentile",
+    "when": "percentile.bestTopPct <= 1",
+    "text": "{rank} of the {sampleSize} wallets we sampled, for {metricLabel}. Please stay humble in the group chat.",
+    "priority": 3,
+    "tone": "roast"
+  },
+  {
     "id": "pct-top10",
     "pool": "percentile",
     "when": "percentile.bestTopPct <= 10",
@@ -315,10 +323,74 @@ export const TEMPLATES: readonly Template[] = [
     "tone": "warm"
   },
   {
+    "id": "pct-top10-roast",
+    "pool": "percentile",
+    "when": "percentile.bestTopPct <= 10",
+    "text": "{rank} for {metricLabel} among the {sampleSize} wallets we sampled. Not the very top, but you can see it from there.",
+    "priority": 2,
+    "tone": "roast"
+  },
+  {
+    "id": "pct-top25",
+    "pool": "percentile",
+    "when": "percentile.bestTopPct > 10 && percentile.bestTopPct <= 25",
+    "text": "{rank} for {metricLabel} among the {sampleSize} wallets we sampled. Comfortably ahead of the crowd.",
+    "priority": 2,
+    "tone": "warm"
+  },
+  {
+    "id": "pct-top25-roast",
+    "pool": "percentile",
+    "when": "percentile.bestTopPct > 10 && percentile.bestTopPct <= 25",
+    "text": "{rank} for {metricLabel} among the {sampleSize} wallets we sampled. The podium is close enough to wave at.",
+    "priority": 2,
+    "tone": "roast"
+  },
+  {
+    "id": "pct-upper",
+    "pool": "percentile",
+    "when": "percentile.bestTopPct > 25 && percentile.bestTopPct < 40",
+    "text": "{rank} of the {sampleSize} wallets we sampled, for {metricLabel}. Plenty of company behind you.",
+    "priority": 2,
+    "tone": "warm"
+  },
+  {
+    "id": "pct-upper-roast",
+    "pool": "percentile",
+    "when": "percentile.bestTopPct > 25 && percentile.bestTopPct < 40",
+    "text": "{rank} of the {sampleSize} wallets we sampled, for {metricLabel}. Comfortably above the middle, politely below the spotlight.",
+    "priority": 2,
+    "tone": "roast"
+  },
+  {
     "id": "pct-median",
     "pool": "percentile",
-    "when": "percentile.bestTopPct > 40 && percentile.bestTopPct < 60",
-    "text": "Right in the middle for {metricLabel}. Perfectly average is rarer than it sounds.",
+    "when": "percentile.bestTopPct >= 40 && percentile.bestTopPct <= 60",
+    "text": "Right in the middle for {metricLabel} among the {sampleSize} wallets we sampled. Perfectly average is rarer than it sounds.",
+    "priority": 2,
+    "tone": "roast"
+  },
+  {
+    "id": "pct-median-warm",
+    "pool": "percentile",
+    "when": "percentile.bestTopPct >= 40 && percentile.bestTopPct <= 60",
+    "text": "Near the middle for {metricLabel} among the {sampleSize} wallets we sampled. A steady hand.",
+    "priority": 2,
+    "tone": "warm"
+  },
+  {
+    "id": "pct-lower-mid",
+    "pool": "percentile",
+    "when": "percentile.bestTopPct > 60 && percentile.bestTopPct < 75",
+    "text": "{rank} of the {sampleSize} wallets we sampled, for {metricLabel}. Room to climb, and a good view while you do.",
+    "priority": 2,
+    "tone": "warm"
+  },
+  {
+    "id": "pct-lower-mid-roast",
+    "pool": "percentile",
+    "when": "percentile.bestTopPct > 60 && percentile.bestTopPct < 75",
+    "text": "{rank} of the {sampleSize} wallets we sampled, for {metricLabel}. A little below the middle, a lot above giving up.",
     "priority": 2,
     "tone": "roast"
   },
@@ -331,10 +403,18 @@ export const TEMPLATES: readonly Template[] = [
     "tone": "warm"
   },
   {
+    "id": "pct-bottom-roast",
+    "pool": "percentile",
+    "when": "percentile.bestTopPct >= 75",
+    "text": "A quiet corner of the board for {metricLabel} among the {sampleSize} wallets we sampled. Very peaceful down here.",
+    "priority": 2,
+    "tone": "roast"
+  },
+  {
     "id": "pct-curious",
     "pool": "percentile",
     "when": "percentile.tokens.topPct <= 10",
-    "text": "Only {topPct}% of the wallets we sampled tried as many tokens as you. Curious by nature.",
+    "text": "You tried more tokens than almost everyone among the {sampleSize} wallets we sampled. Curious by nature.",
     "priority": 2,
     "tone": "warm"
   },

@@ -8,6 +8,7 @@ import {
   formatMultiple,
   truncateDisplay,
 } from "@/lib/content/format";
+import { rankText } from "@/lib/slides/copy";
 import { FALLBACKS, TEMPLATES } from "@/lib/content/templates.generated";
 import type {
   Catalog,
@@ -37,6 +38,8 @@ interface PoolSpec {
   readonly fallbackPool: string;
   /** Render nothing, not a generic line, when no template fits (a half of a merged slide that has no data). */
   readonly skipFallback?: boolean;
+  /** Slide-level gate: nothing renders (not even a fallback) unless this metric is present, so a hidden or placeholder slide gains no line. */
+  readonly requiresMetric?: string;
   /** Field set that fills these templates when it is not the slide's own. */
   readonly fieldScope?: FieldScope;
 }
@@ -53,7 +56,8 @@ const SLIDE_POOLS: Readonly<Partial<Record<SlideKey, readonly PoolSpec[]>>> = {
     { pools: ["counterfactual"], fallbackPool: "counterfactual", skipFallback: true },
     { pools: ["pnl"], onlyIds: ["pnl-beat-sol", "pnl-lost-to-sol"], fallbackPool: "pnl", skipFallback: true, fieldScope: "sol-story" },
   ],
-  percentile: [{ pools: ["percentile"], fallbackPool: "percentile", skipFallback: true }],
+  // Rule 1: a blocked tone takes the neutral fallback, so the pool keeps its fallbacks; only a real rank (a metric) opens the slide.
+  percentile: [{ pools: ["percentile"], fallbackPool: "percentile", requiresMetric: "percentile.bestTopPct" }],
   card: [{ pools: ["closing"], fallbackPool: "closing" }],
 };
 
@@ -70,7 +74,7 @@ export function hashAddress(address: string): number {
   return h >>> 0;
 }
 
-type FieldKind = "count" | "money" | "multiple" | "duration" | "date" | "percentWhole" | "raw" | "token" | "sol";
+type FieldKind = "count" | "money" | "multiple" | "duration" | "date" | "percentWhole" | "raw" | "token" | "sol" | "topPct";
 
 const FIELD_KINDS: Readonly<Record<string, FieldKind>> = {
   swaps: "count", tokens: "count", busiestSwaps: "count", deadCount: "count", touched: "count", activeDays: "count",
@@ -82,7 +86,7 @@ const FIELD_KINDS: Readonly<Record<string, FieldKind>> = {
   gapDays: "duration", longestStreak: "duration",
   saleDate: "date", buyDate: "date", deathDate: "date", busiestDate: "date",
   dropPct: "percentWhole", nightPct: "percentWhole", weekendPct: "percentWhole",
-  topPct: "raw", metricLabel: "raw",
+  topPct: "topPct", metricLabel: "raw",
   token: "token", topToken: "token",
   feesSol: "sol",
 };
@@ -98,6 +102,11 @@ function formatField(name: string, raw: number | string, period: string): string
   if (kind === undefined) return null;
   if (kind === "token") return truncateDisplay(String(raw), TOKEN_DISPLAY_MAX);
   if (kind === "raw") return String(raw);
+  if (kind === "topPct") {
+    const rank = Number(raw);
+    if (Number.isNaN(rank)) return null;
+    return String(Math.max(1, Math.round(rank)));
+  }
   if (kind === "date") return formatDate(String(raw), periodYear(period));
   const n = typeof raw === "number" ? raw : Number(raw);
   if (Number.isNaN(n)) return null;
@@ -124,6 +133,16 @@ export function interpolate(text: string, ctx: PunchlineContext, extra?: Punchli
   let missing = false;
   const out = text.replace(/\{(\w+)\}/g, (_match, name: string) => {
     if (name === "period") return ctx.period;
+    if (name === "rank") {
+      // The slide's own phrase (rankText) for the same rounded number, never a second wording.
+      const rankRaw = extra?.topPct ?? ctx.fields.topPct;
+      const rankValue = Number(rankRaw);
+      if (rankRaw === undefined || Number.isNaN(rankValue)) {
+        missing = true;
+        return "";
+      }
+      return rankText(Math.max(1, Math.round(rankValue)));
+    }
     const raw = extra?.[name] ?? ctx.fields[name];
     if (raw === undefined) {
       missing = true;
@@ -209,6 +228,8 @@ export function selectForSlide(slide: SlideKey, ctx: PunchlineContext, options: 
   const catalog = options.catalog ?? DEFAULT_CATALOG;
   const lines: SelectedPunchline[] = [];
   specs.forEach((spec, index) => {
+    const isGated = spec.requiresMetric !== undefined && ctx.metrics[spec.requiresMetric as keyof PunchlineContext["metrics"]] === undefined;
+    if (isGated) return;
     const fields: PunchlineFields = { ...ctx.fields, ...(ctx.slideFields?.[spec.fieldScope ?? slide] ?? {}) };
     const ranked = candidatesFor(spec, ctx, catalog, () => fields);
     const avoid = index === 0 ? options.avoidTone ?? null : null;

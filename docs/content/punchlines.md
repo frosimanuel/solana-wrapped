@@ -24,7 +24,8 @@ by a hash of the wallet address, so the same wallet always gets the same line. I
 | `{daysEarly}`, `{days}`, `{holdDays}`, `{shortLife}`, `{longLife}`, `{gapDays}`, `{longestStreak}` | durations | `1 day`, `4 days`, `3 weeks` from 21 days up, `5 months` from 90 days up |
 | `{saleDate}`, `{buyDate}`, `{deathDate}` | calendar dates | `March 14` (year added only when not {period}) |
 | `{dropPct}`, `{nightPct}`, `{weekendPct}` | percentages | `62%`, whole numbers |
-| `{topPct}` | "top X%" rank, whole number, minimum 1 | `10` (template writes "top {topPct}%") |
+| `{topPct}` | "top X%" rank, rounded to a whole number, minimum 1 (same rounding as the slide) | `10` (template writes "top {topPct}%") |
+| `{rank}` | the slide's rank phrase for the same number | `Top 3%`, `Ahead of 74%`, `Ahead of under 1%` |
 | `{metricLabel}` | which percentile metric won | `number of trades`, `trading volume`, `profit`, `tokens tried` |
 | `{sampleSize}` | wallets in the percentile sample | `1,000` |
 | `{deadCount}`, `{touched}` | dead tokens, tokens ever held | `6`, `9` |
@@ -43,7 +44,7 @@ Metric names in `when` follow the plan's stage 4 metrics (`totals.*`, `pnl.*`, `
 `pnl.vsSolUsd` = wallet result minus "same buys put into SOL that day". `streaks.nightShare` and `weekendShare` use UTC.
 A template whose placeholders cannot all be filled (unpriced, "not counted") is dropped from the candidate list.
 
-## Templates (59)
+## Templates (69)
 
 Priority 1 = generic, 2 = notable, 3 = rare or headline. Tone: roast (light teasing), warm, neutral.
 
@@ -123,10 +124,26 @@ Sell-before-the-pump (you sold, it climbed) and the mirror (you bought, it fell)
 | id | when (words) | when (expr) | text | pri | tone |
 |---|---|---|---|---|---|
 | pct-top1 | top 1% on the best metric | `percentile.bestTopPct <= 1` | Top {topPct}% of {sampleSize} wallets we sampled for {metricLabel}. A very good year. | 3 | warm |
+| pct-top1-roast | top 1%, teasing | `percentile.bestTopPct <= 1` | {rank} of the {sampleSize} wallets we sampled, for {metricLabel}. Please stay humble in the group chat. | 3 | roast |
 | pct-top10 | top 10% | `percentile.bestTopPct <= 10` | Top {topPct}% for {metricLabel} among {sampleSize} active wallets we sampled. Respect. | 2 | warm |
-| pct-median | middle of the pack | `percentile.bestTopPct > 40 && percentile.bestTopPct < 60` | Right in the middle for {metricLabel}. Perfectly average is rarer than it sounds. | 2 | roast |
+| pct-top10-roast | top 10%, teasing | `percentile.bestTopPct <= 10` | {rank} for {metricLabel} among the {sampleSize} wallets we sampled. Not the very top, but you can see it from there. | 2 | roast |
+| pct-top25 | top 10% to 25% | `percentile.bestTopPct > 10 && percentile.bestTopPct <= 25` | {rank} for {metricLabel} among the {sampleSize} wallets we sampled. Comfortably ahead of the crowd. | 2 | warm |
+| pct-top25-roast | top 10% to 25%, teasing | `percentile.bestTopPct > 10 && percentile.bestTopPct <= 25` | {rank} for {metricLabel} among the {sampleSize} wallets we sampled. The podium is close enough to wave at. | 2 | roast |
+| pct-upper | ahead of 60% to 75% | `percentile.bestTopPct > 25 && percentile.bestTopPct < 40` | {rank} of the {sampleSize} wallets we sampled, for {metricLabel}. Plenty of company behind you. | 2 | warm |
+| pct-upper-roast | ahead of 60% to 75%, teasing | `percentile.bestTopPct > 25 && percentile.bestTopPct < 40` | {rank} of the {sampleSize} wallets we sampled, for {metricLabel}. Comfortably above the middle, politely below the spotlight. | 2 | roast |
+| pct-median | middle of the pack | `percentile.bestTopPct >= 40 && percentile.bestTopPct <= 60` | Right in the middle for {metricLabel} among the {sampleSize} wallets we sampled. Perfectly average is rarer than it sounds. | 2 | roast |
+| pct-median-warm | middle of the pack, kind | `percentile.bestTopPct >= 40 && percentile.bestTopPct <= 60` | Near the middle for {metricLabel} among the {sampleSize} wallets we sampled. A steady hand. | 2 | warm |
+| pct-lower-mid | ahead of 25% to 40% | `percentile.bestTopPct > 60 && percentile.bestTopPct < 75` | {rank} of the {sampleSize} wallets we sampled, for {metricLabel}. Room to climb, and a good view while you do. | 2 | warm |
+| pct-lower-mid-roast | ahead of 25% to 40%, teasing | `percentile.bestTopPct > 60 && percentile.bestTopPct < 75` | {rank} of the {sampleSize} wallets we sampled, for {metricLabel}. A little below the middle, a lot above giving up. | 2 | roast |
 | pct-bottom | lower half on every metric | `percentile.bestTopPct >= 75` | Lower half for {metricLabel} among {sampleSize} wallets we sampled. Here for the vibes. | 2 | warm |
-| pct-curious | top 10% for tokens tried | `percentile.tokens.topPct <= 10` | Only {topPct}% of the wallets we sampled tried as many tokens as you. Curious by nature. | 2 | warm |
+| pct-bottom-roast | lower half, teasing | `percentile.bestTopPct >= 75` | A quiet corner of the board for {metricLabel} among the {sampleSize} wallets we sampled. Very peaceful down here. | 2 | roast |
+| pct-curious | top 10% for tokens tried | `percentile.tokens.topPct <= 10` | You tried more tokens than almost everyone among the {sampleSize} wallets we sampled. Curious by nature. | 2 | warm |
+
+Rank wording: `{rank}` is the slide's own phrase for the same number (`rankText` in `lib/slides/copy.ts`): "Top X%" up to 25,
+"Ahead of N%" beyond, so a line and its slide never disagree. Bands by `percentile.bestTopPct`: up to 1, up to 10,
+10 to 25, 25 to 40, 40 to 60, 60 to 75, 75 and over; each has one warm and one non-warm line so tone alternation
+(Rule 1) always has a candidate. The `percentile` fallbacks below are the neutral last resort, and render only when a real
+rank exists.
 
 ### streaks
 

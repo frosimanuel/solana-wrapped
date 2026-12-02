@@ -9,8 +9,8 @@ const md = readFileSync(join(process.cwd(), "docs/content/punchlines.md"), "utf8
 describe("parsePunchlines", () => {
   const parsed = parsePunchlines(md);
 
-  it("finds the 59 templates and 66 fallbacks the document promises", () => {
-    expect(parsed.templates).toHaveLength(59);
+  it("finds the 69 templates and 66 fallbacks the document promises", () => {
+    expect(parsed.templates).toHaveLength(69);
     expect(parsed.fallbacks).toHaveLength(66);
   });
 
