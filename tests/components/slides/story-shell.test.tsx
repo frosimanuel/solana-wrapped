@@ -55,6 +55,15 @@ describe("StoryShell", () => {
     expect(current()).toContain("Biggest win");
   });
 
+  it("the slide body receives touch and wheel itself (it scrolls) and a bare tap on it still turns the slide", () => {
+    render(<StoryShell slides={slides} />);
+    const body = screen.getByTestId("slide-body");
+    expect(body.className).not.toContain("pointer-events-none");
+    expect(body.className).toContain("overflow-y-auto");
+    fireEvent.click(body.querySelector("p") as HTMLElement);
+    expect(current()).toContain("Totals");
+  });
+
   it("announces the slide change politely and does not steal focus", () => {
     render(<StoryShell slides={slides} />);
     const live = screen.getByTestId("live-region");

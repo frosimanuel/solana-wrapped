@@ -110,7 +110,7 @@ export function ReportRunner({ address, sampleWallets }: ReportRunnerProps): Rea
       router.push("/");
       return;
     }
-    if (error === "budget-exhausted" || error === "wallet-too-large" || error === "jobs-off" || error === "no-activity") {
+    if (error === "budget-exhausted" || error === "wallet-too-large" || error === "jobs-off" || error === "no-activity" || error === "missing-key") {
       router.push(EXAMPLE_WALLET_HREF);
       return;
     }

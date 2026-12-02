@@ -133,6 +133,14 @@ describe("ReportRunner", () => {
     expect(push).toHaveBeenCalledWith("/");
   });
 
+  it("sends the missing-key state to the example wallet, since a retry cannot succeed", async () => {
+    runReportJob.mockResolvedValueOnce({ kind: "error", error: "missing-key", code: "MISSING_KEY", jobId: null });
+    render(<ReportRunner address={ADDRESS} />);
+    fireEvent.click(await screen.findByRole("button", { name: ERROR_COPY["missing-key"].action }));
+    expect(push).toHaveBeenCalledWith(EXAMPLE_WALLET_HREF);
+    expect(runReportJob).toHaveBeenCalledTimes(1);
+  });
+
   it("aborts the job when it unmounts", async () => {
     let signal: AbortSignal | undefined;
     runReportJob.mockImplementation(async (options) => {

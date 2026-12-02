@@ -7,10 +7,10 @@ vi.mock("@/components/wallet/WalletProvider", () => ({
   useWallet: () => ({ wallets: [], address: null, connect: vi.fn(), disconnect: vi.fn(), error: null }),
 }));
 
+import { COINGECKO_MARK_LIGHT_SRC } from "@/components/CoinGeckoMark";
 import { Landing } from "@/components/landing/Landing";
 import {
   ATTRIBUTION_LOGO_ALT,
-  ATTRIBUTION_LOGO_SRC,
   ATTRIBUTION_TEXT,
   ATTRIBUTION_URL,
 } from "@/lib/content/attribution";
@@ -31,7 +31,7 @@ describe("Landing", () => {
     const link = screen.getByLabelText(ATTRIBUTION_TEXT);
     expect(link.getAttribute("href")).toBe(ATTRIBUTION_URL);
     const logo = screen.getByAltText(ATTRIBUTION_LOGO_ALT);
-    expect(logo.getAttribute("src")).toBe(ATTRIBUTION_LOGO_SRC);
+    expect(logo.getAttribute("src")).toBe(COINGECKO_MARK_LIGHT_SRC);
     expect(link.contains(logo)).toBe(true);
   });
 

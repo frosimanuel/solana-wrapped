@@ -11,3 +11,8 @@ Usage rules quoted in `docs/research/coingecko-brand-kit.md` and the decision in
 
 Rules: never recolour, stretch, skew, stack or crop; keep the viewBox ratio; link the logo to
 https://www.coingecko.com/en/api/ (the attribution URL constant in `lib/content/attribution.ts`).
+
+- `coingecko-api-lockup-light.svg`: the same "CoinGecko API" combination mark in the kit's light-background
+  variant (`CG API/CGAPI-Lockup.svg`, moonnight `#0D1217` wordmark, sha256 `73dc208d...3a531a2`), copied unmodified.
+  Used bare on paper slides and on a small paper plate on ink slides (`components/CoinGeckoMark.tsx`). The white
+  files above stay for the share card and OG image, which are ink.

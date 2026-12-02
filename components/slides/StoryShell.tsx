@@ -62,6 +62,21 @@ export function StoryShell({
     [last, onIndexChange],
   );
 
+  /**
+   * The slide body scrolls (long lists, long copy), so it must receive touch and wheel itself. A tap on bare body
+   * space still turns the slide: left 35% goes back, the rest goes forward, links and buttons keep their own click.
+   */
+  const onBodyTap = useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      const target = event.target as HTMLElement;
+      if (target.closest("a, button, input, summary")) return;
+      const box = event.currentTarget.getBoundingClientRect();
+      const inBackZone = event.clientX - box.left < box.width * 0.35;
+      goTo(inBackZone ? index - 1 : index + 1);
+    },
+    [goTo, index],
+  );
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent): void {
       if (event.key === "i" || event.key === "I") {
@@ -193,7 +208,8 @@ export function StoryShell({
           id="slide-content"
           data-testid="slide-body"
           key={slide.id}
-          className="pointer-events-none z-10 flex flex-1 flex-col gap-6 overflow-y-auto px-6 pt-4 pb-8 [&_a]:pointer-events-auto [&_button]:pointer-events-auto"
+          onClick={onBodyTap}
+          className="z-10 flex flex-1 flex-col gap-6 overflow-y-auto px-6 pt-4 pb-8"
         >
           {slide.children}
         </div>
