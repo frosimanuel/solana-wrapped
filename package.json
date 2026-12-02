@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "smoke": "tsx --conditions=react-server scripts/smoke.ts",
     "smoke:prod": "tsx scripts/smoke-prod.ts",
+    "check:prod-honesty": "bash scripts/check-prod-honesty.sh",
     "demo:bake": "tsx --conditions=react-server scripts/demo-bake.ts",
     "gen:punchlines": "pnpm tsx scripts/gen-punchlines.ts",
     "compare:coverage": "tsx --conditions=react-server scripts/compare-coverage.ts"
