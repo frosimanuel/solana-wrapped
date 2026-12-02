@@ -473,6 +473,31 @@ the dedicated key error and nobody built it. The landing link shared on X would 
 **Rules out.** An env line as the only thing between a judge and a working example; a generic error for a setup
 problem the person can fix.
 
+## D-036 · 2026-12-02 · Dust wallets leave the percentile sample; the slide hides until 100 real wallets remain
+**Decision.** The sampler gains rule B4: a wallet whose average trade is under $1 (volume in USD divided by trades) is
+dropped as a bot, published with the other rules. The artifact is rebuilt offline from the cached run (zero calls). The
+expected result is about 59 wallets, under `MIN_SAMPLE_SIZE` (100), so the percentile slide, its punchline and every
+"how you rank" sentence hide on production until more wallets are sampled. Topping the sample up spends CoinGecko calls,
+and cube has not confirmed D-025, so it waits in `docs/WAITING-ON-CUBE.md` with its command and estimate.
+**Why.** The freeze review found about 220 of the 300 wallets in three bot-like clusters (dollars per trade from $0.02 to
+$0.45), confirmed on `data/percentile-sample.json`. The ranks on production (mihao Top 3%) mostly measure those bots. The
+$1 line comes from the clusters and from the network fee being a visible share of a sub-dollar trade. The review also
+printed the ranks at that line before this decision: they are worse for all three baked wallets, so the line was not
+picked to flatter a rank, but it was not blind either. A dollar line is one rule; a cluster cap would be a second and is
+not added, because B4 alone removes all three clusters.
+**Rules out.** Showing a rank from fewer than 100 wallets that pass B1 to B4; picking a different line after seeing the
+topped-up ranks; a live sampler run from a lane.
+
+## D-037 · 2026-12-02 · Slide 1 and the share card lead with the same missed sale as the what-if slide
+**Decision.** When a report has a missed sale, slide 1's hero names it ("You sold mihao 5 days before a 12x. Tap to see
+what it cost.") and the share card's hero is that same sale, with the same date, multiple and dollars as the what-if
+slide (the sale with the most dollars left behind). A sale split across days is labelled as such ("The part you sold on
+November 10 was 5 days before a 12x."). Without a missed sale, both keep the D-027 order.
+**Why.** Freeze review: the $9.7K missed sale is slide 5 of 7 and a judge may be gone by then; and the mihao card says 38x,
+November 9, $6.8K while the slide says 12x, November 10, $9.7K. Two different "strongest moments" read as a bug.
+**Rules out.** A card and a slide that name different missed sales for one wallet; a hero for a sale the engine did not
+detect.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

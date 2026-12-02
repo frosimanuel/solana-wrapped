@@ -62,7 +62,7 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 6 | `bake-demo-wallets` | lane 5 landed and `wallet-scout` committed | sonnet |
 | 7 | `docs-reconcile` | now | haiku |
 | 8 | `readme-screens` | wave B: wave A fixes live (D-034) | sonnet |
-| 9 | `freeze-review` | wave A, running since Dec 2 13:30 UTC | opus |
+| 9 | `freeze-review` | done, `f7bddf3` (`docs/research/freeze-review.md`; must-fix list drives lanes 22 to 25) | opus |
 | 10 | `video-rehearsal` | wave B: wave A fixes live | sonnet |
 | 11 | `video-record` | wave C: lanes 8 and 10 landed | sonnet |
 | 12 | `final-scan` | pre-scan done, `00378f9` (clean); again on the commit that will be submitted | sonnet |
@@ -72,9 +72,13 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 16 | `deck-copy-polish` | done, `7d2fc15` (live) | sonnet |
 | 17 | `ux-flows-leftovers` | done, `e8e1b89` (live) | haiku |
 | 18 | `why-both-per-stage` | done, `081a0b8` `9c4d037` `f04473b` (live) | sonnet |
-| 19 | `style-exit-gate` | wave A, running since Dec 2 13:30 UTC | sonnet |
+| 19 | `style-exit-gate` | done, `97d75f3` (live; scroll fix, lockup plate, missing-key) | sonnet |
 | 20 | `judge-first-run` | done, `57cfa98` (`docs/research/first-run.md`) | sonnet |
-| 21 | `first-run-fixes` | wave A fix, running: D-035 (baked default, missing-key error, landing OG) | sonnet |
+| 21 | `first-run-fixes` | done, `688271e` (live) | sonnet |
+| 22 | `percentile-dust-rule` | running since Dec 2 14:00 UTC (D-036) | sonnet |
+| 23 | `freeze-copy` | running: freeze-review must-fix 2 (truncation line), 3, 5, 7 to 10 and D-037 | sonnet |
+| 24 | `landing-cta` | running: must-fix 6, landing metadata without "how you rank" | sonnet |
+| 25 | `docs-claims` | running: `submission.md` and stale research status blocks (must-fix 4, not README or demo-video) | sonnet |
 
 ---
 
