@@ -1,8 +1,11 @@
 # Finish map: Solana Wrapped, Dec 2 to Dec 15 2026
 
+Status as of 2026-12-02 01:30 UTC. Legend: `[x]` done with proof, `[~]` in progress (lane name), `[ ]` open.
+Items that need cube live in `docs/WAITING-ON-CUBE.md`, not here.
+
 Written Dec 1 2026 (late evening) for the orchestrator and cube. Scope: everything between "lanes
 running tonight" and "submitted on Superteam Earn". Authority order: `docs/VISION.md`, then `CLAUDE.md`,
-then `docs/DECISIONS.md` (D-001 to D-013), then `docs/plans/2026-12-01-mvp-plan.md` (called "the plan"),
+then `docs/DECISIONS.md` (D-001 to D-022), then `docs/plans/2026-12-01-mvp-plan.md` (called "the plan"),
 then lane reports. Where this file and a higher source disagree, the higher source wins and the
 contradiction is listed in section 7 and flagged in the final report.
 
@@ -16,8 +19,8 @@ Tags used: [VIS] VISION, [CLAUDE] CLAUDE.md, [D-nnn] DECISIONS, [PLAN §x], [CTX
 owner workstream (letter, section 2).
 
 Submission package (what the Earn form needs) [LIST]
-- [x] Public GitHub repo, readable without login (J, H). Repo does not exist yet; no git remote. (done, 6830b12)
-- [ ] Live app URL on Vercel that works for an arbitrary pasted address and for wallet connect (F).
+- [x] Public GitHub repo, readable without login (J, H). Public at github.com/frosimanuel/solana-wrapped, history scanned first (done, `6830b12`, D-017).
+- [~] Live app URL on Vercel that works for an arbitrary pasted address and for wallet connect (F). Skeleton live at https://solana-wrapped-rosy.vercel.app, `pnpm smoke:prod` 8 of 8 (`8c8cdbc`, `docs/research/deploy.md`); env and re-smoke after the security redeploy in progress (`deploy-env`).
 - [ ] Demo video of up to 3 minutes on YouTube, Loom or X, viewable by anyone with the link (I).
 - [ ] README with: setup steps, `.env.example` with no real keys, section "How CoinGecko API is used",
       section "How Solana is used", two to four screenshots or GIFs, and a note on what is new from
@@ -27,36 +30,34 @@ Submission package (what the Earn form needs) [LIST]
       [CTX, LIST] (J).
 
 Product behaviour a judge can check
-- [ ] Paste-address mode works on any valid Solana address, including an empty wallet and a wallet
-      with no 2026 activity, each with a plain-language state (B, C).
+- [~] Paste-address mode works on any valid Solana address, including an empty wallet and a wallet
+      with no 2026 activity, each with a plain-language state (B, C). In progress: `wallet-flow`.
 - [ ] Wallet connect works with Phantom (Wallet Standard) and reads the address only, never signs
       anything in the report flow [D-013] (E).
-- [ ] Slides Must 1 to 9 from [PLAN §2] render from a real report: numbers, PnL, counterfactuals,
-      graveyard, percentile, share card, attribution (C, D).
-- [ ] Real percentile: the slide shows "more than X% of N sampled wallets" and the method is one tap
+- [~] Slides Must 1 to 9 from [PLAN §2] render from a real report: numbers, PnL, counterfactuals,
+      graveyard, percentile, share card, attribution (C, D). Deck is now 7 slides (`bdc6e1c`, `docs/design/screens.md`); in progress: `slide-model-7`, `counterfactual-engine`.
+- [~] Real percentile (in progress: `sampler-run-300`; measurements `4369689`): the slide shows "more than X% of N sampled wallets" and the method is one tap
       away: collection date, source pools, bot filter, cap, metric definitions, limits, link to the
       JSON in the repo [PLAN §4.6, D-010, D-012]. If the artifact is missing the slide is hidden, never
       faked. Placeholder data (`method: "placeholder"`) must not ship (K).
 - [ ] Every number has a provenance drawer entry: endpoint, cost-basis method, window [CLAUDE, PLAN §2.3].
-- [ ] Degraded states are honest: truncated history ("Jan 1 to <date>"), no-Helius fallback banner,
+- [ ] Degraded states are honest: truncated history ("Jan 1 to <date>"), (the no-Helius fallback banner is dropped, D-019 `536690c`),
       "no price history" labels, breaker "daily limit reached", "sharing is off" [PLAN §3, §11].
 - [ ] Share page unfurls with OG and Twitter tags; the card is 1200x630 [D-012] (D).
-- [ ] 3 to 4 baked demo reports load instantly and keep working when the breaker has tripped [D-011] (A).
+- [ ] 3 to 4 baked demo reports (2 baked live, `7c25d6a`, `fixtures/report/`) load instantly and keep working when the breaker has tripped [D-011] (A).
 - [ ] Dead-simple first run: a judge cloning the repo gets a working app with only `COINGECKO_API_KEY`
       set (Helius optional, Redis optional) [PLAN §5.4] (H, G).
 
 Attribution and honesty
-- [ ] "Data by CoinGecko" is rendered wherever CoinGecko data appears: every slide, the share card, the
+- [~] "Data by CoinGecko" is rendered wherever CoinGecko data appears: every slide, the share card, the
       OG image, the share page, README and footer [CLAUDE, PLAN §5.5, §2.9]. A test asserts it.
-      The exact required wording is not settled: [KIT] says "Data by Coingecko API", [CLAUDE] says
-      "Data by CoinGecko", [LIST] says follow the attribution guide at
-      brand.coingecko.com/resources/attribution-guide, whose text I did not read. Unverified; see
-      section 7 (H, D, F).
+      The wording is settled by D-015: "Powered by CoinGecko API" plus the linked logo, one constant in
+      `lib/content/attribution.ts` (`678b9db`, `docs/research/attribution-and-submission.md`). Re-check
+      after the re-skin (`style-tokens`) (H, D, F).
 - [ ] No fabricated results: demo reports come from `pnpm demo:bake` on real data, regenerated at the
-      freeze; the sampler writes only what the API returned [PLAN §5.7c, §4.5] (A, K).
-- [ ] No secrets: `git log -p` and the tree contain no key (secret scan on the final commit and on
-      history before the repo goes public); `.env` ignored; `.env.example` names only (G, J).
-- [x] "Data" uses are justified in `docs/research/why-both.md` v3 with real-run numbers [VIS, D-002] (H). (done, 3d5adb7)
+      freeze (two baked on live data, `7c25d6a`); the sampler writes only what the API returned [PLAN §5.7c, §4.5] (A, K).
+- [ ] No secrets: `git log -p` and the tree contain no key (secret scan on the final commit; history scan before public done, `6830b12`, security review `c260316`, fixes `a78ae05`); `.env` ignored; `.env.example` names only (G, J).
+- [~] "Data" uses are justified in `docs/research/why-both.md` v3 with real-run numbers [VIS, D-002] (H). v3 landed `3d5adb7`; live-run figures in progress (`why-both-live`).
 - [ ] The README states the stack and that the work is new from Dec 1 [D-001, LIST].
 
 Quality gates (on the final commit, each reported with `pwd` and branch of the same command)
@@ -65,9 +66,9 @@ Quality gates (on the final commit, each reported with `pwd` and branch of the s
       after wallet connect) showing no suite lost tests.
 - [ ] `pnpm lint` exit 0.
 - [ ] `pnpm build` exit 0.
-- [ ] `pnpm smoke` with `SMOKE_LIVE=1` passes on 3 wallets including cube's own.
-- [ ] Production smoke against the Vercel URL: paste, step loop, report, share, OG fetch.
-- [ ] The README run-through succeeds from a clean clone, by an agent that has not seen the repo (H, G).
+- [ ] `pnpm smoke` with `SMOKE_LIVE=1` passes on 3 wallets including cube's own (two baked wallets done, `7c25d6a`).
+- [~] Production smoke against the Vercel URL: paste, step loop, report, share, OG fetch. First run 8 of 8 (`8c8cdbc`, `scripts/smoke-prod.ts`); re-run after the security redeploy in progress (`deploy-env`).
+- [~] The README run-through succeeds from a clean clone, by an agent that has not seen the repo (H, G). README claims checked against the code `28f5774`; judge walk-through in progress (`judge-review`).
 
 ## 2. Workstreams
 
@@ -82,25 +83,25 @@ Goal: every API result is cached once, keyed by token and day, behind one interf
 real and committed; Redis works in production [D-007, PLAN §5.3].
 
 Exists: `lib/cache/{types,memory,file,redis,errors,index}.ts` with `setIfAbsent` and `increment`, an
-Upstash REST adapter over plain `fetch` (from tonight's job-pipeline lane, being verified), per-month
+Upstash REST adapter over plain `fetch` (verified: redis mode live on production, `8c8cdbc`), per-month
 Helius cache, per-(mint, month) OHLCV cache design. Free tier facts [HOST]: 250 MB, 500K commands per
 month, 10 MB max request, env var names not stated by the pages read.
 
 Remains:
-1. Provision Upstash through the Vercel Marketplace; read the real env var names the integration injects;
-   confirm the adapter accepts both pairs (`UPSTASH_REDIS_REST_*`, `KV_REST_API_*`) [HOST].
+1. [x] Provision Upstash through the Vercel Marketplace; read the real env var names the integration injects;
+   confirm the adapter accepts both pairs (`UPSTASH_REDIS_REST_*`, `KV_REST_API_*`) [HOST]. (done, `8c8cdbc`, `docs/research/deploy.md`)
 2. Set TTLs and write them in one constants file: finished report TTL (open, see section 7a),
    current-month candles 1 hour, past months no expiry, newest Helius page about 60 s, share payload
    90 days, job state short [PLAN §5.3, §5.5].
 3. Measure Redis commands per job on the skeleton deploy and record them in diagnostics (T6). Compute
    how many jobs per month 500K commands allows; write the number in `docs/research/hosting-limits`
    follow-up or why-both v3.
-4. `pnpm demo:bake`: script that runs the real pipeline for 3 to 4 wallets and writes
+4. `pnpm demo:bake` (script `37b6f88`; 2 reports baked live `7c25d6a`, remaining wallets open): script that runs the real pipeline for 3 to 4 wallets and writes
    `fixtures/report/<address>.json` with diagnostics. Never hand-edited. Wallet list: cube's own (when
    given), `FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND`, `28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K`
    (retail pump.fun wallets from the probes [PLAN §9]), and one graveyard-heavy wallet.
-5. Wire baked reports into the read path so `GET /api/report/[id]` and `POST /start` serve them without a
-   job and without spending breaker credit [D-011]. Currently no route loads them [LANE].
+5. [x] Wire baked reports into the read path so `GET /api/report/[id]` and `POST /start` serve them without a
+   job and without spending breaker credit [D-011]. (done, `37b6f88`, demo exemption `a78ae05`; `lib/report/demo.ts`)
 6. Seed fallback: committed SOL/USD 2026 daily candles so SOL valuation works with no key [PLAN §5.3].
 7. Warm the shared cache for the demo wallets and top sample tokens (Redis write, no per-candle keys
    beyond the (mint, month) envelope) [HOST].
@@ -121,20 +122,19 @@ Goal: `POST /api/report/start`, `/step` and `GET /api/report/[id]` run the real 
 
 Exists [LANE]: routes, job model with 30 s lease, diagnostics, per-IP hourly fixed-window limiter,
 daily breaker (`JUDGING_WEEK_RESERVE` default 1000), typed `ApiError` codes, share routes, sanitizer.
-Helius client, Stage 0 to 2, fixtures. Pricing engine, graveyard and metrics, sampler dry-run are running
-tonight. `defaultStages` in `lib/report/job.ts` are stubs.
+Helius client, Stage 0 to 2, fixtures, pricing engine, graveyard and metrics, sampler (all committed). `defaultStages` are wired to the real stages (`37b6f88`). SOL per-buy and dodged counterfactuals in progress (`counterfactual-engine`, D-021; first part `afd7a41`).
 
 Remains:
-1. Wiring: plug real stages into `defaultStages`: classify, fetch history (cap `HISTORY_TX_CAP` 5000
+1. [x] (done, `37b6f88`, review fixes `2ac0a78` `0652efa`) Wiring: plug real stages into `defaultStages`: classify, fetch history (cap `HISTORY_TX_CAP` 5000
    oldest first [D-013]), normalize, price (150-call pricing budget [PLAN §8 risk 16]), metrics,
    punchlines input, percentile lookup.
 2. Stage 1b CoinGecko wallet-trades view for the percentile basis of the user's wallet, 25-call cap,
    `truncated` rule [D-010, PLAN §4.3].
 3. Fallback chain: Helius getTransactionsForAddress, then `getSignaturesForAddress` plus `getTransaction`
-   capped at 500, then CoinGecko trades mode with caveat [D-011].
+   capped at 500, then CoinGecko trades mode with caveat [D-011]. (The CoinGecko-only step is removed, D-019 `536690c`.)
 4. Decide and implement the lane's open questions (section 7a): cached reports through `POST /start` in
    Vercel memory mode; breaker gates new starts only; finished-report TTL; budget constant.
-5. Port `lib/clients/clients.test.ts` "helius client" block off the old stub.
+5. [x] Port `lib/clients/clients.test.ts` "helius client" block off the old stub. (done, `e04d2ad`, 7 to 7 tests)
 6. Retire `lib/api/not-implemented.test.ts` (T7).
 7. Route integration tests (T5) and a fallback-chain test.
 8. `maxDuration` per route: `/step` is 60 s today; [HOST] says Hobby allows up to 300 s with fluid
@@ -155,24 +155,23 @@ Target: wiring merged Dec 4, live on two wallets Dec 5.
 Size: L. AWS: tests no; long live runs can go to AWS.
 
 ### C. Frontend report page and states
-Goal: `/` landing, `/w/[address]` poll loop with per-stage progress, 12 slides, every state in
+Goal: `/` landing, `/w/[address]` poll loop with per-stage progress, 7 slides (`docs/design/screens.md`, `bdc6e1c`), every state in
 `docs/design/slides.md` §6, mobile first at 375 px [CLAUDE].
 
 Exists: `components/slides/**`, `lib/slides/**`, `lib/content/**`, `app/s/`, `app/w/[address]/page.tsx`,
-`?demo=1` mock deck, StoryShell, punchline engine (running tonight). Wallet connect chip component from
-the connect lane.
+`?demo=1` mock deck, StoryShell, punchline engine (`fd140b8`). Wallet connect chip (`d667348`). Motion primitives in progress (`motion-primitives`, spec `ae751fe`).
 
 Remains:
-1. Landing: paste field, example addresses (the two retail wallets plus baked demos), invalid-input
+1. [~] (`wallet-flow`; landing wired `d667348`) Landing: paste field, example addresses (the two retail wallets plus baked demos), invalid-input
    error, connect button.
-2. Poll loop on `/w/[address]`: start, call `/step` until done, honour `retryAfterMs`, stream slides as
+2. [x] (done, `d667348`, progress keys `2ac0a78`) Poll loop on `/w/[address]`: start, call `/step` until done, honour `retryAfterMs`, stream slides as
    stages finish (target first slide under 20 s p50 warm [PLAN §5.7c]).
 3. Per-stage progress copy from `docs/content/slides-copy.md`.
 4. Error states per typed code (one plain sentence plus retry), partial banner from `coverage`, empty
    state ("No 2026 activity"), sharing-off, breaker message, busy message.
 5. Provenance drawer (shadcn Sheet at every width [D-012]) populated from the report's provenance map.
 6. Percentile slide with method panel from the artifact; hidden when absent.
-7. Connect chip on the report page: shows the address, one tap to run the report for it; read only.
+7. [~] (`wallet-flow`; chip `d667348`) Connect chip on the report page: shows the address, one tap to run the report for it; read only.
 8. Demo mode with baked reports, so `/w/<demo>` never calls a provider.
 9. Accessibility pass: AA contrast, keyboard deck navigation, `prefers-reduced-motion`, alt text on the
    card [PLAN §11].
@@ -191,10 +190,10 @@ Size: L. AWS: no (browser work stays local).
 Goal: the look in `docs/design/slides.md` shipped, plus the card, icons and README screenshots.
 
 Exists: design spec, palette (gain `#38BDF8`, loss `#FB923C`, graveyard `#B4A99A`), fonts Option A
-Bricolage Grotesque 700 + Geist, Option B Space Grotesk + Inter [D-012]; slides-ui lane applies them.
+Bricolage Grotesque 700 + Geist, Option B Space Grotesk + Inter [D-012]; slides-ui lane applied them (`fd140b8`); tokens, Bricolage static fonts and re-skinned parts in progress (`style-tokens`, `e6e292e` landed first part, D-020).
 
 Remains:
-1. OG share card with `next/og` `ImageResponse`, 1200x630 only in release 1 [D-012], from the stored
+1. [~] (first version `0ea261e`, font-safe `9a29501`; re-skin pending) OG share card with `next/og` `ImageResponse`, 1200x630 only in release 1 [D-012], from the stored
    share payload, "Data by CoinGecko" inside the image, truncated address, bundled fallback font for
    non-Latin symbols [PLAN §5.6, §11]. Bundle limit 500 KB including fonts [HOST]: measure on day one.
 2. Font rendering check: render numerals on the card with Option A; if numerals look uneven, switch to
@@ -225,7 +224,7 @@ Remains:
    paste (D-013).
 2. "How Solana is used" README section: Helius `getTransactionsForAddress`, Parsed Events, wallet
    connect, token mints, optional mint (H writes, E supplies facts).
-3. cNFT mint go/no-go on Dec 10 [D-011]: go only if every Must is green. Default design: Metaplex Core
+3. cNFT mint go/no-go on Dec 10 [D-011] (spike done, conditional go: `c05417d` `b10f469`, `docs/research/cnft-spike.md`): go only if every Must is green. Default design: Metaplex Core
    asset on devnet, user-signed, no server key, button only when connected, a script prepares a devnet
    wallet [PLAN §5.7]. If no-go, README says "next".
 4. If go: `lib/mint/**`, button, devnet explorer link, test with a fake wallet signer; `NEXT_PUBLIC_SOLANA_CLUSTER`.
@@ -239,21 +238,21 @@ Size: S (connect), M (mint). AWS: no.
 ### F. Infra and deploy
 Goal: a live Vercel app with Redis by Dec 3 and a green production smoke on every later deploy [D-011].
 
-Exists: Next.js scaffold, `.env.example`, `.gitignore`. No git remote, no Vercel project.
+Exists: Next.js scaffold, `.env.example`, `.gitignore`, public GitHub remote (D-017), Vercel project linked with Upstash (`8c8cdbc`).
 
 Remains:
-1. GitHub repo (subagent, only when cube asks [VIS]); decide visibility (public from day one is
+1. [x] (done, `6830b12`, D-017) GitHub repo (subagent, only when cube asks [VIS]); decide visibility (public from day one is
    expected; judges need a public repo [LIST]); history secret scan before public.
-2. Vercel project linked to the repo; env vars set in Vercel only: `COINGECKO_API_KEY`, `HELIUS_API_KEY`,
+2. [~] (`deploy-env`; project linked `8c8cdbc`, `DAILY_HELIUS_CALL_BUDGET` pending) Vercel project linked to the repo; env vars set in Vercel only: `COINGECKO_API_KEY`, `HELIUS_API_KEY`,
    Upstash pair, `NEXT_PUBLIC_SITE_URL`, limiter and breaker constants.
-3. Upstash via Marketplace (A item 1).
-4. Skeleton deploy by Dec 3: landing, `/api/report/start` and `/step` with Redis, one OG image.
+3. [x] Upstash via Marketplace (A item 1). (done, `8c8cdbc`)
+4. [x] (done, `8c8cdbc`, live at https://solana-wrapped-rosy.vercel.app) Skeleton deploy by Dec 3: landing, `/api/report/start` and `/step` with Redis, one OG image.
 5. Hobby plan wording: [HOST] did not find commercial or hackathon-use wording; confirm before the
    judging week, because a plan suspension would take the live URL down. Fallback: Pro (cost, cube's call).
 6. Domain: default `*.vercel.app` is enough; custom domain optional, cube's call.
-7. Production smoke script (`scripts/smoke-prod.ts`): start, step loop, report, share, OG.
+7. [x] (done, `8c8cdbc`) Production smoke script (`scripts/smoke-prod.ts`): start, step loop, report, share, OG.
 8. Preview deploys per branch for QA; deploy protection must be off for the production URL (judges are
-   anonymous).
+   anonymous). Production alias confirmed open anonymously (`8c8cdbc`); per-deployment URLs stay behind login on purpose.
 9. Rollback plan: keep the last green deployment id in STATUS; promote on failure.
 10. Observability: one JSON log line per job (exists); Vercel log drain not needed.
 
@@ -267,10 +266,10 @@ Size: M. AWS: no (Vercel is remote already).
 ### G. Testing and quality
 Goal: gates stay honest; nothing "green" that is only skipped or mocked [Global rules].
 
-Exists: 59 tests at the connect lane; lane suites landing tonight; fixtures from real probes.
+Exists: 73 files / 640 tests at the test audit (`252211c`, `docs/research/test-audit.md`); top-10 audit tests added (`45a86f9`); fixtures from real probes.
 
 Remains:
-1. Baseline: record per-suite test counts after tonight's commits (`pnpm test` with reporter output saved
+1. [x] (done, `252211c`, `docs/research/test-audit.md`) Baseline: record per-suite test counts after tonight's commits (`pnpm test` with reporter output saved
    to the scratchpad); every later sweep diffs against it.
 2. Contract tests per client against recorded fixtures [PLAN §6.2]; plus one live paid smoke for any
    endpoint or param renamed (`pnpm smoke`), since mocks hide renames.
@@ -293,7 +292,7 @@ Size: M spread over the window. AWS: yes for full gates and live smoke (waits fo
 ### H. Docs
 Goal: a judge can run the app, and the CoinGecko team can read why both providers were needed.
 
-Exists: `docs/research/why-both.md` v2 (188 lines), plan, specs, copy, design, `README.md` skeleton.
+Exists: `docs/research/why-both.md` v3 (`3d5adb7`), plan, specs, copy, design (style, motion, UX flows, screens, copy audit), judge-facing `README.md` draft (`6c61efb`, claims verified `28f5774`), docs scrub `8ee49be`.
 
 Remains:
 1. README for judges: what it is (no "first Wrapped" pitch [VIS]), setup with exact commands, `.env.example`
@@ -301,7 +300,7 @@ Remains:
    (endpoints and why, from why-both), "How Solana is used", fallback mode, percentile method link,
    screenshots (2 to 4), demo video link, "New from Dec 1", testing, license. Attribution text per the
    verified wording.
-2. why-both v3: replace estimates with measured numbers from diagnostics and the sampler run: calls,
+2. [~] (`why-both-live`; v3 `3d5adb7`) why-both v3: replace estimates with measured numbers from diagnostics and the sampler run: calls,
    credits, cache hit rates, coverage deltas, per-stage ms. Keep D-009 wording (partial, not zero).
    Deliverable for the CoinGecko API team [VIS, CLAUDE].
 3. `docs/research/` follow-ups: credit cost per endpoint once cube reads the dashboard.
@@ -322,13 +321,13 @@ why-both v3 Dec 12, final Dec 13. Size: M. AWS: no.
 ### I. Demo video
 Goal: under 3 minutes, a clear story for a judge new to crypto [LIST: "Design and demo", track lens].
 
-Exists: slide copy, punchlines, design spec. Nothing recorded.
+Exists: slide copy, punchlines, design spec, demo video plan (`f6204eb`, `docs/plans/demo-video.md`). Nothing recorded.
 
 Remains:
-1. Script (about 2:30 to leave margin): hook with a graveyard or counterfactual line, paste a baked demo
+1. [x] (done, `f6204eb`; final tune Dec 9) Script (about 2:30 to leave margin): hook with a graveyard or counterfactual line, paste a baked demo
    wallet then a live wallet, show the percentile method panel, share card, connect, one beat on "why both
    APIs" and the credit numbers, close with attribution. No "first Wrapped".
-2. Storyboard with shot list and on-screen text; record at 1920x1080 on the deployed URL.
+2. [x] (done, `f6204eb`) Storyboard with shot list and on-screen text; record at 1920x1080 on the deployed URL.
 3. Recording on a clean browser profile, no secrets on screen (never show `.env`, dashboard keys).
 4. Voice-over or captions; captions are required for a silent viewer (burned in).
 5. Hosting: YouTube unlisted or Loom, "viewable by anyone with the link" [LIST]; test in a logged-out
@@ -368,17 +367,17 @@ Size: S. AWS: no. Needs cube.
 ### K. Percentile sample
 Goal: a real, inspectable sample of about 1,000 active wallets, method published [PLAN §4, D-010, D-012].
 
-Exists: sampler CLI dry-run gated by `SAMPLE_LIVE=1` (`scripts/sample-wallets.ts`), placeholder
+Exists: resumable sampler with disk cache, daily-cap ledger and kept target (`4369689`, `scripts/sample-wallets.ts`, gated by `SAMPLE_LIVE=1`), placeholder
 `data/percentile-sample.json` with method "placeholder", spec with bot rules B1 to B3 and the 10-trade
 floor, call budget at 3 req/s (`SAMPLE_RPS`). Plan call estimate: about 3,000 filter probes plus up to
 25,000 trade calls plus discovery, about 28,000 to 30,000 in total [PLAN §4.4].
 
 Remains:
-1. Day-3 measurements before any big run: pool-trades paging depth, rate-limit ramp test, 100-call credit
+1. [x] (done, `4369689`, `docs/research/sampler-measurements.md`) Day-3 measurements before any big run: pool-trades paging depth, rate-limit ramp test, 100-call credit
    slice and cube's dashboard read, the 25-call cap hit rate and token-death call count [D-010].
 2. Decision gate Dec 3 [D-011]: AWS reachable (cube started the instance, GitHub remote exists, project
    set up, `.env` on the server) means run there; otherwise run smaller locally.
-3. Full run on AWS: resumable, cache by request key on disk, target about 1,000 kept wallets, started
+3. [~] (`sampler-run-300`, local-small fallback running) Full run on AWS: resumable, cache by request key on disk, target about 1,000 kept wallets, started
    Dec 5 (plan day 4), finished by Dec 7. Local-small fallback: 300 to 500 wallets on the laptop behind
    `lockf`, about 3 req/s, run in background with logs to a file; the real count is stated everywhere
    [PLAN §8 risk 13].
@@ -515,7 +514,7 @@ The plan's risks 1 to 16 [PLAN §8] stay in force. New or sharpened ones follow.
 | # | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
 | N1 | AWS unreachable (EC2 stopped, Orca runtime silent tonight [LANE]) | High | Medium to high: sampler timing | Dec 3 cutoff [D-011]; smaller local sampler (300 to 500 wallets, real count stated); long runs in the background with a log file; ask cube Dec 2 |
-| N2 | No git remote, so no Vercel link, no AWS checkout, `/verify` cannot run [STATUS] | High until cube answers | High: blocks F and AWS | Ask cube on Dec 2 for the GitHub target; subagent creates the repo; until then local gates by hand |
+| N2 | No git remote, so no Vercel link, no AWS checkout, `/verify` cannot run [STATUS] (resolved: public repo `6830b12`, D-017) | High until cube answers | High: blocks F and AWS | Ask cube on Dec 2 for the GitHub target; subagent creates the repo; until then local gates by hand |
 | N3 | Upstash free tier (500K commands per month, 10 MB request [HOST]) exhausted in judging week | Medium | High | Measure commands per job on Dec 3; limiter and breaker use few commands; baked reports and cached reports need no job; pay-as-you-go is the escape (cube's call) |
 | N4 | Upstash env var names differ from the plan's guess [HOST] | Medium | Low | Adapter accepts both pairs; read real names on provisioning |
 | N5 | Vercel step duration: lane set `/step` `maxDuration` 60 while [HOST] says Hobby allows 300 s with fluid compute | Low | Low | Keep 60; a step that needs more returns `retryAfterMs`. Recheck on the deployed project: the 300 s figure is "with fluid compute enabled", verify it is on |
@@ -589,7 +588,7 @@ sample size (state the real count).
 3. [PLAN §5.2, §8 risk 5] "each step under 10 s" and [PLAN] "Vercel limits unknown" vs [HOST] Hobby max
    300 s; lane set `/step` `maxDuration` 60. Not a conflict in behaviour; the plan text is stale.
 4. Attribution wording: [KIT] "Data by Coingecko API", [CLAUDE] and [PLAN §5.5] "Data by CoinGecko",
-   [LIST] "follow the guide". Resolve from the guide.
+   [LIST] "follow the guide". Resolved: D-015 ("Powered by CoinGecko API" plus logo).
 5. [PLAN §5.4] guesses `KV_REST_API_*`; [HOST] says the integration's names are not stated and
    `UPSTASH_REDIS_REST_*` is likely. `.env.example` should list both.
 6. [PLAN §4.5, §5.1] names `scripts/sample/` and `data/percentile/2026-12-XX.json`; lanes created
@@ -603,7 +602,7 @@ sample size (state the real count).
    [CTX] also says `@solana/wallet-adapter-react`; [D-007] rules it out. Historical only.
 10. [PLAN §9] and [VIS] differ on whether the Helius key existed; resolved (key is in `.env`).
 11. Tonight's lane note says "baked demo reports are not loaded by any route yet"; [D-011] and
-    [PLAN §5.7c] require instant demo loading. Open task A5.
+    [PLAN §5.7c] require instant demo loading. Fixed: routes load them since `37b6f88` (A5).
 
 ## 8. Sources
 
