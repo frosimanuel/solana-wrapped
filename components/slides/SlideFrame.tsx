@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/slides/states";
+import { cn } from "@/lib/utils";
 import type { SlideView } from "@/lib/slides/view-model";
 
 export interface SlideFrameProps {
@@ -6,37 +7,60 @@ export interface SlideFrameProps {
   readonly children?: React.ReactNode;
 }
 
-/** Shared slide layout: headline, one line of context, the data (or the empty sentence), then the punchline. */
+/** The punchline waits for the hero to finish counting (motion.md section 4.3: after the count, never before 420 ms). */
+const PUNCHLINE_START_MS = 480;
+
+/**
+ * Shared slide layout (docs/design/deck-loop.md): a label with a hairline that draws in, the data (or the empty
+ * sentence), the punchline, and the provenance line at the foot of the content, above the folio.
+ */
 export function SlideFrame({ view, children }: SlideFrameProps): React.JSX.Element {
   const isEmpty = view.emptyText !== null;
   return (
     <>
-      <header className="m-settle flex flex-col gap-1" style={{ "--i": 0 } as React.CSSProperties}>
-        <h2 className="font-display text-lg">{view.headline}</h2>
-        <p className="text-sm text-text-2">{view.subline}</p>
+      <header className="flex flex-col gap-2">
+        <div className="m-settle flex flex-col gap-2" style={{ "--d": 0 } as React.CSSProperties}>
+          <h2 className="text-label font-semibold tracking-[0.08em] uppercase">{view.headline}</h2>
+          <p className="text-meta text-text-2">{view.subline}</p>
+        </div>
+        <div aria-hidden="true" className="m-draw-rule h-px bg-line" style={{ "--d": 60 } as React.CSSProperties} />
       </header>
       {isEmpty ? (
         <EmptyState text={view.emptyText ?? ""} />
       ) : (
-        <div className="m-settle flex flex-col gap-4" style={{ "--i": 1 } as React.CSSProperties}>
+        <div className="m-settle flex flex-col gap-6" style={{ "--d": 60 } as React.CSSProperties}>
           {children}
         </div>
       )}
-      {isEmpty ? null : <p className="text-xs text-text-2">{view.source}</p>}
       {view.punchlines.map((p, i) => (
-        <p key={p.id} className="m-settle text-lg font-semibold" style={{ "--i": i + 2 } as React.CSSProperties}>
+        <p
+          key={p.id}
+          className="m-settle text-lg font-extrabold tracking-[-0.02em]"
+          style={{ "--d": PUNCHLINE_START_MS, "--i": i } as React.CSSProperties}
+        >
           {p.text}
         </p>
       ))}
+      {isEmpty ? null : (
+        <p className="m-settle mt-auto pt-6 text-meta text-text-2" style={{ "--d": 60 } as React.CSSProperties}>
+          {view.source}
+        </p>
+      )}
     </>
   );
 }
 
-export function Tile({ label, value }: { readonly label: string; readonly value: string }): React.JSX.Element {
+/** One row of a specification table: label left, value right, a hairline above (reference C). No box. */
+export function Row({ label, value, className }: { readonly label: string; readonly value: React.ReactNode; readonly className?: string }): React.JSX.Element {
   return (
-    <div className="rounded-tile border border-line bg-surface p-4">
-      <p className="text-sm text-text-2">{label}</p>
-      <p className="font-display text-lg tabular-nums">{value}</p>
+    <div className={cn("flex items-baseline justify-between gap-4 border-t border-line py-2.5", className)}>
+      <dt className="text-label font-semibold tracking-[0.08em] text-text-2 uppercase">{label}</dt>
+      <dd className="text-right text-md font-semibold tabular-nums">{value}</dd>
     </div>
   );
+}
+
+/** A table of rows. Hairlines only, no vertical rules, no zebra. */
+export function Spec({ children }: { readonly children: React.ReactNode }): React.JSX.Element {
+  return <dl className="flex flex-col border-b border-line">{children}</dl>;
 }

@@ -1,6 +1,6 @@
 import { HeroNumber } from "@/components/slides/HeroNumber";
 import { ShareActions } from "@/components/slides/ShareActions";
-import { SlideFrame } from "@/components/slides/SlideFrame";
+import { Row, SlideFrame, Spec } from "@/components/slides/SlideFrame";
 import type { CardSlide as View } from "@/lib/slides/view-model";
 
 export interface CardSlideProps {
@@ -8,36 +8,32 @@ export interface CardSlideProps {
   readonly sharingOff?: boolean;
 }
 
+/** The card slide is inverted (ink, paper type). Its one accent block is the moment sentence, as on the shared image. */
 export function CardSlide({ view, sharingOff = false }: CardSlideProps): React.JSX.Element {
   const d = view.data;
   return (
     <SlideFrame view={view}>
       {d ? (
         <>
-          <div className="flex flex-col gap-3 rounded-tile border border-line bg-surface p-5">
-            <p className="font-display text-lg">{d.moment}</p>
-            <ul className="flex flex-wrap gap-2 text-sm text-text-2">
-              {d.chips.map((chip) => (
-                <li key={chip.key} className="rounded-chip bg-surface-2 px-3 py-1">
-                  {chip.text}
-                </li>
-              ))}
-            </ul>
-            {d.result ? (
-              <div className="flex flex-col gap-1">
-                <p className="text-sm text-text-2">{d.result.label}</p>
-                <HeroNumber
-                  value={d.result.value}
-                  a11yLabel={`${d.result.label}: ${d.result.value}`}
-                  tone={d.result.isGain ? "gain" : "loss"}
-                  signed
-                />
-              </div>
-            ) : null}
-            <p className="font-mono text-xs text-text-2">
-              {d.shortAddress} · {d.period}
-            </p>
-          </div>
+          <p className="bg-accent p-4 text-[32px] leading-[1.02] font-extrabold tracking-[-0.02em] text-ink">{d.moment}</p>
+          <Spec>
+            {d.chips.map((chip) => (
+              <Row key={chip.key} label={chip.key === "topToken" ? "Top token" : chip.key} value={chip.text} />
+            ))}
+            <Row label="Wallet" value={`${d.shortAddress} · ${d.period}`} />
+          </Spec>
+          {d.result ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-label font-semibold tracking-[0.08em] text-text-2 uppercase">{d.result.label}</p>
+              <HeroNumber
+                value={d.result.value}
+                a11yLabel={`${d.result.label}: ${d.result.value}`}
+                tone={d.result.isGain ? "gain" : "loss"}
+                signed
+                className="text-[60px]"
+              />
+            </div>
+          ) : null}
           <ShareActions initiallyOff={sharingOff} />
         </>
       ) : null}

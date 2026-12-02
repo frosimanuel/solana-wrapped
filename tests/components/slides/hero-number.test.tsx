@@ -22,13 +22,30 @@ describe("HeroNumber", () => {
   it("hides the visual number and exposes the sentence to screen readers", () => {
     render(<HeroNumber value="+$1.4K" a11yLabel="You made 1,400 dollars on BONK" tone="gain" signed />);
     expect(screen.getByText("You made 1,400 dollars on BONK").className).toContain("sr-only");
-    const visual = screen.getByText(/1\.4K/);
-    expect(visual.closest("[aria-hidden='true']")).not.toBeNull();
+    const visuals = screen.getAllByText(/1\.4K/).filter((el) => !el.closest(".sr-only"));
+    expect(visuals.length).toBeGreaterThan(0);
+    for (const visual of visuals) expect(visual.closest("[aria-hidden='true']")).not.toBeNull();
   });
   it("adds a triangle glyph for gains and losses so color is never the only signal", () => {
     const { container, rerender } = render(<HeroNumber value="$900" a11yLabel="x" tone="gain" signed />);
     expect(container.textContent).toContain("▲");
     rerender(<HeroNumber value="$900" a11yLabel="x" tone="loss" signed />);
     expect(container.textContent).toContain("▼");
+  });
+  it("drops the typed sign when the triangle glyph carries it, so a loss never reads as a doubled sign", () => {
+    const { container } = render(<HeroNumber value="-$59" a11yLabel="Loss of $59" tone="loss" signed count={false} />);
+    expect(container.textContent).toContain("▼");
+    expect(container.textContent).not.toContain("-$59");
+  });
+  it("puts the accent block behind the figure only when asked", () => {
+    const { container, rerender } = render(<HeroNumber value="$900" a11yLabel="x" count={false} />);
+    expect(container.querySelector(".bg-accent")).toBeNull();
+    rerender(<HeroNumber value="$900" a11yLabel="x" count={false} accent />);
+    expect(container.querySelector(".bg-accent")).not.toBeNull();
+  });
+  it("wraps a sentence at headline size instead of cropping it", () => {
+    const { container } = render(<HeroNumber value="$238 behind holding SOL" a11yLabel="x" />);
+    expect(container.querySelector("p")?.className).toContain("text-[40px]");
+    expect(container.querySelector("p")?.className).not.toContain("whitespace-nowrap");
   });
 });

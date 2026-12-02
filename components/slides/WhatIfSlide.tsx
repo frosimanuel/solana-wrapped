@@ -1,5 +1,5 @@
 import { HeroNumber } from "@/components/slides/HeroNumber";
-import { SlideFrame, Tile } from "@/components/slides/SlideFrame";
+import { Row, SlideFrame, Spec } from "@/components/slides/SlideFrame";
 import { TokenChip } from "@/components/slides/TokenChip";
 import type { SolCard, WhatIfItem, WhatIfSlide as View } from "@/lib/slides/view-model";
 
@@ -9,29 +9,26 @@ function Item({ item }: { readonly item: WhatIfItem }): React.JSX.Element {
   if (isMissed && item.leftOnTable) detail = `About ${item.leftOnTable} left behind`;
   if (!isMissed && item.saved) detail = `About ${item.saved} avoided`;
   return (
-    <li className="flex flex-col gap-1 rounded-tile border border-line bg-surface p-4">
-      <TokenChip symbol={item.token.symbol} mint={item.token.mint} logoUrl={item.token.logoUrl} />
-      <p className="text-sm text-text-2">Sold {item.soldOn}</p>
-      {detail ? <p className="text-md font-semibold">{detail}</p> : null}
+    <li className="flex flex-col gap-1 border-t border-line py-3">
+      <div className="flex items-baseline justify-between gap-4">
+        <TokenChip symbol={item.token.symbol} mint={item.token.mint} logoUrl={item.token.logoUrl} />
+        {detail ? <p className="text-right text-md font-semibold">{detail}</p> : null}
+      </div>
+      <p className="text-meta text-text-2">Sold {item.soldOn}</p>
     </li>
   );
 }
 
 function Sol({ sol }: { readonly sol: SolCard }): React.JSX.Element {
   return (
-    <div className="flex flex-col gap-3">
-      <HeroNumber
-        value={sol.difference}
-        a11yLabel={sol.hero}
-        tone={sol.ahead ? "gain" : "loss"}
-        signed={!sol.tie}
-      />
-      <div className="grid grid-cols-2 gap-3">
-        <Tile label="SOL went" value={`${sol.solRange} (${sol.solChange})`} />
-        <Tile label="You" value={sol.yours} />
-        <Tile label="Holding SOL" value={sol.ifSol} />
-      </div>
-      <p className="text-xs text-text-2">{sol.provenanceLine}</p>
+    <div className="flex flex-col gap-4">
+      <HeroNumber value={sol.difference} a11yLabel={sol.hero} tone={sol.ahead ? "gain" : "loss"} signed={!sol.tie} accent={sol.ahead && !sol.tie} />
+      <Spec>
+        <Row label="SOL went" value={`${sol.solRange} (${sol.solChange})`} />
+        <Row label="You" value={sol.yours} />
+        <Row label="Holding SOL" value={sol.ifSol} />
+      </Spec>
+      <p className="text-meta text-text-2">{sol.provenanceLine}</p>
     </div>
   );
 }
@@ -42,9 +39,9 @@ export function WhatIfSlide({ view }: { readonly view: View }): React.JSX.Elemen
     <SlideFrame view={view}>
       {d ? (
         <>
-          <p className="font-display text-lg">{d.hero}</p>
+          <p className="text-[28px] leading-[1.05] font-extrabold tracking-[-0.02em]">{d.hero}</p>
           {d.items.length > 0 ? (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col border-b border-line">
               {d.items.map((item) => (
                 <Item key={`${item.kind}-${item.token.mint ?? item.token.symbol}-${item.soldOn}`} item={item} />
               ))}

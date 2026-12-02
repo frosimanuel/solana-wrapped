@@ -51,7 +51,8 @@
   --secondary: var(--ink);
   --secondary-foreground: var(--paper);
   --muted: var(--ink);
-  --muted-foreground: var(--ink-2);
+  /* Meta text on ink is paper: ink-2 on ink fails contrast (tests/lib/design/contrast.test.ts). */
+  --muted-foreground: var(--paper);
   --destructive: var(--paper);
   --border: #3a3834;
   --input: #3a3834;
@@ -86,14 +87,14 @@
   /* Names other lanes already use, mapped onto the tokens (no extra colors). */
   --color-bg: var(--background);
   --color-text: var(--foreground);
-  --color-text-2: var(--ink-2);
-  --color-text-muted: var(--ink-2);
+  --color-text-2: var(--muted-foreground);
+  --color-text-muted: var(--muted-foreground);
   --color-surface: var(--background);
-  --color-surface-2: var(--rule);
+  --color-surface-2: var(--border);
   --color-line: var(--border);
-  --color-gain: var(--ink);
-  --color-loss: var(--ink);
-  --color-grave: var(--ink-2);
+  --color-gain: var(--foreground);
+  --color-loss: var(--foreground);
+  --color-grave: var(--muted-foreground);
   --color-focus: var(--ring);
 
   --radius-sm: 0;

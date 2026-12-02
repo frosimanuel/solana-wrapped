@@ -5,9 +5,9 @@ import { SharingOffNotice } from "@/components/slides/states";
 import { useGetJobId, type GetJobId } from "@/components/slides/share-context";
 
 export const BUTTON_CLASS =
-  "inline-flex min-h-12 items-center justify-center rounded-button bg-text px-5 font-semibold text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60";
+  "inline-flex min-h-12 items-center justify-center bg-text px-6 text-label font-semibold tracking-[0.08em] text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60";
 const LINK_CLASS =
-  "inline-flex min-h-12 items-center justify-center rounded-button border border-line px-5 font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "inline-flex min-h-12 items-center justify-center text-label font-semibold tracking-[0.08em] text-text uppercase underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 type Phase =
   | { readonly kind: "idle" }
@@ -102,7 +102,7 @@ export function ShareActions({ getJobId, fetchImpl, clipboard, origin, initially
               value={phase.url}
               aria-label="Share link"
               onFocus={(event) => event.currentTarget.select()}
-              className="min-h-11 w-full rounded-tile border border-line bg-surface px-3 font-mono text-xs text-text focus-visible:outline-2 focus-visible:outline-focus"
+              className="min-h-11 w-full border-b border-line bg-transparent px-0 text-meta text-text focus-visible:outline-2 focus-visible:outline-focus"
             />
           </>
         ) : null}

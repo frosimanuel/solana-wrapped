@@ -1,3 +1,4 @@
+import { CountUp } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export type Tone = "neutral" | "gain" | "loss" | "grave";
@@ -9,6 +10,9 @@ export function heroSizeFor(value: string): 72 | 56 | 44 {
   return 44;
 }
 
+/** Longer than a figure: it is a sentence, so it wraps at headline size instead of cropping. */
+const SENTENCE_MIN_LENGTH = 10;
+
 const TONE_CLASS: Readonly<Record<Tone, string>> = {
   neutral: "text-text",
   gain: "text-gain",
@@ -16,7 +20,7 @@ const TONE_CLASS: Readonly<Record<Tone, string>> = {
   grave: "text-grave",
 };
 
-const SIZE_CLASS = { 72: "text-hero", 56: "text-[56px] leading-[60px]", 44: "text-xl" } as const;
+const SIZE_CLASS = { 72: "text-[84px]", 56: "text-[60px]", 44: "text-[44px]" } as const;
 
 export interface HeroNumberProps {
   /** Already formatted, at most 3 significant digits. */
@@ -25,19 +29,26 @@ export interface HeroNumberProps {
   readonly a11yLabel: string;
   readonly tone?: Tone;
   readonly signed?: boolean;
+  /** The one accent block of the slide, behind the figure. Radius 0, never animated. */
+  readonly accent?: boolean;
+  /** Count the digits up (motion.md section 5). Off for ranks, multiples and anything that is not a balance or a count. */
+  readonly count?: boolean;
   readonly className?: string;
 }
 
-export function HeroNumber({ value, a11yLabel, tone = "neutral", signed = false, className }: HeroNumberProps): React.JSX.Element {
-  const size = heroSizeFor(value);
+export function HeroNumber({ value, a11yLabel, tone = "neutral", signed = false, accent = false, count = true, className }: HeroNumberProps): React.JSX.Element {
+  const isSentence = value.length >= SENTENCE_MIN_LENGTH;
   let glyph = "";
-  if (signed && tone === "gain") glyph = "▲ ";
-  if (signed && tone === "loss") glyph = "▼ ";
+  if (signed && tone === "gain") glyph = "▲";
+  if (signed && tone === "loss") glyph = "▼";
+  const shown = glyph === "" ? value : value.replace(/^[+-]/, "");
+  const sizeClass = isSentence ? "text-[40px] leading-[1] tracking-[-0.02em]" : cn(SIZE_CLASS[heroSizeFor(shown)], "leading-[0.9] tracking-[-0.03em] whitespace-nowrap");
+  const figure = count && !isSentence ? <CountUp value={shown} /> : <span>{shown}</span>;
   return (
-    <p className={cn("font-display font-bold tracking-tight whitespace-nowrap tabular-nums", SIZE_CLASS[size], TONE_CLASS[tone], className)}>
-      <span aria-hidden="true">
-        {glyph}
-        {value}
+    <p className={cn("m-settle font-display font-extrabold tabular-nums", sizeClass, TONE_CLASS[tone], className)} style={{ "--d": 60 } as React.CSSProperties}>
+      <span aria-hidden="true" className={cn(isSentence ? "box-decoration-clone" : "inline-flex items-baseline", accent ? "bg-accent px-[0.08em] text-ink" : "")}>
+        {glyph === "" ? null : <span className="mr-[0.18em] align-[0.28em] text-[0.3em]">{glyph}</span>}
+        {figure}
       </span>
       <span className="sr-only">{a11yLabel}</span>
     </p>

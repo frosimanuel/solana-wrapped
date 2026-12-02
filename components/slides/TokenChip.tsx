@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-/** Hue 0 to 359 from a hash of the mint, so the same token always gets the same fallback color. */
+/** Hue 0 to 359 from a hash of the mint. Kept as the stable seed for a token; the palette has no hues, so nothing paints it. */
 export function fallbackHue(mint: string): number {
   let h = 2166136261;
   for (let i = 0; i < mint.length; i += 1) {
@@ -27,28 +27,27 @@ export interface TokenChipProps {
   readonly className?: string;
 }
 
-const LOGO_SIZE = 28;
+const LOGO_SIZE = 24;
 
-export function TokenChip({ symbol, mint, logoUrl, dead = false, className }: TokenChipProps): React.JSX.Element {
+/**
+ * Plain type, not a pill (style.md bans pills and chips): the symbol in 800 weight, led by a square logo or, with no
+ * logo, a solid ink monogram block. Dead is a word in label style, not a badge.
+ */
+export function TokenChip({ symbol, logoUrl, dead = false, className }: TokenChipProps): React.JSX.Element {
   const [failed, setFailed] = useState(false);
   const showLogo = typeof logoUrl === "string" && logoUrl !== "" && !failed;
-  const hue = fallbackHue(mint ?? symbol);
   return (
-    <span className={cn("inline-flex items-center gap-2 rounded-chip bg-surface-2 py-1 pr-3 pl-1 text-md", className)}>
+    <span className={cn("inline-flex items-center gap-2 text-md font-extrabold tracking-[-0.02em]", className)}>
       {showLogo ? (
         // eslint-disable-next-line @next/next/no-img-element -- remote token logos, explicit size, falls back on error
-        <img src={logoUrl} alt="" width={LOGO_SIZE} height={LOGO_SIZE} className="size-7 rounded-full" onError={() => setFailed(true)} />
+        <img src={logoUrl} alt="" width={LOGO_SIZE} height={LOGO_SIZE} className="size-6 object-cover" onError={() => setFailed(true)} />
       ) : (
-        <span
-          aria-hidden="true"
-          className="inline-flex size-7 items-center justify-center rounded-full text-xs font-semibold text-text"
-          style={{ backgroundColor: `hsl(${hue} 30% 28%)` }}
-        >
+        <span aria-hidden="true" className="inline-flex size-6 items-center justify-center bg-foreground text-[10px] leading-none font-semibold text-background">
           {fallbackLetters(symbol)}
         </span>
       )}
-      <span className="font-semibold">{symbol}</span>
-      {dead ? <span className="rounded-chip border border-grave px-2 text-xs text-grave">Dead</span> : null}
+      <span>{symbol}</span>
+      {dead ? <span className="text-label font-semibold tracking-[0.08em] text-text-2 uppercase">Dead</span> : null}
     </span>
   );
 }

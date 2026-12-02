@@ -56,6 +56,7 @@ export function Deck({ model, getJobId }: DeckProps): React.JSX.Element {
       id: view.key,
       title: view.label,
       mood: moodFor(view),
+      inverted: view.key === "graveyard" || view.key === "card",
       provenance: view.provenance,
       children: (
         <>

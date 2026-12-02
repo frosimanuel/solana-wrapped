@@ -20,12 +20,12 @@ export function ProvenanceDrawer({ title, provenance, open, onOpenChange }: Prov
           <SheetDescription>{title}</SheetDescription>
         </SheetHeader>
         <p className="text-md">{provenance.summary}</p>
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col border-b border-line">
           {provenance.entries.map((entry) => (
-            <li key={`${entry.source}:${entry.endpoint}`} className="rounded-tile border border-line bg-bg p-3 text-sm">
-              <p className="font-semibold">{entry.source === "coingecko" ? "CoinGecko" : "Helius"}</p>
-              <p className="font-mono break-all text-text-2">{entry.endpoint}</p>
-              {entry.method ? <p className="mt-1">{entry.method}</p> : null}
+            <li key={`${entry.source}:${entry.endpoint}`} className="flex flex-col gap-1 border-t border-line py-3 text-meta">
+              <p className="text-label font-semibold tracking-[0.08em] uppercase">{entry.source === "coingecko" ? "CoinGecko" : "Helius"}</p>
+              <p className="break-all text-text-2">{entry.endpoint}</p>
+              {entry.method ? <p>{entry.method}</p> : null}
               {entry.window ? <p className="text-text-2">{entry.window}</p> : null}
             </li>
           ))}
