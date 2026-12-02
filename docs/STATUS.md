@@ -7,7 +7,13 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 ## Now
 Wave 3 is committed and the `/code-review` findings on it are fixed (`2ac0a78`, `9a29501`, `0652efa`,
 D-016). The app builds and runs end to end on fixtures. The public repo exists:
-https://github.com/frosimanuel/solana-wrapped (D-017), `main` tracks `origin/main`. Tree clean, no agent running.
+https://github.com/frosimanuel/solana-wrapped (D-017), `main` tracks `origin/main`. Wave 4 running since Dec 2
+00:20 UTC, five lanes in parallel with disjoint file ownership: `live-smoke` (two real wallets, fixes, demo bake,
+owns `lib/report/**` minus job/percentile, `lib/clients/**`, `lib/events/**`, `app/api/**`, `fixtures/**`),
+`vercel-deploy` (link, env names, Upstash attempt, prod deploy of committed HEAD, `scripts/smoke-prod.ts`,
+`docs/research/deploy.md`), `sampler-measure` (day-3 measurements ≤ 400 calls, local-small readiness, no run),
+`followups` (D-018, `WALLET_TOO_LARGE` code, slide labels, extras schema, fallback investigation),
+`readme-verify` (`TODO(verify)` markers). Orchestrator pushes `main` when the wave lands.
 
 ## Next (from the finish map, in order)
 - [ ] Live smoke on two wallets (orchestrator, keys from `.env`), then `pnpm demo:bake` for `DEMO_WALLETS`
