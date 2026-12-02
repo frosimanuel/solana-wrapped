@@ -6,6 +6,7 @@ import { isDemoWallet } from "@/lib/api/breaker";
 import { emptyDiagnostics } from "./diagnostics";
 import type { Cache } from "@/lib/cache/types";
 import { JOB_TTL_SECONDS, REPORT_TTL_SECONDS, STAGE_NAMES, jobKey, reportKey, type ReportLimits } from "./constants";
+import { MIN_SAMPLE_SIZE } from "./percentile/constants";
 import { reportSchema, type PublicJobState, type Report } from "./types";
 
 /**
@@ -52,6 +53,23 @@ function stableUuid(seed: string): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
 }
 
+/**
+ * D-014, same rule the fresh path applies in stages/assemble.ts (hidePlaceholderPercentile, set in stages/pipeline.ts):
+ * in production a percentile ranked against the placeholder sample is never shown. Baked reports skip the pipeline,
+ * so the rule runs here at load time. A real-method sample under MIN_SAMPLE_SIZE is hidden too (spec: sample too small).
+ * Hidden means the same as fresh: section.hidden = true, percentileBars = [], percentileCollectedAt dropped.
+ */
+export function hideUnrealPercentile(report: Report, env: Readonly<Record<string, string | undefined>>): Report {
+  const enforce = env.NODE_ENV === "production" && env.ALLOW_PLACEHOLDER_PERCENTILE !== "1";
+  if (!enforce) return report;
+  const isUnreal = (s: Report["sections"][number]): boolean =>
+    s.kind === "percentile" && (s.placeholder === true || s.method === "placeholder" || s.sampleSize < MIN_SAMPLE_SIZE);
+  if (!report.sections.some(isUnreal)) return report;
+  const sections = report.sections.map((s) => (isUnreal(s) && s.kind === "percentile" ? { ...s, hidden: true } : s));
+  if (report.extras === undefined) return { ...report, sections };
+  return { ...report, sections, extras: { ...report.extras, percentileBars: [], percentileCollectedAt: undefined } };
+}
+
 /** The committed report for a demo wallet, or null (not a demo wallet, no file, or an invalid file). */
 export function loadDemoReport(
   address: string,
@@ -64,7 +82,7 @@ export function loadDemoReport(
   if (!existsSync(file)) return null;
   try {
     const parsed = reportSchema.safeParse(JSON.parse(readFileSync(file, "utf8")));
-    return parsed.success ? parsed.data : null;
+    return parsed.success ? hideUnrealPercentile(parsed.data, env) : null;
   } catch {
     return null;
   }
