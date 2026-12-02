@@ -15,7 +15,7 @@ Source: CLI runs on 2026-12-01 from `main` HEAD `7b09e8d` (committed tree only, 
 | `HELIUS_API_KEY` | yes | yes | no |
 | `NEXT_PUBLIC_SOLANA_CLUSTER` (`mainnet-beta`; not in local `.env`, taken from `.env.example`) | yes | yes | no |
 | `NEXT_PUBLIC_SITE_URL` (production alias, https, no trailing slash) | yes | yes | no |
-| `DEMO_WALLETS` (FKeyMdbp... and 28K7hJPL..., the two retail wallets from the Helius probe) | yes | yes | no |
+| `DEMO_WALLETS` (5FZfE9Zp... mihao, the lead example per D-033, then FKeyMdbp... and 28K7hJPL...; set on Production 2026-12-02 before `2a7533b` deployed) | yes | yes | no |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN`, `KV_REST_API_READ_ONLY_TOKEN`, `KV_URL`, `REDIS_URL` (Upstash integration) | yes | yes | yes |
 
 Limiter and breaker names (`START_LIMIT_PER_HOUR`, `STEP_LIMIT_PER_HOUR`, `DAILY_COINGECKO_CALL_BUDGET`, `JUDGING_WEEK_RESERVE`) are not set: code defaults apply. The Preview values are all-branches. Values are stored as Vercel secrets (hidden).

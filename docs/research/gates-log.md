@@ -138,3 +138,19 @@ Same method as above.
 Against `bcee634`: per-file counts, before to after: `deck` 7 to 7, `what-if-slide` 2 to 3, `parse-punchlines` 6 to 6,
 `percentile-gaps` 0 to 6 (new), `sol-figures` 0 to 5 (new). No file lost tests. The test total grows by 67 (61 + 5 + 1):
 `percentile-gaps` generates one test per rank band and previous tone in `for` loops, so its 6 call sites run 61 tests.
+
+## 2026-12-02, commit `2a7533b` (orchestrator, export of HEAD)
+Same method as above.
+
+| Gate | Command | Exit | Result |
+|---|---|---|---|
+| typecheck | `tsc --noEmit -p tsconfig.json` | 0 | 0 errors |
+| tests | `vitest run` | 0 | 110 files, 1103 tests: 1100 passed, 3 expected failures (2 contrast, 1 FKey SOL rounding pin), 0 skipped |
+| lint | `eslint .` | 0 | clean |
+| deploy | Vercel status for `2a7533b` | success | Ready |
+| production | `scripts/check-prod-honesty.sh` | 0 | 14 PASS (mihao added), 0 failed checks |
+
+Against `4bc1621`: per-file call sites, before to after: `what-if-slide` 3 to 5, `demo-fixtures` 0 to 6 (new; 15 tests
+from loops), `view-model` 43 to 43 (three FKey assertions moved with the re-bake's fresher prices: SOL gap $238.29 to
+$237.66). No file lost tests. `DEMO_WALLETS` on Vercel Production was overridden with mihao, FKey and 28K before the
+push; honesty check 2 proves it (the mihao start returns the deterministic demo jobId).

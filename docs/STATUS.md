@@ -5,17 +5,22 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Live at `4bc1621` (Dec 2).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc exit 0; vitest
-exit 0, 109 files, 1086 tests (1084 passed, 2 expected failures in `tests/lib/design/contrast.test.ts`, 0 skipped);
-eslint exit 0. Vercel status for `4bc1621` is success (Ready). `scripts/check-prod-honesty.sh` on production exits 0
-(13 PASS, 0 failed).
-Live since `bcee634`: percentile punchlines for every rank band and tone, a neutral fallback, and a rank phrase that
-matches the slide (`8d7ad4c`, D-032); a compact SOL section beside the counterfactuals, with one rounded SOL difference
-shared by the slide, the `{vsSol}` punchline and the share card (`4bc1621`). The baked example reports still carry
-punchline text rendered before these two commits (no percentile line yet); lane 6 phase B re-bakes them.
-Running: lane 6 phase B (`bake-demo-wallets`, D-033): the real bake of mihao (`5FZf…ftiJ`, lead example), FKey and
-28K through `pnpm demo:bake`, the landing example link moved to mihao, and the `sampleSize: 1000` fix in
-`demo-report.json`; `whatif-hierarchy` (lane 13: one display figure on the what-if slide, type-scale audit of the deck).
+**Live at `2a7533b` (Dec 2).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc exit 0; vitest
+exit 0, 110 files, 1103 tests (1100 passed, 3 expected failures: 2 in `tests/lib/design/contrast.test.ts`, 1 in
+`tests/lib/report/demo-fixtures.test.ts` pinning the FKey SOL rounding mismatch), 0 skipped; eslint exit 0. Vercel status
+for `2a7533b` is success (Ready). `scripts/check-prod-honesty.sh` on production exits 0 (14 PASS, 0 failed); the
+landing link is `/w/5FZf…ftiJ` (mihao) and starting it returns the baked demo job, no live job.
+Live since `4bc1621`:
+- the real bake of mihao, FKey and 28K through `pnpm demo:bake` (lane 6, `bc7758e`, D-033). Each has one percentile line
+  from the real 300-wallet sample. Lane spend: 235 CoinGecko and 119 Helius calls.
+- mihao is the example wallet. `DEMO_WALLETS` on Vercel Production is now mihao, FKey and 28K.
+- `demo-report.json` no longer claims 1,000 wallets.
+- what-if hierarchy (lane 13, `ab5cc37`): the top item's amount is the one display figure.
+- the honesty check covers mihao (`2a7533b`).
+Running:
+- `deck-type-scale` (lane 14): off-scale font sizes across the deck, plus two what-if copy fixes.
+- `sol-punchline-rerender` (lane 15): `{vsSol}` uses the same precision as the slide row (FKey says "$238" against a
+  row of "$237.66"), and a zero-call `pnpm demo:rerender` for baked punchlines.
 Fk42 engine re-check stays optional (after Dec 3 UTC).
 
 Handoff (D-028). Wave 6 ran fifteen lanes from 01:30 to 02:10 UTC on Dec 2 and landed: per-buy SOL and dodged
