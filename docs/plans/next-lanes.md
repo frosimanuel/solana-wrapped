@@ -73,6 +73,7 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 17 | `ux-flows-leftovers` | done, `e8e1b89` (live) | haiku |
 | 18 | `why-both-per-stage` | done, `081a0b8` `9c4d037` `f04473b` (live) | sonnet |
 | 19 | `style-exit-gate` | wave A, running since Dec 2 13:30 UTC | sonnet |
+| 20 | `judge-first-run` | wave A, running: clean clone per README, finish-map boxes checked; writes `docs/research/first-run.md` | sonnet |
 
 ---
 

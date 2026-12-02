@@ -51,7 +51,8 @@ Dates are latest-by dates (D-034); the waves below run as soon as their inputs e
       `style-exit-gate`; briefs in `docs/plans/next-lanes.md`. Then fix lanes for what they find, gates, push.
 - [ ] Wave B, when the wave A fixes are live: lane 8 `readme-screens`, lane 10 `video-rehearsal`
 - [ ] Wave C: lane 11 `video-record`, under 3 minutes; voiceover and upload are cube's
-- [ ] Finish-map boxes still open (`docs/plans/2026-12-02-finish-map.md`): verify each, then tick with the commit
+- [ ] Wave A, running: lane 20 `judge-first-run` (clean clone following the README; checks every open finish-map box).
+      The orchestrator ticks boxes with the commit after its own check
 - [ ] Dec 3 UTC or later: Fk42 engine re-check (optional, its 11-26 sells need to be 7 days old, D-030)
 - [ ] Only if cube starts AWS or says "run it local overnight": the 1,000-wallet sampler (D-025); the 300-wallet sample
       is live meanwhile. cNFT stays out unless cube says "build it" (D-026)
