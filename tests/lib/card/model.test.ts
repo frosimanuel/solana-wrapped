@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildSharePayload, type ShareMoments, type SharePayload } from "@/lib/api/share-card";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 import { buildCardModel, genericCardModel } from "@/lib/card/model";
+import { rankText } from "@/lib/slides/copy";
 import { reportSchema, type Report } from "@/lib/report/types";
 
 const demo = JSON.parse(readFileSync("fixtures/report/demo-report.json", "utf8")) as Report;
@@ -122,7 +123,7 @@ describe("moment picker, the two baked wallets", () => {
   const onlyWin = (p: SharePayload): SharePayload => ({ ...p, moments: p.moments?.win === undefined ? undefined : { win: p.moments.win } });
   const noMoments = (p: SharePayload): SharePayload => ({ ...p, moments: undefined });
 
-  it("28K7 (dodged TARD, 3.6x win, 5 dead, placeholder sample) leads with the dodge in dollars", () => {
+  it("28K7 (dodged TARD, 3.6x win, 5 dead, real 300-wallet sample) leads with the dodge in dollars", () => {
     const m = buildCardModel(WALLET_28K);
     expect(m.moment).toBe("dodged");
     expect(m.headline).toBe("$339");
@@ -142,7 +143,7 @@ describe("moment picker, the two baked wallets", () => {
     expect(m.label).toBe("profit on TARD, 3.6x what you paid");
     expect(buildCardModel(onlyWin(WALLET_28K), { hideAmounts: true }).headline).toBe("3.6x");
   });
-  it("FKey (a loss year, one dodged token that died, 3 dead, Top 80% on a placeholder sample) leads with the dodge, never the rank or the loss", () => {
+  it("FKey (a loss year, one dodged token that died, 3 dead, ranked on the real 300-wallet sample) leads with the dodge, never the rank or the loss", () => {
     const m = buildCardModel(WALLET_FKEY);
     expect(m.moment).toBe("dodged");
     expect(m.headline).toBe("$78");
@@ -156,11 +157,28 @@ describe("moment picker, the two baked wallets", () => {
     expect(m.headline).toBe("3");
     expect(m.tokens).toEqual(["Art", "ÜBERCAT", "AI"]);
   });
-  it("neither wallet's rank is shown: the report marks the sample as the placeholder", () => {
+  // Protects: the card never shows a rank from a placeholder sample.
+  it("neither wallet's rank is shown when the report marks the sample as the placeholder", () => {
     for (const p of [WALLET_28K, WALLET_FKEY]) {
-      expect(p.percentileMethod).toBe("placeholder");
-      expect(buildCardModel(noMoments(p)).moment).not.toBe("percentile");
+      const placeholder = { ...p, percentileMethod: "placeholder", moments: undefined, graveyard: { count: 0, symbols: [] } };
+      expect(buildCardModel(placeholder).moment).not.toBe("percentile");
     }
+  });
+  // Protects: with the committed 300-wallet sample the card leads with the same rank phrasing as the deck (rankText).
+  it("with the committed sample the card shows each baked wallet's real rank, phrased like the deck", () => {
+    const sample = JSON.parse(readFileSync("data/percentile-sample.json", "utf8")) as { method: string; sampleSize: number };
+    for (const p of [WALLET_28K, WALLET_FKEY]) {
+      expect(p.percentileMethod).toBe(sample.method);
+      expect(p.percentile?.sampleSize).toBe(sample.sampleSize);
+      const quiet = { ...p, moments: undefined, graveyard: { count: 0, symbols: [] } };
+      const m = buildCardModel(quiet);
+      const top = Math.max(1, Math.round(100 - (p.percentile?.percentile ?? 0)));
+      expect(m.moment).toBe("percentile");
+      expect(m.headline).toBe(rankText(top));
+      expect(m.label).toBe("of 300 sampled wallets, by trading volume");
+    }
+    expect(buildCardModel({ ...WALLET_28K, moments: undefined, graveyard: { count: 0, symbols: [] } }).headline).toBe("Top 16%");
+    expect(buildCardModel({ ...WALLET_FKEY, moments: undefined, graveyard: { count: 0, symbols: [] } }).headline).toBe("Top 18%");
   });
 });
 
