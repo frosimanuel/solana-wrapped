@@ -1,10 +1,13 @@
 # Slides, share card and visual system
 
-Status: design spec for the UI lane (`components/slides/`, `app/share/[id]/opengraph-image.tsx`).
-Authority: `docs/VISION.md` > this file. Slide order falls back to the default below because
-`docs/content/slides-copy.md` did not exist when this was written; if it appears later, its order and
-copy win and only the per-slide layout here is reused. Stack: Next.js 16, Tailwind v4, shadcn new-york.
-Contrast numbers below were computed with the WCAG 2.x relative-luminance formula (not eyeballed).
+Status: design spec, reconciled with the code on 2026-12-01. Slide components live in `components/slides/`, the share
+image in `app/s/[shareId]/opengraph-image.tsx` and `lib/card/`. Authority: `docs/VISION.md` > `docs/DECISIONS.md` >
+`docs/content/slides-copy.md` (order, copy, labels; its label table follows `lib/slides/copy.ts`) > this file, which owns
+only the per-slide layout and the visual system. Attribution follows D-015 ("Powered by CoinGecko API" plus the logo,
+one constant in `lib/content/attribution.ts`); the zero-activity deck is 3 slides (D-014); numbers follow D-018 (no tip
+stat unless a positive value exists, SOL slide carries "SOL/USD daily prices from CoinGecko").
+Stack: Next.js 16, Tailwind v4, shadcn new-york. Contrast numbers below were computed with the WCAG 2.x
+relative-luminance formula (not eyeballed).
 
 ## 1. Experience
 
@@ -171,7 +174,7 @@ rank, under 5 swaps): "Not enough activity to compare yet."
 |  $340                              |  H t-xl "received free"
 |  in airdrops                       |
 |  ------------------------------    |
-|  $86  paid in fees and tips        |  H2 t-xl
+|  $86  paid in fees                 |  H2 t-xl
 |  14   failed transactions          |  s t-lg
 |  P: "Tokens are not always free."  |
 ```
@@ -424,8 +427,8 @@ type ProvenanceDrawerProps = {
 
 ## 8. Open questions for the orchestrator
 
-1. Slide order and copy: should this spec be reconciled with `docs/content/slides-copy.md` once the copy
-   lane lands it (this file assumed the default order)? Which slides are Must in the demo (1 to 8) vs optional (9, 10)?
+1. Resolved: slide order and copy follow `docs/content/slides-copy.md` (same 12 slides, same order). Slides 9 and 10 are
+   optional in the demo cut; 9 is dropped when both airdrops and fees are absent (D-014, `lib/slides/view-model.ts`).
 2. Font pair: ship Option A (Bricolage Grotesque + Geist) or the safer Option B (Space Grotesk + Inter)? It only
    changes two ttf files; I propose A unless the OG render check fails.
 3. Domain and short URL on the card (`solanawrapped.app/xxxx` is a placeholder): which real host, and is the

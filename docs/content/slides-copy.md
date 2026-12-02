@@ -72,14 +72,14 @@ multiples `3.4x`; dates `March 14`; percent `62%`; addresses `Ab3d...x9Qz` (firs
 ### 9. airdrops-and-fees
 - Headline: Freebies and fees
 - Sub-line: Free tokens, plus the small per-transaction charge Solana calls a network fee.
-- Fields: free tokens `14 tokens`; their value `$320 on arrival`; best freebie `{token}, $120`; network fees `$84 (0.42 SOL)`; failed transactions that still paid `12`; tips to go first `$30`. Punchlines from `airdrops` and `sol-fees`.
-- Drawer: Free tokens are valued at the price on the day they arrived, from CoinGecko's daily history, and tiny dust amounts are left out. Fees and tips come straight from your transactions on the Solana chain, converted to dollars at that day's SOL price.
+- Fields: free tokens `14 tokens`; their value `$320 on arrival`; best freebie `{token}, $120`; network fees `$84 (0.42 SOL)`; failed transactions that still paid `12`; tips to go first `$30` (optional: shown only when tip detection returns a positive value, which it does not today per D-018, so the tile and the `fee-tips` punchline stay hidden). Punchlines from `airdrops` and `sol-fees`.
+- Drawer: Free tokens are valued at the price on the day they arrived, from CoinGecko's daily history, and tiny dust amounts are left out. Fees come straight from your transactions on the Solana chain, converted to dollars at that day's SOL price.
 - Empty state: No free tokens found and almost no fees. A light footprint.
 
 ### 10. sol-story
 - Headline: SOL's year versus yours
 - Sub-line: What plain SOL did, and what your trades did with the same money.
-- Fields: SOL price then and now `$124 to $188`; SOL change `+52%`; your result `+$1.4K`; if you had put the same buys into SOL `+$1.1K`; difference `$300 ahead` or `behind`. Punchline from `pnl-beat-sol` and `pnl-lost-to-sol`, or a `pnl` fallback.
+- Fields: SOL price then and now `$124 to $188`; SOL change `+52%`; your result `+$1.4K`; if you had put the same buys into SOL `+$1.1K`; difference `$300 ahead` or `behind`; the provenance line "SOL/USD daily prices from CoinGecko" under the tiles (D-018). Punchline from `pnl-beat-sol` and `pnl-lost-to-sol`, or a `pnl` fallback.
 - Drawer: For each of your buys, we asked what would have happened if the same dollars had gone into SOL that day, and held until now. SOL prices come from CoinGecko's daily history.
 - Empty state: Not enough priced trades to compare against SOL.
 
@@ -96,6 +96,30 @@ multiples `3.4x`; dates `March 14`; percent `62%`; addresses `Ab3d...x9Qz` (firs
 - Fields: one punchline (best moment by default, see `punchlines.md` Rules 2 and 3); up to three stats; short address `Ab3d...x9Qz`; period `{period}`; "Powered by" + CoinGecko API logo; a moment picker (list of punchlines from the slides); light and dark variants if built.
 - Drawer: The card is a picture made from the numbers on your slides, using your transactions from the Solana chain and CoinGecko's daily prices. We keep only the card image and its share page so the link can preview, and nothing else about you.
 - Empty state: We could not build a card for this wallet yet. Try another moment or refresh.
+
+### Slide labels (generated from `lib/slides/copy.ts` and `lib/slides/view-model.ts`)
+
+The `label` is the short name used for the progress dots (`aria-label="Slide 4 of 12: Biggest win"`) and the slide title
+in the live region. The code is the source for this table; `tests/lib/slides/copy-doc.test.ts` fails when a label or id here
+drifts from `SLIDE_COPY`. Attribution ("Powered by CoinGecko API" with the logo, D-015) comes from the `StoryShell` footer,
+so it is present on every slide, and the zero-activity deck of 3 slides carries it too.
+
+| # | Slide id | Label | Data shown | Attribution |
+|---|----------|-------|------------|-------------|
+| 1 | `intro` | Intro | short address, period, teaser (trades and tokens) | yes |
+| 2 | `totals` | Totals | trades, tokens, volume, top token | yes |
+| 3 | `busiest-day` | Busiest day | date, trades, volume, busiest hour (UTC), top token | yes |
+| 4 | `biggest-win` | Biggest win | token, bought, sold, held, amount, multiple, realized or not | yes |
+| 5 | `biggest-loss` | Toughest trade | token, bought, sold, held, amount, realized or not | yes |
+| 6 | `counterfactual` | What if | per token: sold on, peak on, days between, rise, left on the table; "vs SOL" line | yes |
+| 7 | `graveyard` | Graveyard | dead token count, up to 5 tombstones (first traded, last active, lived), "and N more" | yes |
+| 8 | `percentile` | How you compare | headline rank, metric label, four bars, sample size, collected date | yes |
+| 9 | `airdrops-and-fees` | Freebies and fees | free tokens (count, value, best), fees (USD, SOL, failed), tips only when positive (D-018) | yes |
+| 10 | `sol-story` | You vs SOL | SOL range and change, your result, holding SOL, difference, provenance line "SOL/USD daily prices from CoinGecko" | yes |
+| 11 | `closing-card` | The short version | trades, tokens, result | yes |
+| 12 | `share-card` | Share card | best moment, stats, short address, period | yes (inside the image) |
+
+Slide 9 is dropped when both airdrops and fees are absent; the zero-activity deck is slides 1, 2 and 11.
 
 ## Landing page
 
