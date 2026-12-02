@@ -75,7 +75,7 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 19 | `style-exit-gate` | done, `97d75f3` (live; scroll fix, lockup plate, missing-key) | sonnet |
 | 20 | `judge-first-run` | done, `57cfa98` (`docs/research/first-run.md`) | sonnet |
 | 21 | `first-run-fixes` | done, `688271e` (live) | sonnet |
-| 22 | `percentile-dust-rule` | running since Dec 2 (D-036) | sonnet |
+| 22 | `percentile-dust-rule` | done, `3895a41` + `ee5a6fb` + `44afe31` (59 wallets recomputed from the raw log, RED without B4 confirmed by the orchestrator, ledger 6202) | sonnet |
 | 23 | `freeze-copy` | running: freeze-review must-fix 2 (truncation line), 3, 5, 7 to 10 and D-037 | sonnet |
 | 24 | `landing-cta` | done, `ea89f66` (re-shot over CDP at a true 375; RED of its 3 tests confirmed by the orchestrator) | sonnet |
 | 25 | `docs-claims` | done, `74f3d05` + `8978e6b` (call counts, SOL figure and 34 of 49 re-checked by the orchestrator) | sonnet |

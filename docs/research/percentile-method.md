@@ -23,7 +23,7 @@ caveats in plain words.
 | asOf | 2026-12-01 |
 | window | 2026-01-01 to 2026-12-01 |
 | sampleSetSha256 | `69cf3b2239aba95cbff2dac3b0936d74d45b50aa35373cc3a598bf4648e847ac` |
-| scriptGitSha | `8199f36` |
+| scriptGitSha | `9056bf4` |
 | Metrics | `trades`, `distinctTokens`, `volumeUsd` (59 values each), `deadTokenPct` (59 values) |
 
 The hash is over the sampled wallet set, not the file, so it identifies the wallets that were measured.
@@ -60,7 +60,7 @@ Shown as `topPct = clamp(round(100 - pct), 1, 100)`. `rankText` gives one phrasi
 1. Active wallets only: we sampled wallets that traded recently in large, trending and new pools, so this is not all of Solana.
 2. Counts only trades CoinGecko sees; it misses pump.fun bonding-curve swaps, so the sampled wallets are undercounted.
 3. Obvious bots are removed, including wallets whose average trade is under $1 (dust); some remain.
-4. 1 wallets with very heavy activity were read only partially, so their numbers are lower bounds and your rank may be overstated.
+4. 1 wallet with very heavy activity was read only partially, so its numbers are a lower bound and your rank may be overstated.
 
 Caveats 2 and 4 both push the sample down, so a user's rank can read higher than it would against complete data.
 The user's own trades come from Helius, which sees the pump.fun swaps CoinGecko misses; this asymmetry is the same overstatement risk.
