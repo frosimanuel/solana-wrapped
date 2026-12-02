@@ -3,18 +3,33 @@ import { Row, SlideFrame, Spec } from "@/components/slides/SlideFrame";
 import { TokenChip } from "@/components/slides/TokenChip";
 import type { SolCard, WhatIfItem, WhatIfSlide as View } from "@/lib/slides/view-model";
 
-function Item({ item }: { readonly item: WhatIfItem }): React.JSX.Element {
+/** The amount the slide leads with: the top item's figure, its caption and its screen-reader sentence. */
+interface TopFigure {
+  readonly value: string;
+  readonly caption: string;
+  readonly tone: "gain" | "loss";
+}
+
+function topFigure(item: WhatIfItem | undefined): TopFigure | null {
+  if (!item) return null;
+  if (item.kind === "missed" && item.leftOnTable) return { value: item.leftOnTable, caption: "Left behind", tone: "loss" };
+  if (item.kind === "dodged" && item.saved) return { value: item.saved, caption: "Avoided", tone: "gain" };
+  return null;
+}
+
+/** The amount lives in the display figure above, so a row keeps only what is not there: token, sale date, multiple. */
+function Item({ item, also }: { readonly item: WhatIfItem; readonly also?: string }): React.JSX.Element {
   const isMissed = item.kind === "missed";
   let detail = "";
-  if (isMissed && item.leftOnTable) detail = `About ${item.leftOnTable} left behind`;
-  if (!isMissed && item.saved) detail = `About ${item.saved} avoided`;
+  if (isMissed && item.rise) detail = `Rose ${item.rise}`;
+  if (!isMissed && item.drop) detail = `Fell ${item.drop}`;
   return (
     <li className="flex flex-col border-t border-line py-1.5">
       <div className="flex items-baseline justify-between gap-4">
         <TokenChip symbol={item.token.symbol} mint={item.token.mint} logoUrl={item.token.logoUrl} />
         {detail ? <p className="text-right text-md font-semibold">{detail}</p> : null}
       </div>
-      <p className="text-meta text-text-2">Sold {item.soldOn}</p>
+      <p className="text-meta text-text-2">{also ? `Sold ${item.soldOn}. Also: ${also}` : `Sold ${item.soldOn}`}</p>
     </li>
   );
 }
@@ -61,8 +76,9 @@ function DisplaySol({ sol }: { readonly sol: SolCard }): React.JSX.Element {
   );
 }
 
-/** With the compact SOL section on screen the slide shows only the top item (the hero names it, the row adds the figure). */
+/** With the compact SOL section on screen the slide shows only the top item (the figure and sentence lead, the row names it). */
 const COMPACT_ITEM_LIMIT = 1;
+const ALSO_LIMIT = 3;
 
 export function WhatIfSlide({ view }: { readonly view: View }): React.JSX.Element {
   const d = view.data;
@@ -73,15 +89,26 @@ export function WhatIfSlide({ view }: { readonly view: View }): React.JSX.Elemen
   const others = view.punchlines.filter((p) => p.pool !== "pnl");
   const punchlines = hasCompactSol && others.length > 0 ? others : view.punchlines;
   const items = hasCompactSol && d ? d.items.slice(0, COMPACT_ITEM_LIMIT) : (d?.items ?? []);
+  const figure = topFigure(d?.items[0]);
+  const hiddenItems = hasCompactSol && d ? d.items.slice(COMPACT_ITEM_LIMIT, COMPACT_ITEM_LIMIT + ALSO_LIMIT) : [];
+  const also = hiddenItems.map((i) => i.token.symbol).join(", ");
   return (
-    <SlideFrame view={{ ...view, punchlines }}>
+    <SlideFrame view={{ ...view, punchlines }} punchlineClassName="text-md">
       {d ? (
         <div className="flex flex-col gap-2">
-          <p className="text-[28px] leading-[1.05] font-extrabold tracking-[-0.02em]">{d.hero}</p>
+          {figure ? (
+            <div className="flex flex-col gap-1">
+              <p className="text-label font-semibold tracking-[0.08em] text-text-2 uppercase">{figure.caption}</p>
+              <HeroNumber value={figure.value} a11yLabel={`${figure.caption}: ${figure.value}. ${d.hero}`} tone={figure.tone} count={false} />
+              <p className="text-md font-semibold">{d.hero}</p>
+            </div>
+          ) : (
+            <p className="text-md font-semibold">{d.hero}</p>
+          )}
           {items.length > 0 ? (
             <ul className="flex flex-col border-b border-line">
-              {items.map((item) => (
-                <Item key={`${item.kind}-${item.token.mint ?? item.token.symbol}-${item.soldOn}`} item={item} />
+              {items.map((item, i) => (
+                <Item key={`${item.kind}-${item.token.mint ?? item.token.symbol}-${item.soldOn}`} item={item} also={i === 0 && also ? also : undefined} />
               ))}
             </ul>
           ) : null}
