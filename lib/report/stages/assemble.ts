@@ -162,7 +162,7 @@ function buildExtras(input: AssembleInput, coverage: ReportCoverage): ReportExtr
             solFromUsd: summary.sol.fromUsd,
             solToUsd: summary.sol.toUsd,
             yourResultUsd: summary.pnl.totalUsd,
-            holdSolResultUsd: summary.pnl.boughtUsd * (summary.sol.toUsd / summary.sol.fromUsd - 1),
+            holdSolResultUsd: summary.sol.holdUsd,
           },
     pnlTotalUsd: summary.pnl.totalUsd,
     pnlUnrealizedShare:

@@ -17,7 +17,7 @@ const summary = {
   win: null, loss: null, counterfactuals: [], headline: { mint: MINT, soldAt: "2026-03-02", peakMultiple: 3 },
   graveyard: [{ mint: MINT, status: "dead", diedOn: "2026-06-01", firstTradedAt: "2026-03-01" }],
   tokens: [], topToken: MINT, busiestVolumeUsd: 300,
-  airdrops: { count: 0, valueUsd: 0, best: null }, fees: { sol: 0.1, usd: 15, failedCount: 1 }, sol: { fromUsd: 100, toUsd: 150 },
+  airdrops: { count: 0, valueUsd: 0, best: null }, fees: { sol: 0.1, usd: 15, failedCount: 1 }, sol: { fromUsd: 100, toUsd: 150, holdUsd: 42 },
   counts: { unpricedSwaps: 2, noBasis: 1, unpricedHoldings: 0, noPriceHistory: 1, feesUnknown: false },
 } as unknown as PricingSummary;
 const metrics: MetricsState = {
@@ -40,6 +40,13 @@ describe("assembleReport", () => {
     expect(report.extras?.coverage.pricedTopTokens).toBe(60);
     const graveyard = report.sections.find((s) => s.kind === "graveyard");
     expect(graveyard?.kind === "graveyard" && graveyard.tokens[0]?.symbol).toBe("WSOL");
+  });
+
+  it("passes the per-buy SOL hold result through instead of recomputing the aggregate (D-021)", () => {
+    // boughtUsd 500 * (150/100 - 1) = 250 is the old aggregate; the summary's per-buy figure is 42.
+    const report = reportSchema.parse(assembleReport(input()));
+    expect(report.extras?.solStory?.holdSolResultUsd).toBe(42);
+    expect(report.extras?.solStory).toMatchObject({ solFromUsd: 100, solToUsd: 150, yourResultUsd: 100 });
   });
 
   it("carries the count of tokens that came back unpriced into coverage", () => {

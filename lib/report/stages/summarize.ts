@@ -4,6 +4,7 @@ import type { Counterfactuals } from "@/lib/report/pricing";
 import { dayOfUnix, diffDays } from "@/lib/report/pricing/dates";
 import { closeUsd, solUsd } from "@/lib/report/pricing/lookup";
 import type { DailySeries, Ledger, Mint } from "@/lib/report/pricing/types";
+import { holdSolResultUsd } from "./sol-hold";
 import { computeTotals } from "@/lib/report/totals";
 import type { ActivityEvent, Totals } from "@/lib/report/totals/types";
 
@@ -54,7 +55,8 @@ export interface PricingSummary {
   readonly busiestVolumeUsd: number;
   readonly airdrops: { readonly count: number; readonly valueUsd: number; readonly best: { readonly mint: Mint; readonly usd: number } | null };
   readonly fees: { readonly sol: number; readonly usd: number; readonly failedCount: number };
-  readonly sol: { readonly fromUsd: number; readonly toUsd: number } | null;
+  /** fromUsd/toUsd: first event day to the last daily point (the slide's SOL move). holdUsd: per-buy hold result (D-021). */
+  readonly sol: { readonly fromUsd: number; readonly toUsd: number; readonly holdUsd: number } | null;
   readonly counts: {
     readonly unpricedSwaps: number;
     readonly noBasis: number;
@@ -198,7 +200,7 @@ export function summarize(input: SummarizeInput): PricingSummary {
   const fromLookup = firstEventDay === null ? null : solUsd(sol, firstEventDay);
   const lastPoint = solPoints[solPoints.length - 1];
   const hasSol = fromLookup !== null && fromLookup.kind !== "unpriced" && lastPoint !== undefined;
-  const solInfo = hasSol ? { fromUsd: fromLookup.usd, toUsd: lastPoint.close } : null;
+  const solInfo = hasSol ? { fromUsd: fromLookup.usd, toUsd: lastPoint.close, holdUsd: holdSolResultUsd(ledger.buys, ledger.sells, sol, asOfDay) } : null;
 
   const boughtUsd = ledger.buys.reduce((s, b) => s + b.costUsd, 0);
 
