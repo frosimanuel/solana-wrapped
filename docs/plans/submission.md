@@ -169,8 +169,8 @@ Run in order, with a clean browser profile (a private window) and no logged-in V
 4. **Prize wallet or payout details** if the form asks. USDC cash goes to a wallet or through Earn's own flow; not known until the form is open. Nothing here is filled by an agent.
 5. **CoinGecko account email** for the API-plan winners' private form (needed within 14 days of Dec 22 if we place).
 6. **The real form field list and limits.** Open the Earn submission form once while signed in, paste the field names and any character limits into section 1, so the defaults here can be replaced.
-7. **Demo wallet permission.** `28K7...RV8K` and the lead example mihao (`5FZf...ftiJ`, D-033) are strangers' public wallets from our probes, shown as short addresses only. Cube confirms that is acceptable, or supplies his own wallet (demo-video open point 3, screens.md open question 1).
-8. **Helius tier statement** in the README: cube states which Helius plan he runs and whether a judge can use a Free key (judge-review gap 7).
+7. **Demo wallet permission.** `28K7...RV8K` and the lead example mihao (`5FZf...ftiJ`, D-033) are strangers' public wallets from our probes, shown as short addresses only. Cube confirms that is acceptable, or supplies their own wallet (demo-video open point 3, screens.md open question 1).
+8. **Helius tier statement** in the README: cube states which Helius plan they run and whether a judge can use a Free key (judge-review gap 7).
 9. **The Dec 10 cNFT go or no-go.** The draft says nothing about cNFT. If cube decides "go", add one sentence to 2A and the "How Solana is used" tag line; the cNFT spike recommends cutting it (judge-review section 6).
 10. **AWS go** for topping up the percentile sample (D-036 hides the slide until 100 real wallets remain). Without it, no rank claim appears anywhere.
 11. **Anything personal in the text** (a first-person line, a thank-you, a hashtag). The drafts contain none.
