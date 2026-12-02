@@ -150,6 +150,10 @@ export interface SolCard {
   readonly yours: string;
   readonly ifSol: string;
   readonly difference: string;
+  /** The amount of `difference` alone, `$238.29`: the display figure when the slide has no counterfactual items. */
+  readonly differenceAmount: string;
+  /** The words of `difference` after the amount, `behind holding SOL`. */
+  readonly differenceCaption: string;
   readonly ahead: boolean;
   /** The two results are within the tie band and the same direction. */
   readonly tie: boolean;
@@ -317,23 +321,53 @@ function solChangePct(s: NonNullable<SlideExtras["solStory"]>): number {
   return Math.round(((s.solToUsd - s.solFromUsd) / s.solFromUsd) * 100);
 }
 
+/**
+ * One precision for the three SOL figures (your result, held SOL, difference), so the rows subtract on screen:
+ * cents when any of the three is under $10 in absolute value (a cents row next to a whole-dollar row is what made
+ * "-$237" and "+$0.28" read as a $237 gap), whole dollars otherwise. The difference is computed from the
+ * rounded values, never from the raw ones. From $1K up formatMoney shortens to "$1.2K", which is display only.
+ */
+function roundSolFigures(yours: number, held: number): { readonly yours: number; readonly held: number; readonly diff: number; readonly cents: boolean } {
+  const rawDiff = yours - held;
+  const hasSmallFigure = [yours, held, rawDiff].some((v) => Math.abs(v) < 10);
+  const step = hasSmallFigure ? 100 : 1;
+  const round = (v: number): number => Math.round(v * step) / step;
+  const roundedYours = round(yours);
+  const roundedHeld = round(held);
+  return { yours: roundedYours, held: roundedHeld, diff: round(roundedYours - roundedHeld), cents: hasSmallFigure };
+}
+
+function solMoney(value: number, cents: boolean): string {
+  if (!cents) return formatMoney(value);
+  return `$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function solSigned(value: number, cents: boolean): string {
+  const sign = value >= 0 ? "+" : "-";
+  return `${sign}${solMoney(value, cents)}`;
+}
+
 function solCard(s: NonNullable<SlideExtras["solStory"]>): SolCard {
-  const diff = s.yourResultUsd - s.holdSolResultUsd;
+  const figures = roundSolFigures(s.yourResultUsd, s.holdSolResultUsd);
+  const diff = figures.diff;
   const gap = Math.abs(diff);
+  const gapText = solMoney(gap, figures.cents);
   const ahead = diff >= 0;
+  const directionWords = ahead ? "ahead of" : "behind";
   const pct = solChangePct(s);
   const sameDirection = (s.yourResultUsd >= 0) === (s.holdSolResultUsd >= 0);
   const isSmallGap = gap < SOL_TIE_ABSOLUTE_USD || gap < Math.abs(s.yourResultUsd) * SOL_TIE_RELATIVE;
-  const tie = isSmallGap && sameDirection;
+  const isShownZero = diff === 0;
+  const tie = (isSmallGap && sameDirection) || isShownZero;
   let hero: string;
   if (tie) {
     const average = (s.yourResultUsd + s.holdSolResultUsd) / 2;
     const rounded = Math.round(Math.abs(average) / 10) * 10;
     hero = `You and SOL had the same year: both about ${formatMoney(rounded)} ${average >= 0 ? "up" : "down"}.`;
   } else if (ahead) {
-    hero = `You came out ${formatMoney(gap)} ahead of just holding SOL.`;
+    hero = `You came out ${gapText} ahead of just holding SOL.`;
   } else {
-    hero = `Holding SOL instead would have beaten you by ${formatMoney(gap)}.`;
+    hero = `Holding SOL instead would have beaten you by ${gapText}.`;
   }
   const changeText = pct >= 0 ? `+${pct}%` : `-${Math.abs(pct)}%`;
   return {
@@ -343,9 +377,11 @@ function solCard(s: NonNullable<SlideExtras["solStory"]>): SolCard {
     holdLabel: "Held SOL, from each buy day",
     solRange: `${formatMoney(s.solFromUsd)} to ${formatMoney(s.solToUsd)}`,
     solChange: changeText,
-    yours: signed(s.yourResultUsd),
-    ifSol: signed(s.holdSolResultUsd),
-    difference: `${formatMoney(gap)} ${ahead ? "ahead of" : "behind"} holding SOL`,
+    yours: solSigned(figures.yours, figures.cents),
+    ifSol: solSigned(figures.held, figures.cents),
+    difference: `${gapText} ${directionWords} holding SOL`,
+    differenceAmount: gapText,
+    differenceCaption: `${directionWords} holding SOL`,
     ahead,
     tie,
     provenanceLine: SOL_PROVENANCE_LINE,

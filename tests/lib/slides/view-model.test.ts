@@ -129,19 +129,62 @@ describe("toSlideViewModel (FKey wallet)", () => {
   it("what-if shows the SOL comparison: holding SOL beat a -$238 year", () => {
     const w = whatIfData(vm);
     expect(w.sol).toMatchObject({
-      hero: "Holding SOL instead would have beaten you by $238.",
+      hero: "Holding SOL instead would have beaten you by $238.29.",
       rangeLabel: "SOL since you started",
       yoursLabel: "Your result",
       holdLabel: "Held SOL, from each buy day",
       solRange: "$118 to $72",
       solChange: "-39%",
-      yours: "-$238",
+      yours: "-$238.01",
       ifSol: "+$0.28",
-      difference: "$238 behind holding SOL",
+      difference: "$238.29 behind holding SOL",
       ahead: false,
       tie: false,
       provenanceLine: SOL_PROVENANCE_LINE,
     });
+  });
+
+  function solFor(yours: number, held: number) {
+    const base = fkey.extras!.solStory!;
+    const extras = { ...fkey.extras!, solStory: { ...base, yourResultUsd: yours, holdSolResultUsd: held } };
+    const sol = whatIfData(toSlideViewModel(fkey, extras)).sol;
+    if (!sol) throw new Error("sol empty");
+    return sol;
+  }
+
+  function dollars(text: string): number {
+    const m = /\$([\d,]+(?:\.\d+)?)/.exec(text);
+    if (!m) throw new Error(`no amount in ${text}`);
+    const n = Number((m[1] ?? "").replace(/,/g, ""));
+    return text.trim().startsWith("-") ? -n : n;
+  }
+
+  it("what-if SOL rows add up: shown difference equals shown yours minus shown held SOL (cents when any figure is under $10)", () => {
+    const sol = solFor(-237.4, 0.28);
+    expect(sol.yours).toBe("-$237.40");
+    expect(sol.ifSol).toBe("+$0.28");
+    expect(sol.difference).toBe("$237.68 behind holding SOL");
+    expect(sol.differenceAmount).toBe("$237.68");
+    expect(sol.differenceCaption).toBe("behind holding SOL");
+    expect(dollars(sol.yours) - dollars(sol.ifSol)).toBeCloseTo(-dollars(sol.difference), 2);
+    expect(sol.ahead).toBe(false);
+  });
+
+  it("what-if SOL rows add up in whole dollars when every figure is $10 or more (the difference is computed from the rounded rows)", () => {
+    const sol = solFor(157.4, -111.4);
+    expect(sol.yours).toBe("+$157");
+    expect(sol.ifSol).toBe("-$111");
+    expect(sol.difference).toBe("$268 ahead of holding SOL");
+    expect(dollars(sol.yours) - dollars(sol.ifSol)).toBe(dollars(sol.difference));
+    expect(sol.ahead).toBe(true);
+  });
+
+  it("what-if SOL: a shown difference of zero is a tie, whatever the unrounded gap", () => {
+    const sol = solFor(100.004, 100.001);
+    expect(sol.yours).toBe("+$100.00");
+    expect(sol.ifSol).toBe("+$100.00");
+    expect(sol.tie).toBe(true);
+    expect(sol.difference).toBe("$0.00 ahead of holding SOL");
   });
 
   it("what-if SOL hero never leans on the SOL move, which covers a longer window than the comparison", () => {
@@ -254,9 +297,9 @@ describe("toSlideViewModel (28K wallet)", () => {
     expect(t.loss).toMatchObject({ token: { symbol: "PlagueNut" }, amount: "$102", dead: true });
   });
 
-  it("what-if SOL card: ahead by $269", () => {
+  it("what-if SOL card: ahead by $268 (157 minus -111, the shown rows)", () => {
     const sol = whatIfData(vm).sol;
-    expect(sol).toMatchObject({ hero: "You came out $269 ahead of just holding SOL.", ahead: true, tie: false, yours: "+$157", ifSol: "-$111" });
+    expect(sol).toMatchObject({ hero: "You came out $268 ahead of just holding SOL.", ahead: true, tie: false, yours: "+$157", ifSol: "-$111" });
   });
 
   it("what-if lists dodged tokens, biggest saving first, capped at 3", () => {

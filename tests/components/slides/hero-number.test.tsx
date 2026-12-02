@@ -48,4 +48,14 @@ describe("HeroNumber", () => {
     expect(container.querySelector("p")?.className).toContain("text-[40px]");
     expect(container.querySelector("p")?.className).not.toContain("whitespace-nowrap");
   });
+  it("renders at display size by default and at headline size (40px) when size is headline", () => {
+    const { container, rerender } = render(<HeroNumber value="$238" a11yLabel="x" />);
+    expect(container.querySelector("p")?.className).toContain("text-[84px]");
+    rerender(<HeroNumber value="$238" a11yLabel="x" size="headline" />);
+    const cls = container.querySelector("p")?.className ?? "";
+    expect(cls).toContain("text-[40px]");
+    expect(cls).not.toContain("text-[84px]");
+    expect(cls).toContain("font-extrabold");
+    expect(cls).toContain("tabular-nums");
+  });
 });

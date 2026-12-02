@@ -33,11 +33,13 @@ export interface HeroNumberProps {
   readonly accent?: boolean;
   /** Count the digits up (motion.md section 5). Off for ranks, multiples and anything that is not a balance or a count. */
   readonly count?: boolean;
+  /** `display` (default) is the one giant figure of a screen. `headline` is 40px, for a screen that already has its display figure. */
+  readonly size?: "display" | "headline";
   readonly className?: string;
 }
 
-export function HeroNumber({ value, a11yLabel, tone = "neutral", signed = false, accent = false, count = true, className }: HeroNumberProps): React.JSX.Element {
-  const isSentence = value.length >= SENTENCE_MIN_LENGTH;
+export function HeroNumber({ value, a11yLabel, tone = "neutral", signed = false, accent = false, count = true, size = "display", className }: HeroNumberProps): React.JSX.Element {
+  const isSentence = size === "headline" || value.length >= SENTENCE_MIN_LENGTH;
   let glyph = "";
   if (signed && tone === "gain") glyph = "▲";
   if (signed && tone === "loss") glyph = "▼";
