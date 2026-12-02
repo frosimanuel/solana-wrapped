@@ -1,12 +1,12 @@
 {
   "address": "28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K",
-  "bakedAt": "2026-12-02T01:00:52.549Z",
+  "bakedAt": "2026-12-02T01:31:19.520Z",
   "calls": {
-    "coingecko": 31,
+    "coingecko": 32,
     "helius": 17
   },
   "credits": {
-    "coingecko": 31,
+    "coingecko": 32,
     "helius": 120
   },
   "cacheMode": "memory"

@@ -1,7 +1,7 @@
 {
   "address": "28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K",
   "year": 2026,
-  "generatedAt": "2026-12-02T01:00:52.543Z",
+  "generatedAt": "2026-12-02T01:31:19.447Z",
   "sections": [
     {
       "kind": "totals",
@@ -110,7 +110,46 @@
       "lossUsd": 102.10157214931024,
       "realized": true
     },
-    "counterfactuals": [],
+    "counterfactuals": [
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "PlagueNut",
+          "mint": "FDnHSGvksz3VMn6nvT5jFh1JWyiPrAZf4rRLwwKvpump"
+        },
+        "soldAt": "2026-10-06",
+        "salePriceUsd": 0.00000835316556681486,
+        "diedAt": "2026-10-06",
+        "savedUsd": 145.52564206086188,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "TARD",
+          "mint": "EB8ydYC1NEML9UvYEBygkoCYi7nHxtjZMghU3e2Rpump"
+        },
+        "soldAt": "2026-10-06",
+        "salePriceUsd": 0.000013231589640637161,
+        "lowAt": "2026-10-16",
+        "diedAt": "2026-10-06",
+        "dropPct": 77.95418932754585,
+        "savedUsd": 339.463528783376,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "42",
+          "mint": "CbaJGBJVHzNrqtr7tZ1HaVGXxqgcR2GqkdGTyDVYpump"
+        },
+        "soldAt": "2026-11-16",
+        "salePriceUsd": 0.00003104613666912454,
+        "diedAt": "2026-11-16",
+        "savedUsd": 28.251557145903917,
+        "priced": true
+      }
+    ],
     "graveyardDetails": [
       {
         "mint": "EB8ydYC1NEML9UvYEBygkoCYi7nHxtjZMghU3e2Rpump",
@@ -163,12 +202,11 @@
       "solFromUsd": 83.00571325553047,
       "solToUsd": 72.41233049724302,
       "yourResultUsd": 157.33712289014784,
-      "holdSolResultUsd": -145.70859566258272
+      "holdSolResultUsd": -111.20384244553956
     },
     "pnlTotalUsd": 157.33712289014784,
     "pnlUnrealizedShare": 0,
     "coverage": {
-      "fallbackMode": false,
       "sharingOff": false
     }
   },
@@ -179,19 +217,23 @@
     "busiest.swaps": 11,
     "pnl.totalUsd": 157.33712289014784,
     "pnl.unrealizedShare": 0,
-    "pnl.vsSolUsd": 303.0457185527306,
+    "pnl.vsSolUsd": 268.5409653356874,
     "win.usd": 312.84710078374775,
     "win.multiple": 3.5513898153801677,
     "win.holdDays": 0,
     "loss.exists": true,
     "loss.usd": 102.10157214931024,
-    "counterfactual.sellCount": 0,
+    "counterfactual.sellCount": 3,
     "counterfactual.missedUsd": 0,
+    "counterfactual.avoidedUsd": 339.463528783376,
+    "counterfactual.postSaleDropPct": 77.95418932754585,
     "fees.usd": 0.3547878972966217,
     "fees.failedCount": 11,
     "graveyard.shortestLifeDays": 0,
     "graveyard.longestLifeDays": 0,
     "graveyard.deadCount": 5,
+    "graveyard.touched": 12,
+    "graveyard.deadShare": 0.4166666666666667,
     "percentile.bestTopPct": 65,
     "percentile.tokens.topPct": 65
   },
@@ -207,17 +249,7 @@
         "pool": "totals"
       }
     ],
-    "busiest-day": [
-      {
-        "id": "fb-streaks-1",
-        "text": "When and how often you showed up.",
-        "tone": "neutral",
-        "priority": 0,
-        "isFallback": true,
-        "pool": "streaks"
-      }
-    ],
-    "biggest-win": [
+    "trades": [
       {
         "id": "win-quick",
         "text": "In and out in under a day, and $313 richer. Quick hands.",
@@ -227,85 +259,36 @@
         "pool": "biggest-win"
       }
     ],
-    "biggest-loss": [
-      {
-        "id": "fb-biggest-loss-1",
-        "text": "Your toughest trade of 2026 so far, no judgment.",
-        "tone": "neutral",
-        "priority": 0,
-        "isFallback": true,
-        "pool": "biggest-loss"
-      }
-    ],
-    "counterfactual": [
-      {
-        "id": "fb-counterfactual-1",
-        "text": "A look at what happened after you sold.",
-        "tone": "neutral",
-        "priority": 0,
-        "isFallback": true,
-        "pool": "counterfactual"
-      }
-    ],
     "graveyard": [
       {
-        "id": "gy-many",
-        "text": "5 of the tokens you held have stopped trading. Small tokens are hard on everyone, not only you.",
-        "tone": "warm",
+        "id": "gy-quick",
+        "text": "One of your tokens lasted just less than a day from its first trade to its last. Short, bright, memorable.",
+        "tone": "roast",
         "priority": 2,
         "isFallback": false,
         "pool": "graveyard"
       }
     ],
-    "percentile": [
+    "what-if": [
       {
-        "id": "fb-percentile-1",
-        "text": "How you compare with other active wallets we sampled.",
-        "tone": "neutral",
-        "priority": 0,
-        "isFallback": true,
-        "pool": "percentile"
-      }
-    ],
-    "airdrops-and-fees": [
-      {
-        "id": "fb-airdrops-1",
-        "text": "Free tokens that arrived in your wallet.",
-        "tone": "neutral",
-        "priority": 0,
-        "isFallback": true,
-        "pool": "airdrops"
-      },
-      {
-        "id": "fee-low",
-        "text": "Only $0.35 in network fees all year. You are thrifty.",
+        "id": "cf-none",
+        "text": "No \"if only I had waited\" moments for you. Either you held, or your timing was clean.",
         "tone": "warm",
         "priority": 1,
         "isFallback": false,
-        "pool": "sol-fees"
-      }
-    ],
-    "sol-story": [
+        "pool": "counterfactual"
+      },
       {
         "id": "pnl-beat-sol",
-        "text": "You beat plain old SOL by about $303. Your trading earned its keep.",
+        "text": "You beat plain old SOL by about $269. Your trading earned its keep.",
         "tone": "warm",
         "priority": 2,
         "isFallback": false,
         "pool": "pnl"
       }
     ],
-    "closing-card": [
-      {
-        "id": "fb-closing-1",
-        "text": "That is your 2026 so far on Solana.",
-        "tone": "neutral",
-        "priority": 0,
-        "isFallback": true,
-        "pool": "closing"
-      }
-    ],
-    "share-card": []
+    "percentile": [],
+    "card": []
   },
   "bestMoment": {
     "id": "close-best-win",
@@ -317,9 +300,9 @@
   },
   "coverage": {
     "from": 1767225600,
-    "to": 1796173236,
+    "to": 1796175056,
     "truncated": false,
-    "windowEnd": 1796173236,
+    "windowEnd": 1796175056,
     "transactions": 87,
     "monthsFromCache": 0,
     "monthsFetched": 12,

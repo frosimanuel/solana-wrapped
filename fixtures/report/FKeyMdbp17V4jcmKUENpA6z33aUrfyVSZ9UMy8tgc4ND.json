@@ -1,7 +1,7 @@
 {
   "address": "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND",
   "year": 2026,
-  "generatedAt": "2026-12-02T01:00:36.552Z",
+  "generatedAt": "2026-12-02T01:31:32.844Z",
   "sections": [
     {
       "kind": "totals",
@@ -88,7 +88,34 @@
       "lossUsd": 59.089057007649075,
       "realized": true
     },
-    "counterfactuals": [],
+    "counterfactuals": [
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Art",
+          "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
+        },
+        "soldAt": "2026-10-03",
+        "salePriceUsd": 0.000005354113089285778,
+        "lowAt": "2026-10-13",
+        "diedAt": "2026-10-03",
+        "dropPct": 42.22531147182031,
+        "savedUsd": 55.846543443793735,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "ÜBERCAT",
+          "mint": "G14DVXfTwWgb3iHNi1225TZytasEve9hM9CtvQnvFT3w"
+        },
+        "soldAt": "2026-10-03",
+        "salePriceUsd": 0.0000033087561653957873,
+        "diedAt": "2026-10-03",
+        "savedUsd": 77.52667382296394,
+        "priced": true
+      }
+    ],
     "graveyardDetails": [
       {
         "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM",
@@ -130,13 +157,12 @@
     "solStory": {
       "solFromUsd": 118.38176764361535,
       "solToUsd": 72.41233049724302,
-      "yourResultUsd": -238.17288712284497,
-      "holdSolResultUsd": -225.8385196893494
+      "yourResultUsd": -238.0105524280111,
+      "holdSolResultUsd": 0.28079377124088817
     },
-    "pnlTotalUsd": -238.17288712284497,
-    "pnlUnrealizedShare": 0.09860519499640687,
+    "pnlTotalUsd": -238.0105524280111,
+    "pnlUnrealizedShare": 0.09799040019381366,
     "coverage": {
-      "fallbackMode": false,
       "sharingOff": false
     }
   },
@@ -145,18 +171,22 @@
     "totals.volumeUsd": 914.7447577066322,
     "totals.activeDays": 3,
     "busiest.swaps": 7,
-    "pnl.totalUsd": -238.17288712284497,
-    "pnl.unrealizedShare": 0.09860519499640687,
-    "pnl.vsSolUsd": -12.334367433495572,
+    "pnl.totalUsd": -238.0105524280111,
+    "pnl.unrealizedShare": 0.09799040019381366,
+    "pnl.vsSolUsd": -238.291346199252,
     "loss.exists": true,
     "loss.usd": 59.089057007649075,
-    "counterfactual.sellCount": 0,
+    "counterfactual.sellCount": 2,
     "counterfactual.missedUsd": 0,
+    "counterfactual.avoidedUsd": 77.52667382296394,
+    "counterfactual.postSaleDropPct": 100,
     "fees.usd": 0.11163079183552481,
     "fees.failedCount": 5,
     "graveyard.shortestLifeDays": 0,
     "graveyard.longestLifeDays": 1,
     "graveyard.deadCount": 3,
+    "graveyard.touched": 6,
+    "graveyard.deadShare": 0.5,
     "percentile.bestTopPct": 80,
     "percentile.tokens.topPct": 83
   },
@@ -172,27 +202,7 @@
         "pool": "totals"
       }
     ],
-    "busiest-day": [
-      {
-        "id": "st-few-days",
-        "text": "All your trading fit into 3 days. Short bursts, big energy.",
-        "tone": "warm",
-        "priority": 2,
-        "isFallback": false,
-        "pool": "streaks"
-      }
-    ],
-    "biggest-win": [
-      {
-        "id": "fb-biggest-win-4",
-        "text": "A good trade is a good trade.",
-        "tone": "neutral",
-        "priority": 0,
-        "isFallback": true,
-        "pool": "biggest-win"
-      }
-    ],
-    "biggest-loss": [
+    "trades": [
       {
         "id": "loss-small",
         "text": "Your worst trade cost just $59. That is a very polite worst.",
@@ -202,82 +212,34 @@
         "pool": "biggest-loss"
       }
     ],
-    "counterfactual": [
+    "graveyard": [],
+    "what-if": [
       {
-        "id": "fb-counterfactual-4",
-        "text": "Nobody sells the top. We checked how close you came.",
-        "tone": "neutral",
-        "priority": 0,
-        "isFallback": true,
-        "pool": "counterfactual"
-      }
-    ],
-    "graveyard": [
-      {
-        "id": "gy-quick",
-        "text": "One of your tokens lasted just 0 days from its first trade to its last. Short, bright, memorable.",
-        "tone": "roast",
-        "priority": 2,
-        "isFallback": false,
-        "pool": "graveyard"
-      }
-    ],
-    "percentile": [
-      {
-        "id": "pct-bottom",
-        "text": "You are in the lower half for trading volume among 20 wallets. You were here for the vibes, and that is allowed.",
-        "tone": "warm",
-        "priority": 2,
-        "isFallback": false,
-        "pool": "percentile"
-      }
-    ],
-    "airdrops-and-fees": [
-      {
-        "id": "fb-airdrops-4",
-        "text": "What landed without you asking.",
-        "tone": "neutral",
-        "priority": 0,
-        "isFallback": true,
-        "pool": "airdrops"
-      },
-      {
-        "id": "fee-low",
-        "text": "Only $0.11 in network fees all year. You are thrifty.",
+        "id": "cf-none",
+        "text": "No \"if only I had waited\" moments for you. Either you held, or your timing was clean.",
         "tone": "warm",
         "priority": 1,
         "isFallback": false,
-        "pool": "sol-fees"
-      }
-    ],
-    "sol-story": [
+        "pool": "counterfactual"
+      },
       {
-        "id": "fb-pnl-4",
-        "text": "The scoreboard for 2026 so far, with the math shown.",
-        "tone": "neutral",
-        "priority": 0,
-        "isFallback": true,
+        "id": "pnl-lost-to-sol",
+        "text": "Putting the same money into SOL and going for a walk would have made about $238 more. Useful to know, annoying to read.",
+        "tone": "roast",
+        "priority": 2,
+        "isFallback": false,
         "pool": "pnl"
       }
     ],
-    "closing-card": [
-      {
-        "id": "close-year-red",
-        "text": "2026 so far was a rough one on paper, and you are still here. That is the whole game.",
-        "tone": "warm",
-        "priority": 2,
-        "isFallback": false,
-        "pool": "closing"
-      }
-    ],
-    "share-card": []
+    "percentile": [],
+    "card": []
   },
   "bestMoment": null,
   "coverage": {
     "from": 1767225600,
-    "to": 1796173226,
+    "to": 1796175079,
     "truncated": false,
-    "windowEnd": 1796173226,
+    "windowEnd": 1796175079,
     "transactions": 36,
     "monthsFromCache": 0,
     "monthsFetched": 12,
