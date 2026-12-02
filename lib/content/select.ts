@@ -12,6 +12,7 @@ import { FALLBACKS, TEMPLATES } from "@/lib/content/templates.generated";
 import type {
   Catalog,
   DeckPunchlines,
+  FieldScope,
   Fallback,
   PunchlineContext,
   PunchlineFields,
@@ -34,38 +35,30 @@ interface PoolSpec {
   readonly excludeIds?: readonly string[];
   /** Fallback pool for this slide. */
   readonly fallbackPool: string;
+  /** Render nothing, not a generic line, when no template fits (a half of a merged slide that has no data). */
+  readonly skipFallback?: boolean;
+  /** Field set that fills these templates when it is not the slide's own. */
+  readonly fieldScope?: FieldScope;
 }
 
-// Slides without a pool (intro, share-card) are absent on purpose.
+// The intro and the card's moment line have no pool of their own on purpose (the card uses `closing` and `bestMoment`).
 const SLIDE_POOLS: Readonly<Partial<Record<SlideKey, readonly PoolSpec[]>>> = {
-  totals: [{ pools: ["totals"], excludeIds: ["totals-busiest-day"], fallbackPool: "totals" }],
-  "busiest-day": [{ pools: ["totals", "streaks"], fallbackPool: "streaks" }],
-  "biggest-win": [{ pools: ["biggest-win"], fallbackPool: "biggest-win" }],
-  "biggest-loss": [{ pools: ["biggest-loss"], fallbackPool: "biggest-loss" }],
-  counterfactual: [{ pools: ["counterfactual"], fallbackPool: "counterfactual" }],
-  graveyard: [{ pools: ["graveyard"], fallbackPool: "graveyard" }],
-  percentile: [{ pools: ["percentile"], fallbackPool: "percentile" }],
-  "airdrops-and-fees": [
-    { pools: ["airdrops"], fallbackPool: "airdrops" },
-    { pools: ["sol-fees"], fallbackPool: "sol-fees" },
+  totals: [{ pools: ["totals"], fallbackPool: "totals" }],
+  trades: [
+    { pools: ["biggest-win"], fallbackPool: "biggest-win", skipFallback: true, fieldScope: "biggest-win" },
+    { pools: ["biggest-loss"], fallbackPool: "biggest-loss", skipFallback: true, fieldScope: "biggest-loss" },
   ],
-  "sol-story": [{ pools: ["pnl"], onlyIds: ["pnl-beat-sol", "pnl-lost-to-sol"], fallbackPool: "pnl" }],
-  "closing-card": [{ pools: ["closing"], fallbackPool: "closing" }],
+  graveyard: [{ pools: ["graveyard"], fallbackPool: "graveyard", skipFallback: true }],
+  "what-if": [
+    { pools: ["counterfactual"], fallbackPool: "counterfactual", skipFallback: true },
+    { pools: ["pnl"], onlyIds: ["pnl-beat-sol", "pnl-lost-to-sol"], fallbackPool: "pnl", skipFallback: true, fieldScope: "sol-story" },
+  ],
+  percentile: [{ pools: ["percentile"], fallbackPool: "percentile", skipFallback: true }],
+  card: [{ pools: ["closing"], fallbackPool: "closing" }],
 };
 
-/** Deck order (slides-copy.md wins over the design's list). */
-export const DECK_ORDER: readonly SlideKey[] = [
-  "totals",
-  "busiest-day",
-  "biggest-win",
-  "biggest-loss",
-  "counterfactual",
-  "graveyard",
-  "percentile",
-  "airdrops-and-fees",
-  "sol-story",
-  "closing-card",
-];
+/** Deck order: the slide order of docs/design/screens.md section 1 (the intro has no punchline). */
+export const DECK_ORDER: readonly SlideKey[] = ["totals", "trades", "graveyard", "what-if", "percentile", "card"];
 
 /** FNV-1a, 32 bit. Deterministic: same wallet, same lines (rule 8). */
 export function hashAddress(address: string): number {
@@ -209,14 +202,14 @@ export interface SelectOptions {
   readonly avoidTone?: Tone | null;
 }
 
-/** Punchline lines for one slide (two for airdrops-and-fees, none for intro and share-card). */
+/** Punchline lines for one slide (up to two on the merged slides, none for the intro). */
 export function selectForSlide(slide: SlideKey, ctx: PunchlineContext, options: SelectOptions = {}): SelectedPunchline[] {
   const specs = SLIDE_POOLS[slide];
   if (specs === undefined) return [];
   const catalog = options.catalog ?? DEFAULT_CATALOG;
-  const fields: PunchlineFields = { ...ctx.fields, ...(ctx.slideFields?.[slide] ?? {}) };
   const lines: SelectedPunchline[] = [];
   specs.forEach((spec, index) => {
+    const fields: PunchlineFields = { ...ctx.fields, ...(ctx.slideFields?.[spec.fieldScope ?? slide] ?? {}) };
     const ranked = candidatesFor(spec, ctx, catalog, () => fields);
     const avoid = index === 0 ? options.avoidTone ?? null : null;
     const pick = avoid === null ? ranked[0] : ranked.find((c) => c.template.tone !== avoid);
@@ -231,6 +224,7 @@ export function selectForSlide(slide: SlideKey, ctx: PunchlineContext, options: 
       });
       return;
     }
+    if (spec.skipFallback === true) return;
     const fallback = pickFallback(spec, ctx, catalog);
     if (fallback !== null) lines.push(fallback);
   });
@@ -244,7 +238,7 @@ export function selectDeck(ctx: PunchlineContext, options: { readonly catalog?: 
   if (isZeroActivity) {
     // Rule 11: zero-activity wallets get totals-zero-*, close-quiet and the fallbacks, nothing else.
     deck.totals = selectForSlide("totals", ctx, options);
-    deck["closing-card"] = selectForSlide("closing-card", ctx, options);
+    deck.card = selectForSlide("card", ctx, options);
     return deck;
   }
   let previousTone: Tone | null = null;
@@ -265,18 +259,18 @@ export function selectDeck(ctx: PunchlineContext, options: { readonly catalog?: 
 }
 
 // Which per-slide field set fills a template of each pool when the share card picks across the whole deck.
-const POOL_FIELD_SCOPE: Readonly<Record<string, SlideKey | "pnl">> = {
+const POOL_FIELD_SCOPE: Readonly<Record<string, FieldScope>> = {
   totals: "totals",
   pnl: "pnl",
   "biggest-win": "biggest-win",
   "biggest-loss": "biggest-loss",
-  counterfactual: "counterfactual",
+  counterfactual: "what-if",
   graveyard: "graveyard",
   percentile: "percentile",
   streaks: "busiest-day",
   airdrops: "airdrops-and-fees",
   "sol-fees": "airdrops-and-fees",
-  closing: "closing-card",
+  closing: "card",
 };
 
 const BEST_MOMENT_IDS: readonly string[] = [

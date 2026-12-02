@@ -8,7 +8,7 @@ import { ErrorState, LoadingState, type LoadingCounts } from "@/components/slide
 import { ConnectChip } from "@/components/wallet/ConnectChip";
 import type { Report } from "@/lib/report/types";
 import type { ErrorCase } from "@/lib/slides/copy";
-import { DEMO_HREF } from "@/lib/slides/demo";
+import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 import { runReportJob, type PollProgress } from "@/lib/slides/report-client";
 import { toSlideViewModel } from "@/lib/slides/view-model";
 
@@ -102,7 +102,7 @@ export function ReportRunner({ address }: { readonly address: string }): React.J
       return;
     }
     if (error === "budget-exhausted" || error === "wallet-too-large" || error === "jobs-off" || error === "no-activity") {
-      router.push(DEMO_HREF);
+      router.push(EXAMPLE_WALLET_HREF);
       return;
     }
     if (error === "slow" || error === "rate-limit") {

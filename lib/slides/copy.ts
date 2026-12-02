@@ -7,106 +7,84 @@ export interface SlideCopy {
   readonly subline: string;
   readonly drawer: string;
   readonly empty: string;
+  /** The one plain line shown on the slide itself: where the numbers come from, in words (never an endpoint, never "credits"). */
+  readonly source: string;
 }
 
 export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
   intro: {
-    label: "Intro",
+    label: "Your year",
     headline: "Your Solana year, wrapped",
-    subline: "We read your public transactions and priced every token. Tap to see how it went.",
+    subline: "We read your public Solana trades and priced every token. Tap to see how it went.",
     drawer:
-      "Your transactions come from the Solana chain, which is public for everyone. Prices come from CoinGecko's daily history, so every dollar figure is an estimate.",
-    empty: "No trades found for this wallet in {period}. Try another address, or come back after your first trade.",
+      "Your trades come from Solana, which is public for everyone. Prices come from CoinGecko's daily history, so every dollar figure is an estimate.",
+    empty: "No trades found for this wallet in {period}. Try another wallet, or come back after your first trade.",
+    source: "Trades from Solana, read through Helius. Prices and token history from CoinGecko.",
   },
   totals: {
-    label: "Totals",
+    label: "In numbers",
     headline: "Your year in numbers",
     subline: "Trades, tokens and dollars moved. The big picture before the stories.",
     drawer:
-      "A trade is one swap of one token for another, counted once even if it went through several steps. Dollar amounts use CoinGecko's daily prices for each token on the day you traded.",
+      "A trade is one swap of one token for another, counted once even if it went through several steps. Dollar amounts use CoinGecko's daily price for each token on the day you traded.",
     empty: "No trades in {period}.",
+    source: "Trades from Solana. Dollar amounts use CoinGecko daily prices on the day you traded.",
   },
-  "busiest-day": {
-    label: "Busiest day",
-    headline: "Your busiest day",
-    subline: "One date stood out. Here is what happened.",
+  trades: {
+    label: "Best and toughest",
+    headline: "Your best and toughest trades",
+    subline: "The high and the low, each priced on its own day.",
     drawer:
-      "We group your trades by calendar day in UTC, the world clock, so a day may start at a different hour where you live. The busiest day is the one with the most trades, using your transactions from the Solana chain.",
-    empty: "No single day stood out yet. Your trades were spread evenly.",
-  },
-  "biggest-win": {
-    label: "Biggest win",
-    headline: "Your best trade",
-    subline: "The one you can brag about, with the receipts.",
-    drawer:
-      "Profit is what you got when you sold, minus the average price you paid for that token, with both in dollars on the days you traded. Prices come from CoinGecko's daily history, and your trades from the Solana chain.",
-    empty: "No winning trades found yet. Your big one is still out there.",
-  },
-  "biggest-loss": {
-    label: "Toughest trade",
-    headline: "Your toughest trade",
-    subline: "Every trader has one. This is yours, with no judgment.",
-    drawer:
-      "Loss is what you paid on average for that token, minus what you got when you sold, in dollars on the days you traded. Prices come from CoinGecko's daily history, and your trades from the Solana chain.",
-    empty: "No losing trades found. Suspiciously good.",
-  },
-  counterfactual: {
-    label: "What if",
-    headline: "What if you had waited?",
-    subline: "Tokens you sold, and what they did next. A little painful, mostly funny.",
-    drawer:
-      "For each token you sold, we look for its highest daily closing price in the next 30 days. The gap is that price minus your sale price, times the amount you sold, from CoinGecko's daily price history.",
-    empty: "No sell-then-climb moments we could price. Clean timing, or tokens without price history.",
+      "Profit is what you got when you sold, minus the average price you paid for that token, with both in dollars on the days you traded. Tokens you still hold show as still holding, never as profit taken. Prices come from CoinGecko's daily history.",
+    empty: "No sold trades we could price yet.",
+    source: "Profit on what you sold, at the average price you paid. CoinGecko daily prices.",
   },
   graveyard: {
     label: "Graveyard",
     headline: "The token graveyard",
-    subline: "Tokens you held that have stopped trading, with their last day.",
+    subline: "Tokens you traded that have stopped trading, with the day each one died.",
     drawer:
-      "A token counts as dead when its trading volume stays under $100 a day from some day on, and its death date is the last day above that line. Volume comes from CoinGecko's daily history, and we only list tokens your wallet held.",
+      "A token counts as dead when its trading volume stays under $100 a day from some day on, and 30 quiet days follow. Its death date is the last day above that line. Volume comes from CoinGecko's daily history, and we only check tokens your wallet traded, up to your 25 most traded.",
     empty: "No dead tokens. Everything you touched is still trading.",
+    source: "Dead means no day with $100 of trading since that date. CoinGecko daily volume.",
+  },
+  "what-if": {
+    label: "What if",
+    headline: "What if?",
+    subline: "Tokens you sold and what they did next, and how you did against plain SOL.",
+    drawer:
+      "For each token you sold, we look at its daily closing prices in the next 30 days. A climb shows what you missed, a fall shows what you dodged. We also compare each buy paid in SOL with holding SOL from the buy day, using SOL's daily price from CoinGecko.",
+    empty: "Not enough priced trades for a what-if.",
+    source: "Daily closing prices for the 30 days after you sold. CoinGecko daily prices.",
   },
   percentile: {
     label: "How you compare",
     headline: "How you compare",
     subline: "Your rank among active wallets we sampled, with the method shown.",
     drawer:
-      "We sampled active wallets from popular Solana trading pools on the date shown and measured each one the same way as yours. The full list and method are in the open-source repo, and profit only counts trades CoinGecko can see.",
+      "We sampled active wallets from popular Solana trading pools on the date shown and measured each one the same way as yours. The full list and method are in the open-source repo. Profit only counts trades we could price.",
     empty: "We could not rank this wallet yet: too few trades to compare fairly.",
+    source: "{N} wallets sampled on {date} from Solana trading pools, measured like yours.",
   },
-  "airdrops-and-fees": {
-    label: "Freebies and fees",
-    headline: "Freebies and fees",
-    subline: "Free tokens, plus the small per-transaction charge Solana calls a network fee.",
+  card: {
+    label: "Your card",
+    headline: "Your card",
+    subline: "Your year in one line, ready to post. Only a short address shows on the image.",
     drawer:
-      "Free tokens are valued at the price on the day they arrived, from CoinGecko's daily history, and tiny dust amounts are left out. Fees come straight from your transactions on the Solana chain, converted to dollars at that day's SOL price.",
-    empty: "No free tokens found and almost no fees. A light footprint.",
-  },
-  "sol-story": {
-    label: "You vs SOL",
-    headline: "SOL's year versus yours",
-    subline: "What plain SOL did, and what your trades did with the same money.",
-    drawer:
-      "For each of your buys, we asked what would have happened if the same dollars had gone into SOL that day, and held until now. SOL prices come from CoinGecko's daily history.",
-    empty: "Not enough priced trades to compare against SOL.",
-  },
-  "closing-card": {
-    label: "The short version",
-    headline: "That was your year",
-    subline: "Thanks for riding along. Here is the short version.",
-    drawer:
-      "Everything here is a summary of the slides before it, with the same sources: your transactions from the Solana chain and prices from CoinGecko's daily history. These are estimates for fun, not financial or tax advice.",
+      "A summary of the slides before it, with the same sources: your trades from Solana and prices from CoinGecko's daily history. Your report is kept 7 days and a share link 90 days. No wallet connection is stored. These are estimates for fun, not financial or tax advice.",
     empty: "A quiet year is a clean slate. See you in the next one.",
-  },
-  "share-card": {
-    label: "Share card",
-    headline: "Your share card",
-    subline: "One moment, ready to post. Only a short address shows on the image.",
-    drawer:
-      "The card is a picture made from the numbers on your slides, using your transactions from the Solana chain and CoinGecko's daily prices. We keep only the card image and its share page so the link can preview, and nothing else about you.",
-    empty: "We could not build a card for this wallet yet. Try another moment or refresh.",
+    source: "The same numbers as the slides. Powered by CoinGecko API.",
   },
 };
+
+/** What-if variants: the on-slide source line follows what the slide shows (D-018 for the SOL one). */
+export const WHAT_IF_SOURCE = {
+  missed: "Highest daily close in the 30 days after you sold. CoinGecko daily prices.",
+  dodged: "Lowest daily close in the 30 days after you sold. CoinGecko daily prices.",
+} as const;
+
+/** Result label on the card (audit #29): the number must say what it is. */
+export const RESULT_LABEL = "Your 2026 result, sold plus still held";
 
 /** D-018: provenance line shown with the "if you had held SOL" comparison. */
 export const SOL_PROVENANCE_LINE = "SOL/USD daily prices from CoinGecko";
@@ -118,10 +96,10 @@ export const LOADING_LINES: readonly string[] = [
   "Comparing you with {N} wallets...",
   "Writing your punchlines...",
 ];
-export const LOADING_NOTE = "Busy wallets can take up to a minute. Nothing is stored while we wait.";
+/** Retention is real: REPORT_TTL_SECONDS (7 days) and SHARE_TTL_SECONDS (90 days) in lib/report/constants.ts. */
+export const LOADING_NOTE =
+  "Busy wallets can take up to a minute. Your report is kept 7 days, a share link 90 days. No wallet connection is stored.";
 export const PARTIAL_NOTICE = "We priced the top {N} tokens. Smaller ones are left out of the dollar numbers.";
-export const FALLBACK_BANNER =
-  "Some meme-coin trades from launch sites may be missing, so this report can be a little incomplete.";
 export const SHARING_OFF_NOTICE =
   "Sharing is off right now, so there is no link to copy. You can still download your card as an image.";
 export const TRUNCATED_NOTICE = "This report covers Jan 1 to {date} only, because the wallet has a very long history.";
@@ -155,7 +133,7 @@ export const ERROR_COPY: Readonly<Record<ErrorCase, ErrorCopy>> = {
   },
   "not-a-wallet": {
     title: "That is a token or app, not a wallet",
-    body: "You pasted the address of a token or a program. Paste the address of a person's wallet instead.",
+    body: "That address belongs to a token or an app, not a wallet. Paste the wallet that holds it.",
     action: "Try again",
   },
   "no-activity": {
@@ -164,13 +142,13 @@ export const ERROR_COPY: Readonly<Record<ErrorCase, ErrorCopy>> = {
     action: "Try an example wallet",
   },
   "rate-limit": {
-    title: "We are a little busy",
-    body: "Our data provider asked us to slow down. Give it a minute and we will pick up where we left off.",
-    action: "Retry in 60 seconds",
+    title: "Too many reports from your connection",
+    body: "We limit how many reports one connection can start each hour, to stay inside our data plan. Wait and try again. Reports you already opened still work.",
+    action: "Try again",
   },
   "missing-key": {
-    title: "Add your CoinGecko key to run this",
-    body: "The app needs a CoinGecko API key in the `.env` file, copied from `.env.example`. A Helius key is optional and makes the report more complete.",
+    title: "A key is missing, so we cannot run this",
+    body: "This copy of the app needs both a CoinGecko key and a Helius key. The Helius key is required: it reads the trades. The README has the setup steps.",
     action: "Open the setup steps",
   },
   "job-expired": {
@@ -185,13 +163,13 @@ export const ERROR_COPY: Readonly<Record<ErrorCase, ErrorCopy>> = {
   },
   "budget-exhausted": {
     title: "We hit today's data limit",
-    body: "New wallets are paused until tomorrow so we stay inside our data plan. Saved reports and the demo wallets still work.",
-    action: "Try the demo",
+    body: "New wallets are paused until tomorrow so we stay inside our data plan. Saved reports and the example wallet still work.",
+    action: "Try an example wallet",
   },
   "wallet-too-large": {
     title: "This wallet is too busy for us",
-    body: "This wallet has more activity than we can process right now. Your address is fine. Try the demo to see how a report looks.",
-    action: "Try the demo",
+    body: "This wallet has more activity than we can process right now. Your address is fine. Try the example wallet to see how a report looks.",
+    action: "Try an example wallet",
   },
   busy: {
     title: "The service is busy right now",
@@ -199,9 +177,9 @@ export const ERROR_COPY: Readonly<Record<ErrorCase, ErrorCopy>> = {
     action: "Try again",
   },
   "jobs-off": {
-    title: "New reports are off here",
-    body: "This copy of the app has new reports switched off. Saved reports and the demo wallets still work.",
-    action: "Try the demo",
+    title: "New reports are off on this demo",
+    body: "New reports are switched off here. The example wallet is ready to view.",
+    action: "Try an example wallet",
   },
   slow: {
     title: "This is taking longer than usual",
@@ -210,7 +188,7 @@ export const ERROR_COPY: Readonly<Record<ErrorCase, ErrorCopy>> = {
   },
   unknown: {
     title: "Something went wrong on our side",
-    body: "We could not finish your report. Your address is fine, and nothing was stored.",
+    body: "We could not finish your report. Your address is fine. Try again in a minute.",
     action: "Try again",
   },
 };

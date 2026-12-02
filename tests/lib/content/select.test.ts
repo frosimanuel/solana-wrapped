@@ -68,10 +68,10 @@ describe("selectForSlide", () => {
   });
 
   it("breaks priority ties by hash(address), deterministically", () => {
-    const a = selectForSlide("biggest-win", ctx(), { catalog });
-    const b = selectForSlide("biggest-win", ctx(), { catalog });
+    const a = selectForSlide("trades", ctx(), { catalog });
+    const b = selectForSlide("trades", ctx(), { catalog });
     expect(a[0]?.id).toBe(b[0]?.id);
-    const other = selectForSlide("biggest-win", ctx({ address: "ZZ9xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }), { catalog });
+    const other = selectForSlide("trades", ctx({ address: "ZZ9xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }), { catalog });
     expect(["w-a", "w-b"]).toContain(other[0]?.id);
   });
 
@@ -91,17 +91,17 @@ describe("selectForSlide", () => {
         { id: "m-b", pool: "counterfactual", when: "counterfactual.multiple >= 1", text: "B", priority: 2, tone: "warm" },
       ],
     };
-    const r = selectForSlide("counterfactual", ctx({ metrics: { "counterfactual.missedUsd": 900, "counterfactual.multiple": 4 }, fields: {} }), { catalog: cat2 });
+    const r = selectForSlide("what-if", ctx({ metrics: { "counterfactual.missedUsd": 900, "counterfactual.multiple": 4 }, fields: {} }), { catalog: cat2 });
     expect(r[0]?.id).toBe("m-a");
   });
 
   it("drops a template whose placeholder is not filled and falls to the next one", () => {
-    const r = selectForSlide("biggest-win", ctx(), { catalog });
+    const r = selectForSlide("trades", ctx(), { catalog });
     expect(r[0]?.id).not.toBe("w-needs");
   });
 
   it("drops a template whose metric is missing instead of softening it", () => {
-    const r = selectForSlide("biggest-loss", ctx({ metrics: { "totals.swaps": 12 } }), { catalog });
+    const r = selectForSlide("trades", ctx({ metrics: { "totals.swaps": 12 } }), { catalog });
     expect(r[0]?.isFallback).toBe(true);
     expect(r[0]?.id.startsWith("fb-biggest-loss-")).toBe(true);
   });
@@ -137,23 +137,23 @@ describe("selectForSlide", () => {
       ],
     };
     const r = selectForSlide(
-      "airdrops-and-fees",
+      "totals",
       ctx({ metrics: { "airdrops.count": 3, "fees.usd": 5 }, fields: { airdropCount: 3, fees: 5 } }),
       { catalog: cat },
     );
     expect(r.map((x) => x.id)).toEqual(["a1", "f1"]);
   });
 
-  it("has no punchline for intro and share-card", () => {
+  it("has no punchline for intro and card without a pool match", () => {
     expect(selectForSlide("intro", ctx(), { catalog })).toEqual([]);
-    expect(selectForSlide("share-card", ctx(), { catalog })).toEqual([]);
+    expect(selectForSlide("card", ctx(), { catalog })).toEqual([]);
   });
 });
 
 describe("selectDeck (tone rule)", () => {
   it("never repeats a tone on consecutive slides", () => {
     const deck = selectDeck(ctx(), { catalog });
-    const order = ["totals", "busiest-day", "biggest-win", "biggest-loss", "counterfactual", "graveyard", "percentile", "airdrops-and-fees", "sol-story", "closing-card"] as const;
+    const order = ["totals", "trades", "graveyard", "what-if", "percentile", "card"] as const;
     let prev: string | null = null;
     let prevWasFallback = false;
     for (const slide of order) {
@@ -172,8 +172,8 @@ describe("selectDeck (tone rule)", () => {
       {},
     );
     expect(deck.totals?.[0]?.id.startsWith("totals-zero-")).toBe(true);
-    expect(deck["closing-card"]?.[0]?.id).toBe("close-quiet");
-    expect(deck["biggest-win"]).toBeUndefined();
+    expect(deck.card?.[0]?.id).toBe("close-quiet");
+    expect(deck.trades).toBeUndefined();
     expect(deck.graveyard).toBeUndefined();
   });
 });

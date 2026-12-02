@@ -9,7 +9,7 @@ vi.mock("@/components/wallet/WalletProvider", () => ({
 }));
 
 import { LandingForm } from "@/components/slides/LandingForm";
-import { DEMO_ADDRESS } from "@/lib/slides/demo";
+import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 
 const VALID = "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
 
@@ -47,9 +47,11 @@ describe("LandingForm", () => {
     expect(screen.getByRole("alert").textContent).toContain("Paste a Solana wallet address");
   });
 
-  it("links to the demo report and offers the wallet connect", () => {
+  it("links to a real baked example wallet (never ?demo=1) and offers the wallet connect", () => {
     render(<LandingForm />);
-    expect(screen.getByRole("link", { name: /try the demo/i }).getAttribute("href")).toBe(`/w/${DEMO_ADDRESS}?demo=1`);
+    const href = screen.getByRole("link", { name: /see an example wallet/i }).getAttribute("href");
+    expect(href).toBe(EXAMPLE_WALLET_HREF);
+    expect(href).not.toContain("demo=1");
     expect(screen.getByText("or connect a wallet")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Phantom" })).toBeTruthy();
   });

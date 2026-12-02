@@ -19,16 +19,15 @@ export default async function WalletPage({ params, searchParams }: PageProps): P
   const { address } = await params;
   const { demo } = await searchParams;
 
-  if (demo === "1") {
+  // The synthetic fixture is a dev and test aid only. Production serves real baked wallets.
+  const isDemoAllowed = process.env.NODE_ENV !== "production";
+  if (demo === "1" && isDemoAllowed) {
     const model = toSlideViewModel(reportSchema.parse(demoReport), slideExtrasSchema.parse(demoExtras));
     return (
       <main id="main" className={`${fontVariables} font-sans`}>
         <a href="#slide-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-text focus:p-3 focus:text-bg">
           Skip to the slide
         </a>
-        <p className="fixed top-2 left-1/2 z-30 -translate-x-1/2 rounded-chip border border-line bg-surface px-3 py-1 text-xs text-text-2">
-          Demo data, not a real wallet
-        </p>
         <Deck model={model} />
       </main>
     );

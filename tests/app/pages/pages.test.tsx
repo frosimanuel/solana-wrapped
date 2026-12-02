@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SharePayload } from "@/lib/api/share-card";
 import { buildCardModel } from "@/lib/card/model";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
-import { DEMO_HREF } from "@/lib/slides/demo";
+import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("next/font/local", () => ({
@@ -58,7 +58,7 @@ describe("landing page", () => {
     render(<Home />);
     expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
     expect(screen.getByLabelText(/wallet address/i)).toBeTruthy();
-    expect(screen.getByRole("link", { name: /try the demo/i }).getAttribute("href")).toBe(DEMO_HREF);
+    expect(screen.getByRole("link", { name: /see an example wallet/i }).getAttribute("href")).toBe(EXAMPLE_WALLET_HREF);
     expect(screen.getByLabelText(ATTRIBUTION_TEXT)).toBeTruthy();
   });
 });
@@ -80,18 +80,23 @@ describe("share page", () => {
     expect(meta.robots).toMatchObject({ index: false });
   });
 
-  it("renders the card and a make-yours link", async () => {
+  it("renders the card image, a word to open the full report, a word to make your own, and the real retention", async () => {
     loadSharePayload.mockResolvedValue(PAYLOAD);
     render(await SharePage({ params: Promise.resolve({ shareId: "abc" }) }));
-    expect(screen.getByText(buildCardModel(PAYLOAD).headline)).toBeTruthy();
-    expect(screen.getByRole("link", { name: /make yours/i }).getAttribute("href")).toBe("/");
+    expect(screen.getByAltText(buildCardModel(PAYLOAD).alt).getAttribute("src")).toBe("/s/abc/opengraph-image");
+    expect(screen.getByRole("link", { name: /open the full report/i }).getAttribute("href")).toBe(`/w/${PAYLOAD.address}`);
+    expect(screen.getByRole("link", { name: /see your year/i }).getAttribute("href")).toBe("/");
     expect(screen.getByLabelText(ATTRIBUTION_TEXT)).toBeTruthy();
+    expect(screen.getByText(/works for 90 days/)).toBeTruthy();
+    expect(screen.getByText(/kept 7 days/)).toBeTruthy();
+    expect(screen.queryByText(/nothing was stored/i)).toBeNull();
   });
 
   it("renders the not-found message and still offers the link", async () => {
     loadSharePayload.mockResolvedValue(null);
     render(await SharePage({ params: Promise.resolve({ shareId: "nope" }) }));
     expect(screen.getByText("We could not find that card")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /make yours/i })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /see your year/i })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /open the full report/i })).toBeNull();
   });
 });

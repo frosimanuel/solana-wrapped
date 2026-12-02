@@ -8,8 +8,8 @@ export function PercentileSlide({ view }: { readonly view: View }): React.JSX.El
     <SlideFrame view={view}>
       {d ? (
         <>
-          <HeroNumber value={d.headlineRank} a11yLabel={`You are in the ${d.headlineRank.toLowerCase()} for ${d.metricLabel}`} tone="gain" />
-          <p className="text-md">for {d.metricLabel}, among {d.sample}</p>
+          <HeroNumber value={d.heroRank} a11yLabel={`${d.heroRank} ${d.heroNote}`} tone="gain" />
+          <p className="text-md">{d.heroNote}</p>
           <ul className="flex flex-col gap-3">
             {d.bars.map((bar) => (
               <li key={bar.key} className="flex flex-col gap-1">
@@ -24,7 +24,7 @@ export function PercentileSlide({ view }: { readonly view: View }): React.JSX.El
               </li>
             ))}
           </ul>
-          {d.collected ? <p className="text-xs text-text-2">Sample collected {d.collected}</p> : null}
+          <p className="text-xs text-text-2">{d.sampleLine}</p>
         </>
       ) : null}
     </SlideFrame>

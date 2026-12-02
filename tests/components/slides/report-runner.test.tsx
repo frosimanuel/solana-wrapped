@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import demoReport from "@/fixtures/report/demo-report.json";
 import { ERROR_COPY, type ErrorCase } from "@/lib/slides/copy";
-import { DEMO_HREF } from "@/lib/slides/demo";
+import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 import type { PollOptions, PollOutcome } from "@/lib/slides/report-client";
 import { reportSchema } from "@/lib/report/types";
 
@@ -77,7 +77,7 @@ describe("ReportRunner", () => {
     runReportJob.mockResolvedValue({ kind: "error", error: "wallet-too-large", code: "WALLET_TOO_LARGE", jobId: "job-1" });
     render(<ReportRunner address={ADDRESS} />);
     fireEvent.click(await screen.findByRole("button", { name: ERROR_COPY["wallet-too-large"].action }));
-    expect(push).toHaveBeenCalledWith(DEMO_HREF);
+    expect(push).toHaveBeenCalledWith(EXAMPLE_WALLET_HREF);
     expect(runReportJob).toHaveBeenCalledTimes(1);
   });
 
@@ -103,7 +103,7 @@ describe("ReportRunner", () => {
     runReportJob.mockResolvedValueOnce({ kind: "error", error: "jobs-off", code: "JOBS_UNAVAILABLE", jobId: null });
     render(<ReportRunner address={ADDRESS} />);
     fireEvent.click(await screen.findByRole("button", { name: ERROR_COPY["jobs-off"].action }));
-    expect(push).toHaveBeenCalledWith(DEMO_HREF);
+    expect(push).toHaveBeenCalledWith(EXAMPLE_WALLET_HREF);
     cleanup();
     runReportJob.mockResolvedValueOnce({ kind: "error", error: "invalid-address", code: "INVALID_ADDRESS", jobId: null });
     render(<ReportRunner address={ADDRESS} />);

@@ -1,8 +1,8 @@
 import { formatCount, formatDate, formatDuration, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 import { bestMoment, selectDeck } from "@/lib/content/select";
-import type { PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
+import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
 import type { Provenance, Report } from "@/lib/report/types";
-import { SLIDE_COPY, SOL_PROVENANCE_LINE } from "@/lib/slides/copy";
+import { RESULT_LABEL, SLIDE_COPY, SOL_PROVENANCE_LINE, WHAT_IF_SOURCE } from "@/lib/slides/copy";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import type { SlideMetrics } from "@/lib/slides/metrics";
 
@@ -10,6 +10,20 @@ const PERIOD_YEAR = 2026;
 const YEAR_END = Date.UTC(PERIOD_YEAR, 11, 31, 23, 59, 59);
 const TOKEN_CHIP_MAX = 12;
 const MAX_TOMBSTONES = 5;
+/** Graveyard rule: only the most traded tokens are judged (screens.md decision 7). */
+const GRAVEYARD_TOKEN_CAP = 25;
+/** Under this many swaps a rank is not fair (screens.md slide 6). */
+const MIN_SWAPS_FOR_RANK = 5;
+/** "Top N%" is only said out loud at this rank or better; below it the same number is said the other way round. */
+const TOP_HEADLINE_MAX = 25;
+/** A busiest day under this many trades did not "stand out". */
+const BUSIEST_MIN_SWAPS = 3;
+const THIN_ACTIVE_DAYS = 10;
+const FAILED_LINE_MIN = 10;
+const FREE_TOKENS_LINE_MIN_USD = 10;
+const SOL_TIE_ABSOLUTE_USD = 25;
+const SOL_TIE_RELATIVE = 0.05;
+const MAX_WHAT_IF_ITEMS = 3;
 
 export interface TokenView {
   /** Display symbol, already truncated. */
@@ -36,51 +50,115 @@ interface Common<K extends SlideKey> {
   readonly label: string;
   readonly headline: string;
   readonly subline: string;
+  /** The one plain provenance line shown on the slide itself (endpoint in words, method, window). */
+  readonly source: string;
   readonly provenance: ProvenanceView;
   readonly punchlines: readonly SelectedPunchline[];
   /** Non-null when the slide has no data: show this sentence instead of numbers. */
   readonly emptyText: string | null;
 }
 
-export type IntroSlide = Common<"intro"> & { readonly data: { readonly shortAddress: string; readonly period: string; readonly teaser: string } | null };
+export type IntroSlide = Common<"intro"> & {
+  /** `teaser` is the hook line: "14 trades, 6 tokens, and 3 of them didn't make it." */
+  readonly data: { readonly shortAddress: string; readonly period: string; readonly teaser: string } | null;
+};
+
 export type TotalsSlide = Common<"totals"> & {
-  readonly data: { readonly trades: string; readonly tokens: string; readonly volume: string; readonly topToken: TokenView | null } | null;
+  readonly data: {
+    /** The one sentence this slide says. */
+    readonly hero: string;
+    /** Trade count as a string, for the big number. */
+    readonly tradeCount: string;
+    readonly activeDays: string;
+    readonly tokens: string;
+    readonly volume: string;
+    readonly topToken: TokenView | null;
+    /** "Busiest day: December 1, 11 trades", only when a day stood out. */
+    readonly busiestLine: string | null;
+    /** Optional single lines: free tokens worth $10 or more, 10 or more failed transactions. */
+    readonly extraLines: readonly string[];
+  } | null;
 };
-export type BusiestDaySlide = Common<"busiest-day"> & {
-  readonly data: { readonly date: string; readonly trades: string; readonly volume: string; readonly busiestHour: string; readonly topToken: TokenView | null } | null;
-};
-export type TradeView = {
+
+export interface TradeHalf {
   readonly token: TokenView;
-  readonly bought: string;
-  readonly sold: string | null;
-  readonly held: string;
+  /** Unsigned, `$313`. */
   readonly amount: string;
+  /** "3.6x, bought and sold October 6". */
+  readonly detail: string;
   readonly multiple: string | null;
   readonly realized: boolean;
-};
-export type BiggestWinSlide = Common<"biggest-win"> & { readonly data: TradeView | null };
-export type BiggestLossSlide = Common<"biggest-loss"> & { readonly data: TradeView | null };
-export interface CounterfactualItem {
-  readonly token: TokenView;
-  readonly priced: boolean;
-  readonly soldOn: string;
-  readonly peakOn: string | null;
-  readonly daysBetween: string | null;
-  readonly rise: string | null;
-  readonly leftOnTable: string | null;
+  /** The token is in the graveyard: the tombstone mark. */
+  readonly dead: boolean;
 }
-export type CounterfactualSlide = Common<"counterfactual"> & {
-  readonly data: { readonly items: readonly CounterfactualItem[]; readonly vsSol: { readonly label: string; readonly ahead: boolean } | null } | null;
+
+export type TradesSlide = Common<"trades"> & {
+  readonly data: { readonly hero: string; readonly win: TradeHalf | null; readonly loss: TradeHalf | null } | null;
 };
+
 export interface Tombstone {
   readonly token: TokenView;
   readonly firstTraded: string | null;
   readonly lastActive: string;
+  /** "gone the same day you bought in" or "lived 4 days". */
   readonly lived: string | null;
 }
+
 export type GraveyardSlide = Common<"graveyard"> & {
-  readonly data: { readonly count: string; readonly tombstones: readonly Tombstone[]; readonly moreCount: number } | null;
+  readonly data: {
+    /** "3 of 6", "12 of the 25 we checked", or "All 12 still trading". */
+    readonly hero: string;
+    readonly heroNote: string;
+    readonly allAlive: boolean;
+    /** "2 of them were gone the same day you bought in." */
+    readonly sameDayLine: string | null;
+    /** "You got out of TARD 3.6x up. It stopped trading that same day." */
+    readonly crossRefs: readonly string[];
+    readonly tombstones: readonly Tombstone[];
+    readonly moreCount: number;
+  } | null;
 };
+
+export interface WhatIfItem {
+  readonly kind: "missed" | "dodged";
+  readonly token: TokenView;
+  readonly priced: boolean;
+  readonly soldOn: string;
+  /** Missed: "4 days" between the sale and the peak. */
+  readonly daysBefore: string | null;
+  readonly peakOn: string | null;
+  readonly rise: string | null;
+  readonly leftOnTable: string | null;
+  /** Dodged: "71%" fall after the sale, or the date it stopped trading. */
+  readonly drop: string | null;
+  readonly diedOn: string | null;
+  readonly saved: string | null;
+}
+
+export interface SolCard {
+  /** "SOL fell 13%, and you still came out $303 ahead of it." */
+  readonly hero: string;
+  readonly solRange: string;
+  readonly solChange: string;
+  readonly yours: string;
+  readonly ifSol: string;
+  readonly difference: string;
+  readonly ahead: boolean;
+  /** The two results are within the tie band and the same direction. */
+  readonly tie: boolean;
+  /** D-018: shown with the card wherever the SOL comparison appears. */
+  readonly provenanceLine: string;
+}
+
+export type WhatIfSlide = Common<"what-if"> & {
+  readonly data: {
+    readonly hero: string;
+    readonly kind: "missed" | "dodged" | null;
+    readonly items: readonly WhatIfItem[];
+    readonly sol: SolCard | null;
+  } | null;
+};
+
 export interface PercentileBar {
   readonly key: "trades" | "volume" | "profit" | "tokens";
   readonly label: string;
@@ -88,57 +166,39 @@ export interface PercentileBar {
   readonly text: string;
   readonly note: string | null;
 }
+
 export type PercentileSlide = Common<"percentile"> & {
   readonly data: {
-    readonly headlineRank: string;
+    /** "Top 12%" at 25% or better, else "More than 35 of every 100". */
+    readonly heroRank: string;
+    readonly heroNote: string;
     readonly topPct: number;
     readonly metricLabel: string;
     readonly bars: readonly PercentileBar[];
-    readonly sample: string;
-    readonly collected: string | null;
+    /** "20 wallets sampled on December 1 from Solana trading pools, measured like yours." */
+    readonly sampleLine: string;
   } | null;
-};
-export type AirdropsAndFeesSlide = Common<"airdrops-and-fees"> & {
-  readonly data: {
-    readonly airdrops: { readonly count: string; readonly value: string; readonly best: string | null } | null;
-    readonly fees: { readonly usd: string; readonly sol: string; readonly failed: string; readonly tips: string | null } | null;
-  } | null;
-};
-export type SolStorySlide = Common<"sol-story"> & {
-  readonly data: {
-    readonly solRange: string;
-    readonly solChange: string;
-    readonly yours: string;
-    readonly ifSol: string;
-    readonly difference: string;
-    readonly ahead: boolean;
-    /** D-018: shown with the slide wherever the SOL comparison appears. */
-    readonly provenanceLine: string;
-  } | null;
-};
-export type ClosingSlide = Common<"closing-card"> & {
-  readonly data: { readonly trades: string; readonly tokens: string; readonly result: string; readonly resultIsGain: boolean | null } | null;
-};
-export type ShareCardSlide = Common<"share-card"> & {
-  readonly data: { readonly moment: string; readonly stats: readonly string[]; readonly shortAddress: string; readonly period: string } | null;
 };
 
-export type SlideView =
-  | IntroSlide
-  | TotalsSlide
-  | BusiestDaySlide
-  | BiggestWinSlide
-  | BiggestLossSlide
-  | CounterfactualSlide
-  | GraveyardSlide
-  | PercentileSlide
-  | AirdropsAndFeesSlide
-  | SolStorySlide
-  | ClosingSlide
-  | ShareCardSlide;
+export interface CardChip {
+  readonly key: "trades" | "dead" | "rank" | "topToken";
+  readonly text: string;
+}
+
+export type CardSlide = Common<"card"> & {
+  readonly data: {
+    readonly moment: string;
+    readonly chips: readonly CardChip[];
+    readonly shortAddress: string;
+    readonly period: string;
+    /** The labelled result: the number must say what it is. */
+    readonly result: { readonly label: string; readonly value: string; readonly isGain: boolean } | null;
+  } | null;
+};
+
+export type SlideView = IntroSlide | TotalsSlide | TradesSlide | GraveyardSlide | WhatIfSlide | PercentileSlide | CardSlide;
 
 export interface Banners {
-  readonly fallbackMode: boolean;
   readonly sharingOff: boolean;
   readonly pricedTopTokens: number | null;
   /** Formatted date ("September 1") or null. */
@@ -178,6 +238,10 @@ function date(iso: string): string {
   return formatDate(iso, PERIOD_YEAR);
 }
 
+function dayOf(iso: string): string {
+  return iso.slice(0, 10);
+}
+
 const BAR_LABELS = {
   trades: "number of trades",
   volume: "trading volume",
@@ -186,8 +250,10 @@ const BAR_LABELS = {
 } as const;
 
 function metricLabel(metric: string): string {
-  if (metric === "trades" || metric === "volume" || metric === "profit" || metric === "tokens") return BAR_LABELS[metric];
-  return metric;
+  const lower = metric.toLowerCase();
+  if (lower === "trades" || lower === "volume" || lower === "profit" || lower === "tokens") return BAR_LABELS[lower];
+  if (lower === "tokens traded") return BAR_LABELS.tokens;
+  return lower;
 }
 
 function entriesFrom(...items: readonly (Provenance | undefined)[]): DrawerEntry[] {
@@ -209,26 +275,177 @@ function sectionOf<K extends Report["sections"][number]["kind"]>(report: Report,
   return report.sections.find((s): s is Extract<Report["sections"][number], { kind: K }> => s.kind === kind);
 }
 
-function symbolForMint(mint: string, extras: SlideExtras | undefined): string {
-  const cf = extras?.counterfactuals.find((c) => c.token.mint === mint);
-  if (cf) return cf.token.symbol;
-  return shortAddress(mint);
-}
-
 function topPctFrom(percentile: number): number {
   return Math.max(1, Math.round(100 - percentile));
+}
+
+function signed(value: number): string {
+  const sign = value >= 0 ? "+" : "-";
+  return `${sign}${formatMoney(value)}`;
+}
+
+function windowLine(period: string, truncatedAt: string | null): string {
+  if (truncatedAt !== null) return `Window: January 1 to ${truncatedAt}.`;
+  if (period === `${PERIOD_YEAR}`) return `Window: January 1 to December 31.`;
+  return "Window: January 1 to today.";
+}
+
+/** Rank is shown outside development only with a real sample (D-014). */
+function isPlaceholderBlocked(placeholder: boolean): boolean {
+  return placeholder && process.env.NODE_ENV === "production";
+}
+
+type BestCf = NonNullable<SlideExtras["counterfactuals"][number]>;
+
+function pickCounterfactuals(extras: SlideExtras | undefined): { readonly kind: "missed" | "dodged" | null; readonly list: readonly BestCf[] } {
+  const all = extras?.counterfactuals ?? [];
+  const missed = all.filter((c) => c.kind === "missed" && c.priced && c.missedUsd !== undefined).sort((a, b) => (b.missedUsd ?? 0) - (a.missedUsd ?? 0));
+  if (missed.length > 0) return { kind: "missed", list: missed };
+  const dodged = all.filter((c) => c.kind === "dodged" && c.priced && c.savedUsd !== undefined).sort((a, b) => (b.savedUsd ?? 0) - (a.savedUsd ?? 0));
+  if (dodged.length > 0) return { kind: "dodged", list: dodged };
+  return { kind: null, list: [] };
+}
+
+function solChangePct(s: NonNullable<SlideExtras["solStory"]>): number {
+  return Math.round(((s.solToUsd - s.solFromUsd) / s.solFromUsd) * 100);
+}
+
+function solCard(s: NonNullable<SlideExtras["solStory"]>): SolCard {
+  const diff = s.yourResultUsd - s.holdSolResultUsd;
+  const gap = Math.abs(diff);
+  const ahead = diff >= 0;
+  const pct = solChangePct(s);
+  const sameDirection = (s.yourResultUsd >= 0) === (s.holdSolResultUsd >= 0);
+  const isSmallGap = gap < SOL_TIE_ABSOLUTE_USD || gap < Math.abs(s.yourResultUsd) * SOL_TIE_RELATIVE;
+  const tie = isSmallGap && sameDirection;
+  let move: string;
+  if (pct < 0) move = `SOL fell ${Math.abs(pct)}%`;
+  else if (pct > 0) move = `SOL rose ${pct}%`;
+  else move = "SOL ended where it started";
+  let hero: string;
+  if (tie) {
+    const average = (s.yourResultUsd + s.holdSolResultUsd) / 2;
+    const rounded = Math.round(Math.abs(average) / 10) * 10;
+    hero = `You and SOL had the same year: both about ${formatMoney(rounded)} ${average >= 0 ? "up" : "down"}.`;
+  } else if (ahead) {
+    const still = pct < 0 ? "still " : "";
+    hero = `${move}, and you ${still}came out ${formatMoney(gap)} ahead of it.`;
+  } else {
+    hero = `${move}, and holding it would have beaten you by ${formatMoney(gap)}.`;
+  }
+  const changeText = pct >= 0 ? `+${pct}%` : `-${Math.abs(pct)}%`;
+  return {
+    hero,
+    solRange: `${formatMoney(s.solFromUsd)} to ${formatMoney(s.solToUsd)}`,
+    solChange: changeText,
+    yours: signed(s.yourResultUsd),
+    ifSol: signed(s.holdSolResultUsd),
+    difference: `${formatMoney(gap)} ${ahead ? "ahead of" : "behind"} holding SOL`,
+    ahead,
+    tie,
+    provenanceLine: SOL_PROVENANCE_LINE,
+  };
+}
+
+function whatIfItem(c: BestCf, kind: "missed" | "dodged"): WhatIfItem {
+  const base = { kind, token: token(c.token), priced: c.priced, soldOn: date(c.soldAt) };
+  if (kind === "missed") {
+    return {
+      ...base,
+      daysBefore: c.daysBetween !== undefined ? formatDuration(c.daysBetween) : null,
+      peakOn: c.peakAt ? date(c.peakAt) : null,
+      rise: c.multiple !== undefined ? formatMultiple(c.multiple) : null,
+      leftOnTable: c.missedUsd !== undefined ? formatMoney(c.missedUsd) : null,
+      drop: null,
+      diedOn: null,
+      saved: null,
+    };
+  }
+  return {
+    ...base,
+    daysBefore: null,
+    peakOn: null,
+    rise: null,
+    leftOnTable: null,
+    drop: c.dropPct !== undefined ? `${Math.round(c.dropPct)}%` : null,
+    diedOn: c.diedAt ? date(c.diedAt) : null,
+    saved: c.savedUsd !== undefined ? formatMoney(c.savedUsd) : null,
+  };
+}
+
+function whatIfHero(first: WhatIfItem, kind: "missed" | "dodged"): string {
+  const sym = first.token.symbol;
+  if (kind === "missed") {
+    const rise = first.rise ?? "more";
+    if (first.daysBefore === null) return `You sold ${sym} before it rose ${rise}.`;
+    if (first.daysBefore === "less than a day") return `You sold ${sym} the same day it went ${rise}.`;
+    return `You sold ${sym} ${first.daysBefore} before it went ${rise}.`;
+  }
+  if (first.drop !== null) return `You sold ${sym} before it fell ${first.drop}.`;
+  return `You sold ${sym} before it stopped trading.`;
+}
+
+function tradeHalf(
+  kind: "win" | "loss",
+  half: NonNullable<SlideExtras["win"]> | NonNullable<SlideExtras["loss"]>,
+  deadMints: ReadonlySet<string>,
+): TradeHalf {
+  const amountUsd = "profitUsd" in half ? half.profitUsd : half.lossUsd;
+  const multiple = "multiple" in half ? formatMultiple(half.multiple) : null;
+  const bought = date(half.boughtAt);
+  const sold = half.soldAt ? date(half.soldAt) : null;
+  let when: string;
+  if (sold === null) when = `bought ${bought}, still holding`;
+  else if (sold === bought) when = `bought and sold ${bought}`;
+  else when = `bought ${bought}, sold ${sold}, held ${formatDuration(half.holdDays)}`;
+  const detail = multiple === null ? when : `${multiple}, ${when}`;
+  const isDead = half.token.mint !== undefined && deadMints.has(half.token.mint);
+  void kind;
+  return { token: token(half.token), amount: formatMoney(amountUsd), detail, multiple, realized: half.realized, dead: isDead };
+}
+
+function tradesHero(win: TradeHalf | null, loss: TradeHalf | null): string {
+  if (win && loss) return `Your best trade made ${win.amount}. Your toughest cost ${loss.amount}.`;
+  if (win) return `Your best trade made ${win.amount}.`;
+  if (loss) return `Your toughest trade cost ${loss.amount}.`;
+  return "";
+}
+
+function crossRefLine(
+  kind: "win" | "loss",
+  half: NonNullable<SlideExtras["win"]> | NonNullable<SlideExtras["loss"]>,
+  deathDate: string,
+): string {
+  const sym = truncateDisplay(half.token.symbol, TOKEN_CHIP_MAX);
+  const isSameDay = half.soldAt !== undefined && dayOf(half.soldAt) === dayOf(deathDate);
+  const stopped = isSameDay ? "It stopped trading that same day." : `It stopped trading on ${date(deathDate)}.`;
+  if (kind === "win" && "multiple" in half) {
+    if (half.soldAt === undefined) return `You are still holding ${sym}, ${formatMultiple(half.multiple)} up on paper. It stopped trading on ${date(deathDate)}.`;
+    return `You got out of ${sym} ${formatMultiple(half.multiple)} up. ${stopped}`;
+  }
+  const lossUsd = "lossUsd" in half ? half.lossUsd : 0;
+  if (half.soldAt === undefined) return `${sym} is down ${formatMoney(lossUsd)} on paper. It stopped trading on ${date(deathDate)}.`;
+  return `${sym} cost you ${formatMoney(lossUsd)}. ${stopped}`;
+}
+
+interface TopPct {
+  readonly value: number;
+  readonly label: string;
+  readonly tokensTopPct: number | null;
 }
 
 interface Derived {
   readonly metrics: SlideMetrics;
   readonly fields: PunchlineFields;
-  readonly slideFields: NonNullable<PunchlineContext["slideFields"]>;
+  readonly slideFields: Partial<Record<FieldScope, PunchlineFields>>;
 }
 
-function derive(report: Report, extras: SlideExtras | undefined, topPct: { value: number; label: string; tokensTopPct: number | null } | null): Derived {
+function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct | null, sampleSize: number): Derived {
   const m: Record<string, number | boolean> = {};
   const totals = sectionOf(report, "totals");
   const graveyard = sectionOf(report, "graveyard");
+  const picked = pickCounterfactuals(extras);
+  const bestCf = picked.list[0];
   if (totals) m["totals.swaps"] = totals.tradeCount;
   if (extras) {
     m["totals.volumeUsd"] = extras.totals.volumeUsd;
@@ -246,17 +463,23 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: { value
     // Known once the totals are known: the loss analysis ran, it found a loss or it did not.
     m["loss.exists"] = extras.loss !== undefined;
     if (extras.loss) m["loss.usd"] = extras.loss.lossUsd;
-    const priced = extras.counterfactuals.filter((c) => c.priced && c.missedUsd !== undefined);
     m["counterfactual.sellCount"] = extras.counterfactuals.length;
-    const best = [...priced].sort((a, b) => (b.missedUsd ?? 0) - (a.missedUsd ?? 0))[0];
-    m["counterfactual.missedUsd"] = best?.missedUsd ?? 0;
-    if (best?.daysBetween !== undefined) {
-      m["counterfactual.daysEarly"] = best.daysBetween;
-      m["counterfactual.sellToPeakDays"] = best.daysBetween;
+    if (picked.kind === "missed" && bestCf) {
+      m["counterfactual.missedUsd"] = bestCf.missedUsd ?? 0;
+      if (bestCf.daysBetween !== undefined) {
+        m["counterfactual.daysEarly"] = bestCf.daysBetween;
+        m["counterfactual.sellToPeakDays"] = bestCf.daysBetween;
+      }
+      if (bestCf.multiple !== undefined) {
+        m["counterfactual.multiple"] = bestCf.multiple;
+        m["counterfactual.sellMultipleOfPeak"] = 1 / bestCf.multiple;
+      }
+    } else {
+      m["counterfactual.missedUsd"] = 0;
     }
-    if (best?.multiple !== undefined) {
-      m["counterfactual.multiple"] = best.multiple;
-      m["counterfactual.sellMultipleOfPeak"] = 1 / best.multiple;
+    if (picked.kind === "dodged" && bestCf) {
+      m["counterfactual.avoidedUsd"] = bestCf.savedUsd ?? 0;
+      m["counterfactual.postSaleDropPct"] = bestCf.dropPct ?? 100;
     }
     if (extras.airdrops) {
       m["airdrops.count"] = extras.airdrops.count;
@@ -274,7 +497,14 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: { value
       m["graveyard.longestLifeDays"] = Math.max(...lives);
     }
   }
-  if (graveyard) m["graveyard.deadCount"] = graveyard.tokens.length;
+  if (graveyard) {
+    m["graveyard.deadCount"] = graveyard.tokens.length;
+    if (extras) {
+      const touched = Math.min(extras.totals.tokenCount, GRAVEYARD_TOKEN_CAP);
+      m["graveyard.touched"] = touched;
+      if (touched > 0) m["graveyard.deadShare"] = graveyard.tokens.length / touched;
+    }
+  }
   if (topPct) {
     m["percentile.bestTopPct"] = topPct.value;
     if (topPct.tokensTopPct !== null) m["percentile.tokens.topPct"] = topPct.tokensTopPct;
@@ -289,13 +519,15 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: { value
     if (extras.totals.topToken) fields.topToken = extras.totals.topToken.symbol;
   }
 
-  const slideFields: Record<string, PunchlineFields> = {};
+  const slideFields: Partial<Record<FieldScope, PunchlineFields>> = {};
   if (extras?.busiest) {
-    slideFields["busiest-day"] = {
+    const busiest = {
       busiestDate: extras.busiest.date,
       busiestSwaps: extras.busiest.swaps,
       ...(extras.busiest.topToken ? { topToken: extras.busiest.topToken.symbol } : {}),
     };
+    slideFields["busiest-day"] = busiest;
+    slideFields.totals = busiest;
   }
   if (extras?.win) {
     slideFields["biggest-win"] = {
@@ -306,18 +538,22 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: { value
     };
   }
   if (extras?.loss) slideFields["biggest-loss"] = { token: extras.loss.token.symbol, loss: extras.loss.lossUsd };
-  if (extras) {
-    const priced = extras.counterfactuals.filter((c) => c.priced && c.missedUsd !== undefined);
-    const best = [...priced].sort((a, b) => (b.missedUsd ?? 0) - (a.missedUsd ?? 0))[0];
-    if (best) {
-      slideFields.counterfactual = {
-        token: best.token.symbol,
-        saleDate: best.soldAt,
-        ...(best.daysBetween !== undefined ? { daysEarly: best.daysBetween, days: best.daysBetween } : {}),
-        ...(best.multiple !== undefined ? { multiple: best.multiple } : {}),
-        ...(best.missedUsd !== undefined ? { missed: best.missedUsd } : {}),
-      };
-    }
+  if (bestCf && picked.kind === "missed") {
+    slideFields["what-if"] = {
+      token: bestCf.token.symbol,
+      saleDate: bestCf.soldAt,
+      ...(bestCf.daysBetween !== undefined ? { daysEarly: bestCf.daysBetween, days: bestCf.daysBetween } : {}),
+      ...(bestCf.multiple !== undefined ? { multiple: bestCf.multiple } : {}),
+      ...(bestCf.missedUsd !== undefined ? { missed: bestCf.missedUsd } : {}),
+    };
+  }
+  if (bestCf && picked.kind === "dodged") {
+    slideFields["what-if"] = {
+      token: bestCf.token.symbol,
+      saleDate: bestCf.soldAt,
+      ...(bestCf.dropPct !== undefined ? { dropPct: bestCf.dropPct } : {}),
+      ...(bestCf.savedUsd !== undefined ? { avoided: bestCf.savedUsd } : {}),
+    };
   }
   if (graveyard && graveyard.tokens[0]) {
     const first = graveyard.tokens[0];
@@ -330,11 +566,7 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: { value
     };
   }
   if (topPct) {
-    slideFields.percentile = {
-      topPct: topPct.value,
-      metricLabel: topPct.label,
-      sampleSize: sectionOf(report, "percentile")?.sampleSize ?? 0,
-    };
+    slideFields.percentile = { topPct: topPct.value, metricLabel: topPct.label, sampleSize };
   }
   if (extras?.airdrops || extras?.fees) {
     slideFields["airdrops-and-fees"] = {
@@ -345,19 +577,33 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: { value
   if (extras?.solStory) {
     slideFields["sol-story"] = { vsSol: Math.abs(extras.solStory.yourResultUsd - extras.solStory.holdSolResultUsd) };
   }
-  if (extras?.win) slideFields["closing-card"] = { profit: extras.win.profitUsd };
+  if (extras?.win) slideFields.card = { profit: extras.win.profitUsd };
   const pnlTotal = extras?.pnlTotalUsd ?? totals?.realizedPnlUsd;
-  if (pnlTotal !== undefined) {
-    slideFields.pnl = { profit: Math.abs(pnlTotal), loss: Math.abs(pnlTotal) };
-    slideFields["closing-card"] = { ...(slideFields["closing-card"] ?? {}), period: undefined as never };
-    delete (slideFields["closing-card"] as Record<string, unknown>).period;
-  }
+  if (pnlTotal !== undefined) slideFields.pnl = { profit: Math.abs(pnlTotal), loss: Math.abs(pnlTotal) };
   return { metrics: m as SlideMetrics, fields, slideFields };
 }
 
-function signed(value: number): string {
-  const sign = value >= 0 ? "+" : "-";
-  return `${sign}${formatMoney(value)}`;
+/** The intro hook: "14 trades, 6 tokens, and 3 of them didn't make it." */
+function teaserFor(tradeCount: number, tokenCount: number | null, deadCount: number | null): string {
+  const trades = plural(tradeCount, "trade", "trades");
+  if (tokenCount === null) return `${trades}.`;
+  const tokens = plural(tokenCount, "token", "tokens");
+  if (deadCount === null) return `${trades}, ${tokens}.`;
+  if (deadCount === 0) {
+    if (tokenCount >= 3) return `${trades}, ${tokens}, all still trading.`;
+    return `${trades}, ${tokens}.`;
+  }
+  if (tokenCount > GRAVEYARD_TOKEN_CAP) return `${trades}, ${tokens}, ${deadCount} of the top ${GRAVEYARD_TOKEN_CAP} didn't make it.`;
+  if (deadCount >= tokenCount) return `${trades}, ${tokens}, and none of them made it.`;
+  return `${trades}, ${tokens}, and ${deadCount} of them didn't make it.`;
+}
+
+function totalsHero(tradeCount: number, activeDays: number | null): string {
+  const trades = plural(tradeCount, "trade", "trades");
+  if (activeDays === null || activeDays === 0) return trades;
+  if (tradeCount <= 3) return trades;
+  if (activeDays <= THIN_ACTIVE_DAYS) return `Your whole year on Solana happened in ${plural(activeDays, "day", "days")}.`;
+  return `${trades} on ${plural(activeDays, "day", "days")}.`;
 }
 
 /**
@@ -372,7 +618,15 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   const graveyard = sectionOf(report, "graveyard");
   const cfSection = sectionOf(report, "counterfactual");
   const pctRaw = sectionOf(report, "percentile");
-  const pctSection = pctRaw?.hidden === true ? undefined : pctRaw;
+  const coverage = extras?.coverage;
+  const truncatedAt = coverage?.truncatedAt ? date(coverage.truncatedAt) : null;
+  const windowText = windowLine(period, truncatedAt);
+
+  const tradeCount = totals?.tradeCount ?? 0;
+  const isZeroActivity = totals !== undefined && tradeCount === 0;
+  const isRankHidden =
+    pctRaw === undefined || pctRaw.hidden === true || isPlaceholderBlocked(pctRaw.placeholder === true) || tradeCount < MIN_SWAPS_FOR_RANK;
+  const pctSection = isRankHidden ? undefined : pctRaw;
 
   // Percentile: best of the report's own metric and the extras' bars.
   const bars: PercentileBar[] = (extras?.percentileBars ?? []).map((b) => ({
@@ -382,14 +636,14 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
     text: `Top ${b.topPct}%`,
     note: b.key === "profit" ? "Trades visible to CoinGecko" : null,
   }));
-  let topPctInfo: { value: number; label: string; tokensTopPct: number | null } | null = null;
+  let topPctInfo: TopPct | null = null;
   if (pctSection) {
     const own = topPctFrom(pctSection.percentile);
     topPctInfo = { value: own, label: metricLabel(pctSection.metric), tokensTopPct: null };
     if (bars.length === 0) {
-      const key = pctSection.metric;
-      const isKnown = key === "trades" || key === "volume" || key === "profit" || key === "tokens";
-      if (isKnown) bars.push({ key, label: BAR_LABELS[key], topPct: own, text: `Top ${own}%`, note: key === "profit" ? "Trades visible to CoinGecko" : null });
+      const key = metricLabel(pctSection.metric);
+      const barKey = (Object.keys(BAR_LABELS) as (keyof typeof BAR_LABELS)[]).find((k) => BAR_LABELS[k] === key);
+      if (barKey) bars.push({ key: barKey, label: BAR_LABELS[barKey], topPct: own, text: `Top ${own}%`, note: barKey === "profit" ? "Trades visible to CoinGecko" : null });
     }
   }
   if (bars.length > 0 && pctSection) {
@@ -398,7 +652,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
     if (best) topPctInfo = { value: best.topPct, label: best.label, tokensTopPct: tokenBar?.topPct ?? null };
   }
 
-  const derived = derive(report, extras, topPctInfo);
+  const derived = derive(report, extras, topPctInfo, pctSection?.sampleSize ?? 0);
   const ctx: PunchlineContext = {
     address: report.address,
     period,
@@ -408,15 +662,16 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   };
   const deck = selectDeck(ctx);
   const moment = bestMoment(ctx);
-  const isZeroActivity = totals !== undefined && totals.tradeCount === 0;
 
-  function common<K extends SlideKey>(key: K, entries: readonly DrawerEntry[], hasData: boolean): Common<K> {
+  function common<K extends SlideKey>(key: K, entries: readonly DrawerEntry[], hasData: boolean, sourceText?: string): Common<K> {
     const copy = SLIDE_COPY[key];
+    const withWindow = key === "card" ? copy.source : `${sourceText ?? copy.source} ${windowText}`;
     return {
       key,
       label: copy.label,
       headline: copy.headline,
       subline: copy.subline,
+      source: withWindow,
       provenance: { summary: copy.drawer, entries: entries.length > 0 ? entries : DEFAULT_ENTRIES },
       punchlines: deck[key] ?? [],
       emptyText: hasData ? null : copy.empty.replaceAll("{period}", period),
@@ -424,241 +679,231 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   }
 
   const baseEntries = entriesFrom(totals?.provenance);
+  const deadTokens = graveyard?.tokens ?? [];
+  const deadMints: ReadonlySet<string> = new Set(deadTokens.map((t) => t.mint));
+  const tokenCount = extras?.totals.tokenCount ?? null;
 
+  // 1. Your year
   const intro: IntroSlide = {
-    ...common("intro", baseEntries, !isZeroActivity && totals !== undefined),
+    ...common("intro", baseEntries, totals !== undefined && !isZeroActivity),
     data:
       totals && !isZeroActivity
         ? {
             shortAddress: short,
-            period,
-            teaser: `${plural(totals.tradeCount, "trade", "trades")}${extras ? `, ${plural(extras.totals.tokenCount, "token", "tokens")}` : ""}`,
+            period: truncatedAt === null ? period : `January 1 to ${truncatedAt}`,
+            teaser: teaserFor(tradeCount, tokenCount, graveyard ? deadTokens.length : null),
           }
         : null,
   };
 
+  // 2. In numbers
+  const busiest = extras?.busiest;
+  const extraLines: string[] = [];
+  if (extras?.airdrops && extras.airdrops.valueUsd >= FREE_TOKENS_LINE_MIN_USD) {
+    extraLines.push(`About ${formatMoney(extras.airdrops.valueUsd)} in free tokens landed in your wallet, priced the day they arrived.`);
+  }
+  if (extras?.fees && extras.fees.failedCount >= FAILED_LINE_MIN) {
+    extraLines.push(`${formatCount(extras.fees.failedCount)} failed transactions still paid a network fee.`);
+  }
   const totalsSlide: TotalsSlide = {
     ...common("totals", baseEntries, totals !== undefined && !isZeroActivity),
     data:
       totals && extras && !isZeroActivity
         ? {
-            trades: plural(totals.tradeCount, "trade", "trades"),
+            hero: totalsHero(tradeCount, extras.totals.activeDays),
+            tradeCount: formatCount(tradeCount),
+            activeDays: plural(extras.totals.activeDays, "active day", "active days"),
             tokens: plural(extras.totals.tokenCount, "token", "tokens"),
             volume: `${formatMoney(extras.totals.volumeUsd)} traded`,
             topToken: extras.totals.topToken ? token(extras.totals.topToken) : null,
+            busiestLine:
+              busiest && busiest.swaps >= BUSIEST_MIN_SWAPS ? `Busiest day: ${date(busiest.date)}, ${plural(busiest.swaps, "trade", "trades")}` : null,
+            extraLines,
           }
         : null,
   };
 
-  const b = extras?.busiest;
-  const busiest: BusiestDaySlide = {
-    ...common("busiest-day", baseEntries, b !== undefined),
-    data: b
-      ? {
-          date: date(b.date),
-          trades: plural(b.swaps, "trade", "trades"),
-          volume: formatMoney(b.volumeUsd),
-          busiestHour: `${String(b.busiestHourUtc).padStart(2, "0")}:00 to ${String((b.busiestHourUtc + 1) % 24).padStart(2, "0")}:00 UTC, the world clock`,
-          topToken: b.topToken ? token(b.topToken) : null,
-        }
-      : null,
-  };
-
+  // 3. Best and toughest trade
   const w = extras?.win;
-  const win: BiggestWinSlide = {
-    ...common("biggest-win", entriesFrom(w?.provenance, ...baseEntries.map(() => undefined)).length > 0 ? entriesFrom(w?.provenance) : baseEntries, w !== undefined),
-    data: w
-      ? {
-          token: token(w.token),
-          bought: date(w.boughtAt),
-          sold: w.soldAt ? date(w.soldAt) : null,
-          held: formatDuration(w.holdDays),
-          amount: formatMoney(w.profitUsd),
-          multiple: formatMultiple(w.multiple),
-          realized: w.realized,
-        }
-      : null,
-  };
-
   const l = extras?.loss;
-  const loss: BiggestLossSlide = {
-    ...common("biggest-loss", l?.provenance ? entriesFrom(l.provenance) : baseEntries, l !== undefined),
-    data: l
+  const winHalf = w ? tradeHalf("win", w, deadMints) : null;
+  const lossHalf = l ? tradeHalf("loss", l, deadMints) : null;
+  const tradesEntries = [...entriesFrom(w?.provenance), ...entriesFrom(l?.provenance)];
+  const trades: TradesSlide = {
+    ...common("trades", tradesEntries.length > 0 ? tradesEntries : baseEntries, winHalf !== null || lossHalf !== null),
+    data: winHalf || lossHalf ? { hero: tradesHero(winHalf, lossHalf), win: winHalf, loss: lossHalf } : null,
+  };
+
+  // 4. Graveyard
+  const symbolCounts = new Map<string, number>();
+  for (const t of deadTokens) symbolCounts.set(t.symbol, (symbolCounts.get(t.symbol) ?? 0) + 1);
+  const deadDetails = deadTokens.map((t) => extras?.graveyardDetails.find((d) => d.mint === t.mint));
+  const sameDayCount = deadDetails.filter((d) => d !== undefined && Math.round(d.livedDays) === 0).length;
+  let sameDayLine: string | null = null;
+  if (sameDayCount > 0 && sameDayCount === deadTokens.length && deadTokens.length === 1) sameDayLine = "It was gone the same day you bought in.";
+  else if (sameDayCount > 0 && sameDayCount === deadTokens.length) sameDayLine = `All ${sameDayCount} were gone the same day you bought in.`;
+  else if (sameDayCount > 0) sameDayLine = `${sameDayCount} of them were gone the same day you bought in.`;
+  const crossRefs: string[] = [];
+  const winDeath = w?.token.mint ? deadTokens.find((t) => t.mint === w.token.mint) : undefined;
+  const lossDeath = l?.token.mint ? deadTokens.find((t) => t.mint === l.token.mint) : undefined;
+  if (w && winDeath) crossRefs.push(crossRefLine("win", w, winDeath.deathDate));
+  if (l && lossDeath) crossRefs.push(crossRefLine("loss", l, lossDeath.deathDate));
+  const isGraveyardBrag = graveyard !== undefined && deadTokens.length === 0 && tokenCount !== null && tokenCount >= 3;
+  let graveyardHero = "";
+  let graveyardNote = "";
+  if (deadTokens.length > 0 && tokenCount !== null && tokenCount > GRAVEYARD_TOKEN_CAP) {
+    graveyardHero = `${deadTokens.length} of the ${GRAVEYARD_TOKEN_CAP} we checked`;
+    graveyardNote = "of your most traded tokens have stopped trading";
+  } else if (deadTokens.length > 0) {
+    graveyardHero = tokenCount === null ? `${deadTokens.length}` : `${deadTokens.length} of ${tokenCount}`;
+    graveyardNote = "tokens you touched have stopped trading";
+  } else if (isGraveyardBrag) {
+    graveyardHero = `All ${tokenCount} still trading`;
+    graveyardNote = "Every token you held is still trading.";
+  }
+  const hasGraveyard = deadTokens.length > 0 || isGraveyardBrag;
+  const graveyardSlide: GraveyardSlide = {
+    ...common("graveyard", entriesFrom(graveyard?.provenance), hasGraveyard),
+    data: hasGraveyard
       ? {
-          token: token(l.token),
-          bought: date(l.boughtAt),
-          sold: l.soldAt ? date(l.soldAt) : null,
-          held: formatDuration(l.holdDays),
-          amount: formatMoney(l.lossUsd),
-          multiple: null,
-          realized: l.realized,
+          hero: graveyardHero,
+          heroNote: graveyardNote,
+          allAlive: deadTokens.length === 0,
+          sameDayLine,
+          crossRefs,
+          tombstones: deadTokens.slice(0, MAX_TOMBSTONES).map((t, i) => {
+            const details = deadDetails[i];
+            const isDuplicate = (symbolCounts.get(t.symbol) ?? 0) > 1;
+            // Pump.fun mints all end in "pump", so the first four characters tell two same-name tokens apart.
+            const label = isDuplicate ? `${truncateDisplay(t.symbol, TOKEN_CHIP_MAX - 5)} ${t.mint.slice(0, 4)}` : truncateDisplay(t.symbol, TOKEN_CHIP_MAX);
+            let lived: string | null = null;
+            if (details) lived = Math.round(details.livedDays) === 0 ? "gone the same day you bought in" : `lived ${plural(Math.round(details.livedDays), "day", "days")}`;
+            return {
+              token: { symbol: label, mint: t.mint, logoUrl: details?.logoUrl },
+              firstTraded: details ? date(details.firstTradedAt) : null,
+              lastActive: date(t.deathDate),
+              lived,
+            };
+          }),
+          moreCount: Math.max(0, deadTokens.length - MAX_TOMBSTONES),
         }
       : null,
   };
 
-  const cfItems: CounterfactualItem[] = (extras?.counterfactuals ?? []).slice(0, 3).map((c) => ({
-    token: token(c.token),
-    priced: c.priced,
-    soldOn: date(c.soldAt),
-    peakOn: c.priced && c.peakAt ? date(c.peakAt) : null,
-    daysBetween: c.priced && c.daysBetween !== undefined ? formatDuration(c.daysBetween) : null,
-    rise: c.priced && c.multiple !== undefined ? formatMultiple(c.multiple) : null,
-    leftOnTable: c.priced && c.missedUsd !== undefined ? formatMoney(c.missedUsd) : null,
-  }));
+  // 5. What if
+  const picked = pickCounterfactuals(extras);
+  const items: WhatIfItem[] = [];
+  if (picked.kind !== null) {
+    for (const c of picked.list.slice(0, MAX_WHAT_IF_ITEMS)) items.push(whatIfItem(c, picked.kind));
+  }
   if (extras === undefined && cfSection) {
-    cfItems.push({
-      token: { symbol: truncateDisplay(symbolForMint(cfSection.mint, extras), TOKEN_CHIP_MAX), mint: cfSection.mint },
+    items.push({
+      kind: "missed",
+      token: { symbol: truncateDisplay(shortAddress(cfSection.mint), TOKEN_CHIP_MAX), mint: cfSection.mint },
       priced: true,
       soldOn: date(cfSection.soldAt),
+      daysBefore: null,
       peakOn: null,
-      daysBetween: null,
       rise: formatMultiple(cfSection.peakMultiple),
       leftOnTable: null,
+      drop: null,
+      diedOn: null,
+      saved: null,
     });
   }
-  let vsSol: { label: string; ahead: boolean } | null = null;
-  if (extras?.solStory) {
-    const diff = extras.solStory.yourResultUsd - extras.solStory.holdSolResultUsd;
-    const ahead = diff >= 0;
-    vsSol = { label: `${formatMoney(diff)} ${ahead ? "ahead" : "behind"}`, ahead };
+  const itemKind: "missed" | "dodged" | null = items[0]?.kind ?? null;
+  const sol = extras?.solStory ? solCard(extras.solStory) : null;
+  const first = items[0];
+  let whatIfHeroText = "";
+  if (first && itemKind) whatIfHeroText = whatIfHero(first, itemKind);
+  else if (sol) whatIfHeroText = sol.hero;
+  let whatIfSource: string | undefined;
+  if (itemKind === "missed") whatIfSource = `${WHAT_IF_SOURCE.missed} ${sol ? SOL_PROVENANCE_LINE + "." : ""}`.trim();
+  else if (itemKind === "dodged") whatIfSource = `${WHAT_IF_SOURCE.dodged} ${sol ? SOL_PROVENANCE_LINE + "." : ""}`.trim();
+  else whatIfSource = `${SOL_PROVENANCE_LINE}. Your result is what you sold plus what you still hold.`;
+  const solEntries: readonly DrawerEntry[] = sol
+    ? [{ source: "coingecko", endpoint: "coins/solana/market_chart/range", method: SOL_PROVENANCE_LINE, window: "Jan 1 to today, UTC" }, ...baseEntries]
+    : baseEntries;
+  const whatIfEntries = [...entriesFrom(cfSection?.provenance), ...(sol ? solEntries : [])];
+  const hasWhatIf = items.length > 0 || sol !== null;
+  const whatIf: WhatIfSlide = {
+    ...common("what-if", whatIfEntries, hasWhatIf, whatIfSource),
+    data: hasWhatIf ? { hero: whatIfHeroText, kind: itemKind, items, sol } : null,
+  };
+
+  // 6. How you compare
+  const collectedAt = extras?.percentileCollectedAt ?? pctRaw?.collectedAt;
+  const sampleLine =
+    pctSection === undefined
+      ? ""
+      : `${plural(pctSection.sampleSize, "wallet", "wallets")} sampled${collectedAt ? ` on ${date(collectedAt)}` : ""} from Solana trading pools, measured like yours.`;
+  let heroRank = "";
+  let heroNote = "";
+  if (topPctInfo) {
+    const isTop = topPctInfo.value <= TOP_HEADLINE_MAX;
+    heroRank = isTop ? `Top ${topPctInfo.value}%` : `More than ${100 - topPctInfo.value} of every 100`;
+    heroNote = isTop ? `for ${topPctInfo.label}, among the wallets we sampled` : `wallets we sampled, for ${topPctInfo.label}`;
   }
-  const counterfactual: CounterfactualSlide = {
-    ...common("counterfactual", entriesFrom(cfSection?.provenance), cfItems.some((i) => i.priced)),
-    data: cfItems.some((i) => i.priced) ? { items: cfItems, vsSol } : null,
-  };
-
-  const deadTokens = graveyard?.tokens ?? [];
-  const graveyardSlide: GraveyardSlide = {
-    ...common("graveyard", entriesFrom(graveyard?.provenance), deadTokens.length > 0),
-    data:
-      deadTokens.length > 0
-        ? {
-            count: plural(deadTokens.length, "token", "tokens"),
-            tombstones: deadTokens.slice(0, MAX_TOMBSTONES).map((t) => {
-              const details = extras?.graveyardDetails.find((d) => d.mint === t.mint);
-              return {
-                token: { symbol: truncateDisplay(t.symbol, TOKEN_CHIP_MAX), mint: t.mint, logoUrl: details?.logoUrl },
-                firstTraded: details ? date(details.firstTradedAt) : null,
-                lastActive: date(t.deathDate),
-                lived: details ? plural(Math.round(details.livedDays), "day", "days") : null,
-              };
-            }),
-            moreCount: Math.max(0, deadTokens.length - MAX_TOMBSTONES),
-          }
-        : null,
-  };
-
   const percentileSlide: PercentileSlide = {
-    ...common("percentile", entriesFrom(pctSection?.provenance), pctSection !== undefined && topPctInfo !== null),
+    ...common(
+      "percentile",
+      entriesFrom(pctSection?.provenance),
+      pctSection !== undefined && topPctInfo !== null,
+      SLIDE_COPY.percentile.source.replace("{N}", pctSection ? formatCount(pctSection.sampleSize) : "").replace("{date}", collectedAt ? date(collectedAt) : "an earlier day"),
+    ),
     data:
       pctSection && topPctInfo
-        ? {
-            headlineRank: `Top ${topPctInfo.value}%`,
-            topPct: topPctInfo.value,
-            metricLabel: topPctInfo.label,
-            bars,
-            sample: `${formatCount(pctSection.sampleSize)} wallets`,
-            collected: extras?.percentileCollectedAt ? date(extras.percentileCollectedAt) : null,
-          }
+        ? { heroRank, heroNote, topPct: topPctInfo.value, metricLabel: topPctInfo.label, bars, sampleLine }
         : null,
   };
 
-  const a = extras?.airdrops;
-  const f = extras?.fees;
-  const airdropsFees: AirdropsAndFeesSlide = {
-    ...common("airdrops-and-fees", baseEntries, a !== undefined || f !== undefined),
-    data:
-      a || f
-        ? {
-            airdrops: a
-              ? {
-                  count: plural(a.count, "token", "tokens"),
-                  value: `${formatMoney(a.valueUsd)} on arrival`,
-                  best: a.best ? `${truncateDisplay(a.best.token.symbol, TOKEN_CHIP_MAX)}, ${formatMoney(a.best.usd)}` : null,
-                }
-              : null,
-            fees: f
-              ? { usd: formatMoney(f.usd), sol: `${f.sol.toFixed(2)} SOL`, failed: formatCount(f.failedCount), tips: f.tipsUsd > 0 ? formatMoney(f.tipsUsd) : null }
-              : null,
-          }
-        : null,
-  };
-
-  const solEntries: readonly DrawerEntry[] = [
-    { source: "coingecko", endpoint: "coins/solana/market_chart/range", method: SOL_PROVENANCE_LINE, window: "Jan 1 to today, UTC" },
-    ...baseEntries,
-  ];
-  const s = extras?.solStory;
-  let solStory: SolStorySlide;
-  if (s) {
-    const diff = s.yourResultUsd - s.holdSolResultUsd;
-    const change = Math.round(((s.solToUsd - s.solFromUsd) / s.solFromUsd) * 100);
-    solStory = {
-      ...common("sol-story", solEntries, true),
-      data: {
-        solRange: `${formatMoney(s.solFromUsd)} to ${formatMoney(s.solToUsd)}`,
-        solChange: `${change >= 0 ? "+" : "-"}${Math.abs(change)}%`,
-        yours: signed(s.yourResultUsd),
-        ifSol: signed(s.holdSolResultUsd),
-        difference: `${formatMoney(diff)} ${diff >= 0 ? "ahead" : "behind"}`,
-        ahead: diff >= 0,
-        provenanceLine: SOL_PROVENANCE_LINE,
-      },
-    };
-  } else {
-    solStory = { ...common("sol-story", baseEntries, false), data: null };
-  }
-
+  // 7. Your card
   const result = extras?.pnlTotalUsd ?? totals?.realizedPnlUsd;
-  const closing: ClosingSlide = {
-    ...common("closing-card", baseEntries, true),
-    emptyText: isZeroActivity ? SLIDE_COPY["closing-card"].empty : null,
+  const hasCrossRef = crossRefs[0] !== undefined;
+  let cardMoment = "";
+  if (moment) cardMoment = moment.text;
+  else if (hasCrossRef) cardMoment = crossRefs[0] ?? "";
+  else if (deadTokens.length > 0 && tokenCount !== null) cardMoment = `${deadTokens.length} of the ${tokenCount} tokens you touched have stopped trading.`;
+  else if (topPctInfo && topPctInfo.value <= TOP_HEADLINE_MAX) cardMoment = `${heroRank} for ${topPctInfo.label}.`;
+  else if (totals) cardMoment = `${plural(tradeCount, "trade", "trades")} in ${period}.`;
+  const chips: CardChip[] = [];
+  if (totals) chips.push({ key: "trades", text: plural(tradeCount, "trade", "trades") });
+  if (deadTokens.length > 0) chips.push({ key: "dead", text: `${plural(deadTokens.length, "dead token", "dead tokens")}` });
+  else if (extras?.totals.topToken) chips.push({ key: "topToken", text: `Top token ${truncateDisplay(extras.totals.topToken.symbol, TOKEN_CHIP_MAX)}` });
+  if (topPctInfo && topPctInfo.value <= TOP_HEADLINE_MAX) chips.push({ key: "rank", text: `Top ${topPctInfo.value}% of ${formatCount(pctSection?.sampleSize ?? 0)} sampled wallets` });
+  const card: CardSlide = {
+    ...common("card", baseEntries, !isZeroActivity),
+    punchlines: isZeroActivity ? (deck.card ?? []) : [],
     data:
       totals && !isZeroActivity
         ? {
-            trades: plural(totals.tradeCount, "trade", "trades"),
-            tokens: extras ? plural(extras.totals.tokenCount, "token", "tokens") : "",
-            result: result === undefined ? "" : signed(result),
-            resultIsGain: result === undefined ? null : result >= 0,
+            moment: cardMoment,
+            chips,
+            shortAddress: short,
+            period,
+            result: result === undefined ? null : { label: RESULT_LABEL, value: signed(result), isGain: result >= 0 },
           }
         : null,
   };
 
-  const shareCard: ShareCardSlide = {
-    ...common("share-card", baseEntries, moment !== null || deck.totals?.[0] !== undefined),
-    data: {
-      moment: moment?.text ?? deck.totals?.[0]?.text ?? "",
-      stats: [
-        totals ? plural(totals.tradeCount, "trade", "trades") : "",
-        extras ? plural(extras.totals.tokenCount, "token", "tokens") : "",
-        topPctInfo ? `Top ${topPctInfo.value}%` : "",
-      ].filter((x) => x !== ""),
-      shortAddress: short,
-      period,
-    },
-  };
-
-  let slides: SlideView[];
-  if (isZeroActivity) {
-    slides = [intro, totalsSlide, closing];
-  } else {
-    const hasAirdropsOrFees = a !== undefined || f !== undefined;
-    slides = [intro, totalsSlide, busiest, win, loss, counterfactual, graveyardSlide, percentileSlide];
-    if (hasAirdropsOrFees) slides.push(airdropsFees);
-    slides.push(solStory, closing, shareCard);
+  const slides: SlideView[] = [intro, totalsSlide];
+  if (!isZeroActivity) {
+    if (trades.data !== null) slides.push(trades);
+    if (graveyardSlide.data !== null) slides.push(graveyardSlide);
+    if (whatIf.data !== null) slides.push(whatIf);
+    if (percentileSlide.data !== null) slides.push(percentileSlide);
   }
+  slides.push(card);
 
-  const coverage = extras?.coverage;
   return {
     address: report.address,
     shortAddress: short,
     period,
     slides,
     banners: {
-      fallbackMode: coverage?.fallbackMode ?? false,
       sharingOff: coverage?.sharingOff ?? false,
       pricedTopTokens: coverage?.pricedTopTokens ?? null,
-      truncatedAt: coverage?.truncatedAt ? date(coverage.truncatedAt) : null,
+      truncatedAt,
     },
     metrics: derived.metrics,
     bestMoment: moment,

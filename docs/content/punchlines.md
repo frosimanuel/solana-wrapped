@@ -53,12 +53,12 @@ Priority 1 = generic, 2 = notable, 3 = rare or headline. Tone: roast (light teas
 |---|---|---|---|---|---|
 | totals-zero-1 | no trades at all | `totals.swaps == 0` | No trades in {period}. Your wallet spent the year being very calm. | 3 | warm |
 | totals-zero-2 | no trades at all | `totals.swaps == 0` | We looked everywhere and found zero trades. Honestly, that is a strategy. | 3 | warm |
-| totals-zero-3 | no trades at all | `totals.swaps == 0` | A quiet year on the books. Come back after your first trade, or paste a busier wallet to see the full show. | 3 | neutral |
+| totals-zero-3 | no trades at all | `totals.swaps == 0` | A quiet {period}. Come back after your first trade, or try an example wallet. | 3 | neutral |
 | totals-one-trade | exactly one trade | `totals.swaps == 1` | One trade. One token. Zero chances to overthink it. | 3 | warm |
 | totals-tiny-volume | a few trades, under $100 moved | `totals.swaps >= 2 && totals.volumeUsd < 100` | {swaps} trades adding up to {volume}. Small steps, small stakes, good sleep. | 2 | warm |
-| totals-huge-volume | over $1M moved | `totals.volumeUsd >= 1000000` | {volume} traded in {period}. If dollars were steps, you would be in another country. | 3 | roast |
+| totals-huge-volume | over $1M moved | `totals.volumeUsd >= 1000000` | You moved {volume}. That is a lot of trading for one year. | 3 | roast |
 | totals-busiest-day | one day with 30+ trades | `busiest.swaps >= 30` | On {busiestDate} you made {busiestSwaps} trades in a single day. We hope you ate lunch. | 2 | roast |
-| totals-graduated | 3+ tokens graduated from pump.fun | `pumpfun.graduatedCount >= 3` | {graduated} of your tokens started on pump.fun, a meme-coin launch site, and made it to the open market. You like them young. | 2 | warm |
+| totals-graduated | 3+ tokens graduated from pump.fun | `pumpfun.graduatedCount >= 3` | {graduated} of your tokens grew up on pump.fun, a meme-coin launch site. You like them young. | 2 | warm |
 | totals-pumpswap-era | 10+ tokens traded on pumpswap | `pumpswap.tokenCount >= 10` | {pumpswapTokens} tokens from pump.fun's own exchange. You do not wait for a token to get famous. | 2 | roast |
 
 ### pnl
@@ -66,13 +66,13 @@ Priority 1 = generic, 2 = notable, 3 = rare or headline. Tone: roast (light teas
 | id | when (words) | when (expr) | text | pri | tone |
 |---|---|---|---|---|---|
 | pnl-big-profit | ahead by $10K+ | `pnl.totalUsd >= 10000` | Ahead by about {profit} in {period}. That counts what you still hold, so it can move. | 3 | warm |
-| pnl-profit | ahead by $25 to $10K | `pnl.totalUsd >= 25 && pnl.totalUsd < 10000` | You are ahead by about {profit}. Not bad for a year of meme coins. | 2 | warm |
-| pnl-break-even | within $25 of zero, 5+ trades | `abs(pnl.totalUsd) < 25 && totals.swaps >= 5` | {swaps} trades and the scoreboard says zero. You finished almost exactly even, which takes real effort. | 2 | roast |
+| pnl-profit | ahead by $25 to $10K | `pnl.totalUsd >= 25 && pnl.totalUsd < 10000` | You are ahead by about {profit}. Not a bad year to be here. | 2 | warm |
+| pnl-break-even | within $25 of zero, 5+ trades | `abs(pnl.totalUsd) < 25 && totals.swaps >= 5` | {swaps} trades and the scoreboard says zero. Finishing dead even takes effort. | 2 | roast |
 | pnl-loss | behind by $25 to $10K | `pnl.totalUsd <= -25 && pnl.totalUsd > -10000` | Behind by about {loss} on paper. Think of it as tuition, with better stories than school. | 2 | warm |
-| pnl-big-loss | behind by $10K+ | `pnl.totalUsd <= -10000` | The year cost about {loss} on paper. Plenty of wallets can say the same, and you are still here. | 3 | warm |
-| pnl-unrealized | most of the result is not sold yet | `pnl.unrealizedShare >= 0.6 && abs(pnl.totalUsd) >= 100` | Most of this number is on paper because you still hold the tokens. It keeps moving until you sell. | 2 | neutral |
+| pnl-big-loss | behind by $10K+ | `pnl.totalUsd <= -10000` | The year cost about {loss} on paper. Plenty of wallets can say the same. | 3 | warm |
+| pnl-unrealized | most of the result is not sold yet | `pnl.unrealizedShare >= 0.6 && abs(pnl.totalUsd) >= 100` | Most of this number is still on paper. It keeps moving until you sell. | 2 | neutral |
 | pnl-beat-sol | trades beat holding SOL by $100+ | `pnl.vsSolUsd >= 100` | You beat plain old SOL by about {vsSol}. Your trading earned its keep. | 2 | warm |
-| pnl-lost-to-sol | holding SOL would have won by $100+ | `pnl.vsSolUsd <= -100` | Putting the same money into SOL and going for a walk would have made about {vsSol} more. Useful to know, annoying to read. | 2 | roast |
+| pnl-lost-to-sol | holding SOL would have won by $100+ | `pnl.vsSolUsd <= -100` | Holding SOL and taking a walk would have earned {vsSol} more. Annoying, and useful. | 2 | roast |
 
 ### biggest-win
 
@@ -88,7 +88,7 @@ Priority 1 = generic, 2 = notable, 3 = rare or headline. Tone: roast (light teas
 |---|---|---|---|---|---|
 | loss-big | toughest trade cost $5K+ | `loss.usd >= 5000` | Your toughest trade cost {loss}. Everyone on this chain has one like it. | 3 | warm |
 | loss-small | toughest trade cost under $100 | `loss.exists && loss.usd < 100` | Your worst trade cost just {loss}. That is a very polite worst. | 2 | roast |
-| loss-none | no losing trade, 5+ trades | `!loss.exists && totals.swaps >= 5` | We could not find a single losing trade. Either you are very good or very lucky, and we will not ask. | 3 | roast |
+| loss-none | no losing trade, 5+ trades | `!loss.exists && totals.swaps >= 5` | No losing trade found. Either very good or very lucky. We will not ask. | 3 | roast |
 
 ### counterfactual
 
@@ -96,13 +96,13 @@ Sell-before-the-pump (you sold, it climbed) and the mirror (you bought, it fell)
 
 | id | when (words) | when (expr) | text | pri | tone |
 |---|---|---|---|---|---|
-| cf-medium | missed $500 to $5K | `counterfactual.missedUsd >= 500 && counterfactual.missedUsd < 5000` | You sold {token} on {saleDate}. It peaked {daysEarly} later at {multiple}, which is about {missed} left on the table. | 2 | roast |
-| cf-big | missed $5K+ | `counterfactual.missedUsd >= 5000` | {missed}. That is what {token} did after you sold it on {saleDate}. Everyone has one of these stories. | 3 | warm |
-| cf-early | missed $1K+ and peak within a week | `counterfactual.missedUsd >= 1000 && counterfactual.daysEarly <= 7` | You sold {token} just {daysEarly} before its peak. So close you could probably see it from there. | 3 | roast |
+| cf-medium | missed $500 to $5K | `counterfactual.missedUsd >= 500 && counterfactual.missedUsd < 5000` | You sold {token} on {saleDate}. {daysEarly} later it hit {multiple}: about {missed} missed. | 2 | roast |
+| cf-big | missed $5K+ | `counterfactual.missedUsd >= 5000` | {token} climbed after you sold on {saleDate}: about {missed} left behind. | 3 | warm |
+| cf-early | missed $1K+ and peak within a week | `counterfactual.missedUsd >= 1000 && counterfactual.daysEarly <= 7` | You sold {token} {daysEarly} before its peak. You could almost see it from there. | 3 | roast |
 | cf-multiple | it rose 10x or more after the sale | `counterfactual.multiple >= 10` | After you sold, {token} went up {multiple}. We checked twice. | 3 | roast |
 | cf-near-peak | sold within 2 days of the top | `counterfactual.sellToPeakDays <= 2 && counterfactual.sellToPeakDays >= 0 && counterfactual.sellMultipleOfPeak >= 0.9` | You sold {token} within {days} of its highest price. That is perfect timing. Frame it. | 2 | warm |
-| cf-dump-mirror | bought, then fell 50%+ in 30 days | `counterfactual.dumpPct >= 50` | You bought {token} on {buyDate}, then it fell {dropPct} within a month. The market blinked right after you arrived. | 2 | roast |
-| cf-dodged | sold before a 50%+ drop, avoided $500+ | `counterfactual.avoidedUsd >= 500 && counterfactual.postSaleDropPct >= 50` | You sold {token} on {saleDate} and it dropped {dropPct} afterward. You dodged about {avoided}. | 2 | warm |
+| cf-dump-mirror | bought, then fell 50%+ in 30 days | `counterfactual.dumpPct >= 50` | You bought {token} on {buyDate}. Within a month it was down {dropPct}. | 2 | roast |
+| cf-dodged | sold before a 50%+ drop, avoided $500+ | `counterfactual.avoidedUsd >= 500 && counterfactual.postSaleDropPct >= 50` | You sold {token} on {saleDate}, then it fell {dropPct}. You dodged about {avoided}. | 2 | warm |
 | cf-none | sold tokens, but none climbed meaningfully | `counterfactual.sellCount >= 1 && counterfactual.missedUsd < 50` | No "if only I had waited" moments for you. Either you held, or your timing was clean. | 1 | warm |
 
 ### graveyard
@@ -111,10 +111,10 @@ Sell-before-the-pump (you sold, it climbed) and the mirror (you bought, it fell)
 |---|---|---|---|---|---|
 | gy-zero | held 3+ tokens, none dead | `graveyard.touched >= 3 && graveyard.deadCount == 0` | Every token you held is still trading. The graveyard stays empty this year. | 2 | warm |
 | gy-one | exactly one dead token | `graveyard.deadCount == 1` | One token in the graveyard: {token}, last active on {deathDate}. A moment of silence. | 2 | warm |
-| gy-many | 5+ dead tokens | `graveyard.deadCount >= 5` | {deadCount} of the tokens you held have stopped trading. Small tokens are hard on everyone, not only you. | 2 | warm |
-| gy-all-dead | every token touched is dead, 3+ | `graveyard.deadShare == 1 && graveyard.touched >= 3` | Every token you touched has since gone quiet. Brutal, but most meme coins fade. That is the game. | 3 | roast |
-| gy-quick | one lasted under a week from first to last trade | `graveyard.shortestLifeDays <= 7` | One of your tokens lasted just {shortLife} from its first trade to its last. Short, bright, memorable. | 2 | roast |
-| gy-longest | a dead token lived 6+ months | `graveyard.longestLifeDays >= 180` | Your longest-lived fallen token traded for {longLife}. A long run, and it still ended. | 1 | neutral |
+| gy-many | 5+ dead tokens | `graveyard.deadCount >= 5` | {deadCount} tokens you held have stopped trading. Small tokens are hard on everyone. | 2 | warm |
+| gy-all-dead | every token touched is dead, 3+ | `graveyard.deadShare == 1 && graveyard.touched >= 3` | Every token you held has since gone quiet. Most meme coins fade. That is the game. | 3 | roast |
+| gy-quick | one lasted under a week from first to last trade | `graveyard.shortestLifeDays <= 7` | One token lasted {shortLife} from first trade to last. Short, bright, memorable. | 2 | roast |
+| gy-longest | a dead token lived 6+ months | `graveyard.longestLifeDays >= 180` | Your longest-lived dead token traded for {longLife}. Gone, but not forgotten. | 1 | neutral |
 
 ### percentile
 
@@ -122,10 +122,10 @@ Sell-before-the-pump (you sold, it climbed) and the mirror (you bought, it fell)
 
 | id | when (words) | when (expr) | text | pri | tone |
 |---|---|---|---|---|---|
-| pct-top1 | top 1% on the best metric | `percentile.bestTopPct <= 1` | Top {topPct}% for {metricLabel} among {sampleSize} active wallets. You are the main character. | 3 | warm |
+| pct-top1 | top 1% on the best metric | `percentile.bestTopPct <= 1` | Top {topPct}% of {sampleSize} wallets we sampled for {metricLabel}. A very good year. | 3 | warm |
 | pct-top10 | top 10% | `percentile.bestTopPct <= 10` | Top {topPct}% for {metricLabel} among {sampleSize} active wallets we sampled. Respect. | 2 | warm |
 | pct-median | middle of the pack | `percentile.bestTopPct > 40 && percentile.bestTopPct < 60` | Right in the middle for {metricLabel}. Perfectly average is rarer than it sounds. | 2 | roast |
-| pct-bottom | lower half on every metric | `percentile.bestTopPct >= 75` | You are in the lower half for {metricLabel} among {sampleSize} wallets. You were here for the vibes, and that is allowed. | 2 | warm |
+| pct-bottom | lower half on every metric | `percentile.bestTopPct >= 75` | Lower half for {metricLabel} among {sampleSize} wallets we sampled. Here for the vibes. | 2 | warm |
 | pct-curious | top 10% for tokens tried | `percentile.tokens.topPct <= 10` | Only {topPct}% of the wallets we sampled tried as many tokens as you. Curious by nature. | 2 | warm |
 
 ### streaks
@@ -135,7 +135,7 @@ Times use UTC, the world clock, so "night" may be a different hour where you liv
 | id | when (words) | when (expr) | text | pri | tone |
 |---|---|---|---|---|---|
 | st-long | traded 14+ days in a row | `streaks.longestDays >= 14` | {longestStreak} in a row with at least one trade. Rest days are allowed, you know. | 3 | roast |
-| st-night | 40%+ of trades between 00:00 and 05:00 UTC | `streaks.nightShare >= 0.4` | {nightPct}% of your trades landed between midnight and 5 am UTC, the world clock, so your own night may differ. Night owl energy. | 2 | roast |
+| st-night | 40%+ of trades between 00:00 and 05:00 UTC | `streaks.nightShare >= 0.4` | {nightPct}% of your trades landed between midnight and 5 am UTC. Night owl energy. | 2 | roast |
 | st-few-days | all trading in 5 days or fewer | `totals.activeDays <= 5 && totals.swaps >= 5` | All your trading fit into {activeDays} days. Short bursts, big energy. | 2 | warm |
 | st-comeback | a quiet gap of 60+ days, then back | `streaks.longestGapDays >= 60 && streaks.returnedAfterGap` | You went quiet for {gapDays}, then came back. We respect a comeback. | 2 | warm |
 | st-steady | traded on 100+ different days | `totals.activeDays >= 100` | You showed up on {activeDays} different days. That is commitment. | 2 | warm |
@@ -148,7 +148,7 @@ Airdrops are valued at the price when they landed. Dust below the engine's USD f
 |---|---|---|---|---|---|
 | air-zero | no free tokens | `airdrops.count == 0` | No free tokens landed in your wallet this year. Nobody sent you gifts yet. | 1 | warm |
 | air-some | 1+ free tokens, under $1K | `airdrops.count >= 1 && airdrops.valueUsd < 1000` | {airdropCount} free tokens showed up, worth about {airdropValue} when they arrived. | 1 | neutral |
-| air-big | $1K+ of free tokens | `airdrops.valueUsd >= 1000` | Free money alert: about {airdropValue} in tokens you never paid for, valued on the day they arrived. | 3 | warm |
+| air-big | $1K+ of free tokens | `airdrops.valueUsd >= 1000` | About {airdropValue} in free tokens landed in your wallet, priced the day they arrived. | 3 | warm |
 | air-many-small | 10+ free tokens, under $100 total | `airdrops.count >= 10 && airdrops.valueUsd < 100` | {airdropCount} free tokens worth {airdropValue} together. Mostly confetti. | 2 | roast |
 
 ### sol-fees

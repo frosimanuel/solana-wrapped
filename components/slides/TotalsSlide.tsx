@@ -9,12 +9,19 @@ export function TotalsSlide({ view }: { readonly view: View }): React.JSX.Elemen
     <SlideFrame view={view}>
       {d ? (
         <>
-          <HeroNumber value={d.trades.split(" ")[0] ?? d.trades} a11yLabel={`You made ${d.trades}`} />
-          <p className="text-md">{d.trades}</p>
+          <HeroNumber value={d.tradeCount} a11yLabel={d.hero} />
+          <p className="text-md">{d.hero}</p>
           <div className="grid grid-cols-2 gap-3">
+            <Tile label="Active days" value={d.activeDays} />
             <Tile label="Tokens" value={d.tokens} />
             <Tile label="Volume" value={d.volume} />
           </div>
+          {d.busiestLine ? <p className="text-md">{d.busiestLine}</p> : null}
+          {d.extraLines.map((line) => (
+            <p key={line} className="text-sm text-text-2">
+              {line}
+            </p>
+          ))}
           {d.topToken ? <TokenChip symbol={d.topToken.symbol} mint={d.topToken.mint} logoUrl={d.topToken.logoUrl} /> : null}
         </>
       ) : null}

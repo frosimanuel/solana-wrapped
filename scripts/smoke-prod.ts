@@ -94,8 +94,8 @@ export async function runSmoke(opts: SmokeOptions): Promise<readonly CheckResult
   const json = { "content-type": "application/json" };
 
   await check(ctx, "GET /", async () => expectStatus(await f(url("/")), 200, "text/html"));
-  await check(ctx, "GET /w/<address>?demo=1", async () =>
-    expectStatus(await f(url(`/w/${opts.address}?demo=1`)), 200, "text/html"),
+  await check(ctx, "GET /w/<address>", async () =>
+    expectStatus(await f(url(`/w/${opts.address}`)), 200, "text/html"),
   );
 
   await check(ctx, "POST /api/report/start text/plain", async () => {

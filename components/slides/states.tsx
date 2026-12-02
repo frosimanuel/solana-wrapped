@@ -1,10 +1,12 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCount } from "@/lib/content/format";
 import type { ProgressCounts } from "@/lib/report/types";
 import {
   ERROR_COPY,
-  FALLBACK_BANNER,
   LOADING_LINES,
   LOADING_NOTE,
   PARTIAL_NOTICE,
@@ -82,10 +84,31 @@ export interface ErrorStateProps {
   readonly retryAfterSeconds?: number;
 }
 
+/** Counts down the server's real Retry-After, one second at a time, and never goes below zero. */
+function useCountdown(seconds: number | undefined): number | undefined {
+  const [left, setLeft] = useState<number | undefined>(seconds);
+  useEffect(() => {
+    setLeft(seconds);
+    if (seconds === undefined || seconds <= 0) return;
+    const id = setInterval(() => {
+      setLeft((current) => {
+        if (current === undefined || current <= 1) {
+          clearInterval(id);
+          return 0;
+        }
+        return current - 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [seconds]);
+  return left;
+}
+
 export function ErrorState({ error, period, onAction, retryAfterSeconds }: ErrorStateProps): React.JSX.Element {
   const copy = ERROR_COPY[error];
-  const hasHint = error === "rate-limit" && retryAfterSeconds !== undefined;
-  const action = hasHint ? `Retry in ${retryAfterSeconds} ${retryAfterSeconds === 1 ? "second" : "seconds"}` : copy.action;
+  const left = useCountdown(error === "rate-limit" ? retryAfterSeconds : undefined);
+  const isWaiting = left !== undefined && left > 0;
+  const action = isWaiting ? `Try again in ${left} ${left === 1 ? "second" : "seconds"}` : copy.action;
   return (
     <div role="alert" className="flex flex-col items-start gap-4">
       <h2 className="font-display text-lg">{copy.title}</h2>
@@ -93,7 +116,8 @@ export function ErrorState({ error, period, onAction, retryAfterSeconds }: Error
       <button
         type="button"
         onClick={onAction}
-        className="min-h-12 rounded-button bg-text px-5 font-semibold text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        disabled={isWaiting}
+        className="min-h-12 rounded-button bg-text px-5 font-semibold text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
       >
         {action}
       </button>
@@ -111,10 +135,6 @@ function Notice({ children }: { readonly children: React.ReactNode }): React.JSX
       {children}
     </p>
   );
-}
-
-export function FallbackBanner(): React.JSX.Element {
-  return <Notice>{FALLBACK_BANNER}</Notice>;
 }
 
 export function SharingOffNotice(): React.JSX.Element {

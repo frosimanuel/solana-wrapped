@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { ConnectButton } from "@/components/wallet/ConnectButton";
 import { routeForAddress } from "@/components/wallet/address-display";
-import { DEMO_HREF } from "@/lib/slides/demo";
+import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 import { describeAddressError, parseWalletAddress } from "@/lib/solana/address";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
@@ -35,13 +35,13 @@ export function LandingForm(): React.JSX.Element {
     <div className="flex w-full flex-col gap-6">
       <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-3">
         <label htmlFor={inputId} className="text-sm font-semibold">
-          Solana wallet address
+          Solana wallet
         </label>
         <input
           id={inputId}
           value={value}
           onChange={(event) => setValue(event.target.value)}
-          placeholder="Paste any address"
+          placeholder="Paste a wallet address"
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
@@ -61,8 +61,8 @@ export function LandingForm(): React.JSX.Element {
       <ConnectButton />
       <p className="text-sm text-text-2">
         No wallet at hand?{" "}
-        <Link href={DEMO_HREF} className={`text-text underline underline-offset-4 ${FOCUS}`}>
-          Try the demo
+        <Link href={EXAMPLE_WALLET_HREF} className={`text-text underline underline-offset-4 ${FOCUS}`}>
+          See an example wallet
         </Link>
       </p>
     </div>

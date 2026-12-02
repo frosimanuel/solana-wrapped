@@ -4,13 +4,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   EmptyState,
   ErrorState,
-  FallbackBanner,
   LoadingState,
   PartialNotice,
   SharingOffNotice,
   TruncatedNotice,
 } from "@/components/slides/states";
-import { ERROR_COPY, FALLBACK_BANNER, LOADING_LINES, LOADING_NOTE, SHARING_OFF_NOTICE } from "@/lib/slides/copy";
+import { ERROR_COPY, LOADING_LINES, LOADING_NOTE, SHARING_OFF_NOTICE } from "@/lib/slides/copy";
 
 afterEach(cleanup);
 
@@ -45,10 +44,6 @@ describe("notices", () => {
   it("renders the empty sentence", () => {
     render(<EmptyState text="No losing trades found. Suspiciously good." />);
     expect(screen.getByText("No losing trades found. Suspiciously good.")).toBeTruthy();
-  });
-  it("renders the fallback banner", () => {
-    render(<FallbackBanner />);
-    expect(screen.getByText(FALLBACK_BANNER)).toBeTruthy();
   });
   it("renders the sharing-off notice", () => {
     render(<SharingOffNotice />);

@@ -2,7 +2,7 @@ import { EmptyState } from "@/components/slides/states";
 import type { SlideView } from "@/lib/slides/view-model";
 
 export interface SlideFrameProps {
-  readonly view: Pick<SlideView, "headline" | "subline" | "punchlines" | "emptyText">;
+  readonly view: Pick<SlideView, "headline" | "subline" | "punchlines" | "emptyText" | "source">;
   readonly children?: React.ReactNode;
 }
 
@@ -22,6 +22,7 @@ export function SlideFrame({ view, children }: SlideFrameProps): React.JSX.Eleme
           {children}
         </div>
       )}
+      {isEmpty ? null : <p className="text-xs text-text-2">{view.source}</p>}
       {view.punchlines.map((p, i) => (
         <p key={p.id} className="enter text-lg font-semibold" style={{ "--i": i + 2 } as React.CSSProperties}>
           {p.text}

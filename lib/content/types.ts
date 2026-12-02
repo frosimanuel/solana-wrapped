@@ -2,21 +2,14 @@ import type { SlideMetrics } from "@/lib/slides/metrics";
 
 export type Tone = "roast" | "warm" | "neutral";
 
-export const SLIDE_KEYS = [
-  "intro",
-  "totals",
-  "busiest-day",
-  "biggest-win",
-  "biggest-loss",
-  "counterfactual",
-  "graveyard",
-  "percentile",
-  "airdrops-and-fees",
-  "sol-story",
-  "closing-card",
-  "share-card",
-] as const;
+export const SLIDE_KEYS = ["intro", "totals", "trades", "graveyard", "what-if", "percentile", "card"] as const;
 export type SlideKey = (typeof SLIDE_KEYS)[number];
+
+/**
+ * Which per-scope field set fills a template. A scope is a slide key, or one of the content groups that merged into a
+ * slide (the best and toughest trade share the "trades" slide but keep their own `{token}`).
+ */
+export type FieldScope = SlideKey | "pnl" | "biggest-win" | "biggest-loss" | "busiest-day" | "airdrops-and-fees" | "sol-story";
 
 export interface Template {
   readonly id: string;
@@ -50,7 +43,7 @@ export interface PunchlineContext {
   readonly metrics: SlideMetrics;
   readonly fields: PunchlineFields;
   /** Per-slide overrides, for example `{token}` is a different token on the win and loss slides. */
-  readonly slideFields?: Readonly<Partial<Record<SlideKey | "pnl", PunchlineFields>>>;
+  readonly slideFields?: Readonly<Partial<Record<FieldScope, PunchlineFields>>>;
 }
 
 export interface SelectedPunchline {

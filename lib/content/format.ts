@@ -37,9 +37,10 @@ export function formatMultiple(value: number): string {
   return `${trimDecimal(Math.round(value * 10) / 10, 1)}x`;
 }
 
-/** `1 day`, `4 days`, `3 weeks` from 21 days up, `5 months` from 90 days up. */
+/** `less than a day`, `1 day`, `4 days`, `3 weeks` from 21 days up, `5 months` from 90 days up. */
 export function formatDuration(days: number): string {
   const d = Math.max(0, Math.round(days));
+  if (d === 0) return "less than a day";
   if (d >= 90) return `${Math.round(d / 30)} months`;
   if (d >= 21) return `${Math.floor(d / 7)} weeks`;
   return d === 1 ? "1 day" : `${d} days`;

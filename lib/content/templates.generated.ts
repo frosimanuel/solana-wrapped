@@ -22,7 +22,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "totals-zero-3",
     "pool": "totals",
     "when": "totals.swaps == 0",
-    "text": "A quiet year on the books. Come back after your first trade, or paste a busier wallet to see the full show.",
+    "text": "A quiet {period}. Come back after your first trade, or try an example wallet.",
     "priority": 3,
     "tone": "neutral"
   },
@@ -46,7 +46,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "totals-huge-volume",
     "pool": "totals",
     "when": "totals.volumeUsd >= 1000000",
-    "text": "{volume} traded in {period}. If dollars were steps, you would be in another country.",
+    "text": "You moved {volume}. That is a lot of trading for one year.",
     "priority": 3,
     "tone": "roast"
   },
@@ -62,7 +62,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "totals-graduated",
     "pool": "totals",
     "when": "pumpfun.graduatedCount >= 3",
-    "text": "{graduated} of your tokens started on pump.fun, a meme-coin launch site, and made it to the open market. You like them young.",
+    "text": "{graduated} of your tokens grew up on pump.fun, a meme-coin launch site. You like them young.",
     "priority": 2,
     "tone": "warm"
   },
@@ -86,7 +86,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "pnl-profit",
     "pool": "pnl",
     "when": "pnl.totalUsd >= 25 && pnl.totalUsd < 10000",
-    "text": "You are ahead by about {profit}. Not bad for a year of meme coins.",
+    "text": "You are ahead by about {profit}. Not a bad year to be here.",
     "priority": 2,
     "tone": "warm"
   },
@@ -94,7 +94,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "pnl-break-even",
     "pool": "pnl",
     "when": "abs(pnl.totalUsd) < 25 && totals.swaps >= 5",
-    "text": "{swaps} trades and the scoreboard says zero. You finished almost exactly even, which takes real effort.",
+    "text": "{swaps} trades and the scoreboard says zero. Finishing dead even takes effort.",
     "priority": 2,
     "tone": "roast"
   },
@@ -110,7 +110,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "pnl-big-loss",
     "pool": "pnl",
     "when": "pnl.totalUsd <= -10000",
-    "text": "The year cost about {loss} on paper. Plenty of wallets can say the same, and you are still here.",
+    "text": "The year cost about {loss} on paper. Plenty of wallets can say the same.",
     "priority": 3,
     "tone": "warm"
   },
@@ -118,7 +118,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "pnl-unrealized",
     "pool": "pnl",
     "when": "pnl.unrealizedShare >= 0.6 && abs(pnl.totalUsd) >= 100",
-    "text": "Most of this number is on paper because you still hold the tokens. It keeps moving until you sell.",
+    "text": "Most of this number is still on paper. It keeps moving until you sell.",
     "priority": 2,
     "tone": "neutral"
   },
@@ -134,7 +134,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "pnl-lost-to-sol",
     "pool": "pnl",
     "when": "pnl.vsSolUsd <= -100",
-    "text": "Putting the same money into SOL and going for a walk would have made about {vsSol} more. Useful to know, annoying to read.",
+    "text": "Holding SOL and taking a walk would have earned {vsSol} more. Annoying, and useful.",
     "priority": 2,
     "tone": "roast"
   },
@@ -182,7 +182,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "loss-none",
     "pool": "biggest-loss",
     "when": "!loss.exists && totals.swaps >= 5",
-    "text": "We could not find a single losing trade. Either you are very good or very lucky, and we will not ask.",
+    "text": "No losing trade found. Either very good or very lucky. We will not ask.",
     "priority": 3,
     "tone": "roast"
   },
@@ -190,7 +190,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "cf-medium",
     "pool": "counterfactual",
     "when": "counterfactual.missedUsd >= 500 && counterfactual.missedUsd < 5000",
-    "text": "You sold {token} on {saleDate}. It peaked {daysEarly} later at {multiple}, which is about {missed} left on the table.",
+    "text": "You sold {token} on {saleDate}. {daysEarly} later it hit {multiple}: about {missed} missed.",
     "priority": 2,
     "tone": "roast"
   },
@@ -198,7 +198,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "cf-big",
     "pool": "counterfactual",
     "when": "counterfactual.missedUsd >= 5000",
-    "text": "{missed}. That is what {token} did after you sold it on {saleDate}. Everyone has one of these stories.",
+    "text": "{token} climbed after you sold on {saleDate}: about {missed} left behind.",
     "priority": 3,
     "tone": "warm"
   },
@@ -206,7 +206,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "cf-early",
     "pool": "counterfactual",
     "when": "counterfactual.missedUsd >= 1000 && counterfactual.daysEarly <= 7",
-    "text": "You sold {token} just {daysEarly} before its peak. So close you could probably see it from there.",
+    "text": "You sold {token} {daysEarly} before its peak. You could almost see it from there.",
     "priority": 3,
     "tone": "roast"
   },
@@ -230,7 +230,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "cf-dump-mirror",
     "pool": "counterfactual",
     "when": "counterfactual.dumpPct >= 50",
-    "text": "You bought {token} on {buyDate}, then it fell {dropPct} within a month. The market blinked right after you arrived.",
+    "text": "You bought {token} on {buyDate}. Within a month it was down {dropPct}.",
     "priority": 2,
     "tone": "roast"
   },
@@ -238,7 +238,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "cf-dodged",
     "pool": "counterfactual",
     "when": "counterfactual.avoidedUsd >= 500 && counterfactual.postSaleDropPct >= 50",
-    "text": "You sold {token} on {saleDate} and it dropped {dropPct} afterward. You dodged about {avoided}.",
+    "text": "You sold {token} on {saleDate}, then it fell {dropPct}. You dodged about {avoided}.",
     "priority": 2,
     "tone": "warm"
   },
@@ -270,7 +270,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "gy-many",
     "pool": "graveyard",
     "when": "graveyard.deadCount >= 5",
-    "text": "{deadCount} of the tokens you held have stopped trading. Small tokens are hard on everyone, not only you.",
+    "text": "{deadCount} tokens you held have stopped trading. Small tokens are hard on everyone.",
     "priority": 2,
     "tone": "warm"
   },
@@ -278,7 +278,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "gy-all-dead",
     "pool": "graveyard",
     "when": "graveyard.deadShare == 1 && graveyard.touched >= 3",
-    "text": "Every token you touched has since gone quiet. Brutal, but most meme coins fade. That is the game.",
+    "text": "Every token you held has since gone quiet. Most meme coins fade. That is the game.",
     "priority": 3,
     "tone": "roast"
   },
@@ -286,7 +286,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "gy-quick",
     "pool": "graveyard",
     "when": "graveyard.shortestLifeDays <= 7",
-    "text": "One of your tokens lasted just {shortLife} from its first trade to its last. Short, bright, memorable.",
+    "text": "One token lasted {shortLife} from first trade to last. Short, bright, memorable.",
     "priority": 2,
     "tone": "roast"
   },
@@ -294,7 +294,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "gy-longest",
     "pool": "graveyard",
     "when": "graveyard.longestLifeDays >= 180",
-    "text": "Your longest-lived fallen token traded for {longLife}. A long run, and it still ended.",
+    "text": "Your longest-lived dead token traded for {longLife}. Gone, but not forgotten.",
     "priority": 1,
     "tone": "neutral"
   },
@@ -302,7 +302,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "pct-top1",
     "pool": "percentile",
     "when": "percentile.bestTopPct <= 1",
-    "text": "Top {topPct}% for {metricLabel} among {sampleSize} active wallets. You are the main character.",
+    "text": "Top {topPct}% of {sampleSize} wallets we sampled for {metricLabel}. A very good year.",
     "priority": 3,
     "tone": "warm"
   },
@@ -326,7 +326,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "pct-bottom",
     "pool": "percentile",
     "when": "percentile.bestTopPct >= 75",
-    "text": "You are in the lower half for {metricLabel} among {sampleSize} wallets. You were here for the vibes, and that is allowed.",
+    "text": "Lower half for {metricLabel} among {sampleSize} wallets we sampled. Here for the vibes.",
     "priority": 2,
     "tone": "warm"
   },
@@ -350,7 +350,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "st-night",
     "pool": "streaks",
     "when": "streaks.nightShare >= 0.4",
-    "text": "{nightPct}% of your trades landed between midnight and 5 am UTC, the world clock, so your own night may differ. Night owl energy.",
+    "text": "{nightPct}% of your trades landed between midnight and 5 am UTC. Night owl energy.",
     "priority": 2,
     "tone": "roast"
   },
@@ -398,7 +398,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "air-big",
     "pool": "airdrops",
     "when": "airdrops.valueUsd >= 1000",
-    "text": "Free money alert: about {airdropValue} in tokens you never paid for, valued on the day they arrived.",
+    "text": "About {airdropValue} in free tokens landed in your wallet, priced the day they arrived.",
     "priority": 3,
     "tone": "warm"
   },

@@ -1,27 +1,25 @@
 "use client";
 
-import { AirdropsAndFeesSlide } from "@/components/slides/AirdropsAndFeesSlide";
-import { BiggestLossSlide } from "@/components/slides/BiggestLossSlide";
-import { BiggestWinSlide } from "@/components/slides/BiggestWinSlide";
-import { BusiestDaySlide } from "@/components/slides/BusiestDaySlide";
-import { ClosingSlide } from "@/components/slides/ClosingSlide";
-import { CounterfactualSlide } from "@/components/slides/CounterfactualSlide";
+import { CardSlide } from "@/components/slides/CardSlide";
 import { GraveyardSlide } from "@/components/slides/GraveyardSlide";
 import { IntroSlide } from "@/components/slides/IntroSlide";
 import { PercentileSlide } from "@/components/slides/PercentileSlide";
 import { ShareProvider, type GetJobId } from "@/components/slides/share-context";
-import { ShareCardSlide } from "@/components/slides/ShareCardSlide";
-import { SolStorySlide } from "@/components/slides/SolStorySlide";
 import { StoryShell, type Mood, type StorySlide } from "@/components/slides/StoryShell";
 import { TotalsSlide } from "@/components/slides/TotalsSlide";
-import { FallbackBanner, PartialNotice, TruncatedNotice } from "@/components/slides/states";
+import { TradesSlide } from "@/components/slides/TradesSlide";
+import { WhatIfSlide } from "@/components/slides/WhatIfSlide";
+import { PartialNotice, TruncatedNotice } from "@/components/slides/states";
 import type { SlideView, SlideViewModel } from "@/lib/slides/view-model";
 
 function moodFor(view: SlideView): Mood {
   if (view.key === "graveyard") return "grave";
-  if (view.key === "biggest-loss") return "loss";
-  if (view.key === "biggest-win" || view.key === "percentile") return "gain";
-  if (view.key === "sol-story" && view.data !== null) return view.data.ahead ? "gain" : "loss";
+  if (view.key === "percentile") return "gain";
+  if (view.key === "trades" && view.data !== null) {
+    if (view.data.win === null) return "loss";
+    return "gain";
+  }
+  if (view.key === "what-if" && view.data?.sol) return view.data.sol.ahead ? "gain" : "loss";
   return "neutral";
 }
 
@@ -31,26 +29,16 @@ function renderSlide(view: SlideView, sharingOff: boolean): React.ReactNode {
       return <IntroSlide view={view} />;
     case "totals":
       return <TotalsSlide view={view} />;
-    case "busiest-day":
-      return <BusiestDaySlide view={view} />;
-    case "biggest-win":
-      return <BiggestWinSlide view={view} />;
-    case "biggest-loss":
-      return <BiggestLossSlide view={view} />;
-    case "counterfactual":
-      return <CounterfactualSlide view={view} />;
+    case "trades":
+      return <TradesSlide view={view} />;
     case "graveyard":
       return <GraveyardSlide view={view} />;
+    case "what-if":
+      return <WhatIfSlide view={view} />;
     case "percentile":
       return <PercentileSlide view={view} />;
-    case "airdrops-and-fees":
-      return <AirdropsAndFeesSlide view={view} />;
-    case "sol-story":
-      return <SolStorySlide view={view} />;
-    case "closing-card":
-      return <ClosingSlide view={view} />;
-    case "share-card":
-      return <ShareCardSlide view={view} sharingOff={sharingOff} />;
+    case "card":
+      return <CardSlide view={view} sharingOff={sharingOff} />;
   }
 }
 
@@ -72,7 +60,6 @@ export function Deck({ model, getJobId }: DeckProps): React.JSX.Element {
       children: (
         <>
           {renderSlide(view, banners.sharingOff)}
-          {isTotals && banners.fallbackMode ? <FallbackBanner /> : null}
           {isTotals && banners.pricedTopTokens !== null ? <PartialNotice count={banners.pricedTopTokens} /> : null}
           {isTotals && banners.truncatedAt !== null ? <TruncatedNotice date={banners.truncatedAt} /> : null}
         </>
