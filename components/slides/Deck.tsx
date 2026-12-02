@@ -9,8 +9,7 @@ import { StoryShell, type Mood, type StorySlide } from "@/components/slides/Stor
 import { TotalsSlide } from "@/components/slides/TotalsSlide";
 import { TradesSlide } from "@/components/slides/TradesSlide";
 import { WhatIfSlide } from "@/components/slides/WhatIfSlide";
-import { PartialNotice, TruncatedNotice } from "@/components/slides/states";
-import type { SlideView, SlideViewModel } from "@/lib/slides/view-model";
+import type { Banners, SlideView, SlideViewModel } from "@/lib/slides/view-model";
 
 function moodFor(view: SlideView): Mood {
   if (view.key === "graveyard") return "grave";
@@ -23,12 +22,12 @@ function moodFor(view: SlideView): Mood {
   return "neutral";
 }
 
-function renderSlide(view: SlideView, sharingOff: boolean): React.ReactNode {
+function renderSlide(view: SlideView, sharingOff: boolean, banners: Banners): React.ReactNode {
   switch (view.key) {
     case "intro":
       return <IntroSlide view={view} />;
     case "totals":
-      return <TotalsSlide view={view} />;
+      return <TotalsSlide view={view} pricedTopTokens={banners.pricedTopTokens} truncatedAt={banners.truncatedAt} />;
     case "trades":
       return <TradesSlide view={view} />;
     case "graveyard":
@@ -51,20 +50,13 @@ export interface DeckProps {
 export function Deck({ model, getJobId }: DeckProps): React.JSX.Element {
   const { banners } = model;
   const slides: StorySlide[] = model.slides.map((view) => {
-    const isTotals = view.key === "totals";
     return {
       id: view.key,
       title: view.label,
       mood: moodFor(view),
       inverted: view.key === "graveyard" || view.key === "card",
       provenance: view.provenance,
-      children: (
-        <>
-          {renderSlide(view, banners.sharingOff)}
-          {isTotals && banners.pricedTopTokens !== null ? <PartialNotice count={banners.pricedTopTokens} /> : null}
-          {isTotals && banners.truncatedAt !== null ? <TruncatedNotice date={banners.truncatedAt} /> : null}
-        </>
-      ),
+      children: renderSlide(view, banners.sharingOff, banners),
     };
   });
   const shell = <StoryShell slides={slides} />;

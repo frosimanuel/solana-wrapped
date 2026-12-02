@@ -1,0 +1,158 @@
+import { describe, expect, it } from "vitest";
+import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
+import wallet28Json from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
+import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
+import { reportSchema, type Report } from "@/lib/report/types";
+import { SLIDE_COPY } from "@/lib/slides/copy";
+import { toSlideViewModel, type SlideViewModel } from "@/lib/slides/view-model";
+
+// Lane 23 (freeze-copy): freeze-review must-fix 3, 5, 7, 8, 9, 10 plus D-037 and the hidden percentile (D-036).
+const mihao: Report = reportSchema.parse(mihaoJson);
+const fkey: Report = reportSchema.parse(fkeyJson);
+const wallet28: Report = reportSchema.parse(wallet28Json);
+
+function slide<K extends SlideViewModel["slides"][number]["key"]>(vm: SlideViewModel, key: K): Extract<SlideViewModel["slides"][number], { key: K }> {
+  const found = vm.slides.find((s) => s.key === key);
+  if (found === undefined) throw new Error(`no ${key} slide`);
+  return found as Extract<SlideViewModel["slides"][number], { key: K }>;
+}
+
+/** The same report with the percentile hidden, as production serves it while the sample is under 100 (D-036). */
+function withHiddenPercentile(report: Report): Report {
+  return {
+    ...report,
+    sections: report.sections.map((s) => (s.kind === "percentile" ? { ...s, hidden: true } : s)),
+  } as Report;
+}
+
+describe("must-fix 3: no false sentence on screen", () => {
+  it("slide 1 does not say every token was priced", () => {
+    expect(SLIDE_COPY.intro.subline).toBe("We read your public Solana trades and priced them with CoinGecko. Tap to see how it went.");
+  });
+  it("slide 6 drawer says where the sample numbers come from and that they miss some swaps", () => {
+    const drawer = SLIDE_COPY.percentile.drawer;
+    expect(drawer).not.toMatch(/measured each one the same way as yours/);
+    expect(drawer).not.toMatch(/full list/);
+    expect(drawer).toContain("We counted their trades with CoinGecko's wallet trades, which miss some bonding-curve swaps that yours include.");
+    expect(drawer).toContain("The sorted numbers and the method are in the open-source repo.");
+  });
+});
+
+describe("must-fix 5: the card names the period the report covers", () => {
+  it("mihao card slide and result label say January 1 to November 13, never 2026 so far or Your 2026 result", () => {
+    const card = slide(toSlideViewModel(mihao), "card").data;
+    expect(card?.period).toBe("January 1 to November 13");
+    expect(card?.result?.label).not.toMatch(/2026/);
+    expect(card?.result?.label).toContain("November 13");
+  });
+  it("a complete report keeps the year wording", () => {
+    const card = slide(toSlideViewModel(fkey), "card").data;
+    expect(card?.period).toBe("2026 so far");
+    expect(card?.result?.label).toBe("Your 2026 result, sold plus still held");
+  });
+  it("what-if window line says sales from January 1 to November 13 with prices up to 30 days after", () => {
+    const view = slide(toSlideViewModel(mihao), "what-if");
+    expect(view.source).toContain("Sales from January 1 to November 13. Prices up to 30 days after each sale.");
+  });
+});
+
+describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same missed sale", () => {
+  it("mihao: the sale with the most dollars left behind, labelled as one part of a split sale", () => {
+    const vm = toSlideViewModel(mihao);
+    const whatIf = slide(vm, "what-if").data;
+    expect(whatIf?.items[0]?.soldOn).toBe("November 10");
+    expect(whatIf?.items[0]?.rise).toBe("12x");
+    expect(whatIf?.items[0]?.leftOnTable).toBe("$9.7K");
+    expect(whatIf?.hero).toBe("The part you sold on November 10 was 5 days before a 12x.");
+    expect(slide(vm, "intro").data?.teaser).toBe("The part of mihao you sold on November 10 was 5 days before a 12x. Tap to see what it cost.");
+    expect(slide(vm, "card").data?.moment).toBe("The part of mihao you sold on November 10 was 5 days before a 12x. That left $9.7K behind.");
+  });
+  it("a wallet with no missed sale keeps the D-027 order (teaser and best moment)", () => {
+    for (const report of [fkey, wallet28]) {
+      const vm = toSlideViewModel(report);
+      expect(slide(vm, "intro").data?.teaser).not.toMatch(/Tap to see what it cost/);
+      expect(slide(vm, "card").data?.moment).not.toMatch(/That left/);
+    }
+    expect(slide(toSlideViewModel(wallet28), "card").data?.moment.length).toBeGreaterThan(0);
+  });
+  it("a single unsplit sale reads plainly on slide 1 and gives its date on the card", () => {
+    const one: Report = {
+      ...mihao,
+      extras: {
+        ...mihao.extras!,
+        counterfactuals: [
+          { kind: "missed", token: { symbol: "WIF", mint: "WIFmint" }, soldAt: "2026-11-10", peakAt: "2026-11-15", daysBetween: 5, multiple: 12.2, missedUsd: 9671, priced: true },
+        ],
+        win: undefined,
+      },
+    } as Report;
+    const vm = toSlideViewModel(one);
+    expect(slide(vm, "intro").data?.teaser).toBe("You sold WIF 5 days before a 12x. Tap to see what it cost.");
+    expect(slide(vm, "card").data?.moment).toBe("You sold WIF on November 10, 5 days before a 12x. That left $9.7K behind.");
+    expect(slide(vm, "what-if").data?.hero).toBe("You sold WIF 5 days before it went 12x.");
+  });
+  it("a missed sale under 2x is not a hero", () => {
+    const weak: Report = {
+      ...mihao,
+      extras: {
+        ...mihao.extras!,
+        counterfactuals: [{ kind: "missed", token: { symbol: "WIF", mint: "WIFmint" }, soldAt: "2026-11-10", daysBetween: 5, multiple: 1.4, missedUsd: 900, priced: true }],
+      },
+    } as Report;
+    expect(slide(toSlideViewModel(weak), "intro").data?.teaser).not.toMatch(/Tap to see what it cost/);
+  });
+});
+
+describe("must-fix 8: the method drawer credits CoinGecko wherever dollars are shown", () => {
+  it("slides 1, 2 and 7 list a CoinGecko OHLCV entry next to Helius", () => {
+    const vm = toSlideViewModel(mihao);
+    for (const key of ["intro", "totals", "card"] as const) {
+      const entries = slide(vm, key).provenance.entries;
+      expect(entries.some((e) => e.source === "helius")).toBe(true);
+      const cg = entries.filter((e) => e.source === "coingecko");
+      expect(cg.length).toBe(1);
+      expect(cg[0]?.endpoint).toContain("ohlcv");
+    }
+  });
+});
+
+describe("must-fix 9: held SOL says what the code computes", () => {
+  it("the row label says each buy until its sale", () => {
+    const sol = slide(toSlideViewModel(fkey), "what-if").data?.sol;
+    expect(sol?.holdLabel).toBe("Held SOL, each buy until its sale");
+  });
+  it("the what-if drawer does not say from the buy day", () => {
+    expect(SLIDE_COPY["what-if"].drawer).not.toMatch(/from the buy day/);
+    expect(SLIDE_COPY["what-if"].drawer).toContain("until its sale");
+  });
+});
+
+describe("must-fix 10: grammar", () => {
+  it("one token gone the same day uses 'was'", () => {
+    const g = slide(toSlideViewModel(mihao), "graveyard").data;
+    expect(g?.sameDayLine).not.toMatch(/^1 of them were/);
+    expect(g?.sameDayLine === null || /^(1 of them was|\d+ of them were|All|It was)/.test(g?.sameDayLine ?? "")).toBe(true);
+  });
+  it("a single same-day token among several reads '1 of them was gone'", () => {
+    const base = slide(toSlideViewModel(mihao), "graveyard").data;
+    expect(base).not.toBeNull();
+    const dead = mihao.sections.find((s) => s.kind === "graveyard");
+    if (dead === undefined || dead.kind !== "graveyard") throw new Error("no graveyard");
+    const details = mihao.extras!.graveyardDetails.map((d, i) => (i === 0 ? { ...d, livedDays: 0 } : { ...d, livedDays: 9 }));
+    const r: Report = { ...mihao, extras: { ...mihao.extras!, graveyardDetails: details } } as Report;
+    const line = slide(toSlideViewModel(r), "graveyard").data?.sameDayLine;
+    expect(line).toBe("1 of them was gone the same day you bought in.");
+  });
+});
+
+describe("D-036: the deck without a percentile", () => {
+  it("has 6 slides and no word about ranks for all three baked wallets", () => {
+    for (const report of [mihao, fkey, wallet28]) {
+      const vm = toSlideViewModel(withHiddenPercentile(report));
+      expect(vm.slides.map((s) => s.key)).toEqual(["intro", "totals", "trades", "graveyard", "what-if", "card"]);
+      const text = JSON.stringify(vm.slides);
+      expect(text).not.toMatch(/\bTop \d+%|Ahead of \d+%|sampled wallets|How you compare|percentile/i);
+      expect(vm.bestMoment?.text ?? "").not.toMatch(/Top \d+%|sampled/);
+    }
+  });
+});

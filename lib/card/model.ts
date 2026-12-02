@@ -18,6 +18,8 @@ export interface CardModel {
   readonly kind: "report" | "generic";
   readonly moment: CardMoment;
   readonly year: string;
+  /** What the card says it covers: "January 1 to November 13" for a truncated report, else the year label. */
+  readonly period: string;
   /** Shortened address, never longer than 9 characters; empty on the generic card. */
   readonly handle: string;
   readonly headline: string;
@@ -91,6 +93,12 @@ function yearLabel(generatedAt: string): string {
   return isYearOver ? `${PERIOD_YEAR}` : `${PERIOD_YEAR} so far`;
 }
 
+function periodLabel(payload: SharePayload): string {
+  const cutoff = payload.truncatedAt === undefined ? null : dateOrNull(payload.truncatedAt);
+  if (cutoff !== null) return `January 1 to ${cutoff}`;
+  return yearLabel(payload.generatedAt);
+}
+
 function tokenSymbols(symbols: readonly string[]): string[] {
   return symbols
     .map((s) => truncateDisplay(s.trim(), TOKEN_MAX_CHARS))
@@ -130,6 +138,7 @@ export function genericCardModel(): CardModel {
     kind: "generic",
     moment: "generic",
     year: `${PERIOD_YEAR}`,
+    period: `${PERIOD_YEAR}`,
     handle: "",
     headline,
     label,
@@ -187,7 +196,11 @@ function symbolOr(symbol: string, fallback: string): string {
 function missedLead(m: ShareMoments["missed"], hideAmounts: boolean): Lead | null {
   if (m === undefined || !Number.isFinite(m.multiple) || m.multiple < MISSED_MIN_RATIO) return null;
   const who = symbolOr(m.symbol, "A token you sold");
-  const label = `${who} rose ${formatMultiple(m.multiple)} after you sold it${onDate(m.soldAt)}`;
+  // D-037: a sale split across days is labelled as one part of it, as the what-if slide does.
+  const label =
+    m.split === true
+      ? `${who}: the part you sold${onDate(m.soldAt)} rose ${formatMultiple(m.multiple)} afterwards`
+      : `${who} rose ${formatMultiple(m.multiple)} after you sold it${onDate(m.soldAt)}`;
   const hasMoney = !hideAmounts && m.missedUsd !== undefined && Number.isFinite(m.missedUsd) && m.missedUsd >= 1;
   if (hasMoney && m.missedUsd !== undefined) {
     return { moment: "missed", headline: formatMultiple(m.multiple), label: `${label}, about ${compactMoney(m.missedUsd)} more` };
@@ -311,6 +324,7 @@ export function buildCardModel(payload: SharePayload, options: CardModelOptions 
     kind: "report",
     moment: lead.moment,
     year: yearLabel(payload.generatedAt),
+    period: periodLabel(payload),
     handle,
     headline,
     label,

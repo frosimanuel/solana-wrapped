@@ -4,7 +4,7 @@ import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures, type SolDispla
 import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
 import type { Provenance, Report } from "@/lib/report/types";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
-import { rankText, RESULT_LABEL, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE } from "@/lib/slides/copy";
+import { rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import type { SlideMetrics } from "@/lib/slides/metrics";
 
@@ -23,6 +23,8 @@ const THIN_ACTIVE_DAYS = 10;
 const FAILED_LINE_MIN = 10;
 const FREE_TOKENS_LINE_MIN_USD = 10;
 const MAX_WHAT_IF_ITEMS = 3;
+/** A missed sale under this multiple is not worth a hero on slide 1 or the card (same line as the share image, D-027). */
+const MISSED_HERO_MIN_MULTIPLE = 2;
 
 export interface TokenView {
   /** Display symbol, already truncated. */
@@ -126,6 +128,8 @@ export interface WhatIfItem {
   readonly token: TokenView;
   readonly priced: boolean;
   readonly soldOn: string;
+  /** Missed: the same token was also sold on other days, so this row is one part of a split sale (D-037). */
+  readonly isPartOfSplit: boolean;
   /** Missed: "4 days" between the sale and the peak. */
   readonly daysBefore: string | null;
   readonly peakOn: string | null;
@@ -206,6 +210,7 @@ export type CardSlide = Common<"card"> & {
     readonly moment: string;
     readonly chips: readonly CardChip[];
     readonly shortAddress: string;
+    /** "2026 so far", or "January 1 to November 13" when the report was cut short: the same period as slides 1 to 6. */
     readonly period: string;
     /** The labelled result: the number must say what it is. */
     readonly result: { readonly label: string; readonly value: string; readonly isGain: boolean } | null;
@@ -357,7 +362,7 @@ function solCard(s: NonNullable<SlideExtras["solStory"]>): SolCard {
     hero,
     rangeLabel: "SOL since you started",
     yoursLabel: "Your result",
-    holdLabel: "Held SOL, from each buy day",
+    holdLabel: "Held SOL, each buy until its sale",
     solRange: `${formatMoney(s.solFromUsd)} to ${formatMoney(s.solToUsd)}`,
     solChange: changeText,
     yours: solSigned(figures.yours, figures.display),
@@ -374,8 +379,18 @@ function solCard(s: NonNullable<SlideExtras["solStory"]>): SolCard {
   };
 }
 
-function whatIfItem(c: BestCf, kind: "missed" | "dodged"): WhatIfItem {
-  const base = { kind, token: token(c.token), priced: c.priced, soldOn: date(c.soldAt) };
+function isSameToken(a: BestCf, b: BestCf): boolean {
+  if (a.token.mint !== undefined || b.token.mint !== undefined) return a.token.mint === b.token.mint;
+  return a.token.symbol === b.token.symbol;
+}
+
+/** The token was sold on more than one day: what the what-if row shows is one part of the position. */
+function isSplitSale(c: BestCf, all: readonly BestCf[]): boolean {
+  return all.some((other) => other.kind === "missed" && isSameToken(c, other) && dayOf(other.soldAt) !== dayOf(c.soldAt));
+}
+
+function whatIfItem(c: BestCf, kind: "missed" | "dodged", all: readonly BestCf[]): WhatIfItem {
+  const base = { kind, token: token(c.token), priced: c.priced, soldOn: date(c.soldAt), isPartOfSplit: kind === "missed" && isSplitSale(c, all) };
   if (kind === "missed") {
     return {
       ...base,
@@ -400,10 +415,30 @@ function whatIfItem(c: BestCf, kind: "missed" | "dodged"): WhatIfItem {
   };
 }
 
+/** The timing clause shared by every missed-sale sentence: "5 days before a 12x", "before a 12x", "the same day as a 12x". */
+function missedWhen(item: WhatIfItem): string {
+  const rise = item.rise ?? "climb";
+  if (item.daysBefore === null) return `before a ${rise}`;
+  if (item.daysBefore === "less than a day") return `the same day as a ${rise}`;
+  return `${item.daysBefore} before a ${rise}`;
+}
+
+/**
+ * The missed sale in one sentence, for slide 1 and the card slide (D-037). A split sale says "the part ... you sold";
+ * `withDate` adds the sale date where no what-if row sits beside it (the card).
+ */
+function missedSentence(item: WhatIfItem, withDate: boolean): string {
+  const sym = item.token.symbol;
+  if (item.isPartOfSplit) return `The part of ${sym} you sold on ${item.soldOn} was ${missedWhen(item)}.`;
+  if (withDate) return `You sold ${sym} on ${item.soldOn}, ${missedWhen(item)}.`;
+  return `You sold ${sym} ${missedWhen(item)}.`;
+}
+
 function whatIfHero(first: WhatIfItem, kind: "missed" | "dodged"): string {
   const sym = first.token.symbol;
   if (kind === "missed") {
     const rise = first.rise ?? "more";
+    if (first.isPartOfSplit) return `The part you sold on ${first.soldOn} was ${missedWhen(first)}.`;
     if (first.daysBefore === null) return `You sold ${sym} before it rose ${rise}.`;
     if (first.daysBefore === "less than a day") return `You sold ${sym} the same day it went ${rise}.`;
     return `You sold ${sym} ${first.daysBefore} before it went ${rise}.`;
@@ -641,6 +676,8 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   const coverage = extras?.coverage;
   const truncatedAt = coverage?.truncatedAt ? date(coverage.truncatedAt) : null;
   const windowText = windowLine(period, truncatedAt);
+  const whatIfWindowText = truncatedAt === null ? windowText : whatIfWindowTruncated(truncatedAt);
+  const periodShown = truncatedAt === null ? period : `January 1 to ${truncatedAt}`;
 
   const tradeCount = totals?.tradeCount ?? 0;
   const isZeroActivity = totals !== undefined && tradeCount === 0;
@@ -683,9 +720,15 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   const deck = selectDeck(ctx);
   const moment = bestMoment(ctx);
 
-  function common<K extends SlideKey>(key: K, entries: readonly DrawerEntry[], hasData: boolean, sourceText?: string): Common<K> {
+  // D-037: slide 1 and the card lead with the sale the what-if slide leads with, when it is a real miss.
+  const heroPick = pickCounterfactuals(extras);
+  const heroCf = heroPick.kind === "missed" ? heroPick.list[0] : undefined;
+  let missedHero: WhatIfItem | null = null;
+  if (heroCf !== undefined && (heroCf.multiple ?? 0) >= MISSED_HERO_MIN_MULTIPLE) missedHero = whatIfItem(heroCf, "missed", heroPick.list);
+
+  function common<K extends SlideKey>(key: K, entries: readonly DrawerEntry[], hasData: boolean, sourceText?: string, windowOverride?: string): Common<K> {
     const copy = SLIDE_COPY[key];
-    const withWindow = key === "card" ? copy.source : `${sourceText ?? copy.source} ${windowText}`;
+    const withWindow = key === "card" ? copy.source : `${sourceText ?? copy.source} ${windowOverride ?? windowText}`;
     return {
       key,
       label: copy.label,
@@ -699,19 +742,23 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   }
 
   const baseEntries = entriesFrom(totals?.provenance);
+  // Slides 1, 2 and 7 show dollar amounts: their drawer lists the CoinGecko OHLCV pricing too (freeze review 8).
+  const priceEntry = DEFAULT_ENTRIES.find((e) => e.source === "coingecko");
+  const hasPriceEntry = baseEntries.some((e) => e.source === "coingecko" && e.endpoint.includes("ohlcv"));
+  const pricedEntries: readonly DrawerEntry[] = priceEntry === undefined || hasPriceEntry ? baseEntries : [...baseEntries, priceEntry];
   const deadTokens = graveyard?.tokens ?? [];
   const deadMints: ReadonlySet<string> = new Set(deadTokens.map((t) => t.mint));
   const tokenCount = extras?.totals.tokenCount ?? null;
 
   // 1. Your year
   const intro: IntroSlide = {
-    ...common("intro", baseEntries, totals !== undefined && !isZeroActivity),
+    ...common("intro", pricedEntries, totals !== undefined && !isZeroActivity),
     data:
       totals && !isZeroActivity
         ? {
             shortAddress: short,
-            period: truncatedAt === null ? period : `January 1 to ${truncatedAt}`,
-            teaser: teaserFor(tradeCount, tokenCount, graveyard ? deadTokens.length : null),
+            period: periodShown,
+            teaser: missedHero === null ? teaserFor(tradeCount, tokenCount, graveyard ? deadTokens.length : null) : `${missedSentence(missedHero, false)} Tap to see what it cost.`,
           }
         : null,
   };
@@ -726,7 +773,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
     extraLines.push(`${formatCount(extras.fees.failedCount)} failed transactions still paid a network fee.`);
   }
   const totalsSlide: TotalsSlide = {
-    ...common("totals", baseEntries, totals !== undefined && !isZeroActivity),
+    ...common("totals", pricedEntries, totals !== undefined && !isZeroActivity),
     data:
       totals && extras && !isZeroActivity
         ? {
@@ -762,7 +809,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   let sameDayLine: string | null = null;
   if (sameDayCount > 0 && sameDayCount === deadTokens.length && deadTokens.length === 1) sameDayLine = "It was gone the same day you bought in.";
   else if (sameDayCount > 0 && sameDayCount === deadTokens.length) sameDayLine = `All ${sameDayCount} were gone the same day you bought in.`;
-  else if (sameDayCount > 0) sameDayLine = `${sameDayCount} of them were gone the same day you bought in.`;
+  else if (sameDayCount > 0) sameDayLine = sameDayCount === 1 ? "1 of them was gone the same day you bought in." : `${sameDayCount} of them were gone the same day you bought in.`;
   const crossRefs: string[] = [];
   const winDeath = w?.token.mint ? deadTokens.find((t) => t.mint === w.token.mint) : undefined;
   const lossDeath = l?.token.mint ? deadTokens.find((t) => t.mint === l.token.mint) : undefined;
@@ -814,7 +861,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   const picked = pickCounterfactuals(extras);
   const items: WhatIfItem[] = [];
   if (picked.kind !== null) {
-    for (const c of picked.list.slice(0, MAX_WHAT_IF_ITEMS)) items.push(whatIfItem(c, picked.kind));
+    for (const c of picked.list.slice(0, MAX_WHAT_IF_ITEMS)) items.push(whatIfItem(c, picked.kind, picked.list));
   }
   if (extras === undefined && cfSection) {
     items.push({
@@ -822,6 +869,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
       token: { symbol: truncateDisplay(shortAddress(cfSection.mint), TOKEN_CHIP_MAX), mint: cfSection.mint },
       priced: true,
       soldOn: date(cfSection.soldAt),
+      isPartOfSplit: false,
       daysBefore: null,
       peakOn: null,
       rise: formatMultiple(cfSection.peakMultiple),
@@ -848,7 +896,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   const whatIfEntries = [...entriesFrom(cfSection?.provenance), ...(sol ? solEntries : [])];
   const hasWhatIf = items.length > 0 || sol !== null;
   const whatIf: WhatIfSlide = {
-    ...common("what-if", whatIfEntries, hasWhatIf, whatIfSource),
+    ...common("what-if", whatIfEntries, hasWhatIf, whatIfSource, whatIfWindowText),
     data: hasWhatIf ? { hero: whatIfHeroText, kind: itemKind, items, sol } : null,
   };
 
@@ -885,7 +933,10 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   const result = extras?.pnlTotalUsd ?? totals?.realizedPnlUsd;
   const hasCrossRef = crossRefs[0] !== undefined;
   let cardMoment = "";
-  if (moment) cardMoment = moment.text;
+  if (missedHero !== null) {
+    const left = missedHero.leftOnTable === null ? "" : ` That left ${missedHero.leftOnTable} behind.`;
+    cardMoment = `${missedSentence(missedHero, true)}${left}`;
+  } else if (moment) cardMoment = moment.text;
   else if (hasCrossRef) cardMoment = crossRefs[0] ?? "";
   else if (deadTokens.length > 0 && tokenCount !== null) cardMoment = `${deadTokens.length} of the ${tokenCount} tokens you touched have stopped trading.`;
   else if (topPctInfo && topPctInfo.value <= TOP_PHRASE_MAX) cardMoment = `${heroRank} for ${topPctInfo.label}.`;
@@ -896,7 +947,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   else if (extras?.totals.topToken) chips.push({ key: "topToken", text: `Top token ${truncateDisplay(extras.totals.topToken.symbol, TOKEN_CHIP_MAX)}` });
   if (topPctInfo && topPctInfo.value <= TOP_PHRASE_MAX) chips.push({ key: "rank", text: `Top ${topPctInfo.value}% of ${formatCount(pctSection?.sampleSize ?? 0)} sampled wallets` });
   const card: CardSlide = {
-    ...common("card", baseEntries, !isZeroActivity),
+    ...common("card", pricedEntries, !isZeroActivity),
     punchlines: isZeroActivity ? (deck.card ?? []) : [],
     data:
       totals && !isZeroActivity
@@ -904,8 +955,8 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
             moment: cardMoment,
             chips,
             shortAddress: short,
-            period,
-            result: result === undefined ? null : { label: RESULT_LABEL, value: signed(result), isGain: result >= 0 },
+            period: periodShown,
+            result: result === undefined ? null : { label: truncatedAt === null ? RESULT_LABEL : resultLabelThrough(truncatedAt), value: signed(result), isGain: result >= 0 },
           }
         : null,
   };

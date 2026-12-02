@@ -19,7 +19,7 @@ checked against it. A slide without data is skipped, never filled with a placeho
 
 ### 1. intro
 - Headline: Your Solana year, wrapped
-- Sub-line: We read your public Solana trades and priced every token. Tap to see how it went.
+- Sub-line: We read your public Solana trades and priced them with CoinGecko. Tap to see how it went.
 - Fields: short address (`Ab3d...x9Qz`), period label (`{period}`), one teaser line with the graveyard count ("14 trades, 6 tokens, and 3 of them didn't make it."; "all still trading" when none died; no dead clause when the count is 0 on a small wallet)
 - Source line: Trades from Solana, read through Helius. Prices and token history from CoinGecko.
 - Drawer: Your trades come from Solana, which is public for everyone. Prices come from CoinGecko's daily history, so every dollar figure is an estimate.
@@ -54,7 +54,7 @@ checked against it. A slide without data is skipped, never filled with a placeho
 - Sub-line: Tokens you sold and what they did next, and how you did against plain SOL.
 - Fields: sell-then-climb card: token `{token}`, sold on `March 14`, peak on `March 18`, days between `4 days`, rise after the sale `3.4x`; up to 3 cards. SOL card: `$303 ahead of SOL` or `behind`, with the line "SOL/USD daily prices from CoinGecko" under it (D-018). Tokens CoinGecko cannot price show "No price history for this one" and stay out of the numbers. Punchlines from the `counterfactual` pool and `pnl-beat-sol` / `pnl-lost-to-sol`.
 - Source line: Daily closing prices for the 30 days after you sold. CoinGecko daily prices. (Variants follow what the slide shows: highest close for a climb, lowest close for a dodge, then the SOL line.)
-- Drawer: For each token you sold, we look at its daily closing prices in the next 30 days. A climb shows what you missed, a fall shows what you dodged. We also compare each buy paid in SOL with holding SOL from the buy day, using SOL's daily price from CoinGecko.
+- Drawer: For each token you sold, we look at its daily closing prices in the next 30 days. A climb shows what you missed, a fall shows what you dodged. We also compare each buy paid in SOL with holding that SOL until its sale, using SOL's daily price from CoinGecko.
 - Empty state: Not enough priced trades for a what-if. (The slide is skipped instead.)
 
 ### 6. percentile
@@ -62,7 +62,7 @@ checked against it. A slide without data is skipped, never filled with a placeho
 - Sub-line: Your rank among active wallets we sampled, with the method shown.
 - Fields: headline rank `Top 12%` with `{metricLabel}` (below Top 25% the hero reads "More than 35 of every 100"); four bars: number of trades, trading volume, profit, tokens tried; sample `1,000 wallets`; collected `Dec 8, 2026`. Profit bar carries the note "trades visible to CoinGecko". Punchline from the `percentile` pool. Skipped when the sample is a placeholder or the wallet has under 5 swaps.
 - Source line: {N} wallets sampled on {date} from Solana trading pools, measured like yours.
-- Drawer: We sampled active wallets from popular Solana trading pools on the date shown and measured each one the same way as yours. The full list and method are in the open-source repo. Profit only counts trades we could price.
+- Drawer: We sampled active wallets from popular Solana trading pools on the date shown. We counted their trades with CoinGecko's wallet trades, which miss some bonding-curve swaps that yours include. The sorted numbers and the method are in the open-source repo. Profit only counts trades we could price.
 - Empty state: We could not rank this wallet yet: too few trades to compare fairly.
 
 ### 7. card
@@ -148,7 +148,9 @@ Each error has a title, a body and one action. Exact strings from `ERROR_COPY` i
 
 Each change and why. The task named `docs/design/slides-copy.md`; the copy doc lives here.
 
-- **What if, SOL block.** Before: rows "SOL went $118 to $72 (-39%)", "You", "Holding SOL +$0.28", hero "SOL fell 39%, and holding it would have beaten you by $238." The SOL row runs from the wallet's first transaction of any kind; the holding row prices each buy on its own day. A reader saw "SOL fell yet holding made money". After: row labels "SOL since you started", "Your result", "Held SOL, from each buy day" (a note under the table was tried and clipped the provenance line at 375x812, so the explanation lives in the labels; "since you started" means the first transaction of any kind, the held-SOL row prices each buy on its own day). Hero: "You came out $X ahead of just holding SOL." or "Holding SOL instead would have beaten you by $X." It no longer quotes a SOL move from a window the comparison does not use. Still missing: the first-transaction date (see the lane report).
+- **What if, SOL block.** Before: rows "SOL went $118 to $72 (-39%)", "You", "Holding SOL +$0.28", hero "SOL fell 39%, and holding it would have beaten you by $238." The SOL row runs from the wallet's first transaction of any kind; the holding row prices each buy on its own day. A reader saw "SOL fell yet holding made money". After: row labels "SOL since you started", "Your result", "Held SOL, each buy until its sale" (a note under the table was tried and clipped the provenance line at 375x812, so the explanation lives in the labels; "since you started" means the first transaction of any kind, the held-SOL row prices each buy on its own day). Hero: "You came out $X ahead of just holding SOL." or "Holding SOL instead would have beaten you by $X." It no longer quotes a SOL move from a window the comparison does not use. Still missing: the first-transaction date (see the lane report).
 - **Percentile rows.** Before: "Top 95%" on a low rank. After: `rankText()` in `lib/slides/copy.ts`; "Top X%" only up to `TOP_PHRASE_MAX` (25), otherwise "More than N of every 100". Same function for the hero.
 - **Totals rows.** The view model now holds bare figures ("3", "6", "$915"); the unit is the row label. The component no longer trims strings.
 - **Trades.** The lead sentence ("Your best trade made $313. Your toughest cost $102.") repeated the two hero figures and the punchline. The field is removed from the view model and the hidden paragraph from the component; each hero figure keeps its own full accessible label.
+
+- **Freeze review (lane 23).** Slide 1 and the card lead with the what-if slide's missed sale when it rose 2x or more (D-037): "You sold WIF 5 days before a 12x. Tap to see what it cost." A split sale reads "The part of mihao you sold on November 10 was 5 days before a 12x." A report cut short by the history cap says "January 1 to November 13" on the card and in the what-if window line ("Sales from January 1 to November 13. Prices up to 30 days after each sale."), and the card result label becomes "Your result through November 13, sold plus still held". Slides 1, 2 and 7 list the CoinGecko OHLCV entry in the method drawer. One dead token that died the same day reads "1 of them was gone the same day you bought in."

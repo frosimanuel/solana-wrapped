@@ -134,7 +134,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "pnl-lost-to-sol",
     "pool": "pnl",
     "when": "pnl.vsSolUsd <= -100",
-    "text": "Holding SOL and taking a walk would have earned {vsSol} more. Annoying, and useful.",
+    "text": "Keeping that SOL until each sale would have left you {vsSol} better off.",
     "priority": 2,
     "tone": "roast"
   },

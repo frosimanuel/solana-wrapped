@@ -164,21 +164,35 @@ describe("moment picker, the two baked wallets", () => {
       expect(buildCardModel(placeholder).moment).not.toBe("percentile");
     }
   });
-  // Protects: with the committed 300-wallet sample the card leads with the same rank phrasing as the deck (rankText).
-  it("with the committed sample the card shows each baked wallet's real rank, phrased like the deck", () => {
-    const sample = JSON.parse(readFileSync("data/percentile-sample.json", "utf8")) as { method: string; sampleSize: number };
+  // Protects: the baked fixtures carry no rank since D-036 (sample under 100), so the card never leads with one.
+  it("the baked wallets carry no rank while the sample is under 100 wallets", () => {
     for (const p of [WALLET_28K, WALLET_FKEY]) {
-      expect(p.percentileMethod).toBe(sample.method);
-      expect(p.percentile?.sampleSize).toBe(sample.sampleSize);
-      const quiet = { ...p, moments: undefined, graveyard: { count: 0, symbols: [] } };
-      const m = buildCardModel(quiet);
-      const top = Math.max(1, Math.round(100 - (p.percentile?.percentile ?? 0)));
+      expect(p.percentile).toBeUndefined();
+      const m = buildCardModel({ ...p, moments: undefined, graveyard: { count: 0, symbols: [] } });
+      expect(m.moment).not.toBe("percentile");
+    }
+  });
+  // Protects: with a real 300-wallet sample the card leads with the same rank phrasing as the deck (rankText).
+  it("with a real sample the card shows each wallet's rank, phrased like the deck", () => {
+    const samples = [
+      { p: WALLET_28K, percentile: 83.67, top: "Top 16%" },
+      { p: WALLET_FKEY, percentile: 82, top: "Top 18%" },
+    ];
+    for (const { p, percentile, top } of samples) {
+      const ranked = {
+        ...p,
+        percentile: { metric: "Volume", percentile, sampleSize: 300 },
+        percentileMethod: "coingecko-wallet-trades-v1",
+        moments: undefined,
+        graveyard: { count: 0, symbols: [] },
+      };
+      const m = buildCardModel(ranked);
+      const pct = Math.max(1, Math.round(100 - percentile));
       expect(m.moment).toBe("percentile");
-      expect(m.headline).toBe(rankText(top));
+      expect(m.headline).toBe(rankText(pct));
+      expect(m.headline).toBe(top);
       expect(m.label).toBe("of 300 sampled wallets, by trading volume");
     }
-    expect(buildCardModel({ ...WALLET_28K, moments: undefined, graveyard: { count: 0, symbols: [] } }).headline).toBe("Top 16%");
-    expect(buildCardModel({ ...WALLET_FKEY, moments: undefined, graveyard: { count: 0, symbols: [] } }).headline).toBe("Top 18%");
   });
 });
 

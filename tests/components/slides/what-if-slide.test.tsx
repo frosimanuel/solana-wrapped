@@ -34,7 +34,7 @@ describe("WhatIfSlide size rule (one display figure per screen)", () => {
     const view = whatIfView(true);
     const { container } = render(<WhatIfSlide view={view} />);
     const labels = Array.from(container.querySelectorAll("dt")).map((dt) => dt.textContent);
-    expect(labels.slice(-3)).toEqual(["Your result", "Held SOL, from each buy day", "Difference"]);
+    expect(labels.slice(-3)).toEqual(["Your result", "Held SOL, each buy until its sale", "Difference"]);
     expect(container.querySelector(".bg-accent")).toBeNull();
     expect(container.textContent).not.toContain("SOL since you started");
     expect(container.textContent).not.toContain("SOL went from");

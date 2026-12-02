@@ -4,8 +4,17 @@ import type { Report } from "@/lib/report/types";
 
 /** The moments the share card can lead with (lib/card/model.ts picks one). All optional: a thin report has few. */
 export interface ShareMoments {
-  /** The priced sell-then-climb with the biggest ratio. */
-  readonly missed?: { readonly symbol: string; readonly multiple: number; readonly soldAt: string; readonly missedUsd?: number };
+  /**
+   * The priced sell-then-climb with the most dollars left behind: the same sale the what-if slide leads with (D-037).
+   * `split` is true when the same token was also sold on other days, so the card says "the part you sold".
+   */
+  readonly missed?: {
+    readonly symbol: string;
+    readonly multiple: number;
+    readonly soldAt: string;
+    readonly missedUsd?: number;
+    readonly split?: boolean;
+  };
   /** The priced sell-then-fall with the biggest saving. */
   readonly dodged?: {
     readonly symbol: string;
@@ -28,6 +37,8 @@ export interface SharePayload {
   readonly graveyard: { readonly count: number; readonly symbols: readonly string[] };
   readonly percentile?: { readonly metric: string; readonly percentile: number; readonly sampleSize: number };
   readonly counterfactual?: { readonly peakMultiple: number; readonly soldAt: string };
+  /** History cap reached: the report covers January 1 to this day (ISO date). Absent for a complete report. */
+  readonly truncatedAt?: string;
   /** Text of the best-moment punchline, the same one the slides show. */
   readonly bestMoment: string | null;
   /** The percentile sample's method ("placeholder" or the real one). Null when no percentile is shared. */
@@ -45,15 +56,14 @@ function buildMoments(report: Report): ShareMoments | undefined {
   let missed: ShareMoments["missed"];
   let dodged: ShareMoments["dodged"];
   let bestSaved = -1;
+  let bestMissedUsd = -1;
+  let missedCf: (typeof extras.counterfactuals)[number] | undefined;
   for (const cf of extras.counterfactuals) {
     if (!cf.priced) continue;
-    if (cf.kind === "missed" && cf.multiple !== undefined && (missed === undefined || cf.multiple > missed.multiple)) {
-      missed = {
-        symbol: sanitizeLabel(cf.token.symbol),
-        multiple: cf.multiple,
-        soldAt: cf.soldAt,
-        ...(cf.missedUsd === undefined ? {} : { missedUsd: cf.missedUsd }),
-      };
+    // Same pick as the what-if slide (pickCounterfactuals): the sale with the most dollars left behind.
+    if (cf.kind === "missed" && cf.missedUsd !== undefined && cf.missedUsd > bestMissedUsd) {
+      bestMissedUsd = cf.missedUsd;
+      missedCf = cf;
     }
     const saved = cf.savedUsd ?? 0;
     if (cf.kind === "dodged" && saved > bestSaved) {
@@ -66,6 +76,18 @@ function buildMoments(report: Report): ShareMoments | undefined {
         died: cf.diedAt !== undefined,
       };
     }
+  }
+  if (missedCf !== undefined && missedCf.multiple !== undefined) {
+    const chosen = missedCf;
+    const isSameToken = (other: typeof chosen): boolean => (chosen.token.mint === undefined ? other.token.symbol === chosen.token.symbol : other.token.mint === chosen.token.mint);
+    const isSplit = extras.counterfactuals.some((other) => other.kind === "missed" && other.priced && isSameToken(other) && other.soldAt.slice(0, 10) !== chosen.soldAt.slice(0, 10));
+    missed = {
+      symbol: sanitizeLabel(chosen.token.symbol),
+      multiple: chosen.multiple ?? 0,
+      soldAt: chosen.soldAt,
+      missedUsd: chosen.missedUsd,
+      ...(isSplit ? { split: true } : {}),
+    };
   }
   const win = extras.win?.realized === true ? extras.win : undefined;
   const moments: ShareMoments = {
@@ -130,6 +152,7 @@ export function buildSharePayload(report: Report, now: number): SharePayload {
     graveyard: { count: graveyardCount, symbols },
     ...(percentile === undefined ? {} : { percentile }),
     ...(counterfactual === undefined ? {} : { counterfactual }),
+    ...(report.extras?.coverage?.truncatedAt === undefined ? {} : { truncatedAt: report.extras.coverage.truncatedAt }),
     bestMoment: report.bestMoment?.text ?? null,
     percentileMethod,
     topToken,

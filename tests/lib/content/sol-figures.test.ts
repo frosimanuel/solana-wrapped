@@ -87,7 +87,7 @@ describe("the {vsSol} punchline field follows the Difference row's precision", (
     const { sol, punchlines } = viewFor(-0.28, 237.38);
     expect(sol.differenceAmount).toBe("$237.66");
     const line = punchlines.find((p) => p.id === "pnl-lost-to-sol");
-    expect(line?.text).toContain("$237.66 more");
+    expect(line?.text).toContain("$237.66 better off");
     expect(formatSolGap(-0.28, 237.38)).toBe("$237.66");
   });
 

@@ -115,7 +115,7 @@ export function CardTree({ model, logoSrc }: { readonly model: CardModel; readon
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: 12, borderBottom: `1px solid ${RULE}` }}>
         <div style={labelStyle(PAPER)}>{kicker}</div>
-        <div style={labelStyle(PAPER)}>{model.year}</div>
+        <div style={labelStyle(PAPER)}>{model.period}</div>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "center" }}>

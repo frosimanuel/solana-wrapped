@@ -1,9 +1,18 @@
 import { HeroNumber } from "@/components/slides/HeroNumber";
 import { Row, SlideFrame, Spec } from "@/components/slides/SlideFrame";
 import { TokenChip } from "@/components/slides/TokenChip";
+import { PartialNotice, TruncatedNotice } from "@/components/slides/states";
 import type { TotalsSlide as View } from "@/lib/slides/view-model";
 
-export function TotalsSlide({ view }: { readonly view: View }): React.JSX.Element {
+interface TotalsSlideProps {
+  readonly view: View;
+  /** Set when only the most traded tokens were priced; the disclosure sits above the fold, under the hero. */
+  readonly pricedTopTokens?: number | null;
+  /** Set when the history cap cut the report short. */
+  readonly truncatedAt?: string | null;
+}
+
+export function TotalsSlide({ view, pricedTopTokens = null, truncatedAt = null }: TotalsSlideProps): React.JSX.Element {
   const d = view.data;
   return (
     <SlideFrame view={view}>
@@ -12,6 +21,8 @@ export function TotalsSlide({ view }: { readonly view: View }): React.JSX.Elemen
           <div className="flex flex-col gap-3">
             <HeroNumber value={d.tradeCount} a11yLabel={d.hero} />
             <p className="text-body">{d.hero}</p>
+            {truncatedAt !== null ? <TruncatedNotice date={truncatedAt} /> : null}
+            {pricedTopTokens !== null ? <PartialNotice count={pricedTopTokens} /> : null}
           </div>
           <Spec>
             <Row label="Active days" value={d.activeDays} />

@@ -73,7 +73,7 @@ Priority 1 = generic, 2 = notable, 3 = rare or headline. Tone: roast (light teas
 | pnl-big-loss | behind by $10K+ | `pnl.totalUsd <= -10000` | The year cost about {loss} on paper. Plenty of wallets can say the same. | 3 | warm |
 | pnl-unrealized | most of the result is not sold yet | `pnl.unrealizedShare >= 0.6 && abs(pnl.totalUsd) >= 100` | Most of this number is still on paper. It keeps moving until you sell. | 2 | neutral |
 | pnl-beat-sol | trades beat holding SOL by $100+ | `pnl.vsSolUsd >= 100` | You beat plain old SOL by about {vsSol}. Your trading earned its keep. | 2 | warm |
-| pnl-lost-to-sol | holding SOL would have won by $100+ | `pnl.vsSolUsd <= -100` | Holding SOL and taking a walk would have earned {vsSol} more. Annoying, and useful. | 2 | roast |
+| pnl-lost-to-sol | holding SOL would have won by $100+ | `pnl.vsSolUsd <= -100` | Keeping that SOL until each sale would have left you {vsSol} better off. | 2 | roast |
 
 ### biggest-win
 

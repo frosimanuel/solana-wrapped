@@ -184,7 +184,7 @@
     "what-if": [
       {
         "id": "pnl-lost-to-sol",
-        "text": "Holding SOL and taking a walk would have earned $237.66 more. Annoying, and useful.",
+        "text": "Keeping that SOL until each sale would have left you $237.66 better off.",
         "tone": "roast",
         "priority": 2,
         "isFallback": false,

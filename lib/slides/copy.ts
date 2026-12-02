@@ -15,7 +15,7 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
   intro: {
     label: "Your year",
     headline: "Your Solana year, wrapped",
-    subline: "We read your public Solana trades and priced every token. Tap to see how it went.",
+    subline: "We read your public Solana trades and priced them with CoinGecko. Tap to see how it went.",
     drawer:
       "Your trades come from Solana, which is public for everyone. Prices come from CoinGecko's daily history, so every dollar figure is an estimate.",
     empty: "No trades found for this wallet in {period}. Try another wallet, or come back after your first trade.",
@@ -53,7 +53,7 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
     headline: "What if?",
     subline: "Tokens you sold and what they did next, and how you did against plain SOL.",
     drawer:
-      "For each token you sold, we look at its daily closing prices in the next 30 days. A climb shows what you missed, a fall shows what you dodged. We also compare each buy paid in SOL with holding SOL from the buy day, using SOL's daily price from CoinGecko.",
+      "For each token you sold, we look at its daily closing prices in the next 30 days. A climb shows what you missed, a fall shows what you dodged. We also compare each buy paid in SOL with holding that SOL until its sale, using SOL's daily price from CoinGecko.",
     empty: "Not enough priced trades for a what-if.",
     source: "Daily closing prices for the 30 days after you sold. CoinGecko daily prices.",
   },
@@ -62,7 +62,7 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
     headline: "How you compare",
     subline: "Your rank among active wallets we sampled, with the method shown.",
     drawer:
-      "We sampled active wallets from popular Solana trading pools on the date shown and measured each one the same way as yours. The full list and method are in the open-source repo. Profit only counts trades we could price.",
+      "We sampled active wallets from popular Solana trading pools on the date shown. We counted their trades with CoinGecko's wallet trades, which miss some bonding-curve swaps that yours include. The sorted numbers and the method are in the open-source repo. Profit only counts trades we could price.",
     empty: "We could not rank this wallet yet: too few trades to compare fairly.",
     source: "Ranked against {N} Solana wallets we sampled on {date} from CoinGecko pool trades.",
   },
@@ -89,6 +89,16 @@ export const WHAT_IF_PRICES_WITH_SOL = "Token and SOL/USD daily prices from Coin
 
 /** Result label on the card (audit #29): the number must say what it is. */
 export const RESULT_LABEL = "Your 2026 result, sold plus still held";
+
+/** Same label for a report cut short by a long history: it names the last day it covers (freeze review 5). */
+export function resultLabelThrough(date: string): string {
+  return `Your result through ${date}, sold plus still held`;
+}
+
+/** What-if window line for a truncated report: sales stop at the cut-off, prices run 30 days past each sale. */
+export function whatIfWindowTruncated(date: string): string {
+  return `Sales from January 1 to ${date}. Prices up to 30 days after each sale.`;
+}
 
 /** Rank is phrased "Top X%" only up to this X; above it a "top" would read as praise for a low rank. */
 export const TOP_PHRASE_MAX = 25;

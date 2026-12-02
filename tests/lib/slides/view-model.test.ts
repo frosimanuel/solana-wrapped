@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
 import wallet28Json from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
 import { hideUnrealPercentile } from "@/lib/report/demo";
+import { caveatsFor } from "@/lib/report/percentile/provenance";
 import { reportSchema, type Report } from "@/lib/report/types";
 import { rankText, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX } from "@/lib/slides/copy";
 import { toSlideViewModel, type SlideViewModel } from "@/lib/slides/view-model";
@@ -9,8 +10,38 @@ import { toSlideViewModel, type SlideViewModel } from "@/lib/slides/view-model";
 // Expected values below were derived by hand from the two committed fixtures (D-023 7-slide model),
 // never copied from the code's output. FKey: 14 trades, 3 active days, 6 tokens, 3 dead tokens.
 // 28K: 35 trades, 6 active days, 12 tokens, 5 dead tokens.
-const fkey: Report = reportSchema.parse(fkeyJson);
-const wallet28: Report = reportSchema.parse(wallet28Json);
+// The baked fixtures carry no percentile since D-036 (sample under 100: rank hidden). These tests pin how the deck
+// reads a real 300-wallet sample, so the sample section is put back here exactly as the 2026-12-02 bake had it.
+// The hidden case itself is covered in freeze-copy.test.ts.
+function withSample(json: unknown, percentile: number, bars: readonly { key: string; topPct: number }[]): Report {
+  const base = reportSchema.parse(json);
+  const section = {
+    kind: "percentile" as const,
+    provenance: { source: "coingecko" as const, endpoint: "data/percentile-sample.json", method: "ranked against 300 wallets (coingecko-wallet-trades-v1)", window: "Jan 1 2026 to 2026-12-02" },
+    metric: "Volume",
+    percentile,
+    sampleSize: 300,
+    method: "coingecko-wallet-trades-v1",
+    placeholder: false,
+    hidden: false,
+    collectedAt: "2026-12-02",
+  };
+  const sections: Report["sections"] = base.sections.filter((x) => x.kind !== "percentile");
+  const at = sections.findIndex((x) => x.kind === "counterfactual");
+  sections.splice(at === -1 ? sections.length : at + 1, 0, section);
+  return reportSchema.parse({ ...base, sections, extras: { ...base.extras, percentileBars: bars, percentileCollectedAt: "2026-12-02" } });
+}
+
+const fkey: Report = withSample(fkeyJson, 82, [
+  { key: "trades", topPct: 100 },
+  { key: "volume", topPct: 18 },
+  { key: "tokens", topPct: 97 },
+]);
+const wallet28: Report = withSample(wallet28Json, 83.66666666666667, [
+  { key: "trades", topPct: 99 },
+  { key: "volume", topPct: 16 },
+  { key: "tokens", topPct: 96 },
+]);
 
 const SLIDE_ORDER = ["intro", "totals", "trades", "graveyard", "what-if", "percentile", "card"];
 
@@ -132,7 +163,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
       hero: "Holding SOL instead would have beaten you by $237.66.",
       rangeLabel: "SOL since you started",
       yoursLabel: "Your result",
-      holdLabel: "Held SOL, from each buy day",
+      holdLabel: "Held SOL, each buy until its sale",
       solRange: "$118 to $72",
       solChange: "-39%",
       yours: "-$237.38",
@@ -190,7 +221,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
   it("what-if SOL hero never leans on the SOL move, which covers a longer window than the comparison", () => {
     const sol = whatIfData(vm).sol;
     expect(sol?.hero).not.toMatch(/fell|rose|%/);
-        expect(sol?.holdLabel).toContain("each buy day");
+        expect(sol?.holdLabel).toContain("until its sale");
   });
 
   it("percentile rows say 'Ahead of N%' unless the rank is a real compliment", () => {
@@ -230,8 +261,14 @@ describe("toSlideViewModel (FKey wallet)", () => {
   it("percentile drawer lists the sample's caveats in plain words, undercount and overstatement included", () => {
     const slide = vm.slides.find((s) => s.key === "percentile");
     const notes = (slide?.provenance.notes ?? []).join(" ");
-    expect(notes).toMatch(/undercounted/);
-    expect(notes).toMatch(/overstated/);
+    // The notes come from the committed sample. While it is under 100 wallets (D-036) it has none to show, and the slide
+    // must not borrow another sample's notes; once a real sample matches the report, they carry both directions of error.
+    const expected = caveatsFor("coingecko-wallet-trades-v1", 300).join(" ");
+    expect(notes).toBe(expected);
+    if (expected !== "") {
+      expect(notes).toMatch(/undercounted/);
+      expect(notes).toMatch(/overstated/);
+    }
   });
 
   it("card carries the labelled result and chips", () => {
