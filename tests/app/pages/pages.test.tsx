@@ -57,7 +57,7 @@ describe("landing page", () => {
   it("has the one-sentence pitch, the paste form, the demo link and the attribution", () => {
     render(<Home />);
     expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
-    expect(screen.getByLabelText(/wallet address/i)).toBeTruthy();
+    expect(screen.getByLabelText(/^solana wallet$/i)).toBeTruthy();
     expect(screen.getByRole("link", { name: /see an example wallet/i }).getAttribute("href")).toBe(EXAMPLE_WALLET_HREF);
     expect(screen.getByLabelText(ATTRIBUTION_TEXT)).toBeTruthy();
   });

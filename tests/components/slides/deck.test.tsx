@@ -7,12 +7,13 @@ import demoReport from "@/fixtures/report/demo-report.json";
 import { reportSchema } from "@/lib/report/types";
 import { slideExtrasSchema } from "@/lib/slides/extras";
 import { toSlideViewModel } from "@/lib/slides/view-model";
+import { SOL_PROVENANCE_LINE } from "@/lib/slides/copy";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 
 afterEach(cleanup);
 
 describe("Deck (demo wallet)", () => {
-  it("renders all 12 slides one by one, each with the attribution and a drawer trigger", () => {
+  it("renders all 7 slides one by one (D-023), each with the attribution and a drawer trigger", () => {
     const model = toSlideViewModel(reportSchema.parse(demoReport), slideExtrasSchema.parse(demoExtras));
     render(<Deck model={model} />);
     for (let i = 0; i < model.slides.length; i += 1) {
@@ -21,7 +22,7 @@ describe("Deck (demo wallet)", () => {
       expect(screen.getByTestId("slide-body").textContent?.length).toBeGreaterThan(0);
       fireEvent.keyDown(window, { key: "ArrowRight" });
     }
-    expect(model.slides).toHaveLength(12);
+    expect(model.slides.map((x) => x.key)).toEqual(["intro", "totals", "trades", "graveyard", "what-if", "percentile", "card"]);
   });
 
   function renderAt(key: string, extrasOverride: Record<string, unknown> = {}): void {
@@ -31,16 +32,22 @@ describe("Deck (demo wallet)", () => {
     for (let i = 0; i < index; i += 1) fireEvent.keyDown(window, { key: "ArrowRight" });
   }
 
-  it("shows the SOL provenance line on the SOL slide, visibly", () => {
-    renderAt("sol-story");
-    expect(screen.getByText("SOL/USD daily prices from CoinGecko")).toBeTruthy();
+  it("shows the SOL provenance line on the What if slide, visibly (D-018, sol-story merged into what-if by D-023)", () => {
+    renderAt("what-if");
+    // The line is now one sentence of the slide's source text, so match it as a substring of that text.
+    const lines = screen.getAllByText(/SOL\/USD daily prices from CoinGecko/).map((el) => el.textContent ?? "");
+    // One is the SOL comparison's own provenance line, verbatim; the other is the slide's source line containing it.
+    expect(lines).toContain(SOL_PROVENANCE_LINE);
+    expect(lines.length).toBe(2);
   });
 
-  it("never renders a Tips tile when tips are 0, and renders it when positive", () => {
-    renderAt("airdrops-and-fees", { fees: { usd: 84, sol: 0.42, failedCount: 12, tipsUsd: 0 } });
-    expect(screen.queryByText("Tips")).toBeNull();
+  it("never renders a tips stat, whether tips are 0 or positive (D-018 rule 2; the fees slide was cut by D-023)", () => {
+    renderAt("totals", { fees: { usd: 84, sol: 0.42, failedCount: 12, tipsUsd: 0 } });
+    expect(screen.queryByText(/tips/i)).toBeNull();
     cleanup();
-    renderAt("airdrops-and-fees", { fees: { usd: 84, sol: 0.42, failedCount: 12, tipsUsd: 75 } });
-    expect(screen.getByText("Tips")).toBeTruthy();
+    renderAt("totals", { fees: { usd: 84, sol: 0.42, failedCount: 12, tipsUsd: 75 } });
+    expect(screen.queryByText(/tips/i)).toBeNull();
+    // The fees line that does exist on this slide is still there, so the absence is not an empty render.
+    expect(screen.getByText(/12 failed transactions/)).toBeTruthy();
   });
 });

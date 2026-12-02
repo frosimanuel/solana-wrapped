@@ -72,7 +72,8 @@ describe("states wiring additions", () => {
 
   it("puts the Retry-After hint in the rate-limit action only", () => {
     render(<ErrorState error="rate-limit" period="2026" onAction={() => {}} retryAfterSeconds={42} />);
-    expect(screen.getByRole("button", { name: "Retry in 42 seconds" })).toBeTruthy();
+    const waiting = screen.getByRole("button", { name: "Try again in 42 seconds" }) as HTMLButtonElement;
+    expect(waiting.disabled).toBe(true);
     cleanup();
     render(<ErrorState error="unknown" period="2026" onAction={() => {}} retryAfterSeconds={42} />);
     expect(screen.getByRole("button", { name: ERROR_COPY.unknown.action })).toBeTruthy();

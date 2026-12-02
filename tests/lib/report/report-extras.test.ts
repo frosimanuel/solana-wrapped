@@ -29,14 +29,16 @@ describe("Report carries the slide extras", () => {
     expect(a.slides.map((s) => s.key)).toEqual(b.slides.map((s) => s.key));
   });
 
-  it("a hidden percentile section leaves the percentile slide empty", () => {
+  it("a hidden percentile section drops the percentile slide (D-023: a slide without data is skipped)", () => {
     const hidden = reportSchema.parse({
       ...demoReport,
       extras: { ...demoExtras, percentileBars: [] },
       sections: demoReport.sections.map((s) => (s.kind === "percentile" ? { ...s, hidden: true } : s)),
     });
     const vm = toSlideViewModel(hidden);
-    const slide = vm.slides.find((s) => s.key === "percentile");
-    expect(slide?.key === "percentile" && slide.data).toBeNull();
+    expect(vm.slides.find((s) => s.key === "percentile")).toBeUndefined();
+    // The visible demo keeps it, so the absence above comes from the hidden section.
+    const shown = toSlideViewModel(reportSchema.parse({ ...demoReport, extras: demoExtras }));
+    expect(shown.slides.some((s) => s.key === "percentile")).toBe(true);
   });
 });

@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 function submit(value: string): void {
-  fireEvent.change(screen.getByLabelText(/wallet address/i), { target: { value } });
+  fireEvent.change(screen.getByLabelText(/^solana wallet$/i), { target: { value } });
   fireEvent.click(screen.getByRole("button", { name: /show my year/i }));
 }
 
@@ -36,7 +36,7 @@ describe("LandingForm", () => {
     submit("hello");
     expect(push).not.toHaveBeenCalled();
     expect(screen.getByRole("alert").textContent).toBe("That is not a valid Solana address.");
-    expect(screen.getByLabelText(/wallet address/i).getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByLabelText(/^solana wallet$/i).getAttribute("aria-invalid")).toBe("true");
   });
 
   it("explains an Ethereum address and an empty field", () => {
