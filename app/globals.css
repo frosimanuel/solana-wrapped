@@ -191,3 +191,15 @@
     }
   }
 }
+
+/* Reduced motion: every animation and transition stops, whatever part or class starts it (docs/design/motion.md).
+   Elements land in their end state (the skeleton rule shows at full width, the sheet appears in place). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

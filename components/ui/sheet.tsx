@@ -35,7 +35,7 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="text-label self-start font-semibold uppercase underline decoration-1 underline-offset-4 hover:decoration-2">
+        <SheetPrimitive.Close className="text-label self-start font-semibold uppercase underline decoration-1 underline-offset-4 outline-none hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
           close
         </SheetPrimitive.Close>
       </SheetPrimitive.Content>
