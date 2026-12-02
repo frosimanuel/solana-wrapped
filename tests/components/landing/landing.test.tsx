@@ -47,13 +47,21 @@ describe("Landing", () => {
     expect(text).not.toContain("first wrapped");
   });
 
-  // LandingForm is owned by the wallet/slides lane; its own markup is checked there. Everything the landing places
-  // itself must carry no radius or shadow class.
-  it("places no rounded-* or shadow class outside the form", () => {
+  it("places no rounded-* or shadow class anywhere, form included", () => {
     const { container } = render(<Landing />);
-    const placed = Array.from(container.querySelectorAll("*")).filter((el) => el.closest("[data-slot=landing-form]") === null);
-    const offenders = placed.filter((el) => /(^|\s)(rounded(?!-none)|shadow)(-|\s|$)/.test(el.getAttribute("class") ?? ""));
+    const placed = Array.from(container.querySelectorAll("*"));
+    const offenders = placed.filter((el) => /(^|\s)(rounded(?!-none)|shadow(?!-none))(-|\s|$)/.test(el.getAttribute("class") ?? ""));
     expect(offenders.map((el) => el.outerHTML.slice(0, 80))).toEqual([]);
+  });
+
+  it("builds the form on the re-skinned parts, with no FORM_FIT child-selector workaround", async () => {
+    const { container } = render(<Landing />);
+    expect(container.querySelector("input[data-slot=input]")).not.toBeNull();
+    expect(container.querySelector("button[type=submit][data-slot=button]")).not.toBeNull();
+    const { readFileSync } = await import("node:fs");
+    const source = readFileSync("components/landing/Landing.tsx", "utf8");
+    expect(source).not.toContain("FORM_FIT");
+    expect(source).not.toMatch(/\[&_/);
   });
 
   it("uses no literal colors in landing sources", async () => {

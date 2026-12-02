@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input, InputLabel, InputMessage } from "@/components/ui/input";
 import { ConnectButton } from "@/components/wallet/ConnectButton";
 import { routeForAddress } from "@/components/wallet/address-display";
 import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 import { describeAddressError, parseWalletAddress } from "@/lib/solana/address";
-
-const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 export function LandingForm(): React.JSX.Element {
   const router = useRouter();
@@ -32,36 +32,35 @@ export function LandingForm(): React.JSX.Element {
 
   const hasError = error !== null;
   return (
-    <div className="flex w-full flex-col gap-6">
-      <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-3">
-        <label htmlFor={inputId} className="text-sm font-semibold">
-          Solana wallet
-        </label>
-        <input
-          id={inputId}
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          placeholder="Paste a wallet address"
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          aria-invalid={hasError}
-          aria-describedby={hasError ? errorId : undefined}
-          className={`min-h-12 w-full rounded-tile border border-line bg-surface px-3 font-mono text-sm text-text placeholder:text-text-muted ${FOCUS}`}
-        />
-        {hasError ? (
-          <p id={errorId} role="alert" className="text-sm text-loss">
-            {error}
-          </p>
-        ) : null}
-        <button type="submit" className={`min-h-12 rounded-button bg-text px-5 font-semibold text-bg ${FOCUS}`}>
+    <div className="flex w-full flex-col gap-4">
+      <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-2">
+        <InputLabel htmlFor={inputId}>Solana wallet</InputLabel>
+        <div>
+          <Input
+            id={inputId}
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            placeholder="Paste any address"
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            aria-invalid={hasError}
+            aria-describedby={hasError ? errorId : undefined}
+          />
+          {hasError ? (
+            <InputMessage id={errorId} role="alert">
+              {error}
+            </InputMessage>
+          ) : null}
+        </div>
+        <Button type="submit" className="mt-2 self-start">
           Show my year
-        </button>
+        </Button>
       </form>
       <ConnectButton />
-      <p className="text-sm text-text-2">
+      <p className="text-meta text-ink-2">
         No wallet at hand?{" "}
-        <Link href={EXAMPLE_WALLET_HREF} className={`text-text underline underline-offset-4 ${FOCUS}`}>
+        <Link href={EXAMPLE_WALLET_HREF} className="text-foreground underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
           See an example wallet
         </Link>
       </p>

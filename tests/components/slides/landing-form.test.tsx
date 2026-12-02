@@ -55,4 +55,31 @@ describe("LandingForm", () => {
     expect(screen.getByText("or connect a wallet")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Phantom" })).toBeTruthy();
   });
+
+  it("is built on Input and Button: hairline input, ink submit, no box, radius, mono or red", () => {
+    const { container } = render(<LandingForm />);
+    const input = screen.getByLabelText(/^solana wallet$/i);
+    expect(input.getAttribute("data-slot")).toBe("input");
+    const submit = screen.getByRole("button", { name: /show my year/i });
+    expect(submit.getAttribute("data-slot")).toBe("button");
+    expect(submit.getAttribute("data-variant")).toBe("default");
+    const classes = Array.from(container.querySelectorAll("*")).map((el) => el.getAttribute("class") ?? "").join(" ");
+    expect(classes).not.toMatch(/rounded-(tile|button|md|lg|xl)|border-line|bg-surface|font-mono|text-loss/);
+  });
+
+  it("shows the error as a meta line under the rule, tied to the input, never a red border", () => {
+    render(<LandingForm />);
+    submit("hello");
+    const alert = screen.getByRole("alert");
+    expect(alert.getAttribute("data-slot")).toBe("input-message");
+    const input = screen.getByLabelText(/^solana wallet$/i);
+    expect(input.getAttribute("aria-describedby")).toBe(alert.id);
+    expect(input.getAttribute("class") ?? "").not.toMatch(/red|loss|destructive/);
+  });
+
+  it("keeps the typed value after an error", () => {
+    render(<LandingForm />);
+    submit("hello");
+    expect((screen.getByLabelText(/^solana wallet$/i) as HTMLInputElement).value).toBe("hello");
+  });
 });
