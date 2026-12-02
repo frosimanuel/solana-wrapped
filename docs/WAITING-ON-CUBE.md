@@ -75,7 +75,8 @@ Ready when: the next push is live on https://solana-wrapped-rosy.vercel.app (wal
 Ready when: README, video and deck are frozen (Dec 12). Draft in `docs/plans/submission.md`.
 - [ ] X handle; confirm the posts tag @coingecko_api and @superteam.
 - [ ] Team members and the named owner of the entry.
-- [ ] Demo video: ffmpeg rehearsal Dec 12, record Dec 13, unlisted YouTube; paste the URL into the draft.
+- [ ] Demo video: captions-only or your voiceover (script: `docs/plans/demo-video.md`); shot 13, the wallet click with a
+      throwaway wallet, or the paste fallback; the upload to YouTube (unlisted) and its URL in the draft.
 - [ ] Prize wallet or payout details if the form asks.
 - [ ] CoinGecko account email for the winners' private form.
 - [ ] Anything personal to add to or remove from the draft text.
@@ -83,4 +84,6 @@ Ready when: README, video and deck are frozen (Dec 12). Draft in `docs/plans/sub
 ## Tooling
 Ready when: any interactive session.
 - [ ] gstack upgrade (`/gstack-upgrade`) in an interactive session.
+- [ ] Trust this repo for `/verify`: `~/.claude/skills/gstack/bin/gstack-checks trust` (it runs `pnpm typecheck`, `lint`,
+      `build` and the tests). Until then the orchestrator runs those commands directly.
 - [ ] D-013, D-014, D-015 override if you disagree with any answer (D-015 changed the attribution text).

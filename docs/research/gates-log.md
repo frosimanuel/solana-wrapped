@@ -205,3 +205,19 @@ Per-file call sites under `tests/`, `7d2fc15` to `97d75f3`: 923 to 945 (+22, mat
 `missing-key` 0 to 8, `landing-og` 0 to 5, `baked-wallets` 0 to 4, `coingecko-mark` 0 to 2 (all new), `report-runner`
 11 to 12, `story-shell` 7 to 8, `report-client` 14 to 15. No file lost tests. The light lockup's sha256 on disk
 (`73dc208d...3a531a2`) matches the brand kit record in `coingecko-brand-kit.md`.
+
+## 2026-12-02, commit `83ec36b` (orchestrator, export of HEAD)
+Pushed together, 20 commits after `97d75f3`: lanes 22, 23 (with the fold follow-up), 24, 25, and the text phases of lanes
+8 and 10. Gates on a `git archive` export of `83ec36b`, main checkout's `node_modules`. The gstack `/verify` runner did not
+run: it needs cube's `gstack-checks trust` (`docs/WAITING-ON-CUBE.md`, Tooling); the same commands ran directly.
+
+| Gate | Command | Result |
+|---|---|---|
+| typecheck | `tsc --noEmit -p tsconfig.json` | exit 0 |
+| tests | `vitest run` | exit 0, 119 files, 1209 tests: 1207 passed, 2 expected failures |
+| lint | `eslint .` | exit 0 |
+| secrets | `scripts/secret-scan.sh` | exit 0, clean (513 tree files, 183 commits, 227 build files, 20 production resources) |
+| deploy | Vercel status for `83ec36b` | success |
+| production | `scripts/check-prod-honesty.sh` / `pnpm smoke:prod` | exit 0, 17 PASS / exit 0, 10/10 |
+
+Per-file call sites under `tests/`, `97d75f3` to `83ec36b`: 945 in 107 files to 983 in 109 files. No file lost tests.

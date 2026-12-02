@@ -5,19 +5,15 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Live at `97d75f3` (Dec 2, ~13:50 UTC).** Wave A is live. Gates on an export of HEAD: tsc 0, vitest 117 files / 1167
-passed / 2 expected failures, eslint 0; Vercel success; honesty 14 PASS; `smoke:prod` 10/10 (`docs/research/gates-log.md`).
-Lanes 9 (freeze review), 12 (secret pre-scan), 19 (style exit gate, scrollable slides, light lockup), 20 (judge first run)
-and 21 (D-035 baked default, missing-key error, landing OG) are in it. The freeze review scored 30/50 (CoinGecko judge) and
-27/50 (consumer judge), "not ready to record", and lists ten must-fix items.
-**Local only, not pushed (14 commits after `97d75f3`):** lanes 22 `percentile-dust-rule` (59 wallets left, rank hidden),
-23 `freeze-copy`, 24 `landing-cta`, 25 `docs-claims`. Gates on an export of `a3d28f0`: tsc 0, vitest 119 files / 1203
-passed / 2 expected failures, eslint 0; `bd4c3f6` after it adds images only. Until the push, production still shows
-the misleading rank; the top-up that brings a rank back waits on cube.
-**Running (14:05 UTC):** lane 23 follow-up (at 375x812 the mihao card slide hid the result and the Share button, and
-slide 2 cut its punchline); lane 8 README text; lane 10 video script text. The README screenshots and the video
-rehearsal wait for the push.
-**Next:** gates on an export of HEAD, push, production checks, then phase 2 of lanes 8 and 10, then lane 11.
+**Live at `83ec36b` (Dec 2, ~14:14 UTC).** The fix wave is on production. Gates on an export of HEAD: tsc 0, vitest 119
+files / 1207 passed / 2 expected failures, eslint 0; Vercel success; honesty 17 PASS (first run of the per-wallet
+small-sample rank check); `smoke:prod` 10/10; secret scan clean (`docs/research/gates-log.md`). In it: lanes 22
+`percentile-dust-rule` (59 wallets left, rank hidden; the top-up that brings it back waits on cube), 23 `freeze-copy`
+with its fold follow-up, 24 `landing-cta`, 25 `docs-claims`, and the README and video-script text of lanes 8 and 10.
+**Running (14:20 UTC):** lane 8 phase 2 (README corrections, production screenshots) and lane 10 phase 2 (timed rehearsal
+on production).
+**Next:** review both, then lane 11 `video-record` (captions-only cut; voice and upload are cube's), then the reruns on the
+commit that will be submitted.
 
 ## Before `97d75f3`
 **Live at `7d2fc15` (Dec 2, ~04:16 UTC).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc exit

@@ -61,9 +61,9 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 5 | `percentile-swap` | `sampler-run-300` reported with an artifact | sonnet |
 | 6 | `bake-demo-wallets` | lane 5 landed and `wallet-scout` committed | sonnet |
 | 7 | `docs-reconcile` | now | haiku |
-| 8 | `readme-screens` | running: text phase; screenshots after the fixes are live | sonnet |
+| 8 | `readme-screens` | phase 1 done `e9df1eb`; phase 2 running (screenshots from `83ec36b`) | sonnet |
 | 9 | `freeze-review` | done, `f7bddf3` (`docs/research/freeze-review.md`; must-fix list drives lanes 22 to 25) | opus |
-| 10 | `video-rehearsal` | running: script phase; rehearsal after the fixes are live | sonnet |
+| 10 | `video-rehearsal` | phase 1 done `c8ee022`; phase 2 running (rehearsal on `83ec36b`) | sonnet |
 | 11 | `video-record` | wave C: lanes 8 and 10 landed | sonnet |
 | 12 | `final-scan` | pre-scan done, `00378f9` (clean); again on the commit that will be submitted | sonnet |
 | 13 | `whatif-hierarchy` | done, `ab5cc37` | sonnet |
@@ -75,10 +75,10 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 19 | `style-exit-gate` | done, `97d75f3` (live; scroll fix, lockup plate, missing-key) | sonnet |
 | 20 | `judge-first-run` | done, `57cfa98` (`docs/research/first-run.md`) | sonnet |
 | 21 | `first-run-fixes` | done, `688271e` (live) | sonnet |
-| 22 | `percentile-dust-rule` | done, `3895a41` + `ee5a6fb` + `44afe31` (59 wallets recomputed from the raw log, RED without B4 confirmed by the orchestrator, ledger 6202) | sonnet |
-| 23 | `freeze-copy` | `2c81513` + `bd4c3f6` done; follow-up running (mihao fold at 375 on slide 2 and the card) | sonnet |
-| 24 | `landing-cta` | done, `ea89f66` (re-shot over CDP at a true 375; RED of its 3 tests confirmed by the orchestrator) | sonnet |
-| 25 | `docs-claims` | done, `74f3d05` + `8978e6b` (call counts, SOL figure and 34 of 49 re-checked by the orchestrator) | sonnet |
+| 22 | `percentile-dust-rule` | done, live; `3895a41` + `ee5a6fb` + `44afe31` (59 wallets recomputed from the raw log, RED without B4 confirmed by the orchestrator, ledger 6202) | sonnet |
+| 23 | `freeze-copy` | done, `2c81513` + `bd4c3f6` + `8c6237c` + `1a35875` + `83ec36b` (live) | sonnet |
+| 24 | `landing-cta` | done, live; `ea89f66` (re-shot over CDP at a true 375; RED of its 3 tests confirmed by the orchestrator) | sonnet |
+| 25 | `docs-claims` | done, live; `74f3d05` + `8978e6b` (call counts, SOL figure and 34 of 49 re-checked by the orchestrator) | sonnet |
 
 ---
 
