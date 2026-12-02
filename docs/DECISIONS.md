@@ -391,6 +391,18 @@ not finish; they are re-launched from the matching brief, never deleted or rever
 **Rules out.** Re-deriving decisions already in this file; starting a lane without a brief in the next-lanes format;
 reading subagent output files instead of their reports; the orchestrator grinding through volume itself.
 
+## D-029 · 2026-12-02 · The 3x "missed" line holds until the missed audit reports
+**Decision.** The scout criterion "missed: ratio at least 3x within 30 days" (`MISSED_MIN_RATIO = 3` in
+`scripts/scout-wallets.ts`) is not loosened to 1.5x/$50 yet, and no lead demo wallet is picked from the seller-first run.
+The `missed-audit` lane compares each seller-first wallet's discovery claim (2026 peak at least 3x the average sell price)
+with what the engine computed for the same sell, from cached data, and writes `docs/research/missed-audit.md`.
+**Why.** Discovery picks wallets that sold at least 3x under the peak, yet the engine finds no miss of 3x or more in any of
+them (best: 44S7, 1.8x, $76). That gap is either expected (the peak falls outside the 30-day `CF_WINDOW_DAYS` window, or
+discovery and the engine read different prices) or the engine under-detects the product's headline moment. Loosening the
+line first would hide a bug in the headline feature.
+**Rules out.** Changing `MISSED_MIN_RATIO`, `CF_WINDOW_DAYS` or the engine before the audit; lane 6 (`bake-demo-wallets`)
+baking a new lead wallet before this decision is revisited.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
