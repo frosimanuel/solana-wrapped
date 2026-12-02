@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SharingOffNotice } from "@/components/slides/states";
 import { useGetJobId, type GetJobId } from "@/components/slides/share-context";
 
@@ -35,6 +35,14 @@ export function ShareActions({ getJobId, fetchImpl, clipboard, origin, initially
   const contextGetJobId = useGetJobId();
   const resolveJobId = getJobId === undefined ? contextGetJobId : getJobId;
   const [phase, setPhase] = useState<Phase>(initiallyOff ? { kind: "off" } : { kind: "idle" });
+  const statusRef = useRef<HTMLDivElement>(null);
+  const hasAnswer = phase.kind === "ready" || phase.kind === "error";
+
+  // The card slide scrolls on a phone, and the answer to the tap renders under the fold there.
+  useEffect(() => {
+    if (!hasAnswer) return;
+    statusRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [hasAnswer]);
 
   if (phase.kind === "off") return <SharingOffNotice />;
   if (resolveJobId === null) return null;
@@ -92,7 +100,7 @@ export function ShareActions({ getJobId, fetchImpl, clipboard, origin, initially
           </a>
         ) : null}
       </div>
-      <div role="status" aria-live="polite" className="flex flex-col gap-2 text-meta text-text-2">
+      <div ref={statusRef} role="status" aria-live="polite" className="flex scroll-mb-4 flex-col gap-2 text-meta text-text-2">
         {phase.kind === "ready" && phase.copied ? <p>Link copied.</p> : null}
         {phase.kind === "ready" && !phase.copied ? (
           <>

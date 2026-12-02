@@ -69,6 +69,53 @@ describe("ShareActions", () => {
   });
 });
 
+describe("the answer to a tap on Share is brought into view", () => {
+  // jsdom has no layout and no scrollIntoView, so the test pins the call: the card slide scrolls at 375x812 and the
+  // status line used to land under the footer (video rehearsal, problem 1).
+  const original = Object.getOwnPropertyDescriptor(Element.prototype, "scrollIntoView");
+  const scrollIntoView = vi.fn(function (this: Element, _options?: ScrollIntoViewOptions): string {
+    return this.textContent ?? "";
+  });
+
+  function renderAndShare(fetchImpl: typeof fetch, clipboard: { readonly writeText: (text: string) => Promise<void> } | null): void {
+    scrollIntoView.mockClear();
+    Object.defineProperty(Element.prototype, "scrollIntoView", { configurable: true, value: scrollIntoView });
+    render(<ShareActions getJobId={getJobId} fetchImpl={fetchImpl} clipboard={clipboard} origin="https://wrapped.test" />);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+  }
+
+  afterEach(() => {
+    if (original === undefined) {
+      Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+    } else {
+      Object.defineProperty(Element.prototype, "scrollIntoView", original);
+    }
+  });
+
+  it("scrolls to the copied line", async () => {
+    renderAndShare(vi.fn(async () => response({ shareId: "abc123" })) as unknown as typeof fetch, { writeText: async () => {} });
+    await screen.findByText("Link copied.");
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
+    expect(scrollIntoView.mock.results[0]?.value).toBe("Link copied.");
+  });
+
+  it("scrolls to the link field when the clipboard is missing", async () => {
+    renderAndShare(vi.fn(async () => response({ shareId: "abc123" })) as unknown as typeof fetch, null);
+    await screen.findByLabelText("Share link");
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+    expect(scrollIntoView.mock.results[0]?.value).toContain("Copy this link");
+  });
+
+  it("scrolls to the error line", async () => {
+    renderAndShare(vi.fn(async () => response({ error: { code: "INTERNAL_ERROR", message: "x" } }, 500)) as unknown as typeof fetch, null);
+    await screen.findByText(/could not make a link/);
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+    expect(scrollIntoView.mock.results[0]?.value).toContain("could not make a link");
+  });
+});
+
 describe("the sharing-off notice promises only what renders", () => {
   it("pins the text and renders no download element beside it", () => {
     expect(SHARING_OFF_NOTICE).toBe("Sharing is off right now, so there is no link to copy. Take a screenshot of this slide to keep it.");
