@@ -61,17 +61,18 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 5 | `percentile-swap` | `sampler-run-300` reported with an artifact | sonnet |
 | 6 | `bake-demo-wallets` | lane 5 landed and `wallet-scout` committed | sonnet |
 | 7 | `docs-reconcile` | now | haiku |
-| 8 | `readme-screens` | Dec 7, lanes 3 and 6 deployed, `readme-refresh` committed | sonnet |
-| 9 | `freeze-review` | Dec 11, after the freeze re-bake | opus |
-| 10 | `video-rehearsal` | Dec 12 | sonnet |
-| 11 | `video-record` | Dec 13 | sonnet |
-| 12 | `final-scan` | Dec 14, on the commit that will be submitted | sonnet |
+| 8 | `readme-screens` | wave B: wave A fixes live (D-034) | sonnet |
+| 9 | `freeze-review` | wave A, running since Dec 2 13:30 UTC | opus |
+| 10 | `video-rehearsal` | wave B: wave A fixes live | sonnet |
+| 11 | `video-record` | wave C: lanes 8 and 10 landed | sonnet |
+| 12 | `final-scan` | pre-scan in wave A, running; again on the commit that will be submitted | sonnet |
 | 13 | `whatif-hierarchy` | done, `ab5cc37` | sonnet |
 | 14 | `deck-type-scale` | done, `1cec598` (live) | sonnet |
 | 15 | `sol-punchline-rerender` | done, `daa851b` (live) | sonnet |
 | 16 | `deck-copy-polish` | done, `7d2fc15` (live) | sonnet |
 | 17 | `ux-flows-leftovers` | done, `e8e1b89` (live) | haiku |
 | 18 | `why-both-per-stage` | done, `081a0b8` `9c4d037` `f04473b` (live) | sonnet |
+| 19 | `style-exit-gate` | wave A, running since Dec 2 13:30 UTC | sonnet |
 
 ---
 
@@ -718,7 +719,7 @@ Under 300 words:
 ### Model
 sonnet.
 
-## Shared rules block for lanes 16 to 18 (paste verbatim)
+## Shared rules block for lanes 16 to 19 (paste verbatim)
 Never commit API keys; load keys with `set -a; source .env; set +a` and never print, log or write them; never
 `cat .env`; never run `git checkout/restore/mv/stash/reset/rebase`; commit only owned paths with
 `git add <paths>`, never `-A`; never push; partial work commits as `wip(<lane>):` with what remains in the body;
@@ -853,3 +854,39 @@ spent; gates.
 
 ### Model
 sonnet.
+
+## Lane 19: `style-exit-gate`
+
+Added by the Opus orchestrator on Dec 2 (D-034). Lane 16 changed sizes and copy and did not run the last step of cube's
+front-end method on its screenshots.
+
+### Goal
+1. **The exit loop.** For the landing, each of the 7 slides, the share page and the error and loading states, at
+   375x812 and 1280x800: list five things in the screenshot a default shadcn page also has, fix each, shoot again, and
+   repeat until the list is empty. Use the three baked wallets (mihao leads). Write the rounds, with what was found and
+   fixed and what is left on purpose with its style.md line, in `docs/design/exit-gate.md`.
+2. **The logo plate.** style.md (Banned, last item) puts the lockup on a small paper plate on inverted slides. Today it
+   sits bare on ink on the card slide and on an ink plate on the paper what-if slide. Find the component, make both
+   match the rule with an official file from `public/brand/` or the kit listed in
+   `docs/research/coingecko-brand-kit.md`. Never recolor or edit a logo. If the brand kit and style.md disagree, the
+   brand kit wins: say so, do what the kit says and quote both lines in the report.
+
+### Owned paths
+`components/**`, `app/**/*.tsx`, `app/globals.css`, `public/brand/**` (adding official files only), `tests/components/**`,
+`docs/design/exit-gate.md`, `docs/media/screens/*.png` except `readme-*.png`.
+
+### Rules
+The shared rules block above. No provider calls. Copy, numbers, `lib/**`, fixtures and `docs/design/style.md` are
+read-only: report a problem there, do not fix it. Every visual change keeps the existing tests green and adds one where
+a rule can be tested. The share card image (`lib/card/**`) is read-only too.
+
+### Gates
+`pnpm typecheck` and `pnpm test` separately, eslint on changed files, with pwd and branch; screenshots re-shot for every
+screen that changed and looked at, not just written.
+
+### Report format
+Under 300 words: commit hash, rounds run, what changed per screen, what is left on purpose, the plate decision with the
+two quoted lines, gates, anything seen outside scope.
+
+### Model
+sonnet

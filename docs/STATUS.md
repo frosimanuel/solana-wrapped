@@ -1,11 +1,11 @@
 # Status
 
 Living tracker. The orchestrator updates it at the end of every turn that moved something.
-Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (04:45 UTC).
+Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (13:30 UTC).
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Live at `7d2fc15` (Dec 2, ~04:45 UTC).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc exit
+**Live at `7d2fc15` (Dec 2, ~04:16 UTC).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc exit
 0; vitest exit 0, 113 files, 1147 tests (1145 passed, 2 expected failures, both in `tests/lib/design/contrast.test.ts`),
 0 skipped; eslint exit 0. Vercel status for `7d2fc15` is success. `scripts/check-prod-honesty.sh` exits 0 (14 PASS);
 `pnpm smoke:prod` 10/10. The FKey demo job on production serves the new SOL punchline and no "if only I had waited" line.
@@ -19,8 +19,8 @@ Live since `1cec598`:
   diagnostics; measured on two cold reports, a multi-mint history endpoint removes 34 of 49 CoinGecko calls (69.4%),
   replacing the 47% to 91% estimate. Source: `docs/research/measurements/2026-12-02-run-l18-by-stage.jsonl`.
 - lane 17 `ux-flows-leftovers` (`e8e1b89`): ux-flows matches the code.
-Open from lane 16: the style.md "five default-shadcn things" pass was not run on its new screenshots; it goes to lane 9
-`freeze-review` together with the inverted-slide logo plate (style.md says paper plate on ink slides; the build puts the
+Open from lane 16: the style.md "five default-shadcn things" pass was not run on its new screenshots; it goes to lane 19
+`style-exit-gate` together with the inverted-slide logo plate (style.md says paper plate on ink slides; the build puts the
 white-wordmark lockup bare on ink and on an ink plate on paper).
 Fk42 engine re-check stays optional (after Dec 3 UTC).
 
@@ -43,23 +43,20 @@ Done and dropped from this list: `live-smoke` (why-both live figures `c91c77e`, 
 D-019 `afd7a41`, `92e5a8a`); `style-tokens` and the per-screen builders (`e6e292e`, landing `0644d88`, states `9afe568`,
 deck `ea13af6`, share page `f2e74fe`); `security-fixes` (`a78ae05`) and the redeploy (production live at `1cec598`,
 `scripts/check-prod-honesty.sh` 14 PASS); the sampler artifact (real 300-wallet sample swapped in `a75481d`).
-- [ ] Running now: lanes 16 `deck-copy-polish` (plus goal 5: the sharing-off notice promises a card download that
-      does not exist) and 18 `why-both-per-stage`; briefs in `docs/plans/next-lanes.md`. Lane 17 done (`e8e1b89`).
 - [x] `DAILY_HELIUS_CALL_BUDGET` is set on Vercel Production (the name shows in `vercel env ls production`, value not
       read; checked Dec 2). `BASE_URL=https://solana-wrapped-rosy.vercel.app pnpm smoke:prod` on `1cec598`: exit 0,
       10/10. cube can still change the value (`docs/WAITING-ON-CUBE.md`, Data).
-- [ ] Dec 3 or later: Fk42 engine re-check (optional, its 11-26 sells need to be 7 days old; lane 6 note in
-      `docs/plans/next-lanes.md`)
-- [ ] Dec 7: lane 8 `readme-screens` (production screenshots at 1280 and 375, remove every README `TODO`, Free-Helius
-      answer from `docs/WAITING-ON-CUBE.md`)
-- [ ] Dec 8: the full 1,000-wallet sampler run, only if cube starts AWS or says "run it local overnight"
-      (D-025, `docs/WAITING-ON-CUBE.md` Data); the 300-wallet sample is live meanwhile
-- [ ] Dec 10: cNFT stays out unless cube says "build it" (D-026; spike in `docs/research/cnft-spike.md`)
-- [ ] Dec 11: freeze. Lane 9 `freeze-review` (adversarial rescore, claims audit); `pnpm demo:rerender` if copy or
-      rounding changed (zero calls), `pnpm demo:bake` only if the data changed
-- [ ] Dec 12 to 13: lane 10 `video-rehearsal` then lane 11 `video-record` (`docs/plans/demo-video.md`); under 3 minutes
-- [ ] Dec 14: lane 12 `final-scan` (keys in tree and history, production honesty), then submit on Earn
-      (`docs/plans/submission.md`)
+Dates are latest-by dates (D-034); the waves below run as soon as their inputs exist.
+- [ ] Wave A, running: lane 9 `freeze-review` (opus, advises), lane 12 `final-scan` as a pre-scan, lane 19
+      `style-exit-gate`; briefs in `docs/plans/next-lanes.md`. Then fix lanes for what they find, gates, push.
+- [ ] Wave B, when the wave A fixes are live: lane 8 `readme-screens`, lane 10 `video-rehearsal`
+- [ ] Wave C: lane 11 `video-record`, under 3 minutes; voiceover and upload are cube's
+- [ ] Finish-map boxes still open (`docs/plans/2026-12-02-finish-map.md`): verify each, then tick with the commit
+- [ ] Dec 3 UTC or later: Fk42 engine re-check (optional, its 11-26 sells need to be 7 days old, D-030)
+- [ ] Only if cube starts AWS or says "run it local overnight": the 1,000-wallet sampler (D-025); the 300-wallet sample
+      is live meanwhile. cNFT stays out unless cube says "build it" (D-026)
+- [ ] On the commit that gets submitted: `final-scan` again, honesty, `smoke:prod`, full gates, `pnpm demo:rerender` if
+      copy or rounding changed; then cube submits on Earn (`docs/plans/submission.md`), latest Dec 14
 - [ ] gstack upgrade available (1.99.0.0 to 1.106.1.0); run `/gstack-upgrade` in an interactive session
 
 ## Waiting on cube

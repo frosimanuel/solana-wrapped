@@ -200,3 +200,10 @@ The session keeps the orchestrator role under D-028 and runs from the handoff fi
 First finding on taking over: the Vercel build for `b9dca3e` failed on the 17 type errors in
 `tests/lib/slides/view-model.test.ts` (`next build` typechecks every `*.ts` in the repo, tests included), so
 production still serves `edd78a3`.
+
+### 2026-12-02 (about 13:25 UTC) — Continue without waiting for the dates
+> seguí con lo que falta sin esperar a las fechas
+
+Context: everything left in `docs/STATUS.md` Next was scheduled by date (Dec 7 to Dec 14) after lanes 16 to 18 went live
+at `7d2fc15`. cube asks to go on with it now. D-034 records how the calendar changes. It does not authorize the
+outward-facing steps that stay cube's: submitting on Earn, uploading the video, posting on X, starting AWS.

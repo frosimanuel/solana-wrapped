@@ -168,19 +168,19 @@ not as a `sections[]` entry, so check which one the view-model reads before call
   are re-baked. Since `daa851b`, `pnpm demo:rerender` re-renders that text offline (zero calls, deterministic);
   a full `pnpm demo:bake` is only for changes to the data itself.
 
-## Update, Opus orchestrator session, Dec 2 ~04:45 UTC
+## Update, Opus orchestrator session, Dec 2 ~04:20 UTC
 - **Live at `7d2fc15`.** Gates on an export: tsc 0; vitest 0, 113 files, 1147 tests (1145 passed, 2 expected failures);
   eslint 0. Vercel success, honesty 14 PASS, smoke:prod 10/10. The FKey demo job on production serves the new copy.
 - Lanes 16, 17 and 18 are done and live. No lane is running.
 - The per-stage measurement behind the 69.4% figure is committed in
   `docs/research/measurements/2026-12-02-run-l18-by-stage.jsonl`. `credits.helius` in that record is a
   docs-rate estimate for `getTransactionsForAddress` only (12 pages x 10); parsed-events credits are not summed.
-- For lane 9 `freeze-review` (Dec 11), two open items:
+- For lane 19 `style-exit-gate`, two open items:
   - lane 16 did not run the style.md "five default-shadcn things" pass on its screenshots;
   - the inverted-slide logo plate differs from style.md (the build puts the white-wordmark lockup bare on ink, and on an
     ink plate on paper).
-- Next work is date-gated: lane 8 `readme-screens` (Dec 7), lane 9 (Dec 11, opus), lanes 10 and 11 video (Dec 12-13),
-  lane 12 `final-scan` (Dec 14). The optional Fk42 re-check can run after Dec 3 UTC. Cube-only items are in
+- Next work is no longer date-gated (D-034, VISION 13:25 UTC): waves A (9, 12 pre-scan, 19), B (8, 10), C (11), see
+  `docs/STATUS.md` Next. The optional Fk42 re-check can run after Dec 3 UTC. Cube-only items are in
   `docs/WAITING-ON-CUBE.md`.
 - Pitfall: a lane's own gate counts include whatever other lanes left uncommitted in the shared tree. Only the export
   count is authoritative; record that one.

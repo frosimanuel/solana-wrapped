@@ -451,6 +451,17 @@ Baked fixtures store rendered punchline text, so baking before the rounding and 
 The production path costs an estimated ≤250 CoinGecko and ≈90 Helius calls, inside the lane budget (1,500 / 300).
 **Rules out.** SIDOOR or SI as the lead; writing fixtures from a scratch script that production never runs.
 
+## D-034 · 2026-12-02 · Plan dates are latest-by dates; lanes start when their inputs exist
+**Decision.** The dates in the finish map and in `docs/plans/next-lanes.md` become latest-by dates. Remaining lanes run
+in three waves: A now (9 `freeze-review`, 12 `final-scan` as a pre-scan, 19 `style-exit-gate`); B when the wave A fixes
+are live (8 `readme-screens`, 10 `video-rehearsal`); C after B (11 `video-record`). Whatever is tied to the submitted
+commit (final-scan, the honesty script, `smoke:prod`, full gates, an optional re-bake) is rerun on that commit.
+**Why.** VISION 2026-12-02 13:25 UTC. The dates were scheduling; only the inputs order the lanes: README screenshots
+and video must show the final UI, so they follow the review fixes. An early scan finds problems while they are cheap.
+**Rules out.** Waiting for a date with inputs ready. Treating an early scan or video as final if the product changes
+afterwards. Still blocked, not by the plan: Fk42 until Dec 3 UTC (D-030), the 1,000-wallet sampler and cNFT (cube,
+D-025, D-026), the Earn submission, the video upload and the X post (cube).
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
