@@ -78,3 +78,19 @@ Against `06ccbfa`: two more files (`tests/components/slides/deck-shell-fix.test.
 `tests/lib/report/pricing/missed-audit.test.ts`) and 15 more tests. Per-file counts on the modified files, before to
 after: `pages.test.tsx` 6 to 7, `deck.test.tsx` 3 to 7, `states.test.tsx` 18 to 18, `ConnectButton.test.tsx` 6 to 7,
 `view-model.test.ts` 33 to 36. No suite was removed and no file lost tests.
+
+## 2026-12-02, commit `e3dd9fd` (orchestrator, export of HEAD)
+`git archive e3dd9fd` into the scratchpad, `node_modules` linked, gates under `lockf -k /tmp/orca-heavy.lock`.
+
+| Gate | Command | Exit | Result |
+|---|---|---|---|
+| typecheck | `tsc --noEmit -p tsconfig.json` | 0 | 0 errors |
+| tests | `vitest run` | 0 | 105 files, 985 tests: 983 passed, 2 expected failures (`tests/lib/design/contrast.test.ts`), 0 skipped |
+| lint | `eslint .` | 0 | clean |
+| deploy | Vercel status for `e3dd9fd` | success | Ready |
+| production | `scripts/check-prod-honesty.sh` | 0 | 0 failed checks |
+
+Against `f7fcf33`: one more file (`tests/lib/report/stages/pipeline-choose-mints.test.ts`, 0 to 4) and 4 more tests.
+`tests/lib/report/pricing/missed-audit.test.ts` stays at 1 test, flipped from `it.fails` to `it` (expected failures
+3 to 2). No other test file changed; no suite lost tests. Targeted re-run in the main checkout: those two files,
+5 passed.
