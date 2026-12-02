@@ -1,0 +1,66 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/components/wallet/WalletProvider", () => ({
+  useWallet: () => ({ wallets: [], address: null, connect: vi.fn(), disconnect: vi.fn(), error: null }),
+}));
+
+import { Landing } from "@/components/landing/Landing";
+import {
+  ATTRIBUTION_LOGO_ALT,
+  ATTRIBUTION_LOGO_SRC,
+  ATTRIBUTION_TEXT,
+  ATTRIBUTION_URL,
+} from "@/lib/content/attribution";
+import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
+
+afterEach(cleanup);
+
+describe("Landing", () => {
+  it("has one headline and exactly one primary (submit) action", () => {
+    const { container } = render(<Landing />);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(container.querySelectorAll("button[type=submit]")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: /show my year/i })).toBeTruthy();
+  });
+
+  it("links the CoinGecko attribution with the logo, from the shared constants", () => {
+    render(<Landing />);
+    const link = screen.getByLabelText(ATTRIBUTION_TEXT);
+    expect(link.getAttribute("href")).toBe(ATTRIBUTION_URL);
+    const logo = screen.getByAltText(ATTRIBUTION_LOGO_ALT);
+    expect(logo.getAttribute("src")).toBe(ATTRIBUTION_LOGO_SRC);
+    expect(link.contains(logo)).toBe(true);
+  });
+
+  it("offers the example wallet as a word link", () => {
+    render(<Landing />);
+    expect(screen.getByRole("link", { name: /example/i }).getAttribute("href")).toBe(EXAMPLE_WALLET_HREF);
+  });
+
+  it("never says Spotify or first Wrapped", () => {
+    const { container } = render(<Landing />);
+    const text = (container.textContent ?? "").toLowerCase();
+    expect(text).not.toContain("spotify");
+    expect(text).not.toContain("first wrapped");
+  });
+
+  // LandingForm is owned by the wallet/slides lane; its own markup is checked there. Everything the landing places
+  // itself must carry no radius or shadow class.
+  it("places no rounded-* or shadow class outside the form", () => {
+    const { container } = render(<Landing />);
+    const placed = Array.from(container.querySelectorAll("*")).filter((el) => el.closest("[data-slot=landing-form]") === null);
+    const offenders = placed.filter((el) => /(^|\s)(rounded(?!-none)|shadow)(-|\s|$)/.test(el.getAttribute("class") ?? ""));
+    expect(offenders.map((el) => el.outerHTML.slice(0, 80))).toEqual([]);
+  });
+
+  it("uses no literal colors in landing sources", async () => {
+    const { readFileSync } = await import("node:fs");
+    for (const file of ["Landing.tsx", "Attribution.tsx"]) {
+      const source = readFileSync(`components/landing/${file}`, "utf8");
+      expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgb\(|\bhsl\(/);
+    }
+  });
+});
