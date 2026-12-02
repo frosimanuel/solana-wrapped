@@ -80,23 +80,27 @@ describe("share page", () => {
     expect(meta.robots).toMatchObject({ index: false });
   });
 
-  it("renders the card image, a word to open the full report, a word to make your own, and the real retention", async () => {
+  it("renders the card image, the one block action, the demo link, the own-wallet sentence and the real retention", async () => {
     loadSharePayload.mockResolvedValue(PAYLOAD);
     render(await SharePage({ params: Promise.resolve({ shareId: "abc" }) }));
     expect(screen.getByAltText(buildCardModel(PAYLOAD).alt).getAttribute("src")).toBe("/s/abc/opengraph-image");
-    expect(screen.getByRole("link", { name: /open the full report/i }).getAttribute("href")).toBe(`/w/${PAYLOAD.address}`);
-    expect(screen.getByRole("link", { name: /see your year/i }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: /make yours/i }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: /see a demo/i }).getAttribute("href")).toBe(EXAMPLE_WALLET_HREF);
+    expect(screen.getByText("Paste any Solana address to see your own. No wallet connection needed.")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /open the full report/i })).toBeNull();
     expect(screen.getByLabelText(ATTRIBUTION_TEXT)).toBeTruthy();
     expect(screen.getByText(/works for 90 days/)).toBeTruthy();
     expect(screen.getByText(/kept 7 days/)).toBeTruthy();
     expect(screen.queryByText(/nothing was stored/i)).toBeNull();
   });
 
-  it("renders the not-found message and still offers the link", async () => {
+  it("renders the gone state with make yours and the demo link, and no retention note", async () => {
     loadSharePayload.mockResolvedValue(null);
     render(await SharePage({ params: Promise.resolve({ shareId: "nope" }) }));
-    expect(screen.getByText("We could not find that card")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /see your year/i })).toBeTruthy();
+    expect(screen.getByText("That card is gone.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /make yours/i }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: /see a demo/i }).getAttribute("href")).toBe(EXAMPLE_WALLET_HREF);
+    expect(screen.queryByText(/works for 90 days/)).toBeNull();
     expect(screen.queryByRole("link", { name: /open the full report/i })).toBeNull();
   });
 });

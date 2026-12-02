@@ -7,6 +7,7 @@ import { loadSharePayload } from "@/lib/card/load";
 import { buildCardModel, type CardModel } from "@/lib/card/model";
 import { SHARE_DAYS, retentionCopy } from "@/lib/card/retention";
 import { fontVariables } from "@/lib/slides/fonts";
+import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 
 interface PageProps {
   readonly params: Promise<{ shareId: string }>;
@@ -36,6 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 const EXPLAINER = "A year of one Solana wallet's trading: what it sold, what it missed, what died.";
+const OWN_COPY = "Paste any Solana address to see your own. No wallet connection needed.";
 const GONE_COPY = `The link may be mistyped, or it is older than ${SHARE_DAYS} days. Share links last ${SHARE_DAYS} days, then they are deleted.`;
 
 export default async function SharePage({ params }: PageProps): Promise<React.JSX.Element> {
@@ -69,8 +71,12 @@ export default async function SharePage({ params }: PageProps): Promise<React.JS
       )}
 
       <div className="flex flex-col gap-6">
+        {model === null ? null : <p className="text-body">{OWN_COPY}</p>}
         <Button asChild className="w-fit">
           <Link href="/">Make yours</Link>
+        </Button>
+        <Button asChild variant="link" size="default" className="w-fit">
+          <Link href={EXAMPLE_WALLET_HREF}>See a demo</Link>
         </Button>
         {model === null ? null : <p className="max-w-[56ch] text-meta text-ink-2">{retentionCopy()}</p>}
       </div>
