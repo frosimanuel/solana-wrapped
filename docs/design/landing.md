@@ -28,18 +28,14 @@ At 1280 the space right of the form and between the form and the folio stays emp
 
 ## Changes needed in `LandingForm.tsx` and `ConnectButton.tsx` (not made, other lanes own them)
 
-The landing fits the form's markup from outside with `FORM_FIT` in `Landing.tsx` (arbitrary child selectors).
-Delete `FORM_FIT` once the form carries these itself:
+No workaround exists. `Landing.tsx` does not restyle the form from outside: `FORM_FIT` was removed, and `grep -rn FORM_FIT components app` finds nothing (2026-12-01). The form carries its own styles through the shared `Input`, `InputLabel` and `Button` primitives, as built:
 
-- `LandingForm.tsx` label: `text-sm font-semibold` becomes the label style (`labelClass` from `components/ui/label-style.ts`).
-- `LandingForm.tsx` input: drop `rounded-tile border border-line bg-surface px-3 font-mono text-sm`; use
-  `border-0 border-b border-rule bg-transparent px-0 text-body` (no box, no mono, body size).
-- `LandingForm.tsx` submit: drop `rounded-button`, `px-5`; use `self-start px-6` (not full width, padding 24).
-  Better, use `Button` from `components/ui/button.tsx` and `Input` from `components/ui/input.tsx`.
-- `LandingForm.tsx` error line: `text-loss` maps to ink already; keep as is.
-- Any `rounded-*` class left in the form or in `ConnectButton.tsx` fails nothing in the landing test (it skips
-  the form), but should go for consistency; the test scans only landing-placed markup.
-- `pages.test.tsx` (other lane) still looks for "try the demo" with `DEMO_HREF`; the form links to the example wallet.
+- Label: `InputLabel` (`components/ui/input.tsx:24-26`) uses the label style (`labelClass`) in ink-2.
+- Input: `Input` (`components/ui/input.tsx:7-22`) is a hairline rule under the text: no box, no mono, body size, `h-12`, 2px ink rule on focus and when invalid. Placeholder "Paste any address".
+- Submit: `Button` with `mt-2 self-start` (`LandingForm.tsx:56-58`), so it is not full width.
+- Error line: `InputMessage` (`components/ui/input.tsx:28-31`), meta size in ink-2, `role="alert"`, no icon, no red border.
+- Example link: "See an example wallet" under the connect control (`LandingForm.tsx:61-66`).
+- `tests/app/pages/pages.test.tsx:65` checks the link name "See an example wallet" and its `href` (`EXAMPLE_WALLET_HREF`).
 
 ## Loop rounds (shots at 375x812 and 1280x800, headless Chrome)
 
@@ -47,8 +43,8 @@ Round 0, the old page (read from source, `app/page.tsx` before this lane): cente
 heading, two stacked full-width buttons look, boxed input, centered footer. Replaced wholesale.
 
 Round 1, first build. Five things a default shadcn page also has:
-1. Boxed input with a border all round (form markup). Fixed with `FORM_FIT`: hairline rule only.
-2. Full-width submit button. Fixed: `self-start`, 24px padding.
+1. Boxed input with a border all round (form markup). Fixed in the form: the shared `Input` is a hairline rule only.
+2. Full-width submit button. Fixed: `self-start` on the `Button` (`LandingForm.tsx:56`).
 3. Mixed-case bold "Solana wallet" label in a small default size. Fixed: label style.
 4. Mono placeholder text in the input (default `font-mono` on inputs). Fixed: body size, one face.
 5. Footer row clipped below the fold at 375 (stacked sections with default `py-12` gaps). Fixed: gaps from the

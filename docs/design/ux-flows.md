@@ -20,7 +20,7 @@ Rules that apply everywhere:
 
 ### 1.1 The whole journey in ten lines
 
-1. Landing `/`: one input, one primary button "Show my year", secondary links "Connect a wallet" and "Try the demo".
+1. Landing `/`: one input, one primary button "Show my year", secondary links "Connect a wallet" and "See an example wallet".
 2. Paste an address (or connect a wallet) and submit; the browser goes to `/w/<address>`.
 3. The page first asks for a finished report from cache (`GET /api/report/<address>`); a hit skips loading entirely.
 4. On a miss: `POST /api/report/start` returns a job id, then `POST /api/report/<id>/step` repeats until done (six stages).
@@ -32,8 +32,8 @@ Rules that apply everywhere:
 10. Any failure lands on one of thirteen error screens (section 3.3), each with a single recovery action.
 
 ### 1.2 Landing
-- Now: h1 "Your Solana year, wrapped", paragraph, `LandingForm`, footer with attribution and "For fun, not financial advice. Public on-chain data only." (`app/page.tsx:8-17`). Form: input labelled "Solana wallet address", placeholder "Paste any address", filled button "Show my year", then `ConnectButton`, then "Try the demo" link (`components/slides/LandingForm.tsx`).
-- Spec: keep. Add a "Paste" text button inside the input row (section 4.2). Order of focus: input, Paste, Show my year, Connect a wallet, Try the demo, attribution link.
+- Now: h1 "Your Solana year, wrapped", paragraph, `LandingForm`, footer with attribution and "For fun, not financial advice. Public on-chain data only." (`app/page.tsx:8-17`). Form: input labelled "Solana wallet address", placeholder "Paste any address", filled button "Show my year", then `ConnectButton`, then the link "See an example wallet" (`components/slides/LandingForm.tsx:61-66`).
+- Spec: keep. Add a "Paste" text button inside the input row (section 4.2). Order of focus: input, Paste, Show my year, Connect a wallet, See an example wallet, attribution link.
 - Spec: Show my year is the only filled button. Connect and Demo are outlined or text. No hero with two buttons (VISION front-end method).
 
 ### 1.3 Loading
@@ -115,11 +115,11 @@ Landing `/`; Report `/w/<address>` (loading, error, deck); Demo `/w/<DEMO_ADDRES
 | State | What the screen shows | Exact copy | The one action |
 |---|---|---|---|
 | Idle | Input, buttons | "Paste any address" placeholder | Show my year |
-| Typing, invalid (after blur or submit) | Inline error under input, `role="alert"`, text plus icon (not color alone) | see 4.1 | Fix the input (focus stays in it) |
+| Typing, invalid (after blur or submit) | Inline error under input, `role="alert"`, meta-size text under the rule, no icon | see 4.1 | Fix the input (focus stays in it) |
 | Clipboard paste denied | Nothing changes; the input gets focus | "Paste with Ctrl+V or long-press." shown for 4 s | Paste into the input |
 | Submitting | Button disabled, "Opening..." | | none |
 | No wallet | see 1.7 | | Paste address |
-| Demo | Link | "Try the demo" | Open demo |
+| Example wallet | Link under the connect control | "See an example wallet" | Open the example wallet |
 | Rate-limited, budget exhausted, too large | Surface on the report screen, not on landing (the check happens in `start`) | | |
 
 ### 3.2 Report screen states (loading and deck)
@@ -148,11 +148,11 @@ All error screens are `role="alert"`, show h1 "Your Solana year, wrapped", the a
 | NOT_A_WALLET_PROGRAM | 422 | not-a-wallet | same | same | Try again |
 | JOB_NOT_FOUND | 404 | job-expired | That report has expired | Reports are only kept for a short while. Start it again and it will be ready in about a minute. | Start again |
 | REPORT_NOT_READY | 409 | not-ready | Almost there | That report is not finished yet. Give it a moment and check again. | Check again |
-| RATE_LIMITED | 429 | rate-limit | We are a little busy | see below | see below |
-| BUDGET_EXHAUSTED | 429 | budget-exhausted | We hit today's data limit | New wallets are paused until tomorrow so we stay inside our data plan. Saved reports and the demo wallets still work. | Try the demo |
-| WALLET_TOO_LARGE | 422 | wallet-too-large | This wallet is too busy for us | This wallet has more activity than we can process right now. Your address is fine. Try the demo to see how a report looks. | Try the demo |
+| RATE_LIMITED | 429 | rate-limit | Too many reports from your connection | see below | see below |
+| BUDGET_EXHAUSTED | 429 | budget-exhausted | We hit today's data limit | New wallets are paused until tomorrow so we stay inside our data plan. Saved reports and the demo wallets still work. | Try an example wallet |
+| WALLET_TOO_LARGE | 422 | wallet-too-large | This wallet is too busy for us | This wallet has more activity than we can process right now. Your address is fine. Try the example wallet to see how a report looks. | Try an example wallet |
 | CACHE_UNAVAILABLE | 503 | busy | The service is busy right now | Too many people are using it at once. Your address is fine. Try again in a minute. | Try again |
-| JOBS_UNAVAILABLE | 503 | jobs-off | New reports are off here | This copy of the app has new reports switched off. Saved reports and the demo wallets still work. | Try the demo |
+| JOBS_UNAVAILABLE | 503 | jobs-off | New reports are off here | This copy of the app has new reports switched off. Saved reports and the demo wallets still work. | Try an example wallet |
 | INTERNAL_ERROR | 500 | unknown | Something went wrong on our side | We could not finish your report. Your address is fine. | Try again |
 | STAGE_FAILED, REPORT_INVALID (job state, `lib/report/job.ts:153-159, 189`; not in `ApiErrorCode`) | n/a | unknown (default) | same | same | Try again |
 | NETWORK (client only) | n/a | unknown | same | Spec: add case "offline": "You seem to be offline. Check your connection." | Try again |
@@ -162,7 +162,7 @@ All error screens are `role="alert"`, show h1 "Your Solana year, wrapped", the a
 Fixes required in the copy:
 - `unknown` body: delete "and nothing was stored" (false; jobs persist 24 h). Use "We could not finish your report. Your address is fine."
 - `job-expired` body "kept for a short while" is fine; say "for a day" only if Q2 confirms.
-- RATE_LIMITED: Now the action is "Retry in 60 seconds", enabled immediately (`states.tsx`). The limit is a fixed hourly window (10 starts and 120 steps per hour per IP; `Retry-After` can be about 60 minutes). Spec: if `Retry-After` is 90 s or less, show a disabled button "Retry in {N}s" counting down, enabled at zero (resumes the same job). If more than 90 s, body "You have used this connection's reports for the hour. You can try again in about {minutes} minutes." and the single action is "Try the demo". Never offer an enabled retry that will fail.
+- RATE_LIMITED, as built: the title is "Too many reports from your connection" (`lib/slides/copy.ts:154-158`). The wait is the Retry-After header, or `RATE_LIMIT_DEFAULT_WAIT_SECONDS` = 60 when the header is missing (`components/slides/states.tsx:35-40`). The limit is a fixed hourly window (10 starts and 120 steps per hour per IP; `Retry-After` can be about 60 minutes). When the wait is 90 s or less (`RATE_LIMIT_COUNTDOWN_MAX_SECONDS`, `copy.ts:212`), the button is disabled and reads "Retry in {N}s" (`RATE_LIMIT_RETRY_LABEL`, `copy.ts:222`) until the countdown reaches zero, then reads "Try again"; it resumes the same job (`ReportRunner.tsx:112-113`). A secondary outline button "Try an example wallet" sits beside it (`states.tsx`, `ErrorState`, from line 158). When the wait is longer than 90 s, the body is `RATE_LIMIT_LONG_COPY` ("You have used this connection's reports for the hour. You can try again in about {minutes} minutes."), there is no countdown, and the one button is "Try an example wallet" (`copy.ts:214-218`; `ReportRunner.tsx:98-101`). No enabled retry is offered that would fail straight away.
 - Demo wallets are exempt from the limiter and the breaker (`app/api/report/start/route.ts`), so the demo action never fails for these reasons.
 - `no-activity` and `missing-key` ErrorCases are dead code; delete them or wire them as in 3.2.
 
@@ -197,7 +197,7 @@ Spec (validate on blur and on submit, never per keystroke; trim whitespace and a
 | `.sol` name | "Names like name.sol are not supported yet. Paste the address." | new (open question Q5 if we want to support it) |
 | System accounts (`1111...`, token program, etc.) | Passes client validation; server returns NOT_A_WALLET_* later. Spec: block the well-known list client-side with "That is a system address, not a wallet." | new |
 
-Error presentation: text plus an icon, associated with the input via `aria-describedby`, `aria-invalid="true"` on the input, focus stays in the input.
+Error presentation: meta-size text under the rule, no icon, associated with the input via `aria-describedby`, `aria-invalid="true"` on the input, focus stays in the input (`components/ui/input.tsx:28-31`, `LandingForm.tsx:47-53`).
 
 ### 4.2 Paste from clipboard
 - Spec: a text button "Paste" at the end of the input row (44 px). It calls `navigator.clipboard.readText()`; on success it fills the input and validates; on `NotAllowedError` or missing API it focuses the input and shows "Paste with Ctrl+V, or long-press the field." On iOS Safari the paste prompt appears; no error if the user declines.
