@@ -7,7 +7,7 @@ set -uo pipefail
 
 BASE="${BASE_URL:-https://solana-wrapped-rosy.vercel.app}"
 BASE="${BASE%/}"
-WALLETS=(FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND 28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K)
+WALLETS=(FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND 28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K 5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ)
 SHARE_404="smoke-unknown-0000"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
