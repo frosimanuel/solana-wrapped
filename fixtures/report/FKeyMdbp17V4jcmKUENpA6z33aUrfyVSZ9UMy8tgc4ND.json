@@ -1,0 +1,300 @@
+{
+  "address": "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND",
+  "year": 2026,
+  "generatedAt": "2026-12-02T01:00:36.552Z",
+  "sections": [
+    {
+      "kind": "totals",
+      "provenance": {
+        "source": "helius",
+        "endpoint": "getTransactionsForAddress",
+        "method": "moving-average cost basis",
+        "window": "Jan 1 2026 to 2026-12-02"
+      },
+      "tradeCount": 14,
+      "realizedPnlUsd": -214.68780314523963
+    },
+    {
+      "kind": "graveyard",
+      "provenance": {
+        "source": "coingecko",
+        "endpoint": "onchain/networks/solana/tokens/{mint}/ohlcv/day",
+        "method": "last day with volume",
+        "window": "Jan 1 2026 to 2026-12-02"
+      },
+      "tokens": [
+        {
+          "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM",
+          "symbol": "Art",
+          "deathDate": "2026-10-03"
+        },
+        {
+          "mint": "G14DVXfTwWgb3iHNi1225TZytasEve9hM9CtvQnvFT3w",
+          "symbol": "ÜBERCAT",
+          "deathDate": "2026-10-03"
+        },
+        {
+          "mint": "EP3eDfeZJpYYsNMFfvSLmXbjjJ7MdSRKWPJ3kBiGUaXu",
+          "symbol": "AI",
+          "deathDate": "2026-10-03"
+        }
+      ]
+    },
+    {
+      "kind": "percentile",
+      "provenance": {
+        "source": "coingecko",
+        "endpoint": "data/percentile-sample.json",
+        "method": "ranked against 20 wallets (placeholder)",
+        "window": "Jan 1 2026 to 2026-12-02"
+      },
+      "metric": "Volume",
+      "percentile": 20,
+      "sampleSize": 20,
+      "method": "placeholder",
+      "placeholder": true,
+      "hidden": false,
+      "collectedAt": "2026-12-01T00:00:00Z"
+    }
+  ],
+  "extras": {
+    "totals": {
+      "tokenCount": 6,
+      "volumeUsd": 914.7447577066322,
+      "activeDays": 3,
+      "topToken": {
+        "symbol": "Art",
+        "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
+      }
+    },
+    "busiest": {
+      "date": "2026-10-03",
+      "swaps": 7,
+      "volumeUsd": 439.64377515904846,
+      "busiestHourUtc": 13,
+      "topToken": {
+        "symbol": "Art",
+        "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
+      }
+    },
+    "loss": {
+      "token": {
+        "symbol": "AI",
+        "mint": "EP3eDfeZJpYYsNMFfvSLmXbjjJ7MdSRKWPJ3kBiGUaXu"
+      },
+      "boughtAt": "2026-10-03",
+      "soldAt": "2026-10-03",
+      "holdDays": 0,
+      "lossUsd": 59.089057007649075,
+      "realized": true
+    },
+    "counterfactuals": [],
+    "graveyardDetails": [
+      {
+        "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM",
+        "firstTradedAt": "2026-10-02",
+        "livedDays": 1
+      },
+      {
+        "mint": "G14DVXfTwWgb3iHNi1225TZytasEve9hM9CtvQnvFT3w",
+        "firstTradedAt": "2026-10-03",
+        "livedDays": 0
+      },
+      {
+        "mint": "EP3eDfeZJpYYsNMFfvSLmXbjjJ7MdSRKWPJ3kBiGUaXu",
+        "firstTradedAt": "2026-10-03",
+        "livedDays": 0
+      }
+    ],
+    "percentileBars": [
+      {
+        "key": "trades",
+        "topPct": 95
+      },
+      {
+        "key": "volume",
+        "topPct": 80
+      },
+      {
+        "key": "tokens",
+        "topPct": 83
+      }
+    ],
+    "percentileCollectedAt": "2026-12-01",
+    "fees": {
+      "usd": 0.11163079183552481,
+      "sol": 0.0011100000000000005,
+      "failedCount": 5,
+      "tipsUsd": 0
+    },
+    "solStory": {
+      "solFromUsd": 118.38176764361535,
+      "solToUsd": 72.41233049724302,
+      "yourResultUsd": -238.17288712284497,
+      "holdSolResultUsd": -225.8385196893494
+    },
+    "pnlTotalUsd": -238.17288712284497,
+    "pnlUnrealizedShare": 0.09860519499640687,
+    "coverage": {
+      "fallbackMode": false,
+      "sharingOff": false
+    }
+  },
+  "metrics": {
+    "totals.swaps": 14,
+    "totals.volumeUsd": 914.7447577066322,
+    "totals.activeDays": 3,
+    "busiest.swaps": 7,
+    "pnl.totalUsd": -238.17288712284497,
+    "pnl.unrealizedShare": 0.09860519499640687,
+    "pnl.vsSolUsd": -12.334367433495572,
+    "loss.exists": true,
+    "loss.usd": 59.089057007649075,
+    "counterfactual.sellCount": 0,
+    "counterfactual.missedUsd": 0,
+    "fees.usd": 0.11163079183552481,
+    "fees.failedCount": 5,
+    "graveyard.shortestLifeDays": 0,
+    "graveyard.longestLifeDays": 1,
+    "graveyard.deadCount": 3,
+    "percentile.bestTopPct": 80,
+    "percentile.tokens.topPct": 83
+  },
+  "punchlines": {
+    "intro": [],
+    "totals": [
+      {
+        "id": "fb-totals-4",
+        "text": "Your wallet kept a diary this year. We read it.",
+        "tone": "neutral",
+        "priority": 0,
+        "isFallback": true,
+        "pool": "totals"
+      }
+    ],
+    "busiest-day": [
+      {
+        "id": "st-few-days",
+        "text": "All your trading fit into 3 days. Short bursts, big energy.",
+        "tone": "warm",
+        "priority": 2,
+        "isFallback": false,
+        "pool": "streaks"
+      }
+    ],
+    "biggest-win": [
+      {
+        "id": "fb-biggest-win-4",
+        "text": "A good trade is a good trade.",
+        "tone": "neutral",
+        "priority": 0,
+        "isFallback": true,
+        "pool": "biggest-win"
+      }
+    ],
+    "biggest-loss": [
+      {
+        "id": "loss-small",
+        "text": "Your worst trade cost just $59. That is a very polite worst.",
+        "tone": "roast",
+        "priority": 2,
+        "isFallback": false,
+        "pool": "biggest-loss"
+      }
+    ],
+    "counterfactual": [
+      {
+        "id": "fb-counterfactual-4",
+        "text": "Nobody sells the top. We checked how close you came.",
+        "tone": "neutral",
+        "priority": 0,
+        "isFallback": true,
+        "pool": "counterfactual"
+      }
+    ],
+    "graveyard": [
+      {
+        "id": "gy-quick",
+        "text": "One of your tokens lasted just 0 days from its first trade to its last. Short, bright, memorable.",
+        "tone": "roast",
+        "priority": 2,
+        "isFallback": false,
+        "pool": "graveyard"
+      }
+    ],
+    "percentile": [
+      {
+        "id": "pct-bottom",
+        "text": "You are in the lower half for trading volume among 20 wallets. You were here for the vibes, and that is allowed.",
+        "tone": "warm",
+        "priority": 2,
+        "isFallback": false,
+        "pool": "percentile"
+      }
+    ],
+    "airdrops-and-fees": [
+      {
+        "id": "fb-airdrops-4",
+        "text": "What landed without you asking.",
+        "tone": "neutral",
+        "priority": 0,
+        "isFallback": true,
+        "pool": "airdrops"
+      },
+      {
+        "id": "fee-low",
+        "text": "Only $0.11 in network fees all year. You are thrifty.",
+        "tone": "warm",
+        "priority": 1,
+        "isFallback": false,
+        "pool": "sol-fees"
+      }
+    ],
+    "sol-story": [
+      {
+        "id": "fb-pnl-4",
+        "text": "The scoreboard for 2026 so far, with the math shown.",
+        "tone": "neutral",
+        "priority": 0,
+        "isFallback": true,
+        "pool": "pnl"
+      }
+    ],
+    "closing-card": [
+      {
+        "id": "close-year-red",
+        "text": "2026 so far was a rough one on paper, and you are still here. That is the whole game.",
+        "tone": "warm",
+        "priority": 2,
+        "isFallback": false,
+        "pool": "closing"
+      }
+    ],
+    "share-card": []
+  },
+  "bestMoment": null,
+  "coverage": {
+    "from": 1767225600,
+    "to": 1796173226,
+    "truncated": false,
+    "windowEnd": 1796173226,
+    "transactions": 36,
+    "monthsFromCache": 0,
+    "monthsFetched": 12,
+    "parsedEventsCalls": 3,
+    "unlabeledMonths": 0,
+    "parserOutage": false,
+    "malformed": 0,
+    "unpricedSwaps": 0,
+    "noBasis": 0,
+    "unpricedHoldings": 0,
+    "noPriceHistory": 0,
+    "feesUnknown": false,
+    "tokensRequested": 6,
+    "tokensPriced": 6,
+    "tokensFailed": 0,
+    "pricingBudgetHit": false,
+    "droppedDust": 7,
+    "droppedUntouched": 0
+  }
+}

@@ -6,7 +6,7 @@ import {
   mergeCandlePages,
   resolveDenomination,
 } from "@/lib/report/pricing/price-series";
-import { GROK, rawCandles, solSeries, WIF } from "./helpers";
+import { fixture, GROK, rawCandles, solSeries, WIF } from "./helpers";
 
 const usdCandle = (day: string, close: number) => ({ timestamp: Date.parse(`${day}T00:00:00Z`) / 1000, close, volumeUsd: 500 });
 
@@ -76,5 +76,54 @@ describe("series builders", () => {
     const a = [usdCandle("2026-01-02", 2), usdCandle("2026-01-01", 1)];
     const b = [usdCandle("2026-01-01", 1)];
     expect(mergeCandlePages([a, b]).map((c) => c.close)).toEqual([1, 2]);
+  });
+});
+
+// Spec 3.3 step 1, second branch: a dead token has no current price, so the wallet's own swap is the reference.
+// Real data recorded 2026-12-02 for wallet FKeyMdbp (pump.fun tokens that died on 2026-10-03).
+describe("resolveDenomination with swap-implied references (dead tokens)", () => {
+  type Row = readonly number[];
+  const SOL_DAILY = fixture<{ daily: Record<string, number> }>("sol-usd-daily-2026-10.json").daily;
+  const sol = solSeries(Object.entries(SOL_DAILY));
+
+  function candlesOf(file: string): { timestamp: number; close: number; high: number; low: number; volumeUsd: number }[] {
+    const rows = fixture<{ data: { attributes: { ohlcv_list: Row[] } } }>(file).data.attributes.ohlcv_list;
+    return rows.map((r) => ({ timestamp: r[0] as number, close: r[4] as number, high: r[2] as number, low: r[3] as number, volumeUsd: r[5] as number }));
+  }
+
+  it("Art: candles are usd when the wallet's own buy lands inside the day's range", () => {
+    // Buy 2026-10-02T16:03Z: 1.49634848 SOL for 24,702,214.937114 Art at SOL 118.51 = 7.18e-6 USD per token.
+    const ref = { timestamp: Date.parse("2026-10-02T16:03:00Z") / 1000, usd: (1.49634848 * 118.51155465981594) / 24702214.937114 };
+    expect(resolveDenomination(candlesOf("ohlcv-day-dead-Art.json"), null, sol, [ref])).toBe("usd");
+  });
+
+  it("UBERCAT: one candle, the swap price is above its close but inside its high-low range", () => {
+    // Buy 2026-10-03T13:42Z: 1.00351384 SOL for 21,332,456.094345 = 5.63e-6 USD; the candle closed at 3.51e-6.
+    const ref = { timestamp: Date.parse("2026-10-03T13:42:00Z") / 1000, usd: (1.00351384 * 119.71193937592238) / 21332456.094345 };
+    expect(resolveDenomination(candlesOf("ohlcv-day-dead-UBERCAT.json"), null, sol, [ref])).toBe("usd");
+  });
+
+  it("is sol when the candles are SOL-quoted", () => {
+    const solQuoted = candlesOf("ohlcv-day-dead-Art.json").map((c) => ({ ...c, close: c.close / 118.5, high: c.high / 118.5, low: c.low / 118.5 }));
+    const ref = { timestamp: Date.parse("2026-10-02T16:03:00Z") / 1000, usd: (1.49634848 * 118.51155465981594) / 24702214.937114 };
+    expect(resolveDenomination(solQuoted, null, sol, [ref])).toBe("sol");
+  });
+
+  it("stays unresolved with no references, or when every reference is more than 2 days from any candle", () => {
+    const candles = candlesOf("ohlcv-day-dead-UBERCAT.json");
+    expect(resolveDenomination(candles, null, sol, [])).toBe("unresolved");
+    const farAway = { timestamp: Date.parse("2026-10-20T12:00:00Z") / 1000, usd: 5.6e-6 };
+    expect(resolveDenomination(candles, null, sol, [farAway])).toBe("unresolved");
+  });
+
+  it("stays unresolved when the swap price matches neither reading", () => {
+    const wrong = { timestamp: Date.parse("2026-10-03T13:42:00Z") / 1000, usd: 0.5 };
+    expect(resolveDenomination(candlesOf("ohlcv-day-dead-UBERCAT.json"), null, sol, [wrong])).toBe("unresolved");
+  });
+
+  it("a current price still wins over swap references", () => {
+    const candles = [usdCandle("2026-12-01", 0.5)];
+    const ref = { timestamp: Date.parse("2026-12-01T10:00:00Z") / 1000, usd: 100 };
+    expect(resolveDenomination(candles, { usd: 0.5 }, solSeries([["2026-12-01", 72]]), [ref])).toBe("usd");
   });
 });

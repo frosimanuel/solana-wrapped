@@ -1,0 +1,342 @@
+{
+  "address": "28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K",
+  "year": 2026,
+  "generatedAt": "2026-12-02T01:00:52.543Z",
+  "sections": [
+    {
+      "kind": "totals",
+      "provenance": {
+        "source": "helius",
+        "endpoint": "getTransactionsForAddress",
+        "method": "moving-average cost basis",
+        "window": "Jan 1 2026 to 2026-12-02"
+      },
+      "tradeCount": 35,
+      "realizedPnlUsd": 244.39596552367388
+    },
+    {
+      "kind": "graveyard",
+      "provenance": {
+        "source": "coingecko",
+        "endpoint": "onchain/networks/solana/tokens/{mint}/ohlcv/day",
+        "method": "last day with volume",
+        "window": "Jan 1 2026 to 2026-12-02"
+      },
+      "tokens": [
+        {
+          "mint": "EB8ydYC1NEML9UvYEBygkoCYi7nHxtjZMghU3e2Rpump",
+          "symbol": "TARD",
+          "deathDate": "2026-10-06"
+        },
+        {
+          "mint": "FDnHSGvksz3VMn6nvT5jFh1JWyiPrAZf4rRLwwKvpump",
+          "symbol": "PlagueNut",
+          "deathDate": "2026-10-06"
+        },
+        {
+          "mint": "8GXBqD2nmJzXnTVJA6UiMjHSBsU5hRXiuyMzEEespump",
+          "symbol": "TARD",
+          "deathDate": "2026-10-06"
+        },
+        {
+          "mint": "HdTAR2zQYrp4N1Eafhwtm4kreXAYQ3q3h1mRCFs3pump",
+          "symbol": "XMART",
+          "deathDate": "2026-10-15"
+        },
+        {
+          "mint": "HuC1W8tciWLAkgpdheexrorZF9dpSWF5u6taTGYKpump",
+          "symbol": "SATOSHI",
+          "deathDate": "2026-10-15"
+        }
+      ]
+    },
+    {
+      "kind": "percentile",
+      "provenance": {
+        "source": "coingecko",
+        "endpoint": "data/percentile-sample.json",
+        "method": "ranked against 20 wallets (placeholder)",
+        "window": "Jan 1 2026 to 2026-12-02"
+      },
+      "metric": "Tokens traded",
+      "percentile": 35,
+      "sampleSize": 20,
+      "method": "placeholder",
+      "placeholder": true,
+      "hidden": false,
+      "collectedAt": "2026-12-01T00:00:00Z"
+    }
+  ],
+  "extras": {
+    "totals": {
+      "tokenCount": 12,
+      "volumeUsd": 2084.561112416939,
+      "activeDays": 6,
+      "topToken": {
+        "symbol": "TARD",
+        "mint": "EB8ydYC1NEML9UvYEBygkoCYi7nHxtjZMghU3e2Rpump"
+      }
+    },
+    "busiest": {
+      "date": "2026-12-01",
+      "swaps": 11,
+      "volumeUsd": 640.5733855204081,
+      "busiestHourUtc": 22,
+      "topToken": {
+        "symbol": "TARD",
+        "mint": "EB8ydYC1NEML9UvYEBygkoCYi7nHxtjZMghU3e2Rpump"
+      }
+    },
+    "win": {
+      "token": {
+        "symbol": "TARD",
+        "mint": "EB8ydYC1NEML9UvYEBygkoCYi7nHxtjZMghU3e2Rpump"
+      },
+      "boughtAt": "2026-10-06",
+      "soldAt": "2026-10-06",
+      "holdDays": 0,
+      "profitUsd": 312.84710078374775,
+      "multiple": 3.5513898153801677,
+      "realized": true
+    },
+    "loss": {
+      "token": {
+        "symbol": "PlagueNut",
+        "mint": "FDnHSGvksz3VMn6nvT5jFh1JWyiPrAZf4rRLwwKvpump"
+      },
+      "boughtAt": "2026-10-06",
+      "soldAt": "2026-10-06",
+      "holdDays": 0,
+      "lossUsd": 102.10157214931024,
+      "realized": true
+    },
+    "counterfactuals": [],
+    "graveyardDetails": [
+      {
+        "mint": "EB8ydYC1NEML9UvYEBygkoCYi7nHxtjZMghU3e2Rpump",
+        "firstTradedAt": "2026-10-06",
+        "livedDays": 0
+      },
+      {
+        "mint": "FDnHSGvksz3VMn6nvT5jFh1JWyiPrAZf4rRLwwKvpump",
+        "firstTradedAt": "2026-10-06",
+        "livedDays": 0
+      },
+      {
+        "mint": "8GXBqD2nmJzXnTVJA6UiMjHSBsU5hRXiuyMzEEespump",
+        "firstTradedAt": "2026-10-06",
+        "livedDays": 0
+      },
+      {
+        "mint": "HdTAR2zQYrp4N1Eafhwtm4kreXAYQ3q3h1mRCFs3pump",
+        "firstTradedAt": "2026-10-15",
+        "livedDays": 0
+      },
+      {
+        "mint": "HuC1W8tciWLAkgpdheexrorZF9dpSWF5u6taTGYKpump",
+        "firstTradedAt": "2026-10-15",
+        "livedDays": 0
+      }
+    ],
+    "percentileBars": [
+      {
+        "key": "trades",
+        "topPct": 70
+      },
+      {
+        "key": "volume",
+        "topPct": 70
+      },
+      {
+        "key": "tokens",
+        "topPct": 65
+      }
+    ],
+    "percentileCollectedAt": "2026-12-01",
+    "fees": {
+      "usd": 0.3547878972966217,
+      "sol": 0.004626243,
+      "failedCount": 11,
+      "tipsUsd": 0
+    },
+    "solStory": {
+      "solFromUsd": 83.00571325553047,
+      "solToUsd": 72.41233049724302,
+      "yourResultUsd": 157.33712289014784,
+      "holdSolResultUsd": -145.70859566258272
+    },
+    "pnlTotalUsd": 157.33712289014784,
+    "pnlUnrealizedShare": 0,
+    "coverage": {
+      "fallbackMode": false,
+      "sharingOff": false
+    }
+  },
+  "metrics": {
+    "totals.swaps": 35,
+    "totals.volumeUsd": 2084.561112416939,
+    "totals.activeDays": 6,
+    "busiest.swaps": 11,
+    "pnl.totalUsd": 157.33712289014784,
+    "pnl.unrealizedShare": 0,
+    "pnl.vsSolUsd": 303.0457185527306,
+    "win.usd": 312.84710078374775,
+    "win.multiple": 3.5513898153801677,
+    "win.holdDays": 0,
+    "loss.exists": true,
+    "loss.usd": 102.10157214931024,
+    "counterfactual.sellCount": 0,
+    "counterfactual.missedUsd": 0,
+    "fees.usd": 0.3547878972966217,
+    "fees.failedCount": 11,
+    "graveyard.shortestLifeDays": 0,
+    "graveyard.longestLifeDays": 0,
+    "graveyard.deadCount": 5,
+    "percentile.bestTopPct": 65,
+    "percentile.tokens.topPct": 65
+  },
+  "punchlines": {
+    "intro": [],
+    "totals": [
+      {
+        "id": "fb-totals-1",
+        "text": "Here is how your 2026 so far looked, in plain numbers.",
+        "tone": "neutral",
+        "priority": 0,
+        "isFallback": true,
+        "pool": "totals"
+      }
+    ],
+    "busiest-day": [
+      {
+        "id": "fb-streaks-1",
+        "text": "When and how often you showed up.",
+        "tone": "neutral",
+        "priority": 0,
+        "isFallback": true,
+        "pool": "streaks"
+      }
+    ],
+    "biggest-win": [
+      {
+        "id": "win-quick",
+        "text": "In and out in under a day, and $313 richer. Quick hands.",
+        "tone": "warm",
+        "priority": 2,
+        "isFallback": false,
+        "pool": "biggest-win"
+      }
+    ],
+    "biggest-loss": [
+      {
+        "id": "fb-biggest-loss-1",
+        "text": "Your toughest trade of 2026 so far, no judgment.",
+        "tone": "neutral",
+        "priority": 0,
+        "isFallback": true,
+        "pool": "biggest-loss"
+      }
+    ],
+    "counterfactual": [
+      {
+        "id": "fb-counterfactual-1",
+        "text": "A look at what happened after you sold.",
+        "tone": "neutral",
+        "priority": 0,
+        "isFallback": true,
+        "pool": "counterfactual"
+      }
+    ],
+    "graveyard": [
+      {
+        "id": "gy-many",
+        "text": "5 of the tokens you held have stopped trading. Small tokens are hard on everyone, not only you.",
+        "tone": "warm",
+        "priority": 2,
+        "isFallback": false,
+        "pool": "graveyard"
+      }
+    ],
+    "percentile": [
+      {
+        "id": "fb-percentile-1",
+        "text": "How you compare with other active wallets we sampled.",
+        "tone": "neutral",
+        "priority": 0,
+        "isFallback": true,
+        "pool": "percentile"
+      }
+    ],
+    "airdrops-and-fees": [
+      {
+        "id": "fb-airdrops-1",
+        "text": "Free tokens that arrived in your wallet.",
+        "tone": "neutral",
+        "priority": 0,
+        "isFallback": true,
+        "pool": "airdrops"
+      },
+      {
+        "id": "fee-low",
+        "text": "Only $0.35 in network fees all year. You are thrifty.",
+        "tone": "warm",
+        "priority": 1,
+        "isFallback": false,
+        "pool": "sol-fees"
+      }
+    ],
+    "sol-story": [
+      {
+        "id": "pnl-beat-sol",
+        "text": "You beat plain old SOL by about $303. Your trading earned its keep.",
+        "tone": "warm",
+        "priority": 2,
+        "isFallback": false,
+        "pool": "pnl"
+      }
+    ],
+    "closing-card": [
+      {
+        "id": "fb-closing-1",
+        "text": "That is your 2026 so far on Solana.",
+        "tone": "neutral",
+        "priority": 0,
+        "isFallback": true,
+        "pool": "closing"
+      }
+    ],
+    "share-card": []
+  },
+  "bestMoment": {
+    "id": "close-best-win",
+    "text": "Your best moment: $313 on a single trade. Take a bow.",
+    "tone": "warm",
+    "priority": 3,
+    "isFallback": false,
+    "pool": "closing"
+  },
+  "coverage": {
+    "from": 1767225600,
+    "to": 1796173236,
+    "truncated": false,
+    "windowEnd": 1796173236,
+    "transactions": 87,
+    "monthsFromCache": 0,
+    "monthsFetched": 12,
+    "parsedEventsCalls": 4,
+    "unlabeledMonths": 0,
+    "parserOutage": false,
+    "malformed": 0,
+    "unpricedSwaps": 0,
+    "noBasis": 0,
+    "unpricedHoldings": 4,
+    "noPriceHistory": 0,
+    "feesUnknown": false,
+    "tokensRequested": 12,
+    "tokensPriced": 12,
+    "tokensFailed": 0,
+    "pricingBudgetHit": false,
+    "droppedDust": 4,
+    "droppedUntouched": 0
+  }
+}

@@ -5,6 +5,7 @@ import { createCoinGeckoClient, type CoinGeckoClient, type RawCandle } from "@/l
 import { ProviderHttpError } from "@/lib/clients/errors";
 import { createHeliusClient, type HeliusClient } from "@/lib/clients/helius";
 import type { AssetAmount, WalletEvent } from "@/lib/events/types";
+import { swapReferencesByMint } from "./swap-references";
 import { JOB_TTL_SECONDS, STAGE_NAMES } from "@/lib/report/constants";
 import { deadTokenPercent, rankCandidates, tokenStatus, type Candle as GraveCandle, type TokenStatusKind } from "@/lib/report/graveyard";
 import { loadSample, rankAgainstSample, type LoadSampleResult, type PercentileSample, type SampleMetricKey } from "@/lib/report/percentile/sample";
@@ -353,12 +354,13 @@ function priceStage(deps: StageDeps): Stage {
       const sol: DailySeries | null = solPoints.length === 0 ? null : buildSolSeries(solPoints);
       const series = new Map<Mint, DailySeries>();
       const histories = new Map<string, StoredHistory>();
+      const swapRefs = swapReferencesByMint(toPnlEvents(events), sol);
       for (const mint of state.fetched) {
         const history = await readBlob<StoredHistory>(ctx, `candles:${mint}`);
         if (history.candles.length === 0) continue;
         histories.set(mint, history);
         const ref = state.current[mint];
-        series.set(mint, buildOnchainSeries({ mint, history, reference: ref === undefined ? null : { usd: ref }, sol }));
+        series.set(mint, buildOnchainSeries({ mint, history, reference: ref === undefined ? null : { usd: ref }, sol, swapReferences: swapRefs.get(mint) ?? [] }));
       }
       const currentPrices = new Map<Mint, number | null>();
       for (const mint of state.mints) currentPrices.set(mint, state.current[mint] ?? null);

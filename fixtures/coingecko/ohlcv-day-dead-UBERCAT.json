@@ -1,0 +1,32 @@
+{
+ "data": {
+  "id": "03c05d5a-baa3-40f2-b1da-50e8311d03bc",
+  "type": "ohlcv_request_response",
+  "attributes": {
+   "ohlcv_list": [
+    [
+     1790985600,
+     5.060538932875835e-06,
+     6.844467225993462e-06,
+     3.4051397393955043e-06,
+     3.5143353326846248e-06,
+     8396.45089226034
+    ]
+   ]
+  }
+ },
+ "meta": {
+  "base": {
+   "name": "The \u00dcbermensch Cat",
+   "symbol": "\u00dcBERCAT",
+   "coingecko_coin_id": null,
+   "address": "G14DVXfTwWgb3iHNi1225TZytasEve9hM9CtvQnvFT3w"
+  },
+  "quote": {
+   "name": "Wrapped SOL",
+   "symbol": "SOL",
+   "coingecko_coin_id": "wrapped-solana",
+   "address": "So11111111111111111111111111111111111111112"
+  }
+ }
+}

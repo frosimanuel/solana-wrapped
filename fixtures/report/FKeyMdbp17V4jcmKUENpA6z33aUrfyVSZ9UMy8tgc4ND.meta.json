@@ -1,0 +1,13 @@
+{
+  "address": "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND",
+  "bakedAt": "2026-12-02T01:00:36.590Z",
+  "calls": {
+    "coingecko": 17,
+    "helius": 16
+  },
+  "credits": {
+    "coingecko": 17,
+    "helius": 120
+  },
+  "cacheMode": "memory"
+}
