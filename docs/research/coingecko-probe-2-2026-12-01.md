@@ -85,4 +85,4 @@ Default = USD; `token` = SOL (ratio is the SOL/USD price). In `currency=token` t
 - `launchpad_details` must come from token info, not from `new_pools`/`trending_pools` rows.
 
 Calls made: 32 (budget 45). By question: Q1 5 (01, 02, 30, 31, 32), Q2 4 (03, 04, 05, 10), Q3 5 (06, 07, 08, 09, 11), Q4 2 (12, 13), Q5 5 (14 to 18), Q6 9 (20 to 28, incl. 2 HOMELESS 404s), Q7 2 (19, 29). Numbers match `_calls.log`.
-Raw files: `/private/tmp/claude-501/-Users-cube-casa-solana-wrapped/53d10ebd-0f95-4564-9be3-96468b6b997f/scratchpad/cg-probe-2/` (`01-` to `32-*.json`, `_calls.log`).
+Raw files: `<scratchpad>/cg-probe-2/` (`01-` to `32-*.json`, `_calls.log`).

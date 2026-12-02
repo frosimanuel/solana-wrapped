@@ -16,7 +16,7 @@ Tags used: [VIS] VISION, [CLAUDE] CLAUDE.md, [D-nnn] DECISIONS, [PLAN §x], [CTX
 owner workstream (letter, section 2).
 
 Submission package (what the Earn form needs) [LIST]
-- [ ] Public GitHub repo, readable without login (J, H). Repo does not exist yet; no git remote.
+- [x] Public GitHub repo, readable without login (J, H). Repo does not exist yet; no git remote. (done, 6830b12)
 - [ ] Live app URL on Vercel that works for an arbitrary pasted address and for wallet connect (F).
 - [ ] Demo video of up to 3 minutes on YouTube, Loom or X, viewable by anyone with the link (I).
 - [ ] README with: setup steps, `.env.example` with no real keys, section "How CoinGecko API is used",
@@ -56,7 +56,7 @@ Attribution and honesty
       freeze; the sampler writes only what the API returned [PLAN §5.7c, §4.5] (A, K).
 - [ ] No secrets: `git log -p` and the tree contain no key (secret scan on the final commit and on
       history before the repo goes public); `.env` ignored; `.env.example` names only (G, J).
-- [ ] "Data" uses are justified in `docs/research/why-both.md` v3 with real-run numbers [VIS, D-002] (H).
+- [x] "Data" uses are justified in `docs/research/why-both.md` v3 with real-run numbers [VIS, D-002] (H). (done, 3d5adb7)
 - [ ] The README states the stack and that the work is new from Dec 1 [D-001, LIST].
 
 Quality gates (on the final commit, each reported with `pwd` and branch of the same command)

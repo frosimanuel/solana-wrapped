@@ -37,11 +37,11 @@ No licence or terms text on any fetched page (the attribution guide is the only 
 The kit has a separate "CG API" folder (CGAPI-Lockup: symbol, wordmark, green "API" pill). No page states when to prefer it over the main lockup. UNVERIFIED. The guide only lists "Powered by Coingecko API" as a text option.
 
 ## Files downloaded
-Zip URL: https://3936590801-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FuBDUa2ODcAkHHV15nEGc%2Fuploads%2FwxPh8w7T5qZabdC5qb0i%2FCG-GT%20Logos.zip (token query omitted). Extracted to /private/tmp/claude-501/-Users-cube-casa-solana-wrapped/53d10ebd-0f95-4564-9be3-96468b6b997f/scratchpad/brand/kit/ ; folders CG, CG API, CG Ads, GT (GeckoTerminal), ios-default.png. Variant names are not labelled in the kit; background suitability below was inferred from SVG fills and by viewing the PNGs, not from kit text.
+Zip URL: https://3936590801-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FuBDUa2ODcAkHHV15nEGc%2Fuploads%2FwxPh8w7T5qZabdC5qb0i%2FCG-GT%20Logos.zip (token query omitted). Extracted to <scratchpad>/brand/kit/ ; folders CG, CG API, CG Ads, GT (GeckoTerminal), ios-default.png. Variant names are not labelled in the kit; background suitability below was inferred from SVG fills and by viewing the PNGs, not from kit text.
 
-| File (under `/private/tmp/claude-501/-Users-cube-casa-solana-wrapped/53d10ebd-0f95-4564-9be3-96468b6b997f/scratchpad/brand/kit/CG-GT Logos/`) | Bytes | Type | sha256 | Inferred use |
+| File (under `<scratchpad>/brand/kit/CG-GT Logos/`) | Bytes | Type | sha256 | Inferred use |
 |---|---|---|---|---|
-| (zip) /private/tmp/claude-501/-Users-cube-casa-solana-wrapped/53d10ebd-0f95-4564-9be3-96468b6b997f/scratchpad/brand/CG-GT-Logos.zip | 1269685 | Zip | 985fea053aab114b5dbed667174c229bbe1bfb140cc8296bca15aea33dc201ab | all |
+| (zip) <scratchpad>/brand/CG-GT-Logos.zip | 1269685 | Zip | 985fea053aab114b5dbed667174c229bbe1bfb140cc8296bca15aea33dc201ab | all |
 | CG/CG-Lockup.svg | 8998 | SVG, viewBox 1000x219 | 220be75f27b083773b90458592690e86fb295c1e3d4b7e35ca523ff6b18de80a | dark background (white wordmark) |
 | CG/CG-Lockup.png | 34394 | PNG 2000x438 RGBA | d52c409be49878256b675724ee6aa02e6af0d448143d96df5867c82be496aa35 | dark background |
 | CG/CG-Lockup-2.svg | 9018 | SVG 1000x219 | 246e1693254aa048dbd691c374ce017ae687b00e9cd1888a59243c4542ae7ecf | light background (#0D1217 wordmark) |
@@ -54,10 +54,10 @@ Zip URL: https://3936590801-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot
 | CG API/CGAPI-Lockup.svg | 9906 | SVG 1000x182 | 73dc208d54f1b99cd5410fde396dfc24211a0b69c4f66c24759d8534a3a531a2 | API lockup, light background |
 | CG API/CGAPI-Lockup@2x.png | 36448 | PNG 2000x363 | ce1bb52203eda26cddc03ba592523f975d8aca5749e5e8680109b12cb6b4fd5e | API lockup, light background |
 
-Raw page copies (HTML and .md) are in /private/tmp/claude-501/-Users-cube-casa-solana-wrapped/53d10ebd-0f95-4564-9be3-96468b6b997f/scratchpad/brand/../raw/. CG/CG-Lockup-1, CGAPI-Lockup@2x-2.png and the GT/Ads folders were not individually analysed.
+Raw page copies (HTML and .md) are in <scratchpad>/brand/../raw/. CG/CG-Lockup-1, CGAPI-Lockup@2x-2.png and the GT/Ads folders were not individually analysed.
 
 ## Recommendation
-- Footer line, 12 to 16 px high, dark background: `/private/tmp/claude-501/-Users-cube-casa-solana-wrapped/53d10ebd-0f95-4564-9be3-96468b6b997f/scratchpad/brand/kit/CG-GT Logos/CG/CG-Lockup.svg` (combination mark, white wordmark, SVG scales cleanly), wrapped in a link to https://www.coingecko.com/en/api?utm_source=solana-wrapped&utm_medium=referral, with the text "Powered by" in Inter/our font next to it. Do not recolour or stretch (keep the viewBox ratio 1000:219, so 14 px high is about 64 px wide). Whether 12 px clears the (unread) minimum size is UNVERIFIED; check the "Combo Mark Min Sizes.png" image before shipping below 16 px.
+- Footer line, 12 to 16 px high, dark background: `<scratchpad>/brand/kit/CG-GT Logos/CG/CG-Lockup.svg` (combination mark, white wordmark, SVG scales cleanly), wrapped in a link to https://www.coingecko.com/en/api?utm_source=solana-wrapped&utm_medium=referral, with the text "Powered by" in Inter/our font next to it. Do not recolour or stretch (keep the viewBox ratio 1000:219, so 14 px high is about 64 px wide). Whether 12 px clears the (unread) minimum size is UNVERIFIED; check the "Combo Mark Min Sizes.png" image before shipping below 16 px.
 - 1200x630 share card: same `CG/CG-Lockup.png` (2000x438) or the SVG, on the dark card background, placed near the data credit, not as a hero. The "API" lockup (`CG API/CGAPI-Lockup-1.svg`) is an alternative if the wording is "Powered by CoinGecko API"; the guide does not say which logo pairs with which text.
 
 ## Could not verify

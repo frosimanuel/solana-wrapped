@@ -62,7 +62,7 @@ Scratch install (`@solana-programs/mpl-core`, `@solana/kit@8.4.0`, `@solana/prog
 
 ## 5. Proof
 
-Ephemeral keypair at `/private/tmp/claude-501/-Users-cube-casa-solana-wrapped/53d10ebd-0f95-4564-9be3-96468b6b997f/scratchpad/cnft/payer.json` (never in the repo, never printed). Public address: `JEqV5B7E5zQwo3DPJo38CgCVXjzD5PJQjuVhgiN2fvQ`. Scripts `mint.mjs` and `mint-local.mjs` next to it.
+Ephemeral keypair at `<scratchpad>/cnft/payer.json` (never in the repo, never printed). Public address: `JEqV5B7E5zQwo3DPJo38CgCVXjzD5PJQjuVhgiN2fvQ`. Scripts `mint.mjs` and `mint-local.mjs` next to it.
 
 **Devnet airdrop: FAILED, every route.**
 - Public devnet RPC `requestAirdrop` (1 SOL and 0.1 SOL): `{"error":{"code":410,"message":"The RPC faucet is closed on this cluster. Request test SOL at https://faucet.solana.com"}}`. Kit's `airdropFactory` surfaces it as `HTTP error (410): Gone`.

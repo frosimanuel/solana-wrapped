@@ -52,7 +52,7 @@ unless `docs/research/` says otherwise.
 
 ## Stack (locked, D-007)
 Next.js 16.x App Router, React 19.3, TypeScript strict, pnpm, Tailwind 4.3 + shadcn/ui (new-york), vitest 5,
-zod. Solana: `@solana/kit` 8.4 + Wallet Standard (same set as `~/casa/circus-solana`). Deploy on Vercel.
+zod. Solana: `@solana/kit` 8.4 + Wallet Standard (same set as the sibling `circus-solana` project). Deploy on Vercel.
 Server-only CoinGecko and Helius clients behind a budget-counting fetch wrapper; cache behind one interface
 (file adapter locally in `data/cache/`, Upstash Redis on Vercel, memory in tests), keyed by token and day so
 repeated wallets and the percentile sample don't re-spend credits.
@@ -91,8 +91,8 @@ repeated wallets and the percentile sample don't re-spend credits.
   five dates); `currency=token` returns the SOL-quoted series. `include_empty_intervals=true` zero-fills gaps
   (OHLC = previous close, volume 0). Dead tokens need `include_inactive_source=true` or the endpoint 404s.
 - SOL/USD for the whole year: one call to `coins/solana/market_chart/range` (daily points at 00:00Z when the
-  range exceeds 90 days). `coins/solana/contract/{mint}` doubles as a mint-to-coin-id lookup (200 or 404);
-  long-tail mints have `coingecko_coin_id: null` and nothing under `coins/*`.
+  range exceeds 90 days). The mint-to-coin-id lookup is `meta.base.coingecko_coin_id` on the OHLCV response (`lib/clients/coingecko.ts`);
+  `coins/solana/contract/{mint}` (200 or 404) would give the same answer but is not called. Long-tail mints have `coingecko_coin_id: null` and nothing under `coins/*`.
 - `tokens/multi` is Enterprise-only; no batch OHLCV. `simple/.../token_price` silently drops invalid addresses
   and returns `null` (not dropped) for a dead token.
 - Helius (probed 2026-12-01): `getTransactionsForAddress` works (`limit` ≤ 1000, `transactionDetails` only

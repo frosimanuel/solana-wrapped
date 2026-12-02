@@ -1,6 +1,6 @@
 # Helius probe, 2026-12-01
 
-Live probe with this project's Helius key (plan tier unknown: no plan or credit data is exposed by the API). 68 Helius calls (budget 150), 7 CoinGecko calls (budget 30). Raw bodies: `/private/tmp/claude-501/-Users-cube-casa-solana-wrapped/53d10ebd-0f95-4564-9be3-96468b6b997f/scratchpad/helius-probe/` (files `hNN-*.json`, `cgNN-*.json`). Reusable script: `scripts/probe-helius.sh`. All hosts: `https://mainnet.helius-rpc.com` (RPC, Parsed Events, legacy Enhanced) and `https://api.helius.xyz` (Wallet API). Keys go in `?api-key=`. Docs: https://www.helius.dev/docs/rpc/gettransactionsforaddress, https://www.helius.dev/docs/parsed-events, https://www.helius.dev/docs/billing/credits, https://www.helius.dev/docs/billing/rate-limits (see `helius-api.md`).
+Live probe with this project's Helius key (plan tier unknown: no plan or credit data is exposed by the API). 68 Helius calls (budget 150), 7 CoinGecko calls (budget 30). Raw bodies: `<scratchpad>/helius-probe/` (files `hNN-*.json`, `cgNN-*.json`). Reusable script: `scripts/probe-helius.sh`. All hosts: `https://mainnet.helius-rpc.com` (RPC, Parsed Events, legacy Enhanced) and `https://api.helius.xyz` (Wallet API). Keys go in `?api-key=`. Docs: https://www.helius.dev/docs/rpc/gettransactionsforaddress, https://www.helius.dev/docs/parsed-events, https://www.helius.dev/docs/billing/credits, https://www.helius.dev/docs/billing/rate-limits (see `helius-api.md`).
 
 ## Q1. getTransactionsForAddress
 
@@ -104,4 +104,4 @@ Path (not the CoinGecko route): `getTransactionsForAddress` on the program id `6
 - CoinGecko buy amounts for PumpSwap are pool-side and exclude protocol/creator fees (0.761 SOL on an 80.7 SOL buy).
 
 Calls made: Helius 68 (62 interactive, 6 from the `scripts/probe-helius.sh` test run), CoinGecko 7 (one was a 400 for a future `to`).
-Raw files: `/private/tmp/claude-501/-Users-cube-casa-solana-wrapped/53d10ebd-0f95-4564-9be3-96468b6b997f/scratchpad/helius-probe/`
+Raw files: `<scratchpad>/helius-probe/`

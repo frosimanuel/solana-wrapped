@@ -216,10 +216,10 @@ public shape unless a `DEBUG_DIAGNOSTICS` env is set; check `lib/slides/report-c
 - Git history email: all 37 commits carry `frosimanuel@gmail.com` and the repo is public (D-017). If that address should not
   be public, rewrite history before more people clone, or accept it. Not a key. History rewrite needs cube's call.
 - Docs name local scratchpad paths: `docs/research/coingecko-brand-kit.md:42-60`, `coingecko-probe-2-2026-12-01.md:88`,
-  `helius-probe-2026-12-01.md:107` contain `/private/tmp/claude-501/-Users-cube-casa-solana-wrapped/...`, and
-  `docs/STATUS.md:59,64` contain `/Users/cube/casa/solana-wrapped`. They reveal the macOS user name and project path, nothing
+  `helius-probe-2026-12-01.md:107` contain a local scratchpad path, and
+  `docs/STATUS.md:59,64` contain the local checkout path. They reveal the macOS user name and project path, nothing
   exploitable. Replace with `<scratchpad>` if you want them gone (`sed` on four files).
-- `CLAUDE.md`, `docs/` and `fixtures/` mention `~/casa/gary` (another project) and the AWS dev server in passing; no hostnames,
+- `CLAUDE.md`, `docs/` and `fixtures/` mention another local project and the AWS dev server in passing; no hostnames,
   IPs, instance ids or account numbers found by grep (`i-0`, `ec2`, `amazonaws`, IPv4 patterns were not exhaustively searched,
   only the strings `cube`, `casa/`, `/Users/`, `scratchpad`, `orca/`).
 - Fixtures contain real public wallet addresses of third parties (`fixtures/README.md` lists them truncated, the JSON files

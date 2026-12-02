@@ -1,6 +1,6 @@
 # Test suite audit
 
-Read-only audit of the vitest suite. Facts here come from `/Users/cube/casa/solana-wrapped` on branch `main`, HEAD `3d5adb7`
+Read-only audit of the vitest suite. Facts here come from the repo root on branch `main`, HEAD `3d5adb7`
 at commit time (the run started at `b3a7fdc`; other agents were editing the tree, so uncommitted edits to
 `lib/report/pricing/price-series.ts`, `lib/report/stages/pipeline.ts`, `scripts/smoke.ts` and
 `tests/lib/report/pricing/price-series.test.ts` were part of the run). The brief said about 70 files and 605 tests at

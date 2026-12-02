@@ -12,7 +12,7 @@ Powered by CoinGecko API (price and market data) and Helius (the wallet's transa
 
 ## Try it
 
-- Live app: <!-- TODO(submit): live URL -->
+- Live app: https://solana-wrapped-rosy.vercel.app
 - Demo mode, no wallet and no keys needed: `/w/<address>?demo=1` (on a local run,
   `http://localhost:3000/w/<address>?demo=1`). It shows a baked report so you can see every slide.
 - Paste any address: open the landing page, paste a Solana wallet address, press the button. This works
@@ -131,7 +131,7 @@ placeholder (`method: "placeholder"`), the slide is hidden in production. We nev
 CoinGecko logo, linked to the CoinGecko API page (`https://www.coingecko.com/en/api/`). That covers every
 slide that shows data, the share card, the share page and this README. The text and URL live in one file,
 `lib/content/attribution.ts`, and tests import it (decision D-015). The logo is the unmodified
-"CoinGecko API" lockup from the official Brand Kit (`public/brand/`, sources and rules in
+"CoinGecko API" lockup from the official Brand Kit (`public/brand/coingecko-api-lockup.svg`, used everywhere data is shown, with the plain `coingecko-lockup.svg` kept there as a fallback; sources and rules in
 `docs/research/coingecko-brand-kit.md`), 16 px high in the slide footer and 24 px on the share image.
 
 ## How Solana is used
@@ -141,8 +141,9 @@ slide that shows data, the share card, the share page and this README. The text 
 - **Paste-address mode.** Any valid Solana address works, so a judge can try any wallet without
   installing anything. The address is checked in `lib/solana/address.ts`.
 - **Helius for the transaction list.** Helius `getTransactionsForAddress` returns the wallet's complete 2026
-  history, and the Parsed Events API labels swaps (Jupiter, pump.fun, pump.fun AMM, Raydium and others),
-  including inner hops. The history cap is 5,000 transactions, oldest first (`HISTORY_TX_CAP`). If a wallet
+  history, and the Parsed Events API labels swaps for Jupiter, pump.fun and pump.fun AMM (`protocol`), including inner
+  hops; other venues (Raydium, Orca, Meteora) are labelled from a program-id map in
+  `lib/report/stages/normalize.ts`. The history cap is 5,000 transactions, oldest first (`HISTORY_TX_CAP`). If a wallet
   has more, the report says "Jan 1 to <date>" and marks the history `truncated`.
 - **Why both providers.** The full analysis is in [docs/research/why-both.md](docs/research/why-both.md).
   In three lines:
