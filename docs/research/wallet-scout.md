@@ -80,3 +80,57 @@ Next run (needs about 150+ CoinGecko; use a new cap decided by the orchestrator)
 cd /Users/cube/casa/solana-wrapped && set -a && source .env && set +a && \
 SCOUT_LIVE=1 pnpm exec tsx --conditions=react-server scripts/scout-wallets.ts --cg-cap 220 --helius-cap 80
 ```
+
+## Fourth run (lane scout-widen): seller-first discovery, no wallet meets the 3x "missed" line
+Caps for the lane: CoinGecko 600, Helius 200. Spent (script's own final lines, 4 invocations): **CoinGecko 352, Helius 187**
+(38/36 scoring the 2 unscored wallets, 300/146 the seller-first run, 11/2 and 3/3 two cache-backed rescores that added `missedAny`).
+
+### Step 1: the 2 unscored in-band wallets
+| Address | 2026 txs | Result |
+|---|---|---|
+| Ehg6Dn1bsENcGgTQdcfe3fw69ESrprvFCixwFMG5Pfj9 | 171 | 13 swaps, $703 volume, 5 active days. Moments: bad (FAUCET -$29). Cost 30 CoinGecko. |
+| 5WgHt6RUPix8MFEMgefFQat4pUHb4HLR6u7L1ri5i8nb | 304 | 0 swaps priced. No moments. Cost 5 CoinGecko. |
+
+### Step 2: what changed in discovery (`--discovery tokens`, now the default; `--discovery pools` is the old path)
+Pool-trade seeding only finds whoever traded a pool today. The new path starts from the token and goes to its sellers:
+1. Pool listings (trending, new 1-2, 24h volume pages 2-4: 6 calls) give 110 distinct base tokens, 2026-created pools first.
+2. One day-OHLCV call per token, with the URL the pipeline itself uses, so the scoring run reuses it from the disk cache. A token is a seed when
+   its 2026 peak is at least 5x the lowest low before the peak. 15 tokens checked, 12 qualified (peaks 7x to thousands of x, 44% to 96% off peak).
+3. `tokens/{mint}/top_traders?traders=50&sort=total_sell_usd_desc` (1 call per seed token; endpoint is Analyst+, Beta, tokens after 2023-09,
+   documented at docs.coingecko.com/reference/top-token-traders-token-address). A trader is a candidate when: no label, at most 20 trades on that
+   token, $25 to $50,000 sold, exited (balance under 20% of sold value) and the token's peak is at least 3x their average sell price.
+4. Wallets are ranked by how many seed tokens they exited early, then by peak over sell price (`data/cache/scout/sellers.json`), then Helius-counted.
+This replaced 70 blind bot probes (70 CoinGecko) with 15 OHLCV + 12 trader calls (27 CoinGecko) and yielded 32 candidates, 7 in the tx band.
+Scoring cost per wallet this run: 5 to 132 CoinGecko (the 365-tx wallet cost 132; the one-swap wallets 5 to 9).
+
+### Scored this run (full addresses are in `data/cache/scout/results.jsonl`)
+| Address | 2026 txs | Swaps / volume | Moments | Figures |
+|---|---|---|---|---|
+| 9B2jqR8T5NmnJBm5qQutaEWiyKF2TNsYTPPDYmaU6wjw | 62 | 1 / $13.8k | best | PUMPCHAN 7.4x, +$6,724, held 4 days |
+| D7GNSmonAPpWDpcTkptDNZPMWMF64WJsRKj834eoPUao | 61 | 1 / $14.0k | none | |
+| Fk42...bQo8 | 57 | 1 / $14.0k | best | PUMPCHAN 5.4x, +$7,997 |
+| 9jZc...Gee3 | 48 | 1 / $12.6k | best | PUMPCHAN 4.6x, +$4,959 |
+| G5L1CEjT49GfxW3zx4ZzQ96GNFaeEYHbLChBNKiNvDMS | 131 | 14 / $6.6k | best, bad | geeg 4.5x +$341; BENI -$50 |
+| 44S7K1ptfUWKPQ5PbU1ZT1B48Q8E16V38t3Ud5RADa45 | 365 | 100 / $12.2k, 30 active days | dodged, graveyard, bad | 14 dead tokens (Root, HOME, Nobody, BLUEHOUSE, Faucet); Nobody sold 2026-08-19, stopped trading, $153 saved; TUTU -$114. Best miss at any ratio: 7g2x...2SpV sold 2026-08-19, 1.8x within 1 day, $76 |
+| HXG18XHKJCQ3NkeQAXq5CVhQs8NyTdFdHXDWbaJ2ju3c | 390 | 21 / $894 | dodged | FTR sold 2026-10-16, fell 99%, $27 saved |
+
+### Verdict against the current criteria
+**No wallet qualifies under `MISSED_MIN_RATIO = 3` within 30 days.** Across the 9 wallets scored in this lane (plus the 2 from run 3), 0 reach 3x. The only "missed" at any ratio
+among the three rescored with the new `missedAny` field is 44S7 (1.8x, $76); G5L1 and HXG1 have none. The three PUMPCHAN wallets each have one swap and
+near-identical volume ($12.6k to $14.0k) on the same token, which looks like one actor or a cluster: not a believable demo of a person, and not independent.
+Caveats: the sample is 11 wallets and 3 `missedAny` readings, so this shows the 3x line is rare, not that it is impossible. The engine itself only needs
+1.2x and $50 (`lib/report/pricing/constants.ts`), so a miss shows up in the product at far lower ratios.
+
+### Proposed looser criterion
+Missed: ratio at least 1.5x within 30 days and at least $50 missed (engine floor), replacing 3x. Under it, 44S7 (missed 1.8x, dodged, graveyard of 14, bad)
+plus any "best" wallet (G5L1: 4.5x) cover all five moments with two wallets. 44S7 is the lead demo candidate: 100 swaps over 30 active days, a real
+graveyard. Needed before baking: an explorer label check (not done for any wallet), and confirm the 1.8x miss against cached OHLCV for 7g2x...2SpV.
+Not yet decided by the orchestrator; the code still uses 3x.
+
+### Resume
+```
+cd /Users/cube/casa/solana-wrapped && set -a && source .env && set +a && \
+SCOUT_LIVE=1 pnpm exec tsx --conditions=react-server scripts/scout-wallets.ts --cg-cap 400 --helius-cap 150 --trader-tokens 30 --seed-tokens 100
+```
+Today's listing and OHLCV responses are cached (UTC day); a different day rebuys them. More Helius budget is the binding limit (about 15 per scored wallet).
+`--rescore` re-scores wallets already in results.jsonl (cache-backed, about 1 to 10 CoinGecko each) and `--only <prefix,prefix>` narrows it.

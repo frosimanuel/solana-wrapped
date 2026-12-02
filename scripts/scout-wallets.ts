@@ -136,6 +136,14 @@ export function scoreMoments(report: Pick<Report, "extras" | "sections">): Momen
   return { moments: figures.map((f) => f.moment), figures };
 }
 
+/** Best priced "missed" counterfactual at any ratio, as text. Lets a run show how far wallets are from the 3x line. */
+export function bestMissedAny(report: Pick<Report, "extras">): string | null {
+  const all = (report.extras?.counterfactuals ?? []).filter((c) => c.kind === "missed" && c.priced);
+  const top = all.sort((a, b) => (b.multiple ?? 0) - (a.multiple ?? 0))[0];
+  if (top === undefined) return null;
+  return `${top.token.symbol}: sold ${top.soldAt}, ${(top.multiple ?? 0).toFixed(1)}x within ${top.daysBetween ?? "?"} days, ${fmtUsd(top.missedUsd ?? 0)} missed`;
+}
+
 export interface ScoredWallet {
   readonly address: string;
   readonly moments: readonly Moment[];
@@ -173,6 +181,149 @@ function search(
 /** Start of the UTC day. Probe windows use it so request URLs repeat within a day and the disk cache hits on a rerun. */
 export function dayFloor(nowSec: number): number {
   return Math.floor(nowSec / 86400) * 86400;
+}
+
+// ---- token-seeded discovery (pure, unit tested) ----
+
+export const SEED_MIN_RISE = 5;
+export const SELLER_MIN_RATIO = 3;
+export const SELLER_MIN_USD = 25;
+export const SELLER_MAX_USD = 50_000;
+export const SELLER_MAX_TRADES = 20;
+const DAY_VOLUME_FLOOR_USD = 100;
+
+export interface PoolListed {
+  readonly mint: string;
+  readonly name: string;
+  readonly createdAt: string;
+}
+
+/** Base token and creation date of every pool in a listing response (trending_pools, new_pools, pools). */
+export function parsePoolListing(json: unknown): readonly PoolListed[] {
+  const data = (json as { data?: unknown } | null)?.data;
+  if (!Array.isArray(data)) return [];
+  const out: PoolListed[] = [];
+  for (const raw of data) {
+    const item = raw as { attributes?: { name?: unknown; pool_created_at?: unknown }; relationships?: { base_token?: { data?: { id?: unknown } } } };
+    const id = item.relationships?.base_token?.data?.id;
+    if (typeof id !== "string" || !id.startsWith("solana_")) continue;
+    out.push({ mint: id.slice("solana_".length), name: String(item.attributes?.name ?? ""), createdAt: String(item.attributes?.pool_created_at ?? "") });
+  }
+  return out;
+}
+
+export interface TokenProfile {
+  readonly peakHigh: number;
+  readonly peakTs: number;
+  readonly lowBeforePeak: number;
+  /** peakHigh over the lowest low between `sinceTs` and the peak. */
+  readonly riseMultiple: number;
+  /** 0 to 1: how far the last close sits under the peak. */
+  readonly dropFromPeak: number;
+  readonly lastVolumeTs: number | null;
+}
+
+/** Peak, rise and fall of a token since `sinceTs` from day candles [ts, o, h, l, c, volumeUsd] (any order). Null when unusable. */
+export function profileToken(candles: readonly (readonly number[])[], sinceTs: number): TokenProfile | null {
+  const rows = candles.filter((c) => c.length >= 6 && (c[0] as number) >= sinceTs).sort((a, b) => (a[0] as number) - (b[0] as number));
+  if (rows.length < 3) return null;
+  let peak = rows[0] as readonly number[];
+  for (const r of rows) if ((r[2] as number) > (peak[2] as number)) peak = r;
+  const peakHigh = peak[2] as number;
+  const upToPeak = rows.filter((r) => (r[0] as number) <= (peak[0] as number));
+  const lowBeforePeak = Math.min(...upToPeak.map((r) => r[3] as number).filter((v) => v > 0));
+  if (!(peakHigh > 0) || !Number.isFinite(lowBeforePeak)) return null;
+  const withVolume = rows.filter((r) => (r[5] as number) >= DAY_VOLUME_FLOOR_USD);
+  const lastClose = (rows[rows.length - 1] as readonly number[])[4] as number;
+  return {
+    peakHigh,
+    peakTs: peak[0] as number,
+    lowBeforePeak,
+    riseMultiple: peakHigh / lowBeforePeak,
+    dropFromPeak: Math.max(0, 1 - lastClose / peakHigh),
+    lastVolumeTs: withVolume.length === 0 ? null : ((withVolume[withVolume.length - 1] as readonly number[])[0] as number),
+  };
+}
+
+/** A token worth pulling top traders for: it rose at least SEED_MIN_RISE times from a low to a peak in the window. */
+export function isSeedToken(profile: TokenProfile | null): boolean {
+  return profile !== null && profile.riseMultiple >= SEED_MIN_RISE;
+}
+
+export interface TraderRow {
+  readonly address: string;
+  readonly totalBuyUsd: number;
+  readonly totalSellUsd: number;
+  readonly buyCount: number;
+  readonly sellCount: number;
+  readonly avgSellPriceUsd: number;
+  readonly tokenBalance: number | null;
+  readonly label: string | null;
+}
+
+function num(value: unknown): number {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/** Trader rows of `tokens/{mint}/top_traders` (string numbers in the API). */
+export function parseTopTraders(json: unknown): readonly TraderRow[] {
+  const traders = (json as { data?: { attributes?: { traders?: unknown } } } | null)?.data?.attributes?.traders;
+  if (!Array.isArray(traders)) return [];
+  return traders.flatMap((raw) => {
+    const t = raw as Record<string, unknown>;
+    if (typeof t.address !== "string") return [];
+    const labelText = typeof t.label === "string" ? t.label : "";
+    const nameText = typeof t.name === "string" ? t.name : "";
+    const joined = labelText !== "" ? labelText : nameText;
+    const label = joined === "" ? null : joined;
+    return [
+      {
+        address: t.address,
+        totalBuyUsd: num(t.total_buy_usd),
+        totalSellUsd: num(t.total_sell_usd),
+        buyCount: num(t.total_buy_count),
+        sellCount: num(t.total_sell_count),
+        avgSellPriceUsd: num(t.average_sell_price_usd),
+        tokenBalance: t.token_balance === null || t.token_balance === undefined ? null : num(t.token_balance),
+        label,
+      },
+    ];
+  });
+}
+
+/** peakHigh over the wallet's average sell price when it looks like a small human who exited; null otherwise. */
+export function sellerRatio(t: TraderRow, peakHigh: number): number | null {
+  const small = t.buyCount + t.sellCount <= SELLER_MAX_TRADES;
+  const sizeOk = t.totalSellUsd >= SELLER_MIN_USD && t.totalSellUsd <= SELLER_MAX_USD;
+  const exited = t.tokenBalance === null || t.tokenBalance * t.avgSellPriceUsd < 0.2 * t.totalSellUsd;
+  if (t.label !== null || t.sellCount < 1 || !small || !sizeOk || !exited || !(t.avgSellPriceUsd > 0)) return null;
+  const ratio = peakHigh / t.avgSellPriceUsd;
+  return ratio >= SELLER_MIN_RATIO ? ratio : null;
+}
+
+export interface SellerHit {
+  readonly address: string;
+  readonly mints: readonly string[];
+  readonly bestRatio: number;
+}
+
+/** Wallets that exited several rising tokens first, then the biggest peak-over-sell ratio. Tokens that hit more than once is the cheap sign of a graveyard too. */
+export function aggregateSellers(entries: readonly { readonly mint: string; readonly peakHigh: number; readonly traders: readonly TraderRow[] }[]): readonly SellerHit[] {
+  const byAddress = new Map<string, { mints: string[]; bestRatio: number }>();
+  for (const entry of entries) {
+    for (const trader of entry.traders) {
+      const ratio = sellerRatio(trader, entry.peakHigh);
+      if (ratio === null) continue;
+      const hit = byAddress.get(trader.address) ?? { mints: [], bestRatio: 0 };
+      hit.mints.push(entry.mint);
+      hit.bestRatio = Math.max(hit.bestRatio, ratio);
+      byAddress.set(trader.address, hit);
+    }
+  }
+  return [...byAddress.entries()]
+    .map(([address, hit]) => ({ address, mints: hit.mints, bestRatio: hit.bestRatio }))
+    .sort((a, b) => b.mints.length - a.mints.length || b.bestRatio - a.bestRatio || a.address.localeCompare(b.address));
 }
 
 export function shortAddress(address: string): string {
@@ -270,6 +421,7 @@ function createCountingFetch(cacheDir: string, caps: { readonly coingecko: numbe
 // ---- live run ----
 
 const YEAR_START = Date.UTC(2026, 0, 1) / 1000;
+const WSOL = "So11111111111111111111111111111111111111112";
 const HELIUS_RPC = "https://mainnet.helius-rpc.com/";
 /** The pipeline takes about 20 Helius calls and up to 60+ CoinGecko calls for one wallet. */
 const PIPELINE_MIN_HELIUS = 18;
@@ -282,6 +434,14 @@ interface Args {
   readonly dir: string;
   readonly cgCap: number;
   readonly heliusCap: number;
+  readonly discovery: "tokens" | "pools";
+  readonly listings: number;
+  readonly seedTokens: number;
+  readonly traderTokens: number;
+  readonly sellerCandidates: number;
+  readonly rescore: boolean;
+  /** Address prefixes to score (comma separated); empty means all. */
+  readonly only: readonly string[];
 }
 
 function parseArgs(argv: readonly string[]): Args {
@@ -291,7 +451,16 @@ function parseArgs(argv: readonly string[]): Args {
     return Number.isInteger(n) && n > 0 ? n : fallback;
   }
   const i = argv.indexOf("--dir");
-  return { probes: num("--probes", 70), heliusRank: num("--helius-rank", 14), pools: num("--pools", 8), dir: i >= 0 ? String(argv[i + 1]) : CACHE_DIR, cgCap: num("--cg-cap", CG_CAP), heliusCap: num("--helius-cap", HELIUS_CAP) };
+  return { probes: num("--probes", 70), heliusRank: num("--helius-rank", 14), pools: num("--pools", 8), dir: i >= 0 ? String(argv[i + 1]) : CACHE_DIR, cgCap: num("--cg-cap", CG_CAP),
+    heliusCap: num("--helius-cap", HELIUS_CAP),
+    discovery: argv.includes("--discovery") && argv[argv.indexOf("--discovery") + 1] === "pools" ? "pools" : "tokens",
+    listings: Math.min(6, num("--listings", 6)),
+    seedTokens: num("--seed-tokens", 60),
+    traderTokens: num("--trader-tokens", 12),
+    sellerCandidates: num("--seller-candidates", 30),
+    rescore: argv.includes("--rescore"),
+    only: argv.includes("--only") ? String(argv[argv.indexOf("--only") + 1]).split(",").filter((a) => a !== "") : [],
+  };
 }
 
 async function heliusSignatureCount(apiKey: string, address: string): Promise<number> {
@@ -322,6 +491,54 @@ async function heliusSignatureCount(apiKey: string, address: string): Promise<nu
   return more ? SKIP_ABOVE_TX + 1 : json.result.data.length;
 }
 
+const CG_ONCHAIN = "https://pro-api.coingecko.com/api/v3/onchain/networks/solana";
+
+async function cgJson(cgKey: string, pathAndQuery: string): Promise<unknown | null> {
+  const response = await fetch(`${CG_ONCHAIN}${pathAndQuery}`, { headers: { "x-cg-pro-api-key": cgKey, accept: "application/json" } });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`CoinGecko HTTP ${response.status} for ${pathAndQuery.split("?")[0]}`);
+  return response.json();
+}
+
+/**
+ * Seller-first discovery: tokens that rose at least SEED_MIN_RISE times in 2026 (found through pool listings and one day-OHLCV call
+ * each), then the top sellers of each (one top_traders call each), keeping small wallets that exited well under the peak.
+ * The OHLCV URL is the one the pipeline uses, so the scoring run reuses these responses from the disk cache.
+ */
+async function discoverBySellers(cgKey: string, args: Args, log: (line: string) => void): Promise<readonly SellerHit[]> {
+  const listings = ["/trending_pools?page=1", "/new_pools?page=1", "/new_pools?page=2", "/pools?sort=h24_volume_usd_desc&page=2", "/pools?sort=h24_volume_usd_desc&page=3", "/pools?sort=h24_volume_usd_desc&page=4"];
+  const pools: PoolListed[] = [];
+  for (const listing of listings.slice(0, args.listings)) pools.push(...parsePoolListing(await cgJson(cgKey, listing)));
+  const yearIso = new Date(YEAR_START * 1000).toISOString();
+  const seen = new Set<string>();
+  const mints: string[] = [];
+  // Pools created in 2026 first: a token that is both young and listed is the likelier pump or dump.
+  const ordered = [...pools.filter((p) => p.createdAt >= yearIso), ...pools.filter((p) => p.createdAt < yearIso)];
+  for (const pool of ordered) {
+    if (seen.has(pool.mint) || pool.mint === WSOL) continue;
+    seen.add(pool.mint);
+    mints.push(pool.mint);
+  }
+  log(`seed: ${pools.length} pools, ${mints.length} distinct tokens, checking up to ${args.seedTokens}`);
+
+  const entries: { mint: string; peakHigh: number; traders: readonly TraderRow[] }[] = [];
+  let checked = 0;
+  for (const mint of mints) {
+    if (checked >= args.seedTokens || entries.length >= args.traderTokens) break;
+    checked += 1;
+    const ohlcv = (await cgJson(cgKey, `/tokens/${mint}/ohlcv/day?limit=1000&include_inactive_source=true`)) as { data?: { attributes?: { ohlcv_list?: number[][] } } } | null;
+    const profile = profileToken(ohlcv?.data?.attributes?.ohlcv_list ?? [], YEAR_START);
+    if (!isSeedToken(profile) || profile === null) continue;
+    const traders = parseTopTraders(await cgJson(cgKey, `/tokens/${mint}/top_traders?traders=50&sort=total_sell_usd_desc&include_address_label=true`));
+    entries.push({ mint, peakHigh: profile.peakHigh, traders });
+    log(`seed token ${shortAddress(mint)}: ${profile.riseMultiple.toFixed(1)}x up, ${Math.round(profile.dropFromPeak * 100)}% off peak, ${traders.length} traders`);
+  }
+  const hits = aggregateSellers(entries);
+  writeFileSync(path.join(args.dir, "sellers.json"), JSON.stringify(hits.slice(0, 200), null, 2));
+  log(`seed: ${checked} tokens checked, ${entries.length} rose ${SEED_MIN_RISE}x or more, ${hits.length} candidate sellers`);
+  return hits;
+}
+
 interface ResultLine {
   readonly address: string;
   readonly txCount: number;
@@ -329,6 +546,7 @@ interface ResultLine {
   readonly error?: string;
   readonly moments: readonly Moment[];
   readonly figures: readonly MomentFigure[];
+  readonly missedAny?: string | null;
   readonly summary?: { readonly swaps: number; readonly volumeUsd: number; readonly activeDays: number };
 }
 
@@ -353,36 +571,51 @@ async function main(argv: readonly string[], env: Readonly<Record<string, string
   let stopReason = "finished";
 
   try {
-    // 1. discovery: mid-rank and trending pools (the top pools repeat the same arbitrage bots, see sampler-measurements).
-    const api = createLiveApi(cgKey, args.cgCap);
-    const found = await collectCandidates(api, {
-      mix: { top: 0, mid: args.pools, trending: args.pools, new: 0 },
-      pagesPerPool: 1,
-      targetCandidates: args.probes * 3,
-      seedCallCap: 2 + args.pools * 2,
-    });
-    log(`discovery: ${found.candidates.length} candidates from ${found.pools.length} pools`);
+    let addresses: readonly string[];
+    if (args.discovery === "tokens") {
+      const hits = await discoverBySellers(cgKey, args, log);
+      const already = existsSync(resultsFile) && !args.rescore
+        ? new Set(
+            readFileSync(resultsFile, "utf8")
+              .split("\n")
+              .filter((l) => l.trim() !== "")
+              .map((l) => (JSON.parse(l) as { address: string }).address),
+          )
+        : new Set<string>();
+      const wanted = (address: string): boolean => args.only.length === 0 || args.only.some((prefix) => address.startsWith(prefix));
+      addresses = hits.filter((h) => !already.has(h.address) && wanted(h.address)).slice(0, args.sellerCandidates).map((h) => h.address);
+    } else {
+      // 1. discovery: mid-rank and trending pools (the top pools repeat the same arbitrage bots, see sampler-measurements).
+      const api = createLiveApi(cgKey, args.cgCap);
+      const found = await collectCandidates(api, {
+        mix: { top: 0, mid: args.pools, trending: args.pools, new: 0 },
+        pagesPerPool: 1,
+        targetCandidates: args.probes * 3,
+        seedCallCap: 2 + args.pools * 2,
+      });
+      log(`discovery: ${found.candidates.length} candidates from ${found.pools.length} pools`);
 
-    // 2. bot probe on the newest 30 days (1 CoinGecko call each), keep non-bots, remember how busy they are now.
-    const now = dayFloor(Math.floor(Date.now() / 1000));
-    const probes: ProbeStats[] = [];
-    let probed = 0;
-    for (const address of found.candidates) {
-      if (probed >= args.probes) break;
-      probed += 1;
-      const page = await api.walletTrades(address, now - 30 * 86400 + 1, now, null);
-      const verdict = classifyWallet(page.rows, { requireActive: false });
-      if (!verdict.kept) continue;
-      probes.push({ address, recentTx: new Set(page.rows.map((r) => r.txHash)).size, hasMore: page.nextCursor !== null });
+      // 2. bot probe on the newest 30 days (1 CoinGecko call each), keep non-bots, remember how busy they are now.
+      const now = dayFloor(Math.floor(Date.now() / 1000));
+      const probes: ProbeStats[] = [];
+      let probed = 0;
+      for (const address of found.candidates) {
+        if (probed >= args.probes) break;
+        probed += 1;
+        const page = await api.walletTrades(address, now - 30 * 86400 + 1, now, null);
+        const verdict = classifyWallet(page.rows, { requireActive: false });
+        if (!verdict.kept) continue;
+        probes.push({ address, recentTx: new Set(page.rows.map((r) => r.txHash)).size, hasMore: page.nextCursor !== null });
+      }
+      log(`probe: ${probed} probed, ${probes.length} kept as non-bots`);
+      addresses = selectForHelius(probes, args.heliusRank).map((p) => p.address);
     }
-    log(`probe: ${probed} probed, ${probes.length} kept as non-bots`);
 
     // 3. cheap rank: Helius signatures count for 2026 (1 call each).
-    const chosen = selectForHelius(probes, args.heliusRank);
     const counted: RankInput[] = [];
-    for (const p of chosen) {
+    for (const address of addresses) {
       if (counter.helius >= args.heliusCap - PIPELINE_MIN_HELIUS * 2) break;
-      counted.push({ address: p.address, txCount: await heliusSignatureCount(heliusKey, p.address) });
+      counted.push({ address, txCount: await heliusSignatureCount(heliusKey, address) });
     }
     const ranked = rankCandidates(counted);
     writeFileSync(path.join(args.dir, "ranked.json"), JSON.stringify(ranked, null, 2));
@@ -410,6 +643,7 @@ async function main(argv: readonly string[], env: Readonly<Record<string, string
           ok: true,
           moments: score.moments,
           figures: score.figures,
+          missedAny: bestMissedAny(run.report),
           summary: {
             swaps: run.report.extras?.totals.tokenCount ?? 0,
             volumeUsd: run.report.extras?.totals.volumeUsd ?? 0,
