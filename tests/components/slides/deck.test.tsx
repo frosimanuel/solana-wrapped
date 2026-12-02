@@ -55,7 +55,8 @@ describe("Deck (demo wallet)", () => {
     renderAt("totals");
     expect(screen.queryByText(/active days?$/i, { selector: "dd" })).toBeNull();
     expect(screen.queryByText(/traded$/, { selector: "dd" })).toBeNull();
-    expect(screen.getByText("Active days", { selector: "dt" }).nextElementSibling?.textContent).toMatch(/^\d+$/);
+    expect(screen.queryByText("Active days", { selector: "dt" })).toBeNull();
+    expect(screen.getByText("Tokens", { selector: "dt" }).nextElementSibling?.textContent).toMatch(/^[\d,]+$/);
   });
 
   it("trades slide has no hidden lead sentence that repeats the figures", () => {

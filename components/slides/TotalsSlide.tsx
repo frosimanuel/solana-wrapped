@@ -25,7 +25,6 @@ export function TotalsSlide({ view, pricedTopTokens = null, truncatedAt = null }
             {pricedTopTokens !== null ? <PartialNotice count={pricedTopTokens} /> : null}
           </div>
           <Spec>
-            <Row label="Active days" value={d.activeDays} />
             <Row label="Tokens" value={d.tokens} />
             <Row label="Volume" value={d.volume} />
             {d.topToken ? (

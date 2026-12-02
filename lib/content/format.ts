@@ -55,6 +55,15 @@ export function formatDate(iso: string, periodYear: number): string {
   return `${base}, ${date.getUTCFullYear()}`;
 }
 
+/** `Nov 13`: three-letter month, for the one-line spots at 375px; same year rule as `formatDate`. */
+export function formatDateShort(iso: string, periodYear: number): string {
+  const date = new Date(iso);
+  const month = (MONTHS[date.getUTCMonth()] ?? "").slice(0, 3);
+  const base = `${month} ${date.getUTCDate()}`;
+  if (date.getUTCFullYear() === periodYear) return base;
+  return `${base}, ${date.getUTCFullYear()}`;
+}
+
 /** From a fraction (0.62 gives `62%`). */
 export function formatPercent(fraction: number): string {
   return `${Math.round(fraction * 100)}%`;

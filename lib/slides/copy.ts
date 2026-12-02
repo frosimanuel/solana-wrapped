@@ -90,9 +90,9 @@ export const WHAT_IF_PRICES_WITH_SOL = "Token and SOL/USD daily prices from Coin
 /** Result label on the card (audit #29): the number must say what it is. */
 export const RESULT_LABEL = "Your 2026 result, sold plus still held";
 
-/** Same label for a report cut short by a long history: it names the last day it covers (freeze review 5). */
+/** Same label for a report cut short by a long history: it names the last day it covers, in the short form so it stays on one line at 375px (freeze review 5). */
 export function resultLabelThrough(date: string): string {
-  return `Your result through ${date}, sold plus still held`;
+  return `Result to ${date}, sold plus still held`;
 }
 
 /** What-if window line for a truncated report: sales stop at the cut-off, prices run 30 days past each sale. */

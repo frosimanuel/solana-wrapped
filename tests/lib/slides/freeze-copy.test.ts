@@ -41,9 +41,10 @@ describe("must-fix 3: no false sentence on screen", () => {
 describe("must-fix 5: the card names the period the report covers", () => {
   it("mihao card slide and result label say January 1 to November 13, never 2026 so far or Your 2026 result", () => {
     const card = slide(toSlideViewModel(mihao), "card").data;
-    expect(card?.period).toBe("January 1 to November 13");
+    expect(card?.period).toBe("Jan 1 to Nov 13");
     expect(card?.result?.label).not.toMatch(/2026/);
-    expect(card?.result?.label).toContain("November 13");
+    expect(card?.result?.label).toBe("Result to Nov 13, sold plus still held");
+    expect(slide(toSlideViewModel(mihao), "intro").data?.period).toBe("January 1 to November 13");
   });
   it("a complete report keeps the year wording", () => {
     const card = slide(toSlideViewModel(fkey), "card").data;
@@ -65,7 +66,7 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
     expect(whatIf?.items[0]?.leftOnTable).toBe("$9.7K");
     expect(whatIf?.hero).toBe("The part you sold on November 10 was 5 days before a 12x.");
     expect(slide(vm, "intro").data?.teaser).toBe("The part of mihao you sold on November 10 was 5 days before a 12x. Tap to see what it cost.");
-    expect(slide(vm, "card").data?.moment).toBe("The part of mihao you sold on November 10 was 5 days before a 12x. That left $9.7K behind.");
+    expect(slide(vm, "card").data?.moment).toBe("You sold part of mihao 5 days before a 12x. That left $9.7K behind.");
   });
   it("a wallet with no missed sale keeps the D-027 order (teaser and best moment)", () => {
     for (const report of [fkey, wallet28]) {
@@ -75,7 +76,7 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
     }
     expect(slide(toSlideViewModel(wallet28), "card").data?.moment.length).toBeGreaterThan(0);
   });
-  it("a single unsplit sale reads plainly on slide 1 and gives its date on the card", () => {
+  it("a single unsplit sale reads plainly on slide 1 and on the card (no date, it is on slides 1 and 5)", () => {
     const one: Report = {
       ...mihao,
       extras: {
@@ -88,7 +89,7 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
     } as Report;
     const vm = toSlideViewModel(one);
     expect(slide(vm, "intro").data?.teaser).toBe("You sold WIF 5 days before a 12x. Tap to see what it cost.");
-    expect(slide(vm, "card").data?.moment).toBe("You sold WIF on November 10, 5 days before a 12x. That left $9.7K behind.");
+    expect(slide(vm, "card").data?.moment).toBe("You sold WIF 5 days before a 12x. That left $9.7K behind.");
     expect(slide(vm, "what-if").data?.hero).toBe("You sold WIF 5 days before it went 12x.");
   });
   it("a missed sale under 2x is not a hero", () => {
@@ -153,6 +154,25 @@ describe("D-036: the deck without a percentile", () => {
       const text = JSON.stringify(vm.slides);
       expect(text).not.toMatch(/\bTop \d+%|Ahead of \d+%|sampled wallets|How you compare|percentile/i);
       expect(vm.bestMoment?.text ?? "").not.toMatch(/Top \d+%|sampled/);
+    }
+  });
+});
+
+describe("fold fix: slide 2 and the card fit at 375x812", () => {
+  it("slide 2 hero keeps the active days, the row that repeated them is gone from the component", () => {
+    const t = slide(toSlideViewModel(mihao), "totals").data;
+    expect(t?.hero).toMatch(/trades on \d+ days/);
+  });
+  it("busiest line is dropped when a punchline on the same slide already states the busiest day", () => {
+    const t = slide(toSlideViewModel(mihao), "totals");
+    expect(t.punchlines.map((p) => p.id)).toContain("totals-busiest-day");
+    expect(t.data?.busiestLine).toBeNull();
+  });
+  it("busiest line is kept when the punchline is about something else", () => {
+    for (const report of [fkey, wallet28]) {
+      const t = slide(toSlideViewModel(report), "totals");
+      expect(t.punchlines.map((p) => p.id)).not.toContain("totals-busiest-day");
+      expect(t.data?.busiestLine).toMatch(/^Busiest day: /);
     }
   });
 });

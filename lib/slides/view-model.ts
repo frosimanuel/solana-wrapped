@@ -1,4 +1,4 @@
-import { formatCount, formatDate, formatDuration, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
+import { formatCount, formatDate, formatDateShort, formatDuration, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 import { bestMoment, selectDeck } from "@/lib/content/select";
 import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures, type SolDisplay } from "@/lib/content/sol-figures";
 import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
@@ -259,6 +259,10 @@ function date(iso: string): string {
   return formatDate(iso, PERIOD_YEAR);
 }
 
+function dateShort(iso: string): string {
+  return formatDateShort(iso, PERIOD_YEAR);
+}
+
 function dayOf(iso: string): string {
   return iso.slice(0, 10);
 }
@@ -432,6 +436,14 @@ function missedSentence(item: WhatIfItem, withDate: boolean): string {
   if (item.isPartOfSplit) return `The part of ${sym} you sold on ${item.soldOn} was ${missedWhen(item)}.`;
   if (withDate) return `You sold ${sym} on ${item.soldOn}, ${missedWhen(item)}.`;
   return `You sold ${sym} ${missedWhen(item)}.`;
+}
+
+/** Card version of the missed sale: short enough to leave the result and Share above the fold at 375px. The date lives on slides 1 and 5. */
+function missedCardSentence(item: WhatIfItem): string {
+  const sym = item.token.symbol;
+  const when = missedWhen(item);
+  if (item.isPartOfSplit) return `You sold part of ${sym} ${when}.`;
+  return `You sold ${sym} ${when}.`;
 }
 
 function whatIfHero(first: WhatIfItem, kind: "missed" | "dodged"): string {
@@ -678,6 +690,8 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   const windowText = windowLine(period, truncatedAt);
   const whatIfWindowText = truncatedAt === null ? windowText : whatIfWindowTruncated(truncatedAt);
   const periodShown = truncatedAt === null ? period : `January 1 to ${truncatedAt}`;
+  const truncatedAtShort = coverage?.truncatedAt ? dateShort(coverage.truncatedAt) : null;
+  const cardPeriod = truncatedAtShort === null ? period : `Jan 1 to ${truncatedAtShort}`;
 
   const tradeCount = totals?.tradeCount ?? 0;
   const isZeroActivity = totals !== undefined && tradeCount === 0;
@@ -765,6 +779,8 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
 
   // 2. In numbers
   const busiest = extras?.busiest;
+  // A punchline that already states the busiest day makes the plain line a repeat; one about anything else does not.
+  const busiestInPunchline = (deck.totals ?? []).some((p) => p.id === "totals-busiest-day");
   const extraLines: string[] = [];
   if (extras?.airdrops && extras.airdrops.valueUsd >= FREE_TOKENS_LINE_MIN_USD) {
     extraLines.push(`About ${formatMoney(extras.airdrops.valueUsd)} in free tokens landed in your wallet, priced the day they arrived.`);
@@ -784,7 +800,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
             volume: formatMoney(extras.totals.volumeUsd),
             topToken: extras.totals.topToken ? token(extras.totals.topToken) : null,
             busiestLine:
-              busiest && busiest.swaps >= BUSIEST_MIN_SWAPS ? `Busiest day: ${date(busiest.date)}, ${plural(busiest.swaps, "trade", "trades")}` : null,
+              busiest && busiest.swaps >= BUSIEST_MIN_SWAPS && !busiestInPunchline ? `Busiest day: ${date(busiest.date)}, ${plural(busiest.swaps, "trade", "trades")}` : null,
             extraLines,
           }
         : null,
@@ -935,7 +951,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   let cardMoment = "";
   if (missedHero !== null) {
     const left = missedHero.leftOnTable === null ? "" : ` That left ${missedHero.leftOnTable} behind.`;
-    cardMoment = `${missedSentence(missedHero, true)}${left}`;
+    cardMoment = `${missedCardSentence(missedHero)}${left}`;
   } else if (moment) cardMoment = moment.text;
   else if (hasCrossRef) cardMoment = crossRefs[0] ?? "";
   else if (deadTokens.length > 0 && tokenCount !== null) cardMoment = `${deadTokens.length} of the ${tokenCount} tokens you touched have stopped trading.`;
@@ -955,8 +971,8 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
             moment: cardMoment,
             chips,
             shortAddress: short,
-            period: periodShown,
-            result: result === undefined ? null : { label: truncatedAt === null ? RESULT_LABEL : resultLabelThrough(truncatedAt), value: signed(result), isGain: result >= 0 },
+            period: cardPeriod,
+            result: result === undefined ? null : { label: truncatedAtShort === null ? RESULT_LABEL : resultLabelThrough(truncatedAtShort), value: signed(result), isGain: result >= 0 },
           }
         : null,
   };
