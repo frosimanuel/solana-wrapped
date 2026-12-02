@@ -66,19 +66,27 @@ describe("redis cache over Upstash REST", () => {
     expect(calls[0]?.body).toEqual(["SET", "lock", '"x"', "EX", 30, "NX"]);
   });
 
-  it("increment sets the expiry only on the first hit", async () => {
-    const { fetchImpl, calls } = fakeFetch([{ result: 1 }, { result: 1 }, { result: 2 }]);
+  it("increment is one atomic EVAL (INCRBY and EXPIRE together), never two round trips", async () => {
+    const { fetchImpl, calls } = fakeFetch([{ result: 1 }, { result: 2 }]);
     const cache = createRedisCache({ ...base, fetchImpl });
     expect(await cache.increment("c", 3600)).toBe(1);
     expect(await cache.increment("c", 3600)).toBe(2);
-    expect(calls.map((c) => c.body)).toEqual([["INCR", "c"], ["EXPIRE", "c", 3600], ["INCR", "c"]]);
+    expect(calls).toHaveLength(2);
+    for (const call of calls) {
+      const body = call.body as readonly unknown[];
+      expect(body[0]).toBe("EVAL");
+      expect(String(body[1])).toContain("INCRBY");
+      expect(String(body[1])).toContain("EXPIRE");
+      expect(body.slice(2)).toEqual([1, "c", 1, 3600]);
+    }
   });
 
-  it("increment by an amount uses INCRBY and expires when the key is new", async () => {
-    const { fetchImpl, calls } = fakeFetch([{ result: 5 }, { result: 1 }]);
+  it("increment by an amount passes the amount and the ttl as script args", async () => {
+    const { fetchImpl, calls } = fakeFetch([{ result: 5 }]);
     const cache = createRedisCache({ ...base, fetchImpl });
-    expect(await cache.increment("c", 60, 5)).toBe(5);
-    expect(calls.map((c) => c.body)).toEqual([["INCRBY", "c", 5], ["EXPIRE", "c", 60]]);
+    expect(await cache.increment("c", 60.2, 5)).toBe(5);
+    expect((calls[0]?.body as readonly unknown[]).slice(2)).toEqual([1, "c", 5, 61]);
+    expect(calls.map((c) => (c.body as readonly unknown[])[0])).not.toContain("EXPIRE");
   });
 
   it("ping sends PING", async () => {

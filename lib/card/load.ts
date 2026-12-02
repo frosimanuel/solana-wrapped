@@ -8,16 +8,13 @@ export type SharePayloadLoader = (shareId: string) => Promise<SharePayload | nul
 
 /**
  * Same read as GET /api/share/[shareId]: validate the id, then `getCache().get(shareKey(id))`.
- * Any failure (bad id, unknown id, cache down) is "no payload": a preview must never 500.
+ * A bad or unknown id is "no payload" (null). A cache failure rejects, so respondWithCard can tell "no such
+ * share" (long cache, MEDIUM-3) from "cache down" (short cache) and still never 500s the preview.
  */
 export function createPayloadLoader(getCacheImpl: () => Cache = getCache): SharePayloadLoader {
   return async (shareId) => {
     if (!shareIdSchema.safeParse(shareId).success) return null;
-    try {
-      return await getCacheImpl().get<SharePayload>(shareKey(shareId));
-    } catch {
-      return null;
-    }
+    return getCacheImpl().get<SharePayload>(shareKey(shareId));
   };
 }
 

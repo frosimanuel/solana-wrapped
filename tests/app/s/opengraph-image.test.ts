@@ -5,7 +5,7 @@ import { createMemoryCache } from "@/lib/cache/memory";
 import type { Cache } from "@/lib/cache/types";
 import { createPayloadLoader } from "@/lib/card/load";
 import { loadCardFonts } from "@/lib/card/fonts";
-import { FALLBACK_CACHE_CONTROL, KNOWN_CACHE_CONTROL, respondWithCard } from "@/lib/card/respond";
+import { FALLBACK_CACHE_CONTROL, KNOWN_CACHE_CONTROL, UNKNOWN_CACHE_CONTROL, respondWithCard } from "@/lib/card/respond";
 import { shareKey } from "@/lib/report/constants";
 import type { SharePayload } from "@/lib/api/share-card";
 
@@ -48,18 +48,18 @@ describe("opengraph-image route", () => {
     expect(await isPng(res)).toBe(true);
   });
 
-  it("serves the fallback card with 200 for an unknown id and a short cache", async () => {
+  it("serves the fallback card with 200 for an unknown id and a long cache (MEDIUM-3)", async () => {
     const res = await Image({ params: Promise.resolve({ shareId: "unknownshare" }) });
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("image/png");
-    expect(res.headers.get("cache-control")).toBe(FALLBACK_CACHE_CONTROL);
+    expect(res.headers.get("cache-control")).toBe(UNKNOWN_CACHE_CONTROL);
     expect(await isPng(res)).toBe(true);
   });
 
   it("serves the fallback for a malformed id without touching the cache", async () => {
     const res = await Image({ params: Promise.resolve({ shareId: "../etc/passwd" }) });
     expect(res.status).toBe(200);
-    expect(res.headers.get("cache-control")).toBe(FALLBACK_CACHE_CONTROL);
+    expect(res.headers.get("cache-control")).toBe(UNKNOWN_CACHE_CONTROL);
   });
 
   it("never 500s when the cache throws or returns junk", async () => {
@@ -68,6 +68,7 @@ describe("opengraph-image route", () => {
     });
     const res1 = await respondWithCard("knownshare01", { loadPayload: broken, loadFonts: loadCardFonts });
     expect(res1.status).toBe(200);
+    expect(res1.headers.get("cache-control")).toBe(FALLBACK_CACHE_CONTROL);
     const res2 = await respondWithCard("knownshare01", {
       loadPayload: async () => ({ nonsense: true }) as unknown as SharePayload,
       loadFonts: loadCardFonts,

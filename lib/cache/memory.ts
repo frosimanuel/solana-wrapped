@@ -1,3 +1,4 @@
+import "server-only";
 import type { Cache, CacheEnvelope, Clock } from "./types";
 
 export interface MemoryCacheOptions {

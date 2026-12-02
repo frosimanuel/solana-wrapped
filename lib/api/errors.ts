@@ -1,3 +1,4 @@
+import "server-only";
 import { CacheUnavailableError } from "@/lib/cache/errors";
 
 export type ApiErrorCode =

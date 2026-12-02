@@ -1,3 +1,4 @@
+import "server-only";
 import { sanitizeLabel } from "@/lib/report/sanitize";
 import type { Report } from "@/lib/report/types";
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SharePayload } from "@/lib/api/share-card";
 import { loadAttributionLogo, loadCardFonts } from "@/lib/card/fonts";
-import { FALLBACK_CACHE_CONTROL, KNOWN_CACHE_CONTROL, respondWithCard } from "@/lib/card/respond";
+import { FALLBACK_CACHE_CONTROL, KNOWN_CACHE_CONTROL, UNKNOWN_CACHE_CONTROL, respondWithCard } from "@/lib/card/respond";
 
 const payload: SharePayload = {
   address: "Hq48aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacR3e",
@@ -51,5 +51,25 @@ describe("respondWithCard never fails the image", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("image/png");
     expect(await isPng(res)).toBe(true);
+  });
+});
+
+describe("unknown share ids (MEDIUM-3)", () => {
+  it("an id with no stored share gets the fallback image on a long cache, so a loop is absorbed by the CDN", async () => {
+    const res = await respondWithCard("unknownshare", { loadPayload: async () => null, loadFonts: loadCardFonts, loadLogo: loadAttributionLogo });
+    expect(res.status).toBe(200);
+    expect(UNKNOWN_CACHE_CONTROL).toBe("public, max-age=3600, s-maxage=86400");
+    expect(res.headers.get("cache-control")).toBe(UNKNOWN_CACHE_CONTROL);
+    expect(await isPng(res)).toBe(true);
+  });
+
+  it("a cache failure is not an unknown id: it keeps the short cache", async () => {
+    const res = await respondWithCard("knownshare01", { loadPayload: reject, loadFonts: loadCardFonts, loadLogo: loadAttributionLogo });
+    expect(res.headers.get("cache-control")).toBe(FALLBACK_CACHE_CONTROL);
+  });
+
+  it("a known id keeps its current headers", async () => {
+    const res = await respondWithCard("knownshare01", { loadPayload, loadFonts: loadCardFonts, loadLogo: loadAttributionLogo });
+    expect(res.headers.get("cache-control")).toBe(KNOWN_CACHE_CONTROL);
   });
 });

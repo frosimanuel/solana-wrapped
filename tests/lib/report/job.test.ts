@@ -51,7 +51,8 @@ describe("job model", () => {
 
   it("startJob returns a random uuid not derived from the address", async () => {
     const a = await startJob(ADDRESS, deps(cache));
-    const b = await startJob(ADDRESS, deps(cache));
+    // Same wallet in a second, empty cache: a second start in the same cache now returns the running job (MEDIUM-1).
+    const b = await startJob(ADDRESS, deps(createMemoryCache()));
     expect(a.jobId).toMatch(/^[0-9a-f-]{36}$/);
     expect(a.jobId).not.toBe(b.jobId);
     expect(a.jobId).not.toContain(ADDRESS.slice(0, 6));
@@ -266,11 +267,71 @@ describe("job guards", () => {
     expect((await startJob(ADDRESS, d)).state.status).toBe("done");
   });
 
-  it("demo wallets are exempt from the breaker", async () => {
+  it("a demo-listed wallet gets no breaker exemption in startJob: a demo address without a fixture is any other address (HIGH-1)", async () => {
     const cache = createMemoryCache();
     const limits = { ...DEFAULT_LIMITS, dailyCoingeckoCallBudget: 10, judgingWeekReserve: 0, demoWallets: [ADDRESS] };
     const day = new Date(1_700_000_000_000).toISOString().slice(0, 10);
     await cache.set(`breaker:cg:${day}`, 999);
-    expect((await startJob(ADDRESS, deps(cache, { limits }))).state.status).toBe("running");
+    expect(await code(startJob(ADDRESS, deps(cache, { limits })))).toBe("BUDGET_EXHAUSTED");
+  });
+
+  it("a demo-listed wallet's provider calls are counted like any other (HIGH-1)", async () => {
+    const cache = createMemoryCache();
+    const limits = { ...DEFAULT_LIMITS, demoWallets: [ADDRESS] };
+    const stages = names.map((name) => ({ name, run: async () => ({ data: { [name]: true }, calls: { coingecko: 3, helius: 4 } }) }));
+    const d = deps(cache, { limits, stages });
+    const { jobId } = await startJob(ADDRESS, d);
+    await stepJob(jobId, d);
+    const day = new Date(1_700_000_000_000).toISOString().slice(0, 10);
+    expect(await cache.get(`breaker:cg:${day}`)).toBe(3);
+    expect(await cache.get(`breaker:helius:${day}`)).toBe(4);
+  });
+
+  it("stepJob rechecks the breaker on every step and stops the job with BUDGET_EXHAUSTED (MEDIUM-1)", async () => {
+    const cache = createMemoryCache();
+    const log: string[] = [];
+    const d = deps(cache, { stages: makeStages(log) });
+    const { jobId } = await startJob(ADDRESS, d);
+    await stepJob(jobId, d);
+    expect(log).toEqual(["classify"]);
+    const day = new Date(1_700_000_000_000).toISOString().slice(0, 10);
+    await cache.set(`breaker:helius:${day}`, 2000);
+    const stopped = await stepJob(jobId, d);
+    expect(stopped.status).toBe("error");
+    expect(stopped.error?.code).toBe("BUDGET_EXHAUSTED");
+    expect(log).toEqual(["classify"]);
+  });
+
+  it("a second start for the same wallet returns the running job (MEDIUM-1)", async () => {
+    const cache = createMemoryCache();
+    const d = deps(cache);
+    const first = await startJob(ADDRESS, d);
+    const second = await startJob(ADDRESS, d);
+    expect(second.jobId).toBe(first.jobId);
+    expect(second.state.status).toBe("running");
+  });
+
+  it("the in-flight claim is released when the job finishes or fails", async () => {
+    const cache = createMemoryCache();
+    const failing = names.map((name) => ({
+      name,
+      run: async () => {
+        if (name === "classify") throw new Error("boom");
+        return {};
+      },
+    }));
+    const d = deps(cache, { stages: failing });
+    const first = await startJob(ADDRESS, d);
+    expect((await stepJob(first.jobId, d)).status).toBe("error");
+    const again = await startJob(ADDRESS, d);
+    expect(again.jobId).not.toBe(first.jobId);
+  });
+
+  it("different wallets do not share a claim", async () => {
+    const cache = createMemoryCache();
+    const d = deps(cache);
+    const a = await startJob(ADDRESS, d);
+    const b = await startJob("So11111111111111111111111111111111111111112", d);
+    expect(b.jobId).not.toBe(a.jobId);
   });
 });

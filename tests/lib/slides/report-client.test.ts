@@ -202,3 +202,23 @@ describe("mapErrorCode", () => {
     expect(mapErrorCode(code)).toBe(expected);
   });
 });
+
+describe("runReportJob URL-encodes the address (LOW-4)", () => {
+  it("encodes it in the cached-report fetch", async () => {
+    const { fetchImpl, calls } = fakeFetch([(url) => (url.startsWith("/api/report/") ? apiError("JOB_NOT_FOUND", 404) : undefined)]);
+    await runReportJob({ address: "a/b?c#d", fetchImpl, sleep });
+    expect(calls[0]).toBe("GET /api/report/a%2Fb%3Fc%23d");
+  });
+
+  it("encodes ids in the step and report fetches", async () => {
+    const { fetchImpl, calls } = fakeFetch([
+      (url, init) => (init?.method === undefined && url.startsWith("/api/report/") && !url.includes("?") && url !== `/api/report/${JOB}` ? apiError("JOB_NOT_FOUND", 404) : undefined),
+      (url, init) => (init?.method === "POST" && url === "/api/report/start" ? json({ jobId: "x/y" }, 202) : undefined),
+      (url, init) => (init?.method === "POST" && url.endsWith("/step") ? json(state({ status: "done" })) : undefined),
+      () => apiError("JOB_NOT_FOUND", 404),
+    ]);
+    await runReportJob({ address: ADDRESS, fetchImpl, sleep });
+    expect(calls).toContain("POST /api/report/x%2Fy/step");
+    expect(calls).toContain("GET /api/report/x%2Fy");
+  });
+});

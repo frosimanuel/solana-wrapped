@@ -1,3 +1,4 @@
+import "server-only";
 import { CacheUnavailableError } from "./errors";
 import type { Cache } from "./types";
 
@@ -11,6 +12,9 @@ export interface RedisCacheOptions {
 export interface RedisCache extends Cache {
   ping(): Promise<void>;
 }
+
+const INCREMENT_SCRIPT =
+  "local v = redis.call('INCRBY', KEYS[1], ARGV[1]) if v == tonumber(ARGV[1]) then redis.call('EXPIRE', KEYS[1], ARGV[2]) end return v";
 
 type Command = readonly (string | number)[];
 
@@ -75,12 +79,9 @@ export function createRedisCache(options: RedisCacheOptions): RedisCache {
       return result === "OK";
     },
     async increment(key: string, ttlSeconds: number, amount = 1): Promise<number> {
-      const result =
-        amount === 1 ? await command(["INCR", key]) : await command(["INCRBY", key, amount]);
-      const value = Number(result);
-      const created = value === amount;
-      if (created) await command(["EXPIRE", key, Math.ceil(ttlSeconds)]);
-      return value;
+      // One script, so a function that dies between INCRBY and EXPIRE cannot leave a counter without a TTL.
+      const result = await command(["EVAL", INCREMENT_SCRIPT, 1, key, amount, Math.ceil(ttlSeconds)]);
+      return Number(result);
     },
     async ping(): Promise<void> {
       await command(["PING"]);

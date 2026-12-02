@@ -1,5 +1,4 @@
 import { ApiError, errorResponse, toErrorResponse } from "@/lib/api/errors";
-import { isDemoWallet } from "@/lib/api/breaker";
 import { checkRateLimit, clientIp } from "@/lib/api/rate-limit";
 import { jobIdSchema } from "@/lib/api/schemas";
 import { defaultDeps, getJob, stepJob, toPublicState } from "@/lib/report/job";
@@ -22,16 +21,15 @@ export async function POST(request: Request, context: Context): Promise<Response
     const existing = await getJob(id, deps);
     if (existing === null) return errorResponse(new ApiError("JOB_NOT_FOUND"));
 
-    if (!isDemoWallet(existing.address, deps.limits)) {
-      const result = await checkRateLimit({
-        cache: deps.cache,
-        kind: "step",
-        ip: clientIp(request),
-        limit: deps.limits.stepsPerHour,
-        now: deps.now(),
-      });
-      if (!result.allowed) throw new ApiError("RATE_LIMITED", undefined, result.retryAfterSeconds);
-    }
+    // No demo exemption: a demo wallet with a loadable fixture never has a job, so any job here is real spend.
+    const result = await checkRateLimit({
+      cache: deps.cache,
+      kind: "step",
+      ip: clientIp(request),
+      limit: deps.limits.stepsPerHour,
+      now: deps.now(),
+    });
+    if (!result.allowed) throw new ApiError("RATE_LIMITED", undefined, result.retryAfterSeconds);
 
     const state = await stepJob(id, deps);
     const stillRunning = state.status === "running";

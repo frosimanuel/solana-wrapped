@@ -16,6 +16,8 @@ export const REPORT_TTL_SECONDS = 60 * 60 * 24 * 7;
 /** Plan 5.6 proposal: 90 days. */
 export const SHARE_TTL_SECONDS = 60 * 60 * 24 * 90;
 export const RATE_WINDOW_SECONDS = 60 * 60;
+/** POST /api/share per IP per hour (its own bucket). */
+export const SHARE_LIMIT_PER_HOUR = 30;
 export const BREAKER_TTL_SECONDS = 60 * 60 * 48;
 
 /** The breaker holds back `judgingWeekReserve` calls per day until this instant (Dec 15 2026 00:00 UTC). */
@@ -25,6 +27,7 @@ export interface ReportLimits {
   readonly startsPerHour: number;
   readonly stepsPerHour: number;
   readonly dailyCoingeckoCallBudget: number;
+  readonly dailyHeliusCallBudget: number;
   readonly judgingWeekReserve: number;
   readonly demoWallets: readonly string[];
 }
@@ -33,6 +36,7 @@ export const DEFAULT_LIMITS: ReportLimits = {
   startsPerHour: 10,
   stepsPerHour: 120,
   dailyCoingeckoCallBudget: 5000,
+  dailyHeliusCallBudget: 2000,
   judgingWeekReserve: 1000,
   demoWallets: [],
 };
@@ -41,6 +45,7 @@ export const ENV_NAMES = {
   startsPerHour: "START_LIMIT_PER_HOUR",
   stepsPerHour: "STEP_LIMIT_PER_HOUR",
   dailyCoingeckoCallBudget: "DAILY_COINGECKO_CALL_BUDGET",
+  dailyHeliusCallBudget: "DAILY_HELIUS_CALL_BUDGET",
   judgingWeekReserve: "JUDGING_WEEK_RESERVE",
   demoWallets: "DEMO_WALLETS",
 } as const;
@@ -64,6 +69,7 @@ export function readLimits(env: Env): ReportLimits {
     startsPerHour: readCount(env, ENV_NAMES.startsPerHour, DEFAULT_LIMITS.startsPerHour),
     stepsPerHour: readCount(env, ENV_NAMES.stepsPerHour, DEFAULT_LIMITS.stepsPerHour),
     dailyCoingeckoCallBudget: readCount(env, ENV_NAMES.dailyCoingeckoCallBudget, DEFAULT_LIMITS.dailyCoingeckoCallBudget),
+    dailyHeliusCallBudget: readCount(env, ENV_NAMES.dailyHeliusCallBudget, DEFAULT_LIMITS.dailyHeliusCallBudget),
     judgingWeekReserve: readCount(env, ENV_NAMES.judgingWeekReserve, DEFAULT_LIMITS.judgingWeekReserve),
     demoWallets: demo,
   };
@@ -81,3 +87,8 @@ export function reportKey(address: string): string {
 export function shareKey(shareId: string): string {
   return `share:${shareId}`;
 }
+/** One running job per wallet: holds the job id while it runs. */
+export function inflightKey(address: string): string {
+  return `inflight:${address}`;
+}
+export const INFLIGHT_TTL_SECONDS = LOCK_TTL_SECONDS * 4;

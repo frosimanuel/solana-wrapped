@@ -78,12 +78,37 @@ describe("POST /api/report/start", () => {
     expect(other.status).toBe(202);
   });
 
-  it("demo wallets are exempt from the start limit", async () => {
+  it("a demo-listed wallet whose fixture is missing is limited like any other address (HIGH-1)", async () => {
     process.env.START_LIMIT_PER_HOUR = "1";
     process.env.DEMO_WALLETS = ADDRESS;
-    for (let i = 0; i < 3; i += 1) {
+    process.env.DEMO_REPORT_DIR = "tests/does-not-exist";
+    try {
       expect((await start(post("/api/report/start", { address: ADDRESS }))).status).toBe(202);
+      expect((await start(post("/api/report/start", { address: ADDRESS }))).status).toBe(429);
+    } finally {
+      delete process.env.DEMO_REPORT_DIR;
     }
+  });
+
+  it("rejects a non-JSON content-type and an oversize body with INVALID_INPUT (LOW-3)", async () => {
+    const text = await start(
+      new Request("http://localhost/api/report/start", {
+        method: "POST",
+        headers: { "content-type": "text/plain" },
+        body: JSON.stringify({ address: ADDRESS }),
+      }),
+    );
+    expect(text.status).toBe(400);
+    expect(((await text.json()) as { error: { code: string } }).error.code).toBe("INVALID_INPUT");
+    const big = await start(post("/api/report/start", { address: ADDRESS, pad: "x".repeat(5000) }));
+    expect(big.status).toBe(400);
+    expect(((await big.json()) as { error: { code: string } }).error.code).toBe("INVALID_INPUT");
+  });
+
+  it("a second start for the same wallet returns the same job id (MEDIUM-1)", async () => {
+    const a = (await (await start(post("/api/report/start", { address: ADDRESS }))).json()) as { jobId: string };
+    const b = (await (await start(post("/api/report/start", { address: ADDRESS }))).json()) as { jobId: string };
+    expect(b.jobId).toBe(a.jobId);
   });
 
   it("returns JOBS_UNAVAILABLE (503) on Vercel in memory mode", async () => {
@@ -242,6 +267,27 @@ describe("share", () => {
     const { jobId } = (await (await start(post("/api/report/start", { address: ADDRESS }))).json()) as { jobId: string };
     const res = await share(post("/api/share", { jobId }));
     expect(res.status).toBe(409);
+  });
+
+  it("limits POST /api/share to 30 per hour per IP, in its own bucket (MEDIUM-2)", async () => {
+    const jobId = await finishedJob();
+    const h = { "x-forwarded-for": "7.7.7.7" };
+    for (let i = 0; i < 30; i += 1) {
+      expect((await share(post("/api/share", { jobId }, h))).status).toBe(200);
+    }
+    const blocked = await share(post("/api/share", { jobId }, h));
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get("retry-after")).not.toBeNull();
+    expect(((await blocked.json()) as { error: { code: string } }).error.code).toBe("RATE_LIMITED");
+    expect((await share(post("/api/share", { jobId }, { "x-forwarded-for": "8.8.8.8" }))).status).toBe(200);
+  });
+
+  it("rejects POST /api/share with a non-JSON content-type (LOW-3)", async () => {
+    const res = await share(
+      new Request("http://localhost/api/share", { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ jobId: "00000000-0000-4000-8000-000000000000" }) }),
+    );
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe("INVALID_INPUT");
   });
 
   it("returns 404 for an unknown share id", async () => {

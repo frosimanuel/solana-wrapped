@@ -1,3 +1,4 @@
+import "server-only";
 import { CacheUnavailableError } from "./errors";
 import { createFileCache } from "./file";
 import { createMemoryCache } from "./memory";

@@ -8,6 +8,11 @@ import { CARD_HEIGHT, CARD_WIDTH, CardTree } from "./render";
 /** A stored share never changes, so its card can sit on a CDN for a day. */
 export const KNOWN_CACHE_CONTROL = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
 /** The fallback is short-lived: the id may be written a moment later. */
+/**
+ * An id with no stored share. Cached long so a loop over random ids is absorbed by the CDN instead of rendering
+ * per request (MEDIUM-3); the fallback image is the same for every such id.
+ */
+export const UNKNOWN_CACHE_CONTROL = "public, max-age=3600, s-maxage=86400";
 export const FALLBACK_CACHE_CONTROL = "public, max-age=60, s-maxage=60";
 
 export interface RespondDeps {
@@ -44,16 +49,24 @@ function safeModel(payload: SharePayload | null): { model: CardModel; known: boo
  * With no fonts passed, next/og falls back to its bundled default face.
  */
 export async function respondWithCard(shareId: string, deps: RespondDeps): Promise<Response> {
-  const payload = await deps.loadPayload(shareId).catch(() => null);
+  let loadFailed = false;
+  const payload = await deps.loadPayload(shareId).catch(() => {
+    loadFailed = true;
+    return null;
+  });
   const { model, known } = safeModel(payload);
   const fonts = await deps.loadFonts().catch(() => null);
   const logoSrc = deps.loadLogo === undefined ? undefined : await deps.loadLogo().catch(() => null);
   const isDegraded = fonts === null || logoSrc === null;
   const isLongCacheOk = known && !isDegraded;
+  const isUnknownId = payload === null && !loadFailed && !isDegraded;
+  let cacheControl = FALLBACK_CACHE_CONTROL;
+  if (isLongCacheOk) cacheControl = KNOWN_CACHE_CONTROL;
+  if (isUnknownId) cacheControl = UNKNOWN_CACHE_CONTROL;
   return renderCardResponse(
     model,
     fonts ?? [],
-    isLongCacheOk ? KNOWN_CACHE_CONTROL : FALLBACK_CACHE_CONTROL,
+    cacheControl,
     logoSrc ?? undefined,
   );
 }

@@ -1,13 +1,15 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { getBreakerState, isDemoWallet, recordCoingeckoCalls } from "@/lib/api/breaker";
+import { getBreakerState, recordCoingeckoCalls, recordHeliusCalls } from "@/lib/api/breaker";
 import { ApiError, ERROR_TABLE } from "@/lib/api/errors";
 import { ensureCacheReady, getCache, getCacheMode, isVercelEnv, type CacheMode } from "@/lib/cache";
 import type { Cache } from "@/lib/cache/types";
 import {
+  INFLIGHT_TTL_SECONDS,
   JOB_TTL_SECONDS,
   LOCK_TTL_SECONDS,
   REPORT_TTL_SECONDS,
+  inflightKey,
   jobKey,
   lockKey,
   readLimits,
@@ -136,9 +138,19 @@ export async function startJob(
     return { jobId, state };
   }
 
-  if (!isDemoWallet(address, deps.limits)) {
-    const breaker = await getBreakerState({ cache: deps.cache, limits: deps.limits, now });
-    if (breaker.tripped) throw new ApiError("BUDGET_EXHAUSTED");
+  // One running job per wallet. A demo-listed wallet with a baked fixture never gets here (the start route serves
+  // it first), so there is no breaker exemption: a demo address without a loadable fixture is any other address.
+  const running = await findRunningJob(address, deps);
+  if (running !== null) return running;
+
+  const breaker = await getBreakerState({ cache: deps.cache, limits: deps.limits, now });
+  if (breaker.tripped) throw new ApiError("BUDGET_EXHAUSTED");
+
+  const claimed = await deps.cache.setIfAbsent(inflightKey(address), jobId, INFLIGHT_TTL_SECONDS);
+  if (!claimed) {
+    const winner = await findRunningJob(address, deps);
+    if (winner !== null) return winner;
+    await deps.cache.set(inflightKey(address), jobId, INFLIGHT_TTL_SECONDS);
   }
 
   const state = buildState(
@@ -148,6 +160,22 @@ export async function startJob(
   );
   await deps.cache.set(jobKey(jobId), state, JOB_TTL_SECONDS);
   return { jobId, state };
+}
+
+async function findRunningJob(
+  address: string,
+  deps: JobDeps,
+): Promise<{ readonly jobId: string; readonly state: JobState } | null> {
+  const existingId = await deps.cache.get<string>(inflightKey(address));
+  if (typeof existingId !== "string") return null;
+  const state = await deps.cache.get<JobState>(jobKey(existingId));
+  const isRunning = state !== null && state.status === "running";
+  return isRunning ? { jobId: existingId, state } : null;
+}
+
+async function releaseInflight(address: string, jobId: string, cache: Cache): Promise<void> {
+  const holder = await cache.get<string>(inflightKey(address));
+  if (holder === jobId) await cache.delete(inflightKey(address));
 }
 
 function describeFailure(err: unknown): { code: string; message: string } {
@@ -203,9 +231,9 @@ async function runStage(state: JobState, stage: Stage, deps: JobDeps): Promise<J
   const after = diagnostics.snapshot();
 
   const coingeckoSpent = after.calls.coingecko - before.calls.coingecko;
-  if (!isDemoWallet(state.address, deps.limits)) {
-    await recordCoingeckoCalls(deps.cache, coingeckoSpent, deps.now());
-  }
+  const heliusSpent = after.calls.helius - before.calls.helius;
+  await recordCoingeckoCalls(deps.cache, coingeckoSpent, deps.now());
+  await recordHeliusCalls(deps.cache, heliusSpent, deps.now());
 
   const base = { jobId: state.jobId, address: state.address, createdAt: state.createdAt };
   const updatedAt = deps.now();
@@ -252,9 +280,34 @@ export async function stepJob(jobId: string, deps: JobDeps = defaultDeps()): Pro
     const stage = deps.stages[current.nextStage];
     if (stage === undefined) return current;
 
+    // The daily breaker is rechecked on every step, not only at start (MEDIUM-1): a burst of jobs started before
+    // the first step landed cannot all run to the end after the budget is spent.
+    const breaker = await getBreakerState({ cache: deps.cache, limits: deps.limits, now: deps.now() });
+    if (breaker.tripped) {
+      const base = { jobId: current.jobId, address: current.address, createdAt: current.createdAt };
+      const stopped = buildState(
+        base,
+        {
+          status: "error",
+          nextStage: current.nextStage,
+          outputs: current.outputs,
+          diagnostics: current.diagnostics,
+          updatedAt: deps.now(),
+          error: describeFailure(new ApiError("BUDGET_EXHAUSTED")),
+        },
+        deps.stages,
+      );
+      await deps.cache.set(jobKey(jobId), stopped, JOB_TTL_SECONDS);
+      await releaseInflight(current.address, jobId, deps.cache);
+      return stopped;
+    }
+
     const next = await runStage(current, stage, deps);
     await deps.cache.set(jobKey(jobId), next, JOB_TTL_SECONDS);
-    if (next.status !== "running") {
+    if (next.status === "running") {
+      await deps.cache.set(inflightKey(next.address), jobId, INFLIGHT_TTL_SECONDS);
+    } else {
+      await releaseInflight(next.address, jobId, deps.cache);
       logJobFinished({ jobId, address: next.address, status: next.status, diagnostics: next.diagnostics });
     }
     return next;

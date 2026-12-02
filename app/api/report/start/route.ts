@@ -1,6 +1,6 @@
 import { ApiError, errorResponse, toErrorResponse } from "@/lib/api/errors";
 import { checkRateLimit, clientIp } from "@/lib/api/rate-limit";
-import { isDemoWallet } from "@/lib/api/breaker";
+import { readJsonBody } from "@/lib/api/body";
 import { startReportBody } from "@/lib/api/schemas";
 import { getCache } from "@/lib/cache";
 import { readLimits } from "@/lib/report/constants";
@@ -10,7 +10,7 @@ import { describeAddressError, parseWalletAddress } from "@/lib/solana/address";
 
 export async function POST(request: Request): Promise<Response> {
   try {
-    const body: unknown = await request.json().catch(() => null);
+    const body: unknown = await readJsonBody(request);
     const parsed = startReportBody.safeParse(body);
     if (!parsed.success) {
       const raw = typeof body === "object" && body !== null ? (body as { address?: unknown }).address : undefined;
@@ -27,16 +27,16 @@ export async function POST(request: Request): Promise<Response> {
     if (loadDemoReport(address, limits) !== null) {
       return Response.json({ jobId: demoJobId(address) }, { status: 202 });
     }
-    if (!isDemoWallet(address, limits)) {
-      const result = await checkRateLimit({
-        cache: getCache(),
-        kind: "start",
-        ip: clientIp(request),
-        limit: limits.startsPerHour,
-        now: Date.now(),
-      });
-      if (!result.allowed) throw new ApiError("RATE_LIMITED", undefined, result.retryAfterSeconds);
-    }
+    // A demo wallet whose fixture loaded was served above. Anything else, a demo address with a missing
+    // fixture included, is an ordinary address: limiter, breaker and accounting all apply (HIGH-1).
+    const result = await checkRateLimit({
+      cache: getCache(),
+      kind: "start",
+      ip: clientIp(request),
+      limit: limits.startsPerHour,
+      now: Date.now(),
+    });
+    if (!result.allowed) throw new ApiError("RATE_LIMITED", undefined, result.retryAfterSeconds);
 
     const { jobId } = await startJob(address, defaultDeps());
     return Response.json({ jobId }, { status: 202 });

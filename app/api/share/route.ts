@@ -1,15 +1,17 @@
 import { randomBytes } from "node:crypto";
 import { ApiError, errorResponse, toErrorResponse } from "@/lib/api/errors";
+import { readJsonBody } from "@/lib/api/body";
+import { checkRateLimit, clientIp } from "@/lib/api/rate-limit";
 import { shareBody } from "@/lib/api/schemas";
 import { buildSharePayload } from "@/lib/api/share-card";
 import { getCache, getCacheMode, isVercelEnv } from "@/lib/cache";
-import { SHARE_TTL_SECONDS, reportKey, shareKey } from "@/lib/report/constants";
+import { SHARE_LIMIT_PER_HOUR, SHARE_TTL_SECONDS, reportKey, shareKey } from "@/lib/report/constants";
 import { getJob } from "@/lib/report/job";
 import { reportSchema } from "@/lib/report/types";
 
 export async function POST(request: Request): Promise<Response> {
   try {
-    const body: unknown = await request.json().catch(() => null);
+    const body: unknown = await readJsonBody(request);
     const parsed = shareBody.safeParse(body);
     if (!parsed.success) return errorResponse(new ApiError("INVALID_INPUT"));
 
@@ -20,6 +22,15 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const cache = getCache();
+    const limited = await checkRateLimit({
+      cache,
+      kind: "share",
+      ip: clientIp(request),
+      limit: SHARE_LIMIT_PER_HOUR,
+      now: Date.now(),
+    });
+    if (!limited.allowed) throw new ApiError("RATE_LIMITED", undefined, limited.retryAfterSeconds);
+
     const job = await getJob(parsed.data.jobId);
     if (job === null) return errorResponse(new ApiError("JOB_NOT_FOUND"));
     if (job.status !== "done") return errorResponse(new ApiError("REPORT_NOT_READY"));

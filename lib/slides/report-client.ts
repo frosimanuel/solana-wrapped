@@ -138,7 +138,7 @@ export async function runReportJob(options: PollOptions): Promise<PollOutcome> {
   }
 
   async function fetchJobReport(id: string): Promise<PollOutcome> {
-    const response = await fetchImpl(`/api/report/${id}`, { cache: "no-store", ...(signal ? { signal } : {}) });
+    const response = await fetchImpl(`/api/report/${encodeURIComponent(id)}`, { cache: "no-store", ...(signal ? { signal } : {}) });
     const body = await readJson(response);
     if (!response.ok) return fail(errorCodeOf(body));
     const report = parseReport(body);
@@ -150,7 +150,7 @@ export async function runReportJob(options: PollOptions): Promise<PollOutcome> {
     if (resumeJobId === undefined) {
       // Fast path: a finished report for this address is shown at once. Any miss or failure falls through to start.
       try {
-        const cachedResponse = await fetchImpl(`/api/report/${address}`, { cache: "no-store", ...(signal ? { signal } : {}) });
+        const cachedResponse = await fetchImpl(`/api/report/${encodeURIComponent(address)}`, { cache: "no-store", ...(signal ? { signal } : {}) });
         if (cachedResponse.ok) {
           const report = parseReport(await readJson(cachedResponse));
           if (report !== null) return { kind: "done", report, jobId: null, cached: true };
@@ -176,7 +176,7 @@ export async function runReportJob(options: PollOptions): Promise<PollOutcome> {
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
       if (signal?.aborted) return { kind: "aborted" };
 
-      const stepResponse = await fetchImpl(`/api/report/${id}/step`, { method: "POST", ...(signal ? { signal } : {}) });
+      const stepResponse = await fetchImpl(`/api/report/${encodeURIComponent(id)}/step`, { method: "POST", ...(signal ? { signal } : {}) });
       const stepBody = await readJson(stepResponse);
       if (!stepResponse.ok) return fail(errorCodeOf(stepBody), retryAfterOf(stepResponse));
       if (!isRecord(stepBody)) return fail("INTERNAL_ERROR");
