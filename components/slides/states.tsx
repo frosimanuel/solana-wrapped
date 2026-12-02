@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { AttributionLink } from "@/components/slides/AttributionLink";
 import { formatCount } from "@/lib/content/format";
+import { MIN_SAMPLE_SIZE } from "@/lib/report/percentile/constants";
 import type { ProgressCounts } from "@/lib/report/types";
 import {
   ERROR_COPY,
@@ -22,6 +23,22 @@ import {
 
 /** The job's real progress counts. No line takes a wallet count: the sample size is not part of job progress. */
 export type LoadingCounts = ProgressCounts;
+
+/** Index of "Comparing you with {N} wallets..." in LOADING_LINES. */
+const COMPARE_LINE_INDEX = 3;
+
+/**
+ * Wait used when the server answers 429 without a Retry-After header. The limit is an hourly window, so the real wait
+ * can be long; 60 s keeps a visible, disabled countdown (never a free retry) while a short limit still clears quickly.
+ * Each failed retry returns here, so the user can try at most once a minute.
+ */
+export const RATE_LIMIT_DEFAULT_WAIT_SECONDS = 60;
+
+/** The wait the rate-limit screen uses: the server's value, else the named default. Other errors have none. */
+export function effectiveRetryAfter(error: ErrorCase, retryAfterSeconds: number | undefined): number | undefined {
+  if (error !== "rate-limit") return retryAfterSeconds;
+  return retryAfterSeconds ?? RATE_LIMIT_DEFAULT_WAIT_SECONDS;
+}
 
 const LINE_COUNT_KEYS: readonly (keyof LoadingCounts | null)[] = ["transactions", "tokens", null, null, null];
 
@@ -44,6 +61,11 @@ export interface LoadingStateProps {
   readonly percent?: number;
   /** The job has run past its usual time. */
   readonly slow?: boolean;
+  /**
+   * Size of the wallet sample the rank will use. The comparison line shows only when this is a real sample
+   * (MIN_SAMPLE_SIZE or more); unknown or a placeholder means no rank will show, so the line is left out.
+   */
+  readonly sampleWallets?: number;
 }
 
 type LineStatus = "done" | "active" | "pending";
@@ -63,14 +85,18 @@ const LINE_CLASS: Readonly<Record<LineStatus, string>> = {
 
 const MARKER: Readonly<Record<LineStatus, string>> = { done: "\u2713", active: "\u2192", pending: "" };
 
-export function LoadingState({ counts, activeLine, percent, slow = false }: LoadingStateProps): React.JSX.Element {
+export function LoadingState({ counts, activeLine, percent, slow = false, sampleWallets }: LoadingStateProps): React.JSX.Element {
+  const hasRealSample = sampleWallets !== undefined && sampleWallets >= MIN_SAMPLE_SIZE;
   return (
     <div role="status" aria-live="polite" className="flex flex-col gap-6">
       <Progress aria-label="Building your report" {...(percent === undefined ? {} : { value: percent })} />
       <ul className="flex flex-col gap-3 text-md">
         {LOADING_LINES.map((line, i) => {
+          if (i === COMPARE_LINE_INDEX && !hasRealSample) return null;
           const key = LINE_COUNT_KEYS[i] ?? null;
-          const count = key === null ? undefined : counts[key];
+          const isCompare = i === COMPARE_LINE_INDEX;
+          const lineKeyCount = key === null ? undefined : counts[key];
+          const count = isCompare ? sampleWallets : lineKeyCount;
           const status = lineStatus(i, activeLine);
           const isActive = status === "active";
           return (
@@ -103,6 +129,8 @@ export interface ErrorStateProps {
   readonly onAction: () => void;
   /** From the server's Retry-After header. Only changes the rate-limit case. */
   readonly retryAfterSeconds?: number;
+  /** Rate-limit screens keep the example wallet reachable next to the countdown. */
+  readonly onExample?: () => void;
 }
 
 /** Counts down the server's real Retry-After, one second at a time, and never goes below zero. */
@@ -127,12 +155,14 @@ export function isLongRateLimit(error: ErrorCase, retryAfterSeconds: number | un
   return error === "rate-limit" && retryAfterSeconds !== undefined && retryAfterSeconds > RATE_LIMIT_COUNTDOWN_MAX_SECONDS;
 }
 
-export function ErrorState({ error, period, onAction, retryAfterSeconds }: ErrorStateProps): React.JSX.Element {
+export function ErrorState({ error, period, onAction, onExample, retryAfterSeconds: serverRetryAfter }: ErrorStateProps): React.JSX.Element {
+  const retryAfterSeconds = effectiveRetryAfter(error, serverRetryAfter);
   const isLong = isLongRateLimit(error, retryAfterSeconds);
   const copy = isLong ? RATE_LIMIT_LONG_COPY : ERROR_COPY[error];
   const left = useCountdown(error === "rate-limit" && !isLong ? retryAfterSeconds : undefined);
   const isWaiting = left !== undefined && left > 0;
   const action = isWaiting ? RATE_LIMIT_RETRY_LABEL.replace("{N}", String(left)) : copy.action;
+  const showExample = error === "rate-limit" && !isLong && onExample !== undefined;
   const minutes = Math.max(1, Math.ceil((retryAfterSeconds ?? 0) / 60));
   const body = copy.body.replaceAll("{period}", period).replaceAll("{minutes}", String(minutes));
   return (
@@ -142,6 +172,11 @@ export function ErrorState({ error, period, onAction, retryAfterSeconds }: Error
       <Button type="button" onClick={onAction} disabled={isWaiting}>
         {action}
       </Button>
+      {showExample ? (
+        <Button type="button" variant="outline" onClick={onExample}>
+          {RATE_LIMIT_LONG_COPY.action}
+        </Button>
+      ) : null}
     </div>
   );
 }

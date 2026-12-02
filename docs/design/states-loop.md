@@ -48,3 +48,14 @@ Remaining list: empty. Open notes: the long rate-limit is only reachable when `R
 offline-proxy edge).
 
 Round 4 (orchestrator review): the action is now the `Button` part, so labels match the landing and share page (label style comes from `components/ui/label-style`, not from the states code). Disabled look is the part's own grey block. Five shots had captured the Next build-error overlay and were re-shot after a clean check of each page.
+
+## Comparison line and rate limit without Retry-After (lane deck-shell-fix)
+
+- "Comparing you with {N} wallets..." was always shown, and always read "other wallets", because job progress carries no
+  sample size. In production the rank is hidden for the 20-wallet placeholder, so the line promised work the report never
+  showed. `LoadingState` now takes `sampleWallets` and shows the line only at `MIN_SAMPLE_SIZE` (100) or more.
+  `ReportRunner` has no such number yet, so the line is left out. To bring it back the job progress needs a real
+  `sampleWallets` field, set only when the percentile artifact is not a placeholder.
+- A 429 with no `Retry-After` now counts down `RATE_LIMIT_DEFAULT_WAIT_SECONDS` (60 s) with the disabled
+  "RETRY IN {N}S" button, and keeps "Try an example wallet" as a second action. Shot: `deck-state-rate-limit-no-header-375.png`,
+  `deck-state-loading-start-375.png`.

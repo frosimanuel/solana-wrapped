@@ -32,6 +32,7 @@ function error(id: ErrorCase, retryAfterSeconds?: number): React.JSX.Element {
       error={id}
       period="2026"
       onAction={() => undefined}
+      onExample={() => undefined}
       {...(retryAfterSeconds === undefined ? {} : { retryAfterSeconds })}
     />
   );
@@ -46,6 +47,7 @@ const CASES: readonly GalleryCase[] = [
   { id: "job-expired", label: "Report expired", render: () => error("job-expired") },
   { id: "not-ready", label: "Not ready", render: () => error("not-ready") },
   { id: "rate-limit-short", label: "Rate limit, short wait", render: () => error("rate-limit", 75) },
+  { id: "rate-limit-no-header", label: "Rate limit, no Retry-After (default wait)", render: () => error("rate-limit") },
   { id: "rate-limit-long", label: "Rate limit, long wait", render: () => error("rate-limit", 2700) },
   { id: "budget-exhausted", label: "Budget exhausted", render: () => error("budget-exhausted") },
   { id: "wallet-too-large", label: "Wallet too large", render: () => error("wallet-too-large") },

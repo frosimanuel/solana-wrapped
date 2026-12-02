@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Deck } from "@/components/slides/Deck";
-import { ErrorState, isLongRateLimit, LoadingState, StateScreen, type LoadingCounts } from "@/components/slides/states";
+import { effectiveRetryAfter, ErrorState, isLongRateLimit, LoadingState, StateScreen, type LoadingCounts } from "@/components/slides/states";
 import { ConnectChip } from "@/components/wallet/ConnectChip";
 import type { Report } from "@/lib/report/types";
 import type { ErrorCase } from "@/lib/slides/copy";
@@ -134,7 +134,8 @@ export function ReportRunner({ address }: { readonly address: string }): React.J
       <ErrorState
         error={phase.error}
         period="2026"
-        onAction={() => onErrorAction(phase.error, phase.retryAfterSeconds)}
+        onAction={() => onErrorAction(phase.error, effectiveRetryAfter(phase.error, phase.retryAfterSeconds))}
+        onExample={() => router.push(EXAMPLE_WALLET_HREF)}
         {...(phase.retryAfterSeconds === undefined ? {} : { retryAfterSeconds: phase.retryAfterSeconds })}
       />
     ) : (

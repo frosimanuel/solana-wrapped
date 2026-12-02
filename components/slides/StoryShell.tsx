@@ -120,7 +120,10 @@ export function StoryShell({
     "text-label font-semibold tracking-[0.08em] uppercase underline-offset-4 hover:underline disabled:text-text-2 disabled:no-underline disabled:opacity-40";
 
   return (
-    <div className="flex min-h-dvh bg-bg md:pl-[max(48px,10vw)]">
+    <div
+      data-testid="shell-root"
+      className={cn("flex min-h-dvh bg-bg text-foreground md:pl-[max(48px,10vw)]", slide.inverted ? "dark" : "")}
+    >
       <section
         aria-roledescription="carousel"
         aria-label="Your Solana year, wrapped"
@@ -128,9 +131,7 @@ export function StoryShell({
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         className={cn(
-          "relative flex h-dvh w-full touch-pan-y flex-col overflow-hidden bg-background text-foreground md:max-w-[520px]",
-          slide.inverted ? "dark" : "",
-        )}
+          "relative flex h-dvh w-full touch-pan-y flex-col overflow-hidden bg-background text-foreground md:max-w-[520px]")}
       >
         <div className="z-20 flex items-center justify-between gap-6 px-6 pt-4">
           <ol className="flex flex-1 gap-1" aria-label="Progress">

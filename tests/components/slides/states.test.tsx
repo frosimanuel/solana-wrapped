@@ -26,10 +26,11 @@ describe("LoadingState", () => {
     const { container } = render(<LoadingState counts={{ transactions: 120, tokens: 41 }} />);
     expect(container.querySelector("[role='status']")).not.toBeNull();
     expect(screen.getByText(LOADING_NOTE)).toBeTruthy();
-    expect(container.querySelectorAll("li").length).toBe(LOADING_LINES.length);
+    // The comparison line is left out until a real sample size is known (deck-shell-fix.test.tsx).
+    expect(container.querySelectorAll("li").length).toBe(LOADING_LINES.length - 1);
     expect(container.textContent).toContain("found 120 so far");
     expect(container.textContent).toContain("Pricing 41 tokens");
-    expect(container.textContent).toContain("Comparing you with other wallets");
+    expect(container.textContent).not.toContain("Comparing you");
   });
   it("never invents a count: without one, the placeholder text is dropped", () => {
     const { container } = render(<LoadingState counts={{}} />);
@@ -38,7 +39,8 @@ describe("LoadingState", () => {
 });
 
 describe("ErrorState", () => {
-  for (const key of Object.keys(ERROR_COPY) as (keyof typeof ERROR_COPY)[]) {
+  // rate-limit without Retry-After shows the default countdown instead of its action: see deck-shell-fix.test.tsx.
+  for (const key of (Object.keys(ERROR_COPY) as (keyof typeof ERROR_COPY)[]).filter((k) => k !== "rate-limit")) {
     it(`renders title, body and action for ${key}`, () => {
       render(<ErrorState error={key} period="2026 so far" onAction={() => undefined} />);
       expect(screen.getByRole("heading", { name: ERROR_COPY[key].title })).toBeTruthy();
@@ -103,7 +105,8 @@ describe("loading screen", () => {
   it("marks earlier lines done, the current one active, later ones pending", () => {
     const { container } = render(<LoadingState counts={{}} activeLine={2} />);
     const status = Array.from(container.querySelectorAll("li")).map((li) => li.getAttribute("data-status"));
-    expect(status).toEqual(["done", "done", "active", "pending", "pending"]);
+    // The comparison line (index 3) is absent without a real sample, so four lines remain.
+    expect(status).toEqual(["done", "done", "active", "pending"]);
     expect(container.querySelectorAll(".m-draw-rule").length).toBe(1);
   });
   it("offers no action while it waits", () => {
@@ -113,7 +116,7 @@ describe("loading screen", () => {
 });
 
 describe("every error case has its copy and exactly one action", () => {
-  const cases = Object.keys(ERROR_COPY) as (keyof typeof ERROR_COPY)[];
+  const cases = (Object.keys(ERROR_COPY) as (keyof typeof ERROR_COPY)[]).filter((k) => k !== "rate-limit");
   for (const key of cases) {
     it(`${key}: title, body, one button`, () => {
       const onAction = vi.fn();

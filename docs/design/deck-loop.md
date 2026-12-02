@@ -66,3 +66,10 @@ Round 2 (per slide, what a default page would still show, then fixed)
 
 Copy wishes for `lib/slides/copy.ts` and the view model (not mine): Totals values as bare figures with the unit in the
 label; Trades `hero` sentence duplicates the punchline.
+
+## Inverted slides own the viewport (lane deck-shell-fix)
+
+At 768px and up the graveyard and card slides read as a 520px ink strip on a paper page. The `dark` scope now sits on the
+`StoryShell` root (`data-testid="shell-root"`), so the whole viewport turns ink and the column stays left-anchored.
+The swap is instant, no animation (motion.md: transform and opacity only). 375 shots are unchanged. New shots:
+`deck-slide-{4-graveyard,7-card}-{375,1280}.png`.
