@@ -67,7 +67,8 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 11 | `video-record` | Dec 13 | sonnet |
 | 12 | `final-scan` | Dec 14, on the commit that will be submitted | sonnet |
 | 13 | `whatif-hierarchy` | done, `ab5cc37` | sonnet |
-| 14 | `deck-type-scale` | lane 6 phase B landed (keeps lane 6's final full-suite gate clean) | sonnet |
+| 14 | `deck-type-scale` | now (lane 6 landed as `bc7758e`, live at `2a7533b`) | sonnet |
+| 15 | `sol-punchline-rerender` | now, beside lane 14 | sonnet |
 
 ---
 
@@ -652,6 +653,63 @@ Under 350 words:
 - the HeroNumber findings (which figures, which steps);
 - screenshot paths;
 - the shadcn-defaults rounds;
+- the gates.
+
+### Model
+sonnet.
+
+## Lane 15: `sol-punchline-rerender`
+
+Added by the Opus orchestrator after lane 6 (`bc7758e`) reported the FKey mismatch.
+
+### Goal
+1. The `{vsSol}` punchline field shows the same string as the slide's Difference row.
+   - Today `lib/content/select.ts` formats `vsSol` as `"money"`, which `formatMoney` prints in whole dollars. The slide
+     uses `roundSolFigures` (`lib/content/sol-figures.ts`), which switches to cents when any of the three figures is
+     under $10.
+   - Result on FKey: the punchline says "$238" and the row says "$237.66". `tests/lib/report/demo-fixtures.test.ts`
+     pins this with `it.fails`.
+   - Make the punchline follow the same precision rule, from the same source. Add tests for both the cents and the
+     whole-dollar cases.
+2. Add `pnpm demo:rerender`, an offline script that re-renders the punchlines stored in `fixtures/report/<address>.json`.
+   - It reads each wallet's stored report data and calls the same selection path the bake uses (`selectDeck`, copied
+     into the report at `lib/report/pipeline.ts`, near line 554).
+   - It writes back only the punchlines.
+   - It makes zero provider calls. Prove it with a test where any fetch throws.
+   - Running it twice changes nothing (idempotent). Report whether selection is deterministic. If it is not, stop
+     and report before writing fixtures.
+   - Why: copy, template and rounding changes now need a full bake to reach the example wallets (KB note "baked report
+     fixtures freeze punchline text"). This makes that a zero-call step.
+3. Run it on the three baked wallets: mihao, FKey and 28K.
+   - Remove the `it.fails` marker, so check 3 passes for every wallet.
+   - Confirm each wallet still has exactly one percentile line, with no `{` or `}`.
+   - Quote the before and after of every punchline that changed.
+
+### Owned paths
+- `lib/content/select.ts` (the `vsSol` field kind and its formatting only), `lib/content/sol-figures.ts`;
+- the `sol-story` and `pnl` metric fields in `lib/slides/view-model.ts` that feed `vsSol`;
+- `scripts/rerender-punchlines.ts` (new) and one `demo:rerender` line in `package.json`;
+- `fixtures/report/**` (punchlines only);
+- `tests/lib/content/**`, `tests/lib/report/demo-fixtures.test.ts` and `tests/scripts/rerender-punchlines.test.ts`.
+
+### Rules
+- Lane 14 (`deck-type-scale`) is editing `components/slides/**`, `components/share/ShareActions.tsx` and
+  `tests/components/**` at the same time. Read them, never write them.
+- No provider calls in this lane, and no API keys needed. Never read or print `.env`.
+- Never run git checkout, restore, mv, stash, reset or rebase. Commit only owned paths with an explicit
+  `git add <paths>`. Do not push. Use the lane trailer.
+
+### Gates
+Under `lockf -k /tmp/orca-heavy.lock`: `pnpm typecheck`, full `pnpm test` and `pnpm lint`, each with its exit code, pwd
+and branch. Per-file test counts before and after for touched test files. The `jq` gate from lane 6: zero
+placeholder-and-not-hidden sections.
+
+### Report format
+Under 300 words:
+- the commit sha;
+- how `vsSol` is formatted now;
+- the re-render command and its idempotence result;
+- every punchline that changed, before and after;
 - the gates.
 
 ### Model
