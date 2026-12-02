@@ -65,7 +65,7 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 9 | `freeze-review` | wave A, running since Dec 2 13:30 UTC | opus |
 | 10 | `video-rehearsal` | wave B: wave A fixes live | sonnet |
 | 11 | `video-record` | wave C: lanes 8 and 10 landed | sonnet |
-| 12 | `final-scan` | pre-scan in wave A, running; again on the commit that will be submitted | sonnet |
+| 12 | `final-scan` | pre-scan done, `00378f9` (clean); again on the commit that will be submitted | sonnet |
 | 13 | `whatif-hierarchy` | done, `ab5cc37` | sonnet |
 | 14 | `deck-type-scale` | done, `1cec598` (live) | sonnet |
 | 15 | `sol-punchline-rerender` | done, `daa851b` (live) | sonnet |
@@ -73,7 +73,8 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 17 | `ux-flows-leftovers` | done, `e8e1b89` (live) | haiku |
 | 18 | `why-both-per-stage` | done, `081a0b8` `9c4d037` `f04473b` (live) | sonnet |
 | 19 | `style-exit-gate` | wave A, running since Dec 2 13:30 UTC | sonnet |
-| 20 | `judge-first-run` | wave A, running: clean clone per README, finish-map boxes checked; writes `docs/research/first-run.md` | sonnet |
+| 20 | `judge-first-run` | done, `57cfa98` (`docs/research/first-run.md`) | sonnet |
+| 21 | `first-run-fixes` | wave A fix, running: D-035 (baked default, missing-key error, landing OG) | sonnet |
 
 ---
 

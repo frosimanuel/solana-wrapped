@@ -462,6 +462,17 @@ and video must show the final UI, so they follow the review fixes. An early scan
 afterwards. Still blocked, not by the plan: Fk42 until Dec 3 UTC (D-030), the 1,000-wallet sampler and cNFT (cube,
 D-025, D-026), the Earn submission, the video upload and the X post (cube).
 
+## D-035 · 2026-12-02 · The baked wallets are the default when `DEMO_WALLETS` is unset; a missing key has its own error
+**Decision.** With `DEMO_WALLETS` unset, the app serves the committed reports in `fixtures/report/<address>.json`; an
+explicitly empty value turns that off, and a set value overrides it. `POST /api/report/start` answers a missing
+`HELIUS_API_KEY` or `COINGECKO_API_KEY` with its own error code before a job exists, and the UI shows the `missing-key`
+copy. The landing gets its own OG and Twitter tags.
+**Why.** Lane 20 followed the README on a clean clone (`docs/research/first-run.md`): without a copied `.env` the
+landing's own example link ends in "Something went wrong on our side", with a retry that cannot succeed. D-019 promised
+the dedicated key error and nobody built it. The landing link shared on X would unfurl with no image.
+**Rules out.** An env line as the only thing between a judge and a working example; a generic error for a setup
+problem the person can fix.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
