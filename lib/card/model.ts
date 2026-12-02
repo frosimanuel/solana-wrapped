@@ -1,8 +1,11 @@
-import type { SharePayload } from "@/lib/api/share-card";
+import type { SharePayload, ShareMoments } from "@/lib/api/share-card";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 import { formatDate, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 
 export type LineTone = "gain" | "loss" | "neutral";
+
+/** Which moment the card leads with, in picker order (see pickLead). */
+export type CardMoment = "missed" | "dodged" | "win" | "graveyard" | "sol" | "percentile" | "swaps" | "empty" | "generic";
 
 export interface CardLine {
   readonly text: string;
@@ -12,6 +15,7 @@ export interface CardLine {
 /** Everything the 1200x630 card shows. Pure data: no JSX, no fonts, no clock. */
 export interface CardModel {
   readonly kind: "report" | "generic";
+  readonly moment: CardMoment;
   readonly year: string;
   /** Shortened address, never longer than 9 characters; empty on the generic card. */
   readonly handle: string;
@@ -90,6 +94,7 @@ function tokenSymbols(symbols: readonly string[]): string[] {
   return symbols
     .map((s) => truncateDisplay(s.trim(), TOKEN_MAX_CHARS))
     .filter((s) => s.length > 0)
+    .filter((s, i, all) => all.indexOf(s) === i)
     .slice(0, MAX_TOKENS);
 }
 
@@ -122,6 +127,7 @@ export function genericCardModel(): CardModel {
   const label = "Paste any wallet and see what the long tail did to it.";
   return {
     kind: "generic",
+    moment: "generic",
     year: `${PERIOD_YEAR}`,
     handle: "",
     headline,
@@ -150,78 +156,160 @@ function isUsablePayload(p: SharePayload): boolean {
 export interface CardModelOptions {
   /** Overrides `payload.percentileMethod` (D-014). */
   readonly percentileMethod?: string;
-  /** Defaults to NODE_ENV === "production". */
-  readonly isProduction?: boolean;
+  /** Swap dollar figures for ratios and percentages (and drop the dollar lines). Default false. */
+  readonly hideAmounts?: boolean;
+}
+
+/** A moment worth leading with: the big figure and the sentence under it. */
+interface Lead {
+  readonly moment: CardMoment;
+  readonly headline: string;
+  readonly label: string;
+}
+
+const MISSED_MIN_RATIO = 2;
+const WIN_MIN_RATIO = 2;
+const GRAVEYARD_MIN_DEAD = 3;
+const PERCENTILE_MAX_TOP = 50;
+/** screens.md: a gap under $25 between you and SOL reads as the same year. */
+const SOL_TIE_USD = 25;
+
+function onDate(iso: string | undefined): string {
+  if (iso === undefined) return "";
+  const date = dateOrNull(iso);
+  return date === null ? "" : ` on ${date}`;
+}
+
+function symbolOr(symbol: string, fallback: string): string {
+  const clean = truncateDisplay(symbol.trim(), TOKEN_MAX_CHARS);
+  return clean === "" ? fallback : clean;
+}
+
+function missedLead(m: ShareMoments["missed"], hideAmounts: boolean): Lead | null {
+  if (m === undefined || !Number.isFinite(m.multiple) || m.multiple < MISSED_MIN_RATIO) return null;
+  const who = symbolOr(m.symbol, "A token you sold");
+  const label = `${who} rose ${formatMultiple(m.multiple)} after you sold it${onDate(m.soldAt)}`;
+  const hasMoney = !hideAmounts && m.missedUsd !== undefined && Number.isFinite(m.missedUsd) && m.missedUsd >= 1;
+  if (hasMoney && m.missedUsd !== undefined) {
+    return { moment: "missed", headline: formatMultiple(m.multiple), label: `${label}, about ${compactMoney(m.missedUsd)} more` };
+  }
+  return { moment: "missed", headline: formatMultiple(m.multiple), label };
+}
+
+function dodgedLead(d: ShareMoments["dodged"], hideAmounts: boolean): Lead | null {
+  if (d === undefined) return null;
+  const who = symbolOr(d.symbol, "A token");
+  const when = onDate(d.soldAt);
+  const hasSaved = !hideAmounts && d.savedUsd !== undefined && Number.isFinite(d.savedUsd) && d.savedUsd >= 1;
+  const hasDrop = d.dropPct !== undefined && Number.isFinite(d.dropPct) && d.dropPct > 0;
+  if (hasSaved && d.savedUsd !== undefined) {
+    return { moment: "dodged", headline: compactMoney(d.savedUsd), label: `saved by selling ${who}${when}, before it ${d.died ? "stopped trading" : "fell"}` };
+  }
+  if (hasDrop && d.dropPct !== undefined) {
+    return { moment: "dodged", headline: `-${Math.round(d.dropPct)}%`, label: `${who} fell after you sold it${when}` };
+  }
+  return { moment: "dodged", headline: "Dodged", label: `${who} stopped trading within 30 days of you selling it${when}` };
+}
+
+function winLead(w: ShareMoments["win"], hideAmounts: boolean): Lead | null {
+  if (w === undefined || !Number.isFinite(w.multiple) || w.multiple < WIN_MIN_RATIO) return null;
+  const who = symbolOr(w.symbol, "your best trade");
+  const hasMoney = !hideAmounts && Number.isFinite(w.profitUsd) && w.profitUsd >= 1;
+  if (hasMoney) {
+    return { moment: "win", headline: compactMoney(w.profitUsd), label: `profit on ${who}, ${formatMultiple(w.multiple)} what you paid` };
+  }
+  return { moment: "win", headline: formatMultiple(w.multiple), label: `${who}, your best trade, sold at ${formatMultiple(w.multiple)} what you paid` };
+}
+
+function graveyardLead(count: number): Lead | null {
+  if (count < GRAVEYARD_MIN_DEAD) return null;
+  return { moment: "graveyard", headline: compactCount(count), label: `dead tokens in your wallet's year` };
+}
+
+function solLead(sol: ShareMoments["sol"], hideAmounts: boolean): Lead | null {
+  if (sol === undefined || !Number.isFinite(sol.yourResultUsd) || !Number.isFinite(sol.holdSolResultUsd)) return null;
+  const gap = sol.yourResultUsd - sol.holdSolResultUsd;
+  const isTie = Math.abs(gap) < SOL_TIE_USD;
+  if (isTie) return { moment: "sol", headline: "Even", label: "with just holding SOL over the same stretch" };
+  if (gap < 0) return { moment: "sol", headline: "Behind SOL", label: "on the same stretch, against just holding it" };
+  if (hideAmounts) return { moment: "sol", headline: "Ahead of SOL", label: "against just holding SOL over the same stretch" };
+  return { moment: "sol", headline: compactMoney(gap), label: "ahead of just holding SOL over the same stretch" };
+}
+
+function percentileLead(payload: SharePayload, method: string | null): Lead | null {
+  const pct = payload.percentile;
+  if (pct === undefined) return null;
+  const isValid =
+    Number.isFinite(pct.percentile) && pct.percentile >= 0 && pct.percentile <= 100 && Number.isFinite(pct.sampleSize) && pct.sampleSize > 0;
+  const isRealSample = method !== null && method !== "" && method !== "placeholder";
+  const swaps = isCount(payload.tradeCount) ? payload.tradeCount : undefined;
+  const isBigEnoughToRank = swaps === undefined || swaps >= MIN_SWAPS_FOR_RANK;
+  const top = Math.max(1, Math.round(100 - pct.percentile));
+  if (!isValid || !isRealSample || !isBigEnoughToRank || top > PERCENTILE_MAX_TOP) return null;
+  const metric = METRIC_LABELS[pct.metric.toLowerCase()] ?? `by ${truncateDisplay(pct.metric.replace(/[^A-Za-z0-9 ]/g, "").toLowerCase(), 16)}`;
+  return { moment: "percentile", headline: `Top ${top}%`, label: `of ${compactCount(pct.sampleSize)} sampled wallets, ${metric}` };
+}
+
+/**
+ * The card leads with the single strongest moment, in this order (docs/design/card.md): a missed sale at 2x or more,
+ * a dodged one, the best win at 2x or more, three or more dead tokens, the SOL comparison, and only then the
+ * percentile, and only when its sample is real (`percentileMethod` is not "placeholder") and the wallet is in the top
+ * half. Never a weak rank, never a loss figure.
+ */
+function pickLead(payload: SharePayload, method: string | null, hideAmounts: boolean, graveCount: number): Lead | null {
+  const moments = payload.moments;
+  return (
+    missedLead(moments?.missed, hideAmounts) ??
+    dodgedLead(moments?.dodged, hideAmounts) ??
+    winLead(moments?.win, hideAmounts) ??
+    graveyardLead(graveCount) ??
+    solLead(moments?.sol, hideAmounts) ??
+    percentileLead(payload, method)
+  );
+}
+
+function fallbackLead(payload: SharePayload, swaps: number | undefined, graveCount: number): Lead {
+  if (swaps !== undefined && swaps > 0) {
+    return { moment: "swaps", headline: compactCount(swaps), label: `${plural(swaps, "swap", "swaps")} in ${yearLabel(payload.generatedAt)}` };
+  }
+  if (graveCount > 0) {
+    return { moment: "graveyard", headline: compactCount(graveCount), label: `dead ${plural(graveCount, "token", "tokens")} in your wallet's year` };
+  }
+  return { moment: "empty", headline: "No swaps yet", label: `in ${yearLabel(payload.generatedAt)}` };
 }
 
 export function buildCardModel(payload: SharePayload, options: CardModelOptions = {}): CardModel {
   if (!isUsablePayload(payload)) return genericCardModel();
 
+  const hideAmounts = options.hideAmounts ?? false;
   const handle = shortHandle(payload.address);
   const swaps = isCount(payload.tradeCount) ? payload.tradeCount : undefined;
   const graveCount = isCount(payload.graveyard.count) ? payload.graveyard.count : 0;
   const tokens = tokenSymbols(payload.graveyard.symbols);
+  const method = options.percentileMethod ?? payload.percentileMethod;
 
-  const pct = payload.percentile;
-  const hasValidPercentile =
-    pct !== undefined &&
-    Number.isFinite(pct.percentile) &&
-    pct.percentile >= 0 &&
-    pct.percentile <= 100 &&
-    Number.isFinite(pct.sampleSize) &&
-    pct.sampleSize > 0;
-  const isBigEnoughToRank = swaps === undefined || swaps >= MIN_SWAPS_FOR_RANK;
-  const isProduction = options.isProduction ?? process.env.NODE_ENV === "production";
-  const isPlaceholderSample = (options.percentileMethod ?? payload.percentileMethod) === "placeholder" && isProduction;
-  const showPercentile = hasValidPercentile && isBigEnoughToRank && !isPlaceholderSample;
-
-  const cf = payload.counterfactual;
-  const hasCounterfactual = cf !== undefined && Number.isFinite(cf.peakMultiple) && cf.peakMultiple > 1;
-
-  let headline = "";
-  let label = "";
-  let usesSwaps = false;
-  let usesCounterfactual = false;
-
-  if (showPercentile && pct !== undefined) {
-    const top = Math.max(1, Math.round(100 - pct.percentile));
-    const metric = METRIC_LABELS[pct.metric] ?? `by ${truncateDisplay(pct.metric.replace(/[^A-Za-z0-9 ]/g, ""), 16)}`;
-    headline = `Top ${top}%`;
-    label = `of ${compactCount(pct.sampleSize)} sampled wallets, ${metric}`;
-  } else if (hasCounterfactual && cf !== undefined) {
-    const date = dateOrNull(cf.soldAt);
-    headline = formatMultiple(cf.peakMultiple);
-    label = date === null ? "A token you sold went on to peak here" : `A token you sold on ${date} went on to peak here`;
-    usesCounterfactual = true;
-  } else if (swaps !== undefined && swaps > 0) {
-    headline = compactCount(swaps);
-    label = `${plural(swaps, "swap", "swaps")} in ${yearLabel(payload.generatedAt)}`;
-    usesSwaps = true;
-  } else if (graveCount > 0) {
-    headline = compactCount(graveCount);
-    label = `dead ${plural(graveCount, "token", "tokens")} in your wallet's year`;
-  } else {
-    headline = "No swaps yet";
-    label = `in ${yearLabel(payload.generatedAt)}`;
-  }
+  const lead = pickLead(payload, method, hideAmounts, graveCount) ?? fallbackLead(payload, swaps, graveCount);
+  const { headline, label } = lead;
 
   const lines: CardLine[] = [];
-  if (!usesSwaps && swaps !== undefined && swaps > 0) {
+  if (lead.moment !== "swaps" && swaps !== undefined && swaps > 0) {
     lines.push({ text: `${compactCount(swaps)} ${plural(swaps, "swap", "swaps")}`, tone: "neutral" });
   }
-  if (payload.realizedPnlUsd !== undefined && Number.isFinite(payload.realizedPnlUsd) && swaps !== 0) {
-    lines.push(pnlLine(payload.realizedPnlUsd));
-  }
-  if (!usesCounterfactual && hasCounterfactual && cf !== undefined) {
-    const date = dateOrNull(cf.soldAt);
-    const when = date === null ? "" : ` on ${date}`;
-    lines.push({ text: `A token you sold${when} later hit ${formatMultiple(cf.peakMultiple)}`, tone: "neutral" });
-  }
+  // A dollar result shows only for a gain, and never when amounts are hidden (screens.md, only-lost-money row).
+  const pnl = payload.realizedPnlUsd;
+  const hasGain = pnl !== undefined && Number.isFinite(pnl) && pnl >= 0.005 && swaps !== 0;
+  if (!hideAmounts && hasGain && lead.moment !== "win" && pnl !== undefined) lines.push(pnlLine(pnl));
 
-  const tokensLabel = graveCount > 0 ? `${compactCount(graveCount)} dead ${plural(graveCount, "token", "tokens")}` : null;
+  const isGraveyardLead = lead.moment === "graveyard";
+  const tokensLabel = graveCount > 0 && !isGraveyardLead ? `${compactCount(graveCount)} dead ${plural(graveCount, "token", "tokens")}` : null;
+  // The punchline can carry a dollar amount, so it is dropped with the amounts; a lead that is already a moment
+  // (missed, dodged, win) needs no second sentence competing with it.
+  const isLeadAMoment = lead.moment === "missed" || lead.moment === "dodged" || lead.moment === "win";
+  const isMomentTextOk = !hideAmounts && !isLeadAMoment;
 
   return {
     kind: "report",
+    moment: lead.moment,
     year: yearLabel(payload.generatedAt),
     handle,
     headline,
@@ -229,7 +317,7 @@ export function buildCardModel(payload: SharePayload, options: CardModelOptions 
     lines: lines.slice(0, MAX_LINES),
     tokensLabel,
     tokens,
-    bestMoment: bestMomentText(payload.bestMoment),
+    bestMoment: isMomentTextOk ? bestMomentText(payload.bestMoment) : null,
     attribution: ATTRIBUTION_TEXT,
     alt: altText(handle, headline, label),
   };

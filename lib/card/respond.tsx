@@ -20,6 +20,8 @@ export interface RespondDeps {
   readonly loadFonts: () => Promise<readonly CardFont[]>;
   /** Data URI of the attribution logo; omitted in tests that do not need it. */
   readonly loadLogo?: () => Promise<string>;
+  /** Swap dollar figures for ratios and percentages on the card. Default false. */
+  readonly hideAmounts?: boolean;
 }
 
 export function renderCardResponse(model: CardModel, fonts: readonly CardFont[], cacheControl: string, logoSrc?: string): ImageResponse {
@@ -32,10 +34,10 @@ export function renderCardResponse(model: CardModel, fonts: readonly CardFont[],
   });
 }
 
-function safeModel(payload: SharePayload | null): { model: CardModel; known: boolean } {
+function safeModel(payload: SharePayload | null, hideAmounts: boolean): { model: CardModel; known: boolean } {
   if (payload === null) return { model: genericCardModel(), known: false };
   try {
-    const model = buildCardModel(payload);
+    const model = buildCardModel(payload, { hideAmounts });
     return { model, known: model.kind === "report" };
   } catch {
     return { model: genericCardModel(), known: false };
@@ -54,7 +56,7 @@ export async function respondWithCard(shareId: string, deps: RespondDeps): Promi
     loadFailed = true;
     return null;
   });
-  const { model, known } = safeModel(payload);
+  const { model, known } = safeModel(payload, deps.hideAmounts ?? false);
   const fonts = await deps.loadFonts().catch(() => null);
   const logoSrc = deps.loadLogo === undefined ? undefined : await deps.loadLogo().catch(() => null);
   const isDegraded = fonts === null || logoSrc === null;

@@ -1,12 +1,22 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buildSharePayload, type SharePayload } from "@/lib/api/share-card";
+import { buildSharePayload, type ShareMoments, type SharePayload } from "@/lib/api/share-card";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 import { buildCardModel, genericCardModel } from "@/lib/card/model";
-import type { Report } from "@/lib/report/types";
+import { reportSchema, type Report } from "@/lib/report/types";
 
 const demo = JSON.parse(readFileSync("fixtures/report/demo-report.json", "utf8")) as Report;
 export const demoPayload: SharePayload = buildSharePayload(demo, 1_764_590_400_000);
+
+function fixturePayload(address: string): SharePayload {
+  return buildSharePayload(reportSchema.parse(JSON.parse(readFileSync(`fixtures/report/${address}.json`, "utf8"))), 1_764_590_400_000);
+}
+const WALLET_28K = fixturePayload("28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K");
+const WALLET_FKEY = fixturePayload("FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND");
+
+function withMoments(base: SharePayload, moments: ShareMoments): SharePayload {
+  return { ...base, moments };
+}
 
 function payload(over: Partial<SharePayload>): SharePayload {
   return {
@@ -24,23 +34,23 @@ function payload(over: Partial<SharePayload>): SharePayload {
 
 describe("buildCardModel on the demo payload", () => {
   const m = buildCardModel(demoPayload);
-  it("leads with the percentile as a Top N% hero", () => {
+  it("leads with the graveyard (3 dead) because the demo sample has no method and carries no extras", () => {
     expect(m.kind).toBe("report");
-    expect(m.headline).toBe("Top 12%");
-    expect(m.label).toBe("of 1,000 sampled wallets, by trading volume");
+    expect(m.moment).toBe("graveyard");
+    expect(m.headline).toBe("3");
+    expect(m.label).toBe("dead tokens in your wallet's year");
   });
   it("shortens the address to 4 + ellipsis + 4", () => {
     expect(m.handle).toBe(`${demo.address.slice(0, 4)}…${demo.address.slice(-4)}`);
     expect(m.handle.length).toBe(9);
   });
-  it("has at most three lines, with swaps, realized profit and the counterfactual", () => {
-    expect(m.lines.map((l) => l.text)).toEqual(["1,284 swaps", "+$1.4K realized", "A token you sold on March 14 later hit 3.4x"]);
+  it("has the swap count and the realized gain, never a loss", () => {
+    expect(m.lines.map((l) => l.text)).toEqual(["1,284 swaps", "+$1.4K realized"]);
     expect(m.lines[1]?.tone).toBe("gain");
   });
   it("lists up to three graveyard symbols and the attribution constant", () => {
     expect(m.tokens.length).toBeLessThanOrEqual(3);
     expect(m.tokens[0]).toBe("PEPE2");
-    expect(m.tokensLabel).toMatch(/dead token/);
     expect(m.attribution).toBe(ATTRIBUTION_TEXT);
     expect(m.year).toBe("2026 so far");
     expect(m.alt).toContain(ATTRIBUTION_TEXT);
@@ -70,35 +80,17 @@ describe("edge payloads", () => {
     const m = buildCardModel(payload({ tradeCount: 50, graveyard: { count: 9, symbols: ["SUPERCALIFRAGILISTIC", "B", "", "C", "D"] } }));
     expect(m.tokens).toEqual(["SUPERCA...", "B", "C"]);
   });
-  it("formats huge and tiny numbers compactly", () => {
+  it("formats huge counts compactly and shows no loss figure on the card", () => {
     const big = buildCardModel(payload({ tradeCount: 2_500_000_000, realizedPnlUsd: -4_200_000_000_000 }));
     expect(big.headline).toBe("2.5B");
-    expect(big.lines[0]?.text).toBe("-$4200B realized");
-    expect(big.lines[0]?.tone).toBe("loss");
+    expect(big.lines.map((l) => l.text)).toEqual([]);
+    const gain = buildCardModel(payload({ tradeCount: 12, realizedPnlUsd: 3.456 }));
+    expect(gain.lines.map((l) => l.text)).toContain("+$3.46 realized");
     const tiny = buildCardModel(payload({ tradeCount: 12, realizedPnlUsd: 0.004 }));
-    expect(tiny.lines.map((l) => l.text)).toContain("break-even realized");
-    const small = buildCardModel(payload({ tradeCount: 12, realizedPnlUsd: -3.456 }));
-    expect(small.lines.map((l) => l.text)).toContain("-$3.46 realized");
-  });
-  it("top percent is clamped to at least 1 and ignores bad percentiles", () => {
-    expect(buildCardModel(payload({ tradeCount: 20, percentile: { metric: "profit", percentile: 100, sampleSize: 5 } })).headline).toBe("Top 1%");
-    expect(buildCardModel(payload({ tradeCount: 20, percentile: { metric: "profit", percentile: Number.NaN, sampleSize: 5 } })).headline).toBe("20");
-  });
-  it("skips a placeholder-method percentile in production and falls to the next headline", () => {
-    const m = buildCardModel(demoPayload, { percentileMethod: "placeholder", isProduction: true });
-    expect(m.headline).toBe("3.4x");
-    expect(m.label).not.toMatch(/sampled/);
-  });
-  it("reads the method from the payload when no option is given", () => {
-    const m = buildCardModel({ ...demoPayload, percentileMethod: "placeholder" }, { isProduction: true });
-    expect(m.headline).toBe("3.4x");
-  });
-  it("keeps a placeholder percentile in development and a real one in production", () => {
-    expect(buildCardModel(demoPayload, { percentileMethod: "placeholder", isProduction: false }).headline).toBe("Top 12%");
-    expect(buildCardModel(demoPayload, { percentileMethod: "sampled", isProduction: true }).headline).toBe("Top 12%");
+    expect(tiny.lines.map((l) => l.text)).not.toContain("break-even realized");
   });
   it("carries the best moment as a truncated sentence, null when absent", () => {
-    expect(buildCardModel(demoPayload).bestMoment).toBe(demoPayload.bestMoment);
+    expect(buildCardModel({ ...demoPayload, bestMoment: "You sold WIF 4 days before a 10x." }).bestMoment).toBe("You sold WIF 4 days before a 10x.");
     expect(buildCardModel(payload({ tradeCount: 9, bestMoment: "You sold WIF 4 days before a 10x." })).bestMoment).toBe("You sold WIF 4 days before a 10x.");
     expect(buildCardModel(payload({ tradeCount: 9, bestMoment: null })).bestMoment).toBeNull();
     expect(buildCardModel(payload({ tradeCount: 9, bestMoment: "   " })).bestMoment).toBeNull();
@@ -123,5 +115,160 @@ describe("edge payloads", () => {
   });
   it("a malformed payload degrades to the generic model", () => {
     expect(buildCardModel({} as unknown as SharePayload).kind).toBe("generic");
+  });
+});
+
+describe("moment picker, the two baked wallets", () => {
+  const onlyWin = (p: SharePayload): SharePayload => ({ ...p, moments: p.moments?.win === undefined ? undefined : { win: p.moments.win } });
+  const noMoments = (p: SharePayload): SharePayload => ({ ...p, moments: undefined });
+
+  it("28K7 (dodged TARD, 3.6x win, 5 dead, placeholder sample) leads with the dodge in dollars", () => {
+    const m = buildCardModel(WALLET_28K);
+    expect(m.moment).toBe("dodged");
+    expect(m.headline).toBe("$339");
+    expect(m.label).toBe("saved by selling TARD on October 6, before it stopped trading");
+    expect(m.bestMoment).toBeNull();
+  });
+  it("28K7 with hideAmounts shows the fall in percent and no dollar sign anywhere", () => {
+    const m = buildCardModel(WALLET_28K, { hideAmounts: true });
+    expect(m.headline).toBe("-78%");
+    const text = [m.headline, m.label, ...m.lines.map((l) => l.text), m.bestMoment ?? ""].join("|");
+    expect(text).not.toContain("$");
+  });
+  it("28K7 without the dodge falls to the win: dollars by default, the ratio when hidden", () => {
+    const m = buildCardModel(onlyWin(WALLET_28K));
+    expect(m.moment).toBe("win");
+    expect(m.headline).toBe("$313");
+    expect(m.label).toBe("profit on TARD, 3.6x what you paid");
+    expect(buildCardModel(onlyWin(WALLET_28K), { hideAmounts: true }).headline).toBe("3.6x");
+  });
+  it("FKey (a loss year, one dodged token that died, 3 dead, Top 80% on a placeholder sample) leads with the dodge, never the rank or the loss", () => {
+    const m = buildCardModel(WALLET_FKEY);
+    expect(m.moment).toBe("dodged");
+    expect(m.headline).toBe("$78");
+    expect(m.label).toBe("saved by selling ÜBERCAT on October 3, before it stopped trading");
+    expect(m.lines.map((l) => l.text).join("|")).not.toMatch(/-\$|realized/);
+    expect(buildCardModel(WALLET_FKEY, { hideAmounts: true }).headline).toBe("Dodged");
+  });
+  it("FKey with no counterfactual moment leads with the graveyard", () => {
+    const m = buildCardModel(noMoments(WALLET_FKEY));
+    expect(m.moment).toBe("graveyard");
+    expect(m.headline).toBe("3");
+    expect(m.tokens).toEqual(["Art", "ÜBERCAT", "AI"]);
+  });
+  it("neither wallet's rank is shown: the report marks the sample as the placeholder", () => {
+    for (const p of [WALLET_28K, WALLET_FKEY]) {
+      expect(p.percentileMethod).toBe("placeholder");
+      expect(buildCardModel(noMoments(p)).moment).not.toBe("percentile");
+    }
+  });
+});
+
+function noMomentsBase(p: SharePayload): SharePayload {
+  return { ...p, moments: undefined, graveyard: { count: 1, symbols: ["AAA"] } };
+}
+
+describe("moment picker, each branch", () => {
+  const base = noMomentsBase(WALLET_28K);
+  const bare = payload({ tradeCount: 40, graveyard: { count: 1, symbols: ["AAA"] } });
+  const missed = { symbol: "WIF", multiple: 3.4, soldAt: "2026-03-14", missedUsd: 520 };
+  const dodged = { symbol: "RUGGY", soldAt: "2026-08-01", dropPct: 91, savedUsd: 480, died: false };
+  const win = { symbol: "TARD", multiple: 3.55, profitUsd: 313 };
+  const sol = { yourResultUsd: 157, holdSolResultUsd: -146 };
+  const sample = { percentile: 80, metric: "volume", sampleSize: 1000 };
+
+  it("1. a missed sale at 2x or more beats everything else", () => {
+    const m = buildCardModel(withMoments(base, { missed, dodged, win, sol }));
+    expect(m.moment).toBe("missed");
+    expect(m.headline).toBe("3.4x");
+    expect(m.label).toBe("WIF rose 3.4x after you sold it on March 14, about $520 more");
+    expect(buildCardModel(withMoments(base, { missed }), { hideAmounts: true }).label).toBe("WIF rose 3.4x after you sold it on March 14");
+  });
+  it("a missed sale under 2x does not lead", () => {
+    expect(buildCardModel(withMoments(bare, { missed: { ...missed, multiple: 1.9 } })).moment).toBe("swaps");
+  });
+  it("2. a dodged sale comes next: dollars saved, or the fall in percent when amounts are hidden", () => {
+    const m = buildCardModel(withMoments(base, { dodged, win }));
+    expect(m.moment).toBe("dodged");
+    expect(m.headline).toBe("$480");
+    expect(m.label).toBe("saved by selling RUGGY on August 1, before it fell");
+    expect(buildCardModel(withMoments(base, { dodged: { ...dodged, died: true } })).label).toMatch(/before it stopped trading$/);
+    const hidden = buildCardModel(withMoments(base, { dodged }), { hideAmounts: true });
+    expect(hidden.headline).toBe("-91%");
+    expect(hidden.label).toBe("RUGGY fell after you sold it on August 1");
+  });
+  it("a dodged token that died with no price drop says so in words", () => {
+    const m = buildCardModel(withMoments(bare, { dodged: { symbol: "GONE", soldAt: "2026-08-01", died: true } }));
+    expect(m.headline).toBe("Dodged");
+    expect(m.label).toMatch(/stopped trading within 30 days/);
+  });
+  it("3. the biggest win leads at 2x or more, not below", () => {
+    expect(buildCardModel(withMoments(bare, { win })).moment).toBe("win");
+    expect(buildCardModel(withMoments(bare, { win: { ...win, multiple: 1.9 } })).moment).toBe("swaps");
+  });
+  it("4. three dead tokens lead, two do not", () => {
+    expect(buildCardModel({ ...bare, graveyard: { count: 3, symbols: ["A", "B", "C"] } }).moment).toBe("graveyard");
+    expect(buildCardModel({ ...bare, graveyard: { count: 2, symbols: ["A", "B"] } }).moment).toBe("swaps");
+  });
+  it("5. the SOL comparison: ahead shows the gap, behind and level use words, hidden amounts use words", () => {
+    const ahead = buildCardModel(withMoments(bare, { sol }));
+    expect(ahead.moment).toBe("sol");
+    expect(ahead.headline).toBe("$303");
+    expect(ahead.label).toBe("ahead of just holding SOL over the same stretch");
+    expect(buildCardModel(withMoments(bare, { sol }), { hideAmounts: true }).headline).toBe("Ahead of SOL");
+    expect(buildCardModel(withMoments(bare, { sol: { yourResultUsd: -238, holdSolResultUsd: -226 } })).headline).toBe("Even");
+    expect(buildCardModel(withMoments(bare, { sol: { yourResultUsd: -300, holdSolResultUsd: -100 } })).headline).toBe("Behind SOL");
+  });
+  it("6. the percentile leads only with a real sample and a top-half rank", () => {
+    const real = { ...bare, percentile: sample, percentileMethod: "pool-trades" };
+    const m = buildCardModel(real);
+    expect(m.moment).toBe("percentile");
+    expect(m.headline).toBe("Top 20%");
+    expect(m.label).toBe("of 1,000 sampled wallets, by trading volume");
+    expect(buildCardModel({ ...real, percentileMethod: "placeholder" }).moment).toBe("swaps");
+    expect(buildCardModel({ ...real, percentileMethod: null }).moment).toBe("swaps");
+    expect(buildCardModel({ ...real, percentile: { ...sample, percentile: 20 } }).moment).toBe("swaps");
+    expect(buildCardModel({ ...real, percentile: { ...sample, percentile: 50 } }).headline).toBe("Top 50%");
+    expect(buildCardModel({ ...real, tradeCount: 3 }).moment).toBe("swaps");
+  });
+  it("the option overrides the payload's method", () => {
+    const real = { ...bare, percentile: sample, percentileMethod: "placeholder" };
+    expect(buildCardModel(real, { percentileMethod: "pool-trades" }).moment).toBe("percentile");
+  });
+  it("hideAmounts drops the realized-gain line and the punchline, which can carry a dollar figure", () => {
+    const p = { ...bare, realizedPnlUsd: 900, bestMoment: "Your best moment: $313 on a single trade." };
+    const shown = buildCardModel(p);
+    expect(shown.lines.map((l) => l.text)).toContain("+$900 realized");
+    expect(shown.bestMoment).toContain("$313");
+    const hidden = buildCardModel(p, { hideAmounts: true });
+    expect(hidden.lines).toEqual([]);
+    expect(hidden.lines.map((l) => l.text).join("|")).not.toContain("$");
+    expect(hidden.bestMoment).toBeNull();
+  });
+});
+
+describe("buildSharePayload moments", () => {
+  it("picks the biggest priced missed sale, the biggest saving, a realized win and the SOL story", () => {
+    const report = reportSchema.parse({
+      ...JSON.parse(readFileSync("fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json", "utf8")),
+      extras: {
+        ...JSON.parse(readFileSync("fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json", "utf8")).extras,
+        counterfactuals: [
+          { kind: "missed", token: { symbol: "A" }, soldAt: "2026-03-01", multiple: 2.5, missedUsd: 10, priced: true },
+          { kind: "missed", token: { symbol: "B" }, soldAt: "2026-03-02", multiple: 4.1, missedUsd: 30, priced: true },
+          { kind: "missed", token: { symbol: "C" }, soldAt: "2026-03-03", multiple: 9, priced: false },
+          { kind: "dodged", token: { symbol: "D" }, soldAt: "2026-04-01", dropPct: 60, savedUsd: 20, priced: true },
+          { kind: "dodged", token: { symbol: "E" }, soldAt: "2026-04-02", diedAt: "2026-04-10", savedUsd: 90, priced: true },
+        ],
+      },
+    });
+    const m = buildSharePayload(report, 1).moments;
+    expect(m?.missed).toEqual({ symbol: "B", multiple: 4.1, soldAt: "2026-03-02", missedUsd: 30 });
+    expect(m?.dodged).toEqual({ symbol: "E", soldAt: "2026-04-02", savedUsd: 90, died: true });
+    expect(m?.win?.symbol).toBe("TARD");
+    expect(m?.sol?.holdSolResultUsd).toBeLessThan(0);
+  });
+  it("omits moments for a report with no extras", () => {
+    expect(buildSharePayload(demo, 1).moments).toBeUndefined();
   });
 });

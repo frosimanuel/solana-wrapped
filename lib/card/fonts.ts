@@ -1,11 +1,17 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ATTRIBUTION_LOGO_SRC } from "@/lib/content/attribution";
+import { fontFamily, fontWeights } from "@/lib/design/tokens";
 
 /** Static OFL ttf shipped in public/fonts (licences beside them). Read from disk, never fetched. */
+/**
+ * One family, two weights: ExtraBold for the figure and the wordmark, SemiBold for everything else. Regular (400)
+ * ships in public/fonts for the screens but is not loaded here: three static faces are about 340 KB, over the cap
+ * below, so card text that would be 400 renders at 600 (same precedent as docs/design/slides.md section 4).
+ */
 export const CARD_FONT_FILES = [
-  { name: "Bricolage Grotesque", file: "BricolageGrotesque-Bold.ttf", weight: 700 },
-  { name: "Geist", file: "Geist-SemiBold.ttf", weight: 600 },
+  { name: fontFamily, file: "BricolageGrotesque-ExtraBold.ttf", weight: fontWeights.extrabold },
+  { name: fontFamily, file: "BricolageGrotesque-SemiBold.ttf", weight: fontWeights.semibold },
 ] as const;
 
 /** docs/design/slides.md section 4: hard cap for all card fonts. */
@@ -14,7 +20,7 @@ export const CARD_FONT_BYTES_CAP = 300 * 1024;
 export interface CardFont {
   readonly name: string;
   readonly data: ArrayBuffer;
-  readonly weight: 700 | 600;
+  readonly weight: 800 | 600;
   readonly style: "normal";
 }
 

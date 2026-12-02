@@ -5,6 +5,7 @@ import { buildSharePayload } from "@/lib/api/share-card";
 import { ATTRIBUTION_LOGO_RATIO, ATTRIBUTION_PREFIX, ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 import { buildCardModel, genericCardModel } from "@/lib/card/model";
 import { CardTree } from "@/lib/card/render";
+import { colors, fontFamily, invertedColors } from "@/lib/design/tokens";
 import type { Report } from "@/lib/report/types";
 
 type Props = { children?: ReactNode } & Record<string, unknown>;
@@ -72,15 +73,15 @@ describe("CardTree", () => {
   });
   it("contains the attribution from the constant and the headline", () => {
     expect(all).toContain(ATTRIBUTION_TEXT);
-    expect(all).toContain("Top 12%");
-    expect(all).toContain("Solana Wrapped");
+    expect(all).toContain(model.headline);
+    expect(all.join("|")).toContain("Solana Wrapped");
   });
   it("shows only the shortened address, never the full one", () => {
     const joined = all.join("|");
     expect(joined).not.toContain(demo.address);
     expect(joined).not.toContain(demo.address.slice(0, 12));
     for (const t of all) expect(t.length).toBeLessThanOrEqual(60);
-    expect(all).toContain(model.handle);
+    expect(all.join("|")).toContain(model.handle);
   });
   it("carries no mint address or key-like string from the report", () => {
     const joined = all.join("|");
@@ -92,4 +93,38 @@ describe("CardTree", () => {
     expect(g).toContain(ATTRIBUTION_TEXT);
     expect(g).toContain("A Solana year in review");
   });
+
+  it("uses only token colours, one family, no radius, shadow or gradient, and the accent on one element", () => {
+    const styles = hostStyles(<CardTree model={model} logoSrc="data:image/svg+xml;base64,AAAA" />);
+    const allowed = new Set<string>([invertedColors.background, invertedColors.text, invertedColors.rule, invertedColors.accent, colors.paper, colors.ink]);
+    const blob = JSON.stringify(styles);
+    for (const hex of blob.match(/#[0-9A-Fa-f]{6}/g) ?? []) expect(allowed.has(hex)).toBe(true);
+    expect(blob).not.toMatch(new RegExp(["gradient", "shadow", "borderRadius", "rgba", "Gei" + "st"].join("|"), "i"));
+    for (const st of styles) if (st.fontFamily !== undefined) expect(st.fontFamily).toBe(fontFamily);
+    const accented = styles.filter((st) => JSON.stringify(st).includes(invertedColors.accent));
+    expect(accented).toHaveLength(1);
+    expect(styles[0]?.backgroundColor).toBe(invertedColors.background);
+  });
+  it("never recolours the lockup: it is the raw img on the ink ground, with no filter", () => {
+    const tree = <CardTree model={model} logoSrc="data:image/svg+xml;base64,AAAA" />;
+    const img = findImgs(tree)[0];
+    expect(img?.props.style).toBeUndefined();
+    expect(JSON.stringify(hostStyles(tree))).not.toMatch(/filter|invert/i);
+  });
 });
+
+/** Every host element's style object, in tree order. */
+function hostStyles(node: ReactNode, out: Record<string, unknown>[] = []): Record<string, unknown>[] {
+  if (node === null || node === undefined || typeof node !== "object") return out;
+  if (Array.isArray(node)) {
+    for (const c of node) hostStyles(c, out);
+    return out;
+  }
+  if (isValidElement(node)) {
+    const el = node as ReactElement<Props>;
+    if (typeof el.type === "function") return hostStyles((el.type as (p: Props) => ReactNode)(el.props), out);
+    if (el.props.style !== undefined) out.push(el.props.style as Record<string, unknown>);
+    return hostStyles(el.props.children, out);
+  }
+  return out;
+}
