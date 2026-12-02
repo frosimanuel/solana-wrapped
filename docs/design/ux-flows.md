@@ -20,7 +20,7 @@ Rules that apply everywhere:
 
 ### 1.1 The whole journey in ten lines
 
-1. Landing `/`: one input, one primary button "Show my year", secondary links "Connect a wallet" and "See an example wallet".
+1. Landing `/`: one input, one primary button "Show my year", then wallet buttons under "or connect a wallet" (one per detected wallet, named as the wallet names itself), and the link "See an example wallet".
 2. Paste an address (or connect a wallet) and submit; the browser goes to `/w/<address>`.
 3. The page first asks for a finished report from cache (`GET /api/report/<address>`); a hit skips loading entirely.
 4. On a miss: `POST /api/report/start` returns a job id, then `POST /api/report/<id>/step` repeats until done (six stages).
@@ -32,14 +32,15 @@ Rules that apply everywhere:
 10. Any failure lands on one of thirteen error screens (section 3.3), each with a single recovery action.
 
 ### 1.2 Landing
-- Now: h1 "Your Solana year, wrapped", paragraph, `LandingForm`, footer with attribution and "For fun, not financial advice. Public on-chain data only." (`app/page.tsx:8-17`). Form: input labelled "Solana wallet address", placeholder "Paste any address", filled button "Show my year", then `ConnectButton`, then the link "See an example wallet" (`components/slides/LandingForm.tsx:61-66`).
-- Spec: keep. Add a "Paste" text button inside the input row (section 4.2). Order of focus: input, Paste, Show my year, Connect a wallet, See an example wallet, attribution link.
-- Spec: Show my year is the only filled button. Connect and Demo are outlined or text. No hero with two buttons (VISION front-end method).
+- Now: `app/page.tsx` renders `components/landing/Landing.tsx`. h1 "Your Solana" + "year." (`Landing.tsx:26-29`), paragraph "Paste any wallet and see its 2026, including the tokens that died on it." (`Landing.tsx:31`), `LandingForm`, and footer (`Landing.tsx:38-41`): `Attribution` plus "Public on-chain data. Not financial advice." Form (`components/slides/LandingForm.tsx:36-66`): label "Solana wallet", input with placeholder "Paste any address", filled button "Show my year", then `ConnectButton`, then "No wallet at hand?" and the link "See an example wallet".
+- Now: there is no Paste button. The input takes the browser's normal paste (Ctrl+V or long-press). The landing page does not read the clipboard (no `readText` call in `components/`, `lib/` or `app/`, checked 2026-12-02).
+- Spec: keep. Focus order: input, Show my year, wallet buttons (if any), See an example wallet, attribution link.
+- Spec: Show my year is the only filled button. Wallet buttons and "See an example wallet" are text (`WORD` in `ConnectButton.tsx:11`, `LandingForm.tsx:63`). No hero with two buttons (VISION front-end method).
 
 ### 1.3 Loading
 - Cache fast path first: `GET /api/report/<address>` (`lib/slides/report-client.ts:151-160`). A hit shows the deck with no loading screen.
 - Job: start, then step calls back to back with no fixed interval. Wait between steps is the server's `retryAfterMs` (250 ms repeat of the same stage, 1500 ms when another call holds the lease), else 1500 ms if the next stage did not change, else 0 (`report-client.ts:45-48, 200-205`).
-- Durations (from `docs/research/deploy.md:41-50`): cached wallet answers in 0.2 to 0.35 s per call. A small wallet (35 tx) took 6 steps of 0.37 to 4.19 s each. A full Helius page of 1,000 transactions is about 1 s (CLAUDE.md). Copy promises "up to a minute" (`lib/slides/copy.ts:121`). History cap is 5,000 transactions, oldest first (D-013).
+- Durations (from `docs/research/deploy.md:41-50`): cached wallet answers in 0.2 to 0.35 s per call. A small wallet (35 tx) took 6 steps of 0.37 to 4.19 s each. A full Helius page of 1,000 transactions is about 1 s (CLAUDE.md). Copy promises "up to a minute" (`LOADING_NOTE`, `lib/slides/copy.ts:111-112`). History cap is 5,000 transactions, oldest first (D-013).
 - Per-step visibility, what the user sees:
 
 | Server stage | Line highlighted | Text (from `LOADING_LINES`, `copy.ts:114-120`) | Count shown |
@@ -51,10 +52,11 @@ Rules that apply everywhere:
 | render | 5 | "Writing your punchlines..." | none |
 
 - Now: `STAGE_LINE` maps metrics to line index 2 and render to 4, so line 4 ("Comparing you") is never the active line (`ReportRunner.tsx:16-23`). Spec: map `metrics` to line 3 for its first half and show line 4 while the percentile is computed; if the server cannot tell the two apart, highlight line 4 together with line 3. Never invent a number: show `{N}` only when `progress.counts` carries it, otherwise drop the parenthesis (`report-client.ts:97-114`).
-- Now: done lines are unmarked, pending lines are dimmed (color only) (`components/slides/states.tsx`). Winner: slides.md (check, spinner or waiting dot per line), because color-only state fails WCAG 1.4.1. Spec: done line = check icon plus text, active line = spinner icon plus text and `aria-current="step"`, pending = hollow dot plus dimmed text.
+- Now: each line has a text marker in an `aria-hidden` span (`components/slides/states.tsx:86, 109-115`): done = "✓", active = "→" plus a short drawn rule under its text, pending = no marker and dimmed text. The active line has `aria-current="step"`. The loading screen has no icons and no spinner.
+- Spec: a pending line must not rely on color alone (WCAG 1.4.1). Which marker set to use (text markers as built, or the check, spinner and waiting dot in `docs/design/slides.md`) is open; see section 7.
 - Slow notice: after 25 steps (`DEFAULT_SLOW_AFTER`) show `SLOW_NOTE`. Slides.md wants elapsed seconds after 20 s. Winner: code (attempt count is deterministic and testable); add no timer.
 - Stall: after 90 steps (`DEFAULT_MAX_ATTEMPTS`) the `slow` error screen with "Keep waiting" resumes the same job id (`ReportRunner.tsx:66-71, 108-112`).
-- Refresh or Back during loading: Now: the job id lives only in a ref (`ReportRunner.tsx:41`), so a refresh starts a new job. Spec: store `{address, jobId}` in `sessionStorage` (wrapped in try/catch) and resume it; ignore a stored id older than 24 h (`JOB_TTL`).
+- Refresh or Back during loading: Now: the job id lives only in a ref (`ReportRunner.tsx:46`), so a refresh starts a new job. Spec: store `{address, jobId}` in `sessionStorage` (wrapped in try/catch) and resume it; ignore a stored id older than 24 h (`JOB_TTL`).
 - Leaving the page: Spec: no confirm dialog. The job continues server-side for its 65 s lease and the next visit hits the cache once done.
 
 ### 1.4 Slides
@@ -116,7 +118,6 @@ Landing `/`; Report `/w/<address>` (loading, error, deck); Demo `/w/<DEMO_ADDRES
 |---|---|---|---|
 | Idle | Input, buttons | "Paste any address" placeholder | Show my year |
 | Typing, invalid (after blur or submit) | Inline error under input, `role="alert"`, meta-size text under the rule, no icon | see 4.1 | Fix the input (focus stays in it) |
-| Clipboard paste denied | Nothing changes; the input gets focus | "Paste with Ctrl+V or long-press." shown for 4 s | Paste into the input |
 | Submitting | Button disabled, "Opening..." | | none |
 | No wallet | see 1.7 | | Paste address |
 | Example wallet | Link under the connect control | "See an example wallet" | Open the example wallet |
@@ -127,7 +128,7 @@ Landing `/`; Report `/w/<address>` (loading, error, deck); Demo `/w/<DEMO_ADDRES
 | State | What the screen shows | Exact copy | The one action |
 |---|---|---|---|
 | Idle / cached | Deck opens at slide 1 | Intro headline from `copy.ts` | Tap or swipe |
-| Loading | Title, short address, five lines, progress bar, `LOADING_NOTE` | "Busy wallets can take up to a minute." (drop "Nothing is stored while we wait.", false) | none (wait) |
+| Loading | Title, short address, five lines, progress bar, `LOADING_NOTE` | "Busy wallets can take up to a minute. Your report is kept 7 days, a share link 90 days. No wallet connection is stored." (`copy.ts:111-112`) | none (wait) |
 | Partial data (top tokens only priced) | Notice on totals slide only | `PARTIAL_NOTICE`: "We priced the top {N} tokens. Smaller ones are left out of the dollar numbers." | Next slide |
 | Truncated history | Notice on totals slide | `TRUNCATED_NOTICE`: "This report covers Jan 1 to {date} only, because the wallet has a very long history." | Next slide |
 | Empty (no 2026 activity) | 3-slide deck; totals slide is the empty state | Intro `empty`: "No trades found for this wallet in 2026. Try another address, or come back after your first trade." | Try an example wallet (the single action; Now the `no-activity` ErrorCase is never produced, `report-client.ts:50-63`, so builders wire the report's zero-activity flag to this deck, not to an error screen) |
@@ -138,7 +139,7 @@ Landing `/`; Report `/w/<address>` (loading, error, deck); Demo `/w/<DEMO_ADDRES
 
 ### 3.3 Error codes and screens
 
-All error screens are `role="alert"`, show h1 "Your Solana year, wrapped", the address in mono (when known), title, body, one button, attribution. Copy is `ERROR_COPY` (`lib/slides/copy.ts:150-216`) unless noted.
+All error screens are `role="alert"`, show h1 "Your Solana year, wrapped", the address in mono (when known), title, body, one button, attribution. Copy is `ERROR_COPY` (`lib/slides/copy.ts:140-211`) unless noted.
 
 | API code (`lib/api/errors.ts:23-46`, plus job-state codes) | HTTP | Client case (`report-client.ts:50-63`) | Title | Body | Single action |
 |---|---|---|---|---|---|
@@ -149,20 +150,20 @@ All error screens are `role="alert"`, show h1 "Your Solana year, wrapped", the a
 | JOB_NOT_FOUND | 404 | job-expired | That report has expired | Reports are only kept for a short while. Start it again and it will be ready in about a minute. | Start again |
 | REPORT_NOT_READY | 409 | not-ready | Almost there | That report is not finished yet. Give it a moment and check again. | Check again |
 | RATE_LIMITED | 429 | rate-limit | Too many reports from your connection | see below | see below |
-| BUDGET_EXHAUSTED | 429 | budget-exhausted | We hit today's data limit | New wallets are paused until tomorrow so we stay inside our data plan. Saved reports and the demo wallets still work. | Try an example wallet |
+| BUDGET_EXHAUSTED | 429 | budget-exhausted | We hit today's data limit | New wallets are paused until tomorrow so we stay inside our data plan. Saved reports and the example wallet still work. | Try an example wallet |
 | WALLET_TOO_LARGE | 422 | wallet-too-large | This wallet is too busy for us | This wallet has more activity than we can process right now. Your address is fine. Try the example wallet to see how a report looks. | Try an example wallet |
 | CACHE_UNAVAILABLE | 503 | busy | The service is busy right now | Too many people are using it at once. Your address is fine. Try again in a minute. | Try again |
-| JOBS_UNAVAILABLE | 503 | jobs-off | New reports are off here | This copy of the app has new reports switched off. Saved reports and the demo wallets still work. | Try an example wallet |
-| INTERNAL_ERROR | 500 | unknown | Something went wrong on our side | We could not finish your report. Your address is fine. | Try again |
+| JOBS_UNAVAILABLE | 503 | jobs-off | New reports are off on this demo | New reports are switched off here. The example wallet is ready to view. | Try an example wallet |
+| INTERNAL_ERROR | 500 | unknown | Something went wrong on our side | We could not finish your report. Your address is fine. Try again in a minute. | Try again |
 | STAGE_FAILED, REPORT_INVALID (job state, `lib/report/job.ts:153-159, 189`; not in `ApiErrorCode`) | n/a | unknown (default) | same | same | Try again |
-| NETWORK (client only) | n/a | unknown | same | Spec: add case "offline": "You seem to be offline. Check your connection." | Try again |
+| NETWORK (client only, `report-client.ts:66`) | n/a | offline | No connection | You seem to be offline. Check your connection. | Try again |
 | SHARE_NOT_FOUND | 404 | not on the report screen; share page "not found" (1.6) | | | Make yours |
 | (missing Helius key) | n/a | not an error; fallback mode (3.2) | | | |
 
 Fixes required in the copy:
-- `unknown` body: delete "and nothing was stored" (false; jobs persist 24 h). Use "We could not finish your report. Your address is fine."
+- `unknown` body: done in code. The shipped body is "We could not finish your report. Your address is fine. Try again in a minute." (`copy.ts:208`). It no longer says "nothing was stored".
 - `job-expired` body "kept for a short while" is fine; say "for a day" only if Q2 confirms.
-- RATE_LIMITED, as built: the title is "Too many reports from your connection" (`lib/slides/copy.ts:154-158`). The wait is the Retry-After header, or `RATE_LIMIT_DEFAULT_WAIT_SECONDS` = 60 when the header is missing (`components/slides/states.tsx:35-40`). The limit is a fixed hourly window (10 starts and 120 steps per hour per IP; `Retry-After` can be about 60 minutes). When the wait is 90 s or less (`RATE_LIMIT_COUNTDOWN_MAX_SECONDS`, `copy.ts:212`), the button is disabled and reads "Retry in {N}s" (`RATE_LIMIT_RETRY_LABEL`, `copy.ts:222`) until the countdown reaches zero, then reads "Try again"; it resumes the same job (`ReportRunner.tsx:112-113`). A secondary outline button "Try an example wallet" sits beside it (`states.tsx`, `ErrorState`, from line 158). When the wait is longer than 90 s, the body is `RATE_LIMIT_LONG_COPY` ("You have used this connection's reports for the hour. You can try again in about {minutes} minutes."), there is no countdown, and the one button is "Try an example wallet" (`copy.ts:214-218`; `ReportRunner.tsx:98-101`). No enabled retry is offered that would fail straight away.
+- RATE_LIMITED, as built: the title is "Too many reports from your connection" (`lib/slides/copy.ts:156-160`). The wait is the Retry-After header, or `RATE_LIMIT_DEFAULT_WAIT_SECONDS` = 60 when the header is missing (`components/slides/states.tsx:35-40`). The limit is a fixed hourly window (defaults 10 starts and 120 steps per hour per IP, `lib/report/constants.ts:36-37`; `Retry-After` can be about 60 minutes). When the wait is 90 s or less (`RATE_LIMIT_COUNTDOWN_MAX_SECONDS`, `copy.ts:214`), the button is disabled and reads "Retry in {N}s" (`RATE_LIMIT_RETRY_LABEL`, `copy.ts:224`) until the countdown reaches zero, then reads "Try again"; it resumes the same job (`ReportRunner.tsx:117-119`). A secondary outline button "Try an example wallet" sits beside it (`states.tsx:165, 175-179`). When the wait is longer than 90 s, the body is `RATE_LIMIT_LONG_COPY` ("You have used this connection's reports for the hour. You can try again in about {minutes} minutes."), there is no countdown, and the one button is "Try an example wallet" (`copy.ts:217-221`; `ReportRunner.tsx:105-107`). No enabled retry is offered that would fail straight away.
 - Demo wallets are exempt from the limiter and the breaker (`app/api/report/start/route.ts`), so the demo action never fails for these reasons.
 - `no-activity` and `missing-key` ErrorCases are dead code; delete them or wire them as in 3.2.
 
@@ -200,8 +201,8 @@ Spec (validate on blur and on submit, never per keystroke; trim whitespace and a
 Error presentation: meta-size text under the rule, no icon, associated with the input via `aria-describedby`, `aria-invalid="true"` on the input, focus stays in the input (`components/ui/input.tsx:28-31`, `LandingForm.tsx:47-53`).
 
 ### 4.2 Paste from clipboard
-- Spec: a text button "Paste" at the end of the input row (44 px). It calls `navigator.clipboard.readText()`; on success it fills the input and validates; on `NotAllowedError` or missing API it focuses the input and shows "Paste with Ctrl+V, or long-press the field." On iOS Safari the paste prompt appears; no error if the user declines.
-- Never auto-read the clipboard on page load.
+- Now: no Paste button and no clipboard read on the landing page. The input takes the browser's normal paste (Ctrl+V, long-press). `navigator.clipboard` is used only by `components/slides/ShareActions.tsx:30`, to copy the share link.
+- Spec: none for the landing input. A Paste button would be a new decision for the orchestrator; if one is added, it must not read the clipboard on page load.
 
 ### 4.3 Connect wallet and devnet
 See 1.7.
@@ -224,11 +225,11 @@ Now: the footer has an empty placeholder `<span data-slot="attribution-logo">` n
 ## 6. Accessibility
 
 - Focus order per slide: top bar (wordmark, chip), progress dots, slide content links and buttons, Info button, footer attribution, chevrons (desktop). Visible focus: global `:focus-visible` outline 2 px, offset 2 px (`app/globals.css:105-140`); keep and check against the dark frame.
-- Targets: 44 x 44 px minimum for dots (met), Info (met), chip (not met; fix), "Show my year" and error button `min-h-12` (met), Paste (new).
+- Targets: 44 x 44 px minimum for dots (met), Info (met), chip (not met; fix), "Show my year" and error button `min-h-12` (met).
 - Contrast: text 12.7:1 on bg, text-2 `#A3A3BA` on `#0B0B14` is 7.93:1 (AA and AAA). Gain `#38BDF8`, loss `#FB923C`, grave `#B4A99A` are used for large numbers and always with glyph and word. Non-text contrast for the dots (WCAG 1.4.11): unseen dots at 20% opacity fail; raise to a 3:1 outline or use a 3:1 track.
 - Screen reader sentence for every number slide: `HeroNumber` renders a visible `aria-hidden` value plus an `sr-only` sentence (`a11yLabel`). Rule: every slide's sentence names the metric, the value, the unit and the period, e.g. "Your best trade: a realized gain of 1,240 dollars on WIF, in 2026." Builders add a unit test that fails when a number slide has no `sr-only` text.
 - Live region: "Slide N of M: title" is announced on change (`StoryShell.tsx`). Loading state is `role="status"` `aria-live="polite"`; errors are `role="alert"`.
-- Reduced motion: `.enter` stagger only under `prefers-reduced-motion: no-preference` (`globals.css`). Spec: the progress bar and spinner icon also stop animating under `reduce`; the progress bar shows a static fill.
+- Reduced motion: `.enter` stagger only under `prefers-reduced-motion: no-preference` (`globals.css`). Built: under `prefers-reduced-motion: reduce` every CSS animation and transition stops (`app/globals.css:168-177`), so the progress bar and the drawn rule under the active loading line land in their end state. There is no spinner.
 - Attribution lockup: link name is the full phrase ("Powered by CoinGecko API", `AttributionLink.tsx`, aria-label from `ATTRIBUTION_TEXT`), logo at least 16 px high, text at least 12 px in text-2, on every slide, error screen, share page and card image.
 - Language and zoom: `<html lang="en">` (`app/layout.tsx`); no `user-scalable=no`.
 
@@ -240,7 +241,7 @@ Now: the footer has an empty placeholder `<span data-slot="attribution-logo">` n
 | Drawer | Sheet at all widths | Drawer on mobile | code (no vaul, decided in `ProvenanceDrawer.tsx`) |
 | Info trigger | Footer | Top right | code position, but moved into the top bar when it is built |
 | Top bar, wordmark, close | none | yes | slides.md |
-| Loading stage icons | none | check, spinner, dot | slides.md (a11y) |
+| Loading stage markers | text "✓" done, "→" active, none pending (`states.tsx:86`) | check, spinner, waiting dot | open; not decided here (see 1.3) |
 | Slow indicator | attempts (25) | seconds (20) | code |
 | Current vs seen dot | same | current brighter | slides.md |
 | Zero-activity screen with 3 example buttons | single "nothing" slide, 3-slide deck | 3 example buttons | code deck (D-014) plus one action "Try an example wallet" |
@@ -250,7 +251,7 @@ Now: the footer has an empty placeholder `<span data-slot="attribution-logo">` n
 ## 8. Top five UX risks for a judge trying a random wallet
 
 R1. Demo and share dead end. `?demo=1` has no share, and Download disappears when sharing is off while the notice promises it. A judge who only tries the demo never sees the share flow. Fix: 1.5 demo and sharing-off specs.
-R2. Random wallet hits a wall with weak recovery. Rate limit offers a 60-second retry that can be an hour (hourly fixed window), budget exhausted and too-large lead to the demo, and a refresh restarts the job. Fix: countdown rule and `sessionStorage` resume (3.3, 1.3).
+R2. Random wallet hits a wall with weak recovery. A rate limit shows a disabled "Retry in {N}s" countdown when the wait is 90 s or less (60 s when the server sends no Retry-After header), and a longer wait gets the minutes and only the "Try an example wallet" action, so no retry is offered that would fail straight away (3.3). Budget exhausted and too-large lead to the example wallet. A refresh starts a new job, because the job id is kept only in a ref (`ReportRunner.tsx:46`); the `sessionStorage` resume in 1.3 is not built. Open: that resume, and whether a 60 s default fits an hourly window.
 R3. Connect wallet traps and dead-ends. The redirect effect breaks Back, mobile has no wallet so "Get Phantom" is a dead link, and devnet is not detected. Fix: 1.7.
 R4. Mobile deck mechanics. Chips overlap the progress dots, no exit, no safe-area padding (notch and home bar), and `pointer-events-none` likely blocks scrolling of long slides at 360 x 640 or large text. Fix: 1.4.
 R5. Trust copy that is false or vague. "Nothing is stored while we wait", "nothing was stored" and "Nothing was stored about you" contradict the 24 h job, 7 day report and 90 day share retention (and the full address kept in the share payload); a missing Helius key shows a generic error instead of an incomplete-but-working report. Fix: copy changes in 3.2, 3.3, 1.6, and the fallback wiring.
