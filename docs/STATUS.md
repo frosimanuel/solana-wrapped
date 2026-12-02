@@ -5,7 +5,7 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Live at `51f0d91` (Dec 2, ~14:50 UTC).** Lanes 8 and 10 are done and on production, plus the share fix the rehearsal
+**Live at `51f0d91` (Dec 2, ~14:32 UTC).** Lanes 8 and 10 are done and on production, plus the share fix the rehearsal
 asked for (`4c5e213`: at 375x812 the answer to a tap on Share scrolls above the footer). Gates on an export of `8f54bc2`:
 tsc 0, vitest 119 files / 1210 passed / 2 expected failures, eslint 0; Vercel success; honesty 17 PASS; `smoke:prod` 10/10;
 secret scan clean, build scope not scanned (`docs/research/gates-log.md`).
