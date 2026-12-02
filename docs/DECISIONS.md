@@ -334,3 +334,65 @@ LOW-7 stay as they are.
 availability against two provider keys on a public URL, which is exactly what the hackathon week cannot absorb.
 **Rules out.** A Vercel password or SSO on production (judges must open it anonymously); a Pro plan for firewall rules
 unless the free limits fail (cube's call); exposing per-job call counts to users (LOW-7 stays internal).
+
+## D-023 · 2026-12-02 · Seven slides, in the order of `docs/design/screens.md`
+**Decision.** The deck is the seven slides of `docs/design/screens.md` section 1 (Your year, In numbers, Best and
+toughest trade, The graveyard, What if, How you compare, Your card), at most ten for a full wallet, with the cut list in
+section 2. screens.md is the authority for order, copy slots and the provenance line on each slide; `lib/slides/*` and
+`lib/content/*` follow it. A slide without data is skipped, never filled with a placeholder; "How you compare" renders
+only from a real sample (D-014). Pending cube's confirmation in `docs/WAITING-ON-CUBE.md › Design and product`.
+**Why.** The two real wallets showed what a retail year holds (screens.md section 0); twelve slides diluted it. One idea
+per screen is the look (D-020).
+**Rules out.** Re-ordering in code before screens.md changes; a percentile slide from the 20-wallet placeholder.
+
+## D-024 · 2026-12-02 · Swap-reference price tolerance uses the candle range
+**Decision.** When a Helius trade is reconciled against the CoinGecko OHLCV candle for its interval, the trade price is
+accepted if it falls inside the candle's high-to-low range, in addition to the earlier rule (within 25% of the close).
+The rule that matched and the candle used are recorded in the trade's provenance.
+**Why.** Memecoin candles move more than 25% inside one interval; the close-only rule rejected real trades on the
+second real wallet.
+**Rules out.** Accepting a price outside the candle range (the trade is flagged and kept out of the counterfactuals);
+silently widening the tolerance further.
+
+## D-025 · 2026-12-02 · Percentile sample in two steps: 300 wallets tonight, 1,000 by Dec 8
+**Decision.** The sample runs locally tonight to 300 wallets at 3 requests per second under a daily cap of 8,000
+CoinGecko calls (`SAMPLE_RPS`, `SAMPLE_DAILY_CAP`), then to 1,000 by Dec 8, on AWS if cube starts the server or locally
+overnight if not. The percentile slide ships only once the artifact holds at least `MIN_SAMPLE_SIZE` (100) real wallets,
+with the method and sample size on the slide (D-014). Pending cube's confirmation (`docs/WAITING-ON-CUBE.md › Data`).
+**Why.** AWS did not answer on Dec 1 night and the orchestrator never starts EC2; 300 wallets already clear the minimum
+and let the slide ship, while 1,000 gives the "real percentile" its weight for judging.
+**Rules out.** Any percentile from the 20-wallet placeholder in production (guard landed in `731b76e`); starting EC2
+from a subagent; the sampler sharing the app's daily budget counter.
+
+## D-026 · 2026-12-02 · cNFT is not built for the submission; it is named as next
+**Decision.** The cNFT mint is not built for Dec 15. README and the video name it as the next step. The spike's
+conditional go is parked, not withdrawn. Pending cube's confirmation (`docs/WAITING-ON-CUBE.md › Data`).
+**Why.** The judge review rates it optional polish with devnet-only value while disqualification-class gaps and the
+seven-slide deck still need the hours.
+**Rules out.** A mint button in the submitted build; "mint" copy anywhere in the deck.
+
+## D-027 · 2026-12-02 · The share card leads with the strongest real moment
+**Decision.** The card picks its moment in this order: missed at 2x or more, dodged, best trade at 2x or more, graveyard
+with three or more tokens, SOL comparison, percentile only from a real sample and only in the top half. Dollar amounts
+are shown by default; a `hideAmounts` option exists (default false) for cube to flip (`docs/WAITING-ON-CUBE.md › Design`).
+The card uses the inverted tokens (ink background, paper type) and the CoinGecko lockup on a paper plate.
+**Why.** Judge review gap 1: the card led with the placeholder percentile. The card is the screenshot people share; it
+must carry the long-tail moment.
+**Rules out.** Percentile first on the card; a card with no real moment (the generic card is served instead).
+
+## D-028 · 2026-12-02 · Handoff to a less capable orchestrator
+**Decision.** From about 02:15 UTC on Dec 2 a new session orchestrates (Opus orchestrating, Sonnet workers, haiku for
+mechanical sweeps, one opus reviewer at a time, never fanned out). Its working state is
+`.claude/handoffs/2026-12-02-orchestrator-handoff.md`; ready-to-launch briefs are `docs/plans/next-lanes.md`; the
+critical review of the state is `docs/research/state-review.md`. Lanes running at handoff committed their work, partial
+work with the subject prefix `wip(<lane>):`. Uncommitted files found in the tree at handoff belong to a lane that did
+not finish; they are re-launched from the matching brief, never deleted or reverted.
+**Why.** cube's instruction (VISION 2026-12-02 about 01:50 UTC) and the end of the weekly usage window.
+**Rules out.** Re-deriving decisions already in this file; starting a lane without a brief in the next-lanes format;
+reading subagent output files instead of their reports; the orchestrator grinding through volume itself.
+
+## Amendments
+- **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
+  fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
+  superseded for trade listing. CoinGecko stays primary for everything priced: OHLCV, death dates, SOL/USD, the
+  percentile sample and the mint-to-coin lookup. `docs/research/why-both.md` carries the evidence.

@@ -18,6 +18,10 @@ Judges read English. cube may write in Spanish; answer in English.
 3. Subagent outputs — `docs/research/*`, code. Trusted only after the orchestrator verified them through
    an independent path.
 
+`.claude/handoffs/` holds the orchestrator handoff between sessions (latest: `2026-12-02-orchestrator-handoff.md`):
+read it first in a new session, then `docs/plans/next-lanes.md` for ready-to-launch briefs and
+`docs/WAITING-ON-CUBE.md` for everything only cube can do (never ask in session; add the item there).
+
 `CONTEXT.md` is the pre-repo research handoff (hackathon rules, endpoints, unknowns). Still accurate
 unless `docs/research/` says otherwise.
 
@@ -35,6 +39,9 @@ unless `docs/research/` says otherwise.
   cube's **AWS dev server**, and only for plans that passed review. Until then, local and small.
 - Every cube input is appended to `docs/VISION.md` **in the same turn**. Every decision goes to
   `docs/DECISIONS.md`. `docs/STATUS.md` is updated at the end of each turn that moved something.
+- **A fix counts only when live:** `git status -sb` shows no "ahead", the Vercel deployment for that hash is Ready,
+  and the production honesty check passes (`pnpm smoke:prod`, plus `scripts/check-prod-honesty.sh` once lane 2 of
+  `docs/plans/next-lanes.md` writes it). Until then STATUS says "local only".
 
 ## Hard rules (hackathon)
 - **Never commit API keys.** `.env` is gitignored; `.env.example` holds names only. A leaked key or

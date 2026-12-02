@@ -15,6 +15,9 @@ here in the same turn cube says something. If a plan, a doc or code disagrees wi
 - **Working model.** This session (Fable) is the main orchestrator. It decides which agents to spawn,
   briefs them, answers their questions, reviews their output, keeps its own context lean. Knowledge
   hierarchy: cube's inputs → orchestrator outputs → subagent outputs.
+- **Working model (from Dec 2, 02:05 UTC).** Orchestration handed from the Fable session to an Opus orchestrator
+  with Sonnet workers (D-028). It executes from `.claude/handoffs/2026-12-02-orchestrator-handoff.md`,
+  `docs/plans/next-lanes.md` and `docs/research/state-review.md`; the knowledge hierarchy is unchanged.
 - **Process.** GitHub creation: a subagent, when cube asks. `plan-ceo-review`: a subagent, with the
   orchestrator answering all the reviewer's questions and reviewing the plan for it. Keep tracking files
   for everything cube inputs.
@@ -158,3 +161,33 @@ accessibility) and motion (every animation specified, reduced-motion fallback). 
 
 Context: from 00:30 to about 01:30 UTC on Dec 2 the orchestrator keeps at least ten subagents running and refills
 the pool as lanes finish; the weekly usage window closes after this hour and cube wants it spent on the project.
+
+### 2026-12-02 (01:20 UTC) — everything that depends on cube goes in one doc
+
+> todo lo que sea cosas que dependen de mi, dejalas en un doc, y desp las soluciono todas con menos usage cuando ya
+> esté hecho todo al rededor de esa pieza
+
+Context: `docs/WAITING-ON-CUBE.md` is the single list, grouped by the piece each item unblocks, each group with a
+"ready when" note. The orchestrator never blocks on cube in session; it finishes everything around the piece and parks
+the question there. `docs/STATUS.md › Waiting on cube` points at the file. cube resolves a group in one sitting.
+
+### 2026-12-02 (01:27 UTC) — forty minutes left, everything in parallel
+
+> okay quedan 40 minutos metele bien a fondo a todo en paralelo
+
+Context: the weekly usage window closes around 02:10 UTC. The orchestrator refilled the pool to fifteen lanes aimed at
+the judge review's ranked gaps (placeholder percentile on live baked reports, synthetic "Try the demo", retention copy)
+and at the screens that follow the parts (share card, landing, accessibility), plus evidence lanes (CoinGecko-vs-Helius
+coverage script, wallet scout, cost model, Earn submission draft).
+
+### 2026-12-02 (about 01:50 UTC) — review everything, expand, push the line into every doc, hand off in 30 minutes
+
+> tira otro a hacer review de todo lo hecho y todo lo que venimos haciendo y considera para donde mas expandir y seguir
+> esa bajada de linea a todos los documentos. teniendo en cuenta que en 30 min esto se delega a otros agentes menos
+> capaces, encargate de que todo esté lo mejor posible para esto
+
+Context: one opus reviewer (`state-review`) audits the whole state, decides where to expand and leaves the direction in
+`docs/research/state-review.md`, `docs/plans/next-lanes.md` (ready-to-paste briefs) and the finish map. The orchestrator
+writes the handoff (`.claude/handoffs/2026-12-02-orchestrator-handoff.md`), D-023 to D-028 and the waiting doc, tells
+every running lane to commit (partial work as `wip(<lane>):`) and pushes `main`. From about 02:15 UTC a new session
+(Opus orchestrating, Sonnet workers) continues from those files (D-028).

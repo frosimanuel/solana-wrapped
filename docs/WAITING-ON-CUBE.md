@@ -1,0 +1,80 @@
+# Waiting on cube
+
+One list for everything only cube can do, grouped by the piece it unblocks. Each group has a "ready when" note so cube
+can resolve a whole group in one sitting once the work around it has landed (VISION 2026-12-02 01:20 UTC). The
+orchestrator parks questions here instead of asking in session; `docs/STATUS.md › Waiting on cube` points here.
+
+How to answer: tick the item, add the date and a one-line answer under it. The orchestrator folds answers into
+`docs/VISION.md` (as a cube input) and `docs/DECISIONS.md` (as a decision), then removes the item.
+
+## Accounts, spend and keys
+Ready when: now. Nothing in the repo depends on the order.
+- [ ] Vercel Hobby terms for a hackathon entry (finish map F.5): fine as is, or say "go Pro", before Dec 9.
+- [ ] Spend alerts on the CoinGecko and Helius dashboards. Suggested thresholds (`docs/research/cost-model.md`):
+      CoinGecko 4,500 calls per day and 150,000 for Dec 1 to 31; Helius 20,000 credits per day and 500,000 per month;
+      Upstash 250,000 commands per month. Also watch Vercel Hobby's 1M invocations and 4 CPU-hours per month.
+- [ ] CoinGecko dashboard credit delta for: the Dec 1 probe (123 calls), the Dec 1 and 2 report runs, the Dec 2 sampler run (01:22 to 01:44 UTC,
+      1,847 calls by its own ledger), and the 100-call
+      slice at 00:58:00 to 00:59:33 UTC on Dec 2 (`docs/research/sampler-measurements.md`). This confirms one credit
+      per call; until then the docs say "calls", not "credits" (D-018).
+- [ ] CoinGecko plan quotas (daily and monthly) as your dashboard shows them. The cost model used our own ceilings.
+- [ ] Helius dashboard: credits for one wallet run (read before and after one `pnpm smoke` on `28K7…`; the baked metas
+      record 120 and exclude Parsed Events), and the value you want for `DAILY_HELIUS_CALL_BUDGET` (default 2000).
+- [ ] Which Helius plan you run, and whether a judge can run the app with a Free key (readme-refresh checked the public
+      plan page; confirm from your dashboard).
+- [ ] Vercel Firewall rate-limit rule on `/api/*` if Hobby allows it; otherwise the app's limiter is the only gate.
+      Optional for judging week: `START_LIMIT_PER_HOUR=3`.
+- [ ] Upstash free-tier limits as shown in your console.
+- [ ] Key rotation for both providers after Dec 22 (public repo, D-022).
+
+## Data: sample, wallets, cNFT
+Ready when: `sampler-run-300` and `wallet-scout` have reported (see `docs/research/wallet-scout.md` and the sampler doc).
+- [ ] AWS: start the dev server (EC2 `i-097a8a3a83507d0c3`, us-east-2) for the 1,000-wallet sample, or say "run it
+      local overnight". The orchestrator never starts EC2 (D-025). The Orca runtime there did not answer on Dec 1
+      night, and the AWS MCP connector needs a fresh sign-in in claude.ai connector settings if you want it used.
+- [ ] Confirm D-025: 300 wallets tonight at 3 requests per second, the full 1,000 by Dec 8.
+- [ ] Which wallet to feature on the landing and in the video: one of your own (public data), or a stranger's public
+      wallet shown by short address only, from the wallet-scout shortlist. Includes permission to keep showing
+      `28K7…RV8K` as a demo wallet.
+- [ ] cNFT: confirm D-026 (not built for the submission, named as "next" in README and video). Say "build it" by
+      Dec 10 if you disagree; the spike's conditional go is parked, not lost.
+
+## Design and product
+Ready when: the seven-slide deck is on production (slide-model-7 plus the deck visual pass in `docs/plans/next-lanes.md`).
+- [ ] Confirm D-023: the seven slides and their order in `docs/design/screens.md` section 1.
+- [ ] Share card amounts: dollar figures are shown by default; `hideAmounts` exists, default false (D-027). Flip it?
+- [ ] Tone on the graveyard and what-if slides (screens.md section 8): deadpan as written, or softer.
+- [ ] Copy audit judgment call: the stamp motion on the loss figure (`docs/design/motion.md`), keep or drop.
+- [ ] ux-flows section 9, defaults applied unless you say otherwise: Q1 deep links shipped (Phantom and Solflare,
+      formats verified in `3eab028`); Q2 retention wording says reports are kept 7 days and share links 90 days;
+      Q3 full address kept in the share payload and disclosed; Q4 no 1080x1920 story card; Q5 no `.sol` names;
+      Q6 no "Skip to end" control.
+- [ ] Open the Earn submit form once (login) and paste the real field names and limits into
+      `docs/plans/submission.md` section 1.
+
+## Real-phone checks
+Ready when: the next push is live on https://solana-wrapped-rosy.vercel.app (wallet flow landed in `3eab028`).
+- [ ] iOS Safari and Android Chrome with no wallet app: the landing shows "Paste an address above, or open this page
+      in Phantom or Solflare".
+- [ ] Tap Phantom, then Solflare, with each app installed: the page opens in the wallet's in-app browser and the
+      "or connect a wallet" line appears. Without the app: the link falls back to a store or web page, not a dead end.
+- [ ] Connect in the in-app browser: lands on `/w/<address>` once. Back returns to `/` showing "Connected: …",
+      "View your report" and "Disconnect", and nothing jumps on its own.
+- [ ] Switch accounts inside the wallet while on `/`: the short address updates with no navigation.
+- [ ] Devnet wallet: the mainnet-only notice shows, no jump.
+- [ ] iPad: it gets the desktop copy today (user-agent check). Say if you want it treated as a phone.
+- [ ] Share from a phone: iOS Safari long-press save, Android Chrome share sheet with the image, X intent opens.
+
+## Submission (Dec 12 to 14)
+Ready when: README, video and deck are frozen (Dec 12). Draft in `docs/plans/submission.md`.
+- [ ] X handle; confirm the posts tag @coingecko_api and @superteam.
+- [ ] Team members and the named owner of the entry.
+- [ ] Demo video: ffmpeg rehearsal Dec 12, record Dec 13, unlisted YouTube; paste the URL into the draft.
+- [ ] Prize wallet or payout details if the form asks.
+- [ ] CoinGecko account email for the winners' private form.
+- [ ] Anything personal to add to or remove from the draft text.
+
+## Tooling
+Ready when: any interactive session.
+- [ ] gstack upgrade (`/gstack-upgrade`) in an interactive session.
+- [ ] D-013, D-014, D-015 override if you disagree with any answer (D-015 changed the attribution text).

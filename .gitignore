@@ -36,6 +36,7 @@ pnpm-debug.log*
 .claude/*
 !.claude/agents/
 !.claude/rules/
+!.claude/handoffs/
 !.claude/settings.json
 
 # MCP config (may hold keys); track only the example

@@ -5,15 +5,19 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2 (
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-Wave 4 landed and wave 5 is running (Dec 2, 00:30 to 01:30 UTC, cube: never under ten agents). Production is live and
-open at **https://solana-wrapped-rosy.vercel.app** (Vercel project linked to the GitHub repo, Upstash Redis free plan,
-redis mode confirmed: start, six steps, report, share and OG image all 200 anonymously; `scripts/smoke-prod.ts` 8 of 8).
-Per-deployment and team URLs are behind Vercel login on purpose; judges use the alias. The look is decided (D-020,
-`docs/design/style.md`) and the front end is being rebuilt against it: specs first (`design-screens` opus, `design-ux`,
-`design-motion`, `design-copy-audit`), parts and tokens second (`style-tokens`), per-screen builders third. In parallel:
-`security-fixes` (D-022), `test-top10` (audit items as new files), `docs-sync` (path scrub, CLAUDE.md fact, README,
-finish-map ticks), `demo-script`, `cnft-spike`, `live-smoke` and `sampler-measure` still running from wave 4.
-Orchestrator pushes `main` after each verified landing; the push deploys production through the Git connection.
+Handoff (D-028). Wave 6 ran fifteen lanes from 01:30 to 02:10 UTC on Dec 2 and landed: per-buy SOL and dodged
+counterfactuals with re-baked fixtures (`e25bbc1`), the 7-slide deck model as wip (`d3f749a`), motion module
+(`d56f498`), wallet flow (`3eab028`), placeholder-percentile guard on baked reports (`731b76e`), smoke:prod 10/10
+(`78286d4`), share card and page on tokens as wip (`a5c4c40`), landing as wip (`030f24c`), a11y as wip (`12763d6`),
+coverage evidence (`4cf838e`), wallet scout as wip (`7384d66`), README rewrite as wip (`3c1ca54`), cost model
+(`52594bd`), submission draft (`da5b013`). `pnpm typecheck` is red in one file (`tests/lib/slides/view-model.test.ts`,
+17 errors); the full suite had no complete run tonight. Production alias **https://solana-wrapped-rosy.vercel.app**;
+the push at handoff (after `d7a35e2`) deploys all of the above; until the Vercel build is Ready, production
+still serves the placeholder percentile unhidden and the `DemoWaLLet…` link (state-review finding 1). Lane 2
+`prod-honesty` in `docs/plans/next-lanes.md` confirms the fix on the live JSON. Judge review (`70a74f4`): 24/50 and 22/50 if frozen on Dec 2; gap 1
+(placeholder percentile shown live) and gap 2 (synthetic demo) are fixed in code, to be confirmed on production.
+The new session starts from `.claude/handoffs/2026-12-02-orchestrator-handoff.md`, `docs/research/state-review.md`
+and `docs/plans/next-lanes.md`.
 
 ## Next (from the finish map, in order)
 - [ ] `live-smoke` lands: fill the four `TODO(live-run)` slots in `docs/research/why-both.md`; commit the two baked
@@ -28,22 +32,8 @@ Orchestrator pushes `main` after each verified landing; the push deploys product
 - [ ] gstack upgrade available (1.99.0.0 → 1.106.1.0); run `/gstack-upgrade` in an interactive session
 
 ## Waiting on cube
-- **Vercel Hobby terms** for a hackathon entry (finish map F.5): confirm it is fine, or say "go Pro" before Dec 9.
-- **Spend alerts** on the CoinGecko and Helius dashboards (the security review's condition 2); and the **CoinGecko
-  dashboard credit delta** for the Dec 1 and 2 runs (D-018: we say "calls" until the dashboard confirms one credit per call).
-- **Vercel Firewall rate-limit rule** on `/api/*` if the free plan allows it (review condition 4); otherwise the app's
-  own limiter is the only gate.
-- **Key rotation** after Dec 22 (public repo, D-022).
-- **AWS:** start the dev server (EC2 `i-097a8a3a83507d0c3`, us-east-2) or say "start it"; the orchestrator
-  never starts EC2 on its own. The Orca runtime at the server did not answer on Dec 1 night. Also the
-  AWS MCP connector needs a fresh sign-in (claude.ai connector settings) if you want it used.
-- One or two of your own wallet addresses for the demo (public data). Placeholders: the two retail
-  pump.fun wallets from the probe.
-- CoinGecko dashboard: credit delta after the 123 probe calls on Dec 1, and the daily quota (Dec 4).
-- Open the Earn submit form once (login) and paste the field list (Dec 3).
-- Upstash free-tier limits as shown in your console; spending OK for Vercel Pro or paid Upstash only if
-  free limits fail.
-- D-013 / D-014 / D-015 override if you disagree with any answer (D-015 changed the attribution text).
+Everything only cube can do lives in **`docs/WAITING-ON-CUBE.md`**, grouped by the piece it unblocks with a "ready
+when" note per group (VISION 2026-12-02 01:20 UTC). Nothing is listed here twice.
 
 ## Done
 - 2026-12-01 · `CONTEXT.md` handoff; `CLAUDE.md`, `docs/VISION.md`, `docs/DECISIONS.md`, `docs/STATUS.md`
@@ -102,3 +92,25 @@ Orchestrator pushes `main` after each verified landing; the push deploys product
 | security-review | 2 high, 4 medium, 7 low, keys clean, conditionally safe | `c260316` |
 | test-audit | 73 files / 640 tests exit 0, top 10 with exact tests | `252211c` |
 | orchestrator | VISION entries, style file (D-020), D-019 to D-022 | `fc159b7` `8b496d8` |
+
+### Agents log · wave 6 (Dec 2, 01:30 to 02:10 UTC, handoff)
+- `counterfactual-engine` (sonnet): `afd7a41`, `92e5a8a`, `e25bbc1`. Open: view-model ignores `kind: "dodged"`.
+- `slide-model-7` (sonnet): `d3f749a` wip. Open: `view-model.test.ts` rewrite, 6 red tests, two docs, 90-char test.
+- `motion-primitives` (sonnet): `d56f498`. Open: wire the deck to `lib/motion/motion.css`, replace three pulses.
+- `wallet-flow` (sonnet): `3eab028`. Open: real-phone checks (cube).
+- `demo-percentile-guard` (sonnet): `731b76e`. Open: one shared hide function with `assemble.ts`.
+- `smoke-fix` (sonnet): `78286d4`, production 10/10 on the demo wallet.
+- `card-reskin` (sonnet): `a5c4c40` wip. Open: share-page screenshots and loop, eslint, render-card usage comment.
+- `landing-page` (sonnet): `030f24c` wip. Open: `FORM_FIT` workaround until `LandingForm` adopts the parts.
+- `a11y-parts` (sonnet): `12763d6` wip. Open: two token changes for D-020 (accent `#F84B00`, inverted meta `#84807A`).
+- `gap-evidence` (sonnet): `4cf838e`. Next: one router-heavy wallet to measure multi-hop gaps (~12 CG, ~15 Helius calls).
+- `wallet-scout` (sonnet): `7384d66` wip. No shortlist yet; resume command in `docs/research/wallet-scout.md`.
+- `readme-refresh` (sonnet): `3c1ca54` wip. Open: real test counts after the full run; Helius Free endpoint check.
+- `cost-model` (sonnet): `52594bd`. `submission-draft` (sonnet): `da5b013`.
+- `sampler-run-300` (sonnet): `6bafae0` (ProviderHttpError). Live run stopped at 01:43:56 UTC: 217 probed, 47 kept,
+  1,816 CoinGecko calls, no usable artifact (0-wallet file; wallet log truncated to 7 lines; cache of 2,326 files intact).
+  `data/percentile-sample.json` unchanged. Resume command and the suspected resume bug are in the handoff file.
+- `state-review` (opus): `d7a35e2`. `docs/research/state-review.md` (sections a to f), `docs/plans/next-lanes.md`
+  (12 briefs, dependency table), finish-map ticks. Top findings: production stale until the push, fixtures carry the
+  placeholder percentile (hidden at request time, verify live), no counterfactual `sections[]` entry in the baked
+  fixtures (rows live under `extras.counterfactuals`), demo link hardcoded to FKey, gates not re-run since `252211c`.
