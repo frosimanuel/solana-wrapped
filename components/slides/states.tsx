@@ -117,8 +117,8 @@ export function LoadingState({ counts, activeLine, percent, slow = false, sample
           );
         })}
       </ul>
-      {slow ? <p className="text-sm text-text">{SLOW_NOTE}</p> : null}
-      <p className="text-sm text-text-2">{LOADING_NOTE}</p>
+      {slow ? <p className="text-meta text-text">{SLOW_NOTE}</p> : null}
+      <p className="text-meta text-text-2">{LOADING_NOTE}</p>
     </div>
   );
 }
@@ -167,7 +167,7 @@ export function ErrorState({ error, period, onAction, onExample, retryAfterSecon
   const body = copy.body.replaceAll("{period}", period).replaceAll("{minutes}", String(minutes));
   return (
     <div role="alert" className="m-settle flex flex-col items-start gap-4">
-      <h2 className="font-display text-xl font-extrabold tracking-tight">{copy.title}</h2>
+      <h2 className="font-display text-headline font-extrabold tracking-tight">{copy.title}</h2>
       <p className="text-md text-text-2">{body}</p>
       <Button type="button" onClick={onAction} disabled={isWaiting}>
         {action}
@@ -190,8 +190,8 @@ export interface StateScreenProps {
 export function StateScreen({ address, children }: StateScreenProps): React.JSX.Element {
   return (
     <div className="mx-auto flex min-h-svh w-full max-w-md lg:mx-0 lg:ml-12 flex-1 flex-col gap-6 px-5 pt-8 pb-8">
-      <h1 className="text-xs font-semibold tracking-[0.08em] text-text uppercase">Your Solana year, wrapped</h1>
-      <p className="font-mono text-xs break-all text-text-2">{address}</p>
+      <h1 className="text-label font-semibold tracking-[0.08em] text-text uppercase">Your Solana year, wrapped</h1>
+      <p className="font-mono text-label break-all text-text-2">{address}</p>
       <div className="flex flex-col gap-6 pt-6">{children}</div>
       <div className="mt-auto pt-12">
         <AttributionLink />
@@ -206,7 +206,7 @@ export function EmptyState({ text }: { readonly text: string }): React.JSX.Eleme
 
 function Notice({ children }: { readonly children: React.ReactNode }): React.JSX.Element {
   return (
-    <p role="note" className="rounded-tile border border-line bg-surface p-3 text-sm text-text-2">
+    <p role="note" className="rounded-tile border border-line bg-surface p-3 text-meta text-text-2">
       {children}
     </p>
   );

@@ -42,7 +42,7 @@ export function TokenChip({ symbol, logoUrl, dead = false, className }: TokenChi
         // eslint-disable-next-line @next/next/no-img-element -- remote token logos, explicit size, falls back on error
         <img src={logoUrl} alt="" width={LOGO_SIZE} height={LOGO_SIZE} className="size-6 object-cover" onError={() => setFailed(true)} />
       ) : (
-        <span aria-hidden="true" className="inline-flex size-6 items-center justify-center bg-foreground text-[10px] leading-none font-semibold text-background">
+        <span aria-hidden="true" className="inline-flex size-6 items-center justify-center bg-foreground text-label leading-none font-semibold text-background">
           {fallbackLetters(symbol)}
         </span>
       )}

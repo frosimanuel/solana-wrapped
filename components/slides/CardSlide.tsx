@@ -30,7 +30,6 @@ export function CardSlide({ view, sharingOff = false }: CardSlideProps): React.J
                 a11yLabel={`${d.result.label}: ${d.result.value}`}
                 tone={d.result.isGain ? "gain" : "loss"}
                 signed
-                className="text-[60px]"
               />
             </div>
           ) : null}

@@ -92,7 +92,7 @@ export function ShareActions({ getJobId, fetchImpl, clipboard, origin, initially
           </a>
         ) : null}
       </div>
-      <div role="status" aria-live="polite" className="flex flex-col gap-2 text-sm text-text-2">
+      <div role="status" aria-live="polite" className="flex flex-col gap-2 text-meta text-text-2">
         {phase.kind === "ready" && phase.copied ? <p>Link copied.</p> : null}
         {phase.kind === "ready" && !phase.copied ? (
           <>

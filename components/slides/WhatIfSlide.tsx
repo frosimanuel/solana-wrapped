@@ -29,7 +29,7 @@ function Item({ item, also }: { readonly item: WhatIfItem; readonly also?: strin
         <TokenChip symbol={item.token.symbol} mint={item.token.mint} logoUrl={item.token.logoUrl} />
         {detail ? <p className="text-right text-md font-semibold">{detail}</p> : null}
       </div>
-      <p className="text-meta text-text-2">{also ? `Sold ${item.soldOn}. Also: ${also}` : `Sold ${item.soldOn}`}</p>
+      <p className="text-meta text-text-2">{also ? `Sold ${item.soldOn}. Also sold: ${also}` : `Sold ${item.soldOn}`}</p>
     </li>
   );
 }
@@ -38,7 +38,8 @@ function Item({ item, also }: { readonly item: WhatIfItem; readonly also?: strin
  * The SOL comparison has two shapes (docs/design/style.md: one display figure and at most one accent per screen).
  * With counterfactual items the item rows and the slide hero already carry the screen, so SOL is a compact spec
  * section: a small label, a hairline, one-line rows with the difference last, no display figure and no accent. The SOL price path is left out here: it
- * covers a longer window than the comparison and 375x812 has no room for it next to the punchline.
+ * covers a longer window than the comparison and 375x812 has no room for it next to the punchline. Its source line is the slide's own
+ * source line, so the compact section does not repeat it.
  * Without items it is the slide's one display figure: the amount alone, the words under it.
  */
 function CompactSol({ sol }: { readonly sol: SolCard }): React.JSX.Element {
@@ -50,7 +51,6 @@ function CompactSol({ sol }: { readonly sol: SolCard }): React.JSX.Element {
         <Row label={sol.holdLabel} value={sol.ifSol} className="py-0.5" />
         <Row label="Difference" value={sol.differenceSigned} className="py-0.5 font-extrabold" />
       </Spec>
-      <p className="text-meta text-text-2">{sol.provenanceLine}</p>
     </section>
   );
 }
@@ -91,9 +91,11 @@ export function WhatIfSlide({ view }: { readonly view: View }): React.JSX.Elemen
   const items = hasCompactSol && d ? d.items.slice(0, COMPACT_ITEM_LIMIT) : (d?.items ?? []);
   const figure = topFigure(d?.items[0]);
   const hiddenItems = hasCompactSol && d ? d.items.slice(COMPACT_ITEM_LIMIT, COMPACT_ITEM_LIMIT + ALSO_LIMIT) : [];
-  const also = hiddenItems.map((i) => i.token.symbol).join(", ");
+  const alsoSymbols = new Set(hiddenItems.map((i) => i.token.symbol));
+  if (d?.items[0]) alsoSymbols.delete(d.items[0].token.symbol);
+  const also = Array.from(alsoSymbols).join(", ");
   return (
-    <SlideFrame view={{ ...view, punchlines }} punchlineClassName="text-md">
+    <SlideFrame view={{ ...view, punchlines }}>
       {d ? (
         <div className="flex flex-col gap-2">
           {figure ? (

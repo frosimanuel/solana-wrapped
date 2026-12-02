@@ -3,11 +3,22 @@ import { cn } from "@/lib/utils";
 
 export type Tone = "neutral" | "gain" | "loss" | "grave";
 
-/** Hero fit rule (docs/design/slides.md section 3): 72, then 56, then 44, never smaller. */
-export function heroSizeFor(value: string): 72 | 56 | 44 {
-  if (value.length <= 6) return 72;
-  if (value.length <= 7) return 56;
-  return 44;
+/**
+ * Most characters that fit one line at display size (96px) in the 327px column at 375px. Measured on the baked
+ * reports: "$5.7K" is 260px, with the triangle glyph 308px (the glyph counts as one character), "$1,284" about 290px.
+ * A percent sign is as wide as two characters: "Top 3%" measured 330px, 3px past the column.
+ */
+const DISPLAY_MAX_LENGTH = 6;
+
+/**
+ * Hero fit rule (docs/design/style.md type scale): display (96px) while the figure fits one line, then headline (40px).
+ * A figure is never cropped and never wrapped, so there is no step between the two.
+ */
+export function heroSizeFor(value: string, hasGlyph = false): "display" | "headline" {
+  const percentSigns = value.split("%").length - 1;
+  const length = value.length + percentSigns + (hasGlyph ? 1 : 0);
+  if (length <= DISPLAY_MAX_LENGTH) return "display";
+  return "headline";
 }
 
 /** Longer than a figure: it is a sentence, so it wraps at headline size instead of cropping. */
@@ -19,8 +30,6 @@ const TONE_CLASS: Readonly<Record<Tone, string>> = {
   loss: "text-loss",
   grave: "text-grave",
 };
-
-const SIZE_CLASS = { 72: "text-[84px]", 56: "text-[60px]", 44: "text-[44px]" } as const;
 
 export interface HeroNumberProps {
   /** Already formatted, at most 3 significant digits. */
@@ -44,7 +53,10 @@ export function HeroNumber({ value, a11yLabel, tone = "neutral", signed = false,
   if (signed && tone === "gain") glyph = "▲";
   if (signed && tone === "loss") glyph = "▼";
   const shown = glyph === "" ? value : value.replace(/^[+-]/, "");
-  const sizeClass = isSentence ? "text-[40px] leading-[1] tracking-[-0.02em]" : cn(SIZE_CLASS[heroSizeFor(shown)], "leading-[0.9] tracking-[-0.03em] whitespace-nowrap");
+  const isDisplay = !isSentence && heroSizeFor(shown, glyph !== "") === "display";
+  let sizeClass = "text-headline";
+  if (isDisplay) sizeClass = "text-display whitespace-nowrap";
+  if (!isSentence && !isDisplay) sizeClass = "text-headline whitespace-nowrap";
   const figure = count && !isSentence ? <CountUp value={shown} /> : <span>{shown}</span>;
   return (
     <p className={cn("m-settle font-display font-extrabold tabular-nums", sizeClass, TONE_CLASS[tone], className)} style={{ "--d": 60 } as React.CSSProperties}>

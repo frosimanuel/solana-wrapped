@@ -3,9 +3,6 @@ import { SlideFrame } from "@/components/slides/SlideFrame";
 import { TokenChip } from "@/components/slides/TokenChip";
 import type { TradeHalf, TradesSlide as View } from "@/lib/slides/view-model";
 
-/** The loss never renders larger than the win (slides.md Rule 3), so next to a win it drops a step. */
-const SECONDARY_SIZE = "text-[48px]";
-
 function Half({ half, kind, secondary }: { readonly half: TradeHalf; readonly kind: "win" | "loss"; readonly secondary: boolean }): React.JSX.Element {
   const isWin = kind === "win";
   const sign = isWin ? "+" : "-";
@@ -22,7 +19,7 @@ function Half({ half, kind, secondary }: { readonly half: TradeHalf; readonly ki
         tone={isWin ? "gain" : "loss"}
         signed
         accent={isWin}
-        className={secondary ? SECONDARY_SIZE : undefined}
+        size={secondary ? "headline" : "display"}
       />
       <p className="text-meta text-text-2">
         {half.detail}

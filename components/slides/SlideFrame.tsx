@@ -5,8 +5,6 @@ import type { SlideView } from "@/lib/slides/view-model";
 export interface SlideFrameProps {
   readonly view: Pick<SlideView, "headline" | "subline" | "punchlines" | "emptyText" | "source">;
   readonly children?: React.ReactNode;
-  /** Replaces the punchline size class (default `text-lg`, 24px). */
-  readonly punchlineClassName?: string;
 }
 
 /** The punchline waits for the hero to finish counting (motion.md section 4.3: after the count, never before 420 ms). */
@@ -16,7 +14,7 @@ const PUNCHLINE_START_MS = 480;
  * Shared slide layout (docs/design/deck-loop.md): a label with a hairline that draws in, the data (or the empty
  * sentence), the punchline, and the provenance line at the foot of the content, above the folio.
  */
-export function SlideFrame({ view, children, punchlineClassName = "text-lg" }: SlideFrameProps): React.JSX.Element {
+export function SlideFrame({ view, children }: SlideFrameProps): React.JSX.Element {
   const isEmpty = view.emptyText !== null;
   return (
     <>
@@ -37,7 +35,7 @@ export function SlideFrame({ view, children, punchlineClassName = "text-lg" }: S
       {view.punchlines.map((p, i) => (
         <p
           key={p.id}
-          className={cn("m-settle font-extrabold tracking-[-0.02em]", punchlineClassName)}
+          className={"m-settle text-md font-extrabold tracking-[-0.02em]"}
           style={{ "--d": PUNCHLINE_START_MS, "--i": i } as React.CSSProperties}
         >
           {p.text}

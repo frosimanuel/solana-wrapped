@@ -6,15 +6,29 @@ import { HeroNumber, heroSizeFor } from "@/components/slides/HeroNumber";
 afterEach(cleanup);
 
 describe("heroSizeFor", () => {
-  it("keeps 72 up to 6 characters", () => {
-    expect(heroSizeFor("$182K")).toBe(72);
-    expect(heroSizeFor("1,284")).toBe(72);
-    expect(heroSizeFor("$1,284")).toBe(72);
+  it("keeps display size (96px) up to 6 characters", () => {
+    expect(heroSizeFor("$182K")).toBe("display");
+    expect(heroSizeFor("1,284")).toBe("display");
+    expect(heroSizeFor("$1,284")).toBe("display");
   });
-  it("steps down to 56 then 44, never below", () => {
-    expect(heroSizeFor("$12,840")).toBe(56);
-    expect(heroSizeFor("$128,400")).toBe(44);
-    expect(heroSizeFor("$1,284,000,000")).toBe(44);
+  it("counts the triangle glyph and a percent sign as extra width, so none of them overflows 327px", () => {
+    expect(heroSizeFor("$5.7K", true)).toBe("display");
+    expect(heroSizeFor("$12.5K", true)).toBe("headline");
+    expect(heroSizeFor("3%")).toBe("display");
+    expect(heroSizeFor("Top 3%")).toBe("headline");
+    expect(heroSizeFor("Top 18%")).toBe("headline");
+  });
+  it("steps straight down to headline (40px), with no size in between", () => {
+    expect(heroSizeFor("$237.66")).toBe("headline");
+    expect(heroSizeFor("$128,400")).toBe("headline");
+    expect(heroSizeFor("$1,284,000,000")).toBe("headline");
+  });
+  it("renders a long figure on one line at headline size, never wrapped", () => {
+    const { container } = render(<HeroNumber value="$237.66" a11yLabel="x" count={false} />);
+    const cls = container.querySelector("p")?.className ?? "";
+    expect(cls).toContain("text-headline");
+    expect(cls).toContain("whitespace-nowrap");
+    expect(cls).not.toMatch(/text-\[\d+px\]/);
   });
 });
 
@@ -45,16 +59,16 @@ describe("HeroNumber", () => {
   });
   it("wraps a sentence at headline size instead of cropping it", () => {
     const { container } = render(<HeroNumber value="$238 behind holding SOL" a11yLabel="x" />);
-    expect(container.querySelector("p")?.className).toContain("text-[40px]");
+    expect(container.querySelector("p")?.className).toContain("text-headline");
     expect(container.querySelector("p")?.className).not.toContain("whitespace-nowrap");
   });
   it("renders at display size by default and at headline size (40px) when size is headline", () => {
     const { container, rerender } = render(<HeroNumber value="$238" a11yLabel="x" />);
-    expect(container.querySelector("p")?.className).toContain("text-[84px]");
+    expect(container.querySelector("p")?.className).toContain("text-display");
     rerender(<HeroNumber value="$238" a11yLabel="x" size="headline" />);
     const cls = container.querySelector("p")?.className ?? "";
-    expect(cls).toContain("text-[40px]");
-    expect(cls).not.toContain("text-[84px]");
+    expect(cls).toContain("text-headline");
+    expect(cls).not.toContain("text-display");
     expect(cls).toContain("font-extrabold");
     expect(cls).toContain("tabular-nums");
   });

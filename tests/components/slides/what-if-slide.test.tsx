@@ -18,7 +18,7 @@ function whatIfView(withItems: boolean): WhatIfView {
 }
 
 function displayFigures(container: HTMLElement): Element[] {
-  return Array.from(container.querySelectorAll("p")).filter((p) => /text-\[(84|60|44)px\]/.test(p.className));
+  return Array.from(container.querySelectorAll("p")).filter((p) => /\btext-display\b/.test(p.className));
 }
 
 describe("WhatIfSlide size rule (one display figure per screen)", () => {
@@ -40,11 +40,23 @@ describe("WhatIfSlide size rule (one display figure per screen)", () => {
     expect(container.textContent).not.toContain("SOL went from");
   });
 
+  it("the compact SOL section does not repeat the slide's source line", () => {
+    const view = whatIfView(true);
+    const { container } = render(<WhatIfSlide view={view} />);
+    // Once, inside the slide's own source line at the foot.
+    const mentions = (container.textContent ?? "").split("SOL/USD daily prices from CoinGecko").length - 1;
+    expect(mentions).toBe(1);
+  });
+
   it("without items the SOL difference is the one display-size figure", () => {
     const view = whatIfView(false);
     expect(view.data?.items).toHaveLength(0);
     const { container } = render(<WhatIfSlide view={view} />);
-    expect(displayFigures(container)).toHaveLength(1);
+    // FKey's "$237.66" is too long for one line at 96px, so it steps down to headline (40px); it is still the only figure.
+    const figures = Array.from(container.querySelectorAll("p.font-display"));
+    expect(figures).toHaveLength(1);
+    expect(figures[0]!.className).toContain("text-headline");
+    expect(figures[0]!.className).toContain("whitespace-nowrap");
   });
 });
 
@@ -72,5 +84,25 @@ describe("WhatIfSlide hierarchy (the top item's amount is the one figure)", () =
     expect(container.textContent).toContain("Left behind");
     expect(container.querySelector("li")!.textContent).toContain("Rose 12.2x");
     expect(container.querySelector("li")!.textContent).not.toContain("$9,672");
+  });
+});
+
+describe("WhatIfSlide item row", () => {
+  it("names the other sold tokens as a plain list of symbols, without repeats, never 'Also: Art'", () => {
+    const base = whatIfView(true);
+    const top = base.data!.items[0]!;
+    const named = (symbol: string) => ({ ...top, token: { ...top.token, symbol, mint: `mint-${symbol}` } });
+    const view: WhatIfView = { ...base, data: { ...base.data!, items: [top, named("Art"), named("X"), named("X")] } };
+    const { container } = render(<WhatIfSlide view={view} />);
+    expect(container.querySelector("li")!.textContent).toContain("Also sold: Art, X");
+    expect(container.textContent).not.toContain("Also: ");
+  });
+
+  it("sets the punchline at body size (17px), like every other slide", () => {
+    const view = whatIfView(true);
+    const { container } = render(<WhatIfSlide view={view} />);
+    const punchline = Array.from(container.querySelectorAll("p")).find((p) => view.punchlines.some((x) => x.text === p.textContent));
+    expect(punchline?.className).toContain("text-md");
+    expect(punchline?.className).not.toContain("text-lg");
   });
 });

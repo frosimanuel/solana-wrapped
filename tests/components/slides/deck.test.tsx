@@ -36,9 +36,9 @@ describe("Deck (demo wallet)", () => {
     renderAt("what-if");
     // The line is now one sentence of the slide's source text, so match it as a substring of that text.
     const lines = screen.getAllByText(/SOL\/USD daily prices from CoinGecko/).map((el) => el.textContent ?? "");
-    // One is the SOL comparison's own provenance line, verbatim; the other is the slide's source line containing it.
-    expect(lines).toContain(SOL_PROVENANCE_LINE);
-    expect(lines.length).toBe(2);
+    // The compact SOL section no longer repeats it, so it is said once, inside the slide's source line.
+    expect(lines.length).toBe(1);
+    expect(lines[0]).toContain(SOL_PROVENANCE_LINE);
   });
 
   it("never renders a tips stat, whether tips are 0 or positive (D-018 rule 2; the fees slide was cut by D-023)", () => {

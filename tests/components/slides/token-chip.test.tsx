@@ -22,6 +22,12 @@ describe("TokenChip fallback", () => {
     expect(screen.getByText("WI")).toBeTruthy();
     expect(screen.queryByRole("img")).toBeNull();
   });
+  it("sets the fallback letters at label size (12px), not a one-off size", () => {
+    const { container } = render(<TokenChip symbol="WIF" mint="m1" logoUrl={null} />);
+    const letters = container.querySelector("[aria-hidden='true']");
+    expect(letters?.className).toContain("text-label");
+    expect(container.innerHTML).not.toContain("text-[10px]");
+  });
   it("falls back to letters when the logo fails to load", () => {
     const { container } = render(<TokenChip symbol="WIF" mint="m1" logoUrl="https://example.invalid/x.png" />);
     const img = container.querySelector("img");
