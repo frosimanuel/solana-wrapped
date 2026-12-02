@@ -1,9 +1,9 @@
 # Demo video plan
 
-Status: v2, 2026-12-02, phase 1 (script only), written against `main` HEAD `f54b029` plus the lane 23 card wording.
-Owner: lane 10 `video-rehearsal` for the script, then lane 11 `video-record`. Phase 2 (the timed rehearsal on
-production) starts when the pending fixes are live; the numbers below are re-read from the live report then.
-Hackathon rule: video under 3 minutes. This script runs **2:36 (156 s)**, hard ceiling 2:45.
+Status: v3, 2026-12-02, phase 2 done: every shot was driven on production at `83ec36b` over CDP and timed (details and
+the capture recipe in `docs/research/video-rehearsal.md`). Seconds below are the measured takes, rounded up.
+Owner: lane 10 `video-rehearsal` for the script, then lane 11 `video-record`.
+Hackathon rule: video under 3 minutes. This script runs **2:24 (144 s)** including a 2 s end card, hard ceiling 2:45.
 
 This file replaces the Dec 1 drafts and v1. v1 led with wallet `28K7...RV8K`, spoke a rank and an unfinished sample,
 and assumed a dark app and a 7-slide deck. None of that is true any more (D-033, D-036, D-037; freeze review lines 7, 35-67,
@@ -44,26 +44,28 @@ works with burned-in captions only (section 6).
 
 | # | Start | s | Pass | On screen | VO (words) | Caption (burned in) | Proves |
 |---|---|---|---|---|---|---|---|
-| 1 | 0:00 | 12 | P | `/w/5FZf...ftiJ` slide 1 "Your year", already open. Teaser: "The part of mihao you sold on November 10 was 5 days before a 12x. Tap to see what it cost." Hold 8 s, then one tap. | "This wallet sold some mihao on November 10. Five days later, the price peaked at twelve times the sale price." (20) | Sold Nov 10. A 12x peak five days later. | LT, CON |
-| 2 | 0:12 | 10 | P | `/` landing: "Your Solana year.", the one-line promise, field "Paste any address". Paste `5FZf...ftiJ` with Cmd+V, click "Show my year". The baked report opens straight to slide 1. | "This is Solana Wrapped. Paste any Solana address. No sign-up, nothing to install." (13) | Paste any Solana address. | CON, SOL |
-| 3 | 0:22 | 12 | P | Slide 2 "In numbers": hero "640 trades on 62 days.", tiles 133 tokens and $65K. Hold on the source line "Window: January 1 to November 13." | "640 trades on 62 days, 133 tokens, 65 thousand dollars moved. This report covers January 1 to November 13." (19) | 640 trades. Jan 1 to Nov 13. | CON, EXE |
-| 4 | 0:34 | 9 | P | Slide 3 "Best and toughest": mihao $5.7K "14x, bought November 2, sold November 11, held 9 days"; Hypurr $1.8K "bought and sold October 29". | "Best trade: mihao, up 5.7 thousand dollars, 14 times. Toughest: Hypurr, down 1.8 thousand." (15) | Best: mihao +$5.7K. Toughest: Hypurr -$1.8K. | CG (day prices), CON |
-| 5 | 0:43 | 11 | P | Slide 4 "The token graveyard": hero "2 of the 25 we checked", rows PLTR "lived 190 days" and Scooby "gone the same day you bought in". | "Two of the 25 most traded tokens have stopped trading. PLTR lasted 190 days. Scooby was gone the day it was bought." (22) | 2 of 25 tokens have stopped trading. | LT, CG |
-| 6 | 0:54 | 10 | P | Same slide: tap "Method". Drawer "How we computed this" opens; hold 5 s on "A token counts as dead when its trading volume stays under $100 a day ..." and "Volume comes from CoinGecko's daily history". Esc closes. | "Tap Method. A token counts as dead when its daily volume stays under 100 dollars. The data is CoinGecko's daily history." (21) | Method: source, rule, dates. | CG, EXE |
-| 7 | 1:04 | 24 | P | Slide 5 "What if": hero "$9.7K" "Left behind", "The part you sold on November 10 was 5 days before a 12x.", row mihao "Rose 12x". Scroll to "Against just holding SOL": +$5,245, -$3,714, +$8,959. Hold on the source line "Token and SOL/USD daily prices from CoinGecko." | "Now the cost. That part was sold on November 10 and rose twelve times: about 9.7 thousand dollars left behind. Against just holding SOL, this wallet still came out 8,959 dollars ahead. Prices are CoinGecko's daily closes." (38) | Left behind: $9.7K. Still +$8,959 vs holding SOL. | CG, LT, CON |
-| 8 | 1:28 | 8 | P | Slide 6 "Your card": "You sold part of mihao 5 days before a 12x. That left $9.7K behind.", period "Jan 1 to Nov 13", "Result to Nov 13, sold plus still held" "$5.2K", short address, "Powered by CoinGecko API" with logo. Click "Share"; the link appears. | "The card says it in one line, with a short address and the CoinGecko credit. Share makes a link." (19) | One card. Short address only. | CON, CG (attribution) |
-| 9 | 1:36 | 6 | D | The shared image full frame (`/s/<id>/opengraph-image`): "12x", "mihao: the part you sold on November 10 rose 12x afterwards, about $9.7K more", "Powered by CoinGecko API". | "This is the image people see when they open the link." (11) | The image that gets shared. | CON, CG |
-| 10 | 1:42 | 16 | P | Second wallet. `/w/28K7...RV8K` slide 4: hero "5 of 12", "All 5 were gone the same day you bought in.", the line "You got out of TARD 3.6x up. It stopped trading that same day." Slow push-in on that line. | "Another wallet, a different story. Five of 12 tokens have stopped trading. This wallet got out of TARD at 3.6 times its buy price, and TARD stopped trading that same day." (31) | 28K7...RV8K: 5 of 12 tokens stopped trading. | LT, CG |
-| 11 | 1:58 | 12 | D | GitHub README, heading "How CoinGecko API is used", the endpoint table: `.../tokens/{mint}/ohlcv/day` and `coins/solana/market_chart/range`. Highlight each row as it is named. | "CoinGecko is the core. Its daily token prices value every trade and find every death date. One call gives SOL's price for the year." (24) | CoinGecko: prices, death dates, SOL. | CG |
-| 12 | 2:10 | 9 | D | `docs/research/why-both.md` rendered on GitHub, the table "Data need by data need", scroll 2 s. | "Helius lists the transactions, because CoinGecko's wallet trades miss some meme-coin swaps. Our write-up is in the repo." (19) | Helius lists trades. CoinGecko prices them. | CG, EXE |
-| 13 | 2:19 | 10 | D | Landing at 1920 x 1080 in the wallet profile: click "or connect a wallet", pick the wallet, approve; the chip shows the short address. **Needs a real wallet click: cube's.** Fallback in section 7 keeps the 10 s. | "Prefer to connect? Pick a wallet. We only read the address. No signing, no payment." (15) | Connect, or just paste. Read-only. | SOL |
-| 14 | 2:29 | 7 | D | End card on the app ground: "Solana Wrapped", the live URL, the repo URL, "Powered by" + CoinGecko API logo (from `lib/content/attribution.ts`). VO ends at 2:34. | "Try your own wallet at the link on screen." (9) | Try your own wallet. | CON |
+| 1 | 0:00 | 10 | P | `/w/5FZf...ftiJ` slide 1 "Your year", already open. Teaser: "The part of mihao you sold on November 10 was 5 days before a 12x. Tap to see what it cost." Hold 8 s, then one tap. | "This wallet sold some mihao on November 10. Five days later, the price peaked at twelve times the sale price." (20) | Sold Nov 10. A 12x peak five days later. | LT, CON |
+| 2 | 0:10 | 7 | P | `/` landing: "Your Solana year.", the one-line promise, field "Paste any address". Paste `5FZf...ftiJ` with Cmd+V, click "Show my year". The baked report opens straight to slide 1. | "This is Solana Wrapped. Paste any Solana address. No sign-up, nothing to install." (13) | Paste any Solana address. | CON, SOL |
+| 3 | 0:17 | 9 | P | Slide 2 "In numbers": hero "640 trades on 62 days.", tiles 133 tokens and $65K. Hold on the notice "This report covers January 1 to November 13 only, because the wallet has a very long history." (the Window source line sits under the fold at 375 and is not used) | "640 trades on 62 days, 133 tokens, 65 thousand dollars moved. This report covers January 1 to November 13." (19) | 640 trades. Jan 1 to Nov 13. | CON, EXE |
+| 4 | 0:26 | 8 | P | Slide 3 "Best and toughest": mihao $5.7K "14x, bought November 2, sold November 11, held 9 days"; Hypurr $1.8K "bought and sold October 29". | "Best trade: mihao, up 5.7 thousand dollars, 14 times. Toughest: Hypurr, down 1.8 thousand." (15) | Best: mihao +$5.7K. Toughest: Hypurr -$1.8K. | CG (day prices), CON |
+| 5 | 0:34 | 11 | P | Slide 4 "The token graveyard": hero "2 of the 25 we checked", rows PLTR "lived 190 days" and Scooby "gone the same day you bought in". | "Two of the 25 most traded tokens have stopped trading. PLTR lasted 190 days. Scooby was gone the day it was bought." (22) | 2 of 25 tokens have stopped trading. | LT, CG |
+| 6 | 0:45 | 11 | P | Same slide: tap "Method". Drawer "How we computed this" opens; hold 5 s on "A token counts as dead when its trading volume stays under $100 a day ..." and "Volume comes from CoinGecko's daily history". Esc closes. | "Tap Method. A token counts as dead when its daily volume stays under 100 dollars. The data is CoinGecko's daily history." (21) | Method: source, rule, dates. | CG, EXE |
+| 7 | 0:56 | 18 | P | Slide 5 "What if": hero "$9.7K" "Left behind", "The part you sold on November 10 was 5 days before a 12x.", row mihao "Rose 12x". The whole slide fits at 375 x 812, no scroll: "Against just holding SOL" rows +$5,245, -$3,714, +$8,959, then the source line "Token and SOL/USD daily prices from CoinGecko." Point at each row as it is read. | "Now the cost. That part was sold on November 10 and rose twelve times: about 9.7 thousand dollars left behind. Against just holding SOL, this wallet still came out 8,959 dollars ahead. Prices are CoinGecko's daily closes." (38) | Left behind: $9.7K. Still +$8,959 vs holding SOL. | CG, LT, CON |
+| 8 | 1:14 | 9 | P | Slide 6 "Your card": "You sold part of mihao 5 days before a 12x. That left $9.7K behind.", period "Jan 1 to Nov 13", "Result to Nov 13, sold plus still held" "$5.2K", short address, "Powered by CoinGecko API" with logo. Click "Share" (round trip about 0.6 s), then scroll the slide body down 141 px so "Link copied." and "Download" clear the footer (at 375 x 812 the confirmation sits behind it until you scroll). | "The card says it in one line, with a short address and the CoinGecko credit. Share makes a link." (19) | One card. Short address only. | CON, CG (attribution) |
+| 9 | 1:23 | 10 | D | The shared image full frame (`/s/lvipyYYidOIw/opengraph-image`, 1200 x 630, scaled to fill): "12x", "mihao: the part you sold on November 10 rose 12x afterwards, about $9.7K more", "640 swaps", "+$5.8K realized", "2 dead tokens: PLTR, SCOOBY", "Powered by CoinGecko API". | "This is the image people see. It shows plus 5.8 thousand realized, from sold trades only. The card also counts what is still held: 5.2 thousand." (26) | Image: +$5.8K realized (sold only). Card: $5.2K with held tokens. | CON, CG |
+| 10 | 1:33 | 15 | P | Second wallet. `/w/28K7...RV8K` slide 4: hero "5 of 12", "All 5 were gone the same day you bought in.", the line "You got out of TARD 3.6x up. It stopped trading that same day." Slow push-in on that line. | "Another wallet, a different story. Five of 12 tokens have stopped trading. This wallet got out of TARD at 3.6 times its buy price, and TARD stopped trading that same day." (31) | 28K7...RV8K: 5 of 12 tokens stopped trading. | LT, CG |
+| 11 | 1:48 | 12 | D | GitHub README, heading "How CoinGecko API is used", the endpoint table: `.../tokens/{mint}/ohlcv/day` and `coins/solana/market_chart/range`. Highlight each row as it is named. | "CoinGecko is the core. Its daily token prices value every trade and find every death date. One call gives SOL's price for the year." (24) | CoinGecko: prices, death dates, SOL. | CG |
+| 12 | 2:00 | 9 | D | `docs/research/why-both.md#2-data-need-by-data-need` rendered on GitHub, the table "Data need by data need" at the top of the frame; the right-hand columns are cut off at 1920, so point at the row "pump.fun bonding-curve swaps". | "Helius lists the transactions, because CoinGecko's wallet trades miss some meme-coin swaps. Our write-up is in the repo." (19) | Helius lists trades. CoinGecko prices them. | CG, EXE |
+| 13 | 2:09 | 8 | D | Landing at 1920 x 1080 in the wallet profile: click the connect button (it only renders when a wallet extension is present), pick the wallet, approve; the chip shows the short address. **Needs a real wallet click: cube's.** Fallback in section 7 keeps the length. | "Prefer to connect? Pick a wallet. We only read the address. No signing, no payment." (15) | Connect, or just paste. Read-only. | SOL |
+| 14 | 2:17 | 7 | D | End card on the app ground: "Solana Wrapped", the live URL, the repo URL, "Powered by" + CoinGecko API logo (from `lib/content/attribution.ts`). VO ends at 2:21, then 2 s of end card. | "Try your own wallet at the link on screen." (9) | Try your own wallet. | CON |
 
-Total, computed (command in section 8): **156 s = 2:36**. Spoken words 276, 1.8 words per second over the whole video,
-so there is air between lines. Longest line density is shot 5 (22 words in 11 s, 2.0 per second).
+Total, computed (command in section 8): **144 s = 2:24**, 36 s under the limit. Spoken words 286. The rehearsal paced each
+line at 2.3 words per second plus a 0.7 s tail and added the real latencies (page loads 0.4 to 0.7 s, paste to slide 1
+1.2 s, Share round trip 0.6 s); the raw takes summed 134.5 s and rounding up per shot gives 144 s. A voice at 2.0 words per
+second adds about 15 s in total, still under 2:45. Measured versus planned is in `docs/research/video-rehearsal.md`.
 
-Cut order if the first assembly runs long: shot 9 (6 s), shot 12 down to 6 s, shot 8 down to 6 s. Cutting shot 9 gives
-2:30. Never cut: the Method drawer (6), the attribution (8 and 14), the paste path (2), the connect path (13), the why-both
+Cut order if the first assembly runs long: shot 9 (10 s), shot 12 down to 6 s, shot 8 down to 6 s. Cutting shot 9 gives
+2:14. Never cut: the Method drawer (6), the attribution (8 and 14), the paste path (2), the connect path (13), the why-both
 line (12), the cut-off sentence (3).
 
 What each criterion gets: CoinGecko as the core in 4, 5, 6, 7, 11, 12 (and the logo in 8, 9, 14); Solana in 2 (read-only
@@ -102,6 +104,8 @@ pauses on each number and checks the shown text against the **live** report for 
 | 7 | +$8,959 ahead | `M.metrics["pnl.vsSolUsd"]` | 8959 |
 | 8 | $5.2K result to Nov 13 | `M.extras.pnlTotalUsd` (same as `solStory.yourResultUsd`) | 5244.75 |
 | 8, 9 | 12x and $9.7K on the card and image | same as the first four rows, through `buildCardModel` (headline "12x") | see above |
+| 9 | +$5.8K realized on the image | `M.sections[0].realizedPnlUsd` | 5779 |
+| 9 | image headline, label, lines | rendered by `/s/lvipyYYidOIw/opengraph-image` from the share payload | "12x", "640 swaps", "+$5.8K realized", "2 dead tokens: PLTR, SCOOBY" |
 | 10 | 5 of 12 | `K.metrics["graveyard.deadCount"]`, `K.metrics["graveyard.touched"]` | 5, 12 |
 | 10 | TARD 3.6x | `K.extras.win.multiple` | 3.5514 |
 | 10 | TARD stopped trading that same day | `K.sections[1].tokens[0].deathDate`, `K.extras.win.soldAt` | 2026-10-06, 2026-10-06 |
@@ -114,7 +118,8 @@ Two things to say honestly if asked:
 - **14x and 12x are different measures** (the best sale was 14x on its buy price; the missed sale rose 12x after the sale
   price). Shot 4 says "14 times" about the trade and shot 7 says "rose twelve times" about the price after the sale.
 
-Verified: every row above was read from the two JSON files by a script on 2026-12-02 (assertions passed for the mihao and 28K
+Verified live on 2026-12-02 (phase 2): every row above matches `GET /api/report/<wallet>` on production, not only the fixture.
+Phase 1: every row above was read from the two JSON files by a script on 2026-12-02 (assertions passed for the mihao and 28K
 rows; the shown strings come from `toSlideViewModel` on the same files). The card and share-image strings come from
 `buildCardModel` and match the lane 23 wording. Re-run in phase 2 against production.
 
@@ -161,7 +166,9 @@ Recording a voice is cube's. The video is written to work with **captions only**
   Screen capture needs Screen Recording permission for the terminal (cube's, only for the fallback method).
 - `/Applications/Google Chrome.app` exists. Node v24 (global `WebSocket`). No Playwright or Puppeteer in `node_modules`.
 
-**Method A (primary): headless Chrome over raw CDP, scripted.** No Screen Recording permission, no cursor, repeatable.
+**Method A (primary): headless Chrome over raw CDP, scripted.** (Recipe tested in phase 2: pass P polls `Page.captureScreenshot`
+(jpeg, 750 x 1624, about 18 frames per second) instead of `Page.startScreencast`, because screencast frames come out at
+375 x 812 even with a device scale factor of 2. Exact recipe in `docs/research/video-rehearsal.md`.) No Screen Recording permission, no cursor, repeatable.
 1. Launch Chrome `--headless=new` with a fresh profile under `/tmp`, remote debugging on a local port.
 2. Pass P: `Emulation.setDeviceMetricsOverride` 375 x 812, scale 2, mobile. Pass D: 1920 x 1080, scale 1.
 3. `Page.startScreencast` (png, every frame) to files with the frame timestamps; build a constant 30 fps clip per shot with
@@ -187,8 +194,8 @@ committed) or `/tmp`; delete frames after the export.
 
 **Shot 13, the wallet click.** Headless Chrome has no wallet extension, so the connect shot cannot be recorded by Method A.
 It is cube's: a Chrome profile with one wallet extension holding a throwaway wallet with no funds (never cube's own), 10 s,
-1920 x 1080 desktop. **Paste fallback that keeps the 10 s:** record the landing on desktop with no extension. The app then
-shows "No wallet found" and "No wallet in this browser. Paste an address above, or open this page in Phantom or Solflare."
+1920 x 1080 desktop. **Paste fallback that keeps the length (8 s):** record the landing on desktop with no extension. The app then
+shows "No wallet found" with a "Get Phantom" link and no connect button.
 Paste `28K7...RV8K` and click "Show my year". Swap the VO and caption to: "No wallet needed. Paste any address and we only read it." (11)
 and the caption "Paste any address. Read-only." Do not claim a connect that is not shown.
 
@@ -197,13 +204,13 @@ and the caption "Paste any address. Read-only." Do not claim a connect that is n
 Run when the pending fixes are live: `git status -sb` shows no "ahead", the Vercel deployment for that hash is Ready,
 `pnpm smoke:prod` passes, `scripts/check-prod-honesty.sh` prints `failed checks: 0`.
 
-- [ ] Re-read the number table against the live `/api/report/<wallet>` for both wallets (zero provider calls). Edit this file
-      where a value moved.
-- [ ] Walk shots 1 to 14 on production with a stopwatch in pass P and D; write the measured seconds next to each shot.
-- [ ] Note every shot that runs long or shows a loading state, and what it showed (the slow banner, a spinner, a layout jump).
-- [ ] Time shots 7 and 8 first: they have the scroll and the Share round trip.
-- [ ] `ffprobe` the rehearsal cut: duration, 1920 x 1080, frame rate.
-- [ ] Tune this file (final tune) and commit it.
+- [x] Re-read the number table against the live `/api/report/<wallet>` for both wallets (zero provider calls): 35 of 35 rows
+      match (2026-12-02, production `83ec36b`; the live mihao report is identical to the fixture).
+- [x] Walk shots 1 to 14 on production, timed (CDP, 375 x 812 at 2x for P, 1920 x 1080 for D). Table: `docs/research/video-rehearsal.md`.
+- [x] Note every shot that runs long or shows a loading state: none loads slowly; shot 8 needs a scroll to show the confirmation.
+- [x] `ffprobe` a 5 s proof clip: h264, 1920 x 1080, 30 fps (path in the rehearsal doc).
+- [x] Tune this file and commit it.
+- [ ] Lane 11: record the full cut with the recipe, with cube's voice or captions only, and the shot 13 wallet click.
 
 Total check (re-run after any edit to the table):
 
@@ -211,14 +218,14 @@ Total check (re-run after any edit to the table):
 awk -F'|' '/^\| [0-9]+ \| [0-9]+:[0-9][0-9] \|/ {gsub(/ /,"",$4); s+=$4; n++} END {print n " shots, " s " s, " int(s/60) ":" sprintf("%02d", s%60)}' docs/plans/demo-video.md
 ```
 
-Output on 2026-12-02: `14 shots, 156 s, 2:36`.
+Output on 2026-12-02 after the rehearsal: `14 shots, 144 s, 2:24`.
 
 ## 9. Fallbacks, and what was wrong outside this file
 
 | What stalls | What to do |
 |---|---|
 | A baked slide shows a number that differs from the table | Stop. Reload (baked wallets load instantly). If it still differs, the fixture or the app drifted: fix the table only if the app matches the JSON, otherwise report it. |
-| The Share click is slow or fails | Re-click once. If the link does not come, use the downloaded image from the "Download image" link, and change the shot 8 VO to "Download makes the image." |
+| The Share click is slow or fails | Re-click once. If the link does not come, use the "Download" link, and change the shot 8 VO to "Download makes the image." |
 | Share image slow (OG route cold) | Open `/s/<id>/opengraph-image` once before the take, then record. |
 | GitHub is slow or the repo is not public yet | Record shots 11 and 12 from the rendered markdown of the working tree, or cut to the app's Method drawer for 12 s and say so. |
 | Production down | Stop and report; never record from a local server with synthetic data. |

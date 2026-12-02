@@ -35,9 +35,9 @@ Entry: Long Tail, a CoinGecko API Hackathon on Solana (CoinGecko API x Superteam
 | Track | Consumer Apps (Long Tail: Consumer Apps with CoinGecko Data) | pick one | final |
 | Live app | https://solana-wrapped-rosy.vercel.app (open alias only; D-022 bans per-deployment URLs) | URL | final, checklist item 1 |
 | GitHub repo | https://github.com/frosimanuel/solana-wrapped (public, MIT) | URL | final, checklist item 1 |
-| Demo video | TBD Dec 13 (unlisted YouTube; under 3:00; target 2:30) | URL | waiting on cube, see section 5 |
+| Demo video | TBD Dec 13 (unlisted YouTube; under 3:00; rehearsed cut 2:24 plus a 2 s end card) | URL | waiting on cube, see section 5 |
 | X handle | TBD cube | handle | waiting on cube |
-| Video description (YouTube) | The 100-word blurb in `docs/plans/demo-video.md` section 7, plus the three links | none | reuse as is |
+| Video description (YouTube) | The 100-word blurb in `docs/plans/demo-video.md` section 10, plus the three links | none | reuse as is |
 | Screenshots (2 to 4) | Chosen from `docs/media/screens/` (for example `deck-slide-1-mihao-1280.png`, `deck-slide-5-mihao-1280.png`) and `docs/media/cards/`; the README lane (lane 8) picks and embeds the final set after the freeze. The names `slide-intro.png`, `slide-graveyard.png`, `slide-what-if.png` and `share-card.png` do not exist | 2 to 4 | by Dec 12 (taken after the re-skin) |
 | Anything else (docs, deck) | `docs/research/why-both.md`, linked from the description and README | none | true today |
 
@@ -73,7 +73,7 @@ You see how many trades you made, your best and toughest trade, and whether you 
 
 You can check every number. Each slide has a note that names the data source, the rule used and the dates (true today). Where a number is only approximate, for example a daily price instead of the exact swap price, the note says so (true today).
 
-Prices and token history come from the CoinGecko API (true today). Helius lists the wallet's transactions (true today). Want to try it? Open the link, press the demo button to see a real wallet's year, or paste your own address (by Dec 3).
+Prices and token history come from the CoinGecko API (true today). Helius lists the wallet's transactions (true today). Want to try it? Open the link, press "See an example wallet" to see a real wallet's year, or paste your own address (by Dec 3).
 
 It is a new project, started on Dec 1 2026 (true today). The README shows how to run it end to end (by Dec 14).
 ```
@@ -121,7 +121,7 @@ Run in order, with a clean browser profile (a private window) and no logged-in V
 
 1. Links, in a private window, on desktop and on a phone off Wi-Fi:
    - [ ] https://solana-wrapped-rosy.vercel.app opens in under 3 s, no login wall, no Vercel preview banner.
-   - [ ] The demo button opens a real baked wallet (`/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ`, mihao, D-033), not the `DemoWaLLet` report.
+   - [ ] "See an example wallet" opens a real baked wallet (`/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ`, mihao, D-033), not the `DemoWaLLet` report.
    - [ ] https://github.com/frosimanuel/solana-wrapped opens, is public, shows the last commit, the MIT licence and the README.
    - [ ] The video URL opens (see 2).
    - [ ] The X post (or profile) opens and links the live app and the video.
@@ -144,14 +144,14 @@ Run in order, with a clean browser profile (a private window) and no logged-in V
    - [ ] The key budget breaker and the demo-wallet exemption are configured in Vercel (D-014), with the judging-week reserve.
 5. Attribution on every slide that shows data:
    - [ ] "Powered by CoinGecko API" plus the logo, linked, on landing, every slide, the share card, the OG image, the share page and the README (D-015; text from `lib/content/attribution.ts`).
-   - [ ] The footer on the 7-slide deck and on the empty and error states that show data.
+   - [ ] The footer on the six-slide deck and on the empty and error states that show data.
 6. Claims audit, re-run against `docs/research/judge-review.md` section 3 (each row must now read "true" on production):
    - [ ] Run `scripts/check-prod-honesty.sh` against production (`failed checks: 0`; the `DemoWaLLet` count must print 0). It checks that no visible percentile is a placeholder, not that a sample is large enough.
    - [ ] "what you missed and what you dodged": mihao shows a real sell-then-climb (what-if slide, D-033, D-037). Re-check on the submitted commit, or cut the sentence from the description and the README.
    - [ ] No sentence in the form, README or video claims a rank or percentile while the slide is hidden (D-036). If the sample reaches 100 wallets and the slide is live, add the claim back with the sample size and date from the slide.
    - [ ] "Dodged" is described correctly (a sale followed by a price fall), in the README and anywhere else it appears.
    - [ ] "Nothing is stored" appears nowhere (reports are kept 7 days, share links 90 days, D-014).
-   - [ ] "?demo=1 shows a baked report" matches what the code does.
+   - [ ] "?demo=1 renders the synthetic dev fixture, only outside production" matches `lib/slides/demo.ts`; production never shows it.
    - [ ] "does not spend credits again" reads "API calls" (D-018).
    - [ ] "Connect a wallet ... Phantom and others" was tested with Phantom by Dec 5; still open on Dec 2 (`docs/WAITING-ON-CUBE.md`); if not tested, the sentence is cut.
    - [ ] Every "(by Dec N)" tag in this file is true or its sentence is deleted.
