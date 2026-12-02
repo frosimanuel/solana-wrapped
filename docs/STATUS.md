@@ -15,9 +15,10 @@ engine (`46a93eb`, D-030 2, shortlist in the lane 6 brief); what-if SOL rows tha
 one display figure per screen (`bcee634`).
 Running: `whatif-polish-2` (compact SOL section beside counterfactuals, rows on one line at 375, no scroll at
 375x812, dev badge off in screenshots, and one rounded SOL difference shared by the slide, the `{vsSol}` punchline and
-the share card); `bake-demo-wallets` phase A (lane 6: bot check on the shortlist, dry-run bakes into the scratchpad, no
-fixture writes). Phase B, the real bake, starts after `whatif-polish-2` lands, because baked fixtures store rendered
-punchline text. Fk42 engine re-check stays optional (after Dec 3 UTC).
+the share card); `punchline-gaps` (D-032: percentile lines for every rank band and tone, the empty card line).
+Lane 6 phase A is done (D-033): mihao (`5FZf…ftiJ`) is the lead example, 12.2x and $9,672 missed through the engine,
+Top 3% on volume; SIDOOR fails the bot check, SI is skipped. Phase B, the real bake through `pnpm demo:bake`, starts
+after both running lanes land, because baked fixtures store rendered punchline text. Fk42 engine re-check stays optional (after Dec 3 UTC).
 
 Handoff (D-028). Wave 6 ran fifteen lanes from 01:30 to 02:10 UTC on Dec 2 and landed: per-buy SOL and dodged
 counterfactuals with re-baked fixtures (`e25bbc1`), the 7-slide deck model as wip (`d3f749a`), motion module
