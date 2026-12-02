@@ -82,7 +82,7 @@ Rules that apply everywhere:
   3. If clipboard write fails: show a read-only input with the link, selected on focus, text "Copy this link to share your card." (as built).
 - Now: only the clipboard path exists, there is no Web Share, no X intent, no preview image, no way to copy again (`components/slides/ShareActions.tsx`). Winner: this spec; slides.md already wants a preview.
 - Copy-link button states: idle "Copy link", working "Copying...", copied "Link copied." (aria-live polite, reverts after 4 s, re-clickable), failed "Copy failed. Select the link below." with the readonly input.
-- Download: Now the Download link is `<a href="/s/<id>/opengraph-image" download="solana-wrapped.png">` and renders only in the `ready` phase, so when sharing is off (`CACHE_UNAVAILABLE`) the notice promises a download that is not there. Spec: when sharing is off, render the card as an `<img>` generated without a share id (client-side from the report, or the same route with the job id) and keep Download. If that is not buildable before Dec 15, change `SHARING_OFF_NOTICE` to "Sharing is off right now, so there is no link to copy." and drop the download promise.
+- Download: Now the Download link is `<a href="/s/<id>/opengraph-image" download="solana-wrapped.png">` and renders only in the `ready` phase, so when sharing is off (`CACHE_UNAVAILABLE`) the notice promises a download that is not there. Resolved by lane 16: the notice no longer promises a download; `SHARING_OFF_NOTICE` ends "Take a screenshot of this slide to keep it."
 - iOS Safari: `download` attribute on a cross-route image often opens the image instead of saving. Spec: when the user agent is iOS Safari (or `navigator.share` with files fails), the Download link opens the image in the same sheet with the hint "Touch and hold the image, then tap Save to Photos." The card preview `<img>` must not have `-webkit-touch-callout: none` or `user-select: none`, so long-press works.
 - Android Chrome: native share with file works; Download link saves to Downloads.
 - Desktop: Share button copies the link; Download saves the PNG; X link opens a new tab.
@@ -132,7 +132,7 @@ Landing `/`; Report `/w/<address>` (loading, error, deck); Demo `/w/<DEMO_ADDRES
 | Truncated history | Notice on totals slide | `TRUNCATED_NOTICE`: "This report covers Jan 1 to {date} only, because the wallet has a very long history." | Next slide |
 | Empty (no 2026 activity) | 3-slide deck; totals slide is the empty state | Intro `empty`: "No trades found for this wallet in 2026. Try another address, or come back after your first trade." | Try an example wallet (the single action; Now the `no-activity` ErrorCase is never produced, `report-client.ts:50-63`, so builders wire the report's zero-activity flag to this deck, not to an error screen) |
 | Fallback mode (no Helius key) | Banner on totals slide | `FALLBACK_BANNER`: "Some meme-coin trades from launch sites may be missing, so this report can be a little incomplete." Now `coverage.fallbackMode` is hardcoded false (`lib/report/stages/assemble.ts:171`) and a missing key throws `MissingApiKeyError` that ends as "unknown" (`lib/clients/helius.ts:201-202`). Spec: catch it in `fetch-events`, set `fallbackMode: true`, continue with CoinGecko wallet trades. | Next slide |
-| Sharing off | Share slide shows the notice | `SHARING_OFF_NOTICE` | Download image |
+| Sharing off | Share slide shows the notice | `SHARING_OFF_NOTICE` | Screenshot hint |
 | Demo mode | Chip "Demo data, not a real wallet" moved into the top bar; full deck from `demo-report.json`, no network | | Make yours |
 | Connected | Chip "View your wallet's report (Hq48...cR3e)" or "your wallet" | | none (chip is a link, not a button) |
 
@@ -175,7 +175,7 @@ Fixes required in the copy:
 | Copied | Toast in place | "Link copied." | Share again (still enabled) |
 | Clipboard failed | Read-only input | "Copy this link to share your card." | Select and copy |
 | Error | Inline | "We could not make a link just now. Try again in a moment." | Share |
-| Sharing off | Notice | `SHARING_OFF_NOTICE` | Download image |
+| Sharing off | Notice | `SHARING_OFF_NOTICE` | Screenshot hint |
 | Demo | Card, no link | | Make yours |
 | Share page not found | see 1.6 | | Make yours |
 

@@ -71,6 +71,16 @@ describe("notices", () => {
   });
 });
 
+describe("the notice is a meta line under a hairline rule, not a box (style.md)", () => {
+  it("has a top rule only: no full border, fill or radius", () => {
+    render(<SharingOffNotice />);
+    const note = screen.getByRole("note");
+    expect(note.className).toContain("border-t");
+    expect(note.className).toContain("text-meta");
+    expect(note.className).not.toMatch(/(^|\s)border(\s|$)|bg-|rounded|\bp-\d/);
+  });
+});
+
 describe("states wiring additions", () => {
   it("marks the active loading line and shows the slow note", () => {
     const { container } = render(<LoadingState counts={{}} activeLine={1} slow />);

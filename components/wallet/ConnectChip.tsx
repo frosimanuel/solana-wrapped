@@ -5,7 +5,7 @@ import { routeForAddress, shortenAddress } from "./address-display";
 import { useWallet } from "./WalletProvider";
 
 const CHIP_CLASS =
-  "inline-flex min-h-11 items-center text-xs text-text-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "inline-flex min-h-11 items-center text-meta text-text-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /**
  * Read-only chip for the report page. Shows "your wallet" when the connected address is the one being viewed,

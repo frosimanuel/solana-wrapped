@@ -68,3 +68,14 @@ describe("ShareActions", () => {
     expect(container.textContent).toBe("");
   });
 });
+
+describe("the sharing-off notice promises only what renders", () => {
+  it("pins the text and renders no download element beside it", () => {
+    expect(SHARING_OFF_NOTICE).toBe("Sharing is off right now, so there is no link to copy. Take a screenshot of this slide to keep it.");
+    const { container } = render(<ShareActions getJobId={null} initiallyOff />);
+    const hasDownloadElement = container.querySelector("a[download], [download]") !== null;
+    const promisesDownload = /download/i.test(SHARING_OFF_NOTICE);
+    expect(container.textContent).toContain(SHARING_OFF_NOTICE);
+    expect(promisesDownload && !hasDownloadElement).toBe(false);
+  });
+});

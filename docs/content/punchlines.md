@@ -293,3 +293,5 @@ Slides without their own pool: `intro` and `share-card` have no punchline of the
    source (see `slides-copy.md` for the drawer wording).
 10. **UTC in words.** Any template about time of day or weekday says "UTC, the world clock" at least once on the slide.
 11. **Zero-activity wallets** get totals-zero-*, close-quiet and the fallbacks; every other slide is skipped, not shown empty.
+12. **No punchline contradicts its slide.** `cf-none` (the "No if-only-I-had-waited moments" line) is not eligible when `pnl.vsSolUsd < 0`,
+    because the same slide then shows that holding SOL would have earned more. Without a SOL comparison it stays eligible.

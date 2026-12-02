@@ -8,7 +8,7 @@ export function Attribution(): React.JSX.Element {
       href={ATTRIBUTION_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-xs text-muted-foreground underline-offset-4 hover:underline"
+      className="text-meta text-muted-foreground underline-offset-4 hover:underline"
     >
       {ATTRIBUTION_TEXT}
     </a>

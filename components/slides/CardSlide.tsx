@@ -15,12 +15,12 @@ export function CardSlide({ view, sharingOff = false }: CardSlideProps): React.J
     <SlideFrame view={view}>
       {d ? (
         <>
-          <p className="bg-accent p-4 text-[32px] leading-[1.02] font-extrabold tracking-[-0.02em] text-ink">{d.moment}</p>
+          <p className="bg-accent p-4 text-headline font-extrabold text-ink">{d.moment}</p>
           <Spec>
             {d.chips.map((chip) => (
-              <Row key={chip.key} label={chip.key === "topToken" ? "Top token" : chip.key} value={chip.text} />
+              <Row key={chip.key} label={chip.key === "topToken" ? "Top token" : chip.key} value={chip.text} className="py-1.5" />
             ))}
-            <Row label="Wallet" value={`${d.shortAddress} · ${d.period}`} />
+            <Row label="Wallet" value={`${d.shortAddress} · ${d.period}`} className="py-1.5" />
           </Spec>
           {d.result ? (
             <div className="flex flex-col gap-2">

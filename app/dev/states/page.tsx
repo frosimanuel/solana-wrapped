@@ -65,7 +65,7 @@ function Gallery(): React.JSX.Element {
     <main className="flex flex-col">
       {shown.map((c) => (
         <section key={c.id} id={c.id} data-case={c.id} className="flex flex-col">
-          {only === null ? <p className="px-5 pt-8 font-mono text-xs text-text-2">{c.label}</p> : null}
+          {only === null ? <p className="px-5 pt-8 font-mono text-meta text-text-2">{c.label}</p> : null}
           <StateScreen address={ADDRESS}>{c.render()}</StateScreen>
         </section>
       ))}

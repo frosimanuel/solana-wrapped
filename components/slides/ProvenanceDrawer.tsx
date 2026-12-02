@@ -19,7 +19,7 @@ export function ProvenanceDrawer({ title, provenance, open, onOpenChange }: Prov
           <SheetTitle>How we computed this</SheetTitle>
           <SheetDescription>{title}</SheetDescription>
         </SheetHeader>
-        <p className="text-md">{provenance.summary}</p>
+        <p className="text-body">{provenance.summary}</p>
         <ul className="flex flex-col border-b border-line">
           {provenance.entries.map((entry) => (
             <li key={`${entry.source}:${entry.endpoint}`} className="flex flex-col gap-1 border-t border-line py-3 text-meta">

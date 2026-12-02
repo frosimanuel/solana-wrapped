@@ -203,6 +203,30 @@ describe("bestMoment (share card, rules 2 and 3)", () => {
   });
 });
 
+describe("a punchline never contradicts its slide (rule 12)", () => {
+  const noMissCatalog: Catalog = {
+    templates: [
+      { id: "cf-none", pool: "counterfactual", when: "counterfactual.sellCount >= 1 && counterfactual.missedUsd < 50", text: "Nothing missed", priority: 1, tone: "warm" },
+    ],
+    fallbacks: [],
+  };
+  const base = { "counterfactual.sellCount": 3, "counterfactual.missedUsd": 0 } as const;
+
+  it("cf-none is dropped when holding SOL would have earned more, even by a little", () => {
+    for (const vsSol of [-0.01, -50, -237.66, -5000]) {
+      const lines = selectForSlide("what-if", ctx({ metrics: { ...base, "pnl.vsSolUsd": vsSol }, fields: {} }), { catalog: noMissCatalog });
+      expect(lines.map((l) => l.id), `vsSol ${vsSol}`).toEqual([]);
+    }
+  });
+
+  it("cf-none stays when the wallet beat or tied SOL, or has no SOL comparison", () => {
+    for (const metrics of [{ ...base, "pnl.vsSolUsd": 0 }, { ...base, "pnl.vsSolUsd": 303 }, { ...base }] as const) {
+      const lines = selectForSlide("what-if", ctx({ metrics, fields: {} }), { catalog: noMissCatalog });
+      expect(lines.map((l) => l.id)).toEqual(["cf-none"]);
+    }
+  });
+});
+
 describe("real catalog smoke", () => {
   it("renders every eligible line without leftover braces", () => {
     const c = ctx({

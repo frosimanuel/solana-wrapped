@@ -35,7 +35,7 @@ export function SlideFrame({ view, children }: SlideFrameProps): React.JSX.Eleme
       {view.punchlines.map((p, i) => (
         <p
           key={p.id}
-          className={"m-settle text-md font-extrabold tracking-[-0.02em]"}
+          className={"m-settle text-body font-extrabold tracking-[-0.02em]"}
           style={{ "--d": PUNCHLINE_START_MS, "--i": i } as React.CSSProperties}
         >
           {p.text}
@@ -55,7 +55,7 @@ export function Row({ label, value, className }: { readonly label: string; reado
   return (
     <div className={cn("flex items-baseline justify-between gap-4 border-t border-line py-2.5", className)}>
       <dt className="text-label font-semibold tracking-[0.08em] text-text-2 uppercase">{label}</dt>
-      <dd className="text-right text-md font-semibold tabular-nums">{value}</dd>
+      <dd className="text-right text-body font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }

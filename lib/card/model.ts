@@ -1,6 +1,6 @@
 import type { SharePayload, ShareMoments } from "@/lib/api/share-card";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
-import { isSolTie, roundSolFigures } from "@/lib/content/sol-figures";
+import { formatSolGap, isSolTie, roundSolFigures } from "@/lib/content/sol-figures";
 import { formatDate, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 
 export type LineTone = "gain" | "loss" | "neutral";
@@ -233,7 +233,7 @@ function solLead(sol: ShareMoments["sol"], hideAmounts: boolean): Lead | null {
   if (isTie) return { moment: "sol", headline: "Even", label: "with just holding SOL over the same stretch" };
   if (gap < 0) return { moment: "sol", headline: "Behind SOL", label: "on the same stretch, against just holding it" };
   if (hideAmounts) return { moment: "sol", headline: "Ahead of SOL", label: "against just holding SOL over the same stretch" };
-  return { moment: "sol", headline: compactMoney(gap), label: "ahead of just holding SOL over the same stretch" };
+  return { moment: "sol", headline: formatSolGap(sol.yourResultUsd, sol.holdSolResultUsd), label: "ahead of just holding SOL over the same stretch" };
 }
 
 function percentileLead(payload: SharePayload, method: string | null): Lead | null {

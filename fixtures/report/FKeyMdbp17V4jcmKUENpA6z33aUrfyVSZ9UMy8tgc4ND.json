@@ -215,14 +215,6 @@
     "graveyard": [],
     "what-if": [
       {
-        "id": "cf-none",
-        "text": "No \"if only I had waited\" moments for you. Either you held, or your timing was clean.",
-        "tone": "warm",
-        "priority": 1,
-        "isFallback": false,
-        "pool": "counterfactual"
-      },
-      {
         "id": "pnl-lost-to-sol",
         "text": "Holding SOL and taking a walk would have earned $237.66 more. Annoying, and useful.",
         "tone": "roast",
@@ -233,9 +225,9 @@
     ],
     "percentile": [
       {
-        "id": "pct-top25-roast",
-        "text": "Top 18% for trading volume among the 300 wallets we sampled. The podium is close enough to wave at.",
-        "tone": "roast",
+        "id": "pct-top25",
+        "text": "Top 18% for trading volume among the 300 wallets we sampled. Comfortably ahead of the crowd.",
+        "tone": "warm",
         "priority": 2,
         "isFallback": false,
         "pool": "percentile"

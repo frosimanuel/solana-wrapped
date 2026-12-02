@@ -90,7 +90,7 @@ export function LoadingState({ counts, activeLine, percent, slow = false, sample
   return (
     <div role="status" aria-live="polite" className="flex flex-col gap-6">
       <Progress aria-label="Building your report" {...(percent === undefined ? {} : { value: percent })} />
-      <ul className="flex flex-col gap-3 text-md">
+      <ul className="flex flex-col gap-3 text-body">
         {LOADING_LINES.map((line, i) => {
           if (i === COMPARE_LINE_INDEX && !hasRealSample) return null;
           const key = LINE_COUNT_KEYS[i] ?? null;
@@ -168,7 +168,7 @@ export function ErrorState({ error, period, onAction, onExample, retryAfterSecon
   return (
     <div role="alert" className="m-settle flex flex-col items-start gap-4">
       <h2 className="font-display text-headline font-extrabold tracking-tight">{copy.title}</h2>
-      <p className="text-md text-text-2">{body}</p>
+      <p className="text-body text-text-2">{body}</p>
       <Button type="button" onClick={onAction} disabled={isWaiting}>
         {action}
       </Button>
@@ -201,12 +201,12 @@ export function StateScreen({ address, children }: StateScreenProps): React.JSX.
 }
 
 export function EmptyState({ text }: { readonly text: string }): React.JSX.Element {
-  return <p className="text-md text-text-2">{text}</p>;
+  return <p className="text-body text-text-2">{text}</p>;
 }
 
 function Notice({ children }: { readonly children: React.ReactNode }): React.JSX.Element {
   return (
-    <p role="note" className="rounded-tile border border-line bg-surface p-3 text-meta text-text-2">
+    <p role="note" className="border-t border-line pt-2 text-meta text-text-2">
       {children}
     </p>
   );

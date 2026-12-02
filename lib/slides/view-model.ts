@@ -1,10 +1,10 @@
 import { formatCount, formatDate, formatDuration, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 import { bestMoment, selectDeck } from "@/lib/content/select";
-import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures } from "@/lib/content/sol-figures";
+import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures, type SolDisplay } from "@/lib/content/sol-figures";
 import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
 import type { Provenance, Report } from "@/lib/report/types";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
-import { rankText, RESULT_LABEL, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_SOURCE } from "@/lib/slides/copy";
+import { rankText, RESULT_LABEL, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE } from "@/lib/slides/copy";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import type { SlideMetrics } from "@/lib/slides/metrics";
 
@@ -328,16 +328,16 @@ function solChangePct(s: NonNullable<SlideExtras["solStory"]>): number {
 
 const solMoney = formatSolMoney;
 
-function solSigned(value: number, cents: boolean): string {
+function solSigned(value: number, display: SolDisplay): string {
   const sign = value >= 0 ? "+" : "-";
-  return `${sign}${solMoney(value, cents)}`;
+  return `${sign}${solMoney(value, display)}`;
 }
 
 function solCard(s: NonNullable<SlideExtras["solStory"]>): SolCard {
   const figures = roundSolFigures(s.yourResultUsd, s.holdSolResultUsd);
   const diff = figures.diff;
   const gap = Math.abs(diff);
-  const gapText = solMoney(gap, figures.cents);
+  const gapText = solMoney(gap, figures.display);
   const ahead = diff >= 0;
   const directionWords = ahead ? "ahead of" : "behind";
   const pct = solChangePct(s);
@@ -360,10 +360,10 @@ function solCard(s: NonNullable<SlideExtras["solStory"]>): SolCard {
     holdLabel: "Held SOL, from each buy day",
     solRange: `${formatMoney(s.solFromUsd)} to ${formatMoney(s.solToUsd)}`,
     solChange: changeText,
-    yours: solSigned(figures.yours, figures.cents),
-    ifSol: solSigned(figures.held, figures.cents),
+    yours: solSigned(figures.yours, figures.display),
+    ifSol: solSigned(figures.held, figures.display),
     difference: `${gapText} ${directionWords} holding SOL`,
-    differenceSigned: diff === 0 ? solMoney(0, figures.cents) : solSigned(diff, figures.cents),
+    differenceSigned: diff === 0 ? solMoney(0, figures.display) : solSigned(diff, figures.display),
     sectionLabel: "Against just holding SOL",
     priceLine: `SOL went from ${formatMoney(s.solFromUsd)} to ${formatMoney(s.solToUsd)} (${changeText}) since you started.`,
     differenceAmount: gapText,
@@ -838,8 +838,9 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   if (first && itemKind) whatIfHeroText = whatIfHero(first, itemKind);
   else if (sol) whatIfHeroText = sol.hero;
   let whatIfSource: string | undefined;
-  if (itemKind === "missed") whatIfSource = `${WHAT_IF_SOURCE.missed} ${sol ? SOL_PROVENANCE_LINE + "." : ""}`.trim();
-  else if (itemKind === "dodged") whatIfSource = `${WHAT_IF_SOURCE.dodged} ${sol ? SOL_PROVENANCE_LINE + "." : ""}`.trim();
+  const pricesSentence = sol ? WHAT_IF_PRICES_WITH_SOL : WHAT_IF_PRICES;
+  if (itemKind === "missed") whatIfSource = `${WHAT_IF_SOURCE.missed} ${pricesSentence}`;
+  else if (itemKind === "dodged") whatIfSource = `${WHAT_IF_SOURCE.dodged} ${pricesSentence}`;
   else whatIfSource = `${SOL_PROVENANCE_LINE}. Your result is what you sold plus what you still hold.`;
   const solEntries: readonly DrawerEntry[] = sol
     ? [{ source: "coingecko", endpoint: "coins/solana/market_chart/range", method: SOL_PROVENANCE_LINE, window: "Jan 1 to today, UTC" }, ...baseEntries]

@@ -123,20 +123,6 @@
   --text-label--letter-spacing: 0.08em;
   --text-meta: 13px;
   --text-meta--line-height: 1.4;
-
-  /* Older size names, mapped onto the scale. */
-  --text-hero: 96px;
-  --text-hero--line-height: 0.9;
-  --text-xl: 40px;
-  --text-xl--line-height: 1;
-  --text-lg: 24px;
-  --text-lg--line-height: 1.2;
-  --text-md: 17px;
-  --text-md--line-height: 1.5;
-  --text-sm: 13px;
-  --text-sm--line-height: 1.4;
-  --text-xs: 12px;
-  --text-xs--line-height: 1.2;
 }
 
 @layer base {

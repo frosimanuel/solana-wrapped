@@ -37,7 +37,7 @@ export function TokenChip({ symbol, logoUrl, dead = false, className }: TokenChi
   const [failed, setFailed] = useState(false);
   const showLogo = typeof logoUrl === "string" && logoUrl !== "" && !failed;
   return (
-    <span className={cn("inline-flex items-center gap-2 text-md font-extrabold tracking-[-0.02em]", className)}>
+    <span className={cn("inline-flex items-center gap-2 text-body font-extrabold tracking-[-0.02em]", className)}>
       {showLogo ? (
         // eslint-disable-next-line @next/next/no-img-element -- remote token logos, explicit size, falls back on error
         <img src={logoUrl} alt="" width={LOGO_SIZE} height={LOGO_SIZE} className="size-6 object-cover" onError={() => setFailed(true)} />

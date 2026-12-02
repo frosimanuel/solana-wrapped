@@ -23,6 +23,7 @@ export function Landing(): React.JSX.Element {
       </header>
 
       <main id="main" className="flex flex-1 flex-col gap-4 pt-4 md:gap-6 md:pt-12">
+        {/* 128px on desktop: style.md lets the display size grow to 128px for a short display word ("Your Solana year."). */}
         <h1 className="pb-2 text-display font-extrabold md:text-[128px]">
           <span className="relative">Your Solana</span>{" "}
           <span className="bg-accent box-decoration-clone px-1">year.</span>

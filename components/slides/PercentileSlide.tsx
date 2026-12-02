@@ -31,7 +31,7 @@ export function PercentileSlide({ view }: { readonly view: View }): React.JSX.El
         <>
           <div className="flex flex-col gap-3">
             <HeroNumber value={d.heroRank} a11yLabel={`${d.heroRank} ${d.heroNote}`} tone="gain" count={false} />
-            <p className="text-md">{d.heroNote}</p>
+            <p className="text-body">{d.heroNote}</p>
           </div>
           <ul className="flex flex-col gap-5">
             {d.bars.map((bar, i) => {
@@ -42,7 +42,7 @@ export function PercentileSlide({ view }: { readonly view: View }): React.JSX.El
                 <li key={bar.key} className="flex flex-col gap-2">
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4">
                     <span className="text-label font-semibold tracking-[0.08em] uppercase">{bar.label}</span>
-                    <span className="text-right text-md font-semibold whitespace-nowrap tabular-nums">{bar.text}</span>
+                    <span className="text-right text-body font-semibold whitespace-nowrap tabular-nums">{bar.text}</span>
                   </div>
                   <div className="relative h-2 overflow-hidden bg-line" aria-hidden="true">
                     <div

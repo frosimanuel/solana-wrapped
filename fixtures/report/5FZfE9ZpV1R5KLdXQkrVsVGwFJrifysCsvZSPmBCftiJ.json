@@ -895,7 +895,7 @@
       },
       {
         "id": "pnl-beat-sol",
-        "text": "You beat plain old SOL by about $9K. Your trading earned its keep.",
+        "text": "You beat plain old SOL by about $8,959. Your trading earned its keep.",
         "tone": "warm",
         "priority": 2,
         "isFallback": false,

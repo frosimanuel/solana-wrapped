@@ -17,7 +17,7 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
     <SlideFrame view={{ ...view, punchlines: [] }}>
       {d && teaser ? (
         <>
-          <p className="text-[40px] leading-[1] font-extrabold tracking-[-0.03em]">
+          <p className="text-headline font-extrabold">
             {teaser.lead}
             {teaser.clause === "" ? null : <mark className="box-decoration-clone bg-accent px-0.5 text-ink">{teaser.clause}</mark>}
           </p>

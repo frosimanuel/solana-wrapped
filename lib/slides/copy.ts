@@ -79,9 +79,13 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
 
 /** What-if variants: the on-slide source line follows what the slide shows (D-018 for the SOL one). */
 export const WHAT_IF_SOURCE = {
-  missed: "Highest daily close in the 30 days after you sold. CoinGecko daily prices.",
-  dodged: "Lowest daily close in the 30 days after you sold. CoinGecko daily prices.",
+  missed: "Highest daily close in the 30 days after you sold.",
+  dodged: "Lowest daily close in the 30 days after you sold.",
 } as const;
+
+/** Price source sentence closing the what-if source line: said once, naming the SOL series only when the SOL comparison is on the slide. */
+export const WHAT_IF_PRICES = "CoinGecko daily prices.";
+export const WHAT_IF_PRICES_WITH_SOL = "Token and SOL/USD daily prices from CoinGecko.";
 
 /** Result label on the card (audit #29): the number must say what it is. */
 export const RESULT_LABEL = "Your 2026 result, sold plus still held";
@@ -112,7 +116,7 @@ export const LOADING_NOTE =
   "Busy wallets can take up to a minute. Your report is kept 7 days, a share link 90 days. No wallet connection is stored.";
 export const PARTIAL_NOTICE = "We priced the top {N} tokens. Smaller ones are left out of the dollar numbers.";
 export const SHARING_OFF_NOTICE =
-  "Sharing is off right now, so there is no link to copy. You can still download your card as an image.";
+  "Sharing is off right now, so there is no link to copy. Take a screenshot of this slide to keep it.";
 export const TRUNCATED_NOTICE = "This report covers Jan 1 to {date} only, because the wallet has a very long history.";
 
 export interface ErrorCopy {

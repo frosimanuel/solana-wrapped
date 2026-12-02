@@ -16,11 +16,11 @@ export function GraveyardSlide({ view }: { readonly view: View }): React.JSX.Ele
         <>
           <div className="flex flex-col gap-3">
             <HeroNumber value={d.hero} a11yLabel={`${d.hero} ${d.heroNote}`} tone={d.allAlive ? "neutral" : "grave"} accent />
-            <p className="text-md">{d.heroNote}</p>
+            <p className="text-body">{d.heroNote}</p>
           </div>
-          {d.sameDayLine ? <p className="text-md font-semibold">{d.sameDayLine}</p> : null}
+          {d.sameDayLine ? <p className="text-body font-semibold">{d.sameDayLine}</p> : null}
           {d.crossRefs.map((line) => (
-            <p key={line} className="text-md font-semibold">
+            <p key={line} className="text-body font-semibold">
               {line}
             </p>
           ))}

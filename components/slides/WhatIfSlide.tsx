@@ -27,7 +27,7 @@ function Item({ item, also }: { readonly item: WhatIfItem; readonly also?: strin
     <li className="flex flex-col border-t border-line py-1.5">
       <div className="flex items-baseline justify-between gap-4">
         <TokenChip symbol={item.token.symbol} mint={item.token.mint} logoUrl={item.token.logoUrl} />
-        {detail ? <p className="text-right text-md font-semibold">{detail}</p> : null}
+        {detail ? <p className="text-right text-body font-semibold">{detail}</p> : null}
       </div>
       <p className="text-meta text-text-2">{also ? `Sold ${item.soldOn}. Also sold: ${also}` : `Sold ${item.soldOn}`}</p>
     </li>
@@ -62,16 +62,13 @@ function DisplaySol({ sol }: { readonly sol: SolCard }): React.JSX.Element {
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <HeroNumber value={sol.differenceAmount} a11yLabel={sol.hero} tone={tone} signed={!sol.tie} accent={isAccent} count={false} />
-        <p className="text-md font-semibold">{sol.differenceCaption}</p>
+        <p className="text-body font-semibold">{sol.differenceCaption}</p>
       </div>
       <Spec>
         <Row label={sol.yoursLabel} value={sol.yours} />
         <Row label={sol.holdLabel} value={sol.ifSol} />
       </Spec>
-      <div className="flex flex-col gap-1">
-        <p className="text-meta text-text-2">{sol.priceLine}</p>
-        <p className="text-meta text-text-2">{sol.provenanceLine}</p>
-      </div>
+      <p className="text-meta text-text-2">{sol.priceLine}</p>
     </div>
   );
 }
@@ -102,10 +99,10 @@ export function WhatIfSlide({ view }: { readonly view: View }): React.JSX.Elemen
             <div className="flex flex-col gap-1">
               <p className="text-label font-semibold tracking-[0.08em] text-text-2 uppercase">{figure.caption}</p>
               <HeroNumber value={figure.value} a11yLabel={`${figure.caption}: ${figure.value}. ${d.hero}`} tone={figure.tone} count={false} />
-              <p className="text-md font-semibold">{d.hero}</p>
+              <p className="text-body font-semibold">{d.hero}</p>
             </div>
           ) : (
-            <p className="text-md font-semibold">{d.hero}</p>
+            <p className="text-body font-semibold">{d.hero}</p>
           )}
           {items.length > 0 ? (
             <ul className="flex flex-col border-b border-line">

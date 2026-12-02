@@ -102,7 +102,7 @@ describe("WhatIfSlide item row", () => {
     const view = whatIfView(true);
     const { container } = render(<WhatIfSlide view={view} />);
     const punchline = Array.from(container.querySelectorAll("p")).find((p) => view.punchlines.some((x) => x.text === p.textContent));
-    expect(punchline?.className).toContain("text-md");
+    expect(punchline?.className).toContain("text-body");
     expect(punchline?.className).not.toContain("text-lg");
   });
 });

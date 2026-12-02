@@ -176,7 +176,17 @@ function magnitudeOf(template: Template, ctx: PunchlineContext): number {
   return 0;
 }
 
+/** Rule 12: lines that say "nothing to regret" (cf-none). They step aside when the SOL comparison on the same slide says holding SOL would have earned more. */
+const NO_REGRET_IDS: readonly string[] = ["cf-none"];
+
+function contradictsSolComparison(template: Template, ctx: PunchlineContext): boolean {
+  if (!NO_REGRET_IDS.includes(template.id)) return false;
+  const vsSol = ctx.metrics["pnl.vsSolUsd"];
+  return typeof vsSol === "number" && vsSol < 0;
+}
+
 function isEligible(template: Template, ctx: PunchlineContext): boolean {
+  if (contradictsSolComparison(template, ctx)) return false;
   return evaluateWhen(template.when, ctx.metrics) === true;
 }
 

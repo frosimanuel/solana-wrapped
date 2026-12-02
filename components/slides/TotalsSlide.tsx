@@ -11,7 +11,7 @@ export function TotalsSlide({ view }: { readonly view: View }): React.JSX.Elemen
         <>
           <div className="flex flex-col gap-3">
             <HeroNumber value={d.tradeCount} a11yLabel={d.hero} />
-            <p className="text-md">{d.hero}</p>
+            <p className="text-body">{d.hero}</p>
           </div>
           <Spec>
             <Row label="Active days" value={d.activeDays} />
@@ -21,7 +21,7 @@ export function TotalsSlide({ view }: { readonly view: View }): React.JSX.Elemen
               <Row label="Top token" value={<TokenChip symbol={d.topToken.symbol} mint={d.topToken.mint} logoUrl={d.topToken.logoUrl} />} />
             ) : null}
           </Spec>
-          {d.busiestLine ? <p className="text-md">{d.busiestLine}</p> : null}
+          {d.busiestLine ? <p className="text-body">{d.busiestLine}</p> : null}
           {d.extraLines.map((line) => (
             <p key={line} className="text-meta text-text-2">
               {line}
