@@ -33,10 +33,12 @@ Ready when: `sampler-run-300` and `wallet-scout` have reported (see `docs/resear
       local overnight". The orchestrator never starts EC2 (D-025). The Orca runtime there did not answer on Dec 1
       night, and the AWS MCP connector needs a fresh sign-in in claude.ai connector settings if you want it used.
 - [ ] Confirm D-025: 300 wallets tonight at 3 requests per second, the full 1,000 by Dec 8.
-- [ ] Percentile top-up (D-036): the 300-wallet sample was about 75% bot dust, so production hides the rank until 100
-      wallets pass the new rule. About 373 candidates are already seeded and unprobed, about 4,500 to 8,000 CoinGecko
-      calls to probe and fetch them (under the 8,000 a day cap, 6,202 used on Dec 2). Say "top it up" (command in
-      `docs/research/sampler-run-300.md` once lane 22 lands) or leave the slide out of the submission.
+- [ ] Percentile top-up (D-036): the 300-wallet sample was about 80% bot dust (241 of 300 under $1 per trade), so the
+      rank hides until 100 wallets pass the new rule; 59 do today. Estimate: 41 more at about 105 calls each, roughly
+      4,300 CoinGecko calls (cap 8,000 a day, 6,202 used on Dec 2, so from Dec 3 00:00 UTC). The 373 unprobed
+      candidates would yield only about 42 at the observed rate, so it may stop short of 100 and need a second run with
+      more candidates. Say "top it up" (command in `docs/research/sampler-run-300.md`, D-036 section) or leave the
+      slide out of the submission.
 - [ ] Which wallet to feature on the landing and in the video: one of your own (public data), or a stranger's public
       wallet shown by short address only, from the wallet-scout shortlist. Includes permission to keep showing
       `28K7…RV8K` as a demo wallet.
