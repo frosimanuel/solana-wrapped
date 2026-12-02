@@ -66,7 +66,7 @@ Quality gates (on the final commit, each reported with `pwd` and branch of the s
 - [ ] `pnpm test` exit 0, with per-suite count diff against the Dec 1 baseline (51 tests scaffold, 59
       after wallet connect) showing no suite lost tests.
 - [ ] `pnpm lint` exit 0.
-- [x] `pnpm build` exit 0. Checked 2026-12-02 in `/Users/cube/casa/solana-wrapped`, branch `main` at `97d75f3` plus uncommitted changes from other lanes, under `lockf`: exit 0 (and `judge-first-run` got exit 0 in a clean clone at `57ccb50`).
+- [x] `pnpm build` exit 0. Checked 2026-12-02 in `/Users/cube/casa/solana-wrapped`, branch `main` at `8199f36` plus uncommitted changes from other lanes, under `lockf`: exit 0 (and `judge-first-run` got exit 0 in a clean clone at `57ccb50`).
 - [ ] `pnpm smoke` with `SMOKE_LIVE=1` passes on 3 wallets including cube's own (two baked wallets done, `7c25d6a`).
 - [~] Production smoke against the Vercel URL: paste, step loop, report, share, OG fetch. First run 8 of 8 (`8c8cdbc`, `scripts/smoke-prod.ts`); re-run after the security redeploy in progress (`deploy-env`).
 - [~] The README run-through succeeds from a clean clone, by an agent that has not seen the repo (H, G). README claims checked against the code `28f5774`; judge walk-through in progress (`judge-review`).
