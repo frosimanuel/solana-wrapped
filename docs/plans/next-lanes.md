@@ -268,6 +268,25 @@ sonnet
 
 ## Lane 6: `bake-demo-wallets`
 
+**Update (Opus orchestrator, after `46a93eb`).** The scout now measures a miss with the engine's own
+`computeCounterfactuals` (D-030 2), and three wallets are engine-confirmed (`docs/research/wallet-scout.md`,
+evidence in `data/cache/scout/anchored.json`):
+- `5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ`: mihao, sold 11-10, 12.2x, $9,672 missed, 3 qualifying sells. Lead
+  candidate.
+- `ESzv76MdjyiaNikq9trqoP2VxyDSxJKxuhL21vKuUWs5`: SIDOOR, sold 11-22, 3.93x.
+- `DM5CjwMfJoqtbFC459uFXf5dVHJNhMT977dniEZ94fWq`: SI, sold 09-30, 9.16x, $9,986, but 32 qualifying sells over 11
+  mints, which may be a bot.
+Fk42 is no longer a gate; it stays an optional extra once its 11-26 sells are 7 days old.
+
+Before baking a candidate, run a bot check from its own events: trades per active day and the share of
+sub-minute round trips. Skip a wallet that reads as automated, and say why. The baked lead wallet must show its miss
+on the what-if slide after the bake, through the engine (`chooseMints` fix `5149fb1` included), not from the scout.
+
+Re-bake FKey and 28K too, so punchlines and `bestMoment` are re-picked against the real 300-wallet ranks
+(`a75481d` refreshed only the percentile section offline). Budget for the lane: at most 1,500 CoinGecko calls and
+300 Helius calls. Stop and report if a bake would exceed it.
+
+
 ### Goal
 Bake the wallet-scout shortlist so at least one production demo wallet shows a real counterfactual (missed or
 dodged), and make the committed fixtures honest. Run `pnpm demo:bake` for FKey, 28K and the shortlisted wallets
