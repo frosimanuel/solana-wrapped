@@ -101,9 +101,14 @@ describe("selectForSlide", () => {
   });
 
   it("drops a template whose metric is missing instead of softening it", () => {
+    // D-023: the trades slide has no generic filler (screens.md section 1, a slide without data is skipped).
     const r = selectForSlide("trades", ctx({ metrics: { "totals.swaps": 12 } }), { catalog });
-    expect(r[0]?.isFallback).toBe(true);
-    expect(r[0]?.id.startsWith("fb-biggest-loss-")).toBe(true);
+    expect(r).toEqual([]);
+    // A slide that does keep a fallback shows the neutral fallback, never a softened template.
+    const t = selectForSlide("totals", ctx({ metrics: {} }), { catalog });
+    expect(t).toHaveLength(1);
+    expect(t[0]?.isFallback).toBe(true);
+    expect(t[0]?.id.startsWith("fb-totals-")).toBe(true);
   });
 
   it("falls back by hash(address) mod 6, stable per wallet, with only {period} as placeholder", () => {
@@ -121,27 +126,31 @@ describe("selectForSlide", () => {
   });
 
   it("avoidTone with nothing else eligible gives a neutral fallback", () => {
-    const r = selectForSlide("graveyard", ctx(), { catalog, avoidTone: "neutral" });
+    const warmOnly: Catalog = { ...catalog, templates: catalog.templates.filter((t) => t.pool !== "totals" || t.tone === "warm") };
+    const r = selectForSlide("totals", ctx(), { catalog: warmOnly, avoidTone: "warm" });
+    expect(r).toHaveLength(1);
     expect(r[0]?.isFallback).toBe(true);
+    expect(r[0]?.tone).toBe("neutral");
+    // Slides without a fallback render nothing instead (D-023, skipped not filled).
+    expect(selectForSlide("graveyard", ctx(), { catalog, avoidTone: "neutral" })).toEqual([]);
   });
 
-  it("returns two lines for airdrops-and-fees, one per pool", () => {
+  it("no slide selects airdrops or sol-fees templates (cut to lines on the numbers slide, D-023, screens.md section 2)", () => {
     const cat: Catalog = {
       templates: [
-        { id: "a1", pool: "airdrops", when: "airdrops.count >= 1", text: "Air {airdropCount}", priority: 1, tone: "neutral" },
-        { id: "f1", pool: "sol-fees", when: "fees.usd < 10", text: "Fee {fees}", priority: 1, tone: "warm" },
+        { id: "a1", pool: "airdrops", when: "airdrops.count >= 1", text: "Air {airdropCount}", priority: 3, tone: "neutral" },
+        { id: "f1", pool: "sol-fees", when: "fees.usd < 10", text: "Fee {fees}", priority: 3, tone: "warm" },
       ],
       fallbacks: [
-        ...[1, 2, 3, 4, 5, 6].map((i) => ({ id: `fb-airdrops-${i}`, pool: "airdrops", text: "FBA" })),
-        ...[1, 2, 3, 4, 5, 6].map((i) => ({ id: `fb-sol-fees-${i}`, pool: "sol-fees", text: "FBF" })),
+        ...[1, 2, 3, 4, 5, 6].map((i) => ({ id: `fb-totals-${i}`, pool: "totals", text: "FBT" })),
       ],
     };
-    const r = selectForSlide(
-      "totals",
-      ctx({ metrics: { "airdrops.count": 3, "fees.usd": 5 }, fields: { airdropCount: 3, fees: 5 } }),
-      { catalog: cat },
-    );
-    expect(r.map((x) => x.id)).toEqual(["a1", "f1"]);
+    const c = ctx({ metrics: { "airdrops.count": 3, "fees.usd": 5 }, fields: { airdropCount: 3, fees: 5 } });
+    for (const slide of ["intro", "totals", "trades", "graveyard", "what-if", "percentile", "card"] as const) {
+      const ids = selectForSlide(slide, c, { catalog: cat }).map((x) => x.id);
+      expect(ids).not.toContain("a1");
+      expect(ids).not.toContain("f1");
+    }
   });
 
   it("has no punchline for intro and card without a pool match", () => {

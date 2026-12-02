@@ -20,7 +20,7 @@ describe("parsePunchlines", () => {
       id: "pnl-break-even",
       pool: "pnl",
       when: "abs(pnl.totalUsd) < 25 && totals.swaps >= 5",
-      text: "{swaps} trades and the scoreboard says zero. You finished almost exactly even, which takes real effort.",
+      text: "{swaps} trades and the scoreboard says zero. Finishing dead even takes effort.",
       priority: 2,
       tone: "roast",
     });
