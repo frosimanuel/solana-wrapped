@@ -30,6 +30,16 @@ export function ProvenanceDrawer({ title, provenance, open, onOpenChange }: Prov
             </li>
           ))}
         </ul>
+        {provenance.notes !== undefined && provenance.notes.length > 0 ? (
+          <div className="flex flex-col gap-2">
+            <p className="text-label font-semibold tracking-[0.08em] uppercase">What to keep in mind</p>
+            <ul className="flex list-disc flex-col gap-2 pl-5 text-meta">
+              {provenance.notes.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </SheetContent>
     </Sheet>
   );

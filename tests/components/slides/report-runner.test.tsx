@@ -40,6 +40,16 @@ describe("ReportRunner", () => {
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain("found 321 so far"));
   });
 
+  it("shows the comparison line with the real sample size, and leaves it out when none is given", async () => {
+    runReportJob.mockImplementation(async () => new Promise<PollOutcome>(() => {}));
+    const { unmount } = render(<ReportRunner address={ADDRESS} sampleWallets={300} />);
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Comparing you with 300 wallets"));
+    unmount();
+    render(<ReportRunner address={ADDRESS} />);
+    await waitFor(() => expect(screen.getByRole("status")).toBeTruthy());
+    expect(screen.getByRole("status").textContent).not.toContain("Comparing you");
+  });
+
   it("shows the taking-longer note when progress says slow", async () => {
     runReportJob.mockImplementation(async ({ onProgress }) => {
       onProgress?.({ jobId: "j", current: "price", done: 3, total: 6, counts: {}, slow: true });

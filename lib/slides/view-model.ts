@@ -2,6 +2,7 @@ import { formatCount, formatDate, formatDuration, formatMoney, formatMultiple, t
 import { bestMoment, selectDeck } from "@/lib/content/select";
 import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
 import type { Provenance, Report } from "@/lib/report/types";
+import { caveatsFor } from "@/lib/report/percentile/provenance";
 import { rankText, RESULT_LABEL, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_SOURCE } from "@/lib/slides/copy";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import type { SlideMetrics } from "@/lib/slides/metrics";
@@ -42,6 +43,8 @@ export interface ProvenanceView {
   /** The two-sentence "How we computed this" text from slides-copy.md. */
   readonly summary: string;
   readonly entries: readonly DrawerEntry[];
+  /** Plain-language limits of the data on this slide, shown under the sources. */
+  readonly notes?: readonly string[];
 }
 
 interface Common<K extends SlideKey> {
@@ -173,13 +176,13 @@ export interface PercentileBar {
 
 export type PercentileSlide = Common<"percentile"> & {
   readonly data: {
-    /** "Top 12%" at 25% or better, else "More than 35 of every 100". */
+    /** "Top 12%" at 25% or better, else "Ahead of 35%". */
     readonly heroRank: string;
     readonly heroNote: string;
     readonly topPct: number;
     readonly metricLabel: string;
     readonly bars: readonly PercentileBar[];
-    /** "20 wallets sampled on December 1 from Solana trading pools, measured like yours." */
+    /** "Ranked against 300 Solana wallets we sampled on December 2 from CoinGecko pool trades." */
     readonly sampleLine: string;
   } | null;
 };
@@ -828,24 +831,27 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
 
   // 6. How you compare
   const collectedAt = extras?.percentileCollectedAt ?? pctRaw?.collectedAt;
-  const sampleLine =
-    pctSection === undefined
-      ? ""
-      : `${plural(pctSection.sampleSize, "wallet", "wallets")} sampled${collectedAt ? ` on ${date(collectedAt)}` : ""} from Solana trading pools, measured like yours.`;
+  const isPlaceholderSample = pctSection?.placeholder === true || pctSection?.method === "placeholder";
+  let sampleLine = "";
+  if (pctSection !== undefined && isPlaceholderSample) {
+    sampleLine = `Placeholder: ${formatCount(pctSection.sampleSize)} invented wallets, not real data.`;
+  } else if (pctSection !== undefined) {
+    sampleLine = SLIDE_COPY.percentile.source
+      .replace("{N}", formatCount(pctSection.sampleSize))
+      .replace("{date}", collectedAt ? date(collectedAt) : "an earlier day");
+  }
   let heroRank = "";
   let heroNote = "";
   if (topPctInfo) {
     const isTop = topPctInfo.value <= TOP_PHRASE_MAX;
     heroRank = rankText(topPctInfo.value);
-    heroNote = isTop ? `for ${topPctInfo.label}, among the wallets we sampled` : `wallets we sampled, for ${topPctInfo.label}`;
+    heroNote = isTop ? `for ${topPctInfo.label}, among the wallets we sampled` : `of the wallets we sampled, for ${topPctInfo.label}`;
   }
+  const percentileCommon = common("percentile", entriesFrom(pctSection?.provenance), pctSection !== undefined && topPctInfo !== null, sampleLine === "" ? undefined : sampleLine);
+  const percentileNotes = pctSection === undefined ? [] : caveatsFor(pctSection.method ?? "", pctSection.sampleSize);
   const percentileSlide: PercentileSlide = {
-    ...common(
-      "percentile",
-      entriesFrom(pctSection?.provenance),
-      pctSection !== undefined && topPctInfo !== null,
-      SLIDE_COPY.percentile.source.replace("{N}", pctSection ? formatCount(pctSection.sampleSize) : "").replace("{date}", collectedAt ? date(collectedAt) : "an earlier day"),
-    ),
+    ...percentileCommon,
+    provenance: percentileNotes.length > 0 ? { ...percentileCommon.provenance, notes: percentileNotes } : percentileCommon.provenance,
     data:
       pctSection && topPctInfo
         ? { heroRank, heroNote, topPct: topPctInfo.value, metricLabel: topPctInfo.label, bars, sampleLine }

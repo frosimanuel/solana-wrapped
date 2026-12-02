@@ -3,6 +3,7 @@ import { Deck } from "@/components/slides/Deck";
 import { ReportRunner } from "@/components/slides/ReportRunner";
 import demoExtras from "@/fixtures/report/demo-extras.json";
 import demoReport from "@/fixtures/report/demo-report.json";
+import { realSampleProvenance } from "@/lib/report/percentile/provenance";
 import { reportSchema } from "@/lib/report/types";
 import { fontVariables } from "@/lib/slides/fonts";
 import { slideExtrasSchema } from "@/lib/slides/extras";
@@ -35,7 +36,7 @@ export default async function WalletPage({ params, searchParams }: PageProps): P
 
   return (
     <main id="main" className={`${fontVariables} flex flex-1 flex-col font-sans`}>
-      <ReportRunner address={address} />
+      <ReportRunner address={address} sampleWallets={realSampleProvenance()?.n} />
     </main>
   );
 }

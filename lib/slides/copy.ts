@@ -64,7 +64,7 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
     drawer:
       "We sampled active wallets from popular Solana trading pools on the date shown and measured each one the same way as yours. The full list and method are in the open-source repo. Profit only counts trades we could price.",
     empty: "We could not rank this wallet yet: too few trades to compare fairly.",
-    source: "{N} wallets sampled on {date} from Solana trading pools, measured like yours.",
+    source: "Ranked against {N} Solana wallets we sampled on {date} from CoinGecko pool trades.",
   },
   card: {
     label: "Your card",
@@ -86,16 +86,18 @@ export const WHAT_IF_SOURCE = {
 /** Result label on the card (audit #29): the number must say what it is. */
 export const RESULT_LABEL = "Your 2026 result, sold plus still held";
 
-/** D-018: provenance line shown with the "if you had held SOL" comparison. */
 /** Rank is phrased "Top X%" only up to this X; above it a "top" would read as praise for a low rank. */
 export const TOP_PHRASE_MAX = 25;
 
-/** One plain phrasing for a rank. "Top X%" only where X is a real compliment, otherwise how many wallets you beat. */
+/** One plain phrasing for a rank, short enough for one line at 375px. "Top X%" only where X is a real compliment, otherwise the share of wallets you are ahead of. */
 export function rankText(topPct: number): string {
   if (topPct <= TOP_PHRASE_MAX) return `Top ${topPct}%`;
-  return `More than ${100 - topPct} of every 100`;
+  const ahead = 100 - topPct;
+  if (ahead < 1) return "Ahead of under 1%";
+  return `Ahead of ${ahead}%`;
 }
 
+/** D-018: provenance line shown with the "if you had held SOL" comparison. */
 export const SOL_PROVENANCE_LINE = "SOL/USD daily prices from CoinGecko";
 
 export const LOADING_LINES: readonly string[] = [

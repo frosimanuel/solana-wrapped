@@ -55,16 +55,16 @@
       "provenance": {
         "source": "coingecko",
         "endpoint": "data/percentile-sample.json",
-        "method": "ranked against 20 wallets (placeholder)",
+        "method": "ranked against 300 wallets (coingecko-wallet-trades-v1)",
         "window": "Jan 1 2026 to 2026-12-02"
       },
-      "metric": "Tokens traded",
-      "percentile": 35,
-      "sampleSize": 20,
-      "method": "placeholder",
-      "placeholder": true,
+      "metric": "Volume",
+      "percentile": 83.66666666666667,
+      "sampleSize": 300,
+      "method": "coingecko-wallet-trades-v1",
+      "placeholder": false,
       "hidden": false,
-      "collectedAt": "2026-12-01T00:00:00Z"
+      "collectedAt": "2026-12-02"
     }
   ],
   "extras": {
@@ -180,18 +180,18 @@
     "percentileBars": [
       {
         "key": "trades",
-        "topPct": 70
+        "topPct": 99
       },
       {
         "key": "volume",
-        "topPct": 70
+        "topPct": 16
       },
       {
         "key": "tokens",
-        "topPct": 65
+        "topPct": 96
       }
     ],
-    "percentileCollectedAt": "2026-12-01",
+    "percentileCollectedAt": "2026-12-02",
     "fees": {
       "usd": 0.3547878972966217,
       "sol": 0.004626243,
@@ -234,8 +234,8 @@
     "graveyard.deadCount": 5,
     "graveyard.touched": 12,
     "graveyard.deadShare": 0.4166666666666667,
-    "percentile.bestTopPct": 65,
-    "percentile.tokens.topPct": 65
+    "percentile.bestTopPct": 16,
+    "percentile.tokens.topPct": 96
   },
   "punchlines": {
     "intro": [],

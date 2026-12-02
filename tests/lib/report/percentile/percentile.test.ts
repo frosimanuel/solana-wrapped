@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   describePercentile,
@@ -64,15 +63,15 @@ describe("sample schema, loader and ranking", () => {
     expect(parseSample({ ...sampleOf(3), sampleSize: 99 }).ok).toBe(false);
   });
 
-  it("loads the committed placeholder: 20 values per metric, method placeholder", () => {
+  it("loads the committed real sample: 300 wallets, deadTokenPct for 296 of them", () => {
     const r = loadSample();
     expect(r.available).toBe(true);
     if (!r.available) return;
-    expect(r.sample.method).toBe("placeholder");
-    expect(r.sample.metrics.trades).toHaveLength(20);
-    expect(r.sample.metrics.distinctTokens).toHaveLength(20);
-    expect(r.sample.metrics.volumeUsd).toHaveLength(20);
-    expect(r.sample.metrics.deadTokenPct).toHaveLength(20);
+    expect(r.sample.method).toBe("coingecko-wallet-trades-v1");
+    expect(r.sample.metrics.trades).toHaveLength(300);
+    expect(r.sample.metrics.distinctTokens).toHaveLength(300);
+    expect(r.sample.metrics.volumeUsd).toHaveLength(300);
+    expect(r.sample.metrics.deadTokenPct).toHaveLength(296);
   });
 
   it("a missing or unparseable file is unavailable, with a reason and no number", () => {
@@ -87,8 +86,7 @@ describe("sample schema, loader and ranking", () => {
     expect(small.shown).toBe(false);
     const big = rankAgainstSample(sampleOf(120), "trades", 60);
     expect(big.shown).toBe(true);
-    const placeholder = JSON.parse(readFileSync("data/percentile-sample.json", "utf8"));
-    const ph = rankAgainstSample(parseSample(placeholder).ok ? (placeholder as PercentileSample) : sampleOf(1), "trades", 10);
+    const ph = rankAgainstSample(sampleOf(20, "placeholder"), "trades", 10);
     expect(ph.shown).toBe(true);
     if (ph.shown) expect(ph.placeholder).toBe(true);
   });

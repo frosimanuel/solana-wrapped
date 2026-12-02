@@ -72,7 +72,7 @@ describe("Deck (demo wallet)", () => {
 
   it("percentile rows never read 'Top N%' for a rank above the threshold", () => {
     renderAt("percentile");
-    const texts = screen.getAllByText(/^(Top \d+%|More than \d+ of every 100)$/).map((el) => el.textContent ?? "");
+    const texts = screen.getAllByText(/^(Top \d+%|Ahead of (under )?\d+%)$/).map((el) => el.textContent ?? "");
     for (const t of texts) {
       const m = /^Top (\d+)%$/.exec(t);
       if (m) expect(Number(m[1])).toBeLessThanOrEqual(25);

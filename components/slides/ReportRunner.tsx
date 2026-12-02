@@ -34,7 +34,13 @@ function toLoading(p: PollProgress): Phase {
   return { kind: "loading", counts: p.counts, activeLine, percent, slow: p.slow };
 }
 
-export function ReportRunner({ address }: { readonly address: string }): React.JSX.Element {
+export interface ReportRunnerProps {
+  readonly address: string;
+  /** Size of the real wallet sample, passed by the server page only when it is not a placeholder. */
+  readonly sampleWallets?: number | undefined;
+}
+
+export function ReportRunner({ address, sampleWallets }: ReportRunnerProps): React.JSX.Element {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>(INITIAL);
   const jobIdRef = useRef<string | null>(null);
@@ -144,6 +150,7 @@ export function ReportRunner({ address }: { readonly address: string }): React.J
         slow={phase.slow}
         {...(phase.activeLine === undefined ? {} : { activeLine: phase.activeLine })}
         {...(phase.percent === undefined ? {} : { percent: phase.percent })}
+        {...(sampleWallets === undefined ? {} : { sampleWallets })}
       />
     );
 

@@ -150,17 +150,18 @@ describe("toSlideViewModel (FKey wallet)", () => {
         expect(sol?.holdLabel).toContain("each buy day");
   });
 
-  it("percentile rows say 'More than N of every 100' unless the rank is a real compliment", () => {
+  it("percentile rows say 'Ahead of N%' unless the rank is a real compliment", () => {
     const p = percentileData(vm);
-    expect(p.bars.map((b) => b.text)).toEqual(["More than 5 of every 100", "More than 20 of every 100", "More than 17 of every 100"]);
+    expect(p.bars.map((b) => b.text)).toEqual(["Ahead of under 1%", "Top 18%", "Ahead of 3%"]);
   });
 
   it("rankText keeps 'Top X%' only up to TOP_PHRASE_MAX", () => {
     expect(TOP_PHRASE_MAX).toBe(25);
     expect(rankText(8)).toBe("Top 8%");
     expect(rankText(25)).toBe("Top 25%");
-    expect(rankText(26)).toBe("More than 74 of every 100");
-    expect(rankText(95)).toBe("More than 5 of every 100");
+    expect(rankText(26)).toBe("Ahead of 74%");
+    expect(rankText(95)).toBe("Ahead of 5%");
+    expect(rankText(100)).toBe("Ahead of under 1%");
   });
 
   it("what-if lists the dodged tokens, biggest saving first", () => {
@@ -172,13 +173,22 @@ describe("toSlideViewModel (FKey wallet)", () => {
     expect(w.hero).toBe("You sold ÜBERCAT before it stopped trading.");
   });
 
-  it("percentile is shown outside production even though the sample is a placeholder", () => {
+  it("percentile is ranked against the real 300-wallet sample, with N and the date from the report", () => {
     const p = percentileData(vm);
-    expect(p.topPct).toBe(80);
+    expect(p.topPct).toBe(18);
     expect(p.metricLabel).toBe("trading volume");
-    expect(p.heroRank).toBe("More than 20 of every 100");
-    expect(p.bars.map((b) => [b.key, b.topPct])).toEqual([["trades", 95], ["volume", 80], ["tokens", 83]]);
-    expect(p.sampleLine).toBe("20 wallets sampled on December 1 from Solana trading pools, measured like yours.");
+    expect(p.heroRank).toBe("Top 18%");
+    expect(p.bars.map((b) => [b.key, b.topPct])).toEqual([["trades", 100], ["volume", 18], ["tokens", 97]]);
+    expect(p.sampleLine).toBe("Ranked against 300 Solana wallets we sampled on December 2 from CoinGecko pool trades.");
+    const slide = vm.slides.find((s) => s.key === "percentile");
+    expect(slide?.source).toContain(p.sampleLine);
+  });
+
+  it("percentile drawer lists the sample's caveats in plain words, undercount and overstatement included", () => {
+    const slide = vm.slides.find((s) => s.key === "percentile");
+    const notes = (slide?.provenance.notes ?? []).join(" ");
+    expect(notes).toMatch(/undercounted/);
+    expect(notes).toMatch(/overstated/);
   });
 
   it("card carries the labelled result and chips", () => {
@@ -187,6 +197,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
     expect(c.chips).toEqual([
       { key: "trades", text: "14 trades" },
       { key: "dead", text: "3 dead tokens" },
+      { key: "rank", text: "Top 18% of 300 sampled wallets" },
     ]);
     expect(c.shortAddress).toBe("FKey...c4ND");
   });
@@ -196,7 +207,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
     expect(vm.metrics["graveyard.deadCount"]).toBe(3);
     expect(vm.metrics["graveyard.touched"]).toBe(6);
     expect(vm.metrics["loss.usd"]).toBeCloseTo(59.089, 3);
-    expect(vm.metrics["percentile.bestTopPct"]).toBe(80);
+    expect(vm.metrics["percentile.bestTopPct"]).toBe(18);
   });
 
   it("carries provenance from the report sections", () => {
@@ -256,38 +267,65 @@ describe("toSlideViewModel (28K wallet)", () => {
     expect(w.hero).toBe("You sold TARD before it fell 78%.");
   });
 
-  it("percentile shows the best bar: tokens, top 65%", () => {
+  it("percentile shows the best bar: volume, top 16%", () => {
     const p = percentileData(vm);
-    expect(p.topPct).toBe(65);
-    expect(p.heroRank).toBe("More than 35 of every 100");
+    expect(p.topPct).toBe(16);
+    expect(p.heroRank).toBe("Top 16%");
   });
 
   it("card has a gain of $157 and the dead-token chip", () => {
     const c = cardData(vm);
     expect(c.result).toMatchObject({ value: "+$157", isGain: true });
-    expect(c.chips.map((x) => x.text)).toEqual(["35 trades", "5 dead tokens"]);
+    expect(c.chips.map((x) => x.text)).toEqual(["35 trades", "5 dead tokens", "Top 16% of 300 sampled wallets"]);
   });
 });
 
+// A placeholder-method copy of the FKey report: what a stale bake from the 20-wallet placeholder looks like.
+function asPlaceholder(report: Report): Report {
+  const sections = report.sections.map((s) =>
+    s.kind === "percentile" ? { ...s, method: "placeholder", placeholder: true, sampleSize: 20 } : s,
+  );
+  return { ...report, sections };
+}
+
 describe("percentile placeholder in production (D-014)", () => {
+  const placeholderFkey = asPlaceholder(fkey);
+
   it("the view model drops the percentile slide and its metric when NODE_ENV is production", () => {
     vi.stubEnv("NODE_ENV", "production");
-    const vm = toSlideViewModel(fkey);
+    const vm = toSlideViewModel(placeholderFkey);
     expect(keys(vm)).toEqual(["intro", "totals", "trades", "graveyard", "what-if", "card"]);
     expect(vm.metrics["percentile.bestTopPct"]).toBeUndefined();
     expect(JSON.stringify(vm)).not.toContain("sampled");
   });
 
-  it("hideUnrealPercentile hides the section and clears the bars, so the slide is absent", () => {
-    const hidden = hideUnrealPercentile(fkey, { NODE_ENV: "production" });
+  it("a placeholder never claims a real sample on the slide", () => {
+    const p = percentileData(toSlideViewModel(placeholderFkey));
+    expect(p.sampleLine).toBe("Placeholder: 20 invented wallets, not real data.");
+    const slide = toSlideViewModel(placeholderFkey).slides.find((s) => s.key === "percentile");
+    expect(slide?.provenance.notes).toBeUndefined();
+  });
+
+  it("the real sample stays visible in production", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const vm = toSlideViewModel(fkey);
+    expect(keys(vm)).toEqual(SLIDE_ORDER);
+  });
+
+  it("hideUnrealPercentile hides a placeholder section and clears the bars, so the slide is absent", () => {
+    const hidden = hideUnrealPercentile(placeholderFkey, { NODE_ENV: "production" });
     const section = hidden.sections.find((s) => s.kind === "percentile");
     expect(section?.kind === "percentile" && section.hidden).toBe(true);
     expect(hidden.extras?.percentileBars).toEqual([]);
     expect(keys(toSlideViewModel(hidden))).not.toContain("percentile");
   });
 
+  it("hideUnrealPercentile leaves the real sample alone", () => {
+    expect(hideUnrealPercentile(fkey, { NODE_ENV: "production" })).toBe(fkey);
+  });
+
   it("outside production the report is untouched", () => {
-    expect(hideUnrealPercentile(fkey, { NODE_ENV: "development" })).toBe(fkey);
+    expect(hideUnrealPercentile(placeholderFkey, { NODE_ENV: "development" })).toBe(placeholderFkey);
   });
 });
 

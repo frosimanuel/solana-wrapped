@@ -40,9 +40,9 @@ export function PercentileSlide({ view }: { readonly view: View }): React.JSX.El
               const delay = FILL_START_MS + i * FILL_STEP_MS;
               return (
                 <li key={bar.key} className="flex flex-col gap-2">
-                  <div className="flex items-baseline justify-between gap-4">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4">
                     <span className="text-label font-semibold tracking-[0.08em] uppercase">{bar.label}</span>
-                    <span className="text-md font-semibold tabular-nums">{bar.text}</span>
+                    <span className="text-right text-md font-semibold whitespace-nowrap tabular-nums">{bar.text}</span>
                   </div>
                   <div className="relative h-2 overflow-hidden bg-line" aria-hidden="true">
                     <div
