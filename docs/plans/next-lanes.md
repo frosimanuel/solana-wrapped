@@ -1,0 +1,474 @@
+# Next lanes, from 2026-12-02 02:05 UTC
+
+Written by `state-review` (see `docs/research/state-review.md`). Twelve subagent briefs in dependency order, ready to
+paste. Owned paths are disjoint across all twelve. Anything a lane needs from cube points at
+`docs/WAITING-ON-CUBE.md`; lanes never ask cube directly.
+
+Lanes still in flight at handover (do not double-assign their files): `wallet-scout` (`scripts/scout-wallets.ts`,
+`tests/scripts/scout-wallets.test.ts`), `sampler-run-300`, `why-both-live` (`docs/research/why-both.md`),
+`readme-refresh` (`README.md`), `slide-model-7`, `card-reskin`, `a11y-parts`. Wait for each one's commit before
+starting the lane below that owns the same file.
+
+Orchestrator steps between lanes (not lanes): push `main` after lane 1 is green; set Vercel env vars named in a
+lane's report; tick the finish map with the commit hash after an independent check.
+
+| # | Lane | Starts when | Model |
+|---|---|---|---|
+| 1 | `gates-head` | now | sonnet |
+| 2 | `prod-honesty` | the push from lane 1 is Ready on Vercel | sonnet |
+| 3 | `deck-visual-pass` | `slide-model-7`, `card-reskin`, `a11y-parts` committed | sonnet |
+| 4 | `why-both-cost` | `why-both-live` committed | sonnet |
+| 5 | `percentile-swap` | `sampler-run-300` reported with an artifact | sonnet |
+| 6 | `bake-demo-wallets` | lane 5 landed and `wallet-scout` committed | sonnet |
+| 7 | `docs-reconcile` | now | haiku |
+| 8 | `readme-screens` | Dec 7, lanes 3 and 6 deployed, `readme-refresh` committed | sonnet |
+| 9 | `freeze-review` | Dec 11, after the freeze re-bake | opus |
+| 10 | `video-rehearsal` | Dec 12 | sonnet |
+| 11 | `video-record` | Dec 13 | sonnet |
+| 12 | `final-scan` | Dec 14, on the commit that will be submitted | sonnet |
+
+---
+
+## Lane 1: `gates-head`
+
+### Goal
+Prove that `main` at HEAD is green so the orchestrator can push it. Production is 21 commits behind and still shows
+the placeholder percentile and the synthetic demo link (state-review (c)1); every fix exists only locally. Run all
+four gates on HEAD, compare per-suite test counts against `docs/research/test-audit.md` (640 tests at `252211c`), and
+list any suite that lost tests. Do not fix code: if a gate fails, report the failing file and the first error.
+
+### Read first
+`CLAUDE.md`, `docs/research/test-audit.md`, `docs/research/state-review.md` sections (b) and (c).
+
+### Owned paths
+`docs/research/gates-log.md` (append a dated section).
+
+### Rules
+- Never commit API keys. Load keys with `set -a; source .env; set +a` and never print them, never echo a URL that carries one.
+- Never run git checkout, restore, mv, stash, reset or rebase.
+- Commit only your owned paths with `git add <paths>`, never `-A` or `.`. Never push (the orchestrator pushes after its own gates).
+- No dev server, watcher or emulator left running when you report.
+- Heavy commands (tsc, full vitest, next build, repo-wide eslint) run under `lockf -k /tmp/orca-heavy.lock`.
+- No em dashes, no nested ternaries, English only. Files outside Owned paths are read-only; if you need one, stop and report.
+
+### Gates
+In `/Users/cube/casa/solana-wrapped`, print `pwd` and `git branch --show-current`, then separately, each with its
+own `echo $?`: `lockf -k /tmp/orca-heavy.lock pnpm typecheck`, `lockf -k /tmp/orca-heavy.lock pnpm test`,
+`lockf -k /tmp/orca-heavy.lock pnpm lint`, `lockf -k /tmp/orca-heavy.lock pnpm build`. Delete `.next` afterwards.
+
+### Report format
+Under 250 words: HEAD hash, each gate's exit code with pwd and branch, test total and per-suite diff, commit hash of
+the log, what remains, exact next step ("orchestrator pushes" or "fix X in Y").
+
+### Model
+sonnet
+
+---
+
+## Lane 2: `prod-honesty`
+
+### Goal
+After the push is live, prove production shows no fabricated number and no false copy, and leave a script that
+repeats the check on Dec 11 and Dec 14. Checks: (1) judge-review section 5: for FKey and 28K, the `curl | jq -e` on
+`/api/report/<address>` returns `true` (no visible placeholder percentile); (2) the landing HTML contains no
+`DemoWaLLet` and its "Try the demo" link resolves to `/w/<address>` of a wallet listed in production `DEMO_WALLETS`,
+and that report returns from the baked path (fast, no job started); (3) the landing, the report page and the
+share 404 page contain no "Nothing is stored" or "nothing was stored", and the retention copy matches D-014
+(reports 7 days, share links 90 days); (4) `/w/<any>?demo=1` in production renders the real or empty report, never
+`DemoMint`. Run `pnpm smoke:prod` once.
+
+### Read first
+`docs/research/judge-review.md` section 5 and the claims table, `docs/DECISIONS.md` D-014, `lib/slides/demo.ts`,
+`app/w/[address]/page.tsx`, `scripts/smoke-prod.ts`.
+
+### Owned paths
+`scripts/check-prod-honesty.sh`, `docs/research/prod-honesty.md`.
+
+### Rules
+- Never commit API keys. Load keys with `set -a; source .env; set +a` and never print them, never echo a URL that carries one.
+- Never run git checkout, restore, mv, stash, reset or rebase.
+- Commit only your owned paths with `git add <paths>`, never `-A` or `.`. Never push (the orchestrator pushes after its own gates).
+- No dev server, watcher or emulator left running when you report.
+- Heavy commands (tsc, full vitest, next build, repo-wide eslint) run under `lockf -k /tmp/orca-heavy.lock`.
+- No em dashes, no nested ternaries, English only. Files outside Owned paths are read-only; if you need one, stop and report.
+
+### Gates
+The script exits non-zero on any failed check; run it against `https://solana-wrapped-rosy.vercel.app` and report
+its exit code. `pnpm typecheck` is not affected (shell only); say so. Report pwd and branch.
+
+### Report format
+Under 250 words: deployed hash checked, each of the four checks pass or fail with the evidence line, smoke:prod
+result, commit hash, what remains, exact next step.
+
+### Model
+sonnet
+
+---
+
+## Lane 3: `deck-visual-pass`
+
+### Goal
+Bring every deck screen to `docs/design/style.md` and close the 13 state cases in `docs/design/ux-flows.md`
+section 3.2 to 3.4. Use cube's method verbatim (VISION 2026-12-02): parts from `components/ui`, the look from
+style.md, "write the layout spec in words first, build second, screenshot third. then list 5 things in the
+screenshot a default shadcn page also has, fix each, repeat until the list is empty". Specifics: import and use
+`lib/motion` (settle, stamp, draw, count, beat; `motion.css`) instead of Tailwind animation utilities; replace the
+last pulse at `components/slides/states.tsx:57` and confirm `components/ui/progress.tsx` and
+`components/ui/skeleton.tsx` stay pulse-free; reduced-motion fallbacks per `docs/design/motion.md`; the attribution
+link (`AttributionLink`, constant in `lib/content/attribution.ts`) on every slide and card that shows data;
+on-slide provenance lines from `docs/design/screens.md` section 5; mobile first at 375 px. No copy changes in
+`lib/slides/copy.ts` (lane 5 owns it); list needed copy changes in the report.
+
+### Read first
+`docs/design/style.md`, `docs/design/screens.md`, `docs/design/ux-flows.md`, `docs/design/motion.md`,
+`lib/motion/index.ts`, `components/slides/**`, `components/ui/**`, `docs/research/judge-review.md` gap 10.
+
+### Owned paths
+`components/slides/**`, `components/ui/**`, `app/globals.css`, `tests/components/slides/**`,
+`tests/components/ui/**`, `docs/media/screens/deck-*.png`.
+
+### Rules
+- Never commit API keys. Load keys with `set -a; source .env; set +a` and never print them, never echo a URL that carries one.
+- Never run git checkout, restore, mv, stash, reset or rebase.
+- Commit only your owned paths with `git add <paths>`, never `-A` or `.`. Never push (the orchestrator pushes after its own gates).
+- No dev server, watcher or emulator left running when you report.
+- Heavy commands (tsc, full vitest, next build, repo-wide eslint) run under `lockf -k /tmp/orca-heavy.lock`.
+- No em dashes, no nested ternaries, English only. Files outside Owned paths are read-only; if you need one, stop and report.
+
+### Gates
+`pnpm typecheck` and `pnpm test tests/components` separately, each with exit code, pwd and branch. Screenshots at
+375 and 1280 for each of the 7 slides and each state case, saved as `docs/media/screens/deck-*.png`.
+
+### Report format
+Under 250 words: commit hash(es), the 13 states each done or not, screenshots list, the last "5 things" list and
+its fixes, copy changes wanted from lane 5, what remains, exact next step.
+
+### Model
+sonnet
+
+---
+
+## Lane 4: `why-both-cost`
+
+### Goal
+Make the CoinGecko judge quote us (judge-review section 4). Add to `docs/research/why-both.md`: (1) the per-transaction
+coverage table produced by `pnpm compare:coverage` (`4cf838e`), linked to `docs/research/evidence/`; (2) next to
+request 1, our measured call counts per report from `fixtures/report/*.meta.json` and the sampler's death-date calls,
+and the sentence "this endpoint cuts our calls by X%" with the arithmetic shown. Numbers come only from committed
+files; no estimate without the word "estimate". Say "calls", not "credits" (D-018) until the dashboard item in
+`docs/WAITING-ON-CUBE.md` "Accounts" is answered.
+
+### Read first
+`docs/research/why-both.md`, `docs/research/judge-review.md` section 4, `docs/research/cost-model.md`,
+`docs/research/sampler-measurements.md`, `docs/research/evidence/`.
+
+### Owned paths
+`docs/research/why-both.md`.
+
+### Rules
+- Never commit API keys. Load keys with `set -a; source .env; set +a` and never print them, never echo a URL that carries one.
+- Never run git checkout, restore, mv, stash, reset or rebase.
+- Commit only your owned paths with `git add <paths>`, never `-A` or `.`. Never push (the orchestrator pushes after its own gates).
+- No dev server, watcher or emulator left running when you report.
+- Heavy commands (tsc, full vitest, next build, repo-wide eslint) run under `lockf -k /tmp/orca-heavy.lock`.
+- No em dashes, no nested ternaries, English only. Files outside Owned paths are read-only; if you need one, stop and report.
+
+### Gates
+Docs only: `pnpm typecheck` not needed; run `pnpm compare:coverage` once only if the evidence is missing a wallet,
+and report its exit code. Report pwd and branch.
+
+### Report format
+Under 250 words: commit hash, the X% figure and its inputs, what remains, exact next step.
+
+### Model
+sonnet
+
+---
+
+## Lane 5: `percentile-swap`
+
+### Goal
+Replace the 20-value placeholder with the `sampler-run-300` artifact and make the slide say exactly what it is.
+Swap `data/percentile-sample.json` for the real artifact (sorted per-metric arrays, `sampleSetSha256`, counts kept
+and dropped, method, date). The percentile is shown only when `method` is not `placeholder`. Provenance sentence
+on the slide and in the drawer, plain language: "Ranked against N Solana wallets we sampled on <date> from
+CoinGecko pool trades. Method and sample: <link>." N and the date come from the artifact, never a literal. Copy
+lives in `lib/slides/copy.ts`; also apply the copy changes lane 3 listed. If the run failed or N is under 300,
+keep the placeholder hidden and report; do not ship a partial sample as real. Decision context: D-025.
+
+### Read first
+`docs/DECISIONS.md` D-018 and D-025, `lib/report/percentile/sample.ts`, `lib/report/stages/assemble.ts`,
+`scripts/sample-wallets.ts`, `docs/research/sampler-measurements.md`, `docs/design/screens.md` slide 6,
+`docs/design/copy-audit.md` item 16.
+
+### Owned paths
+`data/percentile-sample.json`, `lib/report/percentile/**`, `lib/slides/copy.ts`, `tests/lib/report/percentile/**`,
+`tests/lib/slides/copy*.test.ts`, `docs/research/percentile-method.md`.
+
+### Rules
+- Never commit API keys. Load keys with `set -a; source .env; set +a` and never print them, never echo a URL that carries one.
+- Never run git checkout, restore, mv, stash, reset or rebase.
+- Commit only your owned paths with `git add <paths>`, never `-A` or `.`. Never push (the orchestrator pushes after its own gates).
+- No dev server, watcher or emulator left running when you report.
+- Heavy commands (tsc, full vitest, next build, repo-wide eslint) run under `lockf -k /tmp/orca-heavy.lock`.
+- No em dashes, no nested ternaries, English only. Files outside Owned paths are read-only; if you need one, stop and report.
+
+### Gates
+`pnpm typecheck` and `pnpm test tests/lib/report tests/lib/slides` separately, with exit codes, pwd and branch.
+A test asserts the slide is hidden when `method == "placeholder"` and shows N from the artifact otherwise.
+
+### Report format
+Under 250 words: commit hash, N, sample hash, the provenance sentence as rendered, what remains, exact next step
+(lane 6 re-bake).
+
+### Model
+sonnet
+
+---
+
+## Lane 6: `bake-demo-wallets`
+
+### Goal
+Bake the wallet-scout shortlist so at least one production demo wallet shows a real counterfactual (missed or
+dodged), and make the committed fixtures honest. Run `pnpm demo:bake` for FKey, 28K and the shortlisted wallets
+(3 to 4 total, D-014), with `NODE_ENV=production` so no visible placeholder is written. Never hand-edit a fixture.
+Fix `fixtures/report/demo-report.json` so it does not claim `"sampleSize": 1000` (state-review (c)3): mark it
+synthetic in its own fields. Make the "Try the demo" target the first baked wallet that has a counterfactual,
+keeping `lib/slides/demo.ts` and `.env.example` `DEMO_WALLETS` in agreement. Report the `DEMO_WALLETS` value for the
+orchestrator to set on Vercel (env name and addresses only). If no shortlisted wallet has a counterfactual, soften
+the landing claims in `app/page.tsx` to "when your year has one". Which wallet to feature and permission to show
+`28K7…`: `docs/WAITING-ON-CUBE.md` "Data" item 3; until answered, use public wallets by short address only.
+
+### Read first
+`docs/research/wallet-scout.md`, `scripts/demo-bake.ts`, `lib/report/demo.ts`, `lib/slides/demo.ts`,
+`app/page.tsx`, `docs/research/state-review.md` (c)2 to (c)5.
+
+### Owned paths
+`fixtures/report/**`, `lib/slides/demo.ts`, `.env.example`, `app/page.tsx`, `tests/lib/report/demo*.test.ts`,
+`tests/components/landing/**`.
+
+### Rules
+- Never commit API keys. Load keys with `set -a; source .env; set +a` and never print them, never echo a URL that carries one.
+- Never run git checkout, restore, mv, stash, reset or rebase.
+- Commit only your owned paths with `git add <paths>`, never `-A` or `.`. Never push (the orchestrator pushes after its own gates).
+- No dev server, watcher or emulator left running when you report.
+- Heavy commands (tsc, full vitest, next build, repo-wide eslint) run under `lockf -k /tmp/orca-heavy.lock`.
+- No em dashes, no nested ternaries, English only. Files outside Owned paths are read-only; if you need one, stop and report.
+
+### Gates
+`pnpm typecheck` and `pnpm test tests/lib/report tests/components/landing` separately, with exit codes, pwd and branch. Plus
+`jq` over every baked file: zero sections with `placeholder==true and hidden!=true`, and at least one counterfactual
+section across the set.
+
+### Report format
+Under 250 words: commit hash, wallets baked with sections per wallet, `DEMO_WALLETS` value to set, example wallet,
+what remains, exact next step.
+
+### Model
+sonnet
+
+---
+
+## Lane 7: `docs-reconcile`
+
+### Goal
+Mechanical fixes for the document inconsistencies in `docs/research/state-review.md` section (e) that sit in files
+this lane owns. Remove the superseded `docs/demo/` set with `git rm` (it is replaced by `docs/plans/demo-video.md`,
+line 7). Add a dated "Status after Dec 2" note at the top of `docs/research/judge-review.md` saying gaps 1 to 3 are
+fixed in `main` (`731b76e`, `d3f749a`) and live only after the push. List, do not fix, any inconsistency in a file
+you do not own.
+
+### Read first
+`docs/research/state-review.md` section (e), `docs/plans/demo-video.md` lines 1 to 10.
+
+### Owned paths
+`docs/demo/**`, `docs/research/judge-review.md`.
+
+### Rules
+- Never commit API keys. Load keys with `set -a; source .env; set +a` and never print them, never echo a URL that carries one.
+- Never run git checkout, restore, mv, stash, reset or rebase.
+- Commit only your owned paths with `git add <paths>`, never `-A` or `.`. Never push (the orchestrator pushes after its own gates).
+- No dev server, watcher or emulator left running when you report.
+- Heavy commands (tsc, full vitest, next build, repo-wide eslint) run under `lockf -k /tmp/orca-heavy.lock`.
+- No em dashes, no nested ternaries, English only. Files outside Owned paths are read-only; if you need one, stop and report.
+
+### Gates
+Docs only; `grep -rn "docs/demo/" README.md docs | grep -v demo-video.md` printed in the report. Report pwd and branch.
+
+### Report format
+Under 250 words: commit hash, files changed, remaining pointers to `docs/demo/` in files you do not own (file:line).
+
+### Model
+haiku
+
+---
+
+## Lane 8: `readme-screens`
+
+### Goal
+On Dec 7, make the README a judge's first good impression. Take screenshots from production (not localhost) at
+1280 and 375 for landing, three slides including graveyard and what-if, and the share card; save to
+`docs/media/screens/readme-*.png`; embed 2 to 4 in the README. Remove every `TODO` marker. Add the Free-Helius-key
+answer from `docs/WAITING-ON-CUBE.md` "Accounts" item 6 (if unanswered, keep the honest "not yet tested" line).
+Link `pnpm compare:coverage` and the evidence table, and the percentile method doc. Every claim in the README must
+match a baked production wallet (state-review (f)4). Fix `README.md` dodged wording per judge-review claims table if
+still wrong.
+
+### Read first
+`README.md`, `docs/research/judge-review.md` claims table, `docs/research/state-review.md`, `docs/design/style.md`.
+
+### Owned paths
+`README.md`, `docs/media/screens/readme-*.png`.
+
+### Rules
+- Never commit API keys. Load keys with `set -a; source .env; set +a` and never print them, never echo a URL that carries one.
+- Never run git checkout, restore, mv, stash, reset or rebase.
+- Commit only your owned paths with `git add <paths>`, never `-A` or `.`. Never push (the orchestrator pushes after its own gates).
+- No dev server, watcher or emulator left running when you report.
+- Heavy commands (tsc, full vitest, next build, repo-wide eslint) run under `lockf -k /tmp/orca-heavy.lock`.
+- No em dashes, no nested ternaries, English only. Files outside Owned paths are read-only; if you need one, stop and report.
+
+### Gates
+`grep -c TODO README.md` prints 0; every relative link in README resolves (`test -e` per path). Report pwd and branch.
+
+### Report format
+Under 250 words: commit hash, screenshots embedded, claims changed, what remains, exact next step.
+
+### Model
+sonnet
+
+---
+
+## Lane 9: `freeze-review`
+
+### Goal
+One adversarial judgment pass at the Dec 11 freeze, as both judges in `docs/research/judge-review.md`. Rescore both
+cards against production, rerun `scripts/check-prod-honesty.sh`, audit every claim in README, landing and
+`docs/plans/submission.md` against production data, and list what must change before recording. Advises only.
+
+### Read first
+`docs/research/judge-review.md`, `docs/research/state-review.md`, `README.md`, `docs/plans/submission.md`,
+`docs/plans/demo-video.md`.
+
+### Owned paths
+`docs/research/freeze-review.md`.
+
+### Rules
+- Never commit API keys. Load keys with `set -a; source .env; set +a` and never print them, never echo a URL that carries one.
+- Never run git checkout, restore, mv, stash, reset or rebase.
+- Commit only your owned paths with `git add <paths>`, never `-A` or `.`. Never push (the orchestrator pushes after its own gates).
+- No dev server, watcher or emulator left running when you report.
+- Heavy commands (tsc, full vitest, next build, repo-wide eslint) run under `lockf -k /tmp/orca-heavy.lock`.
+- No em dashes, no nested ternaries, English only. Files outside Owned paths are read-only; if you need one, stop and report.
+
+### Gates
+No code. Report the honesty script exit code with pwd and branch.
+
+### Report format
+Under 250 words: both scores, top five must-fix items with file:line, commit hash, exact next step.
+
+### Model
+opus
+
+---
+
+## Lane 10: `video-rehearsal`
+
+### Goal
+Dec 12: a full dry run of `docs/plans/demo-video.md` on production at 1920x1080 with ffmpeg screen capture, timed
+against the script, under 3 minutes. Use only baked real wallets; never `?demo=1`, never synthetic data, never
+`.env`, dashboards or terminals with keys on screen. Note every shot that runs long or shows a loading state, and
+tune the script (final tune).
+
+### Read first
+`docs/plans/demo-video.md`, `docs/research/freeze-review.md`, `docs/research/prod-honesty.md`.
+
+### Owned paths
+`docs/plans/demo-video.md`, `docs/media/demo/rehearsal/**` (gitignored; do not commit video).
+
+### Rules
+- Never commit API keys. Load keys with `set -a; source .env; set +a` and never print them, never echo a URL that carries one.
+- Never run git checkout, restore, mv, stash, reset or rebase.
+- Commit only your owned paths with `git add <paths>`, never `-A` or `.`. Never push (the orchestrator pushes after its own gates).
+- No dev server, watcher or emulator left running when you report.
+- Heavy commands (tsc, full vitest, next build, repo-wide eslint) run under `lockf -k /tmp/orca-heavy.lock`.
+- No em dashes, no nested ternaries, English only. Files outside Owned paths are read-only; if you need one, stop and report.
+
+### Gates
+`ffprobe` duration under 180 s printed in the report. Report pwd and branch.
+
+### Report format
+Under 250 words: duration, shot timings, script changes with commit hash, exact next step.
+
+### Model
+sonnet
+
+---
+
+## Lane 11: `video-record`
+
+### Goal
+Dec 13: record the final video from the tuned script, burned-in captions, under 3 minutes, export H.264 MP4 with
+ffmpeg, and prepare the upload. Upload and the URL are cube's (`docs/WAITING-ON-CUBE.md` "Submission" item 3);
+leave the file path and a checklist. Frame-check: pause on every number shown and confirm it matches the live
+report JSON for that wallet.
+
+### Read first
+`docs/plans/demo-video.md`, `docs/plans/submission.md`.
+
+### Owned paths
+`docs/media/demo/final/**` (gitignored), `docs/plans/submission.md` (video section only).
+
+### Rules
+- Never commit API keys. Load keys with `set -a; source .env; set +a` and never print them, never echo a URL that carries one.
+- Never run git checkout, restore, mv, stash, reset or rebase.
+- Commit only your owned paths with `git add <paths>`, never `-A` or `.`. Never push (the orchestrator pushes after its own gates).
+- No dev server, watcher or emulator left running when you report.
+- Heavy commands (tsc, full vitest, next build, repo-wide eslint) run under `lockf -k /tmp/orca-heavy.lock`.
+- No em dashes, no nested ternaries, English only. Files outside Owned paths are read-only; if you need one, stop and report.
+
+### Gates
+`ffprobe` duration under 180 s and resolution 1920x1080; a list of every on-screen number with its JSON source.
+Report pwd and branch.
+
+### Report format
+Under 250 words: file path, duration, number check result, commit hash for the submission edit, exact next step.
+
+### Model
+sonnet
+
+---
+
+## Lane 12: `final-scan`
+
+### Goal
+Dec 14, on the commit that will be submitted: prove no key is in the tree or history and production is still
+honest. Scan `git log -p --all` and the tree for CoinGecko keys (`CG-` prefix), Helius-style keys (36-char UUIDs,
+`api-key=` and `api_key=` query strings, `helius-rpc.com/?api-key`), Upstash tokens and Vercel tokens, and for the
+real values loaded from `.env` compared by hash without printing them. Include `docs/research/evidence/`,
+`fixtures/**/*.meta.json` and `data/**`. Rerun `scripts/check-prod-honesty.sh` and `pnpm smoke:prod`.
+
+### Read first
+`docs/research/security-review.md`, `docs/DECISIONS.md` D-017 and D-022, `.gitignore`.
+
+### Owned paths
+`scripts/secret-scan.sh`, `docs/research/secret-scan-final.md`.
+
+### Rules
+- Never commit API keys. Load keys with `set -a; source .env; set +a` and never print them, never echo a URL that carries one.
+- Never run git checkout, restore, mv, stash, reset or rebase.
+- Commit only your owned paths with `git add <paths>`, never `-A` or `.`. Never push (the orchestrator pushes after its own gates).
+- No dev server, watcher or emulator left running when you report.
+- Heavy commands (tsc, full vitest, next build, repo-wide eslint) run under `lockf -k /tmp/orca-heavy.lock`.
+- No em dashes, no nested ternaries, English only. Files outside Owned paths are read-only; if you need one, stop and report.
+
+### Gates
+Scan script exit 0, honesty script exit 0, smoke:prod pass; `pnpm typecheck` and `pnpm test` once each on the final
+commit, separately, with pwd and branch.
+
+### Report format
+Under 250 words: commit scanned, hits (count and file, never the value), the three exit codes, commit hash, exact
+next step (submit).
+
+### Model
+sonnet

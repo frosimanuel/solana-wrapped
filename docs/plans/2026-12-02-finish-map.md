@@ -1,6 +1,6 @@
 # Finish map: Solana Wrapped, Dec 2 to Dec 15 2026
 
-Status as of 2026-12-02 01:30 UTC. Legend: `[x]` done with proof, `[~]` in progress (lane name), `[ ]` open.
+Status as of 2026-12-02 02:05 UTC (ticks refreshed from git log by `state-review`; note `main` is 21 commits ahead of `origin/main`, so production still runs `edd78a3`). Legend: `[x]` done with proof, `[~]` in progress (lane name), `[ ]` open.
 Items that need cube live in `docs/WAITING-ON-CUBE.md`, not here.
 
 Written Dec 1 2026 (late evening) for the orchestrator and cube. Scope: everything between "lanes
@@ -35,7 +35,7 @@ Product behaviour a judge can check
 - [ ] Wallet connect works with Phantom (Wallet Standard) and reads the address only, never signs
       anything in the report flow [D-013] (E).
 - [~] Slides Must 1 to 9 from [PLAN §2] render from a real report: numbers, PnL, counterfactuals,
-      graveyard, percentile, share card, attribution (C, D). Deck is now 7 slides (`bdc6e1c`, `docs/design/screens.md`); in progress: `slide-model-7`, `counterfactual-engine`.
+      graveyard, percentile, share card, attribution (C, D). Deck is now 7 slides (`bdc6e1c`, `docs/design/screens.md`); in progress: `slide-model-7` (wip `d3f749a`), `counterfactual-engine` landed `92e5a8a`.
 - [~] Real percentile (in progress: `sampler-run-300`; measurements `4369689`): the slide shows "more than X% of N sampled wallets" and the method is one tap
       away: collection date, source pools, bot filter, cap, metric definitions, limits, link to the
       JSON in the repo [PLAN §4.6, D-010, D-012]. If the artifact is missing the slide is hidden, never
@@ -96,7 +96,7 @@ Remains:
 3. Measure Redis commands per job on the skeleton deploy and record them in diagnostics (T6). Compute
    how many jobs per month 500K commands allows; write the number in `docs/research/hosting-limits`
    follow-up or why-both v3.
-4. `pnpm demo:bake` (script `37b6f88`; 2 reports baked live `7c25d6a`, remaining wallets open): script that runs the real pipeline for 3 to 4 wallets and writes
+4. `pnpm demo:bake` (script `37b6f88`; 2 reports baked live `7c25d6a`, re-baked with per-buy SOL and dodged `e25bbc1`, remaining wallets open; neither baked wallet has a counterfactual section): script that runs the real pipeline for 3 to 4 wallets and writes
    `fixtures/report/<address>.json` with diagnostics. Never hand-edited. Wallet list: cube's own (when
    given), `FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND`, `28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K`
    (retail pump.fun wallets from the probes [PLAN §9]), and one graveyard-heavy wallet.
@@ -122,7 +122,7 @@ Goal: `POST /api/report/start`, `/step` and `GET /api/report/[id]` run the real 
 
 Exists [LANE]: routes, job model with 30 s lease, diagnostics, per-IP hourly fixed-window limiter,
 daily breaker (`JUDGING_WEEK_RESERVE` default 1000), typed `ApiError` codes, share routes, sanitizer.
-Helius client, Stage 0 to 2, fixtures, pricing engine, graveyard and metrics, sampler (all committed). `defaultStages` are wired to the real stages (`37b6f88`). SOL per-buy and dodged counterfactuals in progress (`counterfactual-engine`, D-021; first part `afd7a41`).
+Helius client, Stage 0 to 2, fixtures, pricing engine, graveyard and metrics, sampler (all committed). `defaultStages` are wired to the real stages (`37b6f88`). SOL per-buy and dodged counterfactuals landed (`afd7a41`, `92e5a8a`, D-019 and D-021).
 
 Remains:
 1. [x] (done, `37b6f88`, review fixes `2ac0a78` `0652efa`) Wiring: plug real stages into `defaultStages`: classify, fetch history (cap `HISTORY_TX_CAP` 5000
@@ -162,7 +162,7 @@ Exists: `components/slides/**`, `lib/slides/**`, `lib/content/**`, `app/s/`, `ap
 `?demo=1` mock deck, StoryShell, punchline engine (`fd140b8`). Wallet connect chip (`d667348`). Motion primitives in progress (`motion-primitives`, spec `ae751fe`).
 
 Remains:
-1. [~] (`wallet-flow`; landing wired `d667348`) Landing: paste field, example addresses (the two retail wallets plus baked demos), invalid-input
+1. [x] (done, `d667348`, landing layout `030f24c`, connect click and mobile links `3eab028`, example-wallet link `d3f749a`) Landing: paste field, example addresses (the two retail wallets plus baked demos), invalid-input
    error, connect button.
 2. [x] (done, `d667348`, progress keys `2ac0a78`) Poll loop on `/w/[address]`: start, call `/step` until done, honour `retryAfterMs`, stream slides as
    stages finish (target first slide under 20 s p50 warm [PLAN §5.7c]).
@@ -170,10 +170,10 @@ Remains:
 4. Error states per typed code (one plain sentence plus retry), partial banner from `coverage`, empty
    state ("No 2026 activity"), sharing-off, breaker message, busy message.
 5. Provenance drawer (shadcn Sheet at every width [D-012]) populated from the report's provenance map.
-6. Percentile slide with method panel from the artifact; hidden when absent.
-7. [~] (`wallet-flow`; chip `d667348`) Connect chip on the report page: shows the address, one tap to run the report for it; read only.
+6. [~] (placeholder hidden on baked reports in production `731b76e`, not yet deployed; real artifact pending `sampler-run-300`) Percentile slide with method panel from the artifact; hidden when absent.
+7. [x] (done, `d667348`, `3eab028`; Phantom real-browser check still open under E.1) Connect chip on the report page: shows the address, one tap to run the report for it; read only.
 8. Demo mode with baked reports, so `/w/<demo>` never calls a provider.
-9. Accessibility pass: AA contrast, keyboard deck navigation, `prefers-reduced-motion`, alt text on the
+9. [~] (`a11y-parts` wip `12763d6`) Accessibility pass: AA contrast, keyboard deck navigation, `prefers-reduced-motion`, alt text on the
    card [PLAN §11].
 10. Slides render tests with `renderToStaticMarkup` (T5); attribution test.
 
@@ -193,7 +193,7 @@ Exists: design spec, palette (gain `#38BDF8`, loss `#FB923C`, graveyard `#B4A99A
 Bricolage Grotesque 700 + Geist, Option B Space Grotesk + Inter [D-012]; slides-ui lane applied them (`fd140b8`); tokens, Bricolage static fonts and re-skinned parts in progress (`style-tokens`, `e6e292e` landed first part, D-020).
 
 Remains:
-1. [~] (first version `0ea261e`, font-safe `9a29501`; re-skin pending) OG share card with `next/og` `ImageResponse`, 1200x630 only in release 1 [D-012], from the stored
+1. [~] (first version `0ea261e`, font-safe `9a29501`; re-skin wip `a5c4c40`) OG share card with `next/og` `ImageResponse`, 1200x630 only in release 1 [D-012], from the stored
    share payload, "Data by CoinGecko" inside the image, truncated address, bundled fallback font for
    non-Latin symbols [PLAN §5.6, §11]. Bundle limit 500 KB including fonts [HOST]: measure on day one.
 2. Font rendering check: render numerals on the card with Option A; if numerals look uneven, switch to
@@ -250,7 +250,7 @@ Remains:
 5. Hobby plan wording: [HOST] did not find commercial or hackathon-use wording; confirm before the
    judging week, because a plan suspension would take the live URL down. Fallback: Pro (cost, cube's call).
 6. Domain: default `*.vercel.app` is enough; custom domain optional, cube's call.
-7. [x] (done, `8c8cdbc`) Production smoke script (`scripts/smoke-prod.ts`): start, step loop, report, share, OG.
+7. [x] (done, `8c8cdbc`, demo jobs and unknown-card checks `78286d4`) Production smoke script (`scripts/smoke-prod.ts`): start, step loop, report, share, OG.
 8. Preview deploys per branch for QA; deploy protection must be off for the production URL (judges are
    anonymous). Production alias confirmed open anonymously (`8c8cdbc`); per-deployment URLs stay behind login on purpose.
 9. Rollback plan: keep the last green deployment id in STATUS; promote on failure.
@@ -300,7 +300,7 @@ Remains:
    (endpoints and why, from why-both), "How Solana is used", fallback mode, percentile method link,
    screenshots (2 to 4), demo video link, "New from Dec 1", testing, license. Attribution text per the
    verified wording.
-2. [~] (`why-both-live`; v3 `3d5adb7`) why-both v3: replace estimates with measured numbers from diagnostics and the sampler run: calls,
+2. [~] (`why-both-live`; v3 `3d5adb7`, live-run figures `c91c77e`, compare-coverage script and evidence `4cf838e`; sampler numbers pending) why-both v3: replace estimates with measured numbers from diagnostics and the sampler run: calls,
    credits, cache hit rates, coverage deltas, per-stage ms. Keep D-009 wording (partial, not zero).
    Deliverable for the CoinGecko API team [VIS, CLAUDE].
 3. `docs/research/` follow-ups: credit cost per endpoint once cube reads the dashboard.
@@ -353,7 +353,7 @@ README content.
 Remains:
 1. Cube opens the Earn submit form once on Dec 3 to read the real field list (the one thing no agent can
    see); the orchestrator records it in `docs/research/earn-submission.md`.
-2. Draft all form text (short description, how CoinGecko is used, how Solana is used) in
+2. [x] (done, `da5b013`, file is `docs/plans/submission.md`) Draft all form text (short description, how CoinGecko is used, how Solana is used) in
    `docs/plans/submission-draft.md` by Dec 12 so pasting is mechanical.
 3. Pre-flight on Dec 14: repo public, default branch has the final commit, live URL green, video link
    works logged out, README links work, secret scan clean, teammate or team info matches cube.
