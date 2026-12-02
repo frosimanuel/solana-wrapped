@@ -86,22 +86,19 @@ export interface ErrorStateProps {
 
 /** Counts down the server's real Retry-After, one second at a time, and never goes below zero. */
 function useCountdown(seconds: number | undefined): number | undefined {
-  const [left, setLeft] = useState<number | undefined>(seconds);
+  // `elapsed` belongs to one `seconds` value; a new value reads as zero ticks without any setState in the effect body.
+  const [state, setState] = useState<{ readonly for: number | undefined; readonly ticks: number }>({ for: seconds, ticks: 0 });
+  const hasCountdown = seconds !== undefined && seconds > 0;
   useEffect(() => {
-    setLeft(seconds);
-    if (seconds === undefined || seconds <= 0) return;
+    if (!hasCountdown) return;
     const id = setInterval(() => {
-      setLeft((current) => {
-        if (current === undefined || current <= 1) {
-          clearInterval(id);
-          return 0;
-        }
-        return current - 1;
-      });
+      setState((current) => ({ for: seconds, ticks: current.for === seconds ? current.ticks + 1 : 1 }));
     }, 1000);
     return () => clearInterval(id);
-  }, [seconds]);
-  return left;
+  }, [hasCountdown, seconds]);
+  if (seconds === undefined) return undefined;
+  const ticks = state.for === seconds ? state.ticks : 0;
+  return Math.max(0, seconds - ticks);
 }
 
 export function ErrorState({ error, period, onAction, retryAfterSeconds }: ErrorStateProps): React.JSX.Element {
