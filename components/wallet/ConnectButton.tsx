@@ -36,7 +36,7 @@ export function ConnectButtonView({
   if (address !== null) {
     const route = routeForAddress(address);
     return (
-      <div className="flex w-full flex-col gap-1 text-sm text-text-2">
+      <div className="flex w-full flex-col gap-1 text-meta text-ink-2">
         <p className="flex flex-wrap items-center gap-x-3">
           <span>
             Connected: <span className="font-mono text-text">{shortenAddress(address)}</span>
@@ -59,7 +59,7 @@ export function ConnectButtonView({
     if (isMobile && pageUrl !== null) {
       const origin = new URL(pageUrl).origin;
       return (
-        <p className="w-full text-sm text-text-2">
+        <p className="w-full text-meta text-ink-2">
           No wallet in this browser. Paste an address above, or open this page in{" "}
           <a href={phantomBrowseUrl(pageUrl, origin)} className="text-text underline underline-offset-4">
             Phantom
@@ -73,7 +73,7 @@ export function ConnectButtonView({
       );
     }
     return (
-      <div className="flex w-full flex-col gap-1 text-sm text-text-2">
+      <div className="flex w-full flex-col gap-1 text-meta text-ink-2">
         <span>No wallet found</span>
         <a href="https://phantom.app" target="_blank" rel="noreferrer" className={WORD}>
           Get Phantom
@@ -83,7 +83,7 @@ export function ConnectButtonView({
   }
 
   return (
-    <div className="flex w-full flex-col gap-1 text-sm text-text-2">
+    <div className="flex w-full flex-col gap-1 text-meta text-ink-2">
       <p>or connect a wallet</p>
       <div className="flex flex-wrap gap-x-4">
         {wallets.map((wallet) => (
@@ -93,7 +93,7 @@ export function ConnectButtonView({
         ))}
       </div>
       {error !== null ? (
-        <p role="alert" className="text-loss">
+        <p role="alert" className="text-meta">
           {error}
         </p>
       ) : null}

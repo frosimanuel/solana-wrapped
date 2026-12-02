@@ -55,3 +55,27 @@ describe("ConnectButtonView", () => {
     expect(onDisconnect).toHaveBeenCalled();
   });
 });
+
+describe("ConnectButtonView design system", () => {
+  const noop = vi.fn();
+  const OFF_SYSTEM = /(^|\s)(text-sm|text-text-2|text-loss)(\s|$)/;
+  const wallets = [{ name: "Phantom" }] as never;
+
+  it("uses only the meta type style and ink-2 in every state, with the error as a plain meta line", () => {
+    const views = [
+      <ConnectButtonView key="a" wallets={[]} address={null} onConnect={noop} onDisconnect={noop} />,
+      <ConnectButtonView key="b" wallets={[]} address={null} isMobile pageUrl="https://x.test/" onConnect={noop} onDisconnect={noop} />,
+      <ConnectButtonView key="c" wallets={wallets} address={null} error="Connection was cancelled." onConnect={noop} onDisconnect={noop} />,
+      <ConnectButtonView key="d" wallets={wallets} address={ADDRESS} testNetworkOnly onConnect={noop} onDisconnect={noop} />,
+    ];
+    for (const view of views) {
+      const { container, unmount } = render(view);
+      for (const el of Array.from(container.querySelectorAll("[class]"))) {
+        expect(el.getAttribute("class")).not.toMatch(OFF_SYSTEM);
+      }
+      unmount();
+    }
+    render(<ConnectButtonView wallets={wallets} address={null} error="Connection was cancelled." onConnect={noop} onDisconnect={noop} />);
+    expect(screen.getByRole("alert").className).toBe("text-meta");
+  });
+});
