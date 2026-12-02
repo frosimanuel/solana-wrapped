@@ -1,173 +1,308 @@
-import { describe, expect, it } from "vitest";
-import demoExtras from "@/fixtures/report/demo-extras.json";
-import demoReport from "@/fixtures/report/demo-report.json";
-import { slideExtrasSchema, type SlideExtras } from "@/lib/slides/extras";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
+import wallet28Json from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
+import { hideUnrealPercentile } from "@/lib/report/demo";
 import { reportSchema, type Report } from "@/lib/report/types";
 import { SOL_PROVENANCE_LINE } from "@/lib/slides/copy";
-import { toSlideViewModel } from "@/lib/slides/view-model";
+import { toSlideViewModel, type SlideViewModel } from "@/lib/slides/view-model";
 
-const report: Report = reportSchema.parse(demoReport);
-const extras: SlideExtras = slideExtrasSchema.parse(demoExtras);
+// Expected values below were derived by hand from the two committed fixtures (D-023 7-slide model),
+// never copied from the code's output. FKey: 14 trades, 3 active days, 6 tokens, 3 dead tokens.
+// 28K: 35 trades, 6 active days, 12 tokens, 5 dead tokens.
+const fkey: Report = reportSchema.parse(fkeyJson);
+const wallet28: Report = reportSchema.parse(wallet28Json);
 
-function slide<K extends string>(vm: ReturnType<typeof toSlideViewModel>, key: K) {
-  const found = vm.slides.find((s) => s.key === key);
-  if (!found) throw new Error(`slide ${key} missing`);
-  return found;
+const SLIDE_ORDER = ["intro", "totals", "trades", "graveyard", "what-if", "percentile", "card"];
+
+function keys(vm: SlideViewModel): string[] {
+  return vm.slides.map((s) => s.key);
 }
 
-describe("toSlideViewModel (demo wallet)", () => {
-  const vm = toSlideViewModel(report, extras);
+function totalsData(vm: SlideViewModel) {
+  const s = vm.slides.find((x) => x.key === "totals");
+  if (!s || s.key !== "totals" || s.data === null) throw new Error("totals empty");
+  return s.data;
+}
 
-  it("has the 12 slides in the copy doc order", () => {
-    expect(vm.slides.map((s) => s.key)).toEqual([
-      "intro", "totals", "busiest-day", "biggest-win", "biggest-loss", "counterfactual",
-      "graveyard", "percentile", "airdrops-and-fees", "sol-story", "closing-card", "share-card",
-    ]);
+function graveyardData(vm: SlideViewModel) {
+  const s = vm.slides.find((x) => x.key === "graveyard");
+  if (!s || s.key !== "graveyard" || s.data === null) throw new Error("graveyard empty");
+  return s.data;
+}
+
+function tradesData(vm: SlideViewModel) {
+  const s = vm.slides.find((x) => x.key === "trades");
+  if (!s || s.key !== "trades" || s.data === null) throw new Error("trades empty");
+  return s.data;
+}
+
+function whatIfData(vm: SlideViewModel) {
+  const s = vm.slides.find((x) => x.key === "what-if");
+  if (!s || s.key !== "what-if" || s.data === null) throw new Error("what-if empty");
+  return s.data;
+}
+
+function percentileData(vm: SlideViewModel) {
+  const s = vm.slides.find((x) => x.key === "percentile");
+  if (!s || s.key !== "percentile" || s.data === null) throw new Error("percentile empty");
+  return s.data;
+}
+
+function cardData(vm: SlideViewModel) {
+  const s = vm.slides.find((x) => x.key === "card");
+  if (!s || s.key !== "card" || s.data === null) throw new Error("card empty");
+  return s.data;
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe("toSlideViewModel (FKey wallet)", () => {
+  const vm = toSlideViewModel(fkey);
+
+  it("has the 7 slides in the D-023 order; the win-less wallet still gets a trades slide from its loss", () => {
+    expect(keys(vm)).toEqual(SLIDE_ORDER);
   });
 
   it("uses the headlines from slides-copy.md", () => {
-    expect(slide(vm, "intro").headline).toBe("Your Solana year, wrapped");
-    expect(slide(vm, "biggest-win").headline).toBe("Your best trade");
-    expect(slide(vm, "graveyard").headline).toBe("The token graveyard");
+    expect(vm.slides.find((s) => s.key === "intro")?.headline).toBe("Your Solana year, wrapped");
+    expect(vm.slides.find((s) => s.key === "trades")?.headline).toBe("Your best and toughest trades");
+    expect(vm.slides.find((s) => s.key === "graveyard")?.headline).toBe("The token graveyard");
   });
 
-  it("shortens the address to first 4, three dots, last 4, and labels the period", () => {
-    expect(vm.shortAddress).toBe("Demo...4GgZ");
+  it("shortens the address and labels the period", () => {
+    expect(vm.shortAddress).toBe("FKey...c4ND");
     expect(vm.period).toBe("2026 so far");
   });
 
   it("the period reads 2026 once the year is over", () => {
-    const late = toSlideViewModel({ ...report, generatedAt: "2027-01-02T00:00:00Z" }, extras);
+    const late = toSlideViewModel({ ...fkey, generatedAt: "2027-01-02T00:00:00Z" });
     expect(late.period).toBe("2026");
   });
 
-  it("formats the totals slide with the copy doc formats", () => {
-    const s = slide(vm, "totals");
-    if (s.key !== "totals" || s.data === null) throw new Error("totals empty");
-    expect(s.data.trades).toBe("1,284 trades");
-    expect(s.data.tokens).toBe("37 tokens");
-    expect(s.data.volume).toBe("$182K traded");
+  it("intro teaser: 14 trades, 6 tokens, 3 dead", () => {
+    const intro = vm.slides.find((s) => s.key === "intro");
+    if (!intro || intro.key !== "intro" || intro.data === null) throw new Error("intro empty");
+    expect(intro.data.teaser).toBe("14 trades, 6 tokens, and 3 of them didn't make it.");
   });
 
-  it("builds tombstones and the graveyard count from the report", () => {
-    const s = slide(vm, "graveyard");
-    if (s.key !== "graveyard" || s.data === null) throw new Error("graveyard empty");
-    expect(s.data.count).toBe("3 tokens");
-    expect(s.data.tombstones[2]).toMatchObject({ token: { symbol: "RUGGY" }, lastActive: "August 3", lived: "203 days" });
-    expect(s.data.moreCount).toBe(0);
+  it("totals hero says the whole year happened in 3 days (14 trades, 3 active days)", () => {
+    const t = totalsData(vm);
+    expect(t.hero).toBe("Your whole year on Solana happened in 3 days.");
+    expect(t.tradeCount).toBe("14");
+    expect(t.activeDays).toBe("3 active days");
+    expect(t.tokens).toBe("6 tokens");
+    expect(t.volume).toBe("$915 traded");
+    expect(t.topToken?.symbol).toBe("Art");
+    expect(t.busiestLine).toBe("Busiest day: October 3, 7 trades");
   });
 
-  it("turns the percentile into a Top N% rank, never a percentile", () => {
-    const s = slide(vm, "percentile");
-    if (s.key !== "percentile" || s.data === null) throw new Error("percentile empty");
-    expect(s.data.headlineRank).toBe("Top 12%");
-    expect(s.data.metricLabel).toBe("trading volume");
-    expect(s.data.sample).toBe("1,000 wallets");
-    expect(s.data.bars).toHaveLength(4);
+  it("graveyard hero is 3 of 6 and the same-day line counts the 2 tokens with 0 lived days", () => {
+    const g = graveyardData(vm);
+    expect(g.hero).toBe("3 of 6");
+    expect(g.heroNote).toBe("tokens you touched have stopped trading");
+    expect(g.allAlive).toBe(false);
+    expect(g.sameDayLine).toBe("2 of them were gone the same day you bought in.");
+    expect(g.moreCount).toBe(0);
   });
 
-  it("names the counterfactual token through the mint and leaves unpriced tokens out of the numbers", () => {
-    const s = slide(vm, "counterfactual");
-    if (s.key !== "counterfactual" || s.data === null) throw new Error("cf empty");
-    expect(s.data.items[0]?.token.symbol).toBe("WIF");
-    expect(s.data.items[2]?.priced).toBe(false);
-    expect(s.data.vsSol).toEqual({ label: "$300 ahead", ahead: true });
+  it("tombstones carry first traded, death date and lifetime", () => {
+    const g = graveyardData(vm);
+    expect(g.tombstones).toHaveLength(3);
+    expect(g.tombstones[0]).toMatchObject({ token: { symbol: "Art" }, firstTraded: "October 2", lastActive: "October 3", lived: "lived 1 day" });
+    expect(g.tombstones[1]).toMatchObject({ token: { symbol: "ÜBERCAT" }, firstTraded: "October 3", lastActive: "October 3", lived: "gone the same day you bought in" });
+    expect(g.tombstones[2]).toMatchObject({ token: { symbol: "AI" }, lived: "gone the same day you bought in" });
   });
 
-  it("carries provenance from the report sections", () => {
-    const s = slide(vm, "graveyard");
-    expect(s.provenance.entries[0]?.endpoint).toContain("ohlcv");
-    expect(s.provenance.summary).toContain("trading volume stays under $100");
+  it("graveyard cross-references the dead loss token", () => {
+    expect(graveyardData(vm).crossRefs).toEqual(["AI cost you $59. It stopped trading that same day."]);
   });
 
-  it("gives every slide with a pool a punchline and the best moment for the card", () => {
-    expect(slide(vm, "totals").punchlines.length).toBe(1);
-    expect(vm.bestMoment).not.toBeNull();
+  it("trades slide has a loss and no win; the loss token is dead", () => {
+    const t = tradesData(vm);
+    expect(t.win).toBeNull();
+    expect(t.hero).toBe("Your toughest trade cost $59.");
+    expect(t.loss).toMatchObject({ token: { symbol: "AI" }, amount: "$59", detail: "bought and sold October 3", multiple: null, realized: true, dead: true });
+  });
+
+  it("what-if shows the SOL comparison: holding SOL beat a -$238 year", () => {
+    const w = whatIfData(vm);
+    expect(w.sol).toMatchObject({
+      hero: "SOL fell 39%, and holding it would have beaten you by $238.",
+      solRange: "$118 to $72",
+      solChange: "-39%",
+      yours: "-$238",
+      ifSol: "+$0.28",
+      difference: "$238 behind holding SOL",
+      ahead: false,
+      tie: false,
+      provenanceLine: SOL_PROVENANCE_LINE,
+    });
+  });
+
+  it("what-if lists the dodged tokens, biggest saving first", () => {
+    const w = whatIfData(vm);
+    expect(w.kind).toBe("dodged");
+    expect(w.items.map((i) => i.token.symbol)).toEqual(["ÜBERCAT", "Art"]);
+    expect(w.items[0]).toMatchObject({ kind: "dodged", saved: "$78", diedOn: "October 3", drop: null });
+    expect(w.items[1]).toMatchObject({ kind: "dodged", saved: "$56", drop: "42%" });
+    expect(w.hero).toBe("You sold ÜBERCAT before it stopped trading.");
+  });
+
+  it("percentile is shown outside production even though the sample is a placeholder", () => {
+    const p = percentileData(vm);
+    expect(p.topPct).toBe(80);
+    expect(p.metricLabel).toBe("trading volume");
+    expect(p.heroRank).toBe("More than 20 of every 100");
+    expect(p.bars.map((b) => [b.key, b.topPct])).toEqual([["trades", 95], ["volume", 80], ["tokens", 83]]);
+    expect(p.sampleLine).toBe("20 wallets sampled on December 1 from Solana trading pools, measured like yours.");
+  });
+
+  it("card carries the labelled result and chips", () => {
+    const c = cardData(vm);
+    expect(c.result).toEqual({ label: "Your 2026 result, sold plus still held", value: "-$238", isGain: false });
+    expect(c.chips).toEqual([
+      { key: "trades", text: "14 trades" },
+      { key: "dead", text: "3 dead tokens" },
+    ]);
+    expect(c.shortAddress).toBe("FKey...c4ND");
   });
 
   it("flat metrics follow the dotted keys of punchlines.md", () => {
-    expect(vm.metrics["totals.swaps"]).toBe(1284);
+    expect(vm.metrics["totals.swaps"]).toBe(14);
     expect(vm.metrics["graveyard.deadCount"]).toBe(3);
-    expect(vm.metrics["percentile.bestTopPct"]).toBe(12);
-    expect(vm.metrics["win.usd"]).toBe(1400);
+    expect(vm.metrics["graveyard.touched"]).toBe(6);
+    expect(vm.metrics["loss.usd"]).toBeCloseTo(59.089, 3);
+    expect(vm.metrics["percentile.bestTopPct"]).toBe(80);
+  });
+
+  it("carries provenance from the report sections", () => {
+    const g = vm.slides.find((s) => s.key === "graveyard");
+    expect(g?.provenance.entries[0]?.endpoint).toBe("onchain/networks/solana/tokens/{mint}/ohlcv/day");
+    expect(g?.provenance.summary).toContain("trading volume stays under $100");
+  });
+
+  it("user-facing text never says credits", () => {
+    expect(JSON.stringify(vm).toLowerCase()).not.toContain("credit");
+  });
+});
+
+describe("toSlideViewModel (28K wallet)", () => {
+  const vm = toSlideViewModel(wallet28);
+
+  it("has the 7 slides in order", () => {
+    expect(keys(vm)).toEqual(SLIDE_ORDER);
+  });
+
+  it("totals hero and busiest line", () => {
+    const t = totalsData(vm);
+    expect(t.hero).toBe("Your whole year on Solana happened in 6 days.");
+    expect(t.volume).toBe("$2.1K traded");
+    expect(t.busiestLine).toBe("Busiest day: December 1, 11 trades");
+  });
+
+  it("graveyard: 5 of 12, all 5 gone the same day, duplicate TARD symbols told apart by mint", () => {
+    const g = graveyardData(vm);
+    expect(g.hero).toBe("5 of 12");
+    expect(g.sameDayLine).toBe("All 5 were gone the same day you bought in.");
+    expect(g.tombstones.map((t) => t.token.symbol)).toEqual(["TARD EB8y", "PlagueNut", "TARD 8GXB", "XMART", "SATOSHI"]);
+    expect(g.tombstones[3]).toMatchObject({ firstTraded: "October 15", lastActive: "October 15" });
+    expect(g.crossRefs).toEqual([
+      "You got out of TARD 3.6x up. It stopped trading that same day.",
+      "PlagueNut cost you $102. It stopped trading that same day.",
+    ]);
+  });
+
+  it("trades slide: best $313 at 3.6x, toughest $102, both dead", () => {
+    const t = tradesData(vm);
+    expect(t.hero).toBe("Your best trade made $313. Your toughest cost $102.");
+    expect(t.win).toMatchObject({ token: { symbol: "TARD" }, amount: "$313", multiple: "3.6x", detail: "3.6x, bought and sold October 6", dead: true });
+    expect(t.loss).toMatchObject({ token: { symbol: "PlagueNut" }, amount: "$102", dead: true });
+  });
+
+  it("what-if SOL card: ahead by $269", () => {
+    const sol = whatIfData(vm).sol;
+    expect(sol).toMatchObject({ hero: "SOL fell 13%, and you still came out $269 ahead of it.", ahead: true, tie: false, yours: "+$157", ifSol: "-$111" });
+  });
+
+  it("what-if lists dodged tokens, biggest saving first, capped at 3", () => {
+    const w = whatIfData(vm);
+    expect(w.kind).toBe("dodged");
+    expect(w.items.map((i) => i.token.symbol)).toEqual(["TARD", "PlagueNut", "42"]);
+    expect(w.items[0]).toMatchObject({ saved: "$339", drop: "78%" });
+    expect(w.hero).toBe("You sold TARD before it fell 78%.");
+  });
+
+  it("percentile shows the best bar: tokens, top 65%", () => {
+    const p = percentileData(vm);
+    expect(p.topPct).toBe(65);
+    expect(p.heroRank).toBe("More than 35 of every 100");
+  });
+
+  it("card has a gain of $157 and the dead-token chip", () => {
+    const c = cardData(vm);
+    expect(c.result).toMatchObject({ value: "+$157", isGain: true });
+    expect(c.chips.map((x) => x.text)).toEqual(["35 trades", "5 dead tokens"]);
+  });
+});
+
+describe("percentile placeholder in production (D-014)", () => {
+  it("the view model drops the percentile slide and its metric when NODE_ENV is production", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const vm = toSlideViewModel(fkey);
+    expect(keys(vm)).toEqual(["intro", "totals", "trades", "graveyard", "what-if", "card"]);
+    expect(vm.metrics["percentile.bestTopPct"]).toBeUndefined();
+    expect(JSON.stringify(vm)).not.toContain("sampled");
+  });
+
+  it("hideUnrealPercentile hides the section and clears the bars, so the slide is absent", () => {
+    const hidden = hideUnrealPercentile(fkey, { NODE_ENV: "production" });
+    const section = hidden.sections.find((s) => s.kind === "percentile");
+    expect(section?.kind === "percentile" && section.hidden).toBe(true);
+    expect(hidden.extras?.percentileBars).toEqual([]);
+    expect(keys(toSlideViewModel(hidden))).not.toContain("percentile");
+  });
+
+  it("outside production the report is untouched", () => {
+    expect(hideUnrealPercentile(fkey, { NODE_ENV: "development" })).toBe(fkey);
   });
 });
 
 describe("toSlideViewModel (missing data)", () => {
-  it("renders the empty text from the copy doc and never invents numbers", () => {
-    const vm = toSlideViewModel(report, { ...extras, loss: undefined });
-    const s = slide(vm, "biggest-loss");
-    expect(s.data).toBeNull();
-    expect(s.emptyText).toBe("No losing trades found. Suspiciously good.");
-    expect(vm.metrics["loss.exists"]).toBe(false);
+  it("drops the trades slide when there is no win and no loss", () => {
+    const vm = toSlideViewModel(fkey, { ...fkey.extras!, win: undefined, loss: undefined });
+    expect(keys(vm)).toEqual(["intro", "totals", "graveyard", "what-if", "percentile", "card"]);
   });
 
-  it("drops the airdrops and fees slide when both halves are missing", () => {
-    const vm = toSlideViewModel(report, { ...extras, airdrops: undefined, fees: undefined });
-    expect(vm.slides.some((s) => s.key === "airdrops-and-fees")).toBe(false);
+  it("drops the graveyard when nothing died and fewer than 3 tokens were touched", () => {
+    const sections = fkey.sections.map((s) => (s.kind === "graveyard" ? { ...s, tokens: [] } : s));
+    const extras = { ...fkey.extras!, totals: { ...fkey.extras!.totals, tokenCount: 2 } };
+    const vm = toSlideViewModel({ ...fkey, sections }, extras);
+    expect(keys(vm)).not.toContain("graveyard");
   });
 
-  it("zero-activity wallets get intro, totals and closing only (copy doc)", () => {
+  it("an all-alive wallet with 6 tokens brags instead", () => {
+    const sections = fkey.sections.map((s) => (s.kind === "graveyard" ? { ...s, tokens: [] } : s));
+    const g = graveyardData(toSlideViewModel({ ...fkey, sections }));
+    expect(g.hero).toBe("All 6 still trading");
+    expect(g.allAlive).toBe(true);
+    expect(g.sameDayLine).toBeNull();
+  });
+
+  it("zero-activity wallets get intro, totals and card only", () => {
     const zero: Report = {
-      ...report,
+      ...fkey,
       sections: [{ kind: "totals", provenance: { source: "helius", endpoint: "getTransactionsForAddress" }, tradeCount: 0, realizedPnlUsd: 0 }],
     };
     const vm = toSlideViewModel(zero, undefined);
-    expect(vm.slides.map((s) => s.key)).toEqual(["intro", "totals", "closing-card"]);
-    const intro = slide(vm, "intro");
-    expect(intro.emptyText).toContain("No trades found for this wallet in 2026 so far");
-    expect(slide(vm, "totals").punchlines[0]?.id.startsWith("totals-zero-")).toBe(true);
+    expect(keys(vm)).toEqual(["intro", "totals", "card"]);
+    const intro = vm.slides[0];
+    expect(intro?.emptyText).toContain("No trades found for this wallet in 2026 so far");
   });
 
   it("surfaces coverage flags as banners", () => {
-    const vm = toSlideViewModel(report, {
-      ...extras,
-      coverage: { fallbackMode: true, sharingOff: true, pricedTopTokens: 40, truncatedAt: "2026-09-01" },
-    });
-    expect(vm.banners).toEqual({
-      fallbackMode: true,
-      sharingOff: true,
-      pricedTopTokens: 40,
-      truncatedAt: "September 1",
-    });
-  });
-});
-
-describe("D-018 numeric definitions in the view model", () => {
-  const withFees = (tipsUsd: number): SlideExtras => ({
-    ...extras,
-    fees: { usd: 84, sol: 0.42, failedCount: 12, tipsUsd },
-  });
-
-  it("renders no tip stat when tips are 0, and no tip punchline or tip field", () => {
-    const vm = toSlideViewModel(report, withFees(0));
-    const s = slide(vm, "airdrops-and-fees");
-    expect(s.key === "airdrops-and-fees" && s.data?.fees?.tips).toBeNull();
-    expect(s.punchlines.some((p) => p.id === "fee-tips")).toBe(false);
-    expect(JSON.stringify(vm).toLowerCase()).not.toContain("$0 went to tips");
-  });
-
-  it("renders the tip stat only for a positive value", () => {
-    const vm = toSlideViewModel(report, withFees(75));
-    const s = slide(vm, "airdrops-and-fees");
-    expect(s.key === "airdrops-and-fees" && s.data?.fees?.tips).toBe("$75");
-  });
-
-  it("the SOL slide carries the provenance line in its data and its drawer", () => {
-    const vm = toSlideViewModel(report, extras);
-    const s = slide(vm, "sol-story");
-    expect(SOL_PROVENANCE_LINE).toBe("SOL/USD daily prices from CoinGecko");
-    expect(s.key === "sol-story" && s.data?.provenanceLine).toBe(SOL_PROVENANCE_LINE);
-    expect(s.provenance.entries.some((e) => e.endpoint === "coins/solana/market_chart/range" && e.method === SOL_PROVENANCE_LINE)).toBe(true);
-  });
-
-  it("an empty SOL slide has no provenance line to show", () => {
-    const vm = toSlideViewModel(report, { ...extras, solStory: undefined });
-    expect(slide(vm, "sol-story").data).toBeNull();
-  });
-
-  it("user-facing text never says credits", () => {
-    const vm = toSlideViewModel(report, extras);
-    expect(JSON.stringify(vm).toLowerCase()).not.toContain("credit");
+    const vm = toSlideViewModel(fkey, { ...fkey.extras!, coverage: { sharingOff: true, pricedTopTokens: 40, truncatedAt: "2026-09-01" } });
+    expect(vm.banners).toEqual({ sharingOff: true, pricedTopTokens: 40, truncatedAt: "September 1" });
   });
 });
