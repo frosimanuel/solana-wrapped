@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import sample from "@/data/percentile-sample.json";
 import demoReport from "@/fixtures/report/demo-report.json";
+import { MIN_SAMPLE_SIZE } from "@/lib/report/percentile/constants";
 import { reportSchema, type Report } from "@/lib/report/types";
 import { EXAMPLE_WALLET_ADDRESS } from "@/lib/slides/demo";
 import { toSlideViewModel } from "@/lib/slides/view-model";
@@ -30,24 +31,26 @@ describe.each(BAKED)("baked demo report %s", (address) => {
     for (const text of texts) expect(text).not.toMatch(/[{}]/);
   });
 
-  it("ranks against the real committed sample and nothing is a placeholder", () => {
-    const pct = report.sections.find((s) => s.kind === "percentile");
-    expect(pct).toBeDefined();
-    if (pct?.kind !== "percentile") return;
-    expect(pct.placeholder).not.toBe(true);
-    expect(pct.hidden).not.toBe(true);
-    expect(pct.method).toBe(sample.method);
-    expect(pct.sampleSize).toBe(sample.sampleSize);
-    for (const s of report.sections) {
-      if (s.kind === "percentile") expect(s.placeholder === true && s.hidden !== true).toBe(false);
-    }
+  it("carries no rank: the committed sample is under MIN_SAMPLE_SIZE after rule B4 (D-036)", () => {
+    expect(sample.sampleSize).toBeLessThan(MIN_SAMPLE_SIZE);
+    expect(report.sections.some((s) => s.kind === "percentile")).toBe(false);
+    expect(report.extras?.percentileBars).toEqual([]);
+    expect(report.extras?.percentileCollectedAt).toBeUndefined();
+    expect(Object.keys(report.metrics ?? {}).filter((k) => k.startsWith("percentile."))).toEqual([]);
+    const keys = toSlideViewModel(report).slides.map((x) => x.key);
+    expect(keys).not.toContain("percentile");
+    expect(keys).toHaveLength(6);
   });
 
-  it("holds one percentile punchline whose rank equals the slide's rank text", () => {
+  // Needs `pnpm demo:rerender` after the percentile section was removed (lane 23); fails for the right reason before that.
+  it("holds a percentile punchline only when the percentile slide has data, and then its rank equals the slide's rank text", () => {
     const lines = report.punchlines?.percentile ?? [];
+    const slide = toSlideViewModel(report).slides.find((x) => x.key === "percentile");
+    if (slide === undefined || slide.key !== "percentile" || slide.data === null) {
+      expect(lines).toHaveLength(0);
+      return;
+    }
     expect(lines).toHaveLength(1);
-    const slide = slideOf(report, "percentile");
-    if (slide.key !== "percentile" || slide.data === null) throw new Error("percentile slide has no data");
     const rank = JSON.stringify(slide.data);
     const ranks = (lines[0]?.text ?? "").match(/\b(?:top|Top) \d+%|\b\d+(?:st|nd|rd|th)\b/g) ?? [];
     for (const r of ranks) expect(rank).toContain(r.replace(/^top/, "Top"));

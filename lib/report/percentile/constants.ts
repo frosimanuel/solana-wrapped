@@ -14,6 +14,8 @@ export const BOT_ROUNDTRIP_SECONDS = 60;
 export const BOT_ROUNDTRIP_SHARE = 0.3;
 /** ...and the wallet has at least this many buys. */
 export const BOT_ROUNDTRIP_MIN_BUYS = 10;
+/** B4 (D-036): a wallet whose average trade (volume in USD divided by trades) is under this many dollars is dust, dropped as a bot. */
+export const BOT_DUST_AVG_TRADE_USD = 1;
 /** CoinGecko calls per sampled wallet. */
 export const SAMPLE_CALL_CAP = 25;
 /** Sustained request rate (probe: no 429 at about 3 req/s). */

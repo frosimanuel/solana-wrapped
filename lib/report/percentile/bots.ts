@@ -1,5 +1,6 @@
 import {
   ACTIVE_MIN_TRADES,
+  BOT_DUST_AVG_TRADE_USD,
   BOT_PAGE_ROWS,
   BOT_ROUNDTRIP_MIN_BUYS,
   BOT_ROUNDTRIP_SECONDS,
@@ -8,9 +9,10 @@ import {
   BOT_UNIQUE_TOKENS_PER_DAY,
   NON_TOKEN_MINTS,
 } from "./constants";
+import { coingeckoTotals } from "../totals/totals";
 import type { WalletTradeRow } from "./rows";
 
-export type BotRule = "B1" | "B2" | "B3";
+export type BotRule = "B1" | "B2" | "B3" | "B4";
 export type DropReason = BotRule | "inactive";
 
 export interface WalletVerdict {
@@ -78,21 +80,35 @@ export function isBotB3(rows: readonly WalletTradeRow[]): boolean {
   return roundTrips / buys.length >= BOT_ROUNDTRIP_SHARE;
 }
 
+/**
+ * B4 (D-036): average trade under $1 (volume USD over trades, the same CoinGecko trade view as the sample metrics).
+ * Needs the fully fetched rows: the probe page is only the newest 30 days and could drop a wallet the full year keeps.
+ */
+export function isBotB4(rows: readonly WalletTradeRow[]): boolean {
+  const { tradesCount, volumeUsd } = coingeckoTotals(rows);
+  if (tradesCount === 0) return false;
+  return volumeUsd / tradesCount < BOT_DUST_AVG_TRADE_USD;
+}
+
 /** Active: at least 10 distinct tx hashes in the window. */
 export function isActive(rows: readonly WalletTradeRow[]): boolean {
   return new Set(rows.map((r) => r.txHash)).size >= ACTIVE_MIN_TRADES;
 }
 
 export interface ClassifyOptions {
-  /** False on the probe page (activity is judged after all pages are fetched). */
+  /** False on the probe page (activity and B4 are judged after all pages are fetched). */
   readonly requireActive: boolean;
 }
 
-/** First rule that fires wins (B1, B2, B3, then inactive). Each drop is counted under its own rule by the caller. */
+/**
+ * First rule that fires wins (B1, B2, B3, then inactive, then B4). Each drop is counted under its own rule by the caller.
+ * `requireActive: true` means the fully fetched rows: only then are the inactive check and B4 applied.
+ */
 export function classifyWallet(rows: readonly WalletTradeRow[], options: ClassifyOptions): WalletVerdict {
   if (isBotB1(rows)) return { kept: false, droppedBy: "B1" };
   if (isBotB2(rows)) return { kept: false, droppedBy: "B2" };
   if (isBotB3(rows)) return { kept: false, droppedBy: "B3" };
   if (options.requireActive && !isActive(rows)) return { kept: false, droppedBy: "inactive" };
+  if (options.requireActive && isBotB4(rows)) return { kept: false, droppedBy: "B4" };
   return { kept: true, droppedBy: null };
 }

@@ -34,6 +34,14 @@ describe("sample-wallets CLI", () => {
     expect(log.stages.length).toBeGreaterThan(0);
   });
 
+  it("--offline labels the artifact as a replay of the live run, not as dry-run fixtures (D-036 rebuild)", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "sample-"));
+    const out = path.join(dir, "o.json");
+    const code = await main(["--offline", "--cache-dir", path.join(dir, "empty"), "--out", out], { env: {}, fetchImpl: throwingFetch, write: () => undefined });
+    expect(code).toBe(0);
+    expect(JSON.parse(readFileSync(out, "utf8")).method).toBe("coingecko-wallet-trades-v1");
+  });
+
   it("honours --max-calls as a hard cap in dry-run too", async () => {
     const dir = mkdtempSync(path.join(tmpdir(), "sample-"));
     const out = path.join(dir, "a.json");

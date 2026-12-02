@@ -63,15 +63,15 @@ describe("sample schema, loader and ranking", () => {
     expect(parseSample({ ...sampleOf(3), sampleSize: 99 }).ok).toBe(false);
   });
 
-  it("loads the committed real sample: 300 wallets, deadTokenPct for 296 of them", () => {
+  it("loads the committed real sample: 59 wallets after rule B4 (D-036), deadTokenPct for 59 of them", () => {
     const r = loadSample();
     expect(r.available).toBe(true);
     if (!r.available) return;
     expect(r.sample.method).toBe("coingecko-wallet-trades-v1");
-    expect(r.sample.metrics.trades).toHaveLength(300);
-    expect(r.sample.metrics.distinctTokens).toHaveLength(300);
-    expect(r.sample.metrics.volumeUsd).toHaveLength(300);
-    expect(r.sample.metrics.deadTokenPct).toHaveLength(296);
+    expect(r.sample.metrics.trades).toHaveLength(59);
+    expect(r.sample.metrics.distinctTokens).toHaveLength(59);
+    expect(r.sample.metrics.volumeUsd).toHaveLength(59);
+    expect(r.sample.metrics.deadTokenPct).toHaveLength(59);
   });
 
   it("a missing or unparseable file is unavailable, with a reason and no number", () => {

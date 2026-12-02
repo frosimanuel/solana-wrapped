@@ -31,3 +31,37 @@ The ledger (`data/cache/sampler/calls-2026-12-02.json`) is keyed by UTC day and 
 
 ## Stop cleanly
 `kill -TERM 43638 43655` (or `pkill -TERM -f "tsx.*sample-wallets"`). It finishes the current wallet and writes the artifact and log. Do not use `kill -9`.
+
+## D-036: dust rule B4 and the rebuilt sample (lane 22, 2026-12-02)
+
+The freeze review found that the "top N%" came from a sample full of dust wallets. B4 drops them.
+
+**Rule B4.** A wallet is dropped when its average trade is under $1, where average trade is total USD volume divided by trades (`coingeckoTotals(rows).volumeUsd / tradesCount`). The threshold is `BOT_DUST_AVG_TRADE_USD = 1` in `lib/report/percentile/constants.ts`. B4 runs only on fully fetched rows, after B1, B2, B3 and the inactive check. It is not applied at the probe: the probe sees only the newest 30 days and could drop a wallet that the full year would keep.
+
+**Rebuild.** Offline only: `scripts/sample-wallets.ts --offline --target 300` over `data/cache/sampler`. Zero network calls. The daily ledger `calls-2026-12-02.json` read `{"count":6202}` before and after.
+
+| | Before | After |
+|---|---|---|
+| Kept wallets | 300 | 59 |
+| Probed | 527 | 527 |
+| Candidates | 900 | 900 |
+| Dropped B1 / B2 / B3 | 155 / 51 / 12 | 155 / 51 / 12 |
+| Dropped B4 (dust) | not a rule | 241 |
+| Inactive | 9 | 9 |
+| Truncated (read partially) | 5 | 1 |
+
+Cross-check from `data/cache/sampler/wallets-300.jsonl` (527 lines, 300 kept): exactly 59 of the 300 have volume over trades of at least $1.
+
+**The three clusters among the 241 dropped.** Average trade under $0.05: 107 wallets. From $0.05 to $0.20: 65. From $0.20 to $0.50: 68. One wallet sits at about $0.51. The full range is $0.02 to $0.51.
+
+**What this does to the product.** 59 is under `MIN_SAMPLE_SIZE` (100), so `rankAgainstSample` returns `shown: false` ("sample too small"). The report has no percentile section, the deck has 6 slides, and the three baked fixtures carry no rank. No fake or reduced-confidence rank is shown.
+
+**Top-up to 100 (cube runs this; it spends credits).** Start after 00:00 UTC on Dec 3 so the daily ledger is fresh. `--target` counts wallets kept after B4, so 100 is the goal:
+
+```
+set -a; source .env; set +a; SAMPLE_LIVE=1 SAMPLE_DAILY_CAP=8000 nohup pnpm exec tsx --conditions=react-server scripts/sample-wallets.ts --target 100 --max-calls 12000 --out data/cache/percentile-sample.local-100.json --wallet-log data/cache/sampler/wallets-300.jsonl > data/cache/sampler/run-100.log 2>&1 &
+```
+
+The cache and the wallet log resume, so the 527 probed wallets replay for free. Then copy the artifact to `data/percentile-sample.json` and run `pnpm demo:rerender` plus the percentile fixture refresh.
+
+**Estimate, not a measurement.** The first run spent about 6,200 calls to probe 527 wallets (about 11.8 calls per probed wallet) and 59 of the 300 kept ones pass B4, which is about 105 calls per passing wallet. Reaching 100 needs 41 more passing wallets, so roughly 4,300 calls, about half of one daily cap of 8,000. Only 373 candidates (900 minus 527) are unprobed, and at the observed pass rate (59 of 527, about 11%) they would yield only about 42. That is barely enough, so the run may stop with reason `candidates-exhausted` below 100. If so, rerun with a larger `--candidates` value (for example 1500); the first 900 should replay from the cache, but that is not verified.

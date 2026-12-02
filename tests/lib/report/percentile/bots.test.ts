@@ -7,6 +7,7 @@ import {
   isBotB1,
   isBotB2,
   isBotB3,
+  isBotB4,
   parseWalletTradeRows,
   type WalletTradeRow,
 } from "@/lib/report/percentile";
@@ -79,5 +80,29 @@ describe("activity floor and classification", () => {
     expect(classifyWallet(b2, { requireActive: false })).toEqual({ kept: false, droppedBy: "B2" });
     expect(classifyWallet([row(1, 1)], { requireActive: true })).toEqual({ kept: false, droppedBy: "inactive" });
     expect(classifyWallet([row(1, 1)], { requireActive: false })).toEqual({ kept: true, droppedBy: null });
+  });
+});
+
+describe("bot filter B4 (dust, D-036)", () => {
+  function dust(trades: number, usdEach: number): WalletTradeRow[] {
+    return Array.from({ length: trades }, (_, i) => row(i, 1_790_000_000 + i * 7200, { toToken: `M${i % 3}`, volumeUsd: usdEach }));
+  }
+  it("an average trade under $1 is a bot, exactly $1 is kept", () => {
+    expect(isBotB4(dust(20, 0.99))).toBe(true);
+    expect(isBotB4(dust(20, 1))).toBe(false);
+    expect(isBotB4(dust(20, 25))).toBe(false);
+  });
+  it("uses volume over trades (one trade per tx hash), not per row", () => {
+    const rows = [row(1, 1, { txHash: "same", volumeUsd: 0.4 }), row(2, 2, { txHash: "same", volumeUsd: 0.5 })];
+    expect(isBotB4(rows)).toBe(true);
+  });
+  it("no trades is not B4 (that is the inactive rule)", () => {
+    expect(isBotB4([])).toBe(false);
+  });
+  it("classifyWallet applies B4 on full rows only, after the inactive check, never on the probe page", () => {
+    expect(classifyWallet(dust(20, 0.05), { requireActive: true })).toEqual({ kept: false, droppedBy: "B4" });
+    expect(classifyWallet(dust(20, 0.05), { requireActive: false })).toEqual({ kept: true, droppedBy: null });
+    expect(classifyWallet(dust(3, 0.05), { requireActive: true })).toEqual({ kept: false, droppedBy: "inactive" });
+    expect(classifyWallet(dust(20, 5), { requireActive: true })).toEqual({ kept: true, droppedBy: null });
   });
 });

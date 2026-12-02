@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { DEATH_SILENCE_DAYS, DEATH_VOLUME_USD, GRAVEYARD_TOKEN_CAP } from "../../graveyard/constants";
 import {
   ACTIVE_MIN_TRADES,
+  BOT_DUST_AVG_TRADE_USD,
   BOT_PAGE_ROWS,
   BOT_ROUNDTRIP_MIN_BUYS,
   BOT_ROUNDTRIP_SECONDS,
@@ -36,6 +37,7 @@ export const SAMPLER_CONSTANTS = {
   BOT_ROUNDTRIP_SECONDS,
   BOT_ROUNDTRIP_SHARE,
   BOT_ROUNDTRIP_MIN_BUYS,
+  BOT_DUST_AVG_TRADE_USD,
   SAMPLE_CALL_CAP,
   SAMPLE_RPS,
   TOKEN_CALL_CAP,
@@ -45,7 +47,7 @@ export function caveats(truncated: number): readonly string[] {
   return [
     "Active wallets only: we sampled wallets that traded recently in large, trending and new pools, so this is not all of Solana.",
     "Counts only trades CoinGecko sees; it misses pump.fun bonding-curve swaps, so the sampled wallets are undercounted.",
-    "Obvious bots are removed; some remain.",
+    "Obvious bots are removed, including wallets whose average trade is under $1 (dust); some remain.",
     `${truncated} wallets with very heavy activity were read only partially, so their numbers are lower bounds and your rank may be overstated.`,
   ];
 }

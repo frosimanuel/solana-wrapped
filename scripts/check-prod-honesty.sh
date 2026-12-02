@@ -45,6 +45,12 @@ for a in "${WALLETS[@]}"; do
   else
     fail "1 percentile ${a:0:4}" "$(jq -c '[.report.sections[]|select(.kind=="percentile")]' "$TMP/rep-$a.json" | head -c 300)"
   fi
+  # D-036: a rank from a sample under 100 wallets must not be shown (MIN_SAMPLE_SIZE in lib/report/percentile).
+  if jq -e '[.report.sections[]|select(.kind=="percentile" and .hidden!=true and .sampleSize<100)]|length==0' "$TMP/rep-$a.json" >/dev/null; then
+    pass "1b small-sample rank ${a:0:4}" "no visible rank from a sample under 100"
+  else
+    fail "1b small-sample rank ${a:0:4}" "$(jq -c '[.report.sections[]|select(.kind=="percentile" and .hidden!=true and .sampleSize<100)|{sampleSize,percentile}]' "$TMP/rep-$a.json" | head -c 300)"
+  fi
 done
 
 # Check 2: landing has no DemoWaLLet, example link is a baked wallet, and it comes back baked (no job).

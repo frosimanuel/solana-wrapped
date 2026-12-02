@@ -8,6 +8,7 @@ import { MIN_SAMPLE_SIZE } from "@/lib/report/percentile/constants";
 
 const FKEY = "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND";
 const K28 = "28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K";
+const MIHAO = "5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ";
 const limits = { ...DEFAULT_LIMITS, demoWallets: [FKEY, K28] };
 const PROD = { NODE_ENV: "production" } as const;
 
@@ -16,21 +17,32 @@ type Mutable = {
   extras?: Record<string, unknown>;
 };
 
-function realSample(address: string): Mutable {
+/**
+ * A baked report as it would look once ranked: the committed fixtures carry no percentile section since D-036
+ * (59 sampled wallets), so these tests give them one.
+ */
+function withSection(address: string, over: Record<string, unknown>): Mutable {
   const report = JSON.parse(readFileSync(path.resolve(process.cwd(), "fixtures/report", `${address}.json`), "utf8")) as Mutable;
-  const pct = report.sections.find((s) => s.kind === "percentile");
-  if (pct === undefined) throw new Error("fixture has no percentile section");
-  Object.assign(pct, { method: "sampled-active-wallets", placeholder: false, sampleSize: MIN_SAMPLE_SIZE, hidden: false });
+  report.sections.push({
+    kind: "percentile",
+    provenance: { source: "coingecko", endpoint: "data/percentile-sample.json", method: "ranked", window: "Jan 1 2026 to 2026-12-02" },
+    metric: "Volume",
+    percentile: 82,
+    collectedAt: "2026-12-02",
+    hidden: false,
+    ...over,
+  });
+  report.extras = { ...report.extras, percentileBars: [{ key: "volume", topPct: 18 }], percentileCollectedAt: "2026-12-02" };
   return report;
+}
+
+function realSample(address: string): Mutable {
+  return withSection(address, { method: "sampled-active-wallets", placeholder: false, sampleSize: MIN_SAMPLE_SIZE });
 }
 
 /** A copy of a baked report as it looked when ranked against the 20-wallet placeholder sample. */
 function placeholderCopy(address: string): Mutable {
-  const report = JSON.parse(readFileSync(path.resolve(process.cwd(), "fixtures/report", `${address}.json`), "utf8")) as Mutable;
-  const pct = report.sections.find((s) => s.kind === "percentile");
-  if (pct === undefined) throw new Error("fixture has no percentile section");
-  Object.assign(pct, { method: "placeholder", placeholder: true, sampleSize: 20, hidden: false });
-  return report;
+  return withSection(address, { method: "placeholder", placeholder: true, sampleSize: 20 });
 }
 
 function percentileOf(report: { sections: ReadonlyArray<{ kind: string }> } | null): Record<string, unknown> {
@@ -70,16 +82,19 @@ describe("loadDemoReport percentile rule (D-014)", () => {
     expect(percentileOf(loadDemoReport(FKEY, limits, env)).hidden).toBe(false);
   });
 
-  for (const address of [FKEY, K28]) {
-    it(`keeps the committed real percentile of the baked report ${address.slice(0, 4)} in production`, () => {
-      const sample = JSON.parse(readFileSync(path.resolve(process.cwd(), "data/percentile-sample.json"), "utf8")) as { method: string; sampleSize: number };
-      const report = loadDemoReport(address, limits, PROD);
-      const pct = percentileOf(report);
-      expect(pct.hidden).toBe(false);
-      expect(pct.placeholder).toBe(false);
-      expect(pct.method).toBe(sample.method);
-      expect(pct.sampleSize).toBe(sample.sampleSize);
-      expect((report?.extras?.percentileBars as unknown[]).length).toBeGreaterThan(0);
+  for (const address of [FKEY, K28, MIHAO]) {
+    // D-036: the committed sample has fewer than MIN_SAMPLE_SIZE wallets after rule B4, so no baked report carries a rank.
+    it(`the baked report ${address.slice(0, 4)} carries no rank in production or in dev (D-036)`, () => {
+      const sample = JSON.parse(readFileSync(path.resolve(process.cwd(), "data/percentile-sample.json"), "utf8")) as { sampleSize: number };
+      expect(sample.sampleSize).toBeLessThan(MIN_SAMPLE_SIZE);
+      const fileLimits = { ...DEFAULT_LIMITS, demoWallets: [address] };
+      for (const env of [PROD, { NODE_ENV: "development" }]) {
+        const report = loadDemoReport(address, fileLimits, env);
+        expect(report?.sections.some((s) => s.kind === "percentile" && s.hidden !== true)).toBe(false);
+        expect(report?.extras?.percentileBars).toEqual([]);
+        expect(report?.extras?.percentileCollectedAt).toBeUndefined();
+        expect(Object.keys(report?.metrics ?? {}).filter((k) => k.startsWith("percentile."))).toEqual([]);
+      }
     });
   }
 

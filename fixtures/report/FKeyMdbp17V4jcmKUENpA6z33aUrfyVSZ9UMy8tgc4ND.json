@@ -39,22 +39,6 @@
           "deathDate": "2026-10-03"
         }
       ]
-    },
-    {
-      "kind": "percentile",
-      "provenance": {
-        "source": "coingecko",
-        "endpoint": "data/percentile-sample.json",
-        "method": "ranked against 300 wallets (coingecko-wallet-trades-v1)",
-        "window": "Jan 1 2026 to 2026-12-02"
-      },
-      "metric": "Volume",
-      "percentile": 82,
-      "sampleSize": 300,
-      "method": "coingecko-wallet-trades-v1",
-      "placeholder": false,
-      "hidden": false,
-      "collectedAt": "2026-12-02"
     }
   ],
   "extras": {
@@ -133,21 +117,7 @@
         "livedDays": 0
       }
     ],
-    "percentileBars": [
-      {
-        "key": "trades",
-        "topPct": 100
-      },
-      {
-        "key": "volume",
-        "topPct": 18
-      },
-      {
-        "key": "tokens",
-        "topPct": 97
-      }
-    ],
-    "percentileCollectedAt": "2026-12-02",
+    "percentileBars": [],
     "fees": {
       "usd": 0.11163079183552481,
       "sol": 0.0011100000000000005,
@@ -186,9 +156,7 @@
     "graveyard.longestLifeDays": 1,
     "graveyard.deadCount": 3,
     "graveyard.touched": 6,
-    "graveyard.deadShare": 0.5,
-    "percentile.bestTopPct": 18,
-    "percentile.tokens.topPct": 97
+    "graveyard.deadShare": 0.5
   },
   "punchlines": {
     "intro": [],
@@ -221,16 +189,6 @@
         "priority": 2,
         "isFallback": false,
         "pool": "pnl"
-      }
-    ],
-    "percentile": [
-      {
-        "id": "pct-top25",
-        "text": "Top 18% for trading volume among the 300 wallets we sampled. Comfortably ahead of the crowd.",
-        "tone": "warm",
-        "priority": 2,
-        "isFallback": false,
-        "pool": "percentile"
       }
     ],
     "card": []

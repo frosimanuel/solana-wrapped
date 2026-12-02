@@ -237,6 +237,23 @@ describe("runSampler", () => {
     expect(counts.sampleSize).toBe(0);
   });
 
+  it("D-036: a wallet whose average trade is under $1 is counted under B4 and never enters the sample", async () => {
+    const { api } = runnable({
+      async walletTrades(wallet, from) {
+        const isNewest = from > Date.parse("2026-11-01T00:00:00Z") / 1000;
+        if (!isNewest) return { rows: [], nextCursor: null };
+        const rows = Array.from({ length: 12 }, (_, i): WalletTradeRow => ({ id: `${wallet}${i}`, txHash: `${wallet}${i}`, timestamp: from + i * 3600, kind: "buy", fromToken: WSOL_MINT, toToken: `M${i % 4}`, volumeUsd: 0.1 }));
+        return { rows, nextCursor: null };
+      },
+    });
+    const { artifact } = await runSampler(api, smallOptions);
+    const counts = artifact.counts as { droppedBot: Record<string, number>; sampleSize: number; constants: Record<string, number> };
+    expect(counts.droppedBot.B4).toBeGreaterThan(0);
+    expect(counts.sampleSize).toBe(0);
+    expect(counts.constants.BOT_DUST_AVG_TRADE_USD).toBe(1);
+    expect(artifact.caveats.join(" ")).toContain("under $1");
+  });
+
   it("token calls over the cap drop deadTokenPct to null", async () => {
     const { api } = runnable();
     const result = await runSampler(api, { ...smallOptions, tokenCallCap: 1 });

@@ -70,7 +70,7 @@ export async function runSampler(baseApi: CgSampleApi, options: SamplerOptions):
   const asOfDate = new Date(`${options.asOf}T23:59:59Z`);
   const tokens = new TokenKindCache(api, asOfDate, options.tokenCallCap);
 
-  const dropped = { B1: 0, B2: 0, B3: 0 };
+  const dropped = { B1: 0, B2: 0, B3: 0, B4: 0 };
   let droppedInactive = 0;
   let probed = 0;
   let truncated = 0;

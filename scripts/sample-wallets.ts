@@ -178,7 +178,7 @@ export async function main(argv: readonly string[], deps: CliDeps): Promise<numb
     walletCallCap: SAMPLE_CALL_CAP,
     tokenCallCap: TOKEN_CALL_CAP,
     scriptGitSha: gitSha(),
-    method: live ? "coingecko-wallet-trades-v1" : "dry-run-fixtures",
+    method: live || offline ? "coingecko-wallet-trades-v1" : "dry-run-fixtures",
     generatedAt: new Date().toISOString().slice(0, 10),
     signal: deps.signal,
     onCheckpoint: (artifact, kept) => {
