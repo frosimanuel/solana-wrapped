@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 // The attribution lives where the design puts it: inside every slide, on the share card and in the landing footer.
 export default function RootLayout({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
-    <html lang="en" className={`dark ${fontVariables} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-bg font-sans text-text">
+    <html lang="en" className={`${fontVariables} h-full antialiased`}>
+      <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -40,13 +40,13 @@ const PAYLOAD: SharePayload = {
 };
 
 describe("root layout", () => {
-  it("is dark, self-hosted fonts, no Google Fonts, and makes no 'first Wrapped' claim", () => {
+  it("is paper (no dark class), self-hosted fonts, no Google Fonts, and makes no 'first Wrapped' claim", () => {
     const html = renderToStaticMarkup(
       <RootLayout>
         <p>child</p>
       </RootLayout>,
     );
-    expect(html).toMatch(/<html[^>]*class="[^"]*\bdark\b/);
+    expect(html).not.toMatch(/<html[^>]*class="[^"]*\bdark\b/);
     expect(html).toContain("font-var");
     expect(html).not.toContain("googleapis");
     expect(`${metadata.title} ${metadata.description}`.toLowerCase()).not.toContain("first");

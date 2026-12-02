@@ -1,20 +1,15 @@
 import localFont from "next/font/local";
 
-// Static ttf, SIL OFL. Files live in public/fonts (see OFL-*.txt there).
-export const displayFont = localFont({
-  src: [{ path: "../../public/fonts/BricolageGrotesque-Bold.ttf", weight: "700", style: "normal" }],
-  variable: "--font-display-src",
-  display: "swap",
-});
-
-export const bodyFont = localFont({
+// Bricolage Grotesque is the only family (docs/design/style.md). Static ttf, SIL OFL; see public/fonts/OFL-Bricolage.txt.
+export const bricolage = localFont({
   src: [
-    { path: "../../public/fonts/Geist-Regular.ttf", weight: "400", style: "normal" },
-    { path: "../../public/fonts/Geist-SemiBold.ttf", weight: "600", style: "normal" },
+    { path: "../../public/fonts/BricolageGrotesque-Regular.ttf", weight: "400", style: "normal" },
+    { path: "../../public/fonts/BricolageGrotesque-SemiBold.ttf", weight: "600", style: "normal" },
+    { path: "../../public/fonts/BricolageGrotesque-ExtraBold.ttf", weight: "800", style: "normal" },
   ],
-  variable: "--font-body-src",
+  variable: "--font-bricolage",
   display: "swap",
 });
 
-/** Class names that define --font-display-src and --font-body-src. Put on a wrapper (or <html>, wiring lane). */
-export const fontVariables = `${displayFont.variable} ${bodyFont.variable}`;
+/** Class name that defines --font-bricolage. Goes on <html>. */
+export const fontVariables = bricolage.variable;

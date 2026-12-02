@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import { Dialog as SheetPrimitive } from "radix-ui"
-import { XIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 function Sheet(props: React.ComponentProps<typeof SheetPrimitive.Root>): React.JSX.Element {
@@ -25,20 +24,19 @@ function SheetContent({
 }: React.ComponentProps<typeof SheetPrimitive.Content> & { readonly side?: "right" | "bottom" }): React.JSX.Element {
   const sideClass =
     side === "bottom"
-      ? "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-card border-t"
-      : "inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm"
+      ? "inset-x-0 bottom-0 max-h-[85dvh] border-t-2 border-ink"
+      : "inset-y-0 right-0 h-full w-3/4 border-l border-rule sm:max-w-sm"
   return (
     <SheetPrimitive.Portal>
-      <SheetPrimitive.Overlay data-slot="sheet-overlay" className="fixed inset-0 z-50 bg-black/60" />
+      <SheetPrimitive.Overlay data-slot="sheet-overlay" className="fixed inset-0 z-50 bg-ink/20" />
       <SheetPrimitive.Content
         data-slot="sheet-content"
-        className={cn("fixed z-50 flex flex-col gap-4 overflow-y-auto border-line bg-surface p-6 text-text shadow-lg", sideClass, className)}
+        className={cn("fixed z-50 flex flex-col gap-4 overflow-y-auto rounded-none bg-background p-6 text-foreground shadow-none", sideClass, className)}
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="absolute top-3 right-3 inline-flex size-11 items-center justify-center rounded-button text-text-2 hover:text-text">
-          <XIcon aria-hidden="true" className="size-5" />
-          <span className="sr-only">Close</span>
+        <SheetPrimitive.Close className="text-label self-start font-semibold uppercase underline decoration-1 underline-offset-4 hover:decoration-2">
+          close
         </SheetPrimitive.Close>
       </SheetPrimitive.Content>
     </SheetPrimitive.Portal>
@@ -46,15 +44,15 @@ function SheetContent({
 }
 
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element {
-  return <div data-slot="sheet-header" className={cn("flex flex-col gap-1.5 pr-10", className)} {...props} />
+  return <div data-slot="sheet-header" className={cn("flex flex-col gap-2 border-b border-rule pb-3", className)} {...props} />
 }
 
 function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Title>): React.JSX.Element {
-  return <SheetPrimitive.Title data-slot="sheet-title" className={cn("font-display text-lg", className)} {...props} />
+  return <SheetPrimitive.Title data-slot="sheet-title" className={cn("text-label font-semibold uppercase", className)} {...props} />
 }
 
 function SheetDescription({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Description>): React.JSX.Element {
-  return <SheetPrimitive.Description data-slot="sheet-description" className={cn("text-sm text-text-2", className)} {...props} />
+  return <SheetPrimitive.Description data-slot="sheet-description" className={cn("text-meta text-ink-2", className)} {...props} />
 }
 
 export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetDescription }
