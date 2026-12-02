@@ -221,3 +221,21 @@ run: it needs cube's `gstack-checks trust` (`docs/WAITING-ON-CUBE.md`, Tooling);
 | production | `scripts/check-prod-honesty.sh` / `pnpm smoke:prod` | exit 0, 17 PASS / exit 0, 10/10 |
 
 Per-file call sites under `tests/`, `97d75f3` to `83ec36b`: 945 in 107 files to 983 in 109 files. No file lost tests.
+
+## 2026-12-02, commits `8f54bc2` and `51f0d91` (orchestrator, export of HEAD)
+Pushed together, 7 commits after `83ec36b`: README screenshots (`586d680`, `a8e854c`), video rehearsal (`7cb43d3`), the
+share answer scrolling into view (`4c5e213`), submission figures (`8f54bc2`) and the shot 8 note (`51f0d91`, docs only,
+not re-gated beyond the deploy checks). `/verify` was invoked again before the code commit and refused again
+(CHECKS_CONSENT_REQUIRED); its typecheck and lint commands ran directly, its `next build` ran only on Vercel.
+
+| Gate | Command | Result |
+|---|---|---|
+| typecheck | `tsc --noEmit -p tsconfig.json` at `8f54bc2` | exit 0 |
+| tests | `vitest run` at `8f54bc2` | exit 0, 119 files, 1212 tests: 1210 passed, 2 expected failures |
+| lint | `eslint .` at `8f54bc2` | exit 0 |
+| layout | CDP 375x812, local `next dev`, mihao slide 6, Share pressed | status 717-735 (copied) and 665-735 (link field), slide body ends at 751; both screenshots viewed |
+| deploy | Vercel status for `51f0d91` | success |
+| production | `scripts/check-prod-honesty.sh` / `pnpm smoke:prod` | exit 0, 17 PASS / exit 0, 10/10 |
+| secrets | `scripts/secret-scan.sh` at `51f0d91` | exit 0, clean (520 tree files, 190 commits, 20 production resources; build scope skipped, no local build) |
+
+Per-file call sites under `tests/`, `83ec36b` to `8f54bc2`: 983 to 986 in 109 files (`share-actions` 7 to 10). No file lost tests.

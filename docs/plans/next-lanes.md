@@ -61,10 +61,10 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 5 | `percentile-swap` | `sampler-run-300` reported with an artifact | sonnet |
 | 6 | `bake-demo-wallets` | lane 5 landed and `wallet-scout` committed | sonnet |
 | 7 | `docs-reconcile` | now | haiku |
-| 8 | `readme-screens` | phase 1 done `e9df1eb`; phase 2 running (screenshots from `83ec36b`) | sonnet |
+| 8 | `readme-screens` | done, `e9df1eb` + `586d680` + `a8e854c` (live) | sonnet |
 | 9 | `freeze-review` | done, `f7bddf3` (`docs/research/freeze-review.md`; must-fix list drives lanes 22 to 25) | opus |
-| 10 | `video-rehearsal` | phase 1 done `c8ee022`; phase 2 running (rehearsal on `83ec36b`) | sonnet |
-| 11 | `video-record` | wave C: lanes 8 and 10 landed | sonnet |
+| 10 | `video-rehearsal` | done, `c8ee022` + `7cb43d3` (live; the share problem it found is fixed in `4c5e213`) | sonnet |
+| 11 | `video-record` | running from `51f0d91` (captions-only cut) | sonnet |
 | 12 | `final-scan` | pre-scan done, `00378f9` (clean); again on the commit that will be submitted | sonnet |
 | 13 | `whatif-hierarchy` | done, `ab5cc37` | sonnet |
 | 14 | `deck-type-scale` | done, `1cec598` (live) | sonnet |

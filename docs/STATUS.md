@@ -5,15 +5,15 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 2.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Live at `83ec36b` (Dec 2, ~14:14 UTC).** The fix wave is on production. Gates on an export of HEAD: tsc 0, vitest 119
-files / 1207 passed / 2 expected failures, eslint 0; Vercel success; honesty 17 PASS (first run of the per-wallet
-small-sample rank check); `smoke:prod` 10/10; secret scan clean (`docs/research/gates-log.md`). In it: lanes 22
-`percentile-dust-rule` (59 wallets left, rank hidden; the top-up that brings it back waits on cube), 23 `freeze-copy`
-with its fold follow-up, 24 `landing-cta`, 25 `docs-claims`, and the README and video-script text of lanes 8 and 10.
-**Running (14:20 UTC):** lane 8 phase 2 (README corrections, production screenshots) and lane 10 phase 2 (timed rehearsal
-on production).
-**Next:** review both, then lane 11 `video-record` (captions-only cut; voice and upload are cube's), then the reruns on the
-commit that will be submitted.
+**Live at `51f0d91` (Dec 2, ~14:50 UTC).** Lanes 8 and 10 are done and on production, plus the share fix the rehearsal
+asked for (`4c5e213`: at 375x812 the answer to a tap on Share scrolls above the footer). Gates on an export of `8f54bc2`:
+tsc 0, vitest 119 files / 1210 passed / 2 expected failures, eslint 0; Vercel success; honesty 17 PASS; `smoke:prod` 10/10;
+secret scan clean, build scope not scanned (`docs/research/gates-log.md`).
+**Running:** lane 11 `video-record` (captions-only cut on production; voice, review and upload are cube's).
+**Next:** check the recorded file and its numbers, then the reruns on the commit that will be submitted (lane 12
+`final-scan`, honesty, smoke, full gates). Fk42 re-check after Dec 3 UTC.
+**Before it, `83ec36b`:** the fix wave. Lanes 22 `percentile-dust-rule` (59 wallets left, rank hidden; the top-up that
+brings it back waits on cube), 23 `freeze-copy` with its fold follow-up, 24 `landing-cta`, 25 `docs-claims`.
 
 ## Before `97d75f3`
 **Live at `7d2fc15` (Dec 2, ~04:16 UTC).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc exit
