@@ -213,3 +213,51 @@ Loading screen under reduced motion: same as section 4.2 (it has no decorative m
 4. Hero text width is identical at frame 0 and at the last frame (no layout shift), measured with a layout-shift observer.
 5. First frame of every slide already contains sign glyph, unit, provenance line, `(i)` button and the attribution footer.
 6. Screen reader output of a hero never contains an intermediate number.
+
+## 10. Implementation
+
+Module: `lib/motion/` (no dependency). One import gives the stylesheet, the hook, the component and the delay helpers:
+`import { CountUp, settleDelays, beat, delayStyle } from "@/lib/motion";`
+
+| Class | Word | Duration | Easing | Animates |
+|---|---|---|---|---|
+| `.m-settle` | settle | 320 ms | `cubic-bezier(0.2, 0.8, 0.2, 1)` | opacity, transform (translateY 12px to 0) |
+| `.m-stamp` | stamp | 220 ms | `cubic-bezier(0.2, 0.9, 0.3, 1.15)` | opacity, transform (scale 1.12 to 1) |
+| `.m-draw` | draw (fill) | `--dur`, default 560 ms | `cubic-bezier(0.65, 0, 0.35, 1)` | transform (translateX -100% to 0) |
+| `.m-draw-y` | draw (vertical bars) | `--dur`, default 240 ms | same | transform (translateY 100% to 0) |
+| `.m-draw-rule` | draw (1 px rule) | 400 ms (200 ms in `[data-repeat="true"]`) | `--ease`, default `cubic-bezier(0.5, 0, 0.75, 0)` | transform (scaleX 0 to 1, origin left) |
+| `.m-draw-clip` | draw (chart line) | `--dur`, default 520 ms | `cubic-bezier(0.65, 0, 0.35, 1)` | clip-path (the one exception) |
+| `.m-beat` | beat | adds 400 ms to the delay (200 ms in `[data-repeat="true"]`) | none | nothing |
+
+Delay of every class = `(--d + --i * --stagger + beat)` ms; `--stagger` defaults to 60 (graveyard sets 90). Nothing loops, every class uses
+`animation-fill-mode: both`, so the final state is what a screenshot sees.
+
+```tsx
+import { CountUp, beat, delayStyle, settleDelays } from "@/lib/motion";
+
+const [header, hero, punch] = settleDelays(3); // 0, 60, 120
+<section data-repeat={isRepeat ? "true" : undefined}>
+  <h2 className="m-settle" style={delayStyle(header)}>...</h2>
+  <div className="m-settle" style={delayStyle(hero)}>
+    <CountUp value="+$4.2K" delayMs={120} />      {/* count: final string reserved + sr-only from frame 0 */}
+  </div>
+  <div className="relative h-px"><span className="m-draw-rule m-beat block h-px bg-text-2" style={delayStyle(400)} /></div>
+  <span className="m-stamp m-beat" style={delayStyle(beat(400, isRepeat) + 320)}>10x</span>
+  <ul>{rows.map((r, i) => <li key={r.id} className="m-settle" style={{ "--i": i, "--stagger": 90 } as React.CSSProperties}>...</li>)}</ul>
+</section>
+```
+
+`CountUp` writes `textContent` through a ref (no re-render per frame), uses ease-out-cubic with the durations of section 5, locks sign,
+unit, decimals and separators, never overshoots, and ends on the exact final string. It renders the final text for values of 2 or less
+and for non-numeric text. `useCountUp(finalText, { delayMs, durationMs, enabled, reducedMotion, now, raf, caf })` is the same thing as a hook for a
+custom element; `now`/`raf`/`caf`/`reducedMotion` exist for tests.
+
+**Reduced motion.** `motion.css` ends with a `prefers-reduced-motion: reduce` block that sets `animation-duration: 0s` and `animation-delay: 0s`
+on every class; with `fill-mode: both` each element is in its final state at 0 ms (the `cut` word). The hook reads the same media query and renders
+the final value without requesting a frame. `.m-beat` is a delay, so it collapses with the rest.
+
+**Three places to fix (owned by other lanes, not edited here).**
+- `components/ui/progress.tsx:24`: replace the indeterminate `animate-pulse` and `transition-[width]` with a fill that uses `transform: scaleX(percent/100)`
+  (origin left, 240 ms linear); render nothing when `percent` is undefined.
+- `components/ui/skeleton.tsx:5`: drop `animate-pulse`; static `bg-surface-2`. If a skeleton must arrive, `.m-settle`.
+- `components/slides/states.tsx:55`: replace `motion-safe:animate-pulse` on the active line with a `cut` (full-contrast text and a `›` marker); the done check uses `.m-stamp`.

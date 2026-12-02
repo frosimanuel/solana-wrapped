@@ -1,0 +1,115 @@
+/*
+ * Motion vocabulary (docs/design/motion.md section 2). Plain CSS so any client component can import it.
+ * Words here: settle, stamp, draw. `cut` is the absence of animation, `count` lives in use-count-up.ts,
+ * `beat` is a delay (`.m-beat`). Only transform and opacity animate; `clip-path` only on .m-draw-clip.
+ * Nothing loops. Delay = (--d + --i * --stagger) ms, so a slide sets --d for exact times and --i for list steps.
+ * `--d` may carry a calc() of the beat: add `.m-beat` to wait 400 ms (200 ms inside [data-repeat="true"]) first.
+ */
+
+@keyframes m-settle {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes m-stamp {
+  from { opacity: 0; transform: scale(1.12); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes m-draw-x {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes m-draw-y {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes m-draw-rule {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes m-draw-clip {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+[data-repeat="true"] {
+  --beat: 200;
+}
+
+.m-settle,
+.m-stamp,
+.m-draw,
+.m-draw-y,
+.m-draw-rule,
+.m-draw-clip {
+  animation-fill-mode: both;
+  animation-iteration-count: 1;
+  animation-delay: calc((var(--d, 0) + var(--i, 0) * var(--stagger, 60) + var(--wait, 0)) * 1ms);
+}
+
+/* `beat`: a deliberate hold before a reveal. Add next to a word class. */
+.m-beat {
+  --wait: var(--beat, 400);
+}
+
+.m-settle {
+  animation-name: m-settle;
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.m-stamp {
+  animation-name: m-stamp;
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  transform-origin: var(--origin, center);
+}
+
+/* Fill inside an overflow:hidden parent. Duration 360 to 560 ms per use: set --dur. */
+.m-draw {
+  animation-name: m-draw-x;
+  animation-duration: var(--dur, 560ms);
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.m-draw-y {
+  animation-name: m-draw-y;
+  animation-duration: var(--dur, 240ms);
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* 1 px rule between two things, "approaching" (ease-in). */
+.m-draw-rule {
+  animation-name: m-draw-rule;
+  animation-duration: var(--dur, 400ms);
+  animation-timing-function: var(--ease, cubic-bezier(0.5, 0, 0.75, 0));
+  transform-origin: left center;
+}
+
+/* Chart lines: the one clip-path exception (spec section 7). */
+.m-draw-clip {
+  animation-name: m-draw-clip;
+  animation-duration: var(--dur, 520ms);
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+[data-repeat="true"] .m-draw-rule {
+  animation-duration: 200ms;
+}
+
+/* `cut`: information is identical, arrival is instant. Fill-mode both lands every class on its final frame. */
+@media (prefers-reduced-motion: reduce) {
+  .m-settle,
+  .m-stamp,
+  .m-draw,
+  .m-draw-y,
+  .m-draw-rule,
+  .m-draw-clip {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
