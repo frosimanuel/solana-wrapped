@@ -22,7 +22,7 @@ function Progress({ className, value, ...props }: ProgressProps): React.JSX.Elem
     >
       <div
         data-slot="progress-indicator"
-        className={cn("h-full rounded-none bg-ink", isDeterminate ? "transition-[width]" : "w-1/3")}
+        className={cn("h-full rounded-none bg-ink", isDeterminate ? "transition-[width]" : "m-draw w-1/3")}
         style={isDeterminate ? { width: `${clamped}%` } : undefined}
       />
     </div>

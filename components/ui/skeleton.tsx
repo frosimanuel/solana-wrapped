@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 function Skeleton({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element {
   return (
     <div data-slot="skeleton" aria-hidden="true" className={cn("flex items-end rounded-none", className)} {...props}>
-      <div className="draw-in h-px w-full bg-ink-2" />
+      <div className="m-draw-rule h-px w-full bg-ink-2" />
     </div>
   )
 }

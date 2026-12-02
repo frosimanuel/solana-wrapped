@@ -152,7 +152,7 @@ describe("part shapes", () => {
   it("the skeleton is a rule that draws in, with no pulse", () => {
     const { container } = render(<Skeleton className="h-6" />);
     expect(container.innerHTML).not.toContain("animate-pulse");
-    expect(container.querySelector(".draw-in")).not.toBeNull();
+    expect(container.querySelector(".m-draw-rule")).not.toBeNull();
   });
 
   it("the progress keeps its value contract", () => {

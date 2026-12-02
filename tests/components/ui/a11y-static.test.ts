@@ -54,12 +54,12 @@ describe("reduced motion", () => {
     expect(block).toMatch(/\*/);
   });
 
-  it("covers the animated parts: draw-in skeleton, enter, sheet slide, progress width", () => {
+  it("covers the animated parts: skeleton rule, settle, sheet slide, progress width", () => {
     const block = getBlock();
     // Universal selector covers every class; also nothing in the motion-welcome block leaks into reduce.
     expect(block).toMatch(/\*,\s*\*::before,\s*\*::after/);
-    const welcome = blockAfter(css, "@media (prefers-reduced-motion: no-preference)");
-    expect(welcome).toMatch(/\.draw-in/);
+    expect(css).toMatch(/lib\/motion\/motion\.css/);
+    expect(css).not.toMatch(/\.enter\b|\.draw-in/);
     expect(block).not.toMatch(/@keyframes/);
   });
 

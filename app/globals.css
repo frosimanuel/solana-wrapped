@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "../lib/motion/motion.css";
 
 /*
  * Paper and ink (docs/design/style.md). Values mirror lib/design/tokens.ts, which tests pin.
@@ -161,39 +162,8 @@
   }
 }
 
-/* Slide entrance: 320ms, staggered 60ms, only when motion is welcome. */
-@media (prefers-reduced-motion: no-preference) {
-  .enter {
-    animation: enter 320ms ease-out both;
-    animation-delay: calc(var(--i, 0) * 60ms);
-  }
-  @keyframes enter {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-  /* Skeleton: a rule that draws in once. */
-  .draw-in {
-    transform-origin: left;
-    animation: draw-in 600ms ease-out both;
-  }
-  @keyframes draw-in {
-    from {
-      transform: scaleX(0);
-    }
-    to {
-      transform: scaleX(1);
-    }
-  }
-}
-
 /* Reduced motion: every animation and transition stops, whatever part or class starts it (docs/design/motion.md).
-   Elements land in their end state (the skeleton rule shows at full width, the sheet appears in place). */
+   Elements land in their end state (hairlines show at full width, the sheet appears in place). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

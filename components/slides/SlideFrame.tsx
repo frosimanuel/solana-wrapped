@@ -11,20 +11,20 @@ export function SlideFrame({ view, children }: SlideFrameProps): React.JSX.Eleme
   const isEmpty = view.emptyText !== null;
   return (
     <>
-      <header className="enter flex flex-col gap-1" style={{ "--i": 0 } as React.CSSProperties}>
+      <header className="m-settle flex flex-col gap-1" style={{ "--i": 0 } as React.CSSProperties}>
         <h2 className="font-display text-lg">{view.headline}</h2>
         <p className="text-sm text-text-2">{view.subline}</p>
       </header>
       {isEmpty ? (
         <EmptyState text={view.emptyText ?? ""} />
       ) : (
-        <div className="enter flex flex-col gap-4" style={{ "--i": 1 } as React.CSSProperties}>
+        <div className="m-settle flex flex-col gap-4" style={{ "--i": 1 } as React.CSSProperties}>
           {children}
         </div>
       )}
       {isEmpty ? null : <p className="text-xs text-text-2">{view.source}</p>}
       {view.punchlines.map((p, i) => (
-        <p key={p.id} className="enter text-lg font-semibold" style={{ "--i": i + 2 } as React.CSSProperties}>
+        <p key={p.id} className="m-settle text-lg font-semibold" style={{ "--i": i + 2 } as React.CSSProperties}>
           {p.text}
         </p>
       ))}

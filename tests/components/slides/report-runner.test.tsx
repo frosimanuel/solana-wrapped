@@ -81,11 +81,13 @@ describe("ReportRunner", () => {
     expect(runReportJob).toHaveBeenCalledTimes(1);
   });
 
-  it("shows the rate-limit hint and resumes the same job on retry", async () => {
-    runReportJob.mockResolvedValueOnce({ kind: "error", error: "rate-limit", code: "RATE_LIMITED", retryAfterSeconds: 30, jobId: "job-9" });
+  it("counts down a short Retry-After on a disabled button, then resumes the same job", async () => {
+    runReportJob.mockResolvedValueOnce({ kind: "error", error: "rate-limit", code: "RATE_LIMITED", retryAfterSeconds: 1, jobId: "job-9" });
     runReportJob.mockImplementationOnce(() => new Promise<PollOutcome>(() => {}));
     render(<ReportRunner address={ADDRESS} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Retry in 30 seconds" }));
+    const waiting = await screen.findByRole("button", { name: "Retry in 1s" });
+    expect((waiting as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(await screen.findByRole("button", { name: ERROR_COPY["rate-limit"].action }, { timeout: 3000 }));
     await waitFor(() => expect(runReportJob).toHaveBeenCalledTimes(2));
     expect(runReportJob.mock.calls[1]?.[0].resumeJobId).toBe("job-9");
   });

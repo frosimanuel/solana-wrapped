@@ -54,7 +54,6 @@ export function LoadingState({ counts, activeLine, percent, slow = false }: Load
           const isPending = activeLine !== undefined && i > activeLine;
           let lineClass: string | undefined;
           if (isPending) lineClass = "text-text-2";
-          if (isActive) lineClass = "motion-safe:animate-pulse";
           return (
             <li
               key={line}
@@ -62,6 +61,7 @@ export function LoadingState({ counts, activeLine, percent, slow = false }: Load
               className={lineClass}
             >
               {fillLine(line, count)}
+              {isActive ? <span aria-hidden="true" className="m-draw-rule mt-1 block h-px w-full bg-ink" /> : null}
             </li>
           );
         })}
@@ -108,7 +108,7 @@ export function ErrorState({ error, period, onAction, retryAfterSeconds }: Error
   const copy = ERROR_COPY[error];
   const left = useCountdown(error === "rate-limit" ? retryAfterSeconds : undefined);
   const isWaiting = left !== undefined && left > 0;
-  const action = isWaiting ? `Try again in ${left} ${left === 1 ? "second" : "seconds"}` : copy.action;
+  const action = isWaiting ? `Retry in ${left}s` : copy.action;
   return (
     <div role="alert" className="flex flex-col items-start gap-4">
       <h2 className="font-display text-lg">{copy.title}</h2>
