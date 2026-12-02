@@ -7,7 +7,7 @@ import { createHeliusClient } from "@/lib/clients/helius";
 import { DEFAULT_LIMITS, reportKey } from "@/lib/report/constants";
 import { getJob, startJob, stepJob, type JobDeps } from "@/lib/report/job";
 import { createStages, defaultStageDeps } from "@/lib/report/stages/pipeline";
-import { loadSample } from "@/lib/report/percentile/sample";
+import { loadSample, type LoadSampleResult } from "@/lib/report/percentile/sample";
 import { reportSchema, type Report } from "@/lib/report/types";
 import { toSlideViewModel } from "@/lib/slides/view-model";
 
@@ -71,22 +71,38 @@ function fakeCoinGecko(): FetchImpl {
   };
 }
 
-function stagesFor(parserDown = false): ReturnType<typeof createStages> {
+/** A placeholder-method sample fed through the pipeline's own injection point (StageDeps.loadSample). */
+function placeholderSample(): LoadSampleResult {
+  const values = Array.from({ length: 20 }, (_, i) => i + 1);
+  return {
+    available: true,
+    sample: {
+      collectedAt: "2026-12-01T00:00:00Z",
+      method: "placeholder",
+      sampleSize: 20,
+      metrics: { trades: values, distinctTokens: values, volumeUsd: values, deadTokenPct: null },
+      sampleSetSha256: "0".repeat(64),
+    },
+  };
+}
+
+function stagesFor(parserDown = false, sample?: () => LoadSampleResult): ReturnType<typeof createStages> {
   return createStages({
     ...defaultStageDeps,
+    ...(sample === undefined ? {} : { loadSample: sample }),
     makeHelius: (env) => createHeliusClient({ env, fetchImpl: fakeHelius({ parserDown }), sleep: async () => {}, requestsPerSecond: 1000, now: () => NOW }),
     makeCoinGecko: (env, cache) =>
       createCoinGeckoClient({ env, cache, fetchImpl: fakeCoinGecko(), sleep: async () => {}, requestsPerSecond: 1000, now: () => NOW }),
   });
 }
 
-function depsFor(env: Record<string, string>, parserDown = false): JobDeps {
+function depsFor(env: Record<string, string>, parserDown = false, sample?: () => LoadSampleResult): JobDeps {
   return {
     cache: createMemoryCache({ now: () => NOW }),
     mode: "memory",
     env: { HELIUS_API_KEY: "test-key", COINGECKO_API_KEY: "test-key", ...env },
     now: () => NOW,
-    stages: stagesFor(parserDown),
+    stages: stagesFor(parserDown, sample),
     limits: DEFAULT_LIMITS,
     ensureReady: async () => undefined,
   };
@@ -111,7 +127,13 @@ describe("end to end on fixtures: the FKey wallet", () => {
     expect(report.coverage).toBeDefined();
     expect(report.coverage?.transactions).toBe(3);
     const percentile = report.sections.find((s) => s.kind === "percentile");
-    expect(percentile?.kind === "percentile" && percentile.method).toBe("placeholder");
+    // Protects: the FKey job ranks against the committed sample (real values read from the artifact).
+    const artifact = loadSample();
+    if (!artifact.available) throw new Error("committed sample missing");
+    expect(percentile?.kind === "percentile" && percentile.method).toBe(artifact.sample.method);
+    expect(percentile?.kind === "percentile" && percentile.sampleSize).toBe(artifact.sample.sampleSize);
+    expect(percentile?.kind === "percentile" && percentile.sampleSize).toBe(300);
+    expect(percentile?.kind === "percentile" && percentile.placeholder).toBe(false);
     const lines = Object.values(report.punchlines ?? {}).flat();
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.every((l) => l.text.trim().length > 0)).toBe(true);
@@ -123,9 +145,9 @@ describe("end to end on fixtures: the FKey wallet", () => {
   });
 
   it("shows the placeholder percentile outside production and hides it in production (D-014)", async () => {
-    expect(loadSample().available).toBe(true);
-    const dev = (await runToEnd(depsFor({ NODE_ENV: "development" }))).report;
-    const prod = (await runToEnd(depsFor({ NODE_ENV: "production" }))).report;
+    // Protects: a placeholder sample never reaches a production user.
+    const dev = (await runToEnd(depsFor({ NODE_ENV: "development" }, false, placeholderSample))).report;
+    const prod = (await runToEnd(depsFor({ NODE_ENV: "production" }, false, placeholderSample))).report;
     const devPct = dev.sections.find((s) => s.kind === "percentile");
     const prodPct = prod.sections.find((s) => s.kind === "percentile");
     expect(devPct?.kind === "percentile" && devPct.hidden).toBeFalsy();
@@ -135,8 +157,15 @@ describe("end to end on fixtures: the FKey wallet", () => {
     expect(slide?.emptyText).not.toBeNull();
   });
 
+  it("shows the real sample in production without any flag", async () => {
+    const report = (await runToEnd(depsFor({ NODE_ENV: "production" }))).report;
+    const pct = report.sections.find((s) => s.kind === "percentile");
+    expect(pct?.kind === "percentile" && pct.hidden).toBeFalsy();
+    expect((report.extras?.percentileBars ?? []).length).toBeGreaterThan(0);
+  });
+
   it("keeps the placeholder visible in production with the dev flag", async () => {
-    const report = (await runToEnd(depsFor({ NODE_ENV: "production", ALLOW_PLACEHOLDER_PERCENTILE: "1" }))).report;
+    const report = (await runToEnd(depsFor({ NODE_ENV: "production", ALLOW_PLACEHOLDER_PERCENTILE: "1" }, false, placeholderSample))).report;
     const pct = report.sections.find((s) => s.kind === "percentile");
     expect(pct?.kind === "percentile" && pct.hidden).toBeFalsy();
   });
