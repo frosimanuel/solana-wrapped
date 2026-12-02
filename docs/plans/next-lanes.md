@@ -9,6 +9,19 @@ Lanes still in flight at handover (do not double-assign their files): `wallet-sc
 `readme-refresh` (`README.md`), `slide-model-7`, `card-reskin`, `a11y-parts`. Wait for each one's commit before
 starting the lane below that owns the same file.
 
+**Update 02:50 UTC Dec 2 (after `06ccbfa` went live).** Running, with disjoint owned paths and the shared dev server on
+port 3100 (orchestrator stops it when the three UI lanes report):
+- `missed-audit`: why seller-first wallets show no 3x miss in the engine; writes `docs/research/missed-audit.md`, may add
+  an `it.fails` test, changes no engine code. D-029 holds `MISSED_MIN_RATIO = 3` and lane 6 until it reports.
+- `deck-copy-fix`: what-if SOL row vs holding-SOL window, "Top 95%" rank wording, Totals units at the source, Trades lead
+  duplicate. Owns `lib/slides/view-model.ts`, `lib/slides/copy.ts`, WhatIf/Percentile/Totals/Trades slides.
+- `deck-shell-fix`: inverted slides fill the viewport from 768px, the "Comparing you with {N} wallets" loading line only
+  when a rank will show, a safe default when a 429 has no Retry-After. Owns StoryShell, SlideFrame, states, ReportRunner,
+  report-client, `app/globals.css`.
+- `small-fixes`: share gone page answers 404 (and the honesty script checks it), ConnectButton classes on style.md tokens.
+After they report: a `docs-reconcile` pass aligns `docs/design/ux-flows.md` and `docs/design/landing.md` (FORM_FIT) to the
+code. Lane 5 (`lib/slides/copy.ts`) waits for `deck-copy-fix`.
+
 Update 02:45 UTC Dec 2 (Opus orchestrator). Lanes 1, 2, 4 and 7 are done; lane 3 landed its motion and red fixes
 (`11e8053`, `5fce765`, `f4880ee`) and was split in two, now running: `deck-slides` (the 7 slides, `components/ui/**`,
 `app/globals.css`, `lib/motion/**`) and `deck-states` (`states.tsx`, `ReportRunner.tsx`, `lib/slides/report-client.ts`,
