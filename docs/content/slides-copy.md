@@ -121,7 +121,7 @@ Under the list: "Busy wallets can take up to a minute. Nothing is stored while w
 
 Other notices, exact strings from `lib/slides/copy.ts`:
 - Slow job (shown above the loading lines once a job runs past the usual time): "Taking longer than usual. Big wallets can need a few more minutes, and we are still working."
-- Truncated history: "This report covers Jan 1 to {date} only, because the wallet has a very long history."
+- Truncated history: "This report covers January 1 to {date} only, because the wallet has a very long history."
 - Sharing off (no share link): "Sharing is off right now, so there is no link to copy. You can still download your card as an image."
 
 ## Error copy

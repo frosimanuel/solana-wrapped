@@ -3,7 +3,7 @@ import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tg
 import wallet28Json from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
 import { reportSchema, type Report } from "@/lib/report/types";
-import { SLIDE_COPY } from "@/lib/slides/copy";
+import { SLIDE_COPY, TRUNCATED_NOTICE } from "@/lib/slides/copy";
 import { toSlideViewModel, type SlideViewModel } from "@/lib/slides/view-model";
 
 // Lane 23 (freeze-copy): freeze-review must-fix 3, 5, 7, 8, 9, 10 plus D-037 and the hidden percentile (D-036).
@@ -45,6 +45,9 @@ describe("must-fix 5: the card names the period the report covers", () => {
     expect(card?.result?.label).not.toMatch(/2026/);
     expect(card?.result?.label).toBe("Result to Nov 13, sold plus still held");
     expect(slide(toSlideViewModel(mihao), "intro").data?.period).toBe("January 1 to November 13");
+  });
+  it("the slide 2 notice uses one date form, the same as slide 1", () => {
+    expect(TRUNCATED_NOTICE.replace("{date}", "November 13")).toBe("This report covers January 1 to November 13 only, because the wallet has a very long history.");
   });
   it("a complete report keeps the year wording", () => {
     const card = slide(toSlideViewModel(fkey), "card").data;

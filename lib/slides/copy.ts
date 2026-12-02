@@ -127,7 +127,7 @@ export const LOADING_NOTE =
 export const PARTIAL_NOTICE = "We priced the top {N} tokens. Smaller ones are left out of the dollar numbers.";
 export const SHARING_OFF_NOTICE =
   "Sharing is off right now, so there is no link to copy. Take a screenshot of this slide to keep it.";
-export const TRUNCATED_NOTICE = "This report covers Jan 1 to {date} only, because the wallet has a very long history.";
+export const TRUNCATED_NOTICE = "This report covers January 1 to {date} only, because the wallet has a very long history.";
 
 export interface ErrorCopy {
   readonly title: string;

@@ -67,7 +67,7 @@ describe("notices", () => {
       </>,
     );
     expect(document.body.textContent).toContain("We priced the top 50 tokens");
-    expect(document.body.textContent).toContain("Jan 1 to September 1 only");
+    expect(document.body.textContent).toContain("January 1 to September 1 only");
   });
 });
 
