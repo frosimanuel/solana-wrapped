@@ -10,10 +10,14 @@ passed / 2 expected failures, eslint 0; Vercel success; honesty 14 PASS; `smoke:
 Lanes 9 (freeze review), 12 (secret pre-scan), 19 (style exit gate, scrollable slides, light lockup), 20 (judge first run)
 and 21 (D-035 baked default, missing-key error, landing OG) are in it. The freeze review scored 30/50 (CoinGecko judge) and
 27/50 (consumer judge), "not ready to record", and lists ten must-fix items.
-**Running:** lanes 22 `percentile-dust-rule` (D-036: the rank hides), 23 `freeze-copy` (D-037), 24 `landing-cta`,
-25 `docs-claims`. The percentile sample was about 75% bot dust, so until lane 22 is live the rank on production is
-misleading; the top-up that brings it back waits on cube.
-**Next:** gates, push and production checks for lanes 22 to 25, then wave B (lane 8 README and screenshots, lane 10 video).
+**Local only, not pushed (14 commits after `97d75f3`):** lanes 22 `percentile-dust-rule` (59 wallets left, rank hidden),
+23 `freeze-copy`, 24 `landing-cta`, 25 `docs-claims`. Gates on an export of `a3d28f0`: tsc 0, vitest 119 files / 1203
+passed / 2 expected failures, eslint 0; `bd4c3f6` after it adds images only. Until the push, production still shows
+the misleading rank; the top-up that brings a rank back waits on cube.
+**Running (14:05 UTC):** lane 23 follow-up (at 375x812 the mihao card slide hid the result and the Share button, and
+slide 2 cut its punchline); lane 8 README text; lane 10 video script text. The README screenshots and the video
+rehearsal wait for the push.
+**Next:** gates on an export of HEAD, push, production checks, then phase 2 of lanes 8 and 10, then lane 11.
 
 ## Before `97d75f3`
 **Live at `7d2fc15` (Dec 2, ~04:16 UTC).** Pushed after the orchestrator ran the gates on an export of HEAD: tsc exit

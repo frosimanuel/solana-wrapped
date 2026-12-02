@@ -46,7 +46,7 @@ Ready when: `sampler-run-300` and `wallet-scout` have reported (see `docs/resear
       Dec 10 if you disagree; the spike's conditional go is parked, not lost.
 
 ## Design and product
-Ready when: the seven-slide deck is on production (slide-model-7 plus the deck visual pass in `docs/plans/next-lanes.md`).
+Ready when: the six-slide deck is on production (slide-model-7 plus the deck visual pass in `docs/plans/next-lanes.md`).
 - [ ] Confirm D-023: the seven slides and their order in `docs/design/screens.md` section 1.
 - [ ] Share card amounts: dollar figures are shown by default; `hideAmounts` exists, default false (D-027). Flip it?
 - [ ] Tone on the graveyard and what-if slides (screens.md section 8): deadpan as written, or softer.
