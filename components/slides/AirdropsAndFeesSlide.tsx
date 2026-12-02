@@ -17,7 +17,7 @@ export function AirdropsAndFeesSlide({ view }: { readonly view: View }): React.J
           <Tile label="Fees paid" value={d.fees.usd} />
           <Tile label="In SOL" value={d.fees.sol} />
           <Tile label="Failed trades" value={d.fees.failed} />
-          <Tile label="Tips" value={d.fees.tips} />
+          {d.fees.tips ? <Tile label="Tips" value={d.fees.tips} /> : null}
         </div>
       ) : null}
     </SlideFrame>

@@ -2,7 +2,7 @@ import { formatCount, formatDate, formatDuration, formatMoney, formatMultiple, t
 import { bestMoment, selectDeck } from "@/lib/content/select";
 import type { PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
 import type { Provenance, Report } from "@/lib/report/types";
-import { SLIDE_COPY } from "@/lib/slides/copy";
+import { SLIDE_COPY, SOL_PROVENANCE_LINE } from "@/lib/slides/copy";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import type { SlideMetrics } from "@/lib/slides/metrics";
 
@@ -101,7 +101,7 @@ export type PercentileSlide = Common<"percentile"> & {
 export type AirdropsAndFeesSlide = Common<"airdrops-and-fees"> & {
   readonly data: {
     readonly airdrops: { readonly count: string; readonly value: string; readonly best: string | null } | null;
-    readonly fees: { readonly usd: string; readonly sol: string; readonly failed: string; readonly tips: string } | null;
+    readonly fees: { readonly usd: string; readonly sol: string; readonly failed: string; readonly tips: string | null } | null;
   } | null;
 };
 export type SolStorySlide = Common<"sol-story"> & {
@@ -112,6 +112,8 @@ export type SolStorySlide = Common<"sol-story"> & {
     readonly ifSol: string;
     readonly difference: string;
     readonly ahead: boolean;
+    /** D-018: shown with the slide wherever the SOL comparison appears. */
+    readonly provenanceLine: string;
   } | null;
 };
 export type ClosingSlide = Common<"closing-card"> & {
@@ -263,7 +265,8 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: { value
     if (extras.fees) {
       m["fees.usd"] = extras.fees.usd;
       m["fees.failedCount"] = extras.fees.failedCount;
-      m["fees.tipsUsd"] = extras.fees.tipsUsd;
+      // D-018: tip detection is not implemented, so a 0 is "unknown", never a stat.
+      if (extras.fees.tipsUsd > 0) m["fees.tipsUsd"] = extras.fees.tipsUsd;
     }
     if (extras.graveyardDetails.length > 0) {
       const lives = extras.graveyardDetails.map((d) => d.livedDays);
@@ -336,7 +339,7 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: { value
   if (extras?.airdrops || extras?.fees) {
     slideFields["airdrops-and-fees"] = {
       ...(extras.airdrops ? { airdropCount: extras.airdrops.count, airdropValue: extras.airdrops.valueUsd } : {}),
-      ...(extras.fees ? { fees: extras.fees.usd, feesSol: extras.fees.sol, failed: extras.fees.failedCount, tips: extras.fees.tipsUsd } : {}),
+      ...(extras.fees ? { fees: extras.fees.usd, feesSol: extras.fees.sol, failed: extras.fees.failedCount, ...(extras.fees.tipsUsd > 0 ? { tips: extras.fees.tipsUsd } : {}) } : {}),
     };
   }
   if (extras?.solStory) {
@@ -575,19 +578,23 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
                 }
               : null,
             fees: f
-              ? { usd: formatMoney(f.usd), sol: `${f.sol.toFixed(2)} SOL`, failed: formatCount(f.failedCount), tips: formatMoney(f.tipsUsd) }
+              ? { usd: formatMoney(f.usd), sol: `${f.sol.toFixed(2)} SOL`, failed: formatCount(f.failedCount), tips: f.tipsUsd > 0 ? formatMoney(f.tipsUsd) : null }
               : null,
           }
         : null,
   };
 
+  const solEntries: readonly DrawerEntry[] = [
+    { source: "coingecko", endpoint: "coins/solana/market_chart/range", method: SOL_PROVENANCE_LINE, window: "Jan 1 to today, UTC" },
+    ...baseEntries,
+  ];
   const s = extras?.solStory;
   let solStory: SolStorySlide;
   if (s) {
     const diff = s.yourResultUsd - s.holdSolResultUsd;
     const change = Math.round(((s.solToUsd - s.solFromUsd) / s.solFromUsd) * 100);
     solStory = {
-      ...common("sol-story", baseEntries, true),
+      ...common("sol-story", solEntries, true),
       data: {
         solRange: `${formatMoney(s.solFromUsd)} to ${formatMoney(s.solToUsd)}`,
         solChange: `${change >= 0 ? "+" : "-"}${Math.abs(change)}%`,
@@ -595,6 +602,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
         ifSol: signed(s.holdSolResultUsd),
         difference: `${formatMoney(diff)} ${diff >= 0 ? "ahead" : "behind"}`,
         ahead: diff >= 0,
+        provenanceLine: SOL_PROVENANCE_LINE,
       },
     };
   } else {

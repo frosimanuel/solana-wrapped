@@ -19,6 +19,7 @@ export function SolStorySlide({ view }: { readonly view: View }): React.JSX.Elem
             <Tile label="You" value={d.yours} />
             <Tile label="Holding SOL" value={d.ifSol} />
           </div>
+          <p className="text-xs text-text-2">{d.provenanceLine}</p>
         </>
       ) : null}
     </SlideFrame>

@@ -3,6 +3,7 @@ import demoExtras from "@/fixtures/report/demo-extras.json";
 import demoReport from "@/fixtures/report/demo-report.json";
 import { slideExtrasSchema, type SlideExtras } from "@/lib/slides/extras";
 import { reportSchema, type Report } from "@/lib/report/types";
+import { SOL_PROVENANCE_LINE } from "@/lib/slides/copy";
 import { toSlideViewModel } from "@/lib/slides/view-model";
 
 const report: Report = reportSchema.parse(demoReport);
@@ -129,5 +130,44 @@ describe("toSlideViewModel (missing data)", () => {
       pricedTopTokens: 40,
       truncatedAt: "September 1",
     });
+  });
+});
+
+describe("D-018 numeric definitions in the view model", () => {
+  const withFees = (tipsUsd: number): SlideExtras => ({
+    ...extras,
+    fees: { usd: 84, sol: 0.42, failedCount: 12, tipsUsd },
+  });
+
+  it("renders no tip stat when tips are 0, and no tip punchline or tip field", () => {
+    const vm = toSlideViewModel(report, withFees(0));
+    const s = slide(vm, "airdrops-and-fees");
+    expect(s.key === "airdrops-and-fees" && s.data?.fees?.tips).toBeNull();
+    expect(s.punchlines.some((p) => p.id === "fee-tips")).toBe(false);
+    expect(JSON.stringify(vm).toLowerCase()).not.toContain("$0 went to tips");
+  });
+
+  it("renders the tip stat only for a positive value", () => {
+    const vm = toSlideViewModel(report, withFees(75));
+    const s = slide(vm, "airdrops-and-fees");
+    expect(s.key === "airdrops-and-fees" && s.data?.fees?.tips).toBe("$75");
+  });
+
+  it("the SOL slide carries the provenance line in its data and its drawer", () => {
+    const vm = toSlideViewModel(report, extras);
+    const s = slide(vm, "sol-story");
+    expect(SOL_PROVENANCE_LINE).toBe("SOL/USD daily prices from CoinGecko");
+    expect(s.key === "sol-story" && s.data?.provenanceLine).toBe(SOL_PROVENANCE_LINE);
+    expect(s.provenance.entries.some((e) => e.endpoint === "coins/solana/market_chart/range" && e.method === SOL_PROVENANCE_LINE)).toBe(true);
+  });
+
+  it("an empty SOL slide has no provenance line to show", () => {
+    const vm = toSlideViewModel(report, { ...extras, solStory: undefined });
+    expect(slide(vm, "sol-story").data).toBeNull();
+  });
+
+  it("user-facing text never says credits", () => {
+    const vm = toSlideViewModel(report, extras);
+    expect(JSON.stringify(vm).toLowerCase()).not.toContain("credit");
   });
 });

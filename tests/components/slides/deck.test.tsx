@@ -23,4 +23,24 @@ describe("Deck (demo wallet)", () => {
     }
     expect(model.slides).toHaveLength(12);
   });
+
+  function renderAt(key: string, extrasOverride: Record<string, unknown> = {}): void {
+    const model = toSlideViewModel(reportSchema.parse(demoReport), slideExtrasSchema.parse({ ...demoExtras, ...extrasOverride }));
+    render(<Deck model={model} />);
+    const index = model.slides.findIndex((x) => x.key === key);
+    for (let i = 0; i < index; i += 1) fireEvent.keyDown(window, { key: "ArrowRight" });
+  }
+
+  it("shows the SOL provenance line on the SOL slide, visibly", () => {
+    renderAt("sol-story");
+    expect(screen.getByText("SOL/USD daily prices from CoinGecko")).toBeTruthy();
+  });
+
+  it("never renders a Tips tile when tips are 0, and renders it when positive", () => {
+    renderAt("airdrops-and-fees", { fees: { usd: 84, sol: 0.42, failedCount: 12, tipsUsd: 0 } });
+    expect(screen.queryByText("Tips")).toBeNull();
+    cleanup();
+    renderAt("airdrops-and-fees", { fees: { usd: 84, sol: 0.42, failedCount: 12, tipsUsd: 75 } });
+    expect(screen.getByText("Tips")).toBeTruthy();
+  });
 });
