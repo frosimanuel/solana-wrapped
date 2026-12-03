@@ -15,9 +15,17 @@ const FACE_HEIGHT = `min(${FACE_MAX_PX}px, calc(100dvh - ${FACE_CHROME_PX}px))`;
 /** The box the face lives in. The turn wrapper takes it, the face fills it, so the turn rotates a box of the final size. */
 export const CARD_FACE_BOX = { aspectRatio: "4 / 5", height: FACE_HEIGHT, maxWidth: "100%" } as const satisfies React.CSSProperties;
 
+/**
+ * Fit classes for the turn box, measured by lane F2 (docs/design/v2-exit.md M1, m8). The box height above is right at
+ * 812 tall. Under 720 tall (375x667) the face plus Share overflowed the body by 36 px, so the face gives up 40 px more.
+ * On desktop at 800 tall the body is 18 px short, so under 860 tall the face gives up the same 18 px (plus 4 spare).
+ */
+export const CARD_FACE_FIT_CLASS =
+  "[@media(max-height:720px)]:max-h-[calc(100dvh-350px)] [@media(min-width:768px)_and_(max-height:859px)]:max-h-[calc(100dvh-412px)]";
+
 /** The share image sets the hero by length (lib/card/render.tsx `heroSize`); here the same ladder on the type scale. */
 function headlineClass(text: string): string {
-  if (text.length <= 5) return "text-display";
+  if (text.length <= 5) return "text-display [@media(max-height:720px)]:text-headline";
   if (text.length <= 10) return "text-headline";
   return "text-body";
 }
@@ -46,11 +54,11 @@ export function CardFace({ model }: { readonly model: CardModel }): React.JSX.El
   return (
     <section
       aria-label="Your card"
-      className="flex h-full w-full flex-col overflow-hidden border border-line bg-bg px-5 py-4 text-text"
+      className="flex h-full w-full flex-col overflow-hidden border border-line bg-bg px-5 py-4 text-text [@media(max-height:720px)]:px-4 [@media(max-height:720px)]:py-3"
     >
-      <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2 text-label font-semibold tracking-[0.08em] uppercase">
-        <span>{kicker}</span>
-        <span className="text-right">{model.period}</span>
+      <div className="flex flex-col gap-0.5 border-b border-line pb-2 text-label font-semibold tracking-[0.08em] uppercase">
+        <span className="whitespace-nowrap">{kicker}</span>
+        <span className="whitespace-nowrap">{model.period}</span>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col justify-center gap-3">

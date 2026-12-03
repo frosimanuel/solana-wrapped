@@ -1,4 +1,4 @@
-import { CARD_FACE_BOX, CardFace } from "@/components/slides/CardFace";
+import { CARD_FACE_BOX, CARD_FACE_FIT_CLASS, CardFace } from "@/components/slides/CardFace";
 import { HeroNumber } from "@/components/slides/HeroNumber";
 import { ShareActions } from "@/components/slides/ShareActions";
 import { ShareReveal } from "@/components/slides/ShareReveal";
@@ -41,7 +41,7 @@ export function CardSlide({ view, sharingOff = false, model = null }: CardSlideP
           <div aria-hidden="true" data-m="rule" className="h-px bg-line" style={atStyle(SHARED.headerRuleStartMs, SHARED.headerRuleMs)} />
         </header>
         <div className="flex flex-col gap-6">
-          <TurnReveal timing={TURN_TIMING} className="self-start" style={CARD_FACE_BOX}>
+          <TurnReveal timing={TURN_TIMING} className={`self-start ${CARD_FACE_FIT_CLASS}`} style={CARD_FACE_BOX}>
             <CardFace model={model} />
           </TurnReveal>
           <ShareReveal>
