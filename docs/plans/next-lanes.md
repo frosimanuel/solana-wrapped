@@ -80,6 +80,7 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 24 | `landing-cta` | done, live; `ea89f66` (re-shot over CDP at a true 375; RED of its 3 tests confirmed by the orchestrator) | sonnet |
 | 25 | `docs-claims` | done, live; `74f3d05` + `8978e6b` (call counts, SOL figure and 34 of 49 re-checked by the orchestrator) | sonnet |
 | 26 | `finish-map-closeout` | done `7df037e` (+ orchestrator fix `e0aee0a`): breaker tripped at budget 0, three baked wallets 200, other address 429 and the limit page, zero provider calls (`docs/research/breaker-tripped.md`) | sonnet |
+| 27 | `fk42-recheck` | running from `fc6b7cb` (D-030 engine re-check of Fk42, local, no bake, at most 400 CoinGecko calls) | sonnet |
 
 ---
 
