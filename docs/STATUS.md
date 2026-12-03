@@ -71,18 +71,31 @@ once; each was resumed from its in-flight files.
   - Export gates: tsc 0; vitest 0, with 144 files, 1,463 passed and 2 expected failures; eslint 0.
   - Production: Vercel success, honesty 17 PASS, smoke 10/10. `demo:rerender` leaves all three fixtures unchanged.
   - Lesson: a lane's working-tree gates hide breaks across lanes. Gates now run only on a HEAD export.
-- **Running (from 17:30 UTC):**
-  - **V7a:** frame timing on every screen, written to `docs/design/v2-exit-timing.md`.
-  - **V7b:** the screenshot loop and reduced motion on every screen, three wallets, three viewports, written to
-    `docs/design/v2-exit.md`. It reports only.
-  - **F1:** mihao's Intro must fit 375x812 without the More cue. Today its teaser wraps to 6 lines.
+- **V7b, done:** `50384a6`, `docs/design/v2-exit.md`. No blockers; 2 major (M1 card Share cut at 667, M2 hero cut at
+  667) and 9 minor findings. Fit rules decided in D-044, taste calls parked in WAITING-ON-CUBE.
+- **Fix wave, done and live on `140cde9` (Dec 3, 18:06 UTC).** Each lane proved RED; the orchestrator read the PNGs.
+  - **F1:** `16af247`, `7d1886f`, `2095faf`. The Intro hook stays headline size, and the call to action is its own body
+    line. mihao fits 812 (108 px spare) and 1280 (32 px spare); at 667 it scrolls with the cue (D-044).
+  - **F2:** `0ad3d13`. The card fits 667 (17 px spare) and 1280 (15 px spare) with no cue, and Share is whole. The header
+    is two lines, so the period never breaks.
+  - **F3:** `8f0d4f5`. The leaving layer of a wipe keeps its own theme. This removes the stray black Share on replay.
+  - **F5:** `140cde9`. The k28 What if line reads "Your timing was clean.", the Trades drawer lists the CoinGecko OHLCV
+    and SOL/USD sources, and the loading gutter is 24 px.
+  - **Export gates on `140cde9`:** tsc 0; vitest 0, with 146 files, 1,476 passed and 2 expected failures (+13, matching
+    the new tests); eslint 0.
+  - **Production:** Vercel success, honesty 17 PASS, smoke 10/10. `demo:rerender` leaves all three fixtures unchanged.
+- **F6:** `2a7f9a3`. "Your timing was clean." only fires with at least one priced sale. Before this, a wallet whose
+  every sale was unpriced got the line with no evidence. Orchestrator RED: 2 failures on the old `view-model.ts`. Export
+  gates on `2a7f9a3`: tsc 0; vitest 0, with 146 files, 1,479 passed and 2 expected failures; eslint 0. Fixtures unchanged.
+- **Running (from 18:00 UTC):**
+  - **V7a:** frame timing, written to `docs/design/v2-exit-timing.md`.
+  - **V7c:** the screenshot loop re-shot on `140cde9`, appended to `docs/design/v2-exit.md`.
 
 **Next:**
-1. V7a, V7b and F1 report.
-2. A fix wave from the V7 findings.
-3. Gate, push and check production.
-4. cube signs off visually (D-041).
-5. Only then is the video re-shot.
+1. V7a and V7c report, and a last fix if V7c finds one.
+2. Gate, push and check production.
+3. cube signs off visually (D-041).
+4. Only then is the video re-shot.
 **Done:** lane 29 `full-pass` (`9394a37`, ten ranked findings); lane 11 `video-record` (`c6b791a`: 144 s 1080p
 captions-only cut of `51f0d91`, every number checked against `/api/report`, ffprobe re-run by the orchestrator; a
 fallback until the v2 re-shoot).

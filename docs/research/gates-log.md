@@ -337,3 +337,29 @@ Per-file test counts: `hero-number` 12 to 12; `trades-slide` 1 to 2; `use-focus-
 
 Lesson: a lane's working-tree gates passed while HEAD was red twice, because each lane's commit depended on another
 lane's uncommitted file. From now on, gates run only on a `git archive HEAD` export.
+
+## 2026-12-03, fix wave F1, F2, F3, F5 (`16af247` to `140cde9`) and F6 (`2a7f9a3`), orchestrator exports
+
+| Gate | Command | Result |
+|---|---|---|
+| typecheck `e0d394b` | `tsc --noEmit -p tsconfig.json` | exit 0 |
+| tests `e0d394b` | `vitest run` | exit 0, no test lost (count helpers removed, unused) |
+| typecheck `140cde9` | `tsc --noEmit -p tsconfig.json` | exit 0 |
+| tests `140cde9` | `vitest run` | exit 0, 146 files, 1476 passed, 2 expected failures |
+| lint `140cde9` | `eslint .` | exit 0 |
+| typecheck `2a7f9a3` | `tsc --noEmit -p tsconfig.json` | exit 0 |
+| tests `2a7f9a3` | `vitest run` | exit 0, 146 files, 1479 passed, 2 expected failures |
+| lint `2a7f9a3` | `eslint .` | exit 0 |
+| RED F1 | `intro-fit` on the pre-fix `IntroSlide.tsx` | exit 1: `expected 'relative px-5 py-8' to contain 'py-5'` |
+| RED F2 | `card-face` on the pre-fix `CardFace.tsx` | exit 1: header not `flex-col`; `CARD_FACE_FIT_CLASS` missing |
+| RED F3 | `wipe-theme` on the pre-fix `StoryShell.tsx` | exit 1: `expected 'none' to be 'dark'`, 3 of 4 |
+| RED F5 | the new `select`, `view-model`, `states-v2` tests before the fix | exit 1: "either you held" matched; Trades drawer had no CoinGecko; no `px-6` |
+| RED F6 (orchestrator) | `view-model.test.ts` at `2a7f9a3` with the `140cde9` `view-model.ts` | exit 1: `expected 2 to be +0`, `expected 2 to be 1` |
+| fixtures | `pnpm demo:rerender`, no env, after `140cde9` and after `2a7f9a3` | exit 0, all three unchanged both times |
+| deploy | Vercel status for `140cde9` | success |
+| production | `scripts/check-prod-honesty.sh` / `pnpm smoke:prod` on `140cde9` | exit 0, 17 PASS / exit 0, 10/10 |
+
+Totals went from 1463 (`d6846db`) to 1476 (+13: `intro-fit` 3, `card-face` 6 to 8, `wipe-theme` 4, F5 4), then to
+1479 (`view-model` 45 to 48). Files went from 144 to 146 (`intro-fit`, `wipe-theme`). No file lost a test.
+Gates now run through `$S/gates-sha.sh <sha>`, which exports a pinned commit, so a lane committing mid-run cannot move
+the tree under the gate.
