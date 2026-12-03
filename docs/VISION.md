@@ -207,3 +207,10 @@ production still serves `edd78a3`.
 Context: everything left in `docs/STATUS.md` Next was scheduled by date (Dec 7 to Dec 14) after lanes 16 to 18 went live
 at `7d2fc15`. cube asks to go on with it now. D-034 records how the calendar changes. It does not authorize the
 outward-facing steps that stay cube's: submitting on Earn, uploading the video, posting on X, starting AWS.
+
+### 2026-12-03 (about 15:10 UTC) — Can I try it now?
+> y como sigue ya puedo probarlo?
+
+Context: asked after both running lanes (11 `video-record`, 26 `finish-map-closeout`) died on a network outage on Dec 2
+about 14:35 UTC, before producing anything. Production serves `51f0d91`. The answer points cube at the live app and the
+checks only cube can do (phone, Phantom click, own wallet); the two lanes are resumed.
