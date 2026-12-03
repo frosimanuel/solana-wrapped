@@ -87,7 +87,7 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 31 | `audit-small-fixes` | done `6c36d55`, re-checked (gates on `df38b48`, RED on `69c2e8d` sources), live at `df38b48` | sonnet |
 | 32 | `motion-spec-v2` | done `0f1331c`; section 7 amended by D-042; build split in `docs/plans/v2-lanes.md` | sonnet |
 | 33 | `motion-foundation` | done `df38b48`, re-checked (frozen install, gates, hold-mutation RED), live | sonnet |
-| 34 | `frame-check` | running: `scripts/frame-check/`, CDP frame recorder with motion start and end per region, frame-rate verdict | sonnet |
+| 34 | `frame-check` | done `8b7f005`, re-checked (export gates, 18 tests alone, contact sheet read), live at `1611523`. Proof run on today's deck: count ends ~645 ms after the tap with no hold, the v1 count that V2 replaces | sonnet |
 
 ---
 

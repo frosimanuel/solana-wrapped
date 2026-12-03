@@ -25,10 +25,13 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 **Direction (D-038 to D-042, Dec 3):** cube wants an immersive animated story that mimics the reference's motion
 closely. The video waits for cube's visual sign-off on the v2 build (D-041). D-042 keeps the missed sale on the card,
 keeps share and not-found CSS-only, and applies the spec's section 13 defaults until cube flips one.
+**Lane 34 live at `1611523` (Dec 3, ~16:50 UTC):** `scripts/frame-check/` records frames over CDP and reports when
+motion starts and ends per region. Export gates: tsc 0; vitest 0, 125 files, 1290 passed; eslint 0, 1 warning.
+Production: Vercel success, honesty 17 PASS, smoke 10/10. Its proof run on today's deck: the count ends ~645 ms after
+the tap with no hold, the v1 count that V2 replaces with the 240 ms hold and 1,760 ms landing.
 **Running, the v2 build (`docs/plans/v2-lanes.md`):**
 - **V1 phase A:** the stage interface, beats and settle hooks.
 - **V6:** copy and view-model.
-- **Lane 34:** the frame-check tool.
 
 **Next:** V1 phase A starts V1 phase B and V2 to V5. V7 runs the frame check and the screenshot loop. Then cube signs
 off visually, and only then is the video re-shot.
