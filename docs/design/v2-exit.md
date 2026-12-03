@@ -146,3 +146,90 @@ No blockers. The flow works end to end on all three wallets.
 - The OG `og:image` meta points at `http://localhost:3000/...` on this local build, because no site URL is set. Check it on production with `pnpm smoke:prod`.
 - Not re-shot on the Intro fix commits (`16af247`, `7d1886f`).
 - Not read by eye: 667 and 1280 landing, 667 and 1280 loading, Totals and Trades at 667, share page at 667 and 1280, 404 pages at 667 and 1280, and most reduced shots.
+
+## Re-shoot on 140cde9 (lane V7c)
+
+Base: a clean `git archive` of `140cde9`, Next 16 build, served locally on its own port. HEAD has since moved to `93d82a9`.
+The only visible product change after `140cde9` is F6 (`2a7f9a3`): the k28 What if "timing was clean" line now counts only priced sales.
+That line was not re-shot. It needs a check on production.
+F7 (motion timing) moves when entrances start, not settled layouts. Wipe-timing judgments are left to V7a's doc.
+
+Wallets: the three baked demo wallets only. No live job was started. Viewports: 375x812 DPR 2, 375x667 DPR 2, 1280x800 DPR 1.
+Reduced motion (emulated OS flag) ran at 375x812 only, as briefed.
+Scale: 108 normal story PNGs, 36 reduced story PNGs, 69 card, drawer, loading and replay PNGs. Probe JSON and PNGs are in the V7c scratchpad folder `v7c-shots/`.
+
+### Verdict
+
+Not clean. The card and the Intro at 812 and 1280 are fixed. Under the 667 rule, the Intro, Graveyard and What if still cut a punchline mid-line under the More cue. M2 is still open.
+
+### Grid
+
+P = pass. F = fail. m = minor only. "probe" = judged by probe, not by eye.
+
+| Screen | 375x812 | 375x667 | 1280x800 |
+|---|---|---|---|
+| Intro | P (mihao, k28 by eye; fkey probe: fits, no cue) | F for mihao (headline cut under cue); fkey, k28 P (probe: fit) | P (mihao by eye) |
+| Totals | P (probe) | m (fkey scrolls, cue honest, no line cut by cue probe) | P (k28 scrolls 7 px, cue honest; no line cut) |
+| Trades | P (probe) | P (probe) | P (probe) |
+| Graveyard | m (k28 fifth row cut under cue, accepted, m9) | F for mihao (last sentence cut); m for fkey ("AI" row clipped by cue), k28 scrolls | P for mihao, fkey; m for k28 (scrolls) |
+| What if | P for k28 (by eye), mihao, fkey (probe) | F for mihao and fkey (a line is cut by the cue); k28 P (by eye, clean line above cue) | m (all three overflow by 7 to 52 px; footnote line cut at the cue, not a punchline) |
+| Percentile | hidden | hidden | hidden |
+| Card plus end row | P (mihao, k28 by eye; fkey probe) | P (all three by eye, Share whole, no cue) | P (mihao by eye, others probe: no overflow) |
+| Method drawer | P (Trades by eye for mihao) | P (What if k28, text) | probe only |
+| Replay from end row | P (probe) | P (k28 by eye at 100, 200, 800 ms) | probe only |
+
+Global probes, run on all 54 normal settled frames and 18 reduced settled frames at 812:
+- No gradient, blur, filter, shadow drawn, or non-zero radius. Zero flags.
+- No horizontal scroll. No "Spotify" in page text.
+- Every story has six segments. Every settled frame reports settled.
+- The More cue shows exactly when the body overflows. Zero mismatches in 72 frames.
+- "Powered by" with the CoinGecko logo is on every slide. The card slide counts 2 (footer plus the card face line). The card face line is part of the shared card image, so I read this as correct. The V7b run also counted 2 there.
+- Footer position is stable: 751 at 812, 606 at 667 (cue frames), and fixed at 1280.
+
+### Findings M1, M2, m1 to m9
+
+| Id | Status | Evidence |
+|---|---|---|
+| M1 Card Share cut at 667 | Closed | `y-v667-mihao-card-end.png`, `y-v667-fkey-card-end.png`, `y-v667-k28-card-end.png`. Body 501 px, content 501 px, no cue, Share whole, end row whole. |
+| M2 Punchline cut at 667 | Open | Intro: `normal-v667-mihao-s1-settled.png` ("before a 12x." cut, the call to action is scrolled out). Graveyard: `normal-v667-mihao-s4-settled.png` ("memorable." cut). What if: `normal-v667-mihao-s5-settled.png` (second line of "mihao climbed after you sold..." cut). Also by cut probe: fkey Graveyard ("AI" row cut) and fkey What if (a sentence cut). k28 What if at 667 is clean (`normal-v667-k28-s5-settled.png`). |
+| m1 mihao Intro at 812 | Closed | `normal-v812-mihao-s1-settled.png`. 691 of 691, no cue. The call to action is its own line. |
+| m2 fkey cents | Accepted under D-043 (cents exception) | Unchanged, by decision. |
+| m3 k28 What if line | Closed on 140cde9 | `normal-v812-k28-s5-settled.png` reads "No "if only I had waited" moments for you. Your timing was clean." F6 changed the condition later. Not re-shot. |
+| m4 Card header wraps | Closed | Header is two lines: kicker, then period, whole, in `y-v812-k28-card-end.png` and `y-v812-mihao-card-end.png`. |
+| m5 Trades drawer sources | Closed | `y-v812-mihao-drawer-a.png` lists Helius, CoinGecko token OHLCV, and CoinGecko SOL/USD. Text of fkey (`y-v812-fkey-drawer-a`) agrees. |
+| m6 Loading gutter | Probe only | Gutter was not re-measured; I did not read the loading PNGs (`y-v812-loading-t700.png`, `y-v812-loading-t2200.png`). Listed under Not verified. |
+| m7 Stray Share on replay | Closed | `y-v667-k28-replay-t100.png`, `y-v667-k28-replay-t200.png`, `y-v667-k28-replay-t800.png`. The leaving dark layer carries its own Share and slides up. No black Share on the Intro. |
+| m8 Card cue at 1280 | Closed | `y-d1280-mihao-card-end.png`. Body 570 of 570, no cue. |
+| m9 k28 Graveyard fifth row at 812 | Accepted (D-042: only Intro and card must fit at 812) | `normal-v812-k28-s4-settled.png` by probe. The cue is honest. |
+
+### New findings, ranked
+
+1. **Duplicate sentence on What if (mihao, fkey).** The headline already says "The part you sold on November 10 was 5 days before a 12x." Then a bold block under the table says it again ("mihao climbed after you sold on November 10: about $9,672 left behind."). It is also the line that gets cut at 667. Shot: `normal-v667-mihao-s5-settled.png`. Owner: What if copy or `WhatIfSlide.tsx`. Cutting or hiding the repeat at 667 would also close M2 for What if.
+2. **Card face is narrower than the column at 667 and 1280** (about 253 css px of a 327 px column at 375; 310 of 366 at 1280). The right side is empty. It fits, so it passes, but it looks lopsided. Shots: `y-v667-mihao-card-end.png`, `y-d1280-mihao-card-end.png`. Cube's taste call.
+3. **The card dead-token line lists two names for "5 DEAD TOKENS"** (k28: "TARD, PLAGUENUT"). Shot: `y-v812-k28-card-end.png`. Likely a deliberate cap. Check the wording.
+4. **1280 What if footnote line is clipped by the cue** by 1 to 16 px on all three wallets (not a punchline, so allowed). Shot: `normal-d1280-mihao-s5-settled.png`, probe only.
+
+### Numbers
+
+Checked against the figures in the V7b "Numbers" list (taken from the report JSON), on the 812 settled slides 2, 3 and 5:
+- mihao: 640 trades, 62 days, 133 tokens, $65,036 volume, best +$5,666 (14x, 9 days), toughest $1,752, left behind $9,672 (12x, Nov 10), you +$5,245, held SOL -$3,714, difference +$8,959. All equal.
+- k28: 35 trades, 12 tokens, $2,085, best $313 (3.6x), worst $102, loss avoided $339 (TARD, fell 78%), you +$157, held SOL -$111, difference +$268. All equal. (5 dead tokens is on the Intro line, "5 of them didn't make it".)
+- fkey: 14 trades, 6 tokens, $915, toughest $59, loss avoided $77.53, you -$237.38. Equal. I did not re-read the held SOL and difference rows for fkey.
+I did not re-open the report JSON files in this run. I compared against the V7b list of those values.
+
+### Read by eye (full-size PNGs)
+
+`normal-v812-mihao-s1-settled`, `normal-v667-mihao-s1-settled`, `normal-d1280-mihao-s1-settled`, `normal-v812-k28-s1-settled`,
+`y-v667-mihao-card-end`, `y-v667-fkey-card-end`, `y-v667-k28-card-end`, `y-d1280-mihao-card-end`, `y-v812-mihao-card-end`, `y-v812-k28-card-end`,
+`y-v667-k28-replay-t100`, `y-v667-k28-replay-t200`, `y-v667-k28-replay-t800`,
+`normal-v812-k28-s5-settled`, `normal-v667-k28-s5-settled`, `y-v812-mihao-drawer-a`, `normal-v667-mihao-s4-settled`, `normal-v667-mihao-s5-settled`.
+That is 18 PNGs. Everything else was judged by probe, plus a text-cut probe (`v7c/cut.mjs`) that tests whether any text line crosses the top of the More cue.
+
+### Not verified
+
+- The F6 change (k28 "timing was clean" only with a priced sale, `2a7f9a3`). Not re-shot. Check on production.
+- The loading screen gutter (m6) and the loading frames at all viewports.
+- Reduced motion beyond 375x812, and no pixel diff of reduced against normal this time. The 812 reduced run passed all global probes only.
+- Share page, OG image, landing, 404 pages. None changed in this wave. Not re-shot.
+- Drawer at 1280, replay at 1280 and for mihao and fkey: probe only.
+- Two numbers counting at once, and layout shift: not measurable from stills.
