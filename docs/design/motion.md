@@ -264,7 +264,7 @@ Settled: line and action. `app/s/[shareId]/not-found.tsx` ("That card is gone.")
 
 ## 7. Copy and data fixes that the choreography needs (lane 29 findings 4 to 6, 12, 16)
 
-- The same fact appears in at most two places: the intro teaser (hook, D-037) and the What if figure (payoff). The card moment skips the missed hero and takes the next in its priority (`view-model.ts:962-968` today puts it first). This overrules D-037's side effect; flagged in section 12.
+- The missed sale appears on the intro teaser (hook), the What if figure (payoff) and the card (the summary people post), and nowhere else. D-042 keeps D-037: the card moment stays the missed hero (`view-model.ts:962-968`), so the card slide and the share image keep saying the same thing.
 - Graveyard: one sentence on screen (4 Graveyard). The other sentences stay in Method.
 - "to today" in the window strings (`view-model.ts:295-296`, `310-315`) becomes the report's real end date. A static report cannot say "today".
 - No number is invented, rounded differently or reworded. Each keeps its engine value and provenance.

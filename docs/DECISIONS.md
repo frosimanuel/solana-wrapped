@@ -571,6 +571,28 @@ and show a build cube does not stand behind.
 - Submitting without a video. If the sign-off lands too late for a re-shoot before Dec 14, the fallback cut goes in and
   cube decides.
 
+## D-042 · 2026-12-03 · v2 build: the card keeps the missed sale, share and not-found stay CSS-only, spec defaults apply
+**Decision.** The orchestrator settled three points from lane 32's v2 spec (`docs/design/motion.md`, `0f1331c`).
+- **The card keeps the missed sale.** D-037 stands. Its moment is the missed sale, the same one as slide 1 and What if.
+  `motion.md` section 7's "the card moment skips the missed hero" is overruled and edited there.
+- **No `motion` library on share and not-found.** The library loads on the report route only. Share and not-found use
+  CSS (`motion.md` section 8). This amends D-040's library line.
+- **Spec defaults apply.** `motion.md` section 13's choices are used until cube flips one. Examples: stage sizing,
+  scroll over shrink, band drift, halves hold 900 ms, seen screens mount settled, the 4:5 DOM card face, the "Tap to
+  continue" hint. They are listed in `docs/WAITING-ON-CUBE.md`.
+
+The build runs as lanes V1 to V7 (`docs/plans/v2-lanes.md`).
+**Why.**
+- **The card is what people post.** Its slide and the share image say the same thing (lane 31 pinned that with
+  `headline-parity.test.ts`). A card without the year's strongest fact makes the posted image weaker. A summary card
+  repeating the top moment is the reference's own pattern.
+- **Share is the first page a stranger opens from a post.** It has no count and no wipe, so it should not carry the
+  library.
+**Rules out.**
+- A card slide that names a different moment than the share image.
+- Loading `motion` on the share route.
+- Holding the build for answers on section 13.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
