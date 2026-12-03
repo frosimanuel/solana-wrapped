@@ -73,7 +73,7 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
             <Row label="Period" value={d.period} stage={listStyle(b.rowsStartMs, b.rowStepMs, 0)} />
             <Row label="Wallet" value={d.shortAddress} stage={listStyle(b.rowsStartMs, b.rowStepMs, 1)} />
           </Spec>
-          <p className="text-headline font-extrabold [@media(max-height:720px)]:text-body [@media(max-height:720px)]:tracking-[-0.02em]">
+          <p className="text-headline font-extrabold">
             <span data-m="fade" style={atStyle(b.teaserStartMs, SHARED.riseMs)}>
               {teaser.lead}
             </span>

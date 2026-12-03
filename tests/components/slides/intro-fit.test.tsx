@@ -47,12 +47,14 @@ describe("Intro fits 375x812 (lane F1)", () => {
   });
 });
 
-describe("Intro punchline under 720 px tall (lane F8, M2)", () => {
-  it("keeps the headline size by default and steps to body size at max-height 720px", () => {
+describe("Intro punchline on short screens (D-044)", () => {
+  // D-044 and cube's D-042 rule ("scrolls rather than shrinking"): at 375x667 the Intro scrolls with the More cue.
+  // The hook keeps the headline size at every height; no type step by viewport height.
+  it("keeps the headline size with no max-height type step", () => {
     const view = intro();
     const { container } = render(<IntroSlide view={view} />);
     const hook = Array.from(container.querySelectorAll("p")).find((p) => p.querySelector("span[data-m='fade']"));
     expect(hook?.className).toContain("text-headline");
-    expect(hook?.className).toContain("[@media(max-height:720px)]:text-body");
+    expect(hook?.className).not.toContain("max-height");
   });
 });
