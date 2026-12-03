@@ -22,15 +22,15 @@ import {
 afterEach(cleanup);
 
 describe("LoadingState", () => {
-  it("shows the five honest lines and the note, announced politely", () => {
+  it("shows the running stage line and the note, announced politely", () => {
     const { container } = render(<LoadingState counts={{ transactions: 120, tokens: 41 }} />);
     expect(container.querySelector("[role='status']")).not.toBeNull();
     expect(screen.getByText(LOADING_NOTE)).toBeTruthy();
-    // The comparison line is left out until a real sample size is known (deck-shell-fix.test.tsx).
-    expect(container.querySelectorAll("li").length).toBe(LOADING_LINES.length - 1);
+    // One line at a time (states-v2.test.tsx covers the swap); the first stage runs before any progress.
+    expect(container.querySelectorAll("li").length).toBe(0);
     expect(container.textContent).toContain("found 120 so far");
-    expect(container.textContent).toContain("Pricing 41 tokens");
     expect(container.textContent).not.toContain("Comparing you");
+    expect(LOADING_LINES.length).toBeGreaterThan(1);
   });
   it("never invents a count: without one, the placeholder text is dropped", () => {
     const { container } = render(<LoadingState counts={{}} />);
@@ -84,9 +84,7 @@ describe("the notice is a meta line under a hairline rule, not a box (style.md)"
 describe("states wiring additions", () => {
   it("marks the active loading line and shows the slow note", () => {
     const { container } = render(<LoadingState counts={{}} activeLine={1} slow />);
-    const items = container.querySelectorAll("li");
-    expect(items[1]?.getAttribute("aria-current")).toBe("step");
-    expect(items[0]?.getAttribute("aria-current")).toBeNull();
+    expect(container.querySelector("[data-slot='loading-line']")?.getAttribute("aria-current")).toBe("step");
     expect(container.textContent).toContain("longer than usual");
   });
 
@@ -112,12 +110,10 @@ describe("loading screen", () => {
     expect(container.querySelector("[data-slot='skeleton']")).toBeNull();
     expect(container.innerHTML).not.toContain("animate-pulse");
   });
-  it("marks earlier lines done, the current one active, later ones pending", () => {
+  it("fills the bar to the running stage and holds no list of lines", () => {
     const { container } = render(<LoadingState counts={{}} activeLine={2} />);
-    const status = Array.from(container.querySelectorAll("li")).map((li) => li.getAttribute("data-status"));
-    // The comparison line (index 3) is absent without a real sample, so four lines remain.
-    expect(status).toEqual(["done", "done", "active", "pending"]);
-    expect(container.querySelectorAll(".m-draw-rule").length).toBe(1);
+    expect(container.querySelectorAll("li").length).toBe(0);
+    expect(container.querySelector("[role='progressbar']")?.getAttribute("aria-valuenow")).toBe("75");
   });
   it("offers no action while it waits", () => {
     render(<LoadingState counts={{}} activeLine={0} />);

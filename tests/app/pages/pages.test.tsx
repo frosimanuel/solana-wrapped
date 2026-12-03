@@ -106,23 +106,21 @@ describe("share page", () => {
     });
   });
 
-  it("the share not-found view keeps the gone copy, make yours, the demo link, and no retention note", () => {
+  it("the share not-found view keeps the gone copy and make yours, and no retention note", () => {
     render(<ShareGone />);
     expect(screen.getByText("That card is gone.")).toBeTruthy();
     expect(screen.getByText(/older than 90 days/)).toBeTruthy();
     expect(screen.getByRole("link", { name: /make yours/i }).getAttribute("href")).toBe("/");
-    expect(screen.getByRole("link", { name: /see a demo/i }).getAttribute("href")).toBe(EXAMPLE_WALLET_HREF);
     expect(screen.queryByText(/works for 90 days/)).toBeNull();
     expect(screen.queryByRole("link", { name: /open the full report/i })).toBeNull();
   });
 });
 
 describe("app not-found (finding 9)", () => {
-  it("is a branded page with a way back to the landing and to the example wallet, and shows no data", () => {
+  it("is a staged page with one way back to the landing, and shows no data", () => {
     render(<NotFound />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/page/i);
-    expect(screen.getByRole("link", { name: /make yours/i }).getAttribute("href")).toBe("/");
-    expect(screen.getByRole("link", { name: /see a demo/i }).getAttribute("href")).toBe(EXAMPLE_WALLET_HREF);
+    expect(screen.getByRole("link", { name: /back to your year/i }).getAttribute("href")).toBe("/");
     expect(screen.queryByText(/Powered by CoinGecko/i)).toBeNull();
   });
 });

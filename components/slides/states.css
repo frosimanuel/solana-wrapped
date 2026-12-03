@@ -1,0 +1,52 @@
+/*
+ * Loading screen motion (docs/design/motion.md section 6, Loading). CSS only. Durations and distances arrive as custom
+ * properties from lib/motion/beats.ts (BEATS.loading), set inline by states.tsx: no literal ms or px of the spec here.
+ * Only transform and opacity change. Reduced motion: everything final, no swap, no breathing, no bar transition.
+ */
+
+/* The stage line swaps: it rises from `--swap-px` below, over `--swap-ms`. The old line is already out of the DOM. */
+@keyframes states-swap {
+  from { opacity: 0; transform: translateY(var(--swap-px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+[data-slot="loading-line"] {
+  animation-name: states-swap;
+  animation-duration: var(--swap-ms);
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+  animation-iteration-count: 1;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+/* The flat bar: full width, scaled from the left. `transform` is set inline to scaleX(step). */
+[data-slot="loading-bar"] {
+  transform-origin: left center;
+  transition: transform var(--bar-ms) cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Rim hold (4.2): two concentric flat frames that breathe by transform. */
+@keyframes states-rim {
+  from { transform: scale(1); }
+  to { transform: scale(var(--rim-to)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="rim-frame"] {
+    animation: states-rim var(--rim-ms) cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="loading-line"] {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  [data-slot="loading-bar"] {
+    transition: none;
+  }
+  [data-slot="rim-frame"] {
+    animation: none;
+  }
+}

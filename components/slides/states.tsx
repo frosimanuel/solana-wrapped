@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
+import { asStyle } from "@/components/landing/beat-style";
 import { AttributionLink } from "@/components/slides/AttributionLink";
+import { Stage } from "@/components/stage/Stage";
+import { Button } from "@/components/ui/button";
 import { formatCount } from "@/lib/content/format";
+import { BEATS, SHARED } from "@/lib/motion/beats";
+import { atStyle, durStyle, listStyle, mergeStyles } from "@/lib/motion/delays";
 import { MIN_SAMPLE_SIZE } from "@/lib/report/percentile/constants";
 import type { ProgressCounts } from "@/lib/report/types";
 import {
@@ -20,12 +23,13 @@ import {
   TRUNCATED_NOTICE,
   type ErrorCase,
 } from "@/lib/slides/copy";
+import "./states.css";
 
 /** The job's real progress counts. No line takes a wallet count: the sample size is not part of job progress. */
 export type LoadingCounts = ProgressCounts;
 
-/** Index of "Comparing you with {N} wallets..." in LOADING_LINES. */
-const COMPARE_LINE_INDEX = 3;
+/** "Comparing you with {N} wallets..." is not a stage the job runs, and the rank is hidden (D-036): found by its words, not its place. */
+const COMPARE_LINE = /^Comparing you/;
 
 /**
  * Wait used when the server answers 429 without a Retry-After header. The limit is an hourly window, so the real wait
@@ -42,6 +46,8 @@ export function effectiveRetryAfter(error: ErrorCase, retryAfterSeconds: number 
 
 const LINE_COUNT_KEYS: readonly (keyof LoadingCounts | null)[] = ["transactions", "tokens", null, null, null];
 
+const RIM_FRAMES = [0, 1] as const;
+
 function fillLine(line: string, count: number | undefined): string {
   if (count === undefined) {
     // No honest number yet: drop the placeholder rather than invent one.
@@ -55,9 +61,9 @@ function fillLine(line: string, count: number | undefined): string {
 
 export interface LoadingStateProps {
   readonly counts: LoadingCounts;
-  /** Index of the line for the stage that is running now (0 to 4). Earlier lines read as done. */
+  /** Index (into LOADING_LINES) of the stage that is running now. Before the first report of progress, the first stage runs. */
   readonly activeLine?: number;
-  /** 0 to 100, only when the job reports real progress. */
+  /** Kept for the runner's props: the bar steps by stage (motion.md section 6), so a within-stage percent has no part in it. */
   readonly percent?: number;
   /** The job has run past its usual time. */
   readonly slow?: boolean;
@@ -68,55 +74,87 @@ export interface LoadingStateProps {
   readonly sampleWallets?: number;
 }
 
-type LineStatus = "done" | "active" | "pending";
-
-function lineStatus(index: number, activeLine: number | undefined): LineStatus {
-  if (activeLine === undefined) return "pending";
-  if (index < activeLine) return "done";
-  if (index === activeLine) return "active";
-  return "pending";
+interface StageLine {
+  readonly text: string;
+  /** Position in LOADING_LINES, which is what `activeLine` counts. */
+  readonly source: number;
+  readonly count: number | undefined;
 }
 
-const LINE_CLASS: Readonly<Record<LineStatus, string>> = {
-  done: "flex gap-3 text-text",
-  active: "flex gap-3 font-semibold text-text",
-  pending: "flex gap-3 text-text-2",
-};
-
-const MARKER: Readonly<Record<LineStatus, string>> = { done: "\u2713", active: "\u2192", pending: "" };
-
-export function LoadingState({ counts, activeLine, percent, slow = false, sampleWallets }: LoadingStateProps): React.JSX.Element {
+function stageLines(counts: LoadingCounts, sampleWallets: number | undefined): readonly StageLine[] {
   const hasRealSample = sampleWallets !== undefined && sampleWallets >= MIN_SAMPLE_SIZE;
+  const lines: StageLine[] = [];
+  LOADING_LINES.forEach((text, source) => {
+    const isCompare = COMPARE_LINE.test(text);
+    if (isCompare && !hasRealSample) return;
+    const key = LINE_COUNT_KEYS[source] ?? null;
+    const keyed = key === null ? undefined : counts[key];
+    lines.push({ text, source, count: isCompare ? sampleWallets : keyed });
+  });
+  return lines;
+}
+
+/** The line for the running stage; an index past the end reads as the last line, never as nothing. */
+function positionOf(lines: readonly StageLine[], activeLine: number | undefined): number {
+  if (activeLine === undefined) return 0;
+  const exact = lines.findIndex((line) => line.source === activeLine);
+  if (exact >= 0) return exact;
+  const next = lines.findIndex((line) => line.source > activeLine);
+  if (next >= 0) return next;
+  return lines.length - 1;
+}
+
+export function LoadingState({ counts, activeLine, slow = false, sampleWallets }: LoadingStateProps): React.JSX.Element {
+  const lines = stageLines(counts, sampleWallets);
+  const position = positionOf(lines, activeLine);
+  const line = lines[position];
+  const lineText = line === undefined ? "" : fillLine(line.text, line.count);
+  const lineKey = line?.source ?? 0;
+  // The first line is staged at the no-flash time; every later one swaps in at once.
+  const [firstKey] = useState(lineKey);
+  const lineDelay = lineKey === firstKey ? BEATS.loading.noFlashMs : 0;
+  const hasProgress = activeLine !== undefined;
+  const step = hasProgress && lines.length > 0 ? (position + 1) / lines.length : 0;
+  const barStyle = {
+    ...asStyle(mergeStyles(durStyle(BEATS.loading.barStepMs), { "--bar-ms": `${BEATS.loading.barStepMs}ms` })),
+    transform: `scaleX(${step})`,
+  };
+  const rimStyle = asStyle({ "--rim-to": SHARED.rimScaleTo, "--rim-ms": `${SHARED.rimBreatheMs}ms` });
+  const lineStyle = asStyle(
+    mergeStyles(atStyle(lineDelay), { "--swap-ms": `${BEATS.loading.lineSwapMs}ms`, "--swap-px": `${BEATS.loading.lineSwapPx}px` }),
+  );
   return (
     <div role="status" aria-live="polite" className="flex flex-col gap-6">
-      <Progress aria-label="Building your report" {...(percent === undefined ? {} : { value: percent })} />
-      <ul className="flex flex-col gap-3 text-body">
-        {LOADING_LINES.map((line, i) => {
-          if (i === COMPARE_LINE_INDEX && !hasRealSample) return null;
-          const key = LINE_COUNT_KEYS[i] ?? null;
-          const isCompare = i === COMPARE_LINE_INDEX;
-          const lineKeyCount = key === null ? undefined : counts[key];
-          const count = isCompare ? sampleWallets : lineKeyCount;
-          const status = lineStatus(i, activeLine);
-          const isActive = status === "active";
-          return (
-            <li
-              key={line}
-              {...(isActive ? { "aria-current": "step" as const } : {})}
-              data-status={status}
-              className={LINE_CLASS[status]}
-            >
-              <span aria-hidden="true" className={status === "done" ? "m-stamp w-4 shrink-0 font-semibold" : "w-4 shrink-0 font-semibold"}>
-                {MARKER[status]}
-              </span>
-              <span className="flex-1">
-                {fillLine(line, count)}
-                {isActive ? <span aria-hidden="true" className="m-draw-rule mt-1 block h-px w-full bg-ink" /> : null}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="relative flex min-h-40 items-center justify-center px-8 py-10" style={rimStyle}>
+        {RIM_FRAMES.map((i) => (
+          <span
+            key={i}
+            aria-hidden="true"
+            data-slot="rim-frame"
+            className="pointer-events-none absolute border-2 border-rule"
+            style={{ inset: `${i * 8}px` }}
+          />
+        ))}
+        <p
+          key={lineKey}
+          data-slot="loading-line"
+          aria-current="step"
+          style={lineStyle}
+          className="relative text-center text-body font-semibold text-text"
+        >
+          {lineText}
+        </p>
+      </div>
+      <div
+        role="progressbar"
+        aria-label="Building your report"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(step * 100)}
+        className="h-0.5 w-full overflow-hidden bg-rule"
+      >
+        <div data-slot="loading-bar" className="h-full w-full bg-ink" style={barStyle} />
+      </div>
       {slow ? <p className="text-meta text-text">{SLOW_NOTE}</p> : null}
       <p className="text-meta text-text-2">{LOADING_NOTE}</p>
     </div>
@@ -162,21 +200,30 @@ export function ErrorState({ error, period, onAction, onExample, retryAfterSecon
   const left = useCountdown(error === "rate-limit" && !isLong ? retryAfterSeconds : undefined);
   const isWaiting = left !== undefined && left > 0;
   const action = isWaiting ? RATE_LIMIT_RETRY_LABEL.replace("{N}", String(left)) : copy.action;
-  const showExample = error === "rate-limit" && !isLong && onExample !== undefined;
+  const firstIsExample = copy.action === RATE_LIMIT_LONG_COPY.action;
+  const showExample = onExample !== undefined && !isLong && !firstIsExample;
   const minutes = Math.max(1, Math.ceil((retryAfterSeconds ?? 0) / 60));
   const body = copy.body.replaceAll("{period}", period).replaceAll("{minutes}", String(minutes));
+  // Staged once, on mount: title, body, then the actions, one list step apart. A countdown tick restages nothing.
+  const step = (index: number): React.CSSProperties => asStyle(listStyle(0, SHARED.listStepMs, index));
   return (
-    <div role="alert" className="m-settle flex flex-col items-start gap-4">
-      <h2 className="font-display text-headline font-extrabold tracking-tight">{copy.title}</h2>
-      <p className="text-body text-text-2">{body}</p>
-      <Button type="button" onClick={onAction} disabled={isWaiting}>
-        {action}
-      </Button>
-      {showExample ? (
-        <Button type="button" variant="outline" onClick={onExample}>
-          {RATE_LIMIT_LONG_COPY.action}
+    <div role="alert" className="flex flex-col items-start gap-4">
+      <h2 data-m="rise" style={step(0)} className="font-display text-headline font-extrabold tracking-tight">
+        {copy.title}
+      </h2>
+      <p data-m="rise" style={step(1)} className="text-body text-text-2">
+        {body}
+      </p>
+      <div data-m="rise" style={step(2)} className="flex flex-col items-start gap-4">
+        <Button type="button" onClick={onAction} disabled={isWaiting}>
+          {action}
         </Button>
-      ) : null}
+        {showExample ? (
+          <Button type="button" variant="outline" onClick={onExample}>
+            {RATE_LIMIT_LONG_COPY.action}
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -186,17 +233,29 @@ export interface StateScreenProps {
   readonly children: React.ReactNode;
 }
 
-/** The frame every loading and error screen shares: title, the address in mono, the state, attribution. */
+/**
+ * The frame every loading and error screen shares: title, the address in mono, the state, attribution, inside the Stage
+ * and Band. Its whole content fades in at `noFlashMs`, so a report that is baked or fast never flashes this screen
+ * (motion.md section 6, Loading: "nothing" for the first 300 ms). The wrapper is mounted once per run, so an error that
+ * replaces the loading state does not wait again.
+ */
 export function StateScreen({ address, children }: StateScreenProps): React.JSX.Element {
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-md lg:mx-0 lg:ml-12 flex-1 flex-col gap-6 px-5 pt-8 pb-8">
-      <h1 className="text-label font-semibold tracking-[0.08em] text-text uppercase">Your Solana year, wrapped</h1>
-      <p className="font-mono text-label break-all text-text-2">{address}</p>
-      <div className="flex flex-col gap-6 pt-6">{children}</div>
-      <div className="mt-auto pt-12">
-        <AttributionLink />
+    <Stage>
+      <div
+        data-slot="state-content"
+        data-m="fade"
+        style={asStyle(atStyle(BEATS.loading.noFlashMs, BEATS.loading.rimFadeMs))}
+        className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pt-8 pb-8"
+      >
+        <h1 className="text-label font-semibold tracking-[0.08em] text-text uppercase">Your Solana year, wrapped</h1>
+        <p className="font-mono text-label break-all text-text-2">{address}</p>
+        <div className="flex flex-col gap-6 pt-6">{children}</div>
+        <div className="mt-auto pt-12">
+          <AttributionLink />
+        </div>
       </div>
-    </div>
+    </Stage>
   );
 }
 
