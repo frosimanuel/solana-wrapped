@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { MotionRoot } from "@/components/motion/MotionRoot";
+import { DrawerExtraProvider } from "@/components/stage/DrawerSlot";
 import { Deck } from "@/components/slides/Deck";
 import { effectiveRetryAfter, ErrorState, isLongRateLimit, LoadingState, StateScreen, type LoadingCounts } from "@/components/slides/states";
 import { ConnectChip } from "@/components/wallet/ConnectChip";
@@ -126,12 +128,11 @@ export function ReportRunner({ address, sampleWallets }: ReportRunnerProps): Rea
   if (phase.kind === "done") {
     const model = toSlideViewModel(phase.report);
     return (
-      <>
-        <div className="fixed top-2 left-2 z-30">
-          <ConnectChip reportAddress={address} />
-        </div>
-        <Deck model={model} getJobId={getJobId} />
-      </>
+      <MotionRoot>
+        <DrawerExtraProvider node={<ConnectChip reportAddress={address} />}>
+          <Deck model={model} getJobId={getJobId} />
+        </DrawerExtraProvider>
+      </MotionRoot>
     );
   }
 

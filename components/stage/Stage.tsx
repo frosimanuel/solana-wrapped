@@ -6,6 +6,8 @@ export interface StageProps {
   readonly inverted?: boolean;
   /** Show the Band behind the frame. Default true. */
   readonly band?: boolean;
+  /** Controls that sit beside the frame, outside it (desktop Previous, Next, Replay). Additive. */
+  readonly outside?: React.ReactNode;
   readonly children: React.ReactNode;
 }
 
@@ -13,7 +15,7 @@ export interface StageProps {
  * The phone-ratio frame that hosts a Screen (motion.md sections 2 and 3). Phase A: a centered frame with the Band
  * behind it. Not wired into StoryShell yet. Below 768 px the frame is the viewport, full bleed.
  */
-export function Stage({ inverted = false, band = true, children }: StageProps): React.JSX.Element {
+export function Stage({ inverted = false, band = true, outside, children }: StageProps): React.JSX.Element {
   return (
     <div
       data-testid="stage-root"
@@ -28,6 +30,11 @@ export function Stage({ inverted = false, band = true, children }: StageProps): 
       >
         {children}
       </div>
+      {outside === undefined || outside === null ? null : (
+        <div data-testid="stage-outside" className="absolute inset-x-0 bottom-4 z-20 hidden items-center justify-center gap-6 md:flex">
+          {outside}
+        </div>
+      )}
     </div>
   );
 }

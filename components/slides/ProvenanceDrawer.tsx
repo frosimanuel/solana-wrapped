@@ -8,10 +8,16 @@ export interface ProvenanceDrawerProps {
   readonly provenance: ProvenanceView;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
+  /** Motion switch. `device` means the OS already asks for reduced motion: shown off and disabled. */
+  readonly motion?: { readonly state: "on" | "off" | "device"; readonly onToggle: () => void };
+  /** Anything the page wants inside the drawer (the wallet chip). */
+  readonly extra?: React.ReactNode;
 }
 
+const MOTION_LABEL = { on: "Motion: On", off: "Motion: Off", device: "Motion: Off by your device" } as const;
+
 /** Same shadcn Sheet at every width (decision: no vaul). Radix returns focus to the trigger on close. */
-export function ProvenanceDrawer({ title, provenance, open, onOpenChange }: ProvenanceDrawerProps): React.JSX.Element {
+export function ProvenanceDrawer({ title, provenance, open, onOpenChange, motion, extra }: ProvenanceDrawerProps): React.JSX.Element {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right">
@@ -40,6 +46,17 @@ export function ProvenanceDrawer({ title, provenance, open, onOpenChange }: Prov
             </ul>
           </div>
         ) : null}
+        {motion === undefined ? null : (
+          <button
+            type="button"
+            disabled={motion.state === "device"}
+            onClick={motion.onToggle}
+            className="inline-flex h-11 items-center self-start text-label font-semibold tracking-[0.08em] uppercase underline-offset-4 hover:underline disabled:no-underline disabled:opacity-60"
+          >
+            {MOTION_LABEL[motion.state]}
+          </button>
+        )}
+        {extra === undefined || extra === null ? null : <div className="border-t border-line pt-3">{extra}</div>}
       </SheetContent>
     </Sheet>
   );

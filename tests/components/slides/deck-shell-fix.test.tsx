@@ -19,12 +19,12 @@ function slide(id: string, inverted: boolean): StorySlide {
 describe("inverted slides own the whole viewport (style.md)", () => {
   it("puts the dark scope on the page root, not only on the 520px column", () => {
     render(<StoryShell slides={[slide("a", false), slide("b", true)]} initialIndex={1} />);
-    const root = screen.getByTestId("swipe-area").parentElement as HTMLElement;
+    const root = screen.getByTestId("stage-root");
     expect(root.classList.contains("dark")).toBe(true);
   });
   it("leaves a normal slide on paper", () => {
     render(<StoryShell slides={[slide("a", false), slide("b", true)]} initialIndex={0} />);
-    const root = screen.getByTestId("swipe-area").parentElement as HTMLElement;
+    const root = screen.getByTestId("stage-root");
     expect(root.classList.contains("dark")).toBe(false);
   });
 });
@@ -34,14 +34,14 @@ describe("loading comparison line only when a rank can show", () => {
   it("is hidden when the sample size is unknown", () => {
     const { container } = render(<LoadingState counts={{}} />);
     expect(container.textContent).not.toContain("Comparing");
-    expect(container.querySelectorAll("li").length).toBe(LOADING_LINES.length - 1);
+    expect(container.querySelectorAll("[data-slot='loading-line']").length).toBe(1);
   });
   it("is hidden for the 20-wallet placeholder", () => {
     const { container } = render(<LoadingState counts={{}} sampleWallets={20} />);
     expect(container.textContent).not.toContain("Comparing");
   });
   it("shows the real count once the sample is at least 100", () => {
-    const { container } = render(<LoadingState counts={{}} sampleWallets={1000} />);
+    const { container } = render(<LoadingState counts={{}} sampleWallets={1000} activeLine={3} />);
     expect(container.textContent).toContain("Comparing you with 1,000 wallets");
     expect(compare).toBeGreaterThan(-1);
   });

@@ -65,6 +65,16 @@ describe("ReportRunner", () => {
     await waitFor(() => expect(screen.getByText("Your Solana year, wrapped")).toBeTruthy());
   });
 
+  it("drops the fixed wallet chip and offers the motion switch in the Method drawer", async () => {
+    runReportJob.mockResolvedValue({ kind: "done", report, jobId: "j", cached: false });
+    render(<ReportRunner address={ADDRESS} />);
+    await waitFor(() => expect(screen.getByTestId("slide-body")).toBeTruthy());
+    expect(document.querySelector(".fixed.top-2.left-2")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "How we computed this" }));
+    expect(screen.getByRole("button", { name: /Motion: / })).toBeTruthy();
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
   const mapped: readonly (readonly [ErrorCase, string])[] = [
     ["invalid-address", "INVALID_ADDRESS"],
     ["not-a-wallet", "NOT_A_WALLET_PROGRAM"],

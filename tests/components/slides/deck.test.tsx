@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Deck } from "@/components/slides/Deck";
 import demoExtras from "@/fixtures/report/demo-extras.json";
 import demoReport from "@/fixtures/report/demo-report.json";
@@ -10,7 +10,13 @@ import { toSlideViewModel } from "@/lib/slides/view-model";
 import { SOL_PROVENANCE_LINE } from "@/lib/slides/copy";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 
-afterEach(cleanup);
+// The shell's first key press on a screen with beats settles it instead of moving on (motion.md 5.1). These tests
+// walk the deck, so they run in the motion-off mode, where every screen is already settled.
+beforeEach(() => window.localStorage.setItem("sw:reduce-motion", "1"));
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+});
 
 describe("Deck (demo wallet)", () => {
   it("renders all 7 slides one by one (D-023), each with the attribution and a drawer trigger", () => {
