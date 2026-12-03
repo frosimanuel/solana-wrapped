@@ -67,7 +67,8 @@ checked against it. A slide without data is skipped, never filled with a placeho
 
 ### 7. card
 - Headline: Your card
-- Sub-line: Your year in one line, ready to post. Only a short address shows on the image.
+- Sub-line: Your year in one line, ready to post.
+- Method drawer note: Only a short address shows on the image.
 - Fields: closing punchline from the `closing` pool and the best moment (`punchlines.md` Rules 2 and 3); at most three chips; short address `Ab3d...x9Qz`; period `{period}`; "Powered by" + CoinGecko API logo inside the image; a moment picker listing the punchlines of slides 3 to 6; actions Share on X, copy link, download image, "See another wallet". No mint button (D-026).
 - Source line: The same numbers as the slides. Powered by CoinGecko API.
 - Drawer: A summary of the slides before it, with the same sources: your trades from Solana and prices from CoinGecko's daily history. Your report is kept 7 days and a share link 90 days. No wallet connection is stored. These are estimates for fun, not financial or tax advice.

@@ -72,7 +72,7 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
   card: {
     label: "Your card",
     headline: "Your card",
-    subline: "Your year in one line, ready to post. Only a short address shows on the image.",
+    subline: "Your year in one line, ready to post.",
     drawer:
       "A summary of the slides before it, with the same sources: your trades from Solana and prices from CoinGecko's daily history. Your report is kept 7 days and a share link 90 days. No wallet connection is stored. These are estimates for fun, not financial or tax advice.",
     empty: "A quiet year is a clean slate. See you in the next one.",
@@ -244,3 +244,6 @@ export const RATE_LIMIT_RETRY_LABEL = "Retry in {N}s";
 
 /** Shown above the loading lines once a job runs past the usual time. */
 export const SLOW_NOTE = "Taking longer than usual. Big wallets can need a few more minutes, and we are still working.";
+
+/** The privacy disclosure that sits with Share (ux-flows Q3). It lives in the card slide's Method drawer notes. */
+export const CARD_PRIVACY_NOTE = "Only a short address shows on the image.";

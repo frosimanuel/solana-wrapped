@@ -278,3 +278,21 @@ describe("StoryShell v2: chrome", () => {
     expect(screen.getByTestId("stage-root").getAttribute("data-tone")).toBe("ink");
   });
 });
+
+describe("StoryShell v2: end row on the last slide", () => {
+  it("the end row follows the screen: not running during the wipe, running once it ends", () => {
+    render(<StoryShell slides={slides} />);
+    for (let i = 0; i < 2; i += 1) {
+      fireEvent.keyDown(window, { key: "ArrowRight" }); // settles the screen
+      fireEvent.keyDown(window, { key: "ArrowRight" }); // advances
+      if (i === 0) finishWipe();
+    }
+    // Now on "card" with the wipe in progress: the end row must wait for T0, not count from its mount.
+    expect(screen.getByTestId("slide-body-out")).toBeTruthy();
+    const row = screen.getByTestId("end-actions");
+    expect(row.getAttribute("data-run")).toBe("false");
+    expect(row.getAttribute("data-settled")).toBe("false");
+    finishWipe();
+    expect(screen.getByTestId("end-actions").getAttribute("data-run")).toBe("true");
+  });
+});

@@ -6,6 +6,7 @@ import { Row, SlideFrame, Spec } from "@/components/slides/SlideFrame";
 import { TurnReveal } from "@/components/slides/TurnReveal";
 import type { CardModel } from "@/lib/card/model";
 import { BEATS } from "@/lib/motion/beats";
+import { SHARED, atStyle } from "@/lib/motion";
 import type { CardSlide as View } from "@/lib/slides/view-model";
 
 export interface CardSlideProps {
@@ -31,14 +32,23 @@ export function CardSlide({ view, sharingOff = false, model = null }: CardSlideP
   const d = view.data;
   if (d && model !== null) {
     return (
-      <SlideFrame view={{ ...view, subline: "" }}>
-        <TurnReveal timing={TURN_TIMING} className="self-start" style={CARD_FACE_BOX}>
-          <CardFace model={model} />
-        </TurnReveal>
-        <ShareReveal>
-          <ShareActions initiallyOff={sharingOff} />
-        </ShareReveal>
-      </SlideFrame>
+      <>
+        {/* No subline node: the face is the content. The privacy line lives in the Method drawer notes. */}
+        <header className="flex flex-col gap-2">
+          <div data-m="fade" style={atStyle(0, SHARED.headerLabelFadeMs)}>
+            <h2 className="text-label font-semibold tracking-[0.08em] uppercase">{view.headline}</h2>
+          </div>
+          <div aria-hidden="true" data-m="rule" className="h-px bg-line" style={atStyle(SHARED.headerRuleStartMs, SHARED.headerRuleMs)} />
+        </header>
+        <div className="flex flex-col gap-6">
+          <TurnReveal timing={TURN_TIMING} className="self-start" style={CARD_FACE_BOX}>
+            <CardFace model={model} />
+          </TurnReveal>
+          <ShareReveal>
+            <ShareActions initiallyOff={sharingOff} />
+          </ShareReveal>
+        </div>
+      </>
     );
   }
   return (

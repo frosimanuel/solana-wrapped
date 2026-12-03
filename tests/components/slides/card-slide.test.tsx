@@ -38,6 +38,13 @@ describe("CardSlide with the card model", () => {
     expect(share.querySelector("button")?.textContent).toBe("Share");
   });
 
+  it("keeps the privacy disclosure in the drawer notes, not on the face or as a subline", () => {
+    expect(view.provenance.notes).toContain("Only a short address shows on the image.");
+    const { container } = render(<CardSlide view={view} model={model} />);
+    expect(container.textContent).not.toContain("Only a short address");
+    expect(container.querySelector("header p")).toBeNull();
+  });
+
   it("falls back to the view's own rows when no model is given", () => {
     render(<CardSlide view={view} />);
     expect(screen.queryByTestId("turn-reveal")).toBeNull();

@@ -4,7 +4,7 @@ import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures, type SolDispla
 import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
 import type { Provenance, Report } from "@/lib/report/types";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
-import { rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
+import { CARD_PRIVACY_NOTE, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import type { SlideMetrics } from "@/lib/slides/metrics";
 
@@ -993,8 +993,10 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   if (deadTokens.length > 0) chips.push({ key: "dead", text: `${plural(deadTokens.length, "dead token", "dead tokens")}` });
   else if (extras?.totals.topToken) chips.push({ key: "topToken", text: `Top token ${truncateDisplay(extras.totals.topToken.symbol, TOKEN_CHIP_MAX)}` });
   if (topPctInfo && topPctInfo.value <= TOP_PHRASE_MAX) chips.push({ key: "rank", text: `Top ${topPctInfo.value}% of ${formatCount(pctSection?.sampleSize ?? 0)} sampled wallets` });
+  const cardCommon = common("card", pricedEntries, !isZeroActivity);
   const card: CardSlide = {
-    ...common("card", pricedEntries, !isZeroActivity),
+    ...cardCommon,
+    provenance: { ...cardCommon.provenance, notes: [CARD_PRIVACY_NOTE] },
     punchlines: isZeroActivity ? (deck.card ?? []) : [],
     data:
       totals && !isZeroActivity

@@ -21,6 +21,8 @@ export interface StorySlide {
   /** Ink background, paper type: the graveyard and the card only (style.md). */
   readonly inverted?: boolean;
   readonly provenance: ProvenanceView;
+  /** The slide's source line; it leads the Method drawer instead of sitting in the body. */
+  readonly source?: string;
   readonly children: React.ReactNode;
 }
 
@@ -360,7 +362,11 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
         </div>
 
         <div data-testid="shell-footer" className="relative z-20 shrink-0 px-6">
-          {isLast ? <EndRow onWatchAgain={replay} watchAgainRef={watchAgainRef} /> : null}
+          {isLast ? (
+            <SettleProvider settled={isSettled} active={outgoing === null} signal={signal}>
+              <EndRow onWatchAgain={replay} watchAgainRef={watchAgainRef} />
+            </SettleProvider>
+          ) : null}
           <div className="flex items-center justify-between border-t border-line py-2">
             <Attribution />
             <button
@@ -381,6 +387,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
 
       <ProvenanceDrawer
         title={slide.title}
+        source={slide.source}
         provenance={slide.provenance}
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
