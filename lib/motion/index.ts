@@ -1,6 +1,6 @@
 import "./motion.css";
 
-export { countDurationMs, countFrameText, parseCountText, shouldCount } from "./count-format";
+export { parseCountText } from "./count-format";
 export type { CountParts } from "./count-format";
 export {
   settleDelays,

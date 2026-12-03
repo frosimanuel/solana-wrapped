@@ -1,4 +1,4 @@
-/** Pure parts of the `count` word: parse a formatted final string, format frames, pick the duration. */
+/** Pure parts of the `count` word: parse a formatted final string into prefix, number and suffix. */
 
 export interface CountParts {
   readonly prefix: string;
@@ -31,42 +31,4 @@ export function parseCountText(finalText: string): CountParts | null {
     grouped: integerPart.includes(","),
     magnitude: value * multiplier,
   };
-}
-
-/** Spec section 5 table. */
-export function countDurationMs(magnitude: number): number {
-  const m = Math.abs(magnitude);
-  if (m >= 100_000) return 700;
-  if (m >= 1_000) return 600;
-  if (m >= 10) return 500;
-  return 400;
-}
-
-/** Integers of 2 or less and zero render final (section 5, "When NOT to count"). */
-export function shouldCount(parts: CountParts | null): parts is CountParts {
-  if (parts === null) return false;
-  return parts.magnitude > 2;
-}
-
-export function easeOutCubic(t: number): number {
-  const clamped = Math.min(1, Math.max(0, t));
-  return 1 - (1 - clamped) ** 3;
-}
-
-function groupThousands(integerDigits: string): string {
-  return integerDigits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-}
-
-/** Text for progress `t` in [0, 1]. At t >= 1 returns `finalText` verbatim. Unit, sign and decimals are locked. */
-export function countFrameText(finalText: string, parts: CountParts, t: number): string {
-  if (t >= 1) return finalText;
-  const eased = easeOutCubic(t);
-  const scale = 10 ** parts.decimals;
-  // Floor so rounding can never reach or pass the final value before the last frame.
-  const current = Math.min(parts.value, Math.floor(eased * parts.value * scale) / scale);
-  const fixed = current.toFixed(parts.decimals);
-  const [integerDigits = "0", fraction] = fixed.split(".");
-  const integerText = parts.grouped ? groupThousands(integerDigits) : integerDigits;
-  const number = fraction === undefined ? integerText : `${integerText}.${fraction}`;
-  return `${parts.prefix}${number}${parts.suffix}`;
 }

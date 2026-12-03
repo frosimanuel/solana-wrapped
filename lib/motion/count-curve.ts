@@ -6,7 +6,7 @@
  *   240 to 1460 ms   linear
  *   1460 to 1760 ms  quadratic ease-out, same speed where it starts, speed zero where it lands
  *
- * Separate from `count-format.ts` (the v1 word, ease-out-cubic over 400 to 700 ms), which this does not replace.
+ * It replaced the v1 count (ease-out-cubic over 400 to 700 ms); only the parser in `count-format.ts` remains.
  */
 import { parseCountText } from "./count-format";
 
