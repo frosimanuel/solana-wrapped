@@ -14,4 +14,10 @@ export {
   SETTLE_MAX_STEPS,
   BEAT_FIRST_MS,
   BEAT_REPEAT_MS,
+  atStyle,
+  durStyle,
+  listStyle,
+  mergeStyles,
 } from "./delays";
+export type { BeatStyle } from "./delays";
+export { BEATS, EASE, SHARED, beatsFor } from "./beats";

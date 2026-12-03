@@ -33,12 +33,12 @@ describe("motion.css", () => {
     expect(css).not.toMatch(/infinite/);
   });
   it("never animates shadow, color or filters", () => {
-    expect(css).not.toMatch(/box-shadow|filter|backdrop|background|color\s*:|transition/);
+    expect(css).not.toMatch(/box-shadow|filter|backdrop|background|color\s*:|transition(?!\s*:\s*none)/);
   });
-  it("defines six keyframes and animates only transform and opacity (clip-path only in draw-clip)", () => {
+  it("defines nine keyframes (six v1, three v2 data-m) and animates only transform and opacity (clip-path only in draw-clip)", () => {
     const blocks = keyframeBlocks();
     expect(blocks.map((b) => b.name).sort()).toEqual(
-      ["m-draw-clip", "m-draw-rule", "m-draw-x", "m-draw-y", "m-settle", "m-stamp"].sort(),
+      ["m-draw-clip", "m-draw-rule", "m-draw-x", "m-draw-y", "m-fade", "m-rise", "m-rule", "m-settle", "m-stamp"].sort(),
     );
     for (const block of blocks) {
       const allowed = block.name === "m-draw-clip" ? ["clip-path"] : ["transform", "opacity"];

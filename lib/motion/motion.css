@@ -1,5 +1,7 @@
 /*
  * Motion vocabulary (docs/design/motion.md section 2). Plain CSS so any client component can import it.
+ * v2 staging is the `data-m` attribute (bottom of this file). `m-stamp` and `m-draw-clip` below are RETIRED by
+ * motion.md section 6 (no stamp, no clip-path): keep them only while a component still imports them.
  * Words here: settle, stamp, draw. `cut` is the absence of animation, `count` lives in use-count-up.ts,
  * `beat` is a delay (`.m-beat`). Only transform and opacity animate; `clip-path` only on .m-draw-clip.
  * Nothing loops. Delay = (--d + --i * --stagger) ms, so a slide sets --d for exact times and --i for list steps.
@@ -109,6 +111,69 @@
   .m-draw-y,
   .m-draw-rule,
   .m-draw-clip {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/*
+ * v2 staging (motion.md 4.6, 5.1). `data-m` marks an element the screen stages in. Timing comes from inline
+ * `--d` (start, ms from T0) and `--dur` (ms), set with `atStyle` / `listStyle` in delays.ts from beats.ts.
+ *   data-m="rise"  opacity 0 to 1 plus translateY(12px) to 0, 320 ms, E_OUT
+ *   data-m="fade"  opacity only (captions), 400 ms, linear
+ *   data-m="rule"  scaleX 0 to 1 from the left, 240 ms, E_OUT (header rule, accent blocks, bars)
+ * Only transform and opacity. No overshoot. Nothing loops.
+ */
+@keyframes m-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes m-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes m-rule {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+[data-m] {
+  animation-fill-mode: both;
+  animation-iteration-count: 1;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+[data-m="rise"] {
+  animation-name: m-rise;
+  animation-duration: var(--dur, 320ms);
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-m="fade"] {
+  animation-name: m-fade;
+  animation-duration: var(--dur, 400ms);
+  animation-timing-function: linear;
+}
+
+[data-m="rule"] {
+  animation-name: m-rule;
+  animation-duration: var(--dur, 240ms);
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: left center;
+}
+
+/* Settled screen (a tap, a seen screen, reduced motion): every staged element is at its final frame. */
+[data-settled="true"] [data-m] {
+  animation: none;
+  transition: none;
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-m] {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
   }

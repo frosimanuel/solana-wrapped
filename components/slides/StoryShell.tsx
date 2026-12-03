@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { EndRow } from "@/components/slides/EndRow";
 import { AttributionLink as Attribution } from "@/components/slides/AttributionLink";
 import { ProvenanceDrawer } from "@/components/slides/ProvenanceDrawer";
 import { cn } from "@/lib/utils";
@@ -224,24 +224,7 @@ export function StoryShell({
         </div>
 
         <div className="relative z-20 shrink-0 px-6">
-          {isLast ? (
-            <div data-testid="end-actions" className="flex items-center justify-between gap-6 border-t border-line">
-              <button
-                ref={watchAgainRef}
-                type="button"
-                onClick={() => goTo(0)}
-                className={cn(navWord, "inline-flex h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus")}
-              >
-                Watch again
-              </button>
-              <Link
-                href="/?focus=address"
-                className={cn(navWord, "inline-flex h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus")}
-              >
-                Try another wallet
-              </Link>
-            </div>
-          ) : null}
+          {isLast ? <EndRow onWatchAgain={() => goTo(0)} watchAgainRef={watchAgainRef} /> : null}
           <div className="flex items-center justify-between border-t border-line py-2">
             <Attribution />
             <button

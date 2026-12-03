@@ -32,3 +32,28 @@ export function beat(ms: number = BEAT_FIRST_MS, repeat: boolean = false): numbe
 export function delayStyle(ms: number): Record<"--d", number> {
   return { "--d": ms };
 }
+export type BeatStyle = Readonly<Record<string, number | string>>;
+
+/**
+ * Inline style for a `data-m` element: starts `startMs` after T0 (`--d`, a bare number as motion.css expects) and
+ * optionally lasts `durationMs` (`--dur`). Lanes pass values from `beats.ts`, never literals.
+ */
+export function atStyle(startMs: number, durationMs?: number): BeatStyle {
+  if (durationMs === undefined) return { "--d": startMs };
+  return { "--d": startMs, "--dur": `${durationMs}ms` };
+}
+
+/** Inline style that sets only the duration. */
+export function durStyle(durationMs: number): BeatStyle {
+  return { "--dur": `${durationMs}ms` };
+}
+
+/** Item `index` of a staged list: `startMs + index * stepMs`. */
+export function listStyle(startMs: number, stepMs: number, index: number, durationMs?: number): BeatStyle {
+  return atStyle(startMs + index * stepMs, durationMs);
+}
+
+/** Merge style objects, later keys win. */
+export function mergeStyles(...styles: readonly BeatStyle[]): BeatStyle {
+  return Object.assign({}, ...styles) as BeatStyle;
+}
