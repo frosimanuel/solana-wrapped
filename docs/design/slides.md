@@ -194,6 +194,14 @@ type ProvenanceDrawerProps = {
 - Zoom: no horizontal scroll at 320 px width or 400% zoom for the drawer and states; text at 200% stays inside the card (the card scrolls vertically inside as a last resort).
 - Language: `<html lang="en">`. Numbers use `Intl.NumberFormat('en')` with compact notation, 3 significant digits.
 
+## 7b. End of the deck (lane 30, D-038)
+
+The last slide is not a dead end. A row above the footer hairline carries two plain text actions, left "Watch again"
+(back to slide 1, its arrival plays again) and right "Try another wallet" (link to `/`). Share stays the one primary
+action inside the card. On desktop the top-right NEXT becomes "Watch again" on the last slide, so it never sits greyed
+out. ArrowRight, Space and Enter on the last slide move focus to the bottom "Watch again" button instead of doing
+nothing; a bare tap or swipe does not loop, so a stray tap cannot throw the viewer back to the start.
+
 ## 8. Open questions
 
 See `docs/WAITING-ON-CUBE.md` and `docs/design/screens.md` section 8. Resolved here: the slide order and copy follow

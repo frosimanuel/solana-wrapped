@@ -98,7 +98,7 @@ Also banned here: gradients, glass or blur backgrounds, drop shadows, rounded co
 inside buttons, emoji in the UI, centered body text, more than one primary action per screen, zebra
 tables, vertical rules, pills and chips, badges with colored backgrounds, skeleton shimmer (use a
 hairline rule that draws in), loaders that do not reflect a real step, recoloring the CoinGecko logo
-(on an inverted slide, put the lockup on a small paper plate instead).
+(paper uses the kit's light-background file, ink uses the kit's dark-background file, both bare: no plate, no filter).
 
 ## Tokens
 

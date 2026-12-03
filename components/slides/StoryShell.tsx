@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AttributionLink as Attribution } from "@/components/slides/AttributionLink";
 import { ProvenanceDrawer } from "@/components/slides/ProvenanceDrawer";
@@ -50,6 +51,7 @@ export function StoryShell({
     Math.min(Math.max(initialIndex, 0), slides.length - 1),
   );
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const watchAgainRef = useRef<HTMLButtonElement>(null);
   const touchStart = useRef<{ x: number; y: number; t: number } | null>(null);
   const last = slides.length - 1;
 
@@ -89,6 +91,11 @@ export function StoryShell({
       if (isActivation && isInteractive(event.target)) return;
       if (event.key === "ArrowRight" || isActivation) {
         event.preventDefault();
+        if (index === last) {
+          // End of the deck: answer the key by moving focus to the way forward instead of doing nothing.
+          watchAgainRef.current?.focus();
+          return;
+        }
         goTo(index + 1);
       } else if (event.key === "ArrowLeft") {
         event.preventDefault();
@@ -130,6 +137,8 @@ export function StoryShell({
   const slide = slides[index];
   if (slide === undefined) return <></>;
   const position = `Slide ${index + 1} of ${slides.length}: ${slide.title}`;
+
+  const isLast = index === last && slides.length > 1;
 
   const navWord =
     "text-label font-semibold tracking-[0.08em] uppercase underline-offset-4 hover:underline disabled:text-text-2 disabled:no-underline disabled:opacity-40";
@@ -179,15 +188,15 @@ export function StoryShell({
             >
               Previous
             </button>
-            <button
-              type="button"
-              aria-label="Next slide"
-              disabled={index === last}
-              onClick={() => goTo(index + 1)}
-              className={navWord}
-            >
-              Next
-            </button>
+            {isLast ? (
+              <button type="button" aria-label="Watch again" onClick={() => goTo(0)} className={navWord}>
+                Watch again
+              </button>
+            ) : (
+              <button type="button" aria-label="Next slide" onClick={() => goTo(index + 1)} className={navWord}>
+                Next
+              </button>
+            )}
           </div>
         </div>
 
@@ -215,6 +224,24 @@ export function StoryShell({
         </div>
 
         <div className="relative z-20 shrink-0 px-6">
+          {isLast ? (
+            <div data-testid="end-actions" className="flex items-center justify-between gap-6 border-t border-line">
+              <button
+                ref={watchAgainRef}
+                type="button"
+                onClick={() => goTo(0)}
+                className={cn(navWord, "inline-flex h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus")}
+              >
+                Watch again
+              </button>
+              <Link
+                href="/"
+                className={cn(navWord, "inline-flex h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus")}
+              >
+                Try another wallet
+              </Link>
+            </div>
+          ) : null}
           <div className="flex items-center justify-between border-t border-line py-2">
             <Attribution />
             <button
