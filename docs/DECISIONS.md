@@ -612,6 +612,27 @@ the sizes this app sees.
 Side effect being fixed by lane V2: a seven-character hero ("+$5,666") went over HeroNumber's display limit, and the best
 trade dropped one size step. V2 restores the win/loss hierarchy.
 
+**Exception (added 2026-12-03, found by lane V7b).** What if shows three SOL figures: you, held SOL and the difference.
+When any one of them is under $10, `roundSolFigures` (`lib/content/sol-figures.ts`) shows all three in cents, so the
+subtraction still adds up on screen. fkey shows "$77.53", "-$237.38" and "$237.66" because held SOL is +$0.28. Whole
+dollars there would show a difference that doesn't add up.
+
+## D-044 · 2026-12-03 · v2 exit fixes: what fits where, and what scrolls
+**Decision.** From the screenshot loop of `d6846db` (`docs/design/v2-exit.md`):
+- **375x812 and 1280x800, the main viewports.** The Intro, the card with Share and the end row must fit with no More
+  cue. Lanes F1 and F2 fix that.
+- **375x667.** Long screens scroll with the More cue, as D-042 says ("scrolls rather than shrinking"). There is one
+  exception: on the card, Share must sit whole above the fold (lane F2). Text running under the cue at 667 is not a
+  defect. No type steps down by viewport height to avoid it.
+- **The Intro hook keeps the headline size.** When the teaser ends with the call to action ("Tap to see what it cost."),
+  that line drops to body size on its own line (`INTRO_CTA` in `lib/slides/copy.ts`, `7d1886f`). Lane F1's first take
+  made the whole teaser body size; it fitted, but it left the lead wallet's hook at 17 px over 200 px of empty space.
+**Why.** The 812 and 1280 screens are the ones the demo and the judges see first. The 667 rule was already cube's
+default (D-042). Shrinking type there would add a third size rule to every screen for a viewport the video doesn't use.
+**Rules out.**
+- Height-based type steps on Graveyard and What if.
+- A teaser smaller than the title it follows.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

@@ -105,6 +105,17 @@ Ready when: the six-slide deck is on production (slide-model-7 plus the deck vis
     - **Desktop landing:** the headline drops to the 40 px `headline` size at 1280. At 96 px it doesn't fit the
       phone-ratio stage. Look at it at sign-off; the other way is a wider landing stage on desktop.
 
+- [ ] **Taste calls from the v2 screenshot loop** (`docs/design/v2-exit.md`, "Items for cube's eye"). Defaults apply
+      unless you say otherwise:
+  - **Side bands at 1280:** three flat stripes of paper and ink tone, 22 vh tall (motion.md 4.9). They match the spec;
+    they may read as grey blocks. Default: keep.
+  - **Period wording:** k28 and fkey read "2026 so far", mihao reads "January 1 to November 13" because its data ends
+    on Nov 13. Default: keep both.
+  - **Graveyard line:** "Short, bright, memorable." Default: keep.
+  - **Method drawer "Motion: On":** a status line, not a control. Default: keep.
+  - **Share page at 375:** the card image is small, with text about 11 px. Default: keep; the OG image is clean.
+  - **Loading:** a still frame; the screenshot loop saw no motion between 0.7 s and 2.2 s. Default: keep.
+  - **The 40 px desktop landing headline:** already listed above.
 - [ ] **Visual sign-off of the v2 build at 100% (D-041).** The demo video re-shoot waits on it. Ready when: the v2
       lanes pass the screenshot loop and the frame check and are live; STATUS will say so.
 
