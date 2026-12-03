@@ -11,6 +11,8 @@ owns only the per-slide layout. The look is `docs/design/style.md` (D-020) and t
 
 ## 1. Experience
 
+> **Superseded in part by `docs/design/motion.md` v2 (lane 32, D-038 to D-041).** Marked below: transitions (wipe up, not cuts), reduced-motion wording (counts are allowed when they land on the true value), desktop layout (centered stage plus ambient band), the intro title moment, the one-fact rule across slides 1, 5 and 6, and the 4:5 card face. The advance rules, keys, order and section 7b stay as written. Motion v2 adds: a tap on an unsettled screen settles it, the next tap advances.
+
 - **Format.** One full-screen vertical story. Design at 375x812, must hold at 360x640 and 430x932. Use `100dvh`,
   never `100vh`. Safe areas: `env(safe-area-inset-*)` on top bar and footer.
 - **Order (7).** 1 intro, 2 totals, 3 trades (best and toughest), 4 graveyard, 5 what-if, 6 percentile,
@@ -30,8 +32,8 @@ owns only the per-slide layout. The look is `docs/design/style.md` (D-020) and t
   `aria-current="step"` on the current one.
 - **Top bar (below dots).** Left: wordmark (small). Right: close/restart icon button (44 px). The slide number is
   announced through a polite live region on change.
-- **Desktop (>= 768 px).** The same card, 9:16, centered, never stretched, with chevron buttons outside it.
-- **Reduced motion.** Under `prefers-reduced-motion: reduce`: no enter animation, no count-up, instant slide swap.
+- **Desktop (>= 768 px).** (v2: motion.md section 3.1, stage height `min(100dvh - 64px, 900px)`, ambient band behind.) The same card, 9:16, centered, never stretched, with chevron buttons outside it.
+- **Reduced motion.** (Superseded: motion.md section 9.) Under `prefers-reduced-motion: reduce`: no enter animation, no count-up, instant slide swap. v2: same path, and counts are otherwise allowed when they land on the true value.
   Information is identical. Motion detail lives in `docs/design/motion.md`.
 - **Attribution.** Every slide, same position: footer line inside the card, above the safe area, "Powered by" plus
   the CoinGecko API logo in one link (`lib/content/attribution.ts`, never a literal). Footer is part of

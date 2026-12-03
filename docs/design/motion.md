@@ -1,263 +1,342 @@
-# Motion
+# Motion v2: the immersive story
 
-Status: design spec, 2026-12-01. Owner of this file: the motion designer. Companions: `docs/design/slides.md`
-(layout, section 1 "Enter animation" and "Reduced motion" are the parents of this file), `docs/content/slides-copy.md`
-(loading lines), `docs/VISION.md` (highest authority; if it ever disagrees with this file, VISION wins).
-Everything here is buildable with what the repo has: Tailwind 4.3, `tw-animate-css` (`app/globals.css:2`), React 19.3,
-Next 16.4.6. Installed animation libraries: none (`motion`, `framer-motion`, `gsap` are absent from `package.json`).
-No dependency is added by this spec.
+Status: normative (lane 32, 2026-12-03). Supersedes v1 (cuts, no loops). Authority: `docs/VISION.md` > D-038 to D-041 > this file > `docs/research/wrapped-motion-study.md` (lane 28) > code.
+Visual rules live in `docs/design/style.md` and do not change: flat color, radius 0, one accent block per screen, Bricolage Grotesque.
+The reference is "the article's clips". We copy its timing and structure. We copy no asset, art, palette, typeface or word.
 
-## 1. Principles
+## 0. How to read this file
 
-1. Motion reveals one number at a time. The eye is told where to look by order and delay, never by decoration.
-2. Motion builds tension only where the content has tension: the counterfactual (section 4.6). Everywhere else it is quick and quiet.
-3. The graveyard is slow and flat: no color change, no bounce, rows arrive one by one like names read aloud.
-4. Motion is never decoration, never a loop, never a loader that implies progress we do not have. The loading screen moves only when a real job step or count moves.
-5. Every frame is a legal screenshot: tone, sign glyph (`+ ▲`, `- ▼`), unit and the attribution footer are there from the first frame. Only the digits and the reveal state change.
+Every number carries a source tag.
+- **M** measured by lane 28 from the clips (g-1, g-4, g-6 within 40 ms; g-2, g-3, g-8, g-9 within 250 ms).
+- **I** inferred by lane 28 from frame spacing (all easing curves are I).
+- **C** chosen here with no source. Section 12 lists every C so cube can overrule.
 
-## 2. Vocabulary (six words, nothing else is allowed)
+Times are ms from **T0**, the moment the screen has landed (the wipe ended, or the page painted). All durations are in `lib/motion/beats.ts` (section 11) and nowhere else.
 
-Shared rules: `animation-fill-mode: both`; a slide is settled at or before **1,000 ms** after mount (budget 1,200 ms, 200 ms of slack for slow
-devices); nothing loops; only `transform` and `opacity` are animated, with the two named exceptions in section 7. `--d` is the start delay in ms,
-`--i` is the stagger index (existing convention, `components/slides/SlideFrame.tsx:14,21,26`).
+## 1. Hard constraints (D-038 to D-040, all testable)
 
-| Word | What it is for | Duration | Easing | Properties (from, to) | Stagger |
-|---|---|---|---|---|---|
-| **cut** | Slide change, counterfactual item change, any state swap | 0 ms | none | none: old content unmounts, new content mounts (`StoryShell.tsx:155`, `key={slide.id}`) | none |
-| **settle** | Default arrival of any block of text, tile, row, chip, button | 320 ms | `cubic-bezier(0.2, 0.8, 0.2, 1)` | opacity 0 to 1; translateY 12px to 0 | 60 ms per `--i`, max 4 steps, then no further increase (graveyard rows use 90 ms, section 4.7) |
-| **count** | A hero or stat number gaining its digits | 400 to 700 ms by magnitude (section 5) | `cubic-bezier(0.215, 0.61, 0.355, 1)` (ease-out-cubic), evaluated in JS | text content only; the element never changes size or position | one number at a time; never two counts running at the same instant except where a choreography below says so |
-| **stamp** | A single small thing landing with weight: sign glyph, "Top N%", `10x`, a chip, a check mark, the `Copied` check | 220 ms | `cubic-bezier(0.2, 0.9, 0.3, 1.15)` (about 6% overshoot) | opacity 0 to 1; scale 1.12 to 1 (transform-origin left center for text, center for chips) | 60 ms per chip, max 3 |
-| **draw** | Rules, bars, chart lines, the percentile fill: a line or fill revealed left to right (bars on the mini chart: bottom to top) | 360 to 560 ms (stated per use) | `cubic-bezier(0.65, 0, 0.35, 1)` (ease-in-out) | fill and bars: the fill element sits inside a parent with `overflow: hidden` and moves `translateX(-100%)` to 0 (`translateY(100%)` to 0 for vertical bars). 1 px rules: `scaleX(0)` to 1, origin left. Chart lines: `clip-path: inset(0 100% 0 0)` to `inset(0)` (exception, section 7) | bars 12 ms per bar (31 bars = 372 ms spread) |
-| **beat** | A deliberate hold of nothing before a reveal. It is a delay, not an animation: the reserved space stays empty and still | 400 ms the first time, 200 ms on repeats | none | none | none |
+1. Two different numbers never overlap mid-transition. The outgoing figure leaves before the incoming slot shows anything. A count never runs while another count runs on the same screen.
+2. Every settled frame is a legal screenshot: tone, sign, unit, and "Powered by CoinGecko API" (`lib/content/attribution.ts`) all visible.
+3. A count lands exactly on the true engine value, byte-equal to the formatted string. Sign and unit show from the first frame. A tap jumps to the final value.
+4. Reduced motion has a full path: no animation, final values only (section 9).
+5. Flat color only. Animate `transform` and `opacity` only. No blur, gradient, shadow, `clip-path`, no overshoot, no bounce.
+6. The reader drives. No auto-advance, no Autoplay switch, no sound. Content inside a screen may stage itself in; nothing replaces the screen on its own.
+7. Every number shown is the real engine value with its provenance in Method (unchanged from `docs/design/slides.md` section 7).
 
-Hard rules for the vocabulary:
-- `stamp` never goes on a loss number or on anything in the graveyard (no bounce on someone's lost money or dead tokens). Losses and graves use `settle` and `count` only.
-- Overshoot easing exists in exactly one place, `stamp`. Nothing else may use a curve that goes past 1.
-- No new keyframes, durations or easings outside this table. A builder who needs another word writes to the orchestrator first.
-- Delays are expressed as `--d` in ms on the element (`animation-delay: calc(var(--d, 0) * 1ms)`); `--i` is sugar for `--d = i * stagger`.
+## 2. Persistent layers
 
-## 3. Slide transition: one rule
+Three layers never unmount while the report is on screen. Each move starts from the previous move's end state.
 
-**Recommendation: `cut`.** Tap, swipe, key and dot click all swap the slide in 0 ms; the arriving slide then runs its own choreography (section 4).
-There is no drag-follow on swipe: the gesture commits at its threshold (48 px or 0.3 px/ms, `slides.md` section 1) and cuts.
+| Layer | Owns | Never does |
+| --- | --- | --- |
+| Band | Ambient drift, two tones (section 4.9) | Reset on a slide change |
+| Stage | The phone-ratio frame, progress segments, footer (Attribution, Method), end row | Remount per slide |
+| Screen | One slide body, mounted with `key=slide.id` inside the stage | Draw outside the stage |
 
-Why: (a) people tap through a story quickly and a 300 ms travel on each of 12 taps is 3.6 s of waiting; (b) a cross-fade or slide shows two slides at
-once, and mid-way two different hero numbers overlap on screen, which reads as a wrong number in a product whose pitch is "real numbers";
-(c) the per-slide `settle` already gives every slide a visible arrival, so the transition adds nothing; (d) no second DOM tree, no gesture-tracking
-code, no state to desync, and the reduced-motion version is the same behavior; (e) frames stay screenshot-clean for the demo video.
+`StoryShell` stops remounting the whole shell. Only the Screen layer swaps (today `StoryShell.tsx:216-224` remounts the body; the cut).
+The same Band and Stage frame also host Landing, Loading, Error, not-found and Share, so they live outside `StoryShell` (`components/stage/`).
+The progress segment of the current slide fills on arrival (`scaleX 0 to 1`, 240 ms, C), instead of snapping (`StoryShell.tsx:171-176`).
 
-**Banned for slide changes:** slide-over / push, cross-fade, zoom, flip or cube, parallax, shared-element morph, any exit animation.
-Rapid taps are safe: unmounting cancels any running count (`requestAnimationFrame` cleanup) and CSS animations of the old tree.
-Progress dots (`StoryShell.tsx:143`) change fill color instantly; they are not animated.
-Desktop backdrop glow (outside the card) may cross-fade its opacity over 320 ms; it is not content and not part of the vocabulary. Under reduced motion it cuts.
+## 3. Layout
 
-## 4. Choreography per screen
+### 3.1 At 1280x800 (D-040)
+- Stage is centered on both axes. Height = `min(100dvh - 64px, 900px)`. Width = height x 9/16 (736 x 414 at 800 tall). C.
+- Below 768 px wide the stage is the viewport, full bleed.
+- Band fills the window behind the stage. The stage is opaque paper (or ink on inverted slides).
+- Previous and Next are plain text buttons 24 px outside the stage edges, 44 px targets, vertically centered. Today they sit in the header (`StoryShell.tsx:181-200`) and the shell is pinned left (`:149`, `:158`; lane 29 finding 2).
+- On the last slide Next reads "Replay". It is never a disabled word.
 
-Times are ms from mount of that screen. "Step n" refers to settle stagger index. Settled = last element reaches its end state.
-Order of reveal is always: context (header), hero, secondary, punchline. The punchline never starts before the hero's count has ended.
+### 3.2 At 375x812 and down to 375x667
+- Stage layout, top to bottom: header 48 (progress segments, 44 px targets), body (flex 1), footer 56 (Attribution, Method).
+- **Decision: scroll, never shrink, never crop** (lane 29 finding 3). Type scale stays fixed.
+- The footer is outside the scroll area. The source line moves into the Method drawer's first line.
+- If the body overflows, it scrolls and shows a cue: a flat 11 px label "More" with a down triangle, bottom-center, 44 px above the footer. It fades (opacity, 160 ms) when the body is scrolled to the end or has no overflow. The cue is a real element, not a gradient.
+- Slides are written to fit 375x812 without the cue. The cue is the fallback for 375x667 and long graveyard lists.
+- Band at this width: the header and footer zones are transparent over the Band, so the Band reads as a frame. The body zone is opaque.
+- The Share row is above the fold on the card slide (section 6, slide 7).
+- First slide only: a "Tap to continue" hint fades in at T0 + 3,000 ms and goes for good after the first advance (flag in `localStorage` inside try/catch). C. Fixes lane 29 finding 15 without chrome.
+- `ConnectChip` (`ReportRunner.tsx:130`, fixed top-left, z-30) must not cover the progress segments. It moves into the Method drawer on the report route. C.
 
-### 4.1 Landing (`components/slides/LandingForm.tsx`)
-- First frame: page background, empty. Nothing is hidden behind a spinner.
-- 0: headline and one-line sub, `settle` (step 0, 1). 120: the form (label, field, button) `settle` as one block.
-- 440 (after the form has settled): **placeholder type-in**, one time, CSS only. An `aria-hidden` overlay `<span>` carrying the same text as the
-  placeholder ("Paste any address") is revealed by `clip-path: inset(0 100% 0 0)` to `inset(0)` with `steps(17, end)` over 480 ms. The real
-  `placeholder` attribute stays for assistive tech and is made transparent (`placeholder:text-transparent`); the overlay is removed when the input has focus or a value.
-  It uses no vocabulary word beyond `settle`'s arrival and is the only stepped easing in the product. If it ever causes a hydration or a11y issue, drop it: nothing else depends on it.
-- Never type the user's own address for them, never cycle example addresses (that is a loop and decoration).
-- One action: the button. On a valid address the button label does not animate; the field border switches to the focus style instantly (`cut`). On submit: field and button disable (`cut`), route to loading (`cut`).
-- Settled: 700 ms. Reduced motion: everything is in its final state at 0 ms; the placeholder is the plain attribute.
+## 4. Pattern library (lane 28's nine)
 
-### 4.2 Loading (`components/slides/states.tsx:34-78`, `ReportRunner.tsx:15-37`)
-The screen reports real steps only. The five lines map to real stages (`STAGE_LINE`, `ReportRunner.tsx:15`).
-- First frame: five lines at `text-2`, no active line, no bar. Static skeletons under the lines (see below).
-- A line becomes **active** when the job reports its stage: `cut` to full-contrast text plus a leading `›` marker. No pulse.
-- A line becomes **done** when a later stage is reported: `cut` to full-contrast text, `›` replaced by a check mark with `stamp` (220 ms, once). It keeps no further animation.
-- A count in a line ("found 412 so far", "Pricing 37 tokens") updates its text in place using tabular figures when the poll delivers a new number. No `count` interpolation between polls: interpolating would invent numbers the job has not reported. Width is stable because of `tabular-nums` and because the number sits at the end of the line.
-- **Progress bar:** render it only when the job reports `percent` (`done/total`, `ReportRunner.tsx:34`). Fill moves with `transform: scaleX(percent/100)` (origin left), transition 240 ms linear, never ahead of the reported value, never moves backward, never eases toward a guess. When `percent` is undefined the bar is not rendered at all; the five lines are the progress.
-- Slow notice (`slow`) and the "Busy wallets can take up to a minute" note `settle` in when they first appear (once).
-- Skeleton blocks (`states.tsx:69`): static `bg-surface-2`, no pulse. They exist only to stop layout from jumping when the report arrives.
-- Done: the deck replaces the loading screen with `cut`; the intro slide runs its own `settle` from 0.
-- Current code that violates this (to be fixed by the builder): `components/ui/progress.tsx:24` (indeterminate `animate-pulse`, and `transition-[width]` animates layout), `components/ui/skeleton.tsx:5` (`animate-pulse`), `components/slides/states.tsx:55` (`motion-safe:animate-pulse` on the active line). All three loop and the first one suggests progress that does not exist.
-- Reduced motion: identical to the above (it never relied on animation): done and active states already change instantly; the check has no stamp; the bar jumps to each reported value (no transition).
+Curves: `E_IO = cubic-bezier(0.65, 0, 0.35, 1)`, `E_OUT = cubic-bezier(0.16, 1, 0.3, 1)`, `E_IN = cubic-bezier(0.55, 0, 1, 0.45)`, `E_FACE = cubic-bezier(0, 0.55, 0.45, 1)`. All are I.
 
-### 4.3 Slide template for number slides (2, 4, 5, 9, 10 follow it, differences listed per slide)
-- 0: header (`h2` plus sub-line), `settle` step 0 (existing `SlideFrame` header, `SlideFrame.tsx:14`).
-- 60: hero block `settle` (opacity and translate, 320 ms) and the hero digits start `count` at 120.
-- hero count end + 0: secondary block `settle`.
-- hero count end + 60 (not before 420): punchline `settle`. Never later than 600.
-- The info button (`(i)`) and footer attribution are in the first frame, not animated, never delayed (they are chrome, owned by `StoryShell`).
-- The provenance line under the hero ("realized, average-cost method", "windows and method") is part of the hero block: it settles with the hero, never after the number, so the number never exists without its provenance.
+### 4.1 Count to value (g-1)
+- Curve: `lib/motion/count-curve.ts` (lane 33). Hold at zero 0 to 240 (M). Near-linear steps 240 to 1,460 (M). Ease-out over the last 300, no overshoot (M, easing I). Lands exactly at 1,760 (M, spot-checked: 20 at 1,760).
+- Property: text content only. No transform. The slot keeps its final width (`phase: 'idle'` text is already final at opacity 0).
+- Caption fades in at T0 + 2,140, 400 ms, `linear` opacity (M).
+- Settled: the final string. Reduced motion: the final string at first paint, no hold.
+- A true zero is shown without a count. Money counts in its own format ("$0.0K" to "$5.7K").
 
-### 4.4 Slides one by one
+### 4.2 Rim hold (g-4)
+- Two concentric flat frames (radius 0, `rule` color, 2 px) around a title block. They breathe `scale 1 to 1.03`, 4,000 ms alternate, `cubic-bezier(0.45, 0, 0.55, 1)`. The 4 s period is I.
+- Property: transform. Hold length is the reader's: it lasts until the next tap. g-4's 2,800 ms hold (M) only sets how long the title stays alone before the next beat stages in.
+- Settled and reduced motion: frames static at scale 1.
 
-**1 intro.** 0: address chip `settle` (step 0). 0 and 60: "Your 2026" and "on Solana" lines `settle` steps 0 and 1 (no count: it is text). 120: date line. 180: Start button `settle`. Settled: 500. First frame: blank card with dots and footer. No stamp.
+### 4.3 Wipe up (g-4)
+- 400 ms (M), `E_IO` (I). Both screens move together, flat horizontal seam. Details in section 5.
+- Property: `translateY` on both screens.
 
-**2 totals.** 0 header; 60 hero (swap count) block `settle`; `count` of swaps 120 to 120+550. Tiles: volume `count` starts at 400 (second count starts as the first is ending, 150 ms overlap allowed here only), top token `TokenChip` `settle` at 480; punchline 700. Settled: about 1,020 for a 4-digit count. The "swaps across 37 tokens" token count is static text (no count) so only two numbers move.
+### 4.4 Turn reveal (g-6)
+- Hold 120 (M). Turn to edge 120 to 480, 360 ms, `E_IN` (M, I). Turn to face 480 to 960, 480 ms, `E_FACE` (M, I). Face fade 600 ms from 480. Label fade 240 ms.
+- Property: `rotateY` on the card, `perspective: 1200px` on its parent (static), `backface-visibility: hidden`, plus opacity. The back is a flat ink block.
+- Settled: the face at `rotateY(0)`. Reduced motion: the face, no turn.
 
-**3 busiest-day.** The date is the hero: `settle` at 60, no count. "63 swaps in 24 hours": the 63 `count` 400 ms starting 240. Mini bars (31): `draw` vertical from 240, 12 ms per bar, each bar 240 ms (last bar starts 612, ends 852); the busiest day's bar is the last to arrive visually: it keeps its brighter fill from frame 0 (static), and gets a `stamp` at 640 (220 ms, scale only on its top cap if possible, else on the whole bar's opacity). Punchline 560. Settled: 880. Bars animate transform only; the strip has `overflow: hidden`.
+### 4.5 Open in halves (g-2)
+- Two flat panels cover the figure. They move `translateX(-100%)` and `translateX(100%)`, 700 ms (M), `E_IO` (I).
+- Arrive with the screen. Hold 900 ms (C: g-2 shows about 3 s, too slow for a reader-driven deck). The seam pulses opacity 0.6 to 1, 900 ms, once.
+- Settled: panels gone (off stage, `visibility: hidden` after the end). Reduced motion: no panels.
 
-**4 biggest-win.** Hero `+$4.2K`: sign, `▲` and gain color are present in the first frame (only the magnitude counts). Token chip `settle` 0 with the header. `count` 120 to 700 (magnitude $1K to $10K: 600 ms). Dates and holding days `settle` at count end. Punchline at 760, settled 1,080. If the win is unrealized, the `Unrealized` badge is in the first frame (it is provenance).
+### 4.6 Staged text (g-3, g-4)
+- Opacity 0 to 1 and `translateY(12px)` to 0, 320 ms, `E_OUT`. Captions use opacity only, 400 ms (M).
+- Stagger step 250 ms for lists (M, g-3 about 250). Headline fade 200 ms (M, g-4).
+- Settled: opacity 1, no transform. Reduced motion: same, no transition.
 
-**5 biggest-loss.** Same timings as slide 4. Loss rules: no stamp, no color flash, no shake, the same `count` and `settle` as the win (a loss is not dramatized). The `▼` and `-` are in the first frame.
+### 4.7 Ripple (g-8)
+- A flat square outline (2 px, `rule` color on paper, `#3A3834` on ink) at the marker. `scale 1 to 2.4`, opacity 0.5 to 0, 1,000 ms (M, about 1 s), `cubic-bezier(0, 0, 0.2, 1)`. Once, never loops.
+- Settled and reduced motion: absent.
 
-**6 counterfactual (tension, the one dramatic slide).** Goal: the user reads what they did, waits a moment, then the "would have" lands.
-| t (ms) | What |
-|---|---|
-| 0 | header `settle` step 0; `TokenChip` + "Sold 6 Jun at $0.41" pill `settle` step 1 (60 to 380) |
-| 100 | hero "4 days" `count` 0 to 4, 400 ms (integers 1, 2, 3, 4). If the gap is under 3 days: no count, `settle` only |
-| 380 | sentence "before WIF rose" `settle` 320 ms (ends 700). The reserved slot for the peak value and "10x" is empty and takes its final space (no layout shift) |
-| 400 | **beat** (400 ms of stillness). A 1 px rule between the two price pills `draw` (`scaleX`, origin left), 400 ms, easing `cubic-bezier(0.5, 0, 0.75, 0)` (ease-in: slow start, accelerating, because it is "approaching") |
-| 800 | the later-peak pill (`> $4.10`) and the word `10x` in the sentence: `stamp`, simultaneously, 220 ms. This is the reveal. Pill uses the loss tone with `▼` and the words "left on the table" per `CounterfactualSlide.tsx:23`, present as text at the same instant |
-| 900 | punchline "Hindsight is undefeated." `settle`, ends 1,220 (this slide may exceed the 1,000 ms target by 220 ms; it is the one allowed exception to the settled budget, still inside the 1,200 ms ceiling) |
-Items 2 and 3 (chips, `(1 of 3)`): switching item is a `cut` of the whole card content, then the same sequence with the **short beat** (200 ms): sold pill `settle` 0, rule `draw` 200 ms from 120, reveal `stamp` at 340, settled 560. A token without price history ("No price history for this token", `CounterfactualSlide.tsx:27`) has no beat, no rule, no stamp: one `settle`. The `vs SOL` line (`:35`) is a `settle` after the reveal.
-The `stamp` on the peak value is allowed on the loss-toned "left on the table" figure because it is the reveal of an opportunity, not of a lost balance; the pill carries no shake and no flash. If cube judges this unkind, replace the stamp with `settle`; the beat still carries the tension.
+### 4.8 Focus cycle (g-3)
+- One list row at opacity 1, the others at 0.7 (C; 0.7 keeps paper on ink above 7:1). The focus steps down one row every 2,500 ms (M, 2 to 3 s), 300 ms opacity change, `cubic-bezier(0.4, 0, 0.2, 1)`.
+- Starts 600 ms after the last row is in. Pauses while the Method drawer is open and when the tab is hidden.
+- Settled screenshot rule: a tap sets all rows to 1 and stops the cycle. Reduced motion: all rows at 1, no cycle.
 
-**7 graveyard.** Nothing bounces, nothing is colored by motion; rows are already ash-toned (`--grave`) in the first frame of their appearance.
-- 0 header; 60 hero (dead-token count, e.g. `3`): `count` 400 ms from 120 only if the final count is 3 or more; otherwise static `settle`.
-- Rows `settle` top-down from 360, **90 ms stagger** (not 60: slower reads as solemn), each 320 ms: row 1 at 360, row 2 at 450, row 3 at 540, row 4 at 630, "+2 more" row at 720 (ends 1,040). Within a row everything (tombstone glyph, token chip, name, death date) arrives together as one unit. Death dates never count or tick: dates are facts.
-- The one-line rule ("Dead = no volume since that date") `settle` with the last row (720). Punchline "Rest in peace." at 760, ends 1,080 (inside the 1,200 ceiling; on a graveyard with 1 to 3 rows the whole thing settles in under 900 ms).
-- No exit, no strike-through animation, no fade-to-gray (that would imply a before state we do not have).
-- Reduced motion: all rows at 0 ms.
+### 4.9 Ambient band (g-9)
+- Two stacked tone layers: paper tone (`rule` `#D8D3C8` stripes plus `ink` at 6%) and ink tone (`#3A3834` stripes plus `paper` at 6%). Three full-width stripes each, 22 vh tall. No accent in the Band.
+- Drift: each stripe `translateX(-24px to 24px)`, 12,000 ms alternate, `cubic-bezier(0.45, 0, 0.55, 1)`, offsets 0, -4 s, -8 s. The slow breathing is M; the 12 s period and 24 px are C.
+- Tone changes by crossfading the two layers (opacity, 400 ms, in step with the wipe). When the incoming slide is `inverted`, the ink tone fades in.
+- Settled and reduced motion: stripes static, paper tone.
 
-**8 percentile.** The caveat line is shown at once with the hero, not after the bar ("Out of 1,000 sampled wallets, collected 28 Nov. Not all wallets."): it is provenance and settles in the hero block.
-- 60 hero "Top 12%" `settle` (no count: percentile). 120 the "by realized profit" line.
-- 180 the track (grey `bg-surface-2`, `overflow: hidden`, 8 px high, fully visible from the start; only the fill moves). Tick labels (0, 50, 100) `settle` with the hero block, static.
-- 300: the fill (`PercentileSlide.tsx:21`, currently a plain width: `100 - topPct`, minimum 4%) `draw`: the fill element is `translateX(-100%)` to 0 inside the track, 560 ms (ends 860). Its right edge lands exactly on the percentile and keeps rounded ends because it is not scaled.
-- 860: the marker label ("You", with the text label required by `slides.md`) `stamp` 220 ms, ends 1,080.
-- 760: punchline `settle`, ends 1,080.
-- Sample size is text only, never animated as a number (it is a fact, "1,000").
-- Under 1% ("Top 0.4%"): same choreography; the fill minimum width (4%) is kept so the bar is visible; the number never counts.
+## 5. Hand-off between screens
 
-**9 airdrops-and-fees.** Template 4.3 with two heroes, one at a time: first hero `count` 120 to 520 (a "$340" is 400 ms), second hero `settle` at 480 and `count` 540 to 940, failed-transactions line `settle` at 700, punchline 760, ends 1,080. When only one half exists, only that half runs and the slide settles by 800. Valuation caption ("valued at price on receipt") is in the hero block (provenance rule 4.3).
+- Move: wipe up, 400 ms, `E_IO`. Outgoing: `translateY(0 to -100%)`. Incoming: `translateY(100% to 0)`. Both move together; the seam stays flat. The Stage, Band and footer do not move.
+- Paper screens are opaque inside the stage. Ink screens bring their own ink background, so the seam is visible (lane 28).
+- The incoming screen arrives with its number slot empty (nothing painted, width reserved). Its text is also unpainted. It carries only its background and the header label. Then T0 starts and the beats run.
+- The outgoing screen stays fully settled while it leaves. If it was mid-beat, it is jumped to settled in the same frame the wipe starts. So two different numbers can never overlap (rule 1).
+- `will-change: transform` is set on both screens for the 400 ms only.
 
-**10 sol-story.** Hero difference `settle` 60, `count` 120 to 720 (or 600 for sub-$10k). Chart: both lines `draw` (clip-path), baseline ("hold SOL", dashed) first, 100 to 460 (360 ms, ease-in-out), then the user's line 280 to 800 (520 ms, overlapping the end of the baseline). End labels (direct labels, no legend) `settle` at 700 and 760. Punchline 780, ends 1,100. The user's line is drawn second because the question is "you vs holding SOL": the reference first, the user relative to it.
+### 5.1 Interrupts
+- **Tap, Space, Enter or ArrowRight while beats run** (counts, staged text, halves): settle the whole screen at once (counts jump to final, staged text to opacity 1, halves open, rows at 1). It does not advance. The next tap advances.
+- **Tap during a wipe**: finish the wipe now, settle the new screen. It does not advance. The next tap advances.
+- **Second tap on a settled screen**: advances. It starts a wipe straight away.
+- **Swipe, Next button, progress segment, End, Home**: always move. A running wipe finishes in one frame first. Never queue more than one move.
+- Taps on `a, button, input, summary` keep their own click (unchanged, `StoryShell.tsx:74`).
+- Settling sets `data-settled="true"` on the Screen. CSS rule: `[data-settled="true"] [data-m] { animation: none; transition: none; opacity: 1; transform: none; }`. Counts read the same flag through `settle()` from `useCountTo`.
 
-**11 closing-card.** 0 wordmark `settle`; 60 best-moment sentence `settle` (no word-by-word typewriter); 240, 300, 360 the three chips `stamp` (60 ms stagger); 420 the "See your card" button `settle`. Settled 760. Chips are not counters: their numbers are static.
+### 5.2 Back and keyboard
+- Back (ArrowLeft, left 35% tap, Previous, a lower progress segment): the wipe runs down. Outgoing `translateY(0 to 100%)`, incoming `translateY(-100% to 0)`. 400 ms.
+- A screen already seen mounts settled: no recount, no staging (C). "Replay" clears the seen set, so counts run again.
+- A progress segment two or more away wipes once, in the direction of travel. It never plays the screens between.
+- Keys are unchanged (`slides.md` section 1): ArrowRight, Space, Enter, ArrowLeft, Home, End, `i`. On the last slide, ArrowRight moves focus to the end row's first action (`StoryShell.tsx:94-97`).
+- Focus moves to the Screen heading after each wipe ends. The live region text stays (`StoryShell.tsx:258`).
 
-**12 share-card.** The card preview is the real `<img>` of the OG image URL with a reserved aspect ratio (1.9:1) so nothing shifts. It `settle`s when `onLoad` fires (not before; a failed load shows the alt text, no animation). Buttons `settle` at 120 (stagger 60). The image itself is static (section 8).
-- **Copy action (`components/slides/ShareActions.tsx:96`).** On success the label swaps by `cut` to "Copied" with a check that `stamp`s (220 ms); the polite live region (`role="status"`, already present at `:95`) announces "Link copied." After 2,000 ms the label returns by `cut` (one `setTimeout`, cleared on unmount). No toast, no confetti, no color flash. On clipboard failure the existing fallback (selectable input, `:98`) `settle`s in.
-- Working state while the share id is created: button label changes to the existing working text by `cut`; there is no spinner, since the wait is a single request (if it exceeds 2 s the label keeps the same text; no fake progress).
-- Download link and "Share on X": no animation, they are links.
+## 6. Per-screen choreography
 
-## 5. Number treatment
+Columns: t is ms from T0. "Holds" lists what stays put. Every screen starts with the common beats **K**: t 0 header label opacity (200), t 60 header rule `scaleX 0 to 1` (240, `E_OUT`). Both are existing `m-settle` and `m-draw-rule` behavior (`SlideFrame.tsx`).
+Deck order is `components/slides/Deck.tsx` order: intro, totals, trades, graveyard, what-if, percentile (hidden by D-036, specified for when it returns), card. Empty slides are skipped (`slides.md` section 1).
 
-**Always from zero.** Counts and money count from 0 to the value. No "plausible anchor" start values: any number that is not the final one is by definition not real, so the first frame is `0` (or `$0.0K`) and the only invented numbers are the interpolated ones in between, which are never held.
-**Never overshoot.** Intermediate values are clamped to the final; the last frame equals the final string exactly (compare string equality in a test).
-**Duration by magnitude** (|final value| in display units):
-| Final value | Duration |
-|---|---|
-| under 10 (integers 3 to 9) | 400 ms |
-| 10 to 999 | 500 ms |
-| 1,000 to 99,999 (and `$1K` to `$99K`) | 600 ms |
-| 100,000 and over (and `$100K`+) | 700 ms, the maximum |
+### Landing (`/`)
+Reference: g-4 headline, then CTA. Product angle: show it is one paste away and that the numbers are real.
+| t | Moves | Holds |
+| --- | --- | --- |
+| 0 | Band drifts. Nav fades (200) | Everything else empty |
+| 120 | "Your Solana" line staged (320) | |
+| 280 | "year." accent block `scaleX 0 to 1`, origin left (280, `E_IO`), word staged on top | Block is the one accent |
+| 560 | Sub line staged | |
+| 760 | Form staged (320) | Focus stays out of the field until tap |
+| 1,200 | One sample line fades (400): the example wallet's real hero figure with its wallet name | Taken from the baked demo report (provenance in its title attribute) |
+Settled: all of the above plus footer Attribution. Fixes lane 29 finding 13 by showing a sample before the user pastes. C for the sample line.
 
-**Formatting while counting.** Every frame goes through the same formatter the final value uses (the report formatters behind `lib/slides/view-model`), but the **unit and decimals are locked to the final**: a final of `$4.2K` counts `$0.0K, $0.4K, ... $4.2K`; a final of `1,284` counts with thousands separators throughout; a final of `+$4.2K` keeps `+` and `▲` the whole time (sign and glyph are outside the counted part). The suffix never changes mid-count (`$999` to `$1.0K` would change width and meaning).
-**Tabular figures, no jitter.** `tabular-nums` is already set on `HeroNumber` (`HeroNumber.tsx:37`). Additionally the hero reserves its final width: render the final string in an invisible element in the same grid cell as the counting element (`grid`, both in `grid-area: 1 / 1`, final one `invisible`). The counting element is `aria-hidden`; the existing `sr-only` span (`HeroNumber.tsx:42`) already carries the final value for screen readers from the first frame, so assistive tech never hears intermediate numbers. `heroSizeFor` (`HeroNumber.tsx:6`) must receive the final string, never the intermediate one, so the font step never changes during a count.
-**When NOT to count (these render final, with `settle` only):**
-- dates, weekdays, "63 swaps in 24 hours" labels that are text, death dates;
-- addresses, token symbols, hashes;
-- percentiles and ranks ("Top 12%", "Top 0.4%"), and all percentages shown as provenance;
-- multiples ("10x"), which are `stamp`ed instead;
-- the sample size ("1,000 sampled wallets");
-- any integer final value of 2 or less, and any value that is `0` (empty states show a sentence, never a counted zero);
-- any number in a slide's empty state, the share card, the closing chips, and the loading counts (section 4.2);
-- any amount under reduced motion.
+### Loading (`ReportRunner` loading, `states.tsx:88`)
+Reference: g-4 rim hold. Product angle: the five stages are real work; show the true one.
+| t | Moves | Holds |
+| --- | --- | --- |
+| 0 to 300 | Nothing (no flash if the report is baked or fast) | |
+| 300 | Rim hold frames fade in (240). Stage line staged | |
+| per stage | The line swaps by `translateY(8px to 0)` plus opacity, 240 ms. A flat bar steps `scaleX` by one fifth, 300 ms | The old line is gone before the new one shows |
+| done | Wipe up into slide 1 (the loading screen is the outgoing screen) | |
+Settled: the current true stage line, bar at its step, "Powered by CoinGecko API". The line "Comparing you with N wallets..." (`lib/slides/copy.ts` about :121) must go while the rank is hidden (D-036). Error state: staged text once, two actions, no loop.
 
-**Start timing.** The count starts after the hero block has begun to settle (120 ms), so the user sees the label and tone first and the digits second.
-**The hero is never counted twice.** A slide revisited by tapping back remounts (`key={slide.id}`) and replays once; there is no in-slide replay control.
+### 1 Intro
+Reference: g-4 headline, rim hold, then the line. Product angle: a title moment, then the one fact worth tapping for (lane 29 finding 4).
+| t | Moves | Holds |
+| --- | --- | --- |
+| K | Label, rule | |
+| 120 | Title staged: "Your year on Solana" (headline, new copy constant) with the rim frames behind it | Frames breathe |
+| 520 | Period and Wallet rows staged, 250 apart | |
+| 1,100 | Teaser staged, first clause (320) | |
+| 1,500 | Dead clause staged; its accent block `scaleX 0 to 1` (280) | Title stays on screen |
+| 3,000 | "Tap to continue" hint (first visit) | |
+Settled: title, rows, full teaser, hint on first visit. No count on this screen. The teaser keeps the missed figure as text (D-037). Nothing replaces the title.
 
-## 6. Reduced motion (`prefers-reduced-motion: reduce`)
+### 2 Totals
+Reference: g-1. Product angle: the big number, then what sits under it, one beat at a time (lane 29 note: secondary numbers must not land together).
+| t | Moves | Holds |
+| --- | --- | --- |
+| K | Label, rule | Slot empty during the wipe |
+| 0 | Slot shows "0" in final format | Zero holds to 240 |
+| 240 to 1,760 | Trade count counts (4.1) | Nothing else moves |
+| 2,140 | Hero caption fades (400) | |
+| 2,540 | Spec rows (Tokens, Volume, Top token) staged, 250 apart | |
+| 3,290 | Busiest line and extra lines staged (opacity) | |
+Settled: count at its true value, caption, rows, lines.
 
-Principle: information is identical; arrival is instant. The CSS keyframes live only inside `@media (prefers-reduced-motion: no-preference)` (as `.enter` does at `app/globals.css:118`), so the default style is the final state. JS reads the same query once with `matchMedia` in the count hook.
+### 3 Trades (best and toughest)
+Reference: g-1 for the best, then a quiet second beat. Product angle: the win and the loss are two moments, not one table (lane 29).
+| t | Moves | Holds |
+| --- | --- | --- |
+| K | Label, rule | |
+| 0 | Best caption staged; slot shows "▲ $0.0K" with the glyph at final size | Zero holds to 240 |
+| 240 to 1,760 | Best figure counts, accent block behind it static | |
+| 2,260 | Toughest label fades (240). Toughest figure staged smaller (headline size), final, no count, `▼`, loss tone | Best figure is already final |
+| 2,900 | Detail lines staged | |
+Settled: both figures with sign, tone and unit. If one side is missing, the second beat is skipped. No stamp, no bounce (lane 28: the loss slide never bounces; v1 `m-stamp` is retired). The glyph at 0.45em (`HeroNumber.tsx:70`) is too small (lane 29 finding 7): raise to 0.6em, owned by the hero lane.
 
-| Word | Reduced-motion behavior |
-|---|---|
-| cut | unchanged (0 ms already) |
-| settle | none: element is at its final position and opacity at 0 ms |
-| count | none: the final string at 0 ms (hook returns the final value immediately, no `requestAnimationFrame`) |
-| stamp | none: final state at 0 ms |
-| draw | none: bar, rule or line at final extent at 0 ms (a width/transform in the final state, no clip) |
-| beat | none: nothing waits; the reveal content is visible at 0 ms |
-| glow cross-fade (desktop backdrop) | cut |
-| placeholder type-in | none: static placeholder |
+### 4 Graveyard (inverted)
+Reference: g-3 list with focus cycle, g-1 count. Product angle: death dates are the story. One sentence, not three (lane 29 finding 5).
+| t | Moves | Holds |
+| --- | --- | --- |
+| K | Label (paper on ink), rule `#3A3834` | Ink seam from the wipe |
+| 0 | "0 of 25" in final format ("of 25" static) | |
+| 240 to 1,760 | N counts. Small N steps through every integer | "of 25" never moves |
+| 2,140 | One sentence fades (400), chosen: same-day line first, else the first cross-reference | The rest move to Method |
+| 2,540 + 250 i | Rows staged one by one, up to 6 | |
+| last + 600 | Focus cycle starts (4.8) | |
+Settled: hero, one sentence, all rows at 1. Fixes finding 8 (split header) by keeping "N of 25" as one string. The count parses "N of M" and counts N only.
 
-Loading screen under reduced motion: same as section 4.2 (it has no decorative motion left). No pulse (already removed), progress changes in steps, the done marker appears without stamp. Copied state: label swap and check without stamp; the live region still announces. The user's setting is read live (a change takes effect on the next slide mount). There is no in-app toggle in v1.
+### 5 What if
+Reference: g-2. Product angle: the reveal is the product. No guess-before-reveal (D-040).
+| t | Moves | Holds |
+| --- | --- | --- |
+| K | Label, rule | Halves cover the figure; the final figure is already in the DOM |
+| 120 | Caption "Left behind" or "Loss avoided" staged above the halves | |
+| 900 | Halves open (4.5), 700 | The figure is final and never counts |
+| 1,800 | Hero sentence staged | |
+| 2,050 | First item row staged | |
+| 2,300 + 250 i | Compact SOL label, then its three rows | |
+Settled: figure, caption, sentence, row, SOL rows, no panels. One precision per figure (finding 6): the figure and its row use the same unit; the SOL section is labelled as a different comparison. No new numbers.
 
-## 7. Implementation notes for the builders
+### 6 Percentile (hidden, D-036)
+Reference: g-8 plus g-1. Product angle: bars show the sample; the count is the rank.
+| t | Moves | Holds |
+| --- | --- | --- |
+| K | Label, rule | |
+| 300 + 60 i | Bars `scaleX 0 to 1`, origin left (320) | |
+| 240 to 1,760 | "Top N%" counts N, "Top" and "%" static from frame 1 | Bars already full |
+| 1,800 | "You" marker staged (opacity, `translateY(8px)`), then ripple (4.7) | No overshoot |
+| 2,140 | Caption fades (400) | |
+Settled: bars, final rank, marker, method line.
 
-**CSS first.** One block in `app/globals.css`, inside `@media (prefers-reduced-motion: no-preference)`, next to the existing one (`:118-134`): the existing `.enter` is `settle` (320 ms, the keyframes `enter`, easing currently `ease-out` at `:120`; change to `cubic-bezier(0.2, 0.8, 0.2, 1)`, which `slides.md` already specifies, the code has not caught up). Add `@keyframes` and classes `.stamp`, `.draw-x`, `.draw-y`, `.draw-rule`, `.draw-clip`. Every class takes `animation-delay: calc(var(--d, calc(var(--i, 0) * 60)) * 1ms)`. About 40 lines total. `tw-animate-css` stays for the shadcn Drawer and Sheet (Radix open and close); do not use its `animate-in`/`zoom-in` utilities for slide content, because its curves and `--tw-enter-*` variables would add a second vocabulary.
-**Count-up: React hook, no re-render per frame.** `useCountUp(finalText, { durationMs, delayMs, enabled })` returns a ref callback or `ref` for the counted element. Algorithm: parse the final display string into prefix, number, suffix and decimals once; on mount (`useLayoutEffect`, so the first painted frame is the start value, not the final one) write the start text; `requestAnimationFrame(tick)` with `t = clamp((now - start) / duration)`, `eased = 1 - (1 - t)^3`, write `el.textContent = prefix + format(eased * value, decimals) + suffix`; at `t === 1` write the exact `finalText` and stop. Cleanup cancels the frame. Writes go straight to `textContent`, not `setState`, so a 60 fps count does not re-render the slide. Under reduced motion or `enabled: false`, it returns immediately with the final text. Tests (vitest, fake timers and a stubbed `requestAnimationFrame`): last frame equals the final string exactly; no frame exceeds the final; reduced motion writes the final at once; unmount cancels. `HeroNumber` wraps it (the grid-stack sizer from section 5).
-**Stagger and delay API.** Reuse `--i` from `SlideFrame` (`SlideFrame.tsx:14`); add `--d` for exact ms delays (counterfactual, graveyard, percentile). Delays in this file are the spec; do not recompute them from `--i` where a table states ms.
-**Counterfactual sequencing: pure CSS delays, no timers.** Every step in 4.4 slide 6 is an element with its own `--d`; the "beat" is the gap between delays. The first-time and repeat versions differ only by a `data-repeat` attribute (CSS selects the shorter delays). No `setTimeout` chain, so reduced motion and unmount need no cleanup.
-**Percentile fill.** Wrap the existing fill (`PercentileSlide.tsx:21`) in the track with `overflow-hidden`; give the fill the class `draw-x` (keyframes `translateX(-100%)` to `0`). Keep the inline width style; the transform does the reveal.
-**Sol-story lines.** Two inline SVG `<path>`s with `.draw-clip`, each with its own `--d` and duration; `clip-path` on the SVG element of about 120 px height (paint cost negligible). If a device renders it poorly, fall back to `.settle` on the chart as a whole.
-**View Transitions.** Not needed: slide changes are a `cut`, and they are client state inside one route (`StoryShell.tsx:45`), not navigations, so route-level view transitions would not apply anyway. React 19.3 exports `ViewTransition` (`node_modules/react/cjs/react.development.js:878`); for Next 16.4.6 I could not find a `viewTransition` option in `node_modules/next/dist/server/config-schema.js` (searched, no match), so I would not rely on it. Recommendation: do not use view transitions in this hackathon. If cube later wants a crossfade between landing and loading, plain `document.startViewTransition` in the submit handler (Chromium and Safari only, feature-detected) would do it without a library; not recommended now.
-**Dependencies.** None. Every word in section 2 is achievable with keyframes, CSS delays and one rAF hook. A library (`motion`) would be justified only for gesture-following swipe or layout animations; both are banned here. Do not install anything for this spec.
+### 7 Card (inverted) and the finale
+Reference: g-6. Product angle: the card is the payoff and Share is the next thing the thumb reaches.
+| t | Moves | Holds |
+| --- | --- | --- |
+| 0 | Card back (flat ink block) in place | Hold 120 |
+| 120 | Turn to edge (360) | |
+| 480 | Turn to face (480). Face fades in (600) | |
+| 720 | Label fades (240) | |
+| 1,800 | Share row staged (200 fade, `translateY(8px)`) | Face stays |
+| 2,200 | **Finale**: end row staged (200): Watch again, Try another wallet (lane 30, `f771e0b`, `StoryShell.tsx:226-244`) | |
+Settled: face, Share row, end row, Attribution. The card face is a DOM render of `lib/card/model.ts` at 4:5, 327 px wide (C; the OG image stays 1200x630). It must show the same figures and moment as the OG image (lane 29 finding 12: "swaps" and "+$5.8K" against "trades" and "$5.2K" is a copy bug for the copy lane).
+- Face height = `min(409px, 100dvh - 262px)` (262 = header 48 + Share 56 + footer with end row 97 + gaps 61). At 812 it is 409. At 667 it is 405. Share is always above the fold.
+- Replay: wipe up to slide 1 with a fresh seen set. Try another wallet: route change to `/` (a cut; Landing stages in).
+- Share success: ripple (4.7) on the button and its label swaps to "Copied" (finding 11).
 
-## 8. Performance and the OG image
+### Share page `/s/{id}`
+Reference: g-6 at 60% speed, then one action. Product angle: a stranger sees the card, then one door.
+| t | Moves | Holds |
+| --- | --- | --- |
+| 0 | Back face (ink block), box reserves 1200:630 | CLS 0 |
+| 200 | Turn to edge (600) | Waits for `img.decode()` before starting |
+| 800 | Turn to face (800) | |
+| 2,300 | "Make yours" staged (240) | |
+| 2,500 | "See a demo" staged | |
+Settled: the OG image, both actions, Attribution. The turn is CSS only; this route needs no JS library (D-040 lists it as allowed, not required). The card is small on this page (finding 11): raise its max width from 640 to 960 at 1280 (C).
 
-- Animate `transform` and `opacity` only. Exceptions (both small and painted once): `clip-path` on the sol-story chart (about 343 x 120 px) and the `textContent` write of the counted number (one element, fixed width through the sizer, `contain: layout paint` on it). Never animate `width`, `height`, `top`, `left`, `margin`, `box-shadow`, `filter` or `backdrop-filter`. This means the current `transition-[width]` on `components/ui/progress.tsx:24` has to change to a `scaleX` transform (section 4.2).
-- `will-change`: not set by default. CSS animations of transform and opacity are promoted for their duration by the browser. Permitted only when profiling shows a drop on the 31-bar strip or the percentile fill: set `will-change: transform` inline, remove it on `animationend`. Never permanent, never on the slide container or `#slide-content` (`StoryShell.tsx:153`), never on more than about 10 elements at once.
-- Budget: at most about 12 elements animating at the same instant (worst case: the 31 bars, which are staggered so no more than about 20 are in flight; tested). Target 60 fps at 4x CPU throttle in Chrome DevTools with a mid-range Android profile (Moto G Power class); if the 31 bars drop frames, reduce to 16 bars (weekly buckets) rather than lowering the frame budget.
-- No layout thrash: no animation reads layout (`getBoundingClientRect`, `offsetWidth`) per frame; the hero reserves its width (section 5), the share preview reserves its aspect ratio, the percentile track and bars have fixed sizes, so no animation moves anything else.
-- The backdrop glow and the desktop card shadow are static layers; no `blur` on anything that moves. The glow cross-fade is opacity only.
-- Slides that scroll (`overflow-y-auto`, `StoryShell.tsx:155`) do not animate on scroll; nothing is scroll-linked.
-- **The OG and story images are static.** They are rendered by Satori through `next/og` (`slides.md` section 4): no animation, no CSS animation, no GIF/APNG, no video. The share preview in slide 12 is an `<img>` of that image; the only motion there is its arrival `settle`. Nothing in this file applies inside `lib/card/`.
-- Autoplay and sound: none.
+### Not found (`app/not-found.tsx`, new in lane 31)
+Reference: g-9, calm. Product angle: a dead end that still looks like the product.
+| t | Moves | Holds |
+| --- | --- | --- |
+| 0 | Band drifts | |
+| 120 | "That page is gone." staged | |
+| 440 | One action "Back to your year" staged | |
+Settled: line and action. `app/s/[shareId]/not-found.tsx` ("That card is gone.") follows the same two beats.
 
-## 9. Acceptance checks (for the reviewer)
+## 7. Copy and data fixes that the choreography needs (lane 29 findings 4 to 6, 12, 16)
 
-1. Each slide, with CPU 4x throttle, settles within 1,200 ms of mount (counterfactual and graveyard are the longest at about 1,100 to 1,220 ms).
-2. With `prefers-reduced-motion: reduce` emulated, no element ever has opacity below 1 or a non-identity transform, and no count runs.
-3. `grep -rn "animate-pulse" components` returns nothing in the loading path.
-4. Hero text width is identical at frame 0 and at the last frame (no layout shift), measured with a layout-shift observer.
-5. First frame of every slide already contains sign glyph, unit, provenance line, `(i)` button and the attribution footer.
-6. Screen reader output of a hero never contains an intermediate number.
+- The same fact appears in at most two places: the intro teaser (hook, D-037) and the What if figure (payoff). The card moment skips the missed hero and takes the next in its priority (`view-model.ts:962-968` today puts it first). This overrules D-037's side effect; flagged in section 12.
+- Graveyard: one sentence on screen (4 Graveyard). The other sentences stay in Method.
+- "to today" in the window strings (`view-model.ts:295-296`, `310-315`) becomes the report's real end date. A static report cannot say "today".
+- No number is invented, rounded differently or reworded. Each keeps its engine value and provenance.
 
-## 10. Implementation
+## 8. Library and the one count hook
 
-Module: `lib/motion/` (no dependency). One import gives the stylesheet, the hook, the component and the delay helpers:
-`import { CountUp, settleDelays, beat, delayStyle } from "@/lib/motion";`
+- `motion@14.14.0`, exact, no caret (verified on the registry; published 2026-11-13). Lane 33 adds it.
+- `components/motion/MotionRoot.tsx` wraps `LazyMotion features={domAnimation}` and `MotionConfig reducedMotion="user"`. It mounts around `Deck` on the report route. Use `m.*` components, never `motion.*`. It loads on the report route only. Share and not-found use CSS.
+- Motion drives: the wipe (`animate` on the two screens) and the count timer. Everything else is CSS keyframes and transitions on transform and opacity, in `lib/motion/motion.css`.
+- **The one count hook: `useCountTo({ target, format, active, reducedMotion? })`** in `lib/motion/use-count-to.ts`, curve in `lib/motion/count-curve.ts` (lane 33). It returns `{ text, phase, settle }`, with `phase` one of `idle`, `counting`, `settled`.
+- Contract the tests pin:
+  1. `idle`: `text` is already the final string (width reserved; the slot is at opacity 0 during the wipe in).
+  2. At 0 to 240 ms in `counting`: zero in the final format, with sign and unit.
+  3. Monotonic and never above the target on any frame.
+  4. At 1,760 ms and after: byte-equal to the target string.
+  5. `settle()`: `settled` and the final string on the next render. Idempotent.
+  6. `reducedMotion` or OS reduced motion: `settled` from the first render, no timer started.
+  7. Unmount cancels the timer.
+  8. A true zero never counts.
+- `lib/motion/use-count-up.ts`, `count-up.tsx` and `count-format.ts` easing (v1, ease-out-cubic, `shouldCount` > 2) are deleted once no component imports them.
 
-| Class | Word | Duration | Easing | Animates |
-|---|---|---|---|---|
-| `.m-settle` | settle | 320 ms | `cubic-bezier(0.2, 0.8, 0.2, 1)` | opacity, transform (translateY 12px to 0) |
-| `.m-stamp` | stamp | 220 ms | `cubic-bezier(0.2, 0.9, 0.3, 1.15)` | opacity, transform (scale 1.12 to 1) |
-| `.m-draw` | draw (fill) | `--dur`, default 560 ms | `cubic-bezier(0.65, 0, 0.35, 1)` | transform (translateX -100% to 0) |
-| `.m-draw-y` | draw (vertical bars) | `--dur`, default 240 ms | same | transform (translateY 100% to 0) |
-| `.m-draw-rule` | draw (1 px rule) | 400 ms (200 ms in `[data-repeat="true"]`) | `--ease`, default `cubic-bezier(0.5, 0, 0.75, 0)` | transform (scaleX 0 to 1, origin left) |
-| `.m-draw-clip` | draw (chart line) | `--dur`, default 520 ms | `cubic-bezier(0.65, 0, 0.35, 1)` | clip-path (the one exception) |
-| `.m-beat` | beat | adds 400 ms to the delay (200 ms in `[data-repeat="true"]`) | none | nothing |
+## 9. Reduced motion
 
-Delay of every class = `(--d + --i * --stagger + beat)` ms; `--stagger` defaults to 60 (graveyard sets 90). Nothing loops, every class uses
-`animation-fill-mode: both`, so the final state is what a screenshot sees.
+- OS `prefers-reduced-motion` always wins. The in-app toggle ("Motion: On/Off", in the Method drawer) stores `sw:reduce-motion` in `localStorage` inside try/catch. When the OS says reduce, the toggle shows "Off by your device" and is disabled.
+- Path: no wipe (a cut, 0 ms), counts final from the first paint, no staging, no halves, no turn, no ripple, no focus cycle, Band static. Every screen mounts settled.
+- The global CSS kill (`app/globals.css:154-162`) stays as the safety net. Do not rely on it alone: the hook and `MotionConfig` handle the JS side.
+- Finger-follow drag is second pass only (D-040). Not in v2 lanes.
 
-```tsx
-import { CountUp, beat, delayStyle, settleDelays } from "@/lib/motion";
+## 10. Performance
 
-const [header, hero, punch] = settleDelays(3); // 0, 60, 120
-<section data-repeat={isRepeat ? "true" : undefined}>
-  <h2 className="m-settle" style={delayStyle(header)}>...</h2>
-  <div className="m-settle" style={delayStyle(hero)}>
-    <CountUp value="+$4.2K" delayMs={120} />      {/* count: final string reserved + sr-only from frame 0 */}
-  </div>
-  <div className="relative h-px"><span className="m-draw-rule m-beat block h-px bg-text-2" style={delayStyle(400)} /></div>
-  <span className="m-stamp m-beat" style={delayStyle(beat(400, isRepeat) + 320)}>10x</span>
-  <ul>{rows.map((r, i) => <li key={r.id} className="m-settle" style={{ "--i": i, "--stagger": 90 } as React.CSSProperties}>...</li>)}</ul>
-</section>
-```
+- No layout animation: nothing animates `width`, `height`, `top`, `left`, `margin`, `padding`, `clip-path`. Bars use `scaleX`. Accent blocks use `scaleX`.
+- `will-change`: Band stripes only (permanent, 6 elements at most). Screens during the wipe only (set at start, removed at end). Nowhere else.
+- CLS 0: count slots reserve the final width (`idle` text). The card box and the share image box reserve their aspect ratio. Staged text uses `transform`, so its box never moves.
+- Fonts: Bricolage preloaded (existing); no swap shift on the display figure.
+- Low-end phones (C): if five frames in a row exceed 50 ms during the first wipe, or `navigator.hardwareConcurrency <= 4` and `deviceMemory <= 2`, set `data-perf="low"` on the Stage. It pauses the Band and rim hold (static), halves stagger steps (125 ms), skips the ripple. The wipe, the count and settle-on-tap stay: they are the identity.
+- Bundle: `motion` plus `domAnimation` is about 34 KB gz (lane 28), on the report route only.
 
-`CountUp` writes `textContent` through a ref (no re-render per frame), uses ease-out-cubic with the durations of section 5, locks sign,
-unit, decimals and separators, never overshoots, and ends on the exact final string. It renders the final text for values of 2 or less
-and for non-numeric text. `useCountUp(finalText, { delayMs, durationMs, enabled, reducedMotion, now, raf, caf })` is the same thing as a hook for a
-custom element; `now`/`raf`/`caf`/`reducedMotion` exist for tests.
+## 11. Acceptance checks
 
-**Reduced motion.** `motion.css` ends with a `prefers-reduced-motion: reduce` block that sets `animation-duration: 0s` and `animation-delay: 0s`
-on every class; with `fill-mode: both` each element is in its final state at 0 ms (the `cut` word). The hook reads the same media query and renders
-the final value without requesting a frame. `.m-beat` is a delay, so it collapses with the rest.
+1. **One timing source.** `lib/motion/beats.ts` holds every t and duration from section 6 as constants, keyed by screen. Components read it. A unit test pins each constant to this file's table.
+2. **Frame check** (lane 34, `scripts/frame-check/`): record the local build (`pnpm build && pnpm start`, never `dev`) through CDP screencast at 25 fps. Per screen: load, tap through, and compare each beat's start and end per region against `beats.ts` within **+/-80 ms** (two frames). Also read the frame-rate stats: no gap over 80 ms during a wipe on the dev laptop.
+3. **Screenshot loop** at 375x812, 375x667 and 1280x800, after settle (tap once) and at wipe midpoint (200 ms). Per frame, check: tone, sign, unit, attribution, nothing cut by the footer, Share above the fold on slide 7, no two figures at once.
+4. **Reduced motion run**: the OS flag on, every screen settled on first paint, same screenshots as the settled ones.
+5. **Gate** (separate): `pnpm typecheck` and `pnpm test`, each reported with `pwd` and branch of the same command.
+6. Unit tests each lane adds are in section 12's lane table.
+7. The demo video waits for cube's sign-off on the settled frames and the frame check (D-041). No video work in these lanes.
 
-**Three places to fix (owned by other lanes, not edited here).**
-- `components/ui/progress.tsx:24`: replace the indeterminate `animate-pulse` and `transition-[width]` with a fill that uses `transform: scaleX(percent/100)`
-  (origin left, 240 ms linear); render nothing when `percent` is undefined.
-- `components/ui/skeleton.tsx:5`: drop `animate-pulse`; static `bg-surface-2`. If a skeleton must arrive, `.m-settle`.
-- `components/slides/states.tsx:55`: replace `motion-safe:animate-pulse` on the active line with a `cut` (full-contrast text and a `›` marker); the done check uses `.m-stamp`.
+## 12. Implementation lanes, files and order
+
+Order: lane 31 (in flight: `HeroNumber.tsx`, `view-model.ts`, `LandingForm.tsx`, `app/not-found.tsx`, share OG image `lib/api/share-card.ts`) lands first. Lanes 33 and 34 (foundation, in flight) add the library, `MotionRoot`, the count curve and hook, and the frame tool. They edit no slide component.
+Then **V1** alone and quickly (first commit is the interface), then V2 to V6 in parallel, then V7.
+
+| Lane | Owns (no other lane edits these) | Needs | Tests it adds |
+| --- | --- | --- | --- |
+| **V1 shell-stage-wipe** (first) | `components/stage/*` (new: `Stage`, `Band`, `SettleProvider`, `use-settle.ts`), `components/slides/StoryShell.tsx`, `AttributionLink.tsx`, `components/slides/ReportRunner.tsx`, `ProvenanceDrawer.tsx` (motion toggle, source line), `lib/motion/beats.ts`, `lib/motion/motion.css`, `lib/motion/delays.ts`, `app/globals.css` (motion block only) | 31, 33 | wipe both directions, interrupt rules (tap mid-wipe, second tap), seen-set, keys, scroll cue, reduced-motion cut, `data-settled` rule |
+| **V2 hero-and-slides-a** | `components/slides/HeroNumber.tsx` (after 31), `SlideFrame.tsx`, `IntroSlide.tsx`, `TotalsSlide.tsx`, `TradesSlide.tsx` | V1 interface, 31, 33 | hero uses `useCountTo`, glyph size, trades second beat, "0" in final format |
+| **V3 slides-b** | `GraveyardSlide.tsx`, `WhatIfSlide.tsx` (after 31), `PercentileSlide.tsx`, `components/slides/Halves.tsx` (new), `lib/motion/use-focus-cycle.ts` (new) | V1 interface, V2 `HeroNumber` API | halves open, cycle steps and stops on settle, "N of M" count |
+| **V4 card-finale-share** | `CardSlide.tsx`, `ShareActions.tsx`, `components/slides/CardFace.tsx` and `TurnReveal.tsx` (new), `EndRow.tsx` (new; V1 imports it), `app/s/[shareId]/page.tsx`, `ShareReveal.tsx` (new), `lib/api/share-card.ts` and `app/s/[shareId]/*image*` (after 31) | V1 interface, 31 | turn timings, face equals model, Share above the fold at 667, `img.decode` wait |
+| **V5 landing-loading-routes** | `components/landing/*`, `LandingForm.tsx` (after 31), `components/slides/states.tsx`, `app/page.tsx`, `app/not-found.tsx` (after 31), `app/s/[shareId]/not-found.tsx` | V1 `Stage` and `Band` | landing beats, loading stage swap, 300 ms no-flash, error state |
+| **V6 copy-and-view-model** | `lib/slides/view-model.ts`, `lib/slides/copy.ts`, `lib/card/model.ts` (all after 31), `docs/content/slides-copy.md` | 31 | one-fact rule, one graveyard sentence, window string, title constant, loading lines |
+| **V7 verify** (last) | `scripts/frame-check/beats-manifest.ts` glue, `tests/e2e/*` if any | all | the frame check and screenshot loop of section 11 |
+
+Interface V2 to V6 code against, frozen by V1's first commit: `<Stage inverted? band?>`, `useSettled(): boolean` and `useSettleSignal(): number` from `components/stage/use-settle.ts`, `beats.ts` exports per screen, and the `data-m` attribute plus `data-settled` CSS rule. `HeroNumber` takes `active` from `useSettled()`'s sibling `useScreenActive()` (false during the wipe in, true at T0).
+
+## 13. Choices without a source (C), for cube to overrule
+
+Stage sizing rule at 1280. Scroll over shrink at 375, the "More" cue and footer layout. Band tone values, stripe count, 12 s and 24 px drift. Wipe direction on back. Seen screens mount settled. Tap settles first, next tap advances. Mid-wipe tap settles. Halves hold 900 ms. Row dim 0.7. Intro title copy and rim frames on the intro. "Tap to continue" hint. `ConnectChip` into the drawer. 4:5 card face as DOM. Share image width 960. Landing sample line. Low-end rule. Progress fill 240 ms. All eases are I, not read from code.
+
+## 14. Known conflicts this file resolves
+
+- `slides.md` section 1 said "no count-up" under reduced motion and cuts for transitions; D-039 and D-040 overrule. Marked there.
+- `StoryShell.tsx:149,158` pins a 520 px left column; `slides.md` says centered. This file follows `slides.md` and D-040.
+- `slides.md` section 2 slide 7 expects the OG image as the card preview; code renders text. Resolved by 4:5 DOM face (C).
+- v1 `lib/motion/count-format.ts` easing (ease-out-cubic, 400 to 700 ms) disagrees with g-1 (near-linear, 1,760). Lane 33's curve wins.
+- `TradesSlide` counts both figures at once (default `count`); rule 1 forbids it. V2 fixes.
