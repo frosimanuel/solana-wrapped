@@ -84,9 +84,9 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 28 | `wrapped-study` | done `99c7270` + `5c085b7`: per-clip timelines, nine timed patterns, a mimic map per screen; orchestrator spot-checked g-1 against the frames (zero to 240 ms, lands 1,760 ms) | sonnet |
 | 29 | `full-pass` | done `9394a37`: ten ranked findings (`docs/research/full-pass-2026-12-03.md`); small ones go to lane 31, the rest to the v2 spec | sonnet |
 | 30 | `end-and-mark` | done `f771e0b`, re-checked (gates on `99c7270`, RED on `6de2e71` components); live at `9394a37` | sonnet |
-| 31 | `audit-small-fixes` | running: lane 29 findings 6 to 10, focus on "Try another wallet", stale plate wording | sonnet |
-| 32 | `motion-spec-v2` | running: `docs/design/motion.md` v2 from lanes 28 and 29, D-038 to D-040, with an implementation split by file | sonnet |
-| 33 | `motion-foundation` | running: `motion@14.14.0`, `MotionRoot`, the g-1 count curve and `useCountTo` (new files only) | sonnet |
+| 31 | `audit-small-fixes` | done `6c36d55`, re-checked (gates on `df38b48`, RED on `69c2e8d` sources), live at `df38b48` | sonnet |
+| 32 | `motion-spec-v2` | done `0f1331c`; section 7 amended by D-042; build split in `docs/plans/v2-lanes.md` | sonnet |
+| 33 | `motion-foundation` | done `df38b48`, re-checked (frozen install, gates, hold-mutation RED), live | sonnet |
 | 34 | `frame-check` | running: `scripts/frame-check/`, CDP frame recorder with motion start and end per region, frame-rate verdict | sonnet |
 
 ---

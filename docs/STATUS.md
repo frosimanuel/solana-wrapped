@@ -5,21 +5,33 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 3.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Live at `0cd3295` (Dec 3, ~15:37 UTC; last code change `f771e0b`).** Lane 30 is on production: "Watch again" and "Try another wallet" on the last
-slide (desktop Next becomes Watch again; a stray tap never loops), and the CoinGecko lockup as the two official files,
-bare, swapped by the dark scope. Gates on an export of `99c7270` (same code): tsc 0, vitest 119 files / 1219 passed /
-2 expected failures, eslint 0 (1 warning); RED: the 7 new tests fail against the `6de2e71` components. Vercel success;
-honesty 17 PASS; `smoke:prod` 10/10; production lockup sha256 matches the repo; both end-row strings found in the
-production client chunks; secret scan clean, build scope skipped (`docs/research/gates-log.md`).
-**Direction (D-038, D-039, D-040, Dec 3):** cube finds the deck reads like slides and wants an immersive animated story
-that mimics the reference's motion closely. The article's 10 media items came through the publisher's public RSS feed
-and image CDN into the scratchpad, for study only. Lane 28 timed every beat (`5c085b7`); the orchestrator spot-checked
-g-1 against the frames. D-040 settles lane 28's open questions with defaults parked for cube: the reader drives,
-`motion` for the wipe and the count, a centered stage on desktop.
-**Running:** lane 31 `audit-small-fixes` (lane 29 findings 6 to 10, focus on "Try another wallet", stale plate wording);
-lane 32 `motion-spec-v2` (`docs/design/motion.md` v2 with the implementation split); lane 33 `motion-foundation`
-(`motion@14.14.0`, the count hook); lane 34 `frame-check` (the timing tool for the acceptance check). Then the v2 build lanes, the
-screenshot loop and the frame check. The video re-shoot waits for cube's visual sign-off (D-041).
+**Live at `df38b48` (Dec 3, ~16:25 UTC).** Lanes 31, 32 and 33 are on production.
+- **Lane 31, audit fixes:**
+  - Money on What if is shown at one precision (`$9,672`).
+  - The hero ▲ stays attached.
+  - "Try another wallet" focuses the address field.
+  - A house-style not-found page, and the share image says "trades" with the card slide's figure.
+- **Lane 32:** the v2 motion spec, `docs/design/motion.md`.
+- **Lane 33:** `motion@14.14.0` and the g-1 count hook. Not mounted yet.
+
+**Gates and production checks:**
+- **Gates** (export of `df38b48`, frozen offline install): tsc exit 0; vitest exit 0, 124 files, 1272 passed, 2 expected
+  failures; eslint exit 0, 1 warning.
+- **RED for lane 31:** 19 assertion failures against the `69c2e8d` sources, plus the not-found test, which cannot
+  import a page that did not exist yet.
+- **RED for lane 33:** the hold set to 0 fails its 2 tests.
+- **Production:** Vercel success; honesty 17 PASS; `smoke:prod` 10/10; `/xyz-nope` returns 404 with the new page.
+- **Secret scan:** clean. The build scope was skipped.
+**Direction (D-038 to D-042, Dec 3):** cube wants an immersive animated story that mimics the reference's motion
+closely. The video waits for cube's visual sign-off on the v2 build (D-041). D-042 keeps the missed sale on the card,
+keeps share and not-found CSS-only, and applies the spec's section 13 defaults until cube flips one.
+**Running, the v2 build (`docs/plans/v2-lanes.md`):**
+- **V1 phase A:** the stage interface, beats and settle hooks.
+- **V6:** copy and view-model.
+- **Lane 34:** the frame-check tool.
+
+**Next:** V1 phase A starts V1 phase B and V2 to V5. V7 runs the frame check and the screenshot loop. Then cube signs
+off visually, and only then is the video re-shot.
 **Done:** lane 29 `full-pass` (`9394a37`, ten ranked findings); lane 11 `video-record` (`c6b791a`: 144 s 1080p
 captions-only cut of `51f0d91`, every number checked against `/api/report`, ffprobe re-run by the orchestrator; a
 fallback until the v2 re-shoot).

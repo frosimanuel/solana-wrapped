@@ -257,3 +257,24 @@ its commands ran directly.
 | secrets | `scripts/secret-scan.sh` at `9394a37` | exit 0, clean (524 tree files, 208 commits; build scope skipped) |
 
 Per-file tests: `coingecko-mark` 2 to 6, `story-shell` 8 to 13. No file lost tests.
+
+## 2026-12-03, commit `df38b48` (orchestrator, export of `df38b48`)
+Pushed lane 31 (`6c36d55`), lane 32 (`0f1331c`, docs) and lane 33 (`df38b48`). The export's `node_modules` was
+re-cloned and checked with `pnpm install --frozen-lockfile --offline` (exit 0, "Lockfile is up to date"). The first run
+on a stale clone failed typecheck on `motion/react`, and that run is discarded.
+
+| Gate | Command | Result |
+|---|---|---|
+| typecheck | `tsc --noEmit -p tsconfig.json` at `df38b48` | exit 0 |
+| tests | `vitest run` at `df38b48` | exit 0, 124 files, 1274 tests: 1272 passed, 2 expected failures |
+| lint | `eslint .` at `df38b48` | exit 0, 1 warning (same unused `_options`) |
+| RED lane 31 | its 11 changed test files on the `69c2e8d` sources (`app`, `components`, `lib`, fixtures) | exit 1: 19 tests fail on assertions; `pages.test.tsx` cannot import the new `app/not-found` |
+| RED lane 33 | `COUNT_HOLD_MS` set to 0 in a copy | exit 1: 2 tests fail (constants, hold) |
+| lockfile | `git diff 6c36d55 df38b48 -- package.json pnpm-lock.yaml` | adds `motion` 14.14.0 (exact) and its three packages, nothing else |
+| deploy | Vercel status for `df38b48` | success |
+| production | `scripts/check-prod-honesty.sh` / `pnpm smoke:prod` | exit 0, 17 PASS / exit 0, 10/10 |
+| production | `GET /xyz-nope` | 404, "This page does not exist" |
+| secrets | `scripts/secret-scan.sh` at `df38b48` | exit 0, clean (533 tree files, 217 commits; build scope skipped) |
+
+Test counts went from 121 files and 1237 passed at `6c36d55` to 124 files and 1272 passed at `df38b48`. The 35 added
+tests are lane 33's. No file lost tests.

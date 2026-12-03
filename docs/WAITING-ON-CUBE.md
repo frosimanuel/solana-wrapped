@@ -52,7 +52,6 @@ Ready when: the six-slide deck is on production (slide-model-7 plus the deck vis
 - [ ] Confirm D-023: the seven slides and their order in `docs/design/screens.md` section 1.
 - [ ] Share card amounts: dollar figures are shown by default; `hideAmounts` exists, default false (D-027). Flip it?
 - [ ] Tone on the graveyard and what-if slides (screens.md section 8): deadpan as written, or softer.
-- [ ] Copy audit judgment call: the stamp motion on the loss figure (`docs/design/motion.md`), keep or drop.
 - [ ] ux-flows section 9, defaults applied unless you say otherwise: Q1 deep links shipped (Phantom and Solflare,
       formats verified in `3eab028`); Q2 retention wording says reports are kept 7 days and share links 90 days;
       Q3 full address kept in the share payload and disclosed; Q4 no 1080x1920 story card; Q5 no `.sol` names;
@@ -68,6 +67,24 @@ Ready when: the six-slide deck is on production (slide-model-7 plus the deck vis
   - Finger-follow drag waits for a second pass.
   - Desktop gets a centered stage.
   Flip any of them with one line.
+- [ ] v2 spec choices made without a source (D-042, `docs/design/motion.md` section 13). These apply unless you say
+      otherwise:
+  - **Card:** the card keeps the missed sale, the same one as slide 1 and What if.
+  - **Layout:**
+    - At 1280, a centered phone-ratio stage.
+    - At 375, a long slide scrolls with a "More" cue rather than shrinking.
+  - **Background band:** it drifts 24 px over 12 s.
+  - **Taps and navigation:**
+    - A tap settles a screen and the next tap moves on.
+    - Going back wipes down.
+    - Screens already seen show settled.
+  - **What if:** the halves hold 900 ms.
+  - **Card face:** a 4:5 face drawn in the page.
+  - **Additions:**
+    - A "Tap to continue" hint.
+    - The connect chip moves into the Method drawer.
+    - A sample line on the landing.
+  - **Removed:** the old stamp motion on the loss figure.
 
 - [ ] **Visual sign-off of the v2 build at 100% (D-041).** The demo video re-shoot waits on it. Ready when: the v2
       lanes pass the screenshot loop and the frame check and are live; STATUS will say so.
