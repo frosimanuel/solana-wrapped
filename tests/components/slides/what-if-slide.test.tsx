@@ -106,3 +106,21 @@ describe("WhatIfSlide item row", () => {
     expect(punchline?.className).not.toContain("text-lg");
   });
 });
+
+describe("WhatIfSlide money wording (finding 6)", () => {
+  it("a dodged sale reads as a loss avoided, so it does not look like it contradicts a negative result", () => {
+    const { container } = render(<WhatIfSlide view={whatIfView(true)} />);
+    const text = container.textContent ?? "";
+    expect(text).toContain("Loss avoided");
+    expect(text).not.toMatch(/Avoided(?! )/);
+  });
+
+  it("the hero amount is printed at the precision of the Difference row beneath it", () => {
+    const view = whatIfView(true);
+    const { container } = render(<WhatIfSlide view={view} />);
+    const hero = view.data?.items[0]?.saved ?? "";
+    expect(hero).toMatch(/\.\d\d$/);
+    expect(container.textContent).toContain(view.data?.sol?.differenceSigned ?? "missing");
+    expect(view.data?.sol?.differenceSigned).toMatch(/\.\d\d$/);
+  });
+});

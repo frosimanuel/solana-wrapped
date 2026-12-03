@@ -1,6 +1,6 @@
 import type { SharePayload, ShareMoments } from "@/lib/api/share-card";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
-import { formatSolGap, isSolTie, roundSolFigures } from "@/lib/content/sol-figures";
+import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures } from "@/lib/content/sol-figures";
 import { formatDate, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 
 export type LineTone = "gain" | "loss" | "neutral";
@@ -114,10 +114,26 @@ function bestMomentText(text: string | null | undefined): string | null {
   return truncateDisplay(clean, BEST_MOMENT_MAX_CHARS);
 }
 
-function pnlLine(usd: number): CardLine {
-  if (Math.abs(usd) < 0.005) return { text: "break-even realized", tone: "neutral" };
+/**
+ * One dollar line, same noun and same label as the card slide ("trades", "result, sold plus still held"). Payloads
+ * stored before `resultUsd` existed only know the sold-only profit and keep saying "realized".
+ */
+function pnlLine(usd: number, isRealizedOnly: boolean): CardLine {
+  const suffix = isRealizedOnly ? "realized" : "result, sold plus still held";
+  if (Math.abs(usd) < 0.005) return { text: isRealizedOnly ? "break-even realized" : "break-even result, sold plus still held", tone: "neutral" };
   const gained = usd > 0;
-  return { text: `${gained ? "+" : "-"}${compactMoney(usd)} realized`, tone: gained ? "gain" : "loss" };
+  return { text: `${gained ? "+" : "-"}${compactMoney(usd)} ${suffix}`, tone: gained ? "gain" : "loss" };
+}
+
+/**
+ * A dollar figure of a moment, at the precision the slide uses for the same sale: slide 5 prints it in the SOL rows'
+ * precision (cents, compact or whole dollars) so the rows add up, and the image must show the same string.
+ */
+function momentMoney(value: number, sol: ShareMoments["sol"]): string {
+  if (sol === undefined || !Number.isFinite(sol.yourResultUsd) || !Number.isFinite(sol.holdSolResultUsd)) return compactMoney(value);
+  const display = roundSolFigures(sol.yourResultUsd, sol.holdSolResultUsd).display;
+  if (display === "compact") return compactMoney(value);
+  return formatSolMoney(value, display);
 }
 
 function dateOrNull(iso: string): string | null {
@@ -193,7 +209,7 @@ function symbolOr(symbol: string, fallback: string): string {
   return clean === "" ? fallback : clean;
 }
 
-function missedLead(m: ShareMoments["missed"], hideAmounts: boolean): Lead | null {
+function missedLead(m: ShareMoments["missed"], sol: ShareMoments["sol"], hideAmounts: boolean): Lead | null {
   if (m === undefined || !Number.isFinite(m.multiple) || m.multiple < MISSED_MIN_RATIO) return null;
   const who = symbolOr(m.symbol, "A token you sold");
   // D-037: a sale split across days is labelled as one part of it, as the what-if slide does.
@@ -203,19 +219,19 @@ function missedLead(m: ShareMoments["missed"], hideAmounts: boolean): Lead | nul
       : `${who} rose ${formatMultiple(m.multiple)} after you sold it${onDate(m.soldAt)}`;
   const hasMoney = !hideAmounts && m.missedUsd !== undefined && Number.isFinite(m.missedUsd) && m.missedUsd >= 1;
   if (hasMoney && m.missedUsd !== undefined) {
-    return { moment: "missed", headline: formatMultiple(m.multiple), label: `${label}, about ${compactMoney(m.missedUsd)} more` };
+    return { moment: "missed", headline: formatMultiple(m.multiple), label: `${label}, about ${momentMoney(m.missedUsd, sol)} more` };
   }
   return { moment: "missed", headline: formatMultiple(m.multiple), label };
 }
 
-function dodgedLead(d: ShareMoments["dodged"], hideAmounts: boolean): Lead | null {
+function dodgedLead(d: ShareMoments["dodged"], sol: ShareMoments["sol"], hideAmounts: boolean): Lead | null {
   if (d === undefined) return null;
   const who = symbolOr(d.symbol, "A token");
   const when = onDate(d.soldAt);
   const hasSaved = !hideAmounts && d.savedUsd !== undefined && Number.isFinite(d.savedUsd) && d.savedUsd >= 1;
   const hasDrop = d.dropPct !== undefined && Number.isFinite(d.dropPct) && d.dropPct > 0;
   if (hasSaved && d.savedUsd !== undefined) {
-    return { moment: "dodged", headline: compactMoney(d.savedUsd), label: `saved by selling ${who}${when}, before it ${d.died ? "stopped trading" : "fell"}` };
+    return { moment: "dodged", headline: momentMoney(d.savedUsd, sol), label: `saved by selling ${who}${when}, before it ${d.died ? "stopped trading" : "fell"}` };
   }
   if (hasDrop && d.dropPct !== undefined) {
     return { moment: "dodged", headline: `-${Math.round(d.dropPct)}%`, label: `${who} fell after you sold it${when}` };
@@ -272,8 +288,8 @@ function percentileLead(payload: SharePayload, method: string | null): Lead | nu
 function pickLead(payload: SharePayload, method: string | null, hideAmounts: boolean, graveCount: number): Lead | null {
   const moments = payload.moments;
   return (
-    missedLead(moments?.missed, hideAmounts) ??
-    dodgedLead(moments?.dodged, hideAmounts) ??
+    missedLead(moments?.missed, moments?.sol, hideAmounts) ??
+    dodgedLead(moments?.dodged, moments?.sol, hideAmounts) ??
     winLead(moments?.win, hideAmounts) ??
     graveyardLead(graveCount) ??
     solLead(moments?.sol, hideAmounts) ??
@@ -283,12 +299,12 @@ function pickLead(payload: SharePayload, method: string | null, hideAmounts: boo
 
 function fallbackLead(payload: SharePayload, swaps: number | undefined, graveCount: number): Lead {
   if (swaps !== undefined && swaps > 0) {
-    return { moment: "swaps", headline: compactCount(swaps), label: `${plural(swaps, "swap", "swaps")} in ${yearLabel(payload.generatedAt)}` };
+    return { moment: "swaps", headline: compactCount(swaps), label: `${plural(swaps, "trade", "trades")} in ${yearLabel(payload.generatedAt)}` };
   }
   if (graveCount > 0) {
     return { moment: "graveyard", headline: compactCount(graveCount), label: `dead ${plural(graveCount, "token", "tokens")} in your wallet's year` };
   }
-  return { moment: "empty", headline: "No swaps yet", label: `in ${yearLabel(payload.generatedAt)}` };
+  return { moment: "empty", headline: "No trades yet", label: `in ${yearLabel(payload.generatedAt)}` };
 }
 
 export function buildCardModel(payload: SharePayload, options: CardModelOptions = {}): CardModel {
@@ -306,12 +322,13 @@ export function buildCardModel(payload: SharePayload, options: CardModelOptions 
 
   const lines: CardLine[] = [];
   if (lead.moment !== "swaps" && swaps !== undefined && swaps > 0) {
-    lines.push({ text: `${compactCount(swaps)} ${plural(swaps, "swap", "swaps")}`, tone: "neutral" });
+    lines.push({ text: `${compactCount(swaps)} ${plural(swaps, "trade", "trades")}`, tone: "neutral" });
   }
   // A dollar result shows only for a gain, and never when amounts are hidden (screens.md, only-lost-money row).
-  const pnl = payload.realizedPnlUsd;
+  const isRealizedOnly = payload.resultUsd === undefined;
+  const pnl = payload.resultUsd ?? payload.realizedPnlUsd;
   const hasGain = pnl !== undefined && Number.isFinite(pnl) && pnl >= 0.005 && swaps !== 0;
-  if (!hideAmounts && hasGain && lead.moment !== "win" && pnl !== undefined) lines.push(pnlLine(pnl));
+  if (!hideAmounts && hasGain && lead.moment !== "win" && pnl !== undefined) lines.push(pnlLine(pnl, isRealizedOnly));
 
   const isGraveyardLead = lead.moment === "graveyard";
   const tokensLabel = graveCount > 0 && !isGraveyardLead ? `${compactCount(graveCount)} dead ${plural(graveCount, "token", "tokens")}` : null;

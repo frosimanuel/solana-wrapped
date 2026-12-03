@@ -72,4 +72,18 @@ describe("HeroNumber", () => {
     expect(cls).toContain("font-extrabold");
     expect(cls).toContain("tabular-nums");
   });
+  it("gives the accent block room for the glyphs, so the figure never overshoots it (finding 7)", () => {
+    const { container } = render(<HeroNumber value="$5.7K" a11yLabel="x" count={false} accent />);
+    const block = container.querySelector(".bg-accent");
+    expect(block?.className).toMatch(/\bpy-\[/);
+    expect(block?.className).toMatch(/\bleading-\[/);
+  });
+  it("keeps the sign glyph attached to the figure: sized with the number and centered on it, not floated at the baseline", () => {
+    const { container } = render(<HeroNumber value="+$5.7K" a11yLabel="x" tone="gain" signed accent count={false} />);
+    const glyph = Array.from(container.querySelectorAll("span")).find((el) => el.textContent === "▲");
+    expect(glyph).toBeDefined();
+    expect(glyph?.className).toContain("text-[0.45em]");
+    expect(glyph?.className).toContain("self-center");
+    expect(glyph?.className).not.toMatch(/align-\[/);
+  });
 });

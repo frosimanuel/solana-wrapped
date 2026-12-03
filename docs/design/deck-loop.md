@@ -10,8 +10,8 @@ wallet at `/w/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND` (fixtures, no API ca
 Shell, every slide
 - Mobile: full-bleed paper, 24px gutter. Top: a progress strip of seven hairline segments (2px, ink up to the current
   one, rule after), no rounding. Then the slide, then a folio row pinned to the bottom (never overlaps content):
-  hairline on top, "Powered by" plus the CoinGecko lockup on a small ink plate on the left (the logo file is a white
-  wordmark and may not be recoloured), the word "Method" (opens the drawer) on the right. No icon buttons.
+  hairline on top, "Powered by" plus the CoinGecko lockup, bare, on the left (the kit's light file on paper, its dark-background file
+  on ink; no plate, no recolour; v1 of this doc used the white file on an ink plate), the word "Method" (opens the drawer) on the right. No icon buttons.
 - Desktop: no phone frame, no shadow, no radius. One left-anchored column (max 520px) with a wide left margin, as in
   reference A. Previous and next are two words at the end of the progress row, label style.
 - Header of a slide: the title is a small label (12px, uppercase, tracked, 600) with a hairline that draws in under it,

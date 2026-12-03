@@ -1,6 +1,7 @@
 import { HeroNumber } from "@/components/slides/HeroNumber";
 import { Row, SlideFrame, Spec } from "@/components/slides/SlideFrame";
 import { TokenChip } from "@/components/slides/TokenChip";
+import { WHAT_IF_CAPTION } from "@/lib/slides/copy";
 import type { SolCard, WhatIfItem, WhatIfSlide as View } from "@/lib/slides/view-model";
 
 /** The amount the slide leads with: the top item's figure, its caption and its screen-reader sentence. */
@@ -12,8 +13,8 @@ interface TopFigure {
 
 function topFigure(item: WhatIfItem | undefined): TopFigure | null {
   if (!item) return null;
-  if (item.kind === "missed" && item.leftOnTable) return { value: item.leftOnTable, caption: "Left behind", tone: "loss" };
-  if (item.kind === "dodged" && item.saved) return { value: item.saved, caption: "Avoided", tone: "gain" };
+  if (item.kind === "missed" && item.leftOnTable) return { value: item.leftOnTable, caption: WHAT_IF_CAPTION.missed, tone: "loss" };
+  if (item.kind === "dodged" && item.saved) return { value: item.saved, caption: WHAT_IF_CAPTION.dodged, tone: "gain" };
   return null;
 }
 

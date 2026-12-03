@@ -110,7 +110,7 @@ export interface Tombstone {
 
 export type GraveyardSlide = Common<"graveyard"> & {
   readonly data: {
-    /** "3 of 6", "12 of the 25 we checked", or "All 12 still trading". */
+    /** "3 of 6", "12 of 25", or "All 12 still trading". */
     readonly hero: string;
     readonly heroNote: string;
     readonly allAlive: boolean;
@@ -393,7 +393,18 @@ function isSplitSale(c: BestCf, all: readonly BestCf[]): boolean {
   return all.some((other) => other.kind === "missed" && isSameToken(c, other) && dayOf(other.soldAt) !== dayOf(c.soldAt));
 }
 
-function whatIfItem(c: BestCf, kind: "missed" | "dodged", all: readonly BestCf[]): WhatIfItem {
+/**
+ * The precision every dollar figure of the what-if slide, slide 1 and the card shares with the SOL rows
+ * (`roundSolFigures`): cents, compact or whole dollars. Without a SOL story the usual compact format applies.
+ */
+function moneyDisplayFor(extras: SlideExtras | undefined): SolDisplay {
+  const s = extras?.solStory;
+  if (!s) return "compact";
+  return roundSolFigures(s.yourResultUsd, s.holdSolResultUsd).display;
+}
+
+function whatIfItem(c: BestCf, kind: "missed" | "dodged", all: readonly BestCf[], display: SolDisplay): WhatIfItem {
+  const money = (value: number): string => formatSolMoney(value, display);
   const base = { kind, token: token(c.token), priced: c.priced, soldOn: date(c.soldAt), isPartOfSplit: kind === "missed" && isSplitSale(c, all) };
   if (kind === "missed") {
     return {
@@ -401,7 +412,7 @@ function whatIfItem(c: BestCf, kind: "missed" | "dodged", all: readonly BestCf[]
       daysBefore: c.daysBetween !== undefined ? formatDuration(c.daysBetween) : null,
       peakOn: c.peakAt ? date(c.peakAt) : null,
       rise: c.multiple !== undefined ? formatMultiple(c.multiple) : null,
-      leftOnTable: c.missedUsd !== undefined ? formatMoney(c.missedUsd) : null,
+      leftOnTable: c.missedUsd !== undefined ? money(c.missedUsd) : null,
       drop: null,
       diedOn: null,
       saved: null,
@@ -415,7 +426,7 @@ function whatIfItem(c: BestCf, kind: "missed" | "dodged", all: readonly BestCf[]
     leftOnTable: null,
     drop: c.dropPct !== undefined ? `${Math.round(c.dropPct)}%` : null,
     diedOn: c.diedAt ? date(c.diedAt) : null,
-    saved: c.savedUsd !== undefined ? formatMoney(c.savedUsd) : null,
+    saved: c.savedUsd !== undefined ? money(c.savedUsd) : null,
   };
 }
 
@@ -611,7 +622,7 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct 
       saleDate: bestCf.soldAt,
       ...(bestCf.daysBetween !== undefined ? { daysEarly: bestCf.daysBetween, days: bestCf.daysBetween } : {}),
       ...(bestCf.multiple !== undefined ? { multiple: bestCf.multiple } : {}),
-      ...(bestCf.missedUsd !== undefined ? { missed: bestCf.missedUsd } : {}),
+      ...(bestCf.missedUsd !== undefined ? { missed: formatSolMoney(bestCf.missedUsd, moneyDisplayFor(extras)) } : {}),
     };
   }
   if (bestCf && picked.kind === "dodged") {
@@ -619,7 +630,7 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct 
       token: bestCf.token.symbol,
       saleDate: bestCf.soldAt,
       ...(bestCf.dropPct !== undefined ? { dropPct: bestCf.dropPct } : {}),
-      ...(bestCf.savedUsd !== undefined ? { avoided: bestCf.savedUsd } : {}),
+      ...(bestCf.savedUsd !== undefined ? { avoided: formatSolMoney(bestCf.savedUsd, moneyDisplayFor(extras)) } : {}),
     };
   }
   if (graveyard && graveyard.tokens[0]) {
@@ -738,7 +749,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   const heroPick = pickCounterfactuals(extras);
   const heroCf = heroPick.kind === "missed" ? heroPick.list[0] : undefined;
   let missedHero: WhatIfItem | null = null;
-  if (heroCf !== undefined && (heroCf.multiple ?? 0) >= MISSED_HERO_MIN_MULTIPLE) missedHero = whatIfItem(heroCf, "missed", heroPick.list);
+  if (heroCf !== undefined && (heroCf.multiple ?? 0) >= MISSED_HERO_MIN_MULTIPLE) missedHero = whatIfItem(heroCf, "missed", heroPick.list, moneyDisplayFor(extras));
 
   function common<K extends SlideKey>(key: K, entries: readonly DrawerEntry[], hasData: boolean, sourceText?: string, windowOverride?: string): Common<K> {
     const copy = SLIDE_COPY[key];
@@ -835,8 +846,9 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   let graveyardHero = "";
   let graveyardNote = "";
   if (deadTokens.length > 0 && tokenCount !== null && tokenCount > GRAVEYARD_TOKEN_CAP) {
-    graveyardHero = `${deadTokens.length} of the ${GRAVEYARD_TOKEN_CAP} we checked`;
-    graveyardNote = "of your most traded tokens have stopped trading";
+    // Hero and note are one sentence: "2 of 25" + "most traded tokens have stopped trading". The cap is explained in the drawer.
+    graveyardHero = `${deadTokens.length} of ${GRAVEYARD_TOKEN_CAP}`;
+    graveyardNote = "most traded tokens have stopped trading";
   } else if (deadTokens.length > 0) {
     graveyardHero = tokenCount === null ? `${deadTokens.length}` : `${deadTokens.length} of ${tokenCount}`;
     graveyardNote = "tokens you touched have stopped trading";
@@ -877,7 +889,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   const picked = pickCounterfactuals(extras);
   const items: WhatIfItem[] = [];
   if (picked.kind !== null) {
-    for (const c of picked.list.slice(0, MAX_WHAT_IF_ITEMS)) items.push(whatIfItem(c, picked.kind, picked.list));
+    for (const c of picked.list.slice(0, MAX_WHAT_IF_ITEMS)) items.push(whatIfItem(c, picked.kind, picked.list, moneyDisplayFor(extras)));
   }
   if (extras === undefined && cfSection) {
     items.push({

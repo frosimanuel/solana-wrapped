@@ -8,7 +8,8 @@ import {
 
 /**
  * The CoinGecko attribution: prefix plus the official logo, linked. Built only from the shared constants.
- * The logo is the official light-background file, bare on paper and on a paper plate on ink (CoinGeckoMark).
+ * The logo is the brand kit's own file for each ground, bare, no plate: the light-background file on paper and the
+ * dark-background file under the `dark` scope, swapped by CSS in CoinGeckoMark.
  */
 export function AttributionLink(): React.JSX.Element {
   return (

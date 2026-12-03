@@ -15,6 +15,7 @@ const VALID = "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
 
 afterEach(() => {
   cleanup();
+  window.history.replaceState({}, "", "/");
   push.mockReset();
 });
 
@@ -93,5 +94,16 @@ describe("LandingForm", () => {
     render(<LandingForm />);
     submit("hello");
     expect((screen.getByLabelText(/^solana wallet$/i) as HTMLInputElement).value).toBe("hello");
+  });
+
+  it("focuses the address field when the page is opened with ?focus=address (Try another wallet)", () => {
+    window.history.replaceState({}, "", "/?focus=address");
+    render(<LandingForm />);
+    expect(document.activeElement).toBe(screen.getByLabelText(/^solana wallet$/i));
+  });
+
+  it("leaves focus alone on a plain visit", () => {
+    render(<LandingForm />);
+    expect(document.activeElement).not.toBe(screen.getByLabelText(/^solana wallet$/i));
   });
 });

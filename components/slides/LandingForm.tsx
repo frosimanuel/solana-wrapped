@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input, InputLabel, InputMessage } from "@/components/ui/input";
 import { ConnectButton } from "@/components/wallet/ConnectButton";
@@ -16,6 +16,14 @@ export function LandingForm(): React.JSX.Element {
   const errorId = useId();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  // "Try another wallet" at the end of the deck links to /?focus=address: land with the field ready to paste into.
+  // Read from the location so the page stays static (useSearchParams would need a Suspense boundary). No address is
+  // ever put in the URL.
+  useEffect(() => {
+    const wantsFocus = new URLSearchParams(window.location.search).get("focus") === "address";
+    if (wantsFocus) document.getElementById(inputId)?.focus();
+  }, [inputId]);
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>): void {
     event.preventDefault();

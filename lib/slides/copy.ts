@@ -84,6 +84,8 @@ export const WHAT_IF_SOURCE = {
 } as const;
 
 /** Price source sentence closing the what-if source line: said once, naming the SOL series only when the SOL comparison is on the slide. */
+/** Captions over the slide 5 amount. "Loss avoided" names the figure as the drop it dodged, not as a result. */
+export const WHAT_IF_CAPTION = { missed: "Left behind", dodged: "Loss avoided" } as const;
 export const WHAT_IF_PRICES = "CoinGecko daily prices.";
 export const WHAT_IF_PRICES_WITH_SOL = "Token and SOL/USD daily prices from CoinGecko.";
 

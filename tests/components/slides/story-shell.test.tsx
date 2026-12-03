@@ -111,7 +111,7 @@ describe("StoryShell", () => {
       expect(screen.queryByRole("link", { name: "Try another wallet" })).toBeNull();
       fireEvent.keyDown(window, { key: "End" });
       expect(screen.getAllByRole("button", { name: "Watch again" }).length).toBeGreaterThan(0);
-      expect(screen.getByRole("link", { name: "Try another wallet" }).getAttribute("href")).toBe("/");
+      expect(screen.getByRole("link", { name: "Try another wallet" }).getAttribute("href")).toBe("/?focus=address");
     });
 
     it("Watch again returns to the first slide", () => {

@@ -7,7 +7,8 @@ import {
 } from "@/lib/content/attribution";
 
 /**
- * The folio: "Powered by" in meta type, then the official logo. The logo is the official light-background file, bare on paper.
+ * The folio: "Powered by" in meta type, then the official logo, bare. CoinGeckoMark swaps the kit's light-background file
+ * (paper) for its dark-background file under the `dark` scope; there is no plate behind either.
  */
 export function Attribution(): React.JSX.Element {
   return (

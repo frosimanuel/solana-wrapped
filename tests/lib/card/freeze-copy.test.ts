@@ -24,12 +24,12 @@ describe("D-037: the share image leads with the what-if slide's sale", () => {
     const m = buildCardModel(payload);
     expect(m.moment).toBe("missed");
     expect(m.headline).toBe("12x");
-    expect(m.label).toBe("mihao: the part you sold on November 10 rose 12x afterwards, about $9.7K more");
+    expect(m.label).toBe("mihao: the part you sold on November 10 rose 12x afterwards, about $9,672 more");
     const slide = toSlideViewModel(report).slides.find((s) => s.key === "what-if");
     if (slide === undefined || slide.key !== "what-if") throw new Error("no what-if");
     expect(slide.data?.items[0]?.rise).toBe("12x");
     expect(slide.data?.items[0]?.soldOn).toBe("November 10");
-    expect(slide.data?.items[0]?.leftOnTable).toBe("$9.7K");
+    expect(slide.data?.items[0]?.leftOnTable).toBe("$9,672");
   });
   it("an unsplit sale keeps the plain wording", () => {
     const p: SharePayload = { ...payload, moments: { missed: { symbol: "WIF", multiple: 3.4, soldAt: "2026-03-14", missedUsd: 520 } } };

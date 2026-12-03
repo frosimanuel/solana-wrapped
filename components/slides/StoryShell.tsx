@@ -235,7 +235,7 @@ export function StoryShell({
                 Watch again
               </button>
               <Link
-                href="/"
+                href="/?focus=address"
                 className={cn(navWord, "inline-flex h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus")}
               >
                 Try another wallet

@@ -242,8 +242,8 @@ describe("toSlideViewModel (FKey wallet)", () => {
     const w = whatIfData(vm);
     expect(w.kind).toBe("dodged");
     expect(w.items.map((i) => i.token.symbol)).toEqual(["ÜBERCAT", "Art"]);
-    expect(w.items[0]).toMatchObject({ kind: "dodged", saved: "$78", diedOn: "October 3", drop: null });
-    expect(w.items[1]).toMatchObject({ kind: "dodged", saved: "$56", drop: "42%" });
+    expect(w.items[0]).toMatchObject({ kind: "dodged", saved: "$77.53", diedOn: "October 3", drop: null });
+    expect(w.items[1]).toMatchObject({ kind: "dodged", saved: "$55.85", drop: "42%" });
     expect(w.hero).toBe("You sold ÜBERCAT before it stopped trading.");
   });
 

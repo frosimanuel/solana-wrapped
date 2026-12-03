@@ -104,6 +104,8 @@ function formatField(name: string, raw: number | string, period: string): string
   if (kind === "raw") return String(raw);
   // The view model passes the Difference row's own string (cents or whole dollars); a bare number is a plain amount.
   if (kind === "solGap" && typeof raw === "string") return raw;
+  // A money field may arrive already formatted at the slide's own precision ("$9,672"); same string on screen and in the line.
+  if (kind === "money" && typeof raw === "string" && raw.startsWith("$")) return raw;
   if (kind === "topPct") {
     const rank = Number(raw);
     if (Number.isNaN(rank)) return null;

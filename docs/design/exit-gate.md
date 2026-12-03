@@ -12,7 +12,8 @@ Nothing in the default-shadcn list is left (no radius, shadow, grey card, pill, 
 hero). The honest list is short, so it is not padded to five:
 
 1. Lockup on an ink plate on paper screens (landing, share, 5 paper slides) and bare-looking on the ink slides. A boxed black
-   badge on paper is the default "logo chip". Fixed, see the plate decision below.
+   badge on paper is the default "logo chip". Fixed, see the plate decision below. (Superseded by lane 30, `f771e0b`: no plate
+   anywhere; the two official files, bare, swapped by the dark scope.)
 2. Slide body unreachable past the fold. `slide-body` scrolls (overflow-y-auto) but had `pointer-events-none`, so touch and
    wheel never reached it: the totals source line, the graveyard footnote and the card tail were cut mid-line with no way to
    read them. Measured overflow at 375: mihao totals 193px, graveyard 77, card 121; 28K7 graveyard 459. Fixed: the body takes
@@ -21,7 +22,8 @@ hero). The honest list is short, so it is not padded to five:
 
 ## Round 2
 
-Re-shot every screen above. Paper slides show the dark wordmark bare; graveyard and card show it on a small paper plate.
+Re-shot every screen above. Paper slides show the dark wordmark bare; graveyard and card showed it on a small paper plate
+(round 2 state; since lane 30 they show the kit's dark-background file bare).
 Landing, share, states unchanged otherwise. List empty.
 
 ## Left on purpose
@@ -32,7 +34,10 @@ Landing, share, states unchanged otherwise. List empty.
 - Landing shows "No wallet found / Get Phantom": headless Chrome has no wallet extension (landing-loop.md).
 - Hero figures on slides 3 to 7 stay in the sizes lane 16 set (style.md display 96px).
 
-## Plate decision
+## Plate decision (history; superseded by lane 30, `f771e0b`)
+
+Current state: no plate. `components/CoinGeckoMark.tsx` renders the two official files bare, the light-background file on paper
+and the dark-background file (white wordmark) under the dark scope, swapped by CSS. The text below is how the plate got there.
 
 style.md, Banned: "recoloring the CoinGecko logo (on an inverted slide, put the lockup on a small paper plate instead)".
 Brand kit (`docs/research/coingecko-brand-kit.md`): "Change the color of the combination mark" is a don't; the logotype "can be

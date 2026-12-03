@@ -33,7 +33,10 @@ export interface SharePayload {
   readonly year: 2026;
   readonly generatedAt: string;
   readonly tradeCount?: number;
+  /** Sold-only profit. Kept for share links stored before `resultUsd` existed; new payloads carry both. */
   readonly realizedPnlUsd?: number;
+  /** The card slide's result: sold plus still held (`extras.pnlTotalUsd`), else the realized figure. */
+  readonly resultUsd?: number;
   readonly graveyard: { readonly count: number; readonly symbols: readonly string[] };
   readonly percentile?: { readonly metric: string; readonly percentile: number; readonly sampleSize: number };
   readonly counterfactual?: { readonly peakMultiple: number; readonly soldAt: string };
@@ -142,6 +145,8 @@ export function buildSharePayload(report: Report, now: number): SharePayload {
   const topToken = top?.mint === undefined ? null : { symbol: sanitizeLabel(top.symbol), mint: top.mint };
 
   const moments = buildMoments(report);
+  // The card slide shows this figure (view-model: `extras.pnlTotalUsd ?? totals.realizedPnlUsd`), so the image does too.
+  const resultUsd = report.extras?.pnlTotalUsd ?? realizedPnlUsd;
 
   return {
     address: report.address,
@@ -149,6 +154,7 @@ export function buildSharePayload(report: Report, now: number): SharePayload {
     generatedAt: report.generatedAt,
     ...(tradeCount === undefined ? {} : { tradeCount }),
     ...(realizedPnlUsd === undefined ? {} : { realizedPnlUsd }),
+    ...(resultUsd === undefined ? {} : { resultUsd }),
     graveyard: { count: graveyardCount, symbols },
     ...(percentile === undefined ? {} : { percentile }),
     ...(counterfactual === undefined ? {} : { counterfactual }),

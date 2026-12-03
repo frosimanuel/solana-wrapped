@@ -25,6 +25,7 @@ import RootLayout, { metadata } from "@/app/layout";
 import Home from "@/app/page";
 import SharePage, { generateMetadata } from "@/app/s/[shareId]/page";
 import ShareGone from "@/app/s/[shareId]/not-found";
+import NotFound from "@/app/not-found";
 
 afterEach(() => {
   cleanup();
@@ -113,5 +114,15 @@ describe("share page", () => {
     expect(screen.getByRole("link", { name: /see a demo/i }).getAttribute("href")).toBe(EXAMPLE_WALLET_HREF);
     expect(screen.queryByText(/works for 90 days/)).toBeNull();
     expect(screen.queryByRole("link", { name: /open the full report/i })).toBeNull();
+  });
+});
+
+describe("app not-found (finding 9)", () => {
+  it("is a branded page with a way back to the landing and to the example wallet, and shows no data", () => {
+    render(<NotFound />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/page/i);
+    expect(screen.getByRole("link", { name: /make yours/i }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: /see a demo/i }).getAttribute("href")).toBe(EXAMPLE_WALLET_HREF);
+    expect(screen.queryByText(/Powered by CoinGecko/i)).toBeNull();
   });
 });

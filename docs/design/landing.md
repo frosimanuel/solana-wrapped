@@ -21,8 +21,8 @@ Top to bottom, same order at both widths:
    (48 high, 24 padding, not full width). Max column 480px.
 5. Secondary words under the button, from the form: connect (a bare underlined word) and "See an example wallet".
 6. The folio at the bottom: "Powered by" in meta grey plus the CoinGecko API logo, linked from
-   `lib/content/attribution.ts`. The logo file is a white wordmark that may not be recoloured, so it sits on a
-   small ink plate. The line "Public on-chain data. Not financial advice." sits beside it at 1280, below it at 375.
+   `lib/content/attribution.ts`. The logo is the brand kit's light-background file, bare on paper (no plate; it
+   was a white file on an ink plate before lane 30). The line "Public on-chain data. Not financial advice." sits beside it at 1280, below it at 375.
 
 At 1280 the space right of the form and between the form and the folio stays empty on purpose.
 
@@ -56,7 +56,7 @@ Round 2, after fixes. Five candidates checked:
 3. Centered heading or footer: none; all flush left.
 4. Two-button hero: one ink block; connect and example are underlined words.
 5. Geist or a second face: none; Bricolage Grotesque only.
-Plus the folio: a white logo on paper would vanish, so it is on an ink plate, not recoloured.
+Plus the folio: the brand kit's light-background lockup, bare on paper, not recoloured (earlier rounds used the white file on an ink plate).
 List empty.
 
 Final shots: `docs/media/screens/landing-375.png`, `docs/media/screens/landing-1280.png`.

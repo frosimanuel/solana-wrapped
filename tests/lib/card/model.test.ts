@@ -45,8 +45,8 @@ describe("buildCardModel on the demo payload", () => {
     expect(m.handle).toBe(`${demo.address.slice(0, 4)}…${demo.address.slice(-4)}`);
     expect(m.handle.length).toBe(9);
   });
-  it("has the swap count and the realized gain, never a loss", () => {
-    expect(m.lines.map((l) => l.text)).toEqual(["1,284 swaps", "+$1.4K realized"]);
+  it("has the trade count and the result (sold plus still held), never a loss, never a loss", () => {
+    expect(m.lines.map((l) => l.text)).toEqual(["1,284 trades", "+$1.4K result, sold plus still held"]);
     expect(m.lines[1]?.tone).toBe("gain");
   });
   it("lists up to three graveyard symbols and the attribution constant", () => {
@@ -62,14 +62,14 @@ describe("edge payloads", () => {
   it("no trades and no data gives a quiet report card, not a crash", () => {
     const m = buildCardModel(payload({ tradeCount: 0 }));
     expect(m.kind).toBe("report");
-    expect(m.headline).toBe("No swaps yet");
+    expect(m.headline).toBe("No trades yet");
     expect(m.lines).toEqual([]);
     expect(m.tokens).toEqual([]);
   });
   it("hides the percentile under 5 swaps and falls back to the swap count", () => {
     const m = buildCardModel(payload({ tradeCount: 3, percentile: { metric: "volume", percentile: 99, sampleSize: 800 } }));
     expect(m.headline).toBe("3");
-    expect(m.label).toBe("swaps in 2026 so far");
+    expect(m.label).toBe("trades in 2026 so far");
   });
   it("with only missing optional fields (truncated coverage) uses the graveyard", () => {
     const m = buildCardModel(payload({ graveyard: { count: 7, symbols: ["AAA", "BBB", "CCC"] } }));
@@ -146,7 +146,7 @@ describe("moment picker, the two baked wallets", () => {
   it("FKey (a loss year, one dodged token that died, 3 dead, ranked on the real 300-wallet sample) leads with the dodge, never the rank or the loss", () => {
     const m = buildCardModel(WALLET_FKEY);
     expect(m.moment).toBe("dodged");
-    expect(m.headline).toBe("$78");
+    expect(m.headline).toBe("$77.53");
     expect(m.label).toBe("saved by selling ÜBERCAT on October 3, before it stopped trading");
     expect(m.lines.map((l) => l.text).join("|")).not.toMatch(/-\$|realized/);
     expect(buildCardModel(WALLET_FKEY, { hideAmounts: true }).headline).toBe("Dodged");

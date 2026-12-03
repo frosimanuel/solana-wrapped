@@ -24,6 +24,12 @@ export function heroSizeFor(value: string, hasGlyph = false): "display" | "headl
 /** Longer than a figure: it is a sentence, so it wraps at headline size instead of cropping. */
 const SENTENCE_MIN_LENGTH = 10;
 
+/**
+ * The display line-height (0.9) is shorter than the glyphs, so a figure on an accent block overshot it top and bottom.
+ * A taller line box plus a little vertical padding keeps "$5.7K" inside the block at both sizes.
+ */
+const ACCENT_BOX = "py-[0.06em] leading-[1.1]";
+
 const TONE_CLASS: Readonly<Record<Tone, string>> = {
   neutral: "text-text",
   gain: "text-gain",
@@ -60,8 +66,8 @@ export function HeroNumber({ value, a11yLabel, tone = "neutral", signed = false,
   const figure = count && !isSentence ? <CountUp value={shown} /> : <span>{shown}</span>;
   return (
     <p className={cn("m-settle font-display font-extrabold tabular-nums", sizeClass, TONE_CLASS[tone], className)} style={{ "--d": 60 } as React.CSSProperties}>
-      <span aria-hidden="true" className={cn(isSentence ? "box-decoration-clone" : "inline-flex items-baseline", accent ? "bg-accent px-[0.08em] text-ink" : "")}>
-        {glyph === "" ? null : <span className="mr-[0.18em] align-[0.28em] text-[0.3em]">{glyph}</span>}
+      <span aria-hidden="true" className={cn(isSentence ? "box-decoration-clone" : "inline-flex items-baseline", accent ? "bg-accent px-[0.08em] text-ink" : "", accent && !isSentence ? ACCENT_BOX : "")}>
+        {glyph === "" ? null : <span className="mr-[0.1em] self-center text-[0.45em]">{glyph}</span>}
         {figure}
       </span>
       <span className="sr-only">{a11yLabel}</span>

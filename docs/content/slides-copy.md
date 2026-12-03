@@ -44,7 +44,7 @@ checked against it. A slide without data is skipped, never filled with a placeho
 ### 4. graveyard
 - Headline: The token graveyard
 - Sub-line: Tokens you traded that have stopped trading, with the day each one died.
-- Fields: hero `3 of 6` tokens touched (`12 of the 25 we checked` for large wallets); per tombstone: token `{token}`, first traded `Jan 12`, last active `Aug 3`; up to 5 tombstones, "and N more" for the rest; same-day deaths read "gone the same day you bought in". Punchline from the `graveyard` pool.
+- Fields: hero `3 of 6` tokens touched (`12 of 25` plus "most traded tokens have stopped trading" for large wallets); per tombstone: token `{token}`, first traded `Jan 12`, last active `Aug 3`; up to 5 tombstones, "and N more" for the rest; same-day deaths read "gone the same day you bought in". Punchline from the `graveyard` pool.
 - Source line: Dead means no day with $100 of trading since that date. CoinGecko daily volume.
 - Drawer: A token counts as dead when its trading volume stays under $100 a day from some day on, and 30 quiet days follow. Its death date is the last day above that line. Volume comes from CoinGecko's daily history, and we only check tokens your wallet traded, up to your 25 most traded.
 - Empty state: No dead tokens. Everything you touched is still trading.

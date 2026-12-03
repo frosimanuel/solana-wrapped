@@ -13,7 +13,7 @@ One idea, left-aligned, anchored top-left inside the gutter (24px at 375, 48px f
    `InputMessage` meta line under the rule, then one `Button` "Show my year" (ink block, `self-start`).
 5. Secondary words: the wallet connect words (read-only `ConnectButton`) and "See an example wallet" as an
    underlined word.
-6. Folio at the bottom: CoinGecko lockup on an ink plate, then "Public on-chain data. Not financial advice."
+6. Folio at the bottom: CoinGecko lockup (bare, the kit's light-background file; it was on an ink plate before lane 30), then "Public on-chain data. Not financial advice."
 
 ## Round 1 (first build on the parts), five things a default shadcn page also has
 1. Highlighter block painted over the descenders of "Solana" (later line background over earlier line text). Fixed: wrap "Your Solana" in `relative`.
