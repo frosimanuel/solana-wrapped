@@ -1,0 +1,7 @@
+{
+  "url": "http://127.0.0.1:3973/",
+  "viewport": { "width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": true },
+  "steps": [{ "wait": "main" }],
+  "recording": { "durationMs": 2500 },
+  "regions": [{ "name": "main", "selector": "main" }]
+}
