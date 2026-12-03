@@ -85,8 +85,25 @@ Ready when: the six-slide deck is on production (slide-model-7 plus the deck vis
     - The connect chip moves into the Method drawer.
     - A sample line on the landing.
   - **Removed:** the old stamp motion on the loss figure.
-  - **Money (D-043):** whole dollars under $100K ($65,010 volume, $5,666 best trade), K or M above. Say "K everywhere"
+  - **Money (D-043):** whole dollars under $100K ($65,036 volume, $5,666 best trade), K or M above. Say "K everywhere"
     to go back to $65K-style figures.
+  - **From the v2 lanes (Dec 3):**
+    - **Navigation:**
+      - Replay always wipes forward.
+      - Back, End, Home, the segments and swipes move at once; Next, Space, Enter and a tap settle first.
+      - Reduced motion mounts every screen settled.
+      - A screen counts as seen once you leave it.
+    - **Card:**
+      - The card face height is `min(409px, 100dvh - 310px)`. The 310 px was measured in the browser so Share stays
+        above the end row.
+      - The share image waits up to 4 s to decode.
+      - The card headline steps down in size at 5 and 10 characters.
+      - On screens under 720 px tall (375x667), the card face hides its trades and result rows, so Share stays
+        above the fold. The share image itself is unchanged.
+    - **Not-found pages:** one action each. The app 404 reads "Back to your year", the share 404 reads "Make yours",
+      and "See a demo" is gone.
+    - **Desktop landing:** the headline drops to the 40 px `headline` size at 1280. At 96 px it doesn't fit the
+      phone-ratio stage. Look at it at sign-off; the other way is a wider landing stage on desktop.
 
 - [ ] **Visual sign-off of the v2 build at 100% (D-041).** The demo video re-shoot waits on it. Ready when: the v2
       lanes pass the screenshot loop and the frame check and are live; STATUS will say so.

@@ -238,7 +238,7 @@ Reference: g-6. Product angle: the card is the payoff and Share is the next thin
 | 1,800 | Share row staged (200 fade, `translateY(8px)`) | Face stays |
 | 2,200 | **Finale**: end row staged (200): Watch again, Try another wallet (lane 30, `f771e0b`, `StoryShell.tsx:226-244`) | |
 Settled: face, Share row, end row, Attribution. The card face is a DOM render of `lib/card/model.ts` at 4:5, 327 px wide (C; the OG image stays 1200x630). It must show the same figures and moment as the OG image (lane 29 finding 12: "swaps" and "+$5.8K" against "trades" and "$5.2K" is a copy bug for the copy lane).
-- Face height = `min(409px, 100dvh - 262px)` (262 = header 48 + Share 56 + footer with end row 97 + gaps 61). At 812 it is 409. At 667 it is 405. Share is always above the fold.
+- Face height = `min(409px, 100dvh - 310px)`. 310 was measured in the browser by lane V4 (Dec 3). The planned 262 left Share behind the end row at 667 and 800. At 812 it is 409. At 667 it is 357, and the face hides its extra rows below 720 px tall. Share is always above the fold.
 - Replay: wipe up to slide 1 with a fresh seen set. Try another wallet: route change to `/` (a cut; Landing stages in).
 - Share success: ripple (4.7) on the button and its label swaps to "Copied" (finding 11).
 

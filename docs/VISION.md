@@ -255,3 +255,9 @@ Read as: run the v2 lanes (audit fixes, motion spec, build, screenshot loop, fra
 video re-shoot waits until cube personally signs off the v2 build as visually complete. The captions-only cut from lane
 11 stays a fallback only. D-041 records this. Clock note: the machine clock read 15:40 UTC at this entry. The two
 earlier Dec 3 entries labelled 16:00 and 16:15 were estimates; their commits landed before 15:30 UTC.
+
+### 2026-12-03 (17:15 UTC) — Keep going
+> ok sigamos!
+
+Translation: "ok, let's keep going!" Read as: a go-ahead after the status recap on the HEAD break. It changes no
+decision. Continue: V2 commits, the orchestrator gates the HEAD export and pushes, then V7, then cube's visual sign-off.
