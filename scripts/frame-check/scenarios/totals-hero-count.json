@@ -1,0 +1,50 @@
+{
+  "url": "http://127.0.0.1:3980/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ",
+  "viewport": {
+    "width": 375,
+    "height": 812,
+    "deviceScaleFactor": 1,
+    "mobile": true
+  },
+  "steps": [
+    {
+      "wait": "[data-testid=slide-body]",
+      "timeoutMs": 20000
+    },
+    {
+      "waitMs": 3000
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 4500
+    },
+    {
+      "key": "ArrowRight",
+      "action": true
+    }
+  ],
+  "recording": {
+    "durationMs": 5000,
+    "preMs": 300,
+    "stableMs": 200
+  },
+  "regions": [
+    {
+      "name": "slide-body",
+      "selector": "[data-testid=slide-body]"
+    },
+    {
+      "name": "hero-arrive",
+      "selector": "[data-count-live]",
+      "padding": 8
+    },
+    {
+      "name": "hero-count",
+      "selector": "[data-count-live]",
+      "padding": 8,
+      "baselineAtMs": 140
+    }
+  ]
+}
