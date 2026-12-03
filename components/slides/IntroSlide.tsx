@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useSettled } from "@/components/stage/use-settle";
 import { Row, SlideFrame, Spec } from "@/components/slides/SlideFrame";
 import { BEATS, SHARED, atStyle, listStyle } from "@/lib/motion";
-import { INTRO_TITLE, SLIDE_COPY } from "@/lib/slides/copy";
+import { INTRO_CTA, INTRO_TITLE, SLIDE_COPY } from "@/lib/slides/copy";
 import type { IntroSlide as View } from "@/lib/slides/view-model";
 
 /** The dead-token clause of the teaser, the one phrase that gets the accent highlighter (docs/design/screens.md slide 1). */
@@ -16,11 +16,11 @@ export function splitTeaser(teaser: string): { readonly lead: string; readonly c
   return { lead: teaser.slice(0, match.index), clause: match[1] ?? "" };
 }
 
-/** Past this many characters the teaser steps down one type token (headline to body) so the Intro fits 375x812 without the More cue (lane F1). */
-export const TEASER_LONG_CHARS = 60;
-
-export function teaserToken(teaser: string): "text-headline" | "text-body" {
-  return teaser.length > TEASER_LONG_CHARS ? "text-body" : "text-headline";
+/** The missed-sale teaser ends with the CTA. It moves to its own body-size line so the hook keeps the headline size (lane F1). */
+export function splitCta(teaser: string): { readonly hook: string; readonly cta: string } {
+  const suffix = ` ${INTRO_CTA}`;
+  if (!teaser.endsWith(suffix)) return { hook: teaser, cta: "" };
+  return { hook: teaser.slice(0, teaser.length - suffix.length), cta: INTRO_CTA };
 }
 
 /** The rim breathes (motion.md 4.2): scale 1 to 1.03 and back, 4 s, until the reader taps. Settled or reduced motion: static. */
@@ -60,7 +60,8 @@ function RimTitle(): React.JSX.Element {
 
 export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element {
   const d = view.data;
-  const teaser = d ? splitTeaser(d.teaser) : null;
+  const parts = d ? splitCta(d.teaser) : null;
+  const teaser = d && parts ? splitTeaser(parts.hook) : null;
   const b = BEATS.intro;
   return (
     <SlideFrame view={{ ...view, headline: SLIDE_COPY.intro.label, punchlines: [] }}>
@@ -71,7 +72,7 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
             <Row label="Period" value={d.period} stage={listStyle(b.rowsStartMs, b.rowStepMs, 0)} />
             <Row label="Wallet" value={d.shortAddress} stage={listStyle(b.rowsStartMs, b.rowStepMs, 1)} />
           </Spec>
-          <p className={`${teaserToken(d.teaser)} font-extrabold`}>
+          <p className="text-headline font-extrabold">
             <span data-m="fade" style={atStyle(b.teaserStartMs, SHARED.riseMs)}>
               {teaser.lead}
             </span>
@@ -81,6 +82,11 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
               </mark>
             )}
           </p>
+          {parts?.cta === "" || parts === null ? null : (
+            <p data-m="fade" className="text-body font-extrabold tracking-[-0.02em]" style={atStyle(b.teaserStartMs, SHARED.riseMs)}>
+              {parts.cta}
+            </p>
+          )}
         </>
       ) : null}
     </SlideFrame>

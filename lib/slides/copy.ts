@@ -14,6 +14,9 @@ export interface SlideCopy {
 /** The intro slide title (motion.md section 6, Intro). Lane V2 imports this; the slide headline is the same string. */
 export const INTRO_TITLE = "Your year on Solana";
 
+/** The call to action that closes the Intro teaser when the hook is the missed sale. The Intro shows it on its own line. */
+export const INTRO_CTA = "Tap to see what it cost.";
+
 export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
   intro: {
     label: "Your year",

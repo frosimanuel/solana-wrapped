@@ -4,7 +4,7 @@ import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures, type SolDispla
 import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
 import type { Provenance, Report } from "@/lib/report/types";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
-import { CARD_PRIVACY_NOTE, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
+import { CARD_PRIVACY_NOTE, INTRO_CTA, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import type { SlideMetrics } from "@/lib/slides/metrics";
 
@@ -794,7 +794,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
         ? {
             shortAddress: short,
             period: periodShown,
-            teaser: missedHero === null ? teaserFor(tradeCount, tokenCount, graveyard ? deadTokens.length : null) : `${missedSentence(missedHero, false)} Tap to see what it cost.`,
+            teaser: missedHero === null ? teaserFor(tradeCount, tokenCount, graveyard ? deadTokens.length : null) : `${missedSentence(missedHero, false)} ${INTRO_CTA}`,
           }
         : null,
   };

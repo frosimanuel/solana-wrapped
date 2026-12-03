@@ -2,7 +2,8 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
-import { IntroSlide, TEASER_LONG_CHARS, teaserToken } from "@/components/slides/IntroSlide";
+import { IntroSlide, splitCta } from "@/components/slides/IntroSlide";
+import { INTRO_CTA } from "@/lib/slides/copy";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type IntroSlide as IntroView } from "@/lib/slides/view-model";
 
@@ -13,22 +14,27 @@ function intro(): IntroView {
   return toSlideViewModel(report, report.extras).slides.find((s) => s.key === "intro") as IntroView;
 }
 
-describe("Intro teaser fits 375x812 (lane F1)", () => {
-  it("keeps the headline token for a short teaser and steps down to body past the length cut", () => {
-    expect(teaserToken("14 trades, 6 tokens, and 3 of them didn't make it.")).toBe("text-headline");
-    expect(teaserToken("x".repeat(TEASER_LONG_CHARS))).toBe("text-headline");
-    expect(teaserToken("x".repeat(TEASER_LONG_CHARS + 1))).toBe("text-body");
+describe("Intro fits 375x812 (lane F1)", () => {
+  it("splits the trailing CTA off the hook and leaves count teasers whole", () => {
+    expect(splitCta(`The part of x you sold on May 1 was 5 days before a 12x. ${INTRO_CTA}`)).toEqual({
+      hook: "The part of x you sold on May 1 was 5 days before a 12x.",
+      cta: INTRO_CTA,
+    });
+    expect(splitCta("14 trades, 6 tokens, and 3 of them didn't make it.")).toEqual({
+      hook: "14 trades, 6 tokens, and 3 of them didn't make it.",
+      cta: "",
+    });
   });
 
-  it("renders mihao's long missed-sale teaser at the body token, with the title still at headline", () => {
+  it("keeps mihao's hook at headline size and puts the CTA on its own body line", () => {
     const view = intro();
-    expect(view.data?.teaser.length).toBeGreaterThan(60);
+    expect(view.data?.teaser.endsWith(INTRO_CTA)).toBe(true);
     const { container } = render(<IntroSlide view={view} />);
     const paragraphs = Array.from(container.querySelectorAll("p"));
-    const teaser = paragraphs.find((p) => p.textContent === view.data?.teaser);
-    expect(teaser?.className).toContain("text-body");
-    expect(teaser?.className).not.toContain("text-headline");
-    const title = paragraphs.find((p) => p.className.includes("text-headline"));
-    expect(title).toBeDefined();
+    const hook = paragraphs.find((p) => p.textContent === view.data?.teaser.replace(` ${INTRO_CTA}`, ""));
+    expect(hook?.className).toContain("text-headline");
+    const cta = paragraphs.find((p) => p.textContent === INTRO_CTA);
+    expect(cta?.className).toContain("text-body");
+    expect(cta?.className).not.toContain("text-headline");
   });
 });
