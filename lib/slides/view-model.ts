@@ -291,10 +291,12 @@ function entriesFrom(...items: readonly (Provenance | undefined)[]): DrawerEntry
 }
 
 // Endpoint names used when a slide has no provenance in the Report yet. Both appear in docs/research.
-const DEFAULT_ENTRIES: readonly DrawerEntry[] = [
-  { source: "helius", endpoint: "getTransactionsForAddress", method: "Your swaps, one per transaction", window: "Jan 1 to today, UTC" },
-  { source: "coingecko", endpoint: "/onchain/networks/solana/tokens/{mint}/ohlcv/day", method: "Daily closing price on the day of each trade", window: "Jan 1 to today, UTC" },
-];
+function defaultEntries(windowText: string): readonly DrawerEntry[] {
+  return [
+    { source: "helius", endpoint: "getTransactionsForAddress", method: "Your swaps, one per transaction", window: windowText },
+    { source: "coingecko", endpoint: "/onchain/networks/solana/tokens/{mint}/ohlcv/day", method: "Daily closing price on the day of each trade", window: windowText },
+  ];
+}
 
 function sectionOf<K extends Report["sections"][number]["kind"]>(report: Report, kind: K): Extract<Report["sections"][number], { kind: K }> | undefined {
   return report.sections.find((s): s is Extract<Report["sections"][number], { kind: K }> => s.kind === kind);
@@ -309,10 +311,16 @@ function signed(value: number): string {
   return `${sign}${formatMoney(value)}`;
 }
 
-function windowLine(period: string, truncatedAt: string | null): string {
-  if (truncatedAt !== null) return `Window: January 1 to ${truncatedAt}.`;
-  if (period === `${PERIOD_YEAR}`) return `Window: January 1 to December 31.`;
-  return "Window: January 1 to today.";
+/** The report's real last day: the cut-off when the history was capped, else the day it ran, never later than December 31. */
+function windowEndIso(generatedAt: string, truncatedAtIso: string | null): string {
+  if (truncatedAtIso !== null) return truncatedAtIso;
+  const generated = Date.parse(generatedAt);
+  if (Number.isNaN(generated) || generated > YEAR_END) return new Date(YEAR_END).toISOString();
+  return new Date(generated).toISOString();
+}
+
+function windowLine(endLabel: string): string {
+  return `Window: January 1 to ${endLabel}.`;
 }
 
 /** Rank is shown outside development only with a real sample (D-014). */
@@ -698,7 +706,10 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   const pctRaw = sectionOf(report, "percentile");
   const coverage = extras?.coverage;
   const truncatedAt = coverage?.truncatedAt ? date(coverage.truncatedAt) : null;
-  const windowText = windowLine(period, truncatedAt);
+  const endIso = windowEndIso(report.generatedAt, coverage?.truncatedAt ? coverage.truncatedAt : null);
+  const windowText = windowLine(date(endIso));
+  const entryWindow = `Jan 1 to ${dateShort(endIso)}, UTC`;
+  const fallbackEntries = defaultEntries(entryWindow);
   const whatIfWindowText = truncatedAt === null ? windowText : whatIfWindowTruncated(truncatedAt);
   const periodShown = truncatedAt === null ? period : `January 1 to ${truncatedAt}`;
   const truncatedAtShort = coverage?.truncatedAt ? dateShort(coverage.truncatedAt) : null;
@@ -760,7 +771,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
       headline: copy.headline,
       subline: copy.subline,
       source: withWindow,
-      provenance: { summary: copy.drawer, entries: entries.length > 0 ? entries : DEFAULT_ENTRIES },
+      provenance: { summary: copy.drawer, entries: entries.length > 0 ? entries : fallbackEntries },
       punchlines: deck[key] ?? [],
       emptyText: hasData ? null : copy.empty.replaceAll("{period}", period),
     };
@@ -768,7 +779,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
 
   const baseEntries = entriesFrom(totals?.provenance);
   // Slides 1, 2 and 7 show dollar amounts: their drawer lists the CoinGecko OHLCV pricing too (freeze review 8).
-  const priceEntry = DEFAULT_ENTRIES.find((e) => e.source === "coingecko");
+  const priceEntry = fallbackEntries.find((e) => e.source === "coingecko");
   const hasPriceEntry = baseEntries.some((e) => e.source === "coingecko" && e.endpoint.includes("ohlcv"));
   const pricedEntries: readonly DrawerEntry[] = priceEntry === undefined || hasPriceEntry ? baseEntries : [...baseEntries, priceEntry];
   const deadTokens = graveyard?.tokens ?? [];
@@ -857,15 +868,23 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
     graveyardNote = "Every token you held is still trading.";
   }
   const hasGraveyard = deadTokens.length > 0 || isGraveyardBrag;
+  // One sentence on screen (motion.md section 7): the same-day and cross-reference sentences live in Method.
+  const graveyardNotes: string[] = [];
+  if (sameDayLine !== null) graveyardNotes.push(sameDayLine);
+  graveyardNotes.push(...crossRefs);
+  const graveyardCommon = common("graveyard", entriesFrom(graveyard?.provenance), hasGraveyard);
   const graveyardSlide: GraveyardSlide = {
-    ...common("graveyard", entriesFrom(graveyard?.provenance), hasGraveyard),
+    ...graveyardCommon,
+    provenance: graveyardNotes.length > 0 ? { ...graveyardCommon.provenance, notes: graveyardNotes } : graveyardCommon.provenance,
     data: hasGraveyard
       ? {
           hero: graveyardHero,
           heroNote: graveyardNote,
           allAlive: deadTokens.length === 0,
-          sameDayLine,
-          crossRefs,
+          /** Always null since lane V6: the sentence moved to `provenance.notes`. Kept so the component still compiles. */
+          sameDayLine: null,
+          /** Always empty since lane V6: moved to `provenance.notes`. */
+          crossRefs: [],
           tombstones: deadTokens.slice(0, MAX_TOMBSTONES).map((t, i) => {
             const details = deadDetails[i];
             const isDuplicate = (symbolCounts.get(t.symbol) ?? 0) > 1;
@@ -919,7 +938,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   else if (itemKind === "dodged") whatIfSource = `${WHAT_IF_SOURCE.dodged} ${pricesSentence}`;
   else whatIfSource = `${SOL_PROVENANCE_LINE}. Your result is what you sold plus what you still hold.`;
   const solEntries: readonly DrawerEntry[] = sol
-    ? [{ source: "coingecko", endpoint: "coins/solana/market_chart/range", method: SOL_PROVENANCE_LINE, window: "Jan 1 to today, UTC" }, ...baseEntries]
+    ? [{ source: "coingecko", endpoint: "coins/solana/market_chart/range", method: SOL_PROVENANCE_LINE, window: entryWindow }, ...baseEntries]
     : baseEntries;
   const whatIfEntries = [...entriesFrom(cfSection?.provenance), ...(sol ? solEntries : [])];
   const hasWhatIf = items.length > 0 || sol !== null;

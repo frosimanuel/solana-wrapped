@@ -46,7 +46,7 @@ describe("buildCardModel on the demo payload", () => {
     expect(m.handle.length).toBe(9);
   });
   it("has the trade count and the result (sold plus still held), never a loss, never a loss", () => {
-    expect(m.lines.map((l) => l.text)).toEqual(["1,284 trades", "+$1.4K result, sold plus still held"]);
+    expect(m.lines.map((l) => l.text)).toEqual(["1,284 trades", "+$1,400 result, sold plus still held"]);
     expect(m.lines[1]?.tone).toBe("gain");
   });
   it("lists up to three graveyard symbols and the attribution constant", () => {

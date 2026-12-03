@@ -53,7 +53,7 @@ describe("useCountTo", () => {
 
   it("active starts from zero with sign and unit on the first frame, holds 240 ms, then counts", () => {
     const driver = fakeDriver();
-    const { result } = renderHook(() => useCountTo({ target: -3714, format: signedMoney, active: true, driver, reducedMotion: false }));
+    const { result } = renderHook(() => useCountTo({ target: -123_400, format: signedMoney, active: true, driver, reducedMotion: false }));
     expect(result.current.phase).toBe("counting");
     expect(result.current.text).toBe("-$0.0K");
     act(() => driver.advance(COUNT_HOLD_MS));
@@ -76,12 +76,12 @@ describe("useCountTo", () => {
 
   it("lands on the formatter's string at 1760 ms and settles", () => {
     const driver = fakeDriver();
-    const { result } = renderHook(() => useCountTo({ target: 5700, format: formatMoney, active: true, driver, reducedMotion: false }));
+    const { result } = renderHook(() => useCountTo({ target: 123_400, format: formatMoney, active: true, driver, reducedMotion: false }));
     act(() => driver.advance(COUNT_DURATION_MS - 16));
     expect(result.current.phase).toBe("counting");
-    expect(result.current.text).not.toBe("$5.7K");
+    expect(result.current.text).not.toBe("$123.4K");
     act(() => driver.advance(16));
-    expect(result.current.text).toBe("$5.7K");
+    expect(result.current.text).toBe("$123.4K");
     expect(result.current.phase).toBe("settled");
     expect(driver.pending()).toBe(0);
   });
@@ -149,10 +149,10 @@ describe("useCountTo", () => {
   it("active turning true later starts from zero", () => {
     const driver = fakeDriver();
     const { result, rerender } = renderHook(
-      ({ active }: { active: boolean }) => useCountTo({ target: 5245, format: signedMoney, active, driver, reducedMotion: false }),
+      ({ active }: { active: boolean }) => useCountTo({ target: 123_400, format: signedMoney, active, driver, reducedMotion: false }),
       { initialProps: { active: false } },
     );
-    expect(result.current.text).toBe(signedMoney(5245));
+    expect(result.current.text).toBe(signedMoney(123_400));
     rerender({ active: true });
     expect(result.current.text).toBe("+$0.0K");
     expect(result.current.phase).toBe("counting");

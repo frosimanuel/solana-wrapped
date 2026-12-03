@@ -14,19 +14,14 @@ export interface SolFigures {
   readonly display: SolDisplay;
 }
 
-/** The number `formatMoney` prints for a whole-dollar value (it rounds to $0.1K under $10K, $1K under $1M, $0.1M under $10M). */
+/** The number `formatMoney` prints for a whole-dollar value, read back from its own output so the two never drift. */
 function compactValue(value: number): number {
   const sign = value < 0 ? -1 : 1;
-  const v = Math.abs(value);
-  if (v < 999.5) return sign * Math.round(v);
-  if (v < 999_500) {
-    const k = v / 1000;
-    const rounded = k < 10 ? Math.round(k * 10) / 10 : Math.round(k);
-    return sign * rounded * 1000;
-  }
-  const m = v / 1_000_000;
-  const rounded = m < 10 ? Math.round(m * 10) / 10 : Math.round(m);
-  return sign * rounded * 1_000_000;
+  const text = formatMoney(Math.abs(value));
+  let unit = 1;
+  if (text.endsWith("M")) unit = 1_000_000;
+  if (text.endsWith("K")) unit = 1000;
+  return sign * Number(text.replace(/[$,KM]/g, "")) * unit;
 }
 
 /**

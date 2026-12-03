@@ -835,7 +835,7 @@
     "trades": [
       {
         "id": "win-big-usd",
-        "text": "Your best trade made $5.7K. Go ahead and screenshot it.",
+        "text": "Your best trade made $5,666. Go ahead and screenshot it.",
         "tone": "warm",
         "priority": 3,
         "isFallback": false,

@@ -42,7 +42,7 @@ describe("interpolate", () => {
     const out = interpolate("{swaps} trades, {profit} up on {token} in {period}", {
       address: "x", period: "2026", metrics: {}, fields: { swaps: 1284, profit: 1400, token: "BONK" },
     });
-    expect(out).toBe("1,284 trades, $1.4K up on BONK in 2026");
+    expect(out).toBe("1,284 trades, $1,400 up on BONK in 2026");
   });
   it("truncates token names for display (12 chars incl. dots)", () => {
     const out = interpolate("Sold {token}", { address: "x", period: "2026", metrics: {}, fields: { token: "ABCDEFGHIJKLMNOPQRSTUVWX" } });

@@ -116,9 +116,9 @@ describe("the three SOL rows add up exactly as shown", () => {
     expect(formatSolGap(5244.750688547574, -3713.549903119277)).toBe("$8,959");
   });
 
-  it("keeps the compact format when it already adds up", () => {
-    const { sol } = viewFor(5300, -3700);
-    expect([sol.yours, sol.ifSol, sol.differenceSigned]).toEqual(["+$5.3K", "-$3.7K", "+$9K"]);
+  it("keeps the compact format (from $100K) when it already adds up", () => {
+    const { sol } = viewFor(250_000, -150_000);
+    expect([sol.yours, sol.ifSol, sol.differenceSigned]).toEqual(["+$250K", "-$150K", "+$400K"]);
   });
 
   it("the {vsSol} punchline and the card headline carry the Difference row's string", () => {

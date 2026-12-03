@@ -61,6 +61,11 @@ function graveyardData(vm: SlideViewModel) {
   return s.data;
 }
 
+function graveyardNotes(vm: SlideViewModel): readonly string[] {
+  const s = vm.slides.find((x) => x.key === "graveyard");
+  return s?.provenance.notes ?? [];
+}
+
 function tradesData(vm: SlideViewModel) {
   const s = vm.slides.find((x) => x.key === "trades");
   if (!s || s.key !== "trades" || s.data === null) throw new Error("trades empty");
@@ -97,7 +102,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
   });
 
   it("uses the headlines from slides-copy.md", () => {
-    expect(vm.slides.find((s) => s.key === "intro")?.headline).toBe("Your Solana year, wrapped");
+    expect(vm.slides.find((s) => s.key === "intro")?.headline).toBe("Your year on Solana");
     expect(vm.slides.find((s) => s.key === "trades")?.headline).toBe("Your best and toughest trades");
     expect(vm.slides.find((s) => s.key === "graveyard")?.headline).toBe("The token graveyard");
   });
@@ -134,7 +139,8 @@ describe("toSlideViewModel (FKey wallet)", () => {
     expect(g.hero).toBe("3 of 6");
     expect(g.heroNote).toBe("tokens you touched have stopped trading");
     expect(g.allAlive).toBe(false);
-    expect(g.sameDayLine).toBe("2 of them were gone the same day you bought in.");
+    expect(g.sameDayLine).toBeNull();
+    expect(graveyardNotes(vm)).toContain("2 of them were gone the same day you bought in.");
     expect(g.moreCount).toBe(0);
   });
 
@@ -147,7 +153,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
   });
 
   it("graveyard cross-references the dead loss token", () => {
-    expect(graveyardData(vm).crossRefs).toEqual(["AI cost you $59. It stopped trading that same day."]);
+    expect(graveyardNotes(vm)).toContain("AI cost you $59. It stopped trading that same day.");
   });
 
   it("trades slide has a loss and no win; the loss token is dead", () => {
@@ -311,20 +317,22 @@ describe("toSlideViewModel (28K wallet)", () => {
   it("totals hero and busiest line", () => {
     const t = totalsData(vm);
     expect(t.hero).toBe("Your whole year on Solana happened in 6 days.");
-    expect(t.volume).toBe("$2.1K");
+    expect(t.volume).toBe("$2,085");
     expect(t.busiestLine).toBe("Busiest day: December 1, 11 trades");
   });
 
   it("graveyard: 5 of 12, all 5 gone the same day, duplicate TARD symbols told apart by mint", () => {
     const g = graveyardData(vm);
     expect(g.hero).toBe("5 of 12");
-    expect(g.sameDayLine).toBe("All 5 were gone the same day you bought in.");
+    expect(graveyardNotes(vm)).toContain("All 5 were gone the same day you bought in.");
     expect(g.tombstones.map((t) => t.token.symbol)).toEqual(["TARD EB8y", "PlagueNut", "TARD 8GXB", "XMART", "SATOSHI"]);
     expect(g.tombstones[3]).toMatchObject({ firstTraded: "October 15", lastActive: "October 15" });
-    expect(g.crossRefs).toEqual([
-      "You got out of TARD 3.6x up. It stopped trading that same day.",
-      "PlagueNut cost you $102. It stopped trading that same day.",
-    ]);
+    expect(graveyardNotes(vm)).toEqual(
+      expect.arrayContaining([
+        "You got out of TARD 3.6x up. It stopped trading that same day.",
+        "PlagueNut cost you $102. It stopped trading that same day.",
+      ]),
+    );
   });
 
   it("trades slide: best $313 at 3.6x, toughest $102, both dead", () => {

@@ -18,7 +18,7 @@ Seven slides (D-023), in the order of `docs/design/screens.md` section 1. String
 checked against it. A slide without data is skipped, never filled with a placeholder.
 
 ### 1. intro
-- Headline: Your Solana year, wrapped
+- Headline: Your year on Solana (`INTRO_TITLE` in `lib/slides/copy.ts`; the landing page and metadata keep "Your Solana year, wrapped")
 - Sub-line: We read your public Solana trades and priced them with CoinGecko. Tap to see how it went.
 - Fields: short address (`Ab3d...x9Qz`), period label (`{period}`), one teaser line with the graveyard count ("14 trades, 6 tokens, and 3 of them didn't make it."; "all still trading" when none died; no dead clause when the count is 0 on a small wallet)
 - Source line: Trades from Solana, read through Helius. Prices and token history from CoinGecko.
@@ -44,7 +44,7 @@ checked against it. A slide without data is skipped, never filled with a placeho
 ### 4. graveyard
 - Headline: The token graveyard
 - Sub-line: Tokens you traded that have stopped trading, with the day each one died.
-- Fields: hero `3 of 6` tokens touched (`12 of 25` plus "most traded tokens have stopped trading" for large wallets); per tombstone: token `{token}`, first traded `Jan 12`, last active `Aug 3`; up to 5 tombstones, "and N more" for the rest; same-day deaths read "gone the same day you bought in". Punchline from the `graveyard` pool.
+- Fields: hero `3 of 6` tokens touched (`12 of 25` plus "most traded tokens have stopped trading" for large wallets); per tombstone: token `{token}`, first traded `Jan 12`, last active `Aug 3`; up to 5 tombstones, "and N more" for the rest; same-day deaths read "gone the same day you bought in". One sentence on screen (hero plus its note); the same-day line and the cross-references ("AI cost you $59. It stopped trading that same day.") live in the Method text (`provenance.notes`). Punchline from the `graveyard` pool.
 - Source line: Dead means no day with $100 of trading since that date. CoinGecko daily volume.
 - Drawer: A token counts as dead when its trading volume stays under $100 a day from some day on, and 30 quiet days follow. Its death date is the last day above that line. Volume comes from CoinGecko's daily history, and we only check tokens your wallet traded, up to your 25 most traded.
 - Empty state: No dead tokens. Everything you touched is still trading.
@@ -153,4 +153,16 @@ Each change and why. The task named `docs/design/slides-copy.md`; the copy doc l
 - **Totals rows.** The view model now holds bare figures ("3", "6", "$915"); the unit is the row label. The component no longer trims strings.
 - **Trades.** The lead sentence ("Your best trade made $313. Your toughest cost $102.") repeated the two hero figures and the punchline. The field is removed from the view model and the hidden paragraph from the component; each hero figure keeps its own full accessible label.
 
-- **Freeze review (lane 23).** Slide 1 and the card lead with the what-if slide's missed sale when it rose 2x or more (D-037): "You sold WIF 5 days before a 12x. Tap to see what it cost." A split sale reads "The part of mihao you sold on November 10 was 5 days before a 12x." A report cut short by the history cap says "January 1 to November 13" on slide 1 and in the what-if window line ("Sales from January 1 to November 13. Prices up to 30 days after each sale."), and "Jan 1 to Nov 13" on the card Wallet row; the card result label becomes "Result to Nov 13, sold plus still held" (one line at 375px). Fold fix (375x812): on the card the missed sale drops its date and reads "You sold part of mihao 5 days before a 12x. That left $9.7K behind." (whole sale: "You sold WIF 5 days before a 12x. ..."); the date stays on slides 1 and 5 and on the share image. Slide 2 loses the "Active days" row (the hero says it) and the "Busiest day" line when the slide's punchline already states the busiest day. Slides 1, 2 and 7 list the CoinGecko OHLCV entry in the method drawer. One dead token that died the same day reads "1 of them was gone the same day you bought in."
+- **Freeze review (lane 23).** Slide 1 and the card lead with the what-if slide's missed sale when it rose 2x or more (D-037): "You sold WIF 5 days before a 12x. Tap to see what it cost." A split sale reads "The part of mihao you sold on November 10 was 5 days before a 12x." A report cut short by the history cap says "January 1 to November 13" on slide 1 and in the what-if window line ("Sales from January 1 to November 13. Prices up to 30 days after each sale."), and "Jan 1 to Nov 13" on the card Wallet row; the card result label becomes "Result to Nov 13, sold plus still held" (one line at 375px). Fold fix (375x812): on the card the missed sale drops its date and reads "You sold part of mihao 5 days before a 12x. That left $9,672 behind." (whole sale: "You sold WIF 5 days before a 12x. ..."); the date stays on slides 1 and 5 and on the share image. Slide 2 loses the "Active days" row (the hero says it) and the "Busiest day" line when the slide's punchline already states the busiest day. Slides 1, 2 and 7 list the CoinGecko OHLCV entry in the method drawer. One dead token that died the same day reads "1 of them was gone the same day you bought in."
+
+## Money format (lane V6, v2 build)
+
+One precision for every dollar figure on a slide, a punchline and the share image (`formatMoney` in `lib/content/format.ts`):
+cents under $10 (`$4.20`), whole dollars with separators under $100K (`$842`, `$5,245`, `$65,010`), then one decimal in K or M
+from $100K (`$123.5K`, `$3.4M`). Two figures compared on one screen never get different precisions. The "you vs holding SOL"
+rows keep their own cents rule (`roundSolFigures`) when any of the three is under $10.
+
+## Window strings and loading lines (lane V6)
+
+- "Window: January 1 to {date}." and the Method window "Jan 1 to {date}, UTC" carry the report's real last day: the history cut-off when the wallet was capped, else the day the report ran, never later than December 31. No string says "today".
+- Loading lines, each a step the runner performs: reading transactions (`classify`, `fetch-events`), pricing and the survival check (`normalize`, `price`), looking up token names and the rank (`metrics`), writing punchlines (`render`). "Comparing you with {N} wallets..." shows only when a real sample of 100 or more wallets exists (D-036), so it never shows while the percentile slide is hidden.

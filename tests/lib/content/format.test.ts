@@ -12,14 +12,21 @@ import {
 describe("formatMoney", () => {
   it("follows the copy doc formats", () => {
     expect(formatMoney(842)).toBe("$842");
-    expect(formatMoney(1200)).toBe("$1.2K");
-    expect(formatMoney(3_400_000)).toBe("$3.4M");
     expect(formatMoney(4.2)).toBe("$4.20");
-    expect(formatMoney(12_400)).toBe("$12K");
+  });
+  it("one precision: whole dollars with separators under $100K, K or M with one decimal from there", () => {
+    expect(formatMoney(1200)).toBe("$1,200");
+    expect(formatMoney(5245)).toBe("$5,245");
+    expect(formatMoney(12_400)).toBe("$12,400");
+    expect(formatMoney(99_999.4)).toBe("$99,999");
+    expect(formatMoney(100_000)).toBe("$100K");
+    expect(formatMoney(123_456)).toBe("$123.5K");
+    expect(formatMoney(3_400_000)).toBe("$3.4M");
   });
   it("never prints $1000 or $1000K at a rounding edge", () => {
-    expect(formatMoney(999.6)).toBe("$1K");
-    expect(formatMoney(999_600)).toBe("$1M");
+    expect(formatMoney(999.6)).toBe("$1,000");
+    expect(formatMoney(999_960)).toBe("$1M");
+    expect(formatMoney(99_999.6)).toBe("$100K");
   });
   it("always positive: the template supplies the sign in words", () => {
     expect(formatMoney(-620)).toBe("$620");

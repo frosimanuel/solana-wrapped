@@ -11,10 +11,13 @@ export interface SlideCopy {
   readonly source: string;
 }
 
+/** The intro slide title (motion.md section 6, Intro). Lane V2 imports this; the slide headline is the same string. */
+export const INTRO_TITLE = "Your year on Solana";
+
 export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
   intro: {
     label: "Your year",
-    headline: "Your Solana year, wrapped",
+    headline: INTRO_TITLE,
     subline: "We read your public Solana trades and priced them with CoinGecko. Tap to see how it went.",
     drawer:
       "Your trades come from Solana, which is public for everyone. Prices come from CoinGecko's daily history, so every dollar figure is an estimate.",

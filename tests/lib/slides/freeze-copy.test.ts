@@ -133,9 +133,9 @@ describe("must-fix 9: held SOL says what the code computes", () => {
 
 describe("must-fix 10: grammar", () => {
   it("one token gone the same day uses 'was'", () => {
-    const g = slide(toSlideViewModel(mihao), "graveyard").data;
-    expect(g?.sameDayLine).not.toMatch(/^1 of them were/);
-    expect(g?.sameDayLine === null || /^(1 of them was|\d+ of them were|All|It was)/.test(g?.sameDayLine ?? "")).toBe(true);
+    const notes = slide(toSlideViewModel(mihao), "graveyard").provenance.notes ?? [];
+    expect(notes.join(" ")).not.toMatch(/1 of them were/);
+    expect(notes.some((n) => /^(1 of them was|\d+ of them were|All|It was)/.test(n))).toBe(true);
   });
   it("a single same-day token among several reads '1 of them was gone'", () => {
     const base = slide(toSlideViewModel(mihao), "graveyard").data;
@@ -144,8 +144,8 @@ describe("must-fix 10: grammar", () => {
     if (dead === undefined || dead.kind !== "graveyard") throw new Error("no graveyard");
     const details = mihao.extras!.graveyardDetails.map((d, i) => (i === 0 ? { ...d, livedDays: 0 } : { ...d, livedDays: 9 }));
     const r: Report = { ...mihao, extras: { ...mihao.extras!, graveyardDetails: details } } as Report;
-    const line = slide(toSlideViewModel(r), "graveyard").data?.sameDayLine;
-    expect(line).toBe("1 of them was gone the same day you bought in.");
+    const notes = slide(toSlideViewModel(r), "graveyard").provenance.notes ?? [];
+    expect(notes).toContain("1 of them was gone the same day you bought in.");
   });
 });
 

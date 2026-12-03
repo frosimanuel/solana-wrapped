@@ -50,5 +50,5 @@ The white files stay for the ink share card (`lib/card`, read-only).
 ## Seen outside scope
 
 - Share card for mihao says "rose 38x after you sold it on November 9, about $6.8K more"; the what-if slide for the same wallet
-  says 12x, November 10, $9.7K. Two different what-if picks (lib/card vs slide view model). Numbers are read-only here.
+  says 12x, November 10, $9,672. Two different what-if picks (lib/card vs slide view model). Numbers are read-only here.
 - `lib/content/attribution.ts` names only the white logo; the light file's path lives in `CoinGeckoMark.tsx`.

@@ -8,20 +8,22 @@ function trimDecimal(value: number, digits: number): string {
   return value.toFixed(digits).replace(/\.0+$/, "");
 }
 
-/** Always positive: the template supplies the sign in words. `$842`, `$1.2K`, `$3.4M`; under $10 keeps cents. */
+/** Where whole dollars stop and K/M start. One rule for every dollar figure on screen, the share image included. */
+export const MONEY_COMPACT_FROM = 100_000;
+
+/**
+ * Always positive: the template supplies the sign in words. One precision for the whole product: cents under $10,
+ * whole dollars with separators under $100K (`$842`, `$5,245`), then one decimal in K or M (`$123.5K`, `$3.4M`).
+ * Two figures compared on one screen never get different precisions.
+ */
 export function formatMoney(value: number): string {
   const v = Math.abs(value);
   if (v < 10) return `$${v.toFixed(2)}`;
-  if (v < 999.5) return `$${Math.round(v).toLocaleString("en-US")}`;
-  if (v < 999_500) {
-    const k = v / 1000;
-    const rounded = k < 10 ? Math.round(k * 10) / 10 : Math.round(k);
-    if (rounded >= 1000) return "$1M";
-    return `$${trimDecimal(rounded, k < 10 ? 1 : 0)}K`;
-  }
-  const m = v / 1_000_000;
-  const rounded = m < 10 ? Math.round(m * 10) / 10 : Math.round(m);
-  return `$${trimDecimal(rounded, m < 10 ? 1 : 0)}M`;
+  if (Math.round(v) < MONEY_COMPACT_FROM) return `$${Math.round(v).toLocaleString("en-US")}`;
+  const k = Math.round(v / 100) / 10;
+  if (k < 999.95) return `$${trimDecimal(k, 1)}K`;
+  const m = Math.round(v / 100_000) / 10;
+  return `$${trimDecimal(m, 1)}M`;
 }
 
 /** `1,284`; from 10,000 up `12.4K`. */
