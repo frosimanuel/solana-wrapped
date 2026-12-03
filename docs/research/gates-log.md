@@ -315,3 +315,25 @@ sources; its tests are pure-function checks of the frame math.
 Per-file test counts for every test file V6 touched: none lost a test (format 9 to 10, `v2-copy` new, the rest equal).
 V6 rewrote one assertion in `tests/components/slides/trades-slide.test.tsx` (win at display size) to follow the fit
 rule; that relaxation is a regression and is routed to V2 to restore.
+
+## 2026-12-03, commits `c69c453` (V3), `a65408d` (V2) and `d6846db` (V3 guards), orchestrator exports
+
+| Gate | Command | Result |
+|---|---|---|
+| typecheck `eb91a6b` | `tsc --noEmit -p tsconfig.json` | exit 2: TS2322 `source` at `StoryShell.tsx:390` (V4 swept V2's hunk; fixed by `a65408d`) |
+| tests `c69c453` | `vitest run` | exit 1: 7 failures in `later-slides-motion.test.tsx` without V2's `HeroNumber.tsx` (fixed by `a65408d`) |
+| typecheck `d6846db` | `tsc --noEmit -p tsconfig.json` | exit 0 |
+| tests `d6846db` | `vitest run` | exit 0, 144 files, 1463 passed, 2 expected failures |
+| lint `d6846db` | `eslint .` | exit 0 |
+| RED V2 | `a65408d` tests on the `c69c453` versions of `ProvenanceDrawer.tsx`, `TradesSlide.tsx`, `TotalsSlide.tsx` | exit 1: 1, 2 and 3 assertion failures |
+| RED V3 | `signal > 0` in `Halves.tsx`; carry-over guards removed in `use-focus-cycle.ts` and the ripple | exit 1 each, on the named tests |
+| fixtures | `pnpm demo:rerender` on the export, no env | exit 0, all three fixtures unchanged |
+| deploy | Vercel status for `d6846db` | success |
+| production | `scripts/check-prod-honesty.sh` / `pnpm smoke:prod` | exit 0, 17 PASS / exit 0, 10/10 |
+
+Per-file test counts: `hero-number` 12 to 12; `trades-slide` 1 to 2; `use-focus-cycle` 10 to 11; `later-slides-motion`
+15 to 16; `count-up` 11 to 0. That last drop is justified: V2 deleted the module it tested (`lib/motion/count-up.tsx`,
+`use-count-up.ts`), and `use-count-to.test.tsx` covers the replacement.
+
+Lesson: a lane's working-tree gates passed while HEAD was red twice, because each lane's commit depended on another
+lane's uncommitted file. From now on, gates run only on a `git archive HEAD` export.

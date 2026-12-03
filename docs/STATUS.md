@@ -62,19 +62,26 @@ once; each was resumed from its in-flight files.
 - **V3, done:** `c69c453` (Graveyard rows and focus cycle, What if halves, Percentile bars and ripple). Beats within
   +16 to +42 ms on an in-page clock. Orchestrator RED by mutation: `signal > 0` in `Halves.tsx` fails "a settle tap
   from an earlier slide"; waiting for `active` fails "the clock still runs from mount".
-- **HEAD is red until V2 commits.** On a clean export of `eb91a6b`, tsc exits 2: V4's commit swept V2's in-tree
-  StoryShell hunk (`source` on the drawer) without V2's `ProvenanceDrawer.tsx`. On `c69c453`, 7 tests in
-  `later-slides-motion.test.tsx` fail without V2's uncommitted `HeroNumber.tsx`. The working tree is green, which hides
-  both. V2 was told to commit those files together and gate on an export.
-- **Running:** V2, hero and early slides. It also restores the Trades size, fits Totals at 375x812 and moves the
-  source line into the Method drawer.
-- Nothing pushes until the HEAD export is green on all three gates.
+- **V2, done:** `a65408d` (hero count, staged Intro, Totals and Trades, source line first in the Method drawer). The
+  Trades size is restored. Orchestrator RED: the old drawer fails `drawer-source`, the old TradesSlide fails 2 tests,
+  and the old TotalsSlide fails 3.
+- **V3 follow-up:** `d6846db` adds the missing guards: a settle tap carried over from an earlier screen must not skip the
+  focus cycle or the ripple. RED was proven for each. The test counts went from 10 to 11 and from 15 to 16.
+- **Live on `d6846db` (Dec 3, 17:20 UTC).** The HEAD break is gone.
+  - Export gates: tsc 0; vitest 0, with 144 files, 1,463 passed and 2 expected failures; eslint 0.
+  - Production: Vercel success, honesty 17 PASS, smoke 10/10. `demo:rerender` leaves all three fixtures unchanged.
+  - Lesson: a lane's working-tree gates hide breaks across lanes. Gates now run only on a HEAD export.
+- **Running (from 17:30 UTC):**
+  - **V7a:** frame timing on every screen, written to `docs/design/v2-exit-timing.md`.
+  - **V7b:** the screenshot loop and reduced motion on every screen, three wallets, three viewports, written to
+    `docs/design/v2-exit.md`. It reports only.
+  - **F1:** mihao's Intro must fit 375x812 without the More cue. Today its teaser wraps to 6 lines.
 
 **Next:**
-1. V2 commits.
-2. The orchestrator gates the HEAD export and pushes.
-3. V7 runs the frame check and the screenshot loop on every screen.
-4. cube signs off visually.
+1. V7a, V7b and F1 report.
+2. A fix wave from the V7 findings.
+3. Gate, push and check production.
+4. cube signs off visually (D-041).
 5. Only then is the video re-shot.
 **Done:** lane 29 `full-pass` (`9394a37`, ten ranked findings); lane 11 `video-record` (`c6b791a`: 144 s 1080p
 captions-only cut of `51f0d91`, every number checked against `/api/report`, ffprobe re-run by the orchestrator; a
