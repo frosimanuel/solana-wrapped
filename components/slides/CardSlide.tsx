@@ -31,7 +31,7 @@ export function CardSlide({ view, sharingOff = false, model = null }: CardSlideP
   const d = view.data;
   if (d && model !== null) {
     return (
-      <SlideFrame view={view}>
+      <SlideFrame view={{ ...view, subline: "" }}>
         <TurnReveal timing={TURN_TIMING} className="self-start" style={CARD_FACE_BOX}>
           <CardFace model={model} />
         </TurnReveal>

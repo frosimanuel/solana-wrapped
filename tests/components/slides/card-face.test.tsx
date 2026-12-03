@@ -33,7 +33,7 @@ describe("CardFace equals the card model", () => {
   it("is a 4:5 box whose height follows the fold rule", () => {
     const { container } = render(<CardFace model={model} />);
     expect(CARD_FACE_BOX.aspectRatio.replace(/\s/g, "")).toBe("4/5");
-    expect(CARD_FACE_BOX.height).toBe("min(409px, calc(100dvh - 262px))");
+    expect(CARD_FACE_BOX.height).toBe("min(409px, calc(100dvh - 310px))");
     expect((container.firstElementChild as HTMLElement).className).toContain("h-full");
   });
 

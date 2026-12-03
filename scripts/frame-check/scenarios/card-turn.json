@@ -1,0 +1,98 @@
+{
+  "url": "http://127.0.0.1:3977/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ",
+  "viewport": {
+    "width": 375,
+    "height": 812,
+    "deviceScaleFactor": 1,
+    "mobile": true
+  },
+  "recording": {
+    "durationMs": 3200,
+    "preMs": 300,
+    "stableMs": 200
+  },
+  "steps": [
+    {
+      "wait": "[data-testid=slide-body]",
+      "timeoutMs": 20000
+    },
+    {
+      "waitMs": 900
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 900
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 900
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 900
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 900
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 900
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 900
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 900
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 900
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 900
+    },
+    {
+      "key": "ArrowRight",
+      "action": true
+    }
+  ],
+  "regions": [
+    {
+      "name": "card-turn",
+      "selector": "[data-testid=turn-reveal]",
+      "padding": 4
+    },
+    {
+      "name": "share",
+      "selector": "[data-testid=share-reveal]",
+      "padding": 4
+    },
+    {
+      "name": "end-row",
+      "selector": "[data-testid=end-actions]",
+      "padding": 4
+    }
+  ]
+}

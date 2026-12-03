@@ -3,11 +3,13 @@ import { BEATS } from "@/lib/motion/beats";
 import { atStyle } from "@/lib/motion/delays";
 
 /**
- * The face is 4:5 and as tall as the screen allows: motion.md section 6, slide 7. 262 = header 48 + Share 56 + footer
- * with the end row 97 + gaps 61. At 812 tall it is 409 (327 wide), at 667 it is 405. Share stays above the fold.
+ * The face is 4:5 and as tall as the screen allows: motion.md section 6, slide 7. 310 is measured in the browser
+ * (frame check, lane V4): the slide body ends 106 px above the bottom on a phone and 138 px on desktop, and the face
+ * needs the title row, the 24 px gaps and the 48 px Share button above that line. At 812 tall it is 409 (327 wide),
+ * at 667 it is 357. Share stays above the fold.
  */
 const FACE_MAX_PX = 409;
-const FACE_CHROME_PX = 262;
+const FACE_CHROME_PX = 310;
 const FACE_HEIGHT = `min(${FACE_MAX_PX}px, calc(100dvh - ${FACE_CHROME_PX}px))`;
 
 /** The box the face lives in. The turn wrapper takes it, the face fills it, so the turn rotates a box of the final size. */
@@ -69,7 +71,7 @@ export function CardFace({ model }: { readonly model: CardModel }): React.JSX.El
         </p>
         {hasMoment ? <p className="text-meta">{model.bestMoment}</p> : null}
         {model.lines.length === 0 ? null : (
-          <ul className="flex flex-col">
+          <ul className="flex flex-col [@media(max-height:720px)]:hidden">
             {model.lines.slice(0, hasMoment ? 1 : 2).map((line) => (
               <Line key={line.text} line={line} />
             ))}
