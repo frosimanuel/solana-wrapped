@@ -37,4 +37,12 @@ describe("Intro fits 375x812 (lane F1)", () => {
     expect(cta?.className).toContain("text-body");
     expect(cta?.className).not.toContain("text-headline");
   });
+
+  it("packs the Intro tighter for a laptop stage: rim py-5, one gap-3 stack for rim, rows, hook and CTA", () => {
+    const { container } = render(<IntroSlide view={intro()} />);
+    const rim = container.querySelector("[data-m='rise'].relative");
+    expect(rim?.className).toContain("py-5");
+    expect(rim?.className).not.toContain("py-8");
+    expect(rim?.parentElement?.className).toContain("gap-3");
+  });
 });

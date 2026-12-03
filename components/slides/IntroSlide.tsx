@@ -48,7 +48,7 @@ function RimTitle(): React.JSX.Element {
   const ref = useRimBreath(still);
   const b = BEATS.intro;
   return (
-    <div data-m="rise" className="relative px-5 py-8" style={atStyle(b.titleStartMs)}>
+    <div data-m="rise" className="relative px-5 py-5" style={atStyle(b.titleStartMs)}>
       <div ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 border-2 border-line" />
         <div className="absolute inset-2 border-2 border-line" />
@@ -66,7 +66,7 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
   return (
     <SlideFrame view={{ ...view, headline: SLIDE_COPY.intro.label, punchlines: [] }}>
       {d && teaser ? (
-        <>
+        <div className="flex flex-col gap-3">
           <RimTitle />
           <Spec>
             <Row label="Period" value={d.period} stage={listStyle(b.rowsStartMs, b.rowStepMs, 0)} />
@@ -87,7 +87,7 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
               {parts.cta}
             </p>
           )}
-        </>
+        </div>
       ) : null}
     </SlideFrame>
   );
