@@ -4,6 +4,19 @@ For the session that continues this project (Opus orchestrating, Sonnet workers)
 session's context; everything you need is in files. Read this file, then the read order below, then start lanes from
 `docs/plans/next-lanes.md`. Do not re-derive decisions already in `docs/DECISIONS.md`. D-028 records this handoff.
 
+## Update, Opus orchestrator session, Dec 3 about 15:50 UTC
+Production runs `51f0d91` (Dec 2 ~14:32 UTC; Vercel success, honesty 17 PASS, `smoke:prod` 10/10, secret scan clean,
+build scope not scanned). Local `main` is docs-only commits ahead; they are held until lane 11 stops recording on
+production, then pushed after the usual Vercel, honesty and smoke checks. Lane 26 `finish-map-closeout` is done and
+re-checked (`7df037e`, `e0aee0a`, `docs/research/breaker-tripped.md`). Lane 11 `video-record` was resumed after the
+Dec 2 network outage and is the only lane running; its output is `docs/media/demo/final/solana-wrapped-demo.mp4`
+(gitignored). Review it yourself: ffprobe under 180 s at 1920x1080, extracted frames, numbers against the live
+reports, shot 8 shows "Link copied." without a manual scroll. Then: reruns on the commit to be submitted (lane 12
+`final-scan`, honesty, smoke, full gates, secret scan with a local build so the build scope is covered). Cube-only
+items, including the percentile top-up (D-036, possible again since the Dec 3 UTC rollover), stay in
+`docs/WAITING-ON-CUBE.md`. `/verify` refuses until cube runs `gstack-checks trust`; run typecheck, test and lint
+directly and say so. Next decision id: D-038.
+
 ## Update, Opus orchestrator session, Dec 2 04:10 UTC
 Live at `1cec598` (gates on the export: 112 files, 1118 tests, 1116 passed, 2 expected fail; Vercel Ready; honesty 14
 PASS). Landed since 03:18: lane 6 real bake of mihao, FKey and 28K (`bc7758e`; mihao is the landing example and
