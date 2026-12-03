@@ -466,3 +466,41 @@ describe("Trades Method drawer lists the sources that price it (lane F5, m5)", (
     });
   }
 });
+
+describe("cf-none needs a priced sale (lane F6)", () => {
+  const mintA = "So11111111111111111111111111111111111111112";
+  function unpricedMissed(symbol: string) {
+    return { kind: "missed" as const, token: { symbol, mint: mintA }, soldAt: "2026-10-06", priced: false };
+  }
+  function pricedMissed() {
+    return { kind: "missed" as const, token: { symbol: "WIF", mint: mintA }, soldAt: "2026-10-06", peakAt: "2026-10-09", daysBetween: 3, multiple: 1.2, missedUsd: 10, priced: true };
+  }
+  function pricedDodged() {
+    return { kind: "dodged" as const, token: { symbol: "RUG", mint: mintA }, soldAt: "2026-10-06", salePriceUsd: 0.01, savedUsd: 80, priced: true };
+  }
+  function withCounterfactuals(rows: readonly unknown[]): Report {
+    const base = reportSchema.parse(wallet28Json);
+    return reportSchema.parse({ ...base, extras: { ...base.extras, solStory: undefined, counterfactuals: rows } });
+  }
+  function whatIfIds(vm: SlideViewModel): string[] {
+    const s = vm.slides.find((x) => x.key === "what-if");
+    return (s?.punchlines ?? []).map((p) => p.id);
+  }
+
+  it("only unpriced sales: sellCount is 0 and 'timing was clean' does not show", () => {
+    const vm = toSlideViewModel(withCounterfactuals([unpricedMissed("AAA"), unpricedMissed("BBB")]));
+    expect(vm.metrics["counterfactual.sellCount"]).toBe(0);
+    expect(whatIfIds(vm)).not.toContain("cf-none");
+  });
+
+  it("a dodged sale and a priced missed sale each still count", () => {
+    expect(toSlideViewModel(withCounterfactuals([pricedDodged(), unpricedMissed("AAA")])).metrics["counterfactual.sellCount"]).toBe(1);
+    expect(toSlideViewModel(withCounterfactuals([pricedMissed(), unpricedMissed("AAA")])).metrics["counterfactual.sellCount"]).toBe(1);
+  });
+
+  it("a priced small miss still earns 'timing was clean'", () => {
+    const vm = toSlideViewModel(withCounterfactuals([pricedMissed()]));
+    expect(vm.metrics["counterfactual.sellCount"]).toBe(1);
+    expect(whatIfIds(vm)).toContain("cf-none");
+  });
+});

@@ -330,6 +330,11 @@ function isPlaceholderBlocked(placeholder: boolean): boolean {
 
 type BestCf = NonNullable<SlideExtras["counterfactuals"][number]>;
 
+/** A sale we could price. Unpriced rows (no price history) are listed on the slide but prove nothing about timing. */
+function isPricedCounterfactual(c: BestCf): boolean {
+  return c.priced;
+}
+
 function pickCounterfactuals(extras: SlideExtras | undefined): { readonly kind: "missed" | "dodged" | null; readonly list: readonly BestCf[] } {
   const all = extras?.counterfactuals ?? [];
   const missed = all.filter((c) => c.kind === "missed" && c.priced && c.missedUsd !== undefined).sort((a, b) => (b.missedUsd ?? 0) - (a.missedUsd ?? 0));
@@ -549,7 +554,7 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct 
     // Known once the totals are known: the loss analysis ran, it found a loss or it did not.
     m["loss.exists"] = extras.loss !== undefined;
     if (extras.loss) m["loss.usd"] = extras.loss.lossUsd;
-    m["counterfactual.sellCount"] = extras.counterfactuals.length;
+    m["counterfactual.sellCount"] = extras.counterfactuals.filter(isPricedCounterfactual).length;
     if (picked.kind === "missed" && bestCf) {
       m["counterfactual.missedUsd"] = bestCf.missedUsd ?? 0;
       if (bestCf.daysBetween !== undefined) {

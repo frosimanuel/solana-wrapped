@@ -104,7 +104,7 @@ Sell-before-the-pump (you sold, it climbed) and the mirror (you bought, it fell)
 | cf-near-peak | sold within 2 days of the top | `counterfactual.sellToPeakDays <= 2 && counterfactual.sellToPeakDays >= 0 && counterfactual.sellMultipleOfPeak >= 0.9` | You sold {token} within {days} of its highest price. That is perfect timing. Frame it. | 2 | warm |
 | cf-dump-mirror | bought, then fell 50%+ in 30 days | `counterfactual.dumpPct >= 50` | You bought {token} on {buyDate}. Within a month it was down {dropPct}. | 2 | roast |
 | cf-dodged | sold before a 50%+ drop, avoided $500+ | `counterfactual.avoidedUsd >= 500 && counterfactual.postSaleDropPct >= 50` | You sold {token} on {saleDate}, then it fell {dropPct}. You dodged about {avoided}. | 2 | warm |
-| cf-none | sold tokens, but none climbed meaningfully | `counterfactual.sellCount >= 1 && counterfactual.missedUsd < 50` | No "if only I had waited" moments for you. Your timing was clean. | 1 | warm |
+| cf-none | sold tokens we could price, none climbed meaningfully | `counterfactual.sellCount >= 1 && counterfactual.missedUsd < 50` | No "if only I had waited" moments for you. Your timing was clean. | 1 | warm |
 
 ### graveyard
 
@@ -294,4 +294,4 @@ Slides without their own pool: `intro` and `share-card` have no punchline of the
 10. **UTC in words.** Any template about time of day or weekday says "UTC, the world clock" at least once on the slide.
 11. **Zero-activity wallets** get totals-zero-*, close-quiet and the fallbacks; every other slide is skipped, not shown empty.
 12. **No punchline contradicts its slide.** `cf-none` (the "No if-only-I-had-waited moments" line) is not eligible when `pnl.vsSolUsd < 0`,
-    because the same slide then shows that holding SOL would have earned more. Without a SOL comparison it stays eligible.
+    because the same slide then shows that holding SOL would have earned more. Without a SOL comparison it stays eligible. `counterfactual.sellCount` counts only sales we could price (`priced: true`), so a wallet whose sales all lack price history never gets "your timing was clean".
