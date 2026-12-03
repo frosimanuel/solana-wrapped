@@ -29,8 +29,13 @@ keeps share and not-found CSS-only, and applies the spec's section 13 defaults u
 motion starts and ends per region. Export gates: tsc 0; vitest 0, 125 files, 1290 passed; eslint 0, 1 warning.
 Production: Vercel success, honesty 17 PASS, smoke 10/10. Its proof run on today's deck: the count ends ~645 ms after
 the tap with no hold, the v1 count that V2 replaces with the 240 ms hold and 1,760 ms landing.
+**V1 phase A pushed at `7261bf8` (Dec 3, ~17:05 UTC):** the frozen interface (Stage, Band, settle hooks, `beats.ts`,
+`data-m` and the settled rule, the EndRow extraction). Nothing visible changes yet. Export gates: tsc 0; vitest 0, 130
+files, 1324 passed; eslint 0, 1 warning. Orchestrator RED: the settled selector and the default `active` mutated, and
+2 tests fail on assertions.
 **Running, the v2 build (`docs/plans/v2-lanes.md`):**
-- **V1 phase A:** the stage interface, beats and settle hooks.
+- **V1 phase B:** the stage, wipe, interrupts, layout at 375 and the drawer.
+- **V2 to V5:** hero and early slides, later slides, card and share, landing and routes.
 - **V6:** copy and view-model.
 
 **Next:** V1 phase A starts V1 phase B and V2 to V5. V7 runs the frame check and the screenshot loop. Then cube signs
