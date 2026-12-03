@@ -1,6 +1,6 @@
 # Finish map: Solana Wrapped, Dec 2 to Dec 15 2026
 
-Status as of 2026-12-02 02:05 UTC (ticks refreshed from git log by `state-review`; note `main` is 21 commits ahead of `origin/main`, so production still runs `edd78a3`). Legend: `[x]` done with proof, `[~]` in progress (lane name), `[ ]` open.
+Status as of 2026-12-03 15:40 UTC (ticks refreshed by lane 26 `finish-map-closeout` from files, commits and read-only GETs on production; each tick carries its proof). Production runs `51f0d91`; local `main` is five docs-only commits ahead. Legend: `[x]` done with proof, `[~]` partly done (the line says what is open), `[ ]` open (owner or "re-run on the submitted commit" named).
 Items that need cube live in `docs/WAITING-ON-CUBE.md`, not here.
 
 Written Dec 1 2026 (late evening) for the orchestrator and cube. Scope: everything between "lanes
@@ -20,56 +20,52 @@ owner workstream (letter, section 2).
 
 Submission package (what the Earn form needs) [LIST]
 - [x] Public GitHub repo, readable without login (J, H). Public at github.com/frosimanuel/solana-wrapped, history scanned first (done, `6830b12`, D-017).
-- [~] Live app URL on Vercel that works for an arbitrary pasted address and for wallet connect (F). Skeleton live at https://solana-wrapped-rosy.vercel.app, `pnpm smoke:prod` 8 of 8 (`8c8cdbc`, `docs/research/deploy.md`); env and re-smoke after the security redeploy in progress (`deploy-env`).
-- [ ] Demo video of up to 3 minutes on YouTube, Loom or X, viewable by anyone with the link (I).
-- [ ] README with: setup steps, `.env.example` with no real keys, section "How CoinGecko API is used",
-      section "How Solana is used", two to four screenshots or GIFs, and a note on what is new from
-      Dec 1 (H) [LIST].
-- [ ] Extra material (why-both analysis, plan, specs) is in the repo and linked from the README (H).
-- [ ] Track chosen: Consumer Apps. One project in the track. A real person (cube) owns the entry
+- [~] Live app URL on Vercel that works for an arbitrary pasted address and for wallet connect (F). Production alias https://solana-wrapped-rosy.vercel.app serves `/`, `/w/<baked>` and the three report GETs with 200 (2026-12-03), at `51f0d91` (= `origin/main`, deployments API). Open: an arbitrary new address needs a live job and Phantom needs cube's click; re-run on the submitted commit.
+- [ ] Demo video of up to 3 minutes on YouTube, Loom or X, viewable by anyone with the link (I). Open: cube (voice, review, upload); the captions-only cut is lane 11's.
+- [~] README with: setup steps, `.env.example` with no real keys, section "How CoinGecko API is used" (`README.md:99`),
+      section "How Solana is used" (`README.md:140`), two to four screenshots or GIFs (two embedded, `README.md:37,43`), and a note on what is new from
+      Dec 1 (H) [LIST]. Open: the Dec 1 note was not found, and the Demo video section still says "Not recorded yet" (`README.md:254-256`); the link follows the upload (cube).
+- [x] Extra material (why-both analysis, plan, specs) is in the repo and linked from the README (H). `README.md:258-269` links why-both, coverage, percentile method, security, honesty, cost model, gates log, DECISIONS, design, plans, specs.
+- [ ] Track chosen: Consumer Apps. One project in the track. A real person (cube) owns the entry [CTX, LIST] (J). Open: cube (Earn form).
       [CTX, LIST] (J).
 
 Product behaviour a judge can check
 - [~] Paste-address mode works on any valid Solana address, including an empty wallet and a wallet
-      with no 2026 activity, each with a plain-language state (B, C). In progress: `wallet-flow`.
+      with no 2026 activity, each with a plain-language state (B, C). Verified: invalid address error, baked wallets, breaker-limit state for a valid new address (`docs/research/breaker-tripped.md`). Empty and no-activity wallets need a live job (spends credits): re-run on the submitted commit.
 - [ ] Wallet connect works with Phantom (Wallet Standard) and reads the address only, never signs
-      anything in the report flow [D-013] (E).
+      anything in the report flow [D-013] (E). Code reads only (`components/wallet/WalletProvider.tsx`, `standard:connect`); the click with Phantom installed is cube's (`docs/WAITING-ON-CUBE.md`).
 - [~] Slides Must 1 to 9 from [PLAN §2] render from a real report: numbers, PnL, counterfactuals,
-      graveyard, percentile, share card, attribution (C, D). Deck is now 7 slides (`bdc6e1c`, `docs/design/screens.md`); in progress: `slide-model-7` (wip `d3f749a`), `counterfactual-engine` landed `92e5a8a`.
-- [~] Real percentile (in progress: `sampler-run-300`; measurements `4369689`): the slide shows "more than X% of N sampled wallets" and the method is one tap
-      away: collection date, source pools, bot filter, cap, metric definitions, limits, link to the
-      JSON in the repo [PLAN §4.6, D-010, D-012]. If the artifact is missing the slide is hidden, never
-      faked. Placeholder data (`method: "placeholder"`) must not ship (K).
-- [ ] Every number has a provenance drawer entry: endpoint, cost-basis method, window [CLAUDE, PLAN §2.3].
-- [ ] Degraded states are honest: truncated history ("Jan 1 to <date>"), (the no-Helius fallback banner is dropped, D-019 `536690c`),
-      "no price history" labels, breaker "daily limit reached", "sharing is off" [PLAN §3, §11].
+      graveyard, share card, attribution (C, D). The deck is six slides while the percentile slide is hidden, seven when it shows (D-023, D-036); slide 1 of six rendered from all three baked wallets locally on 2026-12-03 ("Slide 1 of 6"). Full six-slide walk is `final-scan`'s.
+- [~] Real percentile: the sample is real (`data/percentile-sample.json`, method `coingecko-wallet-trades-v1`, 59 wallets after the D-036 dust rule, `44afe31`) but below the 100-wallet minimum, so the slide is hidden by design and no rank is claimed (README.md:168-181). Production report for the mihao wallet has no percentile section (read-only GET 2026-12-03). A placeholder never ships. Open: the top-up to 100 wallets is cube's call (`docs/WAITING-ON-CUBE.md`, Data); otherwise the slide stays out of the submission [PLAN §4.6, D-010, D-012, D-036].
+- [~] Every number has a provenance drawer entry: endpoint, cost-basis method, window [CLAUDE, PLAN §2.3]. Drawer on every slide is asserted (`tests/components/slides/deck.test.tsx:16`, `components/slides/ProvenanceDrawer.tsx`); per-number coverage not checked in a browser (`final-scan`).
+- [~] Degraded states are honest: truncated history ("January 1 to November 13" seen on the baked 5FZf deck, 2026-12-03), (the no-Helius fallback banner is dropped, D-019 `536690c`),
+      "no price history" labels, breaker "daily limit reached" (seen and screenshotted at 375, `docs/research/breaker-tripped.md`), "sharing is off" (`lib/slides/copy.ts`, code and tests only) [PLAN §3, §11]. Open: no-price-history and sharing-off not seen in a browser.
 - [x] Share page unfurls with OG and Twitter tags; the card is 1200x630 [D-012] (D). Checked 2026-12-02 by GET on production share `/s/oqIyyyb87kwM`: `og:*` and `twitter:*` tags present, `og:image:width` 1200, height 630, `opengraph-image` and `twitter-image` return 200 `image/png`, 1200 x 630.
-- [ ] 3 to 4 baked demo reports (3 baked, `fixtures/report/`) load instantly and keep working when the breaker has tripped [D-011] (A). Open: the three load (`GET /api/report/<wallet>` on production, `status: done`, cached, about 0.3 s each, 2026-12-02), but the breaker-tripped path is covered by code only and was never exercised live.
-- [ ] Dead-simple first run: a judge cloning the repo runs `cp .env.example .env` and sees the three baked
+- [x] 3 baked demo reports (`fixtures/report/`, the box said 3 to 4) load instantly and keep working when the breaker has tripped [D-011] (A). Proof: local production build with both daily budgets at 0 and no `.env`: all three answer `GET /api/report/<wallet>` 200 `done`, `POST /start` 202, page renders; a valid other address gets 429 `BUDGET_EXHAUSTED` and the "We hit today's data limit" page, zero provider calls (`docs/research/breaker-tripped.md`, 2026-12-03). Production GETs for the three: 200 on 2026-12-03.
+- [~] Dead-simple first run: a judge cloning the repo runs `cp .env.example .env` and sees the three baked
       wallets with no keys; any new wallet needs both `COINGECKO_API_KEY` and `HELIUS_API_KEY`, and a missing key
-      shows a clear "key is missing" state (Helius is required, D-019, D-035; Redis optional) [PLAN §5.4] (H, G).
+      shows a clear "key is missing" state (Helius is required, D-019, D-035; Redis optional) [PLAN §5.4] (H, G). Clean-clone run `docs/research/first-run.md` (`57ccb50`), then D-035 `688271e`; re-run on the submitted commit.
 
 Attribution and honesty
-- [~] "Data by CoinGecko" is rendered wherever CoinGecko data appears: every slide, the share card, the
-      OG image, the share page, README and footer [CLAUDE, PLAN §5.5, §2.9]. A test asserts it.
-      The wording is settled by D-015: "Powered by CoinGecko API" plus the linked logo, one constant in
-      `lib/content/attribution.ts` (`678b9db`, `docs/research/attribution-and-submission.md`). Re-check
-      after the re-skin (`style-tokens`) (H, D, F).
-- [ ] No fabricated results: demo reports come from `pnpm demo:bake` on real data, regenerated at the
-      freeze (two baked on live data, `7c25d6a`); the sampler writes only what the API returned [PLAN §5.7c, §4.5] (A, K).
-- [ ] No secrets: `git log -p` and the tree contain no key (secret scan on the final commit; history scan before public done, `6830b12`, security review `c260316`, fixes `a78ae05`); `.env` ignored; `.env.example` names only (G, J).
-- [~] "Data" uses are justified in `docs/research/why-both.md` v3 with real-run numbers [VIS, D-002] (H). v3 landed `3d5adb7`; live-run figures in progress (`why-both-live`).
-- [ ] The README states the stack and that the work is new from Dec 1 [D-001, LIST].
+- [~] "Powered by CoinGecko API" with the linked CoinGecko logo is rendered wherever CoinGecko data appears: every slide, the share card,
+      the OG image, the share page, README and footer [CLAUDE, PLAN §5.5, §2.9]. The wording is settled by D-015 (not "Data by
+      CoinGecko"): one constant in `lib/content/attribution.ts` (`678b9db`, `docs/research/attribution-and-submission.md`, README.md:246-252).
+      A test asserts it on every slide (`tests/components/slides/deck.test.tsx:16`, `tests/components/coingecko-mark.test.tsx`). Seen 2026-12-03 on
+      slide 1 of the three baked wallets and on the limit state (`docs/research/breaker-tripped.md`). Open: card, OG image and share page walk on the submitted commit (H, D, F).
+- [~] No fabricated results: demo reports come from `pnpm demo:bake` on real data (fixtures last changed `2c81513`); the sampler writes only what the API returned [PLAN §5.7c, §4.5] (A, K). Open: re-bake at the Dec 11 freeze, then re-check.
+- [~] No secrets: `.env` ignored; `.env.example` names only (G, J). History scan before public `6830b12`, final scan record `docs/research/secret-scan-final.md`, clean on `51f0d91` per `gates-log.md`. Not re-run here (the script reads key values from `.env`, off limits for this lane). Re-run on the submitted commit.
+- [~] "Data" uses are justified in `docs/research/why-both.md` v3 with real-run numbers [VIS, D-002] (H). v3 `3d5adb7`, live-run figures `c91c77e`, per-stage counts `f04473b`; sampler figures not re-verified by this lane.
+- [~] The README states the stack and that the work is new from Dec 1 [D-001, LIST]. Stack stated (`README.md:17`); a "new from Dec 1" line was not found in the current README (grep 2026-12-03 at `00b8ff5`): `docs-claims` or cube's call.
 
 Quality gates (on the final commit, each reported with `pwd` and branch of the same command)
-- [ ] `pnpm typecheck` exit 0.
+- [ ] `pnpm typecheck` exit 0. Open: re-run on the submitted commit (last logged exit 0 at `8f54bc2`, `docs/research/gates-log.md`).
 - [ ] `pnpm test` exit 0, with per-suite count diff against the Dec 1 baseline (51 tests scaffold, 59
-      after wallet connect) showing no suite lost tests.
-- [ ] `pnpm lint` exit 0.
+      after wallet connect) showing no suite lost tests. Open: re-run on the submitted commit (last logged 119 files, 1210 passed, 2 expected failures at `8f54bc2`; no file lost tests).
+- [ ] `pnpm lint` exit 0. Open: re-run on the submitted commit (last logged exit 0 at `8f54bc2`).
 - [x] `pnpm build` exit 0. Checked 2026-12-02 in `/Users/cube/casa/solana-wrapped`, branch `main` at `8199f36` plus uncommitted changes from other lanes, under `lockf`: exit 0 (and `judge-first-run` got exit 0 in a clean clone at `57ccb50`).
-- [ ] `pnpm smoke` with `SMOKE_LIVE=1` passes on 3 wallets including cube's own (two baked wallets done, `7c25d6a`).
-- [~] Production smoke against the Vercel URL: paste, step loop, report, share, OG fetch. First run 8 of 8 (`8c8cdbc`, `scripts/smoke-prod.ts`); re-run after the security redeploy in progress (`deploy-env`).
-- [~] The README run-through succeeds from a clean clone, by an agent that has not seen the repo (H, G). README claims checked against the code `28f5774`; judge walk-through in progress (`judge-review`).
+- [ ] `pnpm smoke` with `SMOKE_LIVE=1` passes on 3 wallets including cube's own (two baked wallets done, `7c25d6a`). Open: cube (own wallet, spends credits).
+- [~] Production smoke against the Vercel URL: paste, step loop, report, share, OG fetch (`scripts/smoke-prod.ts`; logged 10/10 on `51f0d91` in `docs/research/gates-log.md`, not re-run by this lane: it would start jobs). Re-run on the submitted commit.
+- [~] The README run-through succeeds from a clean clone, by an agent that has not seen the repo (H, G). `judge-first-run` did it at `57ccb50` (`docs/research/first-run.md`); the README was rewritten since (`e9df1eb`, `586d680`). Re-run on the submitted commit.
 
 ## 2. Workstreams
 
