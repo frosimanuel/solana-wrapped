@@ -1,6 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import "./card-motion.css";
+import { useScreenActive, useSettled } from "@/components/stage/use-settle";
+import { BEATS, EASE } from "@/lib/motion/beats";
+import { atStyle } from "@/lib/motion/delays";
 import { cn } from "@/lib/utils";
 
 export interface EndRowProps {
@@ -12,10 +16,22 @@ const navWord =
   "text-label font-semibold tracking-[0.08em] uppercase underline-offset-4 hover:underline disabled:text-text-2 disabled:no-underline disabled:opacity-40";
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-/** The last slide's way forward: Watch again, Try another wallet (lane 30, lane 31). Moved out of StoryShell unchanged. */
+/**
+ * The last slide's way forward: Watch again, Try another wallet (lane 30, lane 31). It stages in at 2,200 ms for
+ * 200 ms (motion.md section 6, slide 7) and is final when the screen is settled. Both actions stay real buttons and
+ * links the whole time, so a keyboard user never waits for the fade.
+ */
 export function EndRow({ onWatchAgain, watchAgainRef }: EndRowProps): React.JSX.Element {
+  const isSettled = useSettled();
+  const isActive = useScreenActive();
   return (
-    <div data-testid="end-actions" className="flex items-center justify-between gap-6 border-t border-line">
+    <div
+      data-testid="end-actions"
+      data-run={isActive ? "true" : "false"}
+      data-settled={isSettled ? "true" : "false"}
+      className="card-stage flex items-center justify-between gap-6 border-t border-line"
+      style={{ ...atStyle(BEATS.card.endRowStartMs, BEATS.card.endRowFadeMs), "--card-ease": EASE.out } as React.CSSProperties}
+    >
       <button
         ref={watchAgainRef}
         type="button"

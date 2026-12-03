@@ -1,0 +1,86 @@
+import type { CardLine, CardModel } from "@/lib/card/model";
+import { BEATS } from "@/lib/motion/beats";
+import { atStyle } from "@/lib/motion/delays";
+
+/**
+ * The face is 4:5 and as tall as the screen allows: motion.md section 6, slide 7. 262 = header 48 + Share 56 + footer
+ * with the end row 97 + gaps 61. At 812 tall it is 409 (327 wide), at 667 it is 405. Share stays above the fold.
+ */
+const FACE_MAX_PX = 409;
+const FACE_CHROME_PX = 262;
+const FACE_HEIGHT = `min(${FACE_MAX_PX}px, calc(100dvh - ${FACE_CHROME_PX}px))`;
+
+/** The box the face lives in. The turn wrapper takes it, the face fills it, so the turn rotates a box of the final size. */
+export const CARD_FACE_BOX = { aspectRatio: "4 / 5", height: FACE_HEIGHT, maxWidth: "100%" } as const satisfies React.CSSProperties;
+
+/** The share image sets the hero by length (lib/card/render.tsx `heroSize`); here the same ladder on the type scale. */
+function headlineClass(text: string): string {
+  if (text.length <= 5) return "text-display";
+  if (text.length <= 10) return "text-headline";
+  return "text-body";
+}
+
+function tokensText(model: CardModel): string | null {
+  if (model.tokens.length === 0 && model.tokensLabel === null) return null;
+  const names = model.tokens.join(", ");
+  if (model.tokensLabel === null) return names;
+  if (names === "") return model.tokensLabel;
+  return `${model.tokensLabel}: ${names}`;
+}
+
+function Line({ line }: { readonly line: CardLine }): React.JSX.Element {
+  return <li className="border-t border-line py-2 text-meta font-semibold">{line.text}</li>;
+}
+
+/**
+ * A DOM render of the card model (`lib/card/model.ts`): the same headline, sentence, lines, tokens, period, handle and
+ * attribution that `lib/card/render.tsx` draws into the share image, laid out for the phone. The one accent block sits
+ * above the figure, as on the image. Flat ink, radius 0, no gradient, no shadow.
+ */
+export function CardFace({ model }: { readonly model: CardModel }): React.JSX.Element {
+  const hasMoment = model.bestMoment !== null;
+  const tokens = tokensText(model);
+  const kicker = model.handle === "" ? "Solana Wrapped" : `Solana Wrapped / ${model.handle}`;
+  return (
+    <section
+      aria-label="Your card"
+      className="flex h-full w-full flex-col overflow-hidden border border-line bg-bg px-5 py-4 text-text"
+    >
+      <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2 text-label font-semibold tracking-[0.08em] uppercase">
+        <span>{kicker}</span>
+        <span className="text-right">{model.period}</span>
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col justify-center gap-3">
+        <div aria-hidden="true" className="h-1.5 w-12 bg-accent" />
+        <p
+          data-testid="card-face-headline"
+          className={`${headlineClass(model.headline)} font-extrabold whitespace-nowrap tabular-nums`}
+        >
+          {model.headline}
+        </p>
+        <p
+          data-testid="card-face-label"
+          data-m="fade"
+          style={atStyle(BEATS.card.labelStartMs, BEATS.card.labelFadeMs)}
+          className="text-body leading-[1.25]"
+        >
+          {model.label}
+        </p>
+        {hasMoment ? <p className="text-meta">{model.bestMoment}</p> : null}
+        {model.lines.length === 0 ? null : (
+          <ul className="flex flex-col">
+            {model.lines.slice(0, hasMoment ? 1 : 2).map((line) => (
+              <Line key={line.text} line={line} />
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1 border-t border-line pt-2 text-label font-semibold">
+        {tokens === null ? null : <p className="tracking-[0.08em] uppercase">{tokens}</p>}
+        <p>{model.attribution}</p>
+      </div>
+    </section>
+  );
+}

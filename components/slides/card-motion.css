@@ -1,0 +1,109 @@
+/*
+ * The card turn, the Share row and the end row (docs/design/motion.md 4.4 and section 6, slide 7 and the share page).
+ * Plain CSS, no JS library (D-042). Every time and curve arrives as a custom property that a component set from
+ * lib/motion/beats.ts: this file holds no duration, no delay and no curve. Only transform and opacity animate.
+ *
+ * Attributes (set by TurnReveal, ShareReveal, EndRow):
+ *   data-run="false"      the screen is not live yet (still wiping in) or the page waits for its image: hold at frame 0
+ *   data-settled="true"   a tap, a seen screen or reduced motion: the final frame at once
+ */
+
+@keyframes card-turn-edge {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(90deg); }
+}
+
+@keyframes card-turn-face {
+  from { transform: rotateY(90deg); }
+  to { transform: rotateY(180deg); }
+}
+
+@keyframes card-face-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes card-stage-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* The perspective sits on the static parent; only the inner card turns. */
+.turn-reveal {
+  perspective: 1200px;
+}
+
+.turn-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  /* Two segments on one property: the second has no backwards fill, so it never overrides the first before it starts. */
+  animation:
+    card-turn-edge var(--turn-edge) var(--turn-ease-edge) var(--turn-edge-d) both,
+    card-turn-face var(--turn-face) var(--turn-ease-face) var(--turn-face-d) forwards;
+}
+
+.turn-back,
+.turn-face {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.turn-face {
+  transform: rotateY(180deg);
+  animation: card-face-fade var(--turn-fade) linear var(--turn-face-d) both;
+}
+
+.card-stage {
+  animation: card-stage-in var(--dur) var(--card-ease) calc(var(--d) * 1ms) both;
+}
+
+.turn-reveal[data-run="false"] .turn-card,
+.turn-reveal[data-run="false"] .turn-face,
+.turn-reveal[data-run="false"] [data-m],
+.card-stage[data-run="false"] {
+  animation-play-state: paused;
+}
+
+.turn-reveal[data-settled="true"] .turn-card {
+  animation: none;
+  transform: rotateY(180deg);
+}
+
+.turn-reveal[data-settled="true"] .turn-face,
+.turn-reveal[data-settled="true"] [data-m],
+.card-stage[data-settled="true"] {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+.turn-reveal[data-settled="true"] .turn-face {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn-card {
+    animation: none;
+    transform: rotateY(180deg);
+  }
+
+  .turn-face {
+    animation: none;
+    opacity: 1;
+  }
+
+  .card-stage {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Share page: the actions under the card wait for the image decode with the turn (ShareTurn sets data-state). */
+.share-stage[data-state="wait"] .card-stage {
+  animation-play-state: paused;
+}

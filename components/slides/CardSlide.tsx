@@ -1,16 +1,46 @@
+import { CARD_FACE_BOX, CardFace } from "@/components/slides/CardFace";
 import { HeroNumber } from "@/components/slides/HeroNumber";
 import { ShareActions } from "@/components/slides/ShareActions";
+import { ShareReveal } from "@/components/slides/ShareReveal";
 import { Row, SlideFrame, Spec } from "@/components/slides/SlideFrame";
+import { TurnReveal } from "@/components/slides/TurnReveal";
+import type { CardModel } from "@/lib/card/model";
+import { BEATS } from "@/lib/motion/beats";
 import type { CardSlide as View } from "@/lib/slides/view-model";
 
 export interface CardSlideProps {
   readonly view: View;
   readonly sharingOff?: boolean;
+  /**
+   * The card model the share image is drawn from (`buildCardModel(buildSharePayload(report, 0))`). With it the slide
+   * shows the same card as the image (D-042). Without it the slide keeps its own rows, as before.
+   */
+  readonly model?: CardModel | null;
 }
 
-/** The card slide is inverted (ink, paper type). Its one accent block is the moment sentence, as on the shared image. */
-export function CardSlide({ view, sharingOff = false }: CardSlideProps): React.JSX.Element {
+const TURN_TIMING = {
+  edgeStartMs: BEATS.card.edgeStartMs,
+  edgeMs: BEATS.card.edgeMs,
+  faceStartMs: BEATS.card.faceStartMs,
+  faceMs: BEATS.card.faceMs,
+  faceFadeMs: BEATS.card.faceFadeMs,
+} as const;
+
+/** The card slide is inverted (ink, paper type). Its one accent block is the one above the figure, as on the shared image. */
+export function CardSlide({ view, sharingOff = false, model = null }: CardSlideProps): React.JSX.Element {
   const d = view.data;
+  if (d && model !== null) {
+    return (
+      <SlideFrame view={view}>
+        <TurnReveal timing={TURN_TIMING} className="self-start" style={CARD_FACE_BOX}>
+          <CardFace model={model} />
+        </TurnReveal>
+        <ShareReveal>
+          <ShareActions initiallyOff={sharingOff} />
+        </ShareReveal>
+      </SlideFrame>
+    );
+  }
   return (
     <SlideFrame view={view}>
       {d ? (

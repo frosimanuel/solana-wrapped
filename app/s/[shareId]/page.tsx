@@ -7,6 +7,9 @@ import { Nav, NavItem, NavLink, NavList } from "@/components/ui/nav";
 import { loadSharePayload } from "@/lib/card/load";
 import { buildCardModel, type CardModel } from "@/lib/card/model";
 import { retentionCopy } from "@/lib/card/retention";
+import { ShareTurn } from "@/components/slides/ShareTurn";
+import { BEATS, EASE } from "@/lib/motion/beats";
+import { atStyle } from "@/lib/motion/delays";
 import { fontVariables } from "@/lib/slides/fonts";
 import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 
@@ -49,7 +52,7 @@ export default async function SharePage({ params }: PageProps): Promise<React.JS
   const imageSrc = `/s/${encodeURIComponent(shareId)}/opengraph-image`;
 
   return (
-    <main id="main" className={`${fontVariables} mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-12 px-6 py-8 font-sans md:px-12`}>
+    <main id="main" className={`${fontVariables} mx-auto flex w-full max-w-[640px] lg:max-w-[960px] flex-1 flex-col gap-12 px-6 py-8 font-sans md:px-12`}>
       <Nav aria-label="Solana Wrapped">
         <NavList>
           <NavItem>
@@ -65,19 +68,22 @@ export default async function SharePage({ params }: PageProps): Promise<React.JS
         <p className="text-body">{EXPLAINER}</p>
       </div>
 
-      {/* eslint-disable-next-line @next/next/no-img-element -- dynamic og route, next/image adds nothing */}
-      <img src={imageSrc} alt={model.alt} width={1200} height={630} className="h-auto w-full" />
-
-      <div className="flex flex-col gap-6">
-        <p className="text-body">{OWN_COPY}</p>
-        <Button asChild className="w-fit">
-          <Link href="/">Make yours</Link>
-        </Button>
-        <Button asChild variant="link" size="default" className="w-fit">
-          <Link href={EXAMPLE_WALLET_HREF}>See a demo</Link>
-        </Button>
-        <p className="max-w-[56ch] text-meta text-ink-2">{retentionCopy()}</p>
-      </div>
+      <ShareTurn src={imageSrc} alt={model.alt}>
+        <div className="flex flex-col gap-6">
+          <p className="text-body">{OWN_COPY}</p>
+          <div className="card-stage w-fit" style={{ ...atStyle(BEATS.share.makeYoursStartMs, BEATS.share.fadeMs), "--card-ease": EASE.out } as React.CSSProperties}>
+            <Button asChild className="w-fit">
+              <Link href="/">Make yours</Link>
+            </Button>
+          </div>
+          <div className="card-stage w-fit" style={{ ...atStyle(BEATS.share.demoStartMs, BEATS.share.fadeMs), "--card-ease": EASE.out } as React.CSSProperties}>
+            <Button asChild variant="link" size="default" className="w-fit">
+              <Link href={EXAMPLE_WALLET_HREF}>See a demo</Link>
+            </Button>
+          </div>
+          <p className="max-w-[56ch] text-meta text-ink-2">{retentionCopy()}</p>
+        </div>
+      </ShareTurn>
 
       <footer className="mt-auto">
         <Attribution />

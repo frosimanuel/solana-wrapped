@@ -73,7 +73,7 @@ describe("the answer to a tap on Share is brought into view", () => {
   // jsdom has no layout and no scrollIntoView, so the test pins the call: the card slide scrolls at 375x812 and the
   // status line used to land under the footer (video rehearsal, problem 1).
   const original = Object.getOwnPropertyDescriptor(Element.prototype, "scrollIntoView");
-  const scrollIntoView = vi.fn(function (this: Element, _options?: ScrollIntoViewOptions): string {
+  const scrollIntoView = vi.fn(function (this: Element): string {
     return this.textContent ?? "";
   });
 

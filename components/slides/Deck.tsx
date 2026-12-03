@@ -9,6 +9,7 @@ import { StoryShell, type Mood, type StorySlide } from "@/components/slides/Stor
 import { TotalsSlide } from "@/components/slides/TotalsSlide";
 import { TradesSlide } from "@/components/slides/TradesSlide";
 import { WhatIfSlide } from "@/components/slides/WhatIfSlide";
+import type { CardModel } from "@/lib/card/model";
 import type { Banners, SlideView, SlideViewModel } from "@/lib/slides/view-model";
 
 function moodFor(view: SlideView): Mood {
@@ -22,7 +23,7 @@ function moodFor(view: SlideView): Mood {
   return "neutral";
 }
 
-function renderSlide(view: SlideView, sharingOff: boolean, banners: Banners): React.ReactNode {
+function renderSlide(view: SlideView, sharingOff: boolean, banners: Banners, cardModel: CardModel | null): React.ReactNode {
   switch (view.key) {
     case "intro":
       return <IntroSlide view={view} />;
@@ -37,7 +38,7 @@ function renderSlide(view: SlideView, sharingOff: boolean, banners: Banners): Re
     case "percentile":
       return <PercentileSlide view={view} />;
     case "card":
-      return <CardSlide view={view} sharingOff={sharingOff} />;
+      return <CardSlide view={view} sharingOff={sharingOff} model={cardModel} />;
   }
 }
 
@@ -45,9 +46,11 @@ export interface DeckProps {
   readonly model: SlideViewModel;
   /** Resolves the job id for the share call. Leave out in demo mode: there is no job, so no Share button. */
   readonly getJobId?: GetJobId;
+  /** The model the share image is drawn from. With it the card slide shows that card (D-042). */
+  readonly cardModel?: CardModel | null;
 }
 
-export function Deck({ model, getJobId }: DeckProps): React.JSX.Element {
+export function Deck({ model, getJobId, cardModel = null }: DeckProps): React.JSX.Element {
   const { banners } = model;
   const slides: StorySlide[] = model.slides.map((view) => {
     return {
@@ -56,7 +59,7 @@ export function Deck({ model, getJobId }: DeckProps): React.JSX.Element {
       mood: moodFor(view),
       inverted: view.key === "graveyard" || view.key === "card",
       provenance: view.provenance,
-      children: renderSlide(view, banners.sharingOff, banners),
+      children: renderSlide(view, banners.sharingOff, banners, cardModel),
     };
   });
   const shell = <StoryShell slides={slides} />;
