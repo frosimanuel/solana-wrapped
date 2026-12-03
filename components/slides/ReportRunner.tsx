@@ -8,21 +8,36 @@ import { Deck } from "@/components/slides/Deck";
 import { effectiveRetryAfter, ErrorState, isLongRateLimit, LoadingState, StateScreen, type LoadingCounts } from "@/components/slides/states";
 import { ConnectChip } from "@/components/wallet/ConnectChip";
 import { cardModelForReport } from "@/lib/card/slide-model";
+import { MIN_SAMPLE_SIZE } from "@/lib/report/percentile/constants";
 import type { Report } from "@/lib/report/types";
-import type { ErrorCase } from "@/lib/slides/copy";
+import { LOADING_LINES, type ErrorCase } from "@/lib/slides/copy";
 import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 import { runReportJob, type PollProgress } from "@/lib/slides/report-client";
 import { toSlideViewModel } from "@/lib/slides/view-model";
 
-/** Which of the five loading lines a pipeline stage belongs to (docs/content/slides-copy.md, loading screen). */
-const STAGE_LINE: Readonly<Record<string, number>> = {
-  classify: 0,
-  "fetch-events": 0,
-  normalize: 1,
-  price: 1,
-  metrics: 2,
-  render: 4,
-};
+/** Index of the loading line whose text matches. Lines are found by wording, so dropping or reordering one cannot leave a stage pointing past the end. */
+function lineIndex(pattern: RegExp): number | undefined {
+  const found = LOADING_LINES.findIndex((text) => pattern.test(text));
+  return found === -1 ? undefined : found;
+}
+
+const LINE_READ = lineIndex(/^Reading your transactions/);
+const LINE_PRICE = lineIndex(/^Pricing/);
+const LINE_SURVIVE = lineIndex(/survived/);
+const LINE_COMPARE = lineIndex(/^Comparing you/);
+const LINE_WRITE = lineIndex(/^Writing your punchlines/);
+
+/**
+ * Which loading line a pipeline stage belongs to (docs/content/slides-copy.md, loading screen). `metrics` is the
+ * stage that checks survivors and compares against the sample, so with a real sample it shows the compare line.
+ */
+function lineForStage(stage: string, hasRealSample: boolean): number | undefined {
+  if (stage === "classify" || stage === "fetch-events") return LINE_READ;
+  if (stage === "normalize" || stage === "price") return LINE_PRICE;
+  if (stage === "metrics") return hasRealSample ? (LINE_COMPARE ?? LINE_SURVIVE) : LINE_SURVIVE;
+  if (stage === "render") return LINE_WRITE;
+  return undefined;
+}
 
 type Phase =
   | { readonly kind: "loading"; readonly counts: LoadingCounts; readonly activeLine: number | undefined; readonly percent: number | undefined; readonly slow: boolean }
@@ -31,8 +46,8 @@ type Phase =
 
 const INITIAL: Phase = { kind: "loading", counts: {}, activeLine: undefined, percent: undefined, slow: false };
 
-function toLoading(p: PollProgress): Phase {
-  const activeLine = p.current === null ? undefined : STAGE_LINE[p.current];
+function toLoading(p: PollProgress, hasRealSample: boolean): Phase {
+  const activeLine = p.current === null ? undefined : lineForStage(p.current, hasRealSample);
   const percent = p.total > 0 ? Math.round((p.done / p.total) * 100) : undefined;
   return { kind: "loading", counts: p.counts, activeLine, percent, slow: p.slow };
 }
@@ -45,6 +60,7 @@ export interface ReportRunnerProps {
 
 export function ReportRunner({ address, sampleWallets }: ReportRunnerProps): React.JSX.Element {
   const router = useRouter();
+  const hasRealSample = sampleWallets !== undefined && sampleWallets >= MIN_SAMPLE_SIZE;
   const [phase, setPhase] = useState<Phase>(INITIAL);
   const jobIdRef = useRef<string | null>(null);
   const resumeRef = useRef<string | undefined>(undefined);
@@ -62,7 +78,7 @@ export function ReportRunner({ address, sampleWallets }: ReportRunnerProps): Rea
         onProgress: (progress) => {
           if (controller.signal.aborted) return;
           jobIdRef.current = progress.jobId;
-          setPhase(toLoading(progress));
+          setPhase(toLoading(progress, hasRealSample));
         },
       }).then((outcome) => {
         if (controller.signal.aborted || outcome.kind === "aborted") return;
@@ -81,7 +97,7 @@ export function ReportRunner({ address, sampleWallets }: ReportRunnerProps): Rea
         setPhase({ kind: "error", error: outcome.error, retryAfterSeconds: outcome.retryAfterSeconds });
       });
     },
-    [address],
+    [address, hasRealSample],
   );
 
   useEffect(() => {

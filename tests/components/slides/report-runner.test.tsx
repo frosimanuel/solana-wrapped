@@ -40,13 +40,27 @@ describe("ReportRunner", () => {
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain("found 321 so far"));
   });
 
-  it("shows the comparison line with the real sample size, and leaves it out when none is given", async () => {
-    runReportJob.mockImplementation(async () => new Promise<PollOutcome>(() => {}));
-    const { unmount } = render(<ReportRunner address={ADDRESS} sampleWallets={300} />);
+  function runUntilMetrics(): void {
+    runReportJob.mockImplementation(async ({ onProgress }) => {
+      onProgress?.({ jobId: "j", current: "metrics", done: 4, total: 6, counts: {}, slow: false });
+      return new Promise<PollOutcome>(() => {});
+    });
+  }
+
+  it("shows the comparison line with the real sample size when the compare stage runs", async () => {
+    runUntilMetrics();
+    render(<ReportRunner address={ADDRESS} sampleWallets={300} />);
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Comparing you with 300 wallets"));
+  });
+
+  it("never shows the comparison line below 100 wallets, or without a sample", async () => {
+    runUntilMetrics();
+    const { unmount } = render(<ReportRunner address={ADDRESS} sampleWallets={99} />);
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("survived"));
+    expect(screen.getByRole("status").textContent).not.toContain("Comparing you");
     unmount();
     render(<ReportRunner address={ADDRESS} />);
-    await waitFor(() => expect(screen.getByRole("status")).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("survived"));
     expect(screen.getByRole("status").textContent).not.toContain("Comparing you");
   });
 

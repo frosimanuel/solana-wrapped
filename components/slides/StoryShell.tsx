@@ -56,6 +56,7 @@ function focusHeading(root: HTMLElement | null): void {
   const heading = root?.querySelector<HTMLElement>("h1, h2");
   if (heading === undefined || heading === null) return;
   heading.setAttribute("tabindex", "-1");
+  heading.style.outline = "none";
   heading.focus({ preventScroll: true });
 }
 
@@ -352,7 +353,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
             aria-hidden="true"
             data-testid="more-cue"
             data-visible={moreVisible ? "true" : "false"}
-            className="pointer-events-none absolute inset-x-0 bottom-1 z-10 text-center text-label font-semibold tracking-[0.08em] text-text-2 uppercase opacity-0 transition-opacity duration-150 data-[visible=true]:opacity-100"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-background py-1 text-center text-label font-semibold tracking-[0.08em] text-text-2 uppercase opacity-0 transition-opacity duration-150 data-[visible=true]:opacity-100"
           >
             More
           </span>
