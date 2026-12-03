@@ -64,7 +64,7 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 8 | `readme-screens` | done, `e9df1eb` + `586d680` + `a8e854c` (live) | sonnet |
 | 9 | `freeze-review` | done, `f7bddf3` (`docs/research/freeze-review.md`; must-fix list drives lanes 22 to 25) | opus |
 | 10 | `video-rehearsal` | done, `c8ee022` + `7cb43d3` (live; the share problem it found is fixed in `4c5e213`) | sonnet |
-| 11 | `video-record` | running from `51f0d91` (captions-only cut) | sonnet |
+| 11 | `video-record` | done `c6b791a`: 144 s 1080p captions-only cut of `51f0d91`, every number checked against `/api/report`; kept as a fallback, re-shot after v2 (file gitignored) | sonnet |
 | 12 | `final-scan` | pre-scan done, `00378f9` (clean); again on the commit that will be submitted | sonnet |
 | 13 | `whatif-hierarchy` | done, `ab5cc37` | sonnet |
 | 14 | `deck-type-scale` | done, `1cec598` (live) | sonnet |
@@ -81,9 +81,11 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 25 | `docs-claims` | done, live; `74f3d05` + `8978e6b` (call counts, SOL figure and 34 of 49 re-checked by the orchestrator) | sonnet |
 | 26 | `finish-map-closeout` | done `7df037e` (+ orchestrator fix `e0aee0a`): breaker tripped at budget 0, three baked wallets 200, other address 429 and the limit page, zero provider calls (`docs/research/breaker-tripped.md`) | sonnet |
 | 27 | `fk42-recheck` | done `81f574c`: engine shows PUMPCHAN sold 11-26, 16.4x ($2,941) and 14.4x ($736) same token and day; reads as a person (21 swaps, 5 days, 0 sub-minute round trips); thin report next to mihao (`docs/research/fk42-recheck.md`) | sonnet |
-| 28 | `wrapped-study` | first pass done `99c7270` (no media); second pass running: frame-by-frame timings from the article's clips (D-039) | sonnet |
-| 29 | `full-pass` | running from `bba01bb` (every screen on production, baked wallets only, ranked weak points) | sonnet |
-| 30 | `end-and-mark` | done `f771e0b`, re-checked (gates on `99c7270`, RED on `6de2e71` components); local only | sonnet |
+| 28 | `wrapped-study` | done `99c7270` + `5c085b7`: per-clip timelines, nine timed patterns, a mimic map per screen; orchestrator spot-checked g-1 against the frames (zero to 240 ms, lands 1,760 ms) | sonnet |
+| 29 | `full-pass` | done `9394a37`: ten ranked findings (`docs/research/full-pass-2026-12-03.md`); small ones go to lane 31, the rest to the v2 spec | sonnet |
+| 30 | `end-and-mark` | done `f771e0b`, re-checked (gates on `99c7270`, RED on `6de2e71` components); live at `9394a37` | sonnet |
+| 31 | `audit-small-fixes` | running: lane 29 findings 6 to 10, focus on "Try another wallet", stale plate wording | sonnet |
+| 32 | `motion-spec-v2` | running: `docs/design/motion.md` v2 from lanes 28 and 29, D-038 to D-040, with an implementation split by file | sonnet |
 
 ---
 

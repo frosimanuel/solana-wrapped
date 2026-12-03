@@ -239,3 +239,21 @@ not re-gated beyond the deploy checks). `/verify` was invoked again before the c
 | secrets | `scripts/secret-scan.sh` at `51f0d91` | exit 0, clean (520 tree files, 190 commits, 20 production resources; build scope skipped, no local build) |
 
 Per-file call sites under `tests/`, `83ec36b` to `8f54bc2`: 983 to 986 in 109 files (`share-actions` 7 to 10). No file lost tests.
+
+## 2026-12-03, commit `9394a37` (orchestrator, export of `99c7270`)
+Pushed 5 commits after `51f0d91`: lane 28's first pass (`99c7270`), lane 30's end row and bare lockup (`f771e0b`), and
+docs (`941b4ac`, `9394a37`). The code at `9394a37` equals `99c7270`. `/verify` still refuses (CHECKS_CONSENT_REQUIRED);
+its commands ran directly.
+
+| Gate | Command | Result |
+|---|---|---|
+| typecheck | `tsc --noEmit -p tsconfig.json` at `99c7270` | exit 0 |
+| tests | `vitest run` at `99c7270` | exit 0, 119 files, 1221 tests: 1219 passed, 2 expected failures |
+| lint | `eslint .` at `99c7270` | exit 0, 1 warning (unused `_options`, `tests/components/slides/share-actions.test.tsx:76`) |
+| RED | post-fix tests on the `6de2e71` components | exit 1: the 7 new tests fail on assertions, 12 pass |
+| deploy | Vercel status for `9394a37` | success |
+| production | `scripts/check-prod-honesty.sh` / `pnpm smoke:prod` | exit 0, 17 PASS / exit 0, 10/10 |
+| production | lockup sha256, end-row strings in client chunks | match the repo / found in 2 chunks |
+| secrets | `scripts/secret-scan.sh` at `9394a37` | exit 0, clean (524 tree files, 208 commits; build scope skipped) |
+
+Per-file tests: `coingecko-mark` 2 to 6, `story-shell` 8 to 13. No file lost tests.

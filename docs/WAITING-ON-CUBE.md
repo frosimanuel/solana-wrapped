@@ -59,6 +59,15 @@ Ready when: the six-slide deck is on production (slide-model-7 plus the deck vis
       Q6 no "Skip to end" control.
 - [ ] Open the Earn submit form once (login) and paste the real field names and limits into
       `docs/plans/submission.md` section 1.
+- [ ] v2 motion defaults (D-040, from lane 28's open questions). These apply unless you say otherwise:
+  - The reader drives the story; no Autoplay switch.
+  - No guess-before-reveal on What if.
+  - No sound.
+  - The `motion` library (~34 KB gz) on the report route, for the wipe and the count.
+  - The reduce-motion toggle is remembered in the browser.
+  - Finger-follow drag waits for a second pass.
+  - Desktop gets a centered stage.
+  Flip any of them with one line.
 
 ## Real-phone checks
 Ready when: the next push is live on https://solana-wrapped-rosy.vercel.app (wallet flow landed in `3eab028`).

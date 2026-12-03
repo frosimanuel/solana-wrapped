@@ -532,6 +532,33 @@ so mimicking applies to how things move, not to how they are painted.
 word "Spotify" in product copy or the README; gradients, blur, glow or shadows to imitate the reference's rendering;
 a count-up that stops anywhere but the true value.
 
+## D-040 · 2026-12-03 · v2 motion defaults: the reader drives, `motion` for the wipe and the count, a centered stage on desktop
+**Decision.** The orchestrator answers lane 28's open questions (`docs/research/wrapped-motion-study.md` section 7) with
+defaults. Each one is parked in `docs/WAITING-ON-CUBE.md` so cube can flip it.
+- **Pacing.** The reader drives with tap, swipe and keys. There is no auto-advance and no Autoplay switch in the first
+  pass.
+- **What if.** No guess-before-reveal in the first pass.
+- **Sound.** None.
+- **Library.** `motion`, at an exact pinned version checked against the registry, with LazyMotion and domAnimation and
+  `MotionConfig reducedMotion="user"`. It loads on the report and share routes only and drives two things: the wipe
+  between screens and the count to value. Everything else is CSS on transform and opacity.
+- **Reduce motion.** The OS setting always wins. An in-app toggle is stored in `localStorage` inside try/catch, and the
+  page works without it.
+- **Finger-follow drag.** Second pass, only after the first pass clears the screenshot loop and the frame check.
+- **Desktop stage.** At 1280 the story sits in a centered phone-ratio stage, with the ambient band filling the window
+  behind it. This replaces the 520 px column pinned left (lane 29, finding 2).
+**Why.** Lane 28 measured that the reference is swipe-driven and nothing in it runs on a timer, so tap-through is the
+literal mimic and needs no WCAG timing exception. I spot-checked the g-1 count against the frames: zero holds through
+240 ms, 1 at 280 ms, and it lands on 20 at 1,760 ms. Motion's interruptible tweens and its reduced-motion switch cost
+less build time than hand-rolled Web Animations eight days before freeze. About 34 KB gz after first paint, on the
+report route only, is acceptable. Finger-follow is a guess the clips do not show.
+**Rules out.**
+- Auto-advance by default.
+- A timer that moves a screen while a number is still counting.
+- A second animation library.
+- Canvas or WebGL.
+- Shipping the reference clips or frames.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
