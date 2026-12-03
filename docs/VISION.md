@@ -235,3 +235,14 @@ Context: the screenshots are of production `51f0d91` (the 6tmb...eEJK wallet, 2 
 this input overrides that direction (D-038). The rule against writing "Spotify" in product copy and the README stays:
 the reference is studied for its motion and pacing, not copied (no Spotify art, brand or layouts). The linked article
 returns HTTP 403 to automated fetches; lane 28 looks for other sources.
+
+### 2026-12-03 (about 16:15 UTC) — Take the article's pictures and videos and mimic more
+> take all the pictures and videos from that link and try to really mimick more
+
+Context: "that link" is the Fast Company article from the 16:00 entry. The article page returns HTTP 403 to scripted
+fetches, has no Wayback copy, and the browser extension was not connected. Its full text and media list came from the
+publisher's public co-design RSS feed. The 10 media items (3 stills, 7 animated clips served as mp4, about 1,200
+frames) were downloaded from the publisher's image CDN into the session scratchpad for study only. They are never
+committed, shipped or shown in the product. Read as: mimic the reference's experience closely (motion, timing,
+transitions, pacing, story structure, interaction). The look stays cube's own (style.md), and no reference art, photos,
+logos or brand is used. D-039 records this.

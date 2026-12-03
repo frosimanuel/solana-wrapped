@@ -12,8 +12,18 @@ secret scan clean, build scope not scanned (`docs/research/gates-log.md`).
 **Direction change (D-038, Dec 3 ~16:00 UTC):** cube finds the deck reads like slides and wants an immersive animated
 story; two weak spots (the CoinGecko lockup on a plate looks like a bitmap; no way forward after the last slide).
 `docs/design/motion.md` v1 is superseded by a v2 spec written after lanes 28 and 29 report. The demo video is re-shot after v2.
-**Running:** lane 11 `video-record` (captions-only cut of the current deck, kept as a fallback); 28 `wrapped-study`;
-29 `full-pass`; 30 `end-and-mark`.
+**Mimic more (D-039, Dec 3 ~16:15 UTC):** cube asked to take the article's pictures and videos and mimic more. The 10
+media items (3 stills, 7 clips, about 1,200 frames) came through the publisher's public RSS feed and image CDN into the
+scratchpad, for study only. Lane 28's first pass (`99c7270`) had no media; its second pass times every beat from the
+frames. Count-ups that land on the true value and flat ambient loops are now allowed; the reference's assets stay out.
+**Running:** lane 11 `video-record` (captions-only cut of the current deck, kept as a fallback); 28 `wrapped-study`
+(second pass, frame by frame); 29 `full-pass`.
+**Done, local only:** lane 30 `end-and-mark` (`f771e0b`): "Watch again" and "Try another wallet" on the last slide
+(desktop Next becomes Watch again; a stray tap never loops), and the CoinGecko lockup as the two official files, bare,
+swapped by the dark scope, with sha256 pins. Orchestrator gates on an export of `99c7270`: tsc 0, vitest 119 files /
+1219 passed / 2 expected failures, eslint 0 (1 warning); RED check: the 7 new tests fail against the `6de2e71`
+components and pass after; screenshots at 375 and 1280 viewed. Open: Share sits below the fold at 375 on the card
+slide; stale "paper plate" comments in six docs and components; for the v2 spec.
 **Done, local only:** lane 27 `fk42-recheck` (`81f574c`; 8 CoinGecko and 15 Helius calls; orchestrator re-read the raw
 engine output and recounted 21 swaps over 5 days). Open product question it raised: two missed rows for one token sold
 twice on one day (merge or not), for the v2 spec.

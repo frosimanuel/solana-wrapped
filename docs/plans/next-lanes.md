@@ -81,9 +81,9 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 25 | `docs-claims` | done, live; `74f3d05` + `8978e6b` (call counts, SOL figure and 34 of 49 re-checked by the orchestrator) | sonnet |
 | 26 | `finish-map-closeout` | done `7df037e` (+ orchestrator fix `e0aee0a`): breaker tripped at budget 0, three baked wallets 200, other address 429 and the limit page, zero provider calls (`docs/research/breaker-tripped.md`) | sonnet |
 | 27 | `fk42-recheck` | done `81f574c`: engine shows PUMPCHAN sold 11-26, 16.4x ($2,941) and 14.4x ($736) same token and day; reads as a person (21 swaps, 5 days, 0 sub-minute round trips); thin report next to mihao (`docs/research/fk42-recheck.md`) | sonnet |
-| 28 | `wrapped-study` | running from `bba01bb` (how the reference moves; library pick; per-screen motion proposals; input to the v2 spec, D-038) | sonnet |
+| 28 | `wrapped-study` | first pass done `99c7270` (no media); second pass running: frame-by-frame timings from the article's clips (D-039) | sonnet |
 | 29 | `full-pass` | running from `bba01bb` (every screen on production, baked wallets only, ranked weak points) | sonnet |
-| 30 | `end-and-mark` | running from `bba01bb` (a way forward at the end of the deck; CoinGecko lockup bare on ink) | sonnet |
+| 30 | `end-and-mark` | done `f771e0b`, re-checked (gates on `99c7270`, RED on `6de2e71` components); local only | sonnet |
 
 ---
 

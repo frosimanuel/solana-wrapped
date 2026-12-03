@@ -515,6 +515,23 @@ judge from trying a second wallet.
 **Rules out.** Copying the reference's art, brand, colors or layouts; adding gradients, blur or shadows to get
 "immersion"; any motion that shows a number before it is final or overlaps two different numbers.
 
+## D-039 · 2026-12-03 · Mimic the reference's motion closely; count-ups and ambient loops are allowed; its assets stay out
+**Decision.** Per cube (VISION 2026-12-03 16:15), the v2 experience spec mimics the reference as literally as the
+constraints allow. That covers its motion patterns and their timing, measured from the article's clips frame by frame
+(lane 28, second pass): count-ups that decelerate into the final value, staged reveals (number, then caption, then
+action), objects that enter and morph, portal and wipe hand-offs between screens, card stacks that shuffle, and ambient
+backgrounds that keep moving. It also covers the reference's story structure and interaction. This amends D-038 in two
+places. A hero number may count up from zero, provided it lands on the true value and its sign, unit and attribution are
+on screen from the first frame. A tap jumps to the final value, and reduced motion shows only the final value. Ambient
+looping layers are allowed, flat color only, transform and opacity only, and static under reduced motion. Two different
+numbers still never overlap mid-transition.
+**Why.** cube asked to "really mimic more" after seeing the reference. The motion is what reads as immersive, and the
+clips give real timings instead of guesses. The look is cube's own (the 2026-12-01 front-end method: "the look is mine"),
+so mimicking applies to how things move, not to how they are painted.
+**Rules out.** Shipping or committing any reference media, art, photos, 3D objects, logos, typefaces or palette; the
+word "Spotify" in product copy or the README; gradients, blur, glow or shadows to imitate the reference's rendering;
+a count-up that stops anywhere but the true value.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
