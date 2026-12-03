@@ -9,7 +9,8 @@
  */
 @custom-variant dark (&:is(.dark *));
 
-:root {
+:root,
+.paper {
   --radius: 0;
 
   /* Tokens */

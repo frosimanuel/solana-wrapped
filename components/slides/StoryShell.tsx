@@ -10,6 +10,7 @@ import { Stage } from "@/components/stage/Stage";
 import { useMotionPreference } from "@/components/stage/use-motion-preference";
 import { runWipe, wipeSupported, type WipeDirection, type WipeHandle } from "@/components/stage/wipe";
 import { SHARED, beatsFor } from "@/lib/motion/beats";
+import { cn } from "@/lib/utils";
 import type { ProvenanceView } from "@/lib/slides/view-model";
 
 export type Mood = "neutral" | "gain" | "loss" | "grave";
@@ -257,6 +258,8 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
   const position = `Slide ${index + 1} of ${slides.length}: ${slide.title}`;
   const isLast = index === last && slides.length > 1;
   const motionState = motion.osReduce ? "device" : motion.userOff ? "off" : "on";
+  /** The Stage themes itself from the current slide; the leaving slide keeps its own tokens through the wipe (F3, m7). */
+  const outgoingTheme = outgoing?.slide.inverted === true ? "dark" : "paper";
   const progressStyle = { "--dur": `${SHARED.progressFillMs}ms` } as React.CSSProperties;
 
   const outside = (
@@ -344,7 +347,10 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
               ref={outRef}
               aria-hidden="true"
               inert
-              className="pointer-events-none absolute inset-0 flex min-h-0 flex-col gap-6 overflow-hidden bg-background px-6 pt-4 pb-8"
+              className={cn(
+                "pointer-events-none absolute inset-0 flex min-h-0 flex-col gap-6 overflow-hidden bg-background px-6 pt-4 pb-8 text-foreground",
+                outgoingTheme,
+              )}
             >
               <SettleProvider settled active={false} signal={signal}>
                 {outgoing.slide.children}
