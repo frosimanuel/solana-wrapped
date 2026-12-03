@@ -73,7 +73,7 @@ export function ConnectButtonView({
       );
     }
     return (
-      <div className="flex w-full flex-col gap-1 text-meta text-ink-2">
+      <div data-slot="wallet-status" className="flex w-full flex-wrap items-baseline gap-x-3 text-meta text-ink-2">
         <span>No wallet found</span>
         <a href="https://phantom.app" target="_blank" rel="noreferrer" className={WORD}>
           Get Phantom

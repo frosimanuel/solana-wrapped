@@ -33,6 +33,13 @@ describe("ConnectButtonView", () => {
     expect(link.getAttribute("href")).toBe("https://phantom.app");
   });
 
+  it("sets the no-wallet status and the Phantom link on one line, not stacked", () => {
+    const { container } = render(<ConnectButtonView wallets={[]} address={null} onConnect={noop} onDisconnect={noop} />);
+    const row = container.querySelector("[data-slot='wallet-status']");
+    expect(row?.className).toContain("flex-wrap");
+    expect(row?.className).not.toContain("flex-col");
+  });
+
   it("lists installed wallets and connects the one clicked", () => {
     const onConnect = vi.fn();
     render(

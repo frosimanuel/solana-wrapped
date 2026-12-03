@@ -18,7 +18,7 @@ const B = BEATS.landing;
 export function Landing(): React.JSX.Element {
   return (
     <Stage>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pt-4">
+      <div data-slot="landing-scroll" className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pt-4">
         <header data-m="fade" style={asStyle(atStyle(0, B.navFadeMs))}>
           <Nav aria-label="Solana Wrapped">
             <NavList>
@@ -32,8 +32,8 @@ export function Landing(): React.JSX.Element {
           </Nav>
         </header>
 
-        <main id="main" className="flex flex-1 flex-col gap-4 pt-4">
-          <h1 className="pb-2 text-display font-extrabold">
+        <main id="main" className="flex flex-1 flex-col gap-3 pt-3 md:gap-2 md:pt-2">
+          <h1 className="pb-2 text-display font-extrabold md:text-headline">
             <span data-m="rise" style={asStyle(atStyle(B.lineStartMs))} className="inline-block">
               Your Solana
             </span>{" "}
@@ -59,11 +59,14 @@ export function Landing(): React.JSX.Element {
           <SampleLine />
         </main>
 
-        <footer className="flex flex-col gap-2 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-          <Attribution />
-          <p className="text-meta text-ink-2">Public on-chain data. Not financial advice.</p>
-        </footer>
       </div>
+      <footer
+        data-slot="landing-footer"
+        className="flex shrink-0 flex-col gap-1 px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
+      >
+        <Attribution />
+        <p className="text-meta text-ink-2">Public on-chain data. Not financial advice.</p>
+      </footer>
     </Stage>
   );
 }

@@ -122,4 +122,24 @@ describe("the sample line", () => {
     const digitGroups = (line?.text ?? "").match(/\d[\d,.]*/g) ?? [];
     for (const group of digitGroups) expect(allowed).toContain(group);
   });
+
+  it("keeps the attribution and the data note in the Stage footer, outside the scroll area, unstaged", () => {
+    const { container } = render(<Landing />);
+    const scroll = container.querySelector("[data-slot='landing-scroll']");
+    const footer = container.querySelector<HTMLElement>("[data-slot='landing-footer']");
+    expect(scroll).not.toBeNull();
+    expect(footer).not.toBeNull();
+    expect((footer as HTMLElement).querySelector("[data-slot='landing-attribution']")).not.toBeNull();
+    expect((footer as HTMLElement).textContent).toContain("Not financial advice");
+    expect((scroll as HTMLElement).contains(footer)).toBe(false);
+    expect((footer as HTMLElement).querySelector("[data-m]")).toBeNull();
+    expect(container.querySelector("[data-testid='stage']")?.contains(footer)).toBe(true);
+  });
+
+  it("sizes the headline down inside the desktop frame so the settled page fits without scroll, and not on a phone", () => {
+    const { container } = render(<Landing />);
+    const h1 = container.querySelector("h1");
+    expect(h1?.className).toContain("text-display");
+    expect(h1?.className).toContain("md:text-headline");
+  });
 });
