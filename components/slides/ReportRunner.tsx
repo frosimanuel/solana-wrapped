@@ -7,6 +7,7 @@ import { DrawerExtraProvider } from "@/components/stage/DrawerSlot";
 import { Deck } from "@/components/slides/Deck";
 import { effectiveRetryAfter, ErrorState, isLongRateLimit, LoadingState, StateScreen, type LoadingCounts } from "@/components/slides/states";
 import { ConnectChip } from "@/components/wallet/ConnectChip";
+import { cardModelForReport } from "@/lib/card/slide-model";
 import type { Report } from "@/lib/report/types";
 import type { ErrorCase } from "@/lib/slides/copy";
 import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
@@ -130,7 +131,7 @@ export function ReportRunner({ address, sampleWallets }: ReportRunnerProps): Rea
     return (
       <MotionRoot>
         <DrawerExtraProvider node={<ConnectChip reportAddress={address} />}>
-          <Deck model={model} getJobId={getJobId} />
+          <Deck model={model} getJobId={getJobId} cardModel={cardModelForReport(phase.report)} />
         </DrawerExtraProvider>
       </MotionRoot>
     );

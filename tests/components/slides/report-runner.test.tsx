@@ -75,6 +75,16 @@ describe("ReportRunner", () => {
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 
+  it("gives the Deck the card model, so the card slide shows the card face and not the fallback rows", async () => {
+    window.localStorage.setItem("sw:reduce-motion", "1");
+    runReportJob.mockResolvedValue({ kind: "done", report, jobId: "j", cached: false });
+    render(<ReportRunner address={ADDRESS} />);
+    await waitFor(() => expect(screen.getByTestId("slide-body")).toBeTruthy());
+    fireEvent.keyDown(window, { key: "End" });
+    expect(screen.getByTestId("card-face-headline")).toBeTruthy();
+    window.localStorage.clear();
+  });
+
   const mapped: readonly (readonly [ErrorCase, string])[] = [
     ["invalid-address", "INVALID_ADDRESS"],
     ["not-a-wallet", "NOT_A_WALLET_PROGRAM"],

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cardModelForReport } from "@/lib/card/slide-model";
 import { Deck } from "@/components/slides/Deck";
 import { ReportRunner } from "@/components/slides/ReportRunner";
 import demoExtras from "@/fixtures/report/demo-extras.json";
@@ -23,13 +24,14 @@ export default async function WalletPage({ params, searchParams }: PageProps): P
   // The synthetic fixture is a dev and test aid only. Production serves real baked wallets.
   const isDemoAllowed = process.env.NODE_ENV !== "production";
   if (demo === "1" && isDemoAllowed) {
-    const model = toSlideViewModel(reportSchema.parse(demoReport), slideExtrasSchema.parse(demoExtras));
+    const demoParsed = reportSchema.parse(demoReport);
+    const model = toSlideViewModel(demoParsed, slideExtrasSchema.parse(demoExtras));
     return (
       <main id="main" className={`${fontVariables} font-sans`}>
         <a href="#slide-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-text focus:p-3 focus:text-bg">
           Skip to the slide
         </a>
-        <Deck model={model} />
+        <Deck model={model} cardModel={cardModelForReport(demoParsed)} />
       </main>
     );
   }
