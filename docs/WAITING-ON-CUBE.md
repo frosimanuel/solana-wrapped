@@ -42,6 +42,8 @@ Ready when: `sampler-run-300` and `wallet-scout` have reported (see `docs/resear
 - [ ] Which wallet to feature on the landing and in the video: one of your own (public data), or a stranger's public
       wallet shown by short address only, from the wallet-scout shortlist. Includes permission to keep showing
       `28K7…RV8K` as a demo wallet.
+      Data for the choice (Dec 3): Fk42…bQo8 now shows a 16.4x miss through the engine but a thin report (1 of 4
+      tokens priced, 5 active days, no graveyard) next to mihao's 133 tokens (`docs/research/fk42-recheck.md`).
 - [ ] cNFT: confirm D-026 (not built for the submission, named as "next" in README and video). Say "build it" by
       Dec 10 if you disagree; the spike's conditional go is parked, not lost.
 

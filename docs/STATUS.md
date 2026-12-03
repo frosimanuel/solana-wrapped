@@ -9,8 +9,14 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 asked for (`4c5e213`: at 375x812 the answer to a tap on Share scrolls above the footer). Gates on an export of `8f54bc2`:
 tsc 0, vitest 119 files / 1210 passed / 2 expected failures, eslint 0; Vercel success; honesty 17 PASS; `smoke:prod` 10/10;
 secret scan clean, build scope not scanned (`docs/research/gates-log.md`).
-**Running:** lane 11 `video-record` (captions-only cut on production; voice, review and upload are cube's); lane 27
-`fk42-recheck` (D-030 engine re-check, local, at most 400 CoinGecko calls, feeds cube's wallet choice).
+**Direction change (D-038, Dec 3 ~16:00 UTC):** cube finds the deck reads like slides and wants an immersive animated
+story; two weak spots (the CoinGecko lockup on a plate looks like a bitmap; no way forward after the last slide).
+`docs/design/motion.md` v1 is superseded by a v2 spec written after lanes 28 and 29 report. The demo video is re-shot after v2.
+**Running:** lane 11 `video-record` (captions-only cut of the current deck, kept as a fallback); 28 `wrapped-study`;
+29 `full-pass`; 30 `end-and-mark`.
+**Done, local only:** lane 27 `fk42-recheck` (`81f574c`; 8 CoinGecko and 15 Helius calls; orchestrator re-read the raw
+engine output and recounted 21 swaps over 5 days). Open product question it raised: two missed rows for one token sold
+twice on one day (merge or not), for the v2 spec.
 **Done, local only:** lane 26 `finish-map-closeout` (`7df037e`, Dec 3): with both daily budgets at 0 and dummy keys, the
 three baked wallets still return full reports and render; any other valid address gets 429 `BUDGET_EXHAUSTED` and the
 limit page with "Try an example wallet"; a preload that blocks CoinGecko and Helius hosts logged zero calls. Orchestrator
