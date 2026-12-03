@@ -45,6 +45,21 @@ describe("useFocusCycle", () => {
     expect(read(container)).toBe("0");
   });
 
+  it("a settle tap from an earlier slide (signal already above 0 at mount) does not stop this cycle; a new tap does", () => {
+    const view = (signal: number): React.JSX.Element => (
+      <SettleProvider signal={signal}>
+        <Probe />
+      </SettleProvider>
+    );
+    const { container, rerender } = render(view(3));
+    act(() => void vi.advanceTimersByTime(START));
+    expect(read(container)).toBe("0");
+    act(() => void vi.advanceTimersByTime(SHARED.focusStepMs));
+    expect(read(container)).toBe("1");
+    rerender(view(4));
+    expect(read(container)).toBe("null");
+  });
+
   it("a settle tap puts every row back at full opacity and stops the cycle for good", () => {
     const view = (signal: number): React.JSX.Element => (
       <SettleProvider signal={signal}>

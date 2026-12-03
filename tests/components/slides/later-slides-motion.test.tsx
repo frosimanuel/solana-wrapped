@@ -193,6 +193,20 @@ describe("PercentileSlide choreography (hidden by D-036, built to the spec)", ()
     expect(container.querySelector("[data-ripple]")).toBeNull();
   });
 
+  it("a settle tap from an earlier slide (signal already above 0 at mount) does not cancel the ripple; a new tap removes it", () => {
+    const view = (signal: number): React.JSX.Element => (
+      <SettleProvider signal={signal}>
+        <PercentileSlide view={percentile} />
+      </SettleProvider>
+    );
+    const { container, rerender } = render(view(3));
+    act(() => void vi.advanceTimersByTime(b.markerStartMs + SHARED.riseMs + 1));
+    act(() => void vi.advanceTimersByTime(20));
+    expect(container.querySelector("[data-ripple]")).not.toBeNull();
+    rerender(view(4));
+    expect(container.querySelector("[data-ripple]")).toBeNull();
+  });
+
   it("settled: final rank, no ripple, no timers", () => {
     const { container } = render(
       <SettleProvider settled>
