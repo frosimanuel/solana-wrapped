@@ -219,3 +219,68 @@ The halves open is part of the first row (498 to 1163 against 900 to 1600). Its 
 - `deck-next-slide.json` needs a second tap to produce data (see above).
 - The `[data-m]` header label also starts at -400. If motion.md:114 is the intended behavior, `beats.ts` `SHARED.headerLabelFadeMs` needs a note that the label is already on screen at T0.
 - Intro on load matches the spec on mihao and on the two other baked wallets (dead clause at +11 and +21).
+
+## After F7
+
+Lane F7, 2026-12-03. Fix: staged entrances (`data-m`) start at T0 (wipe end), not at mount.
+
+### What changed
+
+- `components/slides/StoryShell.tsx`: the incoming `#slide-content` carries `data-run="false"` while `outgoing !== null`, `"true"` from T0.
+- `lib/motion/motion.css`: `[data-run="false"] [data-m]:not(header > [data-m="fade"]:first-child) { animation-play-state: paused; }`. A paused animation freezes its delay clock too, so every `--d` counts from the flip. Confirmed in a real browser (table below), not only in theory. Settled bodies keep `animation: none` and show the final state at once.
+- Exempt: the header label fade (`header > [data-m="fade"]:first-child`, in both `SlideFrame` and `CardSlide`). motion.md section 5 says it is already there on arrival. The header rule is gated like the rest. Note added next to `headerLabelFadeMs` in `beats.ts`.
+- `components/slides/Halves.tsx`: the JS timers (seam, open, gone) now start when `useScreenActive()` is true. They used to start at mount, which matched the old CSS delays.
+
+### Method
+
+- Clean export of HEAD plus the four changed source files, production build, `next start -p 3986`, three baked wallets only. Same in-page rAF probe and analysis as V7a (copied from the V7a scripts, port changed). Chrome on CDP ports 9810 to 9813.
+- 375x812 mobile, mihao. Tolerance plus or minus 80 ms against `beats.ts`, in ms from T0 (wipe end, measured per run).
+- Cross-check: `scripts/frame-check/run.mjs` with all scenarios pointed at port 3986. Its clock starts at the keydown, so wipe time is inside every number. Ends moved later than in V7a, as expected from beats that now start after the wipe. The in-page clock is the trusted one.
+
+### After table (start / end diff against beats.ts, ms; before from the V7a table above)
+
+| Row | Before (start diff) | After 375 (start / end) | After 1280 start | Result |
+|---|---|---|---|---|
+| Totals: hero caption | -407 | +11 / -7 | +12 | PASS |
+| Totals: Tokens | -407 | +11 / -44 | +12 | PASS |
+| Totals: Volume | -406 | +11 / -40 | +12 | PASS |
+| Totals: Top token | about -405 | +9 / -43 | +10 | PASS |
+| Totals: extra line 2 | -405 | +13 / -41 | +11 | PASS |
+| Totals: count | +10 | +12 / +24 | +11 | PASS |
+| Trades: toughest label | about -410 | +7 / +0 | +23 | PASS |
+| Trades: toughest figure | about -410 | +7 / -46 | +23 | PASS |
+| Trades: detail lines | about -410 | +15 | +34 | PASS |
+| Trades: closing line | about -410 | +15 / -54 | +33 | PASS |
+| Graveyard: sentence | about -410 | +9 / -10 | +8 | PASS |
+| Graveyard: row 0 | about -410 | +6 / -48 | +9 | PASS |
+| Graveyard: row 1 | about -410 | +6 / -48 | +10 | PASS |
+| What if: caption | about -410 | +12 / -58 | +14 | PASS |
+| What if: halves open (both panels) | about -400 | +14 / -17 | +18 | PASS |
+| What if: sentence | about -410 | +17 / -54 | +17 | PASS |
+| What if: Your result | about -410 | +16 / -57 | +17 | PASS |
+| What if: Difference | about -410 | +16 / -55 | +17 | PASS |
+| What if: counterfactual note | about -410 | +8 / -45 | +10 | PASS |
+| Card: turn card | +11 | +11 / -44 | +14 (rerun) | PASS |
+| Card: end row | +15 | +15 / -34 | +19 | PASS |
+| Header rule (all five screens) | -350 to -410 | +4 to +7 / -81 to -87 | +5 to +25 | start PASS, end see below |
+| Header label (all five screens) | -400 to -420 | -415 to -420 | n/a | exempt by design, present on arrival |
+| Intro on load (control) | +11 to +26 | +10 to +13 (hint +13) | +14 to +26 | PASS |
+
+Full run: 40 PASS, 12 flagged by the strict script. All 12 are explained:
+
+- 5 header label rows: exempt by design (motion.md 5), so a negative start is correct.
+- 5 header rule rows on the incoming screens: starts are +4 to +7. The end reads 1 to 7 ms past the 80 ms line because a rule's easing tail is invisible for its last 70 ms or so. The Intro on page load, which F7 does not change, reads -86 on the same measure, so this is the probe, not a timing error.
+- Intro "Dead-clause accent not found": mihao has no dead clause. On the two other baked wallets it measures 1511 to 1779 (spec 1500 to 1780).
+- One run of the 1280 card screen had a 362 ms frame gap (wipe 563 ms, turn card +127). A rerun gave wipe 425 ms and turn card +14. Treated as a one-off hiccup.
+
+Wipe still reads 425 to 481 ms from keydown across the run (spec 400, V7a 418 to 442); no frame gap over 26 ms except the hiccup above. Reduced motion: first sample `data-settled="true"` and no staged element below opacity 0.99 on two screens.
+
+### Scenario fix
+
+`scripts/frame-check/scenarios/deck-next-slide.json` now waits for the Intro beats, taps once to settle, waits 500 ms, then taps again as the measured action. It produced data (exit 0, hero count 224 to 2324 ms from the tap).
+
+### Gates (repo root, branch main)
+
+- `pnpm typecheck`: exit 0.
+- `pnpm test`: exit 0, 148 files, 1,496 passed, 2 expected failures, 0 skipped. Before: 1,479. The difference is F8's tap-hint tests plus F7's three (a StoryShell run-flag test, a motion.css pause rule test, and the Halves wipe test rewritten, since the old one asserted the bug).
+- `pnpm lint`: exit 0.

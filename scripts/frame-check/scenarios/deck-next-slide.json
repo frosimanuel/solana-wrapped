@@ -3,6 +3,9 @@
   "viewport": { "width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": true },
   "steps": [
     { "wait": "[data-testid=slide-body]", "timeoutMs": 20000 },
+    { "waitMs": 4500 },
+    { "tap": "[data-testid=tap-next]" },
+    { "waitMs": 500 },
     { "tap": "[data-testid=tap-next]", "action": true }
   ],
   "recording": { "durationMs": 3500, "preMs": 300, "stableMs": 200 },

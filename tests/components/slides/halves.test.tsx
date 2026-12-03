@@ -91,14 +91,22 @@ describe("Halves", () => {
     expect(panels(container)).toHaveLength(0);
   });
 
-  it("not active (wipe in): the clock still runs from mount, so it lines up with the CSS delays of the slide", () => {
-    const { container } = render(
-      <SettleProvider active={false}>
-        <Halves><p>x</p></Halves>
-      </SettleProvider>,
-    );
+  it("not active (wipe in): the clock waits for T0, so the opening lines up with the staged entrances (lane F7)", () => {
+    function Harness({ active }: { readonly active: boolean }): React.JSX.Element {
+      return (
+        <SettleProvider active={active}>
+          <Halves><p>x</p></Halves>
+        </SettleProvider>
+      );
+    }
+    const { container, rerender } = render(<Harness active={false} />);
     expect(panels(container)).toHaveLength(2);
-    act(() => void vi.advanceTimersByTime(b.halvesOpenStartMs));
+    act(() => void vi.advanceTimersByTime(b.halvesOpenStartMs + 400));
+    expect(panels(container)[0]!.style.transform).toBe("translateX(0%)");
+    rerender(<Harness active />);
+    act(() => void vi.advanceTimersByTime(b.halvesOpenStartMs - 1));
+    expect(panels(container)[0]!.style.transform).toBe("translateX(0%)");
+    act(() => void vi.advanceTimersByTime(1));
     expect(panels(container)[0]!.style.transform).toBe("translateX(-100%)");
   });
 });

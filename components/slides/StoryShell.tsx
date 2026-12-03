@@ -329,6 +329,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
             id="slide-content"
             data-testid="slide-body"
             data-settled={isSettled ? "true" : "false"}
+            data-run={outgoing === null ? "true" : "false"}
             key={slide.id}
             ref={bodyRef}
             onClick={onBodyTap}

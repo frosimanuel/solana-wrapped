@@ -164,6 +164,16 @@
   transform-origin: left center;
 }
 
+/*
+ * T0 gate (lane F7). The incoming body carries data-run="false" while the wipe brings it in, "true" from T0 (motion.md
+ * line 14). A paused animation freezes its delay clock too, so every `--d` counts from the flip, not from mount.
+ * Exempt: the header label (`header > [data-m="fade"]:first-child`). motion.md 5 says it is already there on arrival.
+ * The header rule is gated like the rest. A settled body has `animation: none` below, which wins by order.
+ */
+[data-run="false"] [data-m]:not(header > [data-m="fade"]:first-child) {
+  animation-play-state: paused;
+}
+
 /* Settled screen (a tap, a seen screen, reduced motion): every staged element is at its final frame. */
 [data-settled="true"] [data-m] {
   animation: none;

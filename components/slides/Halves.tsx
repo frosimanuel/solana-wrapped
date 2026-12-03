@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSettled, useSettleSignal } from "@/components/stage/use-settle";
+import { useScreenActive, useSettled, useSettleSignal } from "@/components/stage/use-settle";
 import { BEATS, EASE, SHARED } from "@/lib/motion/beats";
 
 export interface HalvesProps {
@@ -29,6 +29,7 @@ function osPrefersReducedMotion(): boolean {
  */
 export function Halves({ children, reducedMotion }: HalvesProps): React.JSX.Element {
   const settled = useSettled();
+  const active = useScreenActive();
   const signal = useSettleSignal();
   const reduced = reducedMotion ?? osPrefersReducedMotion();
   const [baseSignal] = useState(signal);
@@ -36,7 +37,7 @@ export function Halves({ children, reducedMotion }: HalvesProps): React.JSX.Elem
   const [stage, setStage] = useState<Stage>("closed");
   const [seamLit, setSeamLit] = useState(false);
   const beats = BEATS.whatIf;
-  const running = !skip;
+  const running = !skip && active;
 
   useEffect(() => {
     if (!running) return undefined;

@@ -93,3 +93,16 @@ describe("StoryShell wipe themes (m7)", () => {
     expect(screen.getByTestId("slide-body-out").classList.contains("dark")).toBe(false);
   });
 });
+
+describe("StoryShell staged entrances start at T0 (lane F7)", () => {
+  it("the incoming body is not running mid-wipe, runs after the wipe, and the outgoing layer is settled", () => {
+    render(<StoryShell slides={slides} initialIndex={0} />);
+    expect(screen.getByTestId("slide-body").getAttribute("data-run")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Slide 2 of 3: whatif" }));
+    expect(wipes).toHaveLength(1);
+    expect(screen.getByTestId("slide-body").getAttribute("data-run")).toBe("false");
+    expect(screen.getByTestId("slide-body-out").getAttribute("data-settled")).toBe("true");
+    finishWipe();
+    expect(screen.getByTestId("slide-body").getAttribute("data-run")).toBe("true");
+  });
+});

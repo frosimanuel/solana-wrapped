@@ -17,7 +17,7 @@ export const EASE = {
 export const SHARED = {
   wipeMs: 400,
   progressFillMs: 240,
-  /** K: header label opacity at t 0. */
+  /** K: header label opacity at t 0. Exempt from the T0 gate in motion.css: motion.md 5 says the label is already there on arrival. */
   headerLabelFadeMs: 200,
   /** K: header rule scaleX 0 to 1 at t 60. */
   headerRuleStartMs: 60,

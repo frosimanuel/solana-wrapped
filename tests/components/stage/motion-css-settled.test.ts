@@ -26,4 +26,10 @@ describe("motion.css data-m staging", () => {
     const reduced = bare.slice(bare.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(reduced).toContain("[data-m]");
   });
+  it("pauses data-m inside a body that is not running, except the header label (lane F7)", () => {
+    const m = bare.match(/\[data-run="false"\]\s*\[data-m\]:not\(([^)]*)\)\s*\{([^}]*)\}/);
+    expect(m).not.toBeNull();
+    expect(m?.[1]).toContain("header");
+    expect(m?.[2]).toContain("animation-play-state: paused");
+  });
 });
