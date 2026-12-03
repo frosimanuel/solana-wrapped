@@ -295,3 +295,4 @@ Slides without their own pool: `intro` and `share-card` have no punchline of the
 11. **Zero-activity wallets** get totals-zero-*, close-quiet and the fallbacks; every other slide is skipped, not shown empty.
 12. **No punchline contradicts its slide.** `cf-none` (the "No if-only-I-had-waited moments" line) is not eligible when `pnl.vsSolUsd < 0`,
     because the same slide then shows that holding SOL would have earned more. Without a SOL comparison it stays eligible. `counterfactual.sellCount` counts only sales we could price (`priced: true`), so a wallet whose sales all lack price history never gets "your timing was clean".
+13. **No repeated sale.** On the What if slide, a counterfactual punchline that names the token and restates the sale the hero already shows (same token, same sale) is dropped. Punchlines that do not name a sale (`cf-none`, the SOL lines) stay. Other slides and the card are unchanged.

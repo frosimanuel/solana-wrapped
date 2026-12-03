@@ -1,4 +1,4 @@
-import type { CardLine, CardModel } from "@/lib/card/model";
+import { cardTokensText, TOKENS_LINE_SHORT_MAX_CHARS, type CardLine, type CardModel } from "@/lib/card/model";
 import { BEATS } from "@/lib/motion/beats";
 import { atStyle } from "@/lib/motion/delays";
 
@@ -30,14 +30,6 @@ function headlineClass(text: string): string {
   return "text-body";
 }
 
-function tokensText(model: CardModel): string | null {
-  if (model.tokens.length === 0 && model.tokensLabel === null) return null;
-  const names = model.tokens.join(", ");
-  if (model.tokensLabel === null) return names;
-  if (names === "") return model.tokensLabel;
-  return `${model.tokensLabel}: ${names}`;
-}
-
 function Line({ line }: { readonly line: CardLine }): React.JSX.Element {
   return <li className="border-t border-line py-2 text-meta font-semibold">{line.text}</li>;
 }
@@ -49,7 +41,9 @@ function Line({ line }: { readonly line: CardLine }): React.JSX.Element {
  */
 export function CardFace({ model }: { readonly model: CardModel }): React.JSX.Element {
   const hasMoment = model.bestMoment !== null;
-  const tokens = tokensText(model);
+  const tokens = cardTokensText(model);
+  const tokensShort = cardTokensText(model, TOKENS_LINE_SHORT_MAX_CHARS);
+  const hasShortTokens = tokens !== null && tokensShort !== null && tokensShort !== tokens;
   const kicker = model.handle === "" ? "Solana Wrapped" : `Solana Wrapped / ${model.handle}`;
   return (
     <section
@@ -88,7 +82,10 @@ export function CardFace({ model }: { readonly model: CardModel }): React.JSX.El
       </div>
 
       <div className="flex flex-col gap-1 border-t border-line pt-2 text-label font-semibold">
-        {tokens === null ? null : <p className="tracking-[0.08em] uppercase">{tokens}</p>}
+        {tokens === null ? null : (
+          <p className={`tracking-[0.08em] uppercase${hasShortTokens ? " [@media(max-height:720px)]:hidden" : ""}`}>{tokens}</p>
+        )}
+        {hasShortTokens ? <p className="hidden tracking-[0.08em] uppercase [@media(max-height:720px)]:block">{tokensShort}</p> : null}
         <p>{model.attribution}</p>
       </div>
     </section>

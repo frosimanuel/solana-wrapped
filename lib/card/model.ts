@@ -27,6 +27,8 @@ export interface CardModel {
   readonly lines: readonly CardLine[];
   readonly tokensLabel: string | null;
   readonly tokens: readonly string[];
+  /** How many dead tokens the wallet has, named or not: the "+N" on the tokens line is this minus the names shown. */
+  readonly tokensCount: number;
   readonly bestMoment: string | null;
   readonly attribution: string;
   readonly alt: string;
@@ -161,10 +163,36 @@ export function genericCardModel(): CardModel {
     lines: [],
     tokensLabel: null,
     tokens: [],
+    tokensCount: 0,
     bestMoment: null,
     attribution: ATTRIBUTION_TEXT,
     alt: altText("", headline, label),
   };
+}
+
+/** The dead-token line fits one line of the card face at 375 wide (uppercase, tracked); over this, names are dropped. */
+const TOKENS_LINE_MAX_CHARS = 36;
+/** The same line on a phone under 720 tall, where the face is about 70 px narrower (measured 2026-12-03 at 375x667). */
+export const TOKENS_LINE_SHORT_MAX_CHARS = 28;
+
+/**
+ * The dead-token line shared by the card face and the share image. Names fewer than the count end with "+N" (the
+ * number not named), so a short list never reads as complete. Names are dropped from the end until the line fits.
+ */
+export function cardTokensText(model: CardModel, maxChars: number = TOKENS_LINE_MAX_CHARS): string | null {
+  if (model.tokens.length === 0 && model.tokensLabel === null) return null;
+  if (model.tokensLabel === null) return model.tokens.join(", ");
+  if (model.tokens.length === 0) return model.tokensLabel;
+  let shown = model.tokens.length;
+  let text = "";
+  while (shown > 0) {
+    const unnamed = Math.max(0, model.tokensCount - shown);
+    const suffix = unnamed > 0 ? ` +${unnamed}` : "";
+    text = `${model.tokensLabel}: ${model.tokens.slice(0, shown).join(", ")}${suffix}`;
+    if (text.length <= maxChars || shown === 1) break;
+    shown -= 1;
+  }
+  return text;
 }
 
 function isUsablePayload(p: SharePayload): boolean {
@@ -348,6 +376,7 @@ export function buildCardModel(payload: SharePayload, options: CardModelOptions 
     lines: lines.slice(0, MAX_LINES),
     tokensLabel,
     tokens,
+    tokensCount: graveCount,
     bestMoment: isMomentTextOk ? bestMomentText(payload.bestMoment) : null,
     attribution: ATTRIBUTION_TEXT,
     alt: altText(handle, headline, label),

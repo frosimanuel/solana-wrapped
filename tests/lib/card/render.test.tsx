@@ -128,3 +128,15 @@ function hostStyles(node: ReactNode, out: Record<string, unknown>[] = []): Recor
   }
   return out;
 }
+
+describe("share image dead-token line (lane F9)", () => {
+  it("prints the same line as the card face, with +N for the names it leaves out", () => {
+    const m = buildCardModel({
+      ...buildSharePayload(demo, 1),
+      tradeCount: 40,
+      moments: { win: { symbol: "WIF", multiple: 3.5, profitUsd: 313 } },
+      graveyard: { count: 5, symbols: ["TARD", "PLAGUENUT"] },
+    });
+    expect(texts(<CardTree model={m} />)).toContain("5 dead tokens: TARD, PLAGUENUT +3");
+  });
+});

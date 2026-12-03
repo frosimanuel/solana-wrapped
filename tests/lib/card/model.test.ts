@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildSharePayload, type ShareMoments, type SharePayload } from "@/lib/api/share-card";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
-import { buildCardModel, genericCardModel } from "@/lib/card/model";
+import { buildCardModel, cardTokensText, genericCardModel, TOKENS_LINE_SHORT_MAX_CHARS } from "@/lib/card/model";
 import { rankText } from "@/lib/slides/copy";
 import { reportSchema, type Report } from "@/lib/report/types";
 
@@ -302,5 +302,29 @@ describe("buildSharePayload moments", () => {
   });
   it("omits moments for a report with no extras", () => {
     expect(buildSharePayload(demo, 1).moments).toBeUndefined();
+  });
+});
+
+describe("dead-token line counts the names it does not show (lane F9)", () => {
+  const win = { symbol: "WIF", multiple: 3.5, profitUsd: 313 };
+  const base = payload({ tradeCount: 40, graveyard: { count: 5, symbols: ["TARD", "PLAGUENUT"] } });
+  it("ends with +N when fewer names than the count are shown", () => {
+    const m = buildCardModel({ ...base, moments: { win } });
+    expect(cardTokensText(m)).toBe("5 dead tokens: TARD, PLAGUENUT +3");
+  });
+  it("adds nothing when every dead token is named", () => {
+    const m = buildCardModel({ ...base, graveyard: { count: 2, symbols: ["TARD", "PLAGUENUT"] }, moments: { win } });
+    expect(cardTokensText(m)).toBe("2 dead tokens: TARD, PLAGUENUT");
+  });
+  it("shows fewer names rather than wrapping, and counts the rest", () => {
+    const long = ["AAAAAAAAAA", "BBBBBBBBBB", "CCCCCCCCCC"];
+    const m = buildCardModel({ ...base, graveyard: { count: 5, symbols: long }, moments: { win } });
+    const text = cardTokensText(m) ?? "";
+    expect(text.length).toBeLessThanOrEqual(36);
+    expect(text).toMatch(/\+\d$/);
+  });
+  it("the short line (phones under 720 tall) shows fewer names and still counts the rest", () => {
+    const m = buildCardModel({ ...base, moments: { win } });
+    expect(cardTokensText(m, TOKENS_LINE_SHORT_MAX_CHARS)).toBe("5 dead tokens: TARD +4");
   });
 });

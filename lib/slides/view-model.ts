@@ -1,5 +1,6 @@
 import { formatCount, formatDate, formatDateShort, formatDuration, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 import { bestMoment, selectDeck } from "@/lib/content/select";
+import { TEMPLATES } from "@/lib/content/templates.generated";
 import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures, type SolDisplay } from "@/lib/content/sol-figures";
 import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
 import type { Provenance, Report } from "@/lib/report/types";
@@ -342,6 +343,18 @@ function pickCounterfactuals(extras: SlideExtras | undefined): { readonly kind: 
   const dodged = all.filter((c) => c.kind === "dodged" && c.priced && c.savedUsd !== undefined).sort((a, b) => (b.savedUsd ?? 0) - (a.savedUsd ?? 0));
   if (dodged.length > 0) return { kind: "dodged", list: dodged };
   return { kind: null, list: [] };
+}
+
+/**
+ * Rule 13 (punchlines.md): a counterfactual punchline names a sale ({token}) and is built from the best sale, the same
+ * one the What if hero leads with (`pickCounterfactuals(...).list[0]`). Showing it under that hero says the sale a second
+ * time, so it is dropped. The check reads the template (does it name a sale?) and the data (is the hero that sale?).
+ */
+function dropsRepeatedSale(line: SelectedPunchline, heroToken: string | undefined, saleToken: string | undefined): boolean {
+  if (heroToken === undefined || heroToken !== saleToken) return false;
+  if (line.pool !== "counterfactual") return false;
+  const template = TEMPLATES.find((t) => t.id === line.id);
+  return template !== undefined && template.text.includes("{token}");
 }
 
 function solChangePct(s: NonNullable<SlideExtras["solStory"]>): number {
@@ -767,6 +780,10 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   let missedHero: WhatIfItem | null = null;
   if (heroCf !== undefined && (heroCf.multiple ?? 0) >= MISSED_HERO_MIN_MULTIPLE) missedHero = whatIfItem(heroCf, "missed", heroPick.list, moneyDisplayFor(extras));
 
+  // Rule 13: the What if hero leads with the first listed sale; the punchline fields come from the same best sale.
+  const heroSaleToken = pickCounterfactuals(extras).list[0]?.token.symbol;
+  const saleFieldsToken = String(derived.slideFields["what-if"]?.token ?? "");
+
   function common<K extends SlideKey>(key: K, entries: readonly DrawerEntry[], hasData: boolean, sourceText?: string, windowOverride?: string): Common<K> {
     const copy = SLIDE_COPY[key];
     const withWindow = key === "card" ? copy.source : `${sourceText ?? copy.source} ${windowOverride ?? windowText}`;
@@ -777,7 +794,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
       subline: copy.subline,
       source: withWindow,
       provenance: { summary: copy.drawer, entries: entries.length > 0 ? entries : fallbackEntries },
-      punchlines: deck[key] ?? [],
+      punchlines: key === "what-if" ? (deck[key] ?? []).filter((line) => !dropsRepeatedSale(line, heroSaleToken, saleFieldsToken)) : (deck[key] ?? []),
       emptyText: hasData ? null : copy.empty.replaceAll("{period}", period),
     };
   }

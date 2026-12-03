@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { ATTRIBUTION_LOGO_RATIO, ATTRIBUTION_PREFIX, ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 import { fontFamily, fontWeights, invertedColors, typeScale } from "@/lib/design/tokens";
-import type { CardLine, CardModel } from "./model";
+import { cardTokensText, type CardLine, type CardModel } from "./model";
 
 export const CARD_WIDTH = 1200;
 export const CARD_HEIGHT = 630;
@@ -66,14 +66,6 @@ function Row({ line }: { readonly line: CardLine }): ReactElement {
   );
 }
 
-function tokensText(model: CardModel): string | null {
-  if (model.tokens.length === 0 && model.tokensLabel === null) return null;
-  const names = model.tokens.join(", ");
-  if (model.tokensLabel === null) return names;
-  if (names === "") return model.tokensLabel;
-  return `${model.tokensLabel}: ${names}`;
-}
-
 /**
  * The official lockup is a white wordmark made for dark grounds and may not be recoloured, so on this inverted card it
  * sits straight on the ink with "Powered by" beside it. A paper plate (style.md, for lockups that would clash) would
@@ -97,7 +89,7 @@ function Attribution({ model, logoSrc }: { readonly model: CardModel; readonly l
 /** The JSX tree handed to ImageResponse. Flexbox only, inline styles, no remote assets. */
 export function CardTree({ model, logoSrc }: { readonly model: CardModel; readonly logoSrc?: string }): ReactElement {
   const hasMoment = model.bestMoment !== null;
-  const tokens = tokensText(model);
+  const tokens = cardTokensText(model);
   const kicker = model.handle === "" ? "Solana Wrapped" : `Solana Wrapped  /  ${model.handle}`;
   return (
     <div
