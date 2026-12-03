@@ -10,7 +10,9 @@ import { TotalsSlide } from "@/components/slides/TotalsSlide";
 import { TradesSlide } from "@/components/slides/TradesSlide";
 import { WhatIfSlide } from "@/components/slides/WhatIfSlide";
 import type { CardModel } from "@/lib/card/model";
-import type { Banners, SlideView, SlideViewModel } from "@/lib/slides/view-model";
+import { formatCount } from "@/lib/content/format";
+import { PARTIAL_NOTICE } from "@/lib/slides/copy";
+import type { Banners, ProvenanceView, SlideView, SlideViewModel } from "@/lib/slides/view-model";
 
 function moodFor(view: SlideView): Mood {
   if (view.key === "graveyard") return "grave";
@@ -50,6 +52,14 @@ export interface DeckProps {
   readonly cardModel?: CardModel | null;
 }
 
+/** The "priced the top N tokens" caveat lives in the Method drawer, not on the Totals slide (it overflowed 375x812). */
+function provenanceFor(view: SlideView, banners: Banners): ProvenanceView {
+  const isPartialTotals = view.key === "totals" && banners.pricedTopTokens !== null;
+  if (!isPartialTotals || banners.pricedTopTokens === null) return view.provenance;
+  const note = PARTIAL_NOTICE.replace("{N}", formatCount(banners.pricedTopTokens));
+  return { ...view.provenance, notes: [...(view.provenance.notes ?? []), note] };
+}
+
 export function Deck({ model, getJobId, cardModel = null }: DeckProps): React.JSX.Element {
   const { banners } = model;
   const slides: StorySlide[] = model.slides.map((view) => {
@@ -58,7 +68,8 @@ export function Deck({ model, getJobId, cardModel = null }: DeckProps): React.JS
       title: view.label,
       mood: moodFor(view),
       inverted: view.key === "graveyard" || view.key === "card",
-      provenance: view.provenance,
+      source: view.source,
+      provenance: provenanceFor(view, banners),
       children: renderSlide(view, banners.sharingOff, banners, cardModel),
     };
   });

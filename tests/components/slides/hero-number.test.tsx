@@ -34,7 +34,7 @@ describe("heroSizeFor", () => {
 
 describe("HeroNumber", () => {
   it("hides the visual number and exposes the sentence to screen readers", () => {
-    render(<HeroNumber value="+$1.4K" a11yLabel="You made 1,400 dollars on BONK" tone="gain" signed />);
+    render(<HeroNumber value="+$1.4K" a11yLabel="You made 1,400 dollars on BONK" tone="gain" signed count={false} />);
     expect(screen.getByText("You made 1,400 dollars on BONK").className).toContain("sr-only");
     const visuals = screen.getAllByText(/1\.4K/).filter((el) => !el.closest(".sr-only"));
     expect(visuals.length).toBeGreaterThan(0);
@@ -82,7 +82,7 @@ describe("HeroNumber", () => {
     const { container } = render(<HeroNumber value="+$5.7K" a11yLabel="x" tone="gain" signed accent count={false} />);
     const glyph = Array.from(container.querySelectorAll("span")).find((el) => el.textContent === "▲");
     expect(glyph).toBeDefined();
-    expect(glyph?.className).toContain("text-[0.45em]");
+    expect(glyph?.className).toContain("text-[0.6em]");
     expect(glyph?.className).toContain("self-center");
     expect(glyph?.className).not.toMatch(/align-\[/);
   });

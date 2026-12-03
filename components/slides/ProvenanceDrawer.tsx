@@ -5,6 +5,8 @@ import type { ProvenanceView } from "@/lib/slides/view-model";
 
 export interface ProvenanceDrawerProps {
   readonly title: string;
+  /** The plain source line of the slide ("Trades from Solana... Prices from CoinGecko..."). It leads the drawer (motion.md 3.2). */
+  readonly source?: string;
   readonly provenance: ProvenanceView;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
@@ -17,7 +19,7 @@ export interface ProvenanceDrawerProps {
 const MOTION_LABEL = { on: "Motion: On", off: "Motion: Off", device: "Motion: Off by your device" } as const;
 
 /** Same shadcn Sheet at every width (decision: no vaul). Radix returns focus to the trigger on close. */
-export function ProvenanceDrawer({ title, provenance, open, onOpenChange, motion, extra }: ProvenanceDrawerProps): React.JSX.Element {
+export function ProvenanceDrawer({ title, source, provenance, open, onOpenChange, motion, extra }: ProvenanceDrawerProps): React.JSX.Element {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right">
@@ -25,6 +27,11 @@ export function ProvenanceDrawer({ title, provenance, open, onOpenChange, motion
           <SheetTitle>How we computed this</SheetTitle>
           <SheetDescription>{title}</SheetDescription>
         </SheetHeader>
+        {source === undefined || source === "" ? null : (
+          <p data-testid="drawer-source" className="text-meta text-text-2">
+            {source}
+          </p>
+        )}
         <p className="text-body">{provenance.summary}</p>
         <ul className="flex flex-col border-b border-line">
           {provenance.entries.map((entry) => (
