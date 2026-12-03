@@ -100,7 +100,7 @@ once; each was resumed from its in-flight files.
   - Graveyard and What if scrolling at 667 stays allowed (D-044). So does the Intro: see `727856f` below.
 - **Network outage, about 18:30 to 22:00 UTC:** both lanes died mid-run. V7c was resumed and finished. Nothing was
   lost. Production stayed on `5b42fa1`.
-- **Fix wave F7 to F9 (D-045), gated at `727856f`, push pending:**
+- **Fix wave F7 to F9 (D-045), live at `deb8651`:**
   - **F7 `47c5795`:** staged entrances start at T0 (wipe end), not at mount. The incoming body is `data-run="false"`
     during the wipe, and its `data-m` elements are paused, which also holds their delay clock. The header label is
     exempt. Lane timing re-run at 375x812: every row starts +6 to +17 ms from `beats.ts`, against about -405 before.
@@ -120,11 +120,18 @@ once; each was resumed from its in-flight files.
   - **Export gates on `727856f`:** tsc 0; vitest 0, with 148 files, 1,496 passed and 2 expected failures; eslint 0.
     `demo:rerender` leaves all three fixtures unchanged. Details in `docs/research/gates-log.md`.
 
+  - **Production, `deb8651`:** Vercel success; honesty 17 PASS; smoke 10/10. The production CSS carries the pause
+    rule unchanged. The k28 share image reads "5 DEAD TOKENS: TARD, PLAGUENUT +3". The orchestrator shot the mihao
+    Intro with phone emulation:
+    - 375x667: hook at 40 px, the More cue, the hint hidden (69 px of overflow);
+    - 375x812: "Tap to continue", no overflow;
+    - 1280x800: "Click or press → to continue", no overflow.
+  - Not checked: Safari and Firefox on the pause rule's selector; a real phone.
+
 **Next:**
-1. Push `93d82a9` to `727856f`. Check Vercel, the honesty check, smoke, the k28 share image and the 667 Intro on
-   production.
-2. cube signs off visually (D-041).
-3. Only then is the video re-shot.
+1. **cube's visual sign-off (D-041) is ready.** Open https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ
+   in a fresh tab (the hint shows on the first visit only). Taste calls with defaults are in `docs/WAITING-ON-CUBE.md`.
+2. Only then is the video re-shot.
 **Done:** lane 29 `full-pass` (`9394a37`, ten ranked findings); lane 11 `video-record` (`c6b791a`: 144 s 1080p
 captions-only cut of `51f0d91`, every number checked against `/api/report`, ffprobe re-run by the orchestrator; a
 fallback until the v2 re-shoot).
