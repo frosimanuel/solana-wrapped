@@ -87,15 +87,44 @@ once; each was resumed from its in-flight files.
 - **F6:** `2a7f9a3`. "Your timing was clean." only fires with at least one priced sale. Before this, a wallet whose
   every sale was unpriced got the line with no evidence. Orchestrator RED: 2 failures on the old `view-model.ts`. Export
   gates on `2a7f9a3`: tsc 0; vitest 0, with 146 files, 1,479 passed and 2 expected failures; eslint 0. Fixtures unchanged.
-- **Running (from 18:00 UTC):**
-  - **V7a:** frame timing, written to `docs/design/v2-exit-timing.md`.
-  - **V7c:** the screenshot loop re-shot on `140cde9`, appended to `docs/design/v2-exit.md`.
+- **V7a:** `93d82a9` (local). It wrote `docs/design/v2-exit-timing.md`.
+  - 52 beat checks at 375x812: 15 PASS, 37 FAIL. 36 FAILs have one cause: CSS-staged entrances (`data-m`) start when
+    a screen mounts, which is when the wipe starts, so they run about 400 ms early. Counts, the card turn and the end
+    row are on time. All 13 wipes pass.
+  - The last FAIL: the Intro "Tap to continue" hint was specified but never rendered.
+- **V7c:** `1a652c3` (local), re-shot on `140cde9`. Verdict "not clean".
+  - Closed: M1 and m1, m3, m4, m5, m7, m8.
+  - Open: M2. At 375x667 the More cue cuts a sentence on the Intro, Graveyard and What if.
+  - New: What if states the missed sale three times, and the card says "5 dead tokens" but names only two.
+  - The orchestrator opened `normal-v667-mihao-s1`, `-s5` and `y-v812-k28-card-end` and confirmed all three.
+  - Graveyard and What if scrolling at 667 stays allowed (D-044). So does the Intro: see `727856f` below.
+- **Network outage, about 18:30 to 22:00 UTC:** both lanes died mid-run. V7c was resumed and finished. Nothing was
+  lost. Production stayed on `5b42fa1`.
+- **Fix wave F7 to F9 (D-045), gated at `727856f`, push pending:**
+  - **F7 `47c5795`:** staged entrances start at T0 (wipe end), not at mount. The incoming body is `data-run="false"`
+    during the wipe, and its `data-m` elements are paused, which also holds their delay clock. The header label is
+    exempt. Lane timing re-run at 375x812: every row starts +6 to +17 ms from `beats.ts`, against about -405 before.
+    At 1280 rows start +8 to +34. Wipes 425 to 481 ms. Reduced motion is settled on the first frame. Orchestrator RED:
+    3 of 20 fail on the pre-F7 sources. Not checked: Safari and Firefox on the `:not(header > …)` selector.
+  - **F8 `bd6eabd` + `8429ea4`:** the Intro hint appears at T0 + 3,000 ms on the first visit only. Touch reads "Tap
+    to continue", mouse reads "Click or press → to continue". It hides when the body overflows. The orchestrator
+    opened the lane's PNGs at 812 and 1280: no More cue, hint below the call to action. Lane timing: 3,021 to 3,120 ms
+    from mount. It does not hold the ±80 ms strictly, because there is no exact T0 probe.
+  - **`727856f` (orchestrator):** reverts F8's step of the Intro hook to body size at 667. D-044 and cube's D-042 rule
+    ("scrolls rather than shrinking") rule it out. The 667 PNG showed the exact case D-044 rejected: a 17 px hook
+    over about 200 px of empty space. At 667 the Intro scrolls with the More cue, and the hint stays hidden there.
+  - **F9 `adb3c81`:** What if drops the punchline that repeats the hero sale (punchlines.md rule 13). The card's
+    dead-token line ends in " +N" when it names fewer than the count. Orchestrator RED: the What if test fails on its
+    assertion; the card tests fail on the missing `cardTokensText`. The fixture diff removes only mihao's `cf-big`.
+    Neither the honesty script nor the smoke scripts read the changed text.
+  - **Export gates on `727856f`:** tsc 0; vitest 0, with 148 files, 1,496 passed and 2 expected failures; eslint 0.
+    `demo:rerender` leaves all three fixtures unchanged. Details in `docs/research/gates-log.md`.
 
 **Next:**
-1. V7a and V7c report, and a last fix if V7c finds one.
-2. Gate, push and check production.
-3. cube signs off visually (D-041).
-4. Only then is the video re-shot.
+1. Push `93d82a9` to `727856f`. Check Vercel, the honesty check, smoke, the k28 share image and the 667 Intro on
+   production.
+2. cube signs off visually (D-041).
+3. Only then is the video re-shot.
 **Done:** lane 29 `full-pass` (`9394a37`, ten ranked findings); lane 11 `video-record` (`c6b791a`: 144 s 1080p
 captions-only cut of `51f0d91`, every number checked against `/api/report`, ffprobe re-run by the orchestrator; a
 fallback until the v2 re-shoot).

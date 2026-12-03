@@ -363,3 +363,19 @@ Totals went from 1463 (`d6846db`) to 1476 (+13: `intro-fit` 3, `card-face` 6 to 
 1479 (`view-model` 45 to 48). Files went from 144 to 146 (`intro-fit`, `wipe-theme`). No file lost a test.
 Gates now run through `$S/gates-sha.sh <sha>`, which exports a pinned commit, so a lane committing mid-run cannot move
 the tree under the gate.
+
+## 2026-12-03, lanes V7a (`93d82a9`), V7c (`1a652c3`), F9 (`adb3c81`), F8 (`bd6eabd`, `8429ea4`), F7 (`47c5795`), orchestrator revert (`727856f`)
+
+| Gate | Command | Result |
+|---|---|---|
+| typecheck `727856f` | `tsc --noEmit -p tsconfig.json` | exit 0 |
+| tests `727856f` | `vitest run` | exit 0, 148 files, 1496 passed, 2 expected failures |
+| lint `727856f` | `eslint .` | exit 0 |
+| RED F9 (orchestrator) | `what-if-repeat` and card `model` tests with the `1a652c3` `view-model.ts` and `lib/card/model.ts` | exit 1: `expected [ 'cf-big', 'pnl-beat-sol' ] to not include 'cf-big'`; 4 card tests fail on missing `cardTokensText` |
+| RED F8 M2 (orchestrator) | `intro-fit` with the `bd6eabd` `IntroSlide.tsx` | exit 1 on the class assertion. The change was then reverted (D-045) |
+| RED F7 (orchestrator) | `halves`, `motion-css-settled`, `wipe-theme` with the `8429ea4` `motion.css`, `StoryShell.tsx`, `Halves.tsx` | exit 1, 3 of 20: `expected null not to be null`, `expected null to be 'true'`, `expected 'translateX(-100%)' to be 'translateX(0%)'` |
+| fixtures | `pnpm demo:rerender`, no env, at `727856f` | exit 0, all three unchanged |
+
+Totals went from 1479 (`2a7f9a3`) to 1496: tap-hint 7, intro-fit 1, F9's card and What if tests, F7's three. Files went from 146 to
+148 (`tap-hint`, `what-if-repeat`). The tap-hint RED was a missing-module failure only: the lane wrote the test before
+the component.

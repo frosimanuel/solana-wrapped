@@ -633,6 +633,28 @@ default (D-042). Shrinking type there would add a third size rule to every scree
 - Height-based type steps on Graveyard and What if.
 - A teaser smaller than the title it follows.
 
+## D-045 · 2026-12-03 · v2 exit fixes F7 to F9: entrances on T0, the tap hint, What if and the card line
+**Decision.**
+- **Staged entrances start at T0 (lane F7, `47c5795`).** The incoming body carries `data-run="false"` during the wipe
+  and `"true"` from T0. While false, every `[data-m]` inside it is `animation-play-state: paused`, which also freezes
+  the delay clock, so each `--d` counts from the wipe end as motion.md line 14 says. The header label is exempt
+  (motion.md section 5: it is there on arrival). The What if halves' JS timers wait for `useScreenActive()`.
+- **Tap hint (lane F8, `8429ea4`).** It appears at T0 + `BEATS.intro.hintStartMs` (3,000 ms) on the first visit only.
+  The flag key is `sw:tap-hint-done`, read and written inside try/catch. Touch screens read "Tap to continue". Mouse
+  screens read "Click or press → to continue": a lane choice made with no source. The hint sits in the body's bottom
+  padding and hides when the body overflows, because the More cue takes that spot.
+- **Intro hook at 667 keeps the headline size (`727856f`).** F8 stepped it to body size under 720 px tall. That broke
+  D-044 and cube's D-042 rule ("scrolls rather than shrinking"), so the orchestrator reverted it. At 375x667 the Intro
+  scrolls with the More cue. The briefs for V7c's item M2 and lane F8 both assumed the hook was bigger than headline
+  size; it already was headline size.
+- **What if never restates the hero sale (lane F9, `adb3c81`).** A counterfactual punchline that names the token of the
+  hero's first sale is dropped (punchlines.md rule 13).
+- **Card dead-token line counts what it does not name (lane F9).** It shows as many names as fit and ends with " +N"
+  for the rest: 36 characters, or 28 on screens under 720 px tall (`cardTokensText` in `lib/card/model.ts`).
+**Why.** V7a measured 36 of 52 timing checks failing because `data-m` ran from mount, under the wipe. V7c saw What if
+repeat the Intro's sale and the k28 card name 2 of 5 dead tokens with no count.
+**Rules out.** JS timers for staged entrances; a type step by viewport height on the Intro.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
