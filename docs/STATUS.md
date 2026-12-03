@@ -10,6 +10,12 @@ asked for (`4c5e213`: at 375x812 the answer to a tap on Share scrolls above the 
 tsc 0, vitest 119 files / 1210 passed / 2 expected failures, eslint 0; Vercel success; honesty 17 PASS; `smoke:prod` 10/10;
 secret scan clean, build scope not scanned (`docs/research/gates-log.md`).
 **Running:** lane 11 `video-record` (captions-only cut on production; voice, review and upload are cube's).
+**Done, local only:** lane 26 `finish-map-closeout` (`7df037e`, Dec 3): with both daily budgets at 0 and dummy keys, the
+three baked wallets still return full reports and render; any other valid address gets 429 `BUDGET_EXHAUSTED` and the
+limit page with "Try an example wallet"; a preload that blocks CoinGecko and Helius hosts logged zero calls. Orchestrator
+re-checked the code paths (`readCount` keeps 0, `used >= limit`, `job.ts` breaker at start and per step), the empty
+code diff `b5b5f72..HEAD`, and viewed the 375 screenshot. Finish-map ticks refreshed; the README "new from Dec 1" line
+exists (`README.md:196`, fixed in `e0aee0a`).
 **Next:** check the recorded file and its numbers, then the reruns on the commit that will be submitted (lane 12
 `final-scan`, honesty, smoke, full gates). Fk42 re-check after Dec 3 UTC.
 **Before it, `83ec36b`:** the fix wave. Lanes 22 `percentile-dust-rule` (59 wallets left, rank hidden; the top-up that
