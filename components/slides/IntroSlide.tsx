@@ -16,6 +16,13 @@ export function splitTeaser(teaser: string): { readonly lead: string; readonly c
   return { lead: teaser.slice(0, match.index), clause: match[1] ?? "" };
 }
 
+/** Past this many characters the teaser steps down one type token (headline to body) so the Intro fits 375x812 without the More cue (lane F1). */
+export const TEASER_LONG_CHARS = 60;
+
+export function teaserToken(teaser: string): "text-headline" | "text-body" {
+  return teaser.length > TEASER_LONG_CHARS ? "text-body" : "text-headline";
+}
+
 /** The rim breathes (motion.md 4.2): scale 1 to 1.03 and back, 4 s, until the reader taps. Settled or reduced motion: static. */
 function useRimBreath(still: boolean): React.RefObject<HTMLDivElement | null> {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -64,7 +71,7 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
             <Row label="Period" value={d.period} stage={listStyle(b.rowsStartMs, b.rowStepMs, 0)} />
             <Row label="Wallet" value={d.shortAddress} stage={listStyle(b.rowsStartMs, b.rowStepMs, 1)} />
           </Spec>
-          <p className="text-headline font-extrabold">
+          <p className={`${teaserToken(d.teaser)} font-extrabold`}>
             <span data-m="fade" style={atStyle(b.teaserStartMs, SHARED.riseMs)}>
               {teaser.lead}
             </span>
