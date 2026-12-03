@@ -55,7 +55,7 @@ Attribution and honesty
 - [~] No fabricated results: demo reports come from `pnpm demo:bake` on real data (fixtures last changed `2c81513`); the sampler writes only what the API returned [PLAN §5.7c, §4.5] (A, K). Open: re-bake at the Dec 11 freeze, then re-check.
 - [~] No secrets: `.env` ignored; `.env.example` names only (G, J). History scan before public `6830b12`, final scan record `docs/research/secret-scan-final.md`, clean on `51f0d91` per `gates-log.md`. Not re-run here (the script reads key values from `.env`, off limits for this lane). Re-run on the submitted commit.
 - [~] "Data" uses are justified in `docs/research/why-both.md` v3 with real-run numbers [VIS, D-002] (H). v3 `3d5adb7`, live-run figures `c91c77e`, per-stage counts `f04473b`; sampler figures not re-verified by this lane.
-- [~] The README states the stack and that the work is new from Dec 1 [D-001, LIST]. Stack stated (`README.md:17`); a "new from Dec 1" line was not found in the current README (grep 2026-12-03 at `00b8ff5`): `docs-claims` or cube's call.
+- [x] The README states the stack and that the work is new from Dec 1 [D-001, LIST]. Stack at `README.md:17`; "Built during the hackathon. The first commit is dated 2026-12-01" at `README.md:196` (orchestrator check 2026-12-03 at `7df037e`; the lane's grep missed it). First commit `a29e628`, 2026-12-01 14:37 -0300.
 
 Quality gates (on the final commit, each reported with `pwd` and branch of the same command)
 - [ ] `pnpm typecheck` exit 0. Open: re-run on the submitted commit (last logged exit 0 at `8f54bc2`, `docs/research/gates-log.md`).
