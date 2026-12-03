@@ -498,6 +498,23 @@ November 9, $6.8K while the slide says 12x, November 10, $9.7K. Two different "s
 **Rules out.** A card and a slide that name different missed sales for one wallet; a hero for a sale the engine did not
 detect.
 
+## D-038 · 2026-12-03 · The deck becomes an immersive animated story; the Dec 1 "cut, quiet" motion spec is replaced
+**Decision.** Per cube (VISION 2026-12-03 16:00): the report stops reading as slides. `docs/design/motion.md` v1 (cuts
+between slides, six-word vocabulary, nothing loops, slide-over and cross-fade banned) is superseded by a v2 experience
+spec written after two inputs: lane 28 `wrapped-study` (how the reference actually moves: in-between animations,
+transitions, pacing, auto-advance, reveals, ambient motion, sound, interaction) and lane 29 `full-pass` (every screen,
+ranked weak points). The flat look stays (style.md: no gradients, blur, shadows or rounded corners); motion is where the
+immersion comes from. v1's valid concerns carry into v2 as constraints: two hero numbers never share the screen
+mid-transition, every settled frame is a legal screenshot with tone, sign and attribution, reduced motion gets a full
+non-animated path, tapping through stays fast. Two fixes go ahead now in lane 30 `end-and-mark`: a way to replay or try
+another wallet at the end of the deck, and the CoinGecko lockup on ink slides as the brand kit's own dark-background file
+instead of the light file on a paper plate. The demo video (lane 11) is re-shot after v2 lands.
+**Why.** VISION is the highest authority, and the reference format's appeal is the motion between data, not the data
+cards alone. The plate made an official vector file look like a pasted image. A dead end at the last slide stops a
+judge from trying a second wallet.
+**Rules out.** Copying the reference's art, brand, colors or layouts; adding gradients, blur or shadows to get
+"immersion"; any motion that shows a number before it is final or overlaps two different numbers.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

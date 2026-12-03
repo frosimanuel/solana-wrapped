@@ -214,3 +214,24 @@ outward-facing steps that stay cube's: submitting on Earn, uploading the video, 
 Context: asked after both running lanes (11 `video-record`, 26 `finish-map-closeout`) died on a network outage on Dec 2
 about 14:35 UTC, before producing anything. Production serves `51f0d91`. The answer points cube at the live app and the
 checks only cube can do (phone, Phantom click, own wallet); the two lanes are resumed.
+
+### 2026-12-03 (about 16:00 UTC) — It reads like slides; make it immersive. Two weak spots
+> algunas cositas que veo que están flojas,
+>
+> [Image #1] esto no es svg.
+> [Image #2] cuando se termina no tengo como volver a testear
+> dale un repaso general a todo y me gustaría que realmente veas un spotify wrapped como es, lleno de animaciones
+> intermedias y realmente una experiencia inmersiva, esto parece mas unas slides.
+>
+> https://www.fastcompany.com/91650768/spotify-wrapped-2026-inside-the-design
+
+Translation: some things look weak. Image 1 (the footer: "Powered by" next to the CoinGecko API lockup on a cream plate
+on an ink slide): "this is not SVG", it reads as a pasted bitmap. Image 2 (the last slide, "Your card", NEXT greyed
+out): when it ends there is no way to go back and test again. Give everything a general pass. Really look at how the
+music-streaming Wrapped is, full of in-between animations, a truly immersive experience; this looks more like slides.
+
+Context: the screenshots are of production `51f0d91` (the 6tmb...eEJK wallet, 2 trades, $7.35). The current
+`docs/design/motion.md` (Dec 1) chose instant cuts between slides and banned slide-over, cross-fade, zoom and any loop;
+this input overrides that direction (D-038). The rule against writing "Spotify" in product copy and the README stays:
+the reference is studied for its motion and pacing, not copied (no Spotify art, brand or layouts). The linked article
+returns HTTP 403 to automated fetches; lane 28 looks for other sources.
