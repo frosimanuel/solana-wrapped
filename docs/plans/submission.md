@@ -35,7 +35,7 @@ Entry: Long Tail, a CoinGecko API Hackathon on Solana (CoinGecko API x Superteam
 | Track | Consumer Apps (Long Tail: Consumer Apps with CoinGecko Data) | pick one | final |
 | Live app | https://solana-wrapped-rosy.vercel.app (open alias only; D-022 bans per-deployment URLs) | URL | final, checklist item 1 |
 | GitHub repo | https://github.com/frosimanuel/solana-wrapped (public, MIT) | URL | final, checklist item 1 |
-| Demo video | TBD Dec 13 (unlisted YouTube; under 3:00; rehearsed cut 2:24 plus a 2 s end card) | URL | waiting on cube, see section 5 |
+| Demo video | Captions-only cut recorded, not uploaded (`docs/media/demo/final/solana-wrapped-demo.mp4`, 2:24, gitignored). Unlisted YouTube; under 3:00 | URL | file ready on build 51f0d91 (fallback, re-shoot planned after v2); waiting on cube for upload and URL, see section 5 |
 | X handle | TBD cube | handle | waiting on cube |
 | Video description (YouTube) | The 100-word blurb in `docs/plans/demo-video.md` section 10, plus the three links | none | reuse as is |
 | Screenshots (2 to 4) | Chosen from `docs/media/screens/` (for example `deck-slide-1-mihao-1280.png`, `deck-slide-5-mihao-1280.png`) and `docs/media/cards/`; the README lane (lane 8) picks and embeds the final set after the freeze. The names `slide-intro.png`, `slide-graveyard.png`, `slide-what-if.png` and `share-card.png` do not exist | 2 to 4 | by Dec 12 (taken after the re-skin) |
@@ -127,6 +127,7 @@ Run in order, with a clean browser profile (a private window) and no logged-in V
    - [ ] The X post (or profile) opens and links the live app and the video.
    - [ ] Every link inside the README and the form text opens (no localhost, no per-deployment Vercel URL).
 2. Video:
+   - File: `docs/media/demo/final/solana-wrapped-demo.mp4` (local, gitignored), H.264 High, yuv420p, 1920x1080, 30 fps, faststart, 144.0 s, about 2.7 MB. Burned-in captions, no voice. Shot on production build 51f0d91 (cream plate behind the CoinGecko lockup on ink). Left for cube: review it, optional voiceover, upload, paste the URL here. Re-shoot on the v2 build if the motion spec lands.
    - [ ] Unlisted (not private), plays signed out, captions or a burned-in subtitle track present.
    - [ ] Runtime under 3:00 on the player, not just in the editor.
    - [ ] No key, no `.env`, no terminal with a secret visible (frame-by-frame scan of the demo and the setup shots).
