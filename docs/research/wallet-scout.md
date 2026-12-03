@@ -167,3 +167,9 @@ Engine run failed on the Helius cap (STAGE_FAILED), so there is no engine result
 
 ### Recommendation
 Lead demo wallet: 5FZf...ftiJ (mihao, 12.2x on closes, $9,672 missed, engine-confirmed, only 3 qualifying sells so it reads as a person). Re-verify before baking.
+
+## Fk42 re-check (D-030), 2026-12-03
+Fk42 now shows through the real engine with the 7-day gate on: PUMPCHAN sold 2026-11-26, peak 2026-11-30, 16.4x on
+closes, $2,941 missed (a second sell the same day: 14.4x, $736), 4 days after the sale. Bot check passes (4.2 swaps per
+active day, 0 sub-minute round trips). It is a one-token wallet with an airdrop-driven PnL, so mihao stays the richer
+report. Calls: CoinGecko 8, Helius 15. Details and caveats in `docs/research/fk42-recheck.md`.
