@@ -160,3 +160,12 @@ describe("error state, staged once, two actions", () => {
     vi.useRealTimers();
   });
 });
+
+describe("StateScreen gutter (lane F5, m6)", () => {
+  it("uses the 24 px stage gutter (style.md: 24 px at 375), not 20", () => {
+    render(<StateScreen address="ADDR"><p>x</p></StateScreen>);
+    const content = document.querySelector("[data-slot=state-content]") as HTMLElement;
+    expect(content.className).toContain("px-6");
+    expect(content.className).not.toContain("px-5");
+  });
+});

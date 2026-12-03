@@ -833,9 +833,19 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   const l = extras?.loss;
   const winHalf = w ? tradeHalf("win", w, deadMints) : null;
   const lossHalf = l ? tradeHalf("loss", l, deadMints) : null;
-  const tradesEntries = [...entriesFrom(w?.provenance), ...entriesFrom(l?.provenance)];
+  const tradeSourceEntries = [...entriesFrom(w?.provenance), ...entriesFrom(l?.provenance)];
+  // Profit and loss are priced from CoinGecko, so the drawer lists it next to Helius: token OHLCV (daily close on the trade day,
+  // lib/report/stages/pipeline.ts buildOnchainSeries) and SOL/USD daily (buildSolSeries; SOL is the cash leg of most swaps).
+  const tradesBase = tradeSourceEntries.length > 0 ? tradeSourceEntries : baseEntries;
+  const hasTradeOhlcv = tradesBase.some((e) => e.source.includes("coingecko") && e.endpoint.includes("ohlcv"));
+  const hasTradeSol = tradesBase.some((e) => e.source.includes("coingecko") && e.endpoint.includes("coins/solana/market_chart"));
+  const tradesEntries: readonly DrawerEntry[] = [
+    ...tradesBase,
+    ...(priceEntry === undefined || hasTradeOhlcv ? [] : [priceEntry]),
+    ...(hasTradeSol ? [] : [{ source: "coingecko" as const, endpoint: "coins/solana/market_chart/range", method: SOL_PROVENANCE_LINE, window: entryWindow }]),
+  ];
   const trades: TradesSlide = {
-    ...common("trades", tradesEntries.length > 0 ? tradesEntries : baseEntries, winHalf !== null || lossHalf !== null),
+    ...common("trades", tradesEntries, winHalf !== null || lossHalf !== null),
     data: winHalf || lossHalf ? { win: winHalf, loss: lossHalf } : null,
   };
 

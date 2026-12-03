@@ -249,3 +249,13 @@ describe("real catalog smoke", () => {
     expect(deck.totals?.length).toBe(1);
   });
 });
+
+describe("cf-none wording (lane F5, m3)", () => {
+  it("fires only when a sale exists, so it never says the wallet held", async () => {
+    const { TEMPLATES } = await import("@/lib/content/templates.generated");
+    const t = TEMPLATES.find((x) => x.id === "cf-none");
+    expect(t?.when).toContain("counterfactual.sellCount >= 1");
+    expect(t?.text).not.toMatch(/either you held/i);
+    expect(t?.text).toBe('No "if only I had waited" moments for you. Your timing was clean.');
+  });
+});

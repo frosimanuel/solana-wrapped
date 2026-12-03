@@ -246,7 +246,7 @@ export function StateScreen({ address, children }: StateScreenProps): React.JSX.
         data-slot="state-content"
         data-m="fade"
         style={asStyle(atStyle(BEATS.loading.noFlashMs, BEATS.loading.rimFadeMs))}
-        className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pt-8 pb-8"
+        className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-8 pb-8"
       >
         <h1 className="text-label font-semibold tracking-[0.08em] text-text uppercase">Your Solana year, wrapped</h1>
         <p className="font-mono text-label break-all text-text-2">{address}</p>

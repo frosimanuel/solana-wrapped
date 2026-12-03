@@ -454,3 +454,15 @@ describe("toSlideViewModel (missing data)", () => {
     expect(vm.banners).toEqual({ sharingOff: true, pricedTopTokens: 40, truncatedAt: "September 1" });
   });
 });
+
+describe("Trades Method drawer lists the sources that price it (lane F5, m5)", () => {
+  for (const [name, report] of [["fkey", fkey], ["28K", wallet28]] as const) {
+    it(`${name}: Helius for the swaps, CoinGecko token OHLCV (daily) and SOL/USD market_chart`, () => {
+      const trades = toSlideViewModel(report).slides.find((s) => s.key === "trades");
+      const entries = trades?.provenance.entries ?? [];
+      expect(entries.some((e) => e.source === "helius")).toBe(true);
+      expect(entries.some((e) => e.source === "coingecko" && e.endpoint.includes("ohlcv/day"))).toBe(true);
+      expect(entries.some((e) => e.source === "coingecko" && e.endpoint === "coins/solana/market_chart/range")).toBe(true);
+    });
+  }
+});

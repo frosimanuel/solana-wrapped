@@ -240,7 +240,7 @@
     "what-if": [
       {
         "id": "cf-none",
-        "text": "No \"if only I had waited\" moments for you. Either you held, or your timing was clean.",
+        "text": "No \"if only I had waited\" moments for you. Your timing was clean.",
         "tone": "warm",
         "priority": 1,
         "isFallback": false,

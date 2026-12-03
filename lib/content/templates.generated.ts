@@ -246,7 +246,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "cf-none",
     "pool": "counterfactual",
     "when": "counterfactual.sellCount >= 1 && counterfactual.missedUsd < 50",
-    "text": "No \"if only I had waited\" moments for you. Either you held, or your timing was clean.",
+    "text": "No \"if only I had waited\" moments for you. Your timing was clean.",
     "priority": 1,
     "tone": "warm"
   },
