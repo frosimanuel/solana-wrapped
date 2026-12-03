@@ -64,7 +64,7 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 8 | `readme-screens` | done, `e9df1eb` + `586d680` + `a8e854c` (live) | sonnet |
 | 9 | `freeze-review` | done, `f7bddf3` (`docs/research/freeze-review.md`; must-fix list drives lanes 22 to 25) | opus |
 | 10 | `video-rehearsal` | done, `c8ee022` + `7cb43d3` (live; the share problem it found is fixed in `4c5e213`) | sonnet |
-| 11 | `video-record` | done `c6b791a`: 144 s 1080p captions-only cut of `51f0d91`, every number checked against `/api/report`; kept as a fallback, re-shot after v2 (file gitignored) | sonnet |
+| 11 | `video-record` | done `c6b791a`: 144 s 1080p captions-only cut of `51f0d91`, every number checked against `/api/report`; kept as a fallback; the re-shoot waits for cube's visual sign-off on v2 (D-041; file gitignored) | sonnet |
 | 12 | `final-scan` | pre-scan done, `00378f9` (clean); again on the commit that will be submitted | sonnet |
 | 13 | `whatif-hierarchy` | done, `ab5cc37` | sonnet |
 | 14 | `deck-type-scale` | done, `1cec598` (live) | sonnet |

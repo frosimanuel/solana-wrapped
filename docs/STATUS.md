@@ -5,7 +5,7 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 3.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Live at `9394a37` (Dec 3, ~16:40 UTC).** Lane 30 is on production: "Watch again" and "Try another wallet" on the last
+**Live at `0cd3295` (Dec 3, ~15:37 UTC; last code change `f771e0b`).** Lane 30 is on production: "Watch again" and "Try another wallet" on the last
 slide (desktop Next becomes Watch again; a stray tap never loops), and the CoinGecko lockup as the two official files,
 bare, swapped by the dark scope. Gates on an export of `99c7270` (same code): tsc 0, vitest 119 files / 1219 passed /
 2 expected failures, eslint 0 (1 warning); RED: the 7 new tests fail against the `6de2e71` components. Vercel success;
@@ -18,7 +18,7 @@ g-1 against the frames. D-040 settles lane 28's open questions with defaults par
 `motion` for the wipe and the count, a centered stage on desktop.
 **Running:** lane 31 `audit-small-fixes` (lane 29 findings 6 to 10, focus on "Try another wallet", stale plate wording);
 lane 32 `motion-spec-v2` (`docs/design/motion.md` v2 with the implementation split). Then the v2 build lanes, the
-screenshot loop and the frame check, then the video re-shoot.
+screenshot loop and the frame check. The video re-shoot waits for cube's visual sign-off (D-041).
 **Done:** lane 29 `full-pass` (`9394a37`, ten ranked findings); lane 11 `video-record` (`c6b791a`: 144 s 1080p
 captions-only cut of `51f0d91`, every number checked against `/api/report`, ffprobe re-run by the orchestrator; a
 fallback until the v2 re-shoot).

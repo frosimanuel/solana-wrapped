@@ -69,6 +69,9 @@ Ready when: the six-slide deck is on production (slide-model-7 plus the deck vis
   - Desktop gets a centered stage.
   Flip any of them with one line.
 
+- [ ] **Visual sign-off of the v2 build at 100% (D-041).** The demo video re-shoot waits on it. Ready when: the v2
+      lanes pass the screenshot loop and the frame check and are live; STATUS will say so.
+
 ## Real-phone checks
 Ready when: the next push is live on https://solana-wrapped-rosy.vercel.app (wallet flow landed in `3eab028`).
 - [ ] iOS Safari and Android Chrome with no wallet app: the landing shows "Paste an address above, or open this page

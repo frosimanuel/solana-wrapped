@@ -559,6 +559,18 @@ report route only, is acceptable. Finger-follow is a guess the clips do not show
 - Canvas or WebGL.
 - Shipping the reference clips or frames.
 
+## D-041 · 2026-12-03 · The demo video waits for cube's visual sign-off on the v2 build
+**Decision.** Per cube (VISION 2026-12-03 15:40), the demo video is re-shot only after cube signs off the v2 build as
+visually complete. Until then, lane 11's captions-only cut of `51f0d91` (`c6b791a`) is a fallback and is not
+re-recorded. The v2 lanes run at full parallelism. The sign-off is an item in `docs/WAITING-ON-CUBE.md`.
+**Why.** The video is the judges' first look. Shooting it before the motion and layout settle would waste a recording
+and show a build cube does not stand behind.
+**Rules out.**
+- Re-shooting on a build cube has not signed off.
+- Treating the orchestrator's screenshot loop as the sign-off.
+- Submitting without a video. If the sign-off lands too late for a re-shoot before Dec 14, the fallback cut goes in and
+  cube decides.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

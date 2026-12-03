@@ -246,3 +246,12 @@ frames) were downloaded from the publisher's image CDN into the session scratchp
 committed, shipped or shown in the product. Read as: mimic the reference's experience closely (motion, timing,
 transitions, pacing, story structure, interaction). The look stays cube's own (style.md), and no reference art, photos,
 logos or brand is used. D-039 records this.
+
+### 2026-12-03 (15:40 UTC) — Full force on the v2 lanes; the video waits for my visual sign-off
+> bueno dale a pleno con todas esas lanes el video lo postponemos hasta que yo cierre el build visualmente al 100%
+
+Translation: "ok, go full force with all those lanes; we postpone the video until I close the build visually at 100%."
+Read as: run the v2 lanes (audit fixes, motion spec, build, screenshot loop, frame check) at full parallelism. The demo
+video re-shoot waits until cube personally signs off the v2 build as visually complete. The captions-only cut from lane
+11 stays a fallback only. D-041 records this. Clock note: the machine clock read 15:40 UTC at this entry. The two
+earlier Dec 3 entries labelled 16:00 and 16:15 were estimates; their commits landed before 15:30 UTC.
