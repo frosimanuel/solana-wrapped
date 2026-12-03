@@ -33,10 +33,21 @@ the tap with no hold, the v1 count that V2 replaces with the 240 ms hold and 1,7
 `data-m` and the settled rule, the EndRow extraction). Nothing visible changes yet. Export gates: tsc 0; vitest 0, 130
 files, 1324 passed; eslint 0, 1 warning. Orchestrator RED: the settled selector and the default `active` mutated, and
 2 tests fail on assertions.
+**V6 live at `a43cb47` (Dec 3, ~17:20 UTC):**
+- One sentence on the graveyard screen; the rest moved to Method.
+- Window strings name the real end date ("January 1 to November 13") instead of "today".
+- `INTRO_TITLE` for V2.
+- One money precision (D-043).
+- The stale `$9.7K` doc lines are fixed.
+
+Export gates: tsc 0; vitest 0, 131 files, 1344 passed, no file lost tests; eslint 0, 1 warning. Orchestrator RED: V6's
+tests on the `7261bf8` sources, 17 assertion failures. `demo:rerender` on the export leaves all three fixtures unchanged.
+Production: Vercel success, honesty 17 PASS, smoke 10/10. Known regression routed to V2: the best trade on Trades
+dropped one size step under the new format. `LOADING_LINES` keeps "Comparing you…", which `states.tsx` hides below 100
+sample wallets (D-036), so it never shows today.
 **Running, the v2 build (`docs/plans/v2-lanes.md`):**
 - **V1 phase B:** the stage, wipe, interrupts, layout at 375 and the drawer.
 - **V2 to V5:** hero and early slides, later slides, card and share, landing and routes.
-- **V6:** copy and view-model.
 
 **Next:** V1 phase A starts V1 phase B and V2 to V5. V7 runs the frame check and the screenshot loop. Then cube signs
 off visually, and only then is the video re-shot.

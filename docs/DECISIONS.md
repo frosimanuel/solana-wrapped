@@ -593,6 +593,25 @@ The build runs as lanes V1 to V7 (`docs/plans/v2-lanes.md`).
 - Loading `motion` on the share route.
 - Holding the build for answers on section 13.
 
+## D-043 · 2026-12-03 · One money precision everywhere: whole dollars under $100K, K or M above
+**Decision.** Lane V6 (`a43cb47`) set one rule in `formatMoney` (`lib/content/format.ts`), and every slide, punchline,
+card and share image goes through it:
+- cents under $10;
+- whole dollars with separators under $100K ($5,666, $65,010);
+- K or M with one decimal from $100K up ($123.5K, $3.4M).
+
+The SOL figures read their rounding back from `formatMoney`, so the two can't drift. The count steps in the final
+string's unit, so a figure under $100K counts in $1 steps.
+**Why.** Lane 31 put What if on whole dollars ($9,672) while slides 2 and 6 and the card stayed on K, so one report
+showed the same kind of figure two ways. A count that lands on the true value (D-039) reads better on whole dollars at
+the sizes this app sees.
+**Rules out.**
+- Mixed precision in one report.
+- A K figure on a screen whose neighbour shows whole dollars.
+
+Side effect being fixed by lane V2: a seven-character hero ("+$5,666") went over HeroNumber's display limit, and the best
+trade dropped one size step. V2 restores the win/loss hierarchy.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

@@ -85,6 +85,8 @@ Ready when: the six-slide deck is on production (slide-model-7 plus the deck vis
     - The connect chip moves into the Method drawer.
     - A sample line on the landing.
   - **Removed:** the old stamp motion on the loss figure.
+  - **Money (D-043):** whole dollars under $100K ($65,010 volume, $5,666 best trade), K or M above. Say "K everywhere"
+    to go back to $65K-style figures.
 
 - [ ] **Visual sign-off of the v2 build at 100% (D-041).** The demo video re-shoot waits on it. Ready when: the v2
       lanes pass the screenshot loop and the frame check and are live; STATUS will say so.

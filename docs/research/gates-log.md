@@ -295,3 +295,23 @@ Pushed `94853bb` (D-042 and the v2 lane plan), lane 34 (`8b7f005`, `scripts/fram
 Test counts went from 124 files and 1272 passed at `df38b48` to 125 files and 1290 passed. The 18 added tests are
 lane 34's. No file lost tests. Lane 34 is a dev tool (`.mjs` checked through `allowJs`), so it has no RED against old
 sources; its tests are pure-function checks of the frame math.
+
+## 2026-12-03, commits `7261bf8` (V1 phase A) and `a43cb47` (V6), orchestrator exports
+
+| Gate | Command | Result |
+|---|---|---|
+| typecheck `7261bf8` | `tsc --noEmit -p tsconfig.json` | exit 0 |
+| tests `7261bf8` | `vitest run` | exit 0, 130 files, 1324 passed, 2 expected failures |
+| lint `7261bf8` | `eslint .` | exit 0, 1 warning (same unused `_options`) |
+| RED V1 phase A | settled selector renamed and default `active` set to false in the export | exit 1: 2 tests fail on assertions |
+| typecheck `a43cb47` | `tsc --noEmit -p tsconfig.json` | exit 0 |
+| tests `a43cb47` | `vitest run` | exit 0, 131 files, 1344 passed, 2 expected failures |
+| lint `a43cb47` | `eslint .` | exit 0, 1 warning |
+| RED V6 | `v2-copy` and `format` tests on the `7261bf8` versions of `format.ts`, `view-model.ts`, `copy.ts`, `sol-figures.ts` | exit 1: 17 assertion failures |
+| fixtures | `pnpm demo:rerender` on the export, no env | exit 0, all three fixtures unchanged |
+| deploy | Vercel status for `a43cb47` | success |
+| production | `scripts/check-prod-honesty.sh` / `pnpm smoke:prod` | exit 0, 17 PASS / exit 0, 10/10 |
+
+Per-file test counts for every test file V6 touched: none lost a test (format 9 to 10, `v2-copy` new, the rest equal).
+V6 rewrote one assertion in `tests/components/slides/trades-slide.test.tsx` (win at display size) to follow the fit
+rule; that relaxation is a regression and is routed to V2 to restore.
