@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useSettled } from "@/components/stage/use-settle";
 import { Row, SlideFrame, Spec } from "@/components/slides/SlideFrame";
+import { TapHint } from "@/components/slides/TapHint";
 import { BEATS, SHARED, atStyle, listStyle } from "@/lib/motion";
 import { INTRO_CTA, INTRO_TITLE, SLIDE_COPY } from "@/lib/slides/copy";
 import type { IntroSlide as View } from "@/lib/slides/view-model";
@@ -87,6 +88,7 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
               {parts.cta}
             </p>
           )}
+          <TapHint />
         </div>
       ) : null}
     </SlideFrame>
