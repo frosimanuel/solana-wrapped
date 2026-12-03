@@ -1,0 +1,81 @@
+{
+  "url": "http://127.0.0.1:3976/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ",
+  "viewport": {
+    "width": 375,
+    "height": 812,
+    "deviceScaleFactor": 1,
+    "mobile": true
+  },
+  "recording": {
+    "durationMs": 5000,
+    "preMs": 300,
+    "stableMs": 200
+  },
+  "steps": [
+    {
+      "wait": "[data-testid=slide-body]",
+      "timeoutMs": 20000
+    },
+    {
+      "waitMs": 3000
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 4500
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 4500
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 4500
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 4500
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 4500
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 4500
+    },
+    {
+      "key": "ArrowRight"
+    },
+    {
+      "waitMs": 4500
+    },
+    {
+      "key": "ArrowRight",
+      "action": true
+    }
+  ],
+  "regions": [
+    {
+      "name": "figure-halves",
+      "selector": "[data-halves]",
+      "padding": 4
+    },
+    {
+      "name": "seam",
+      "selector": "[data-halves-seam]",
+      "padding": 2
+    }
+  ]
+}
