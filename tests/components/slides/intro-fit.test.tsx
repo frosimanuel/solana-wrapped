@@ -46,3 +46,13 @@ describe("Intro fits 375x812 (lane F1)", () => {
     expect(rim?.parentElement?.className).toContain("gap-3");
   });
 });
+
+describe("Intro punchline under 720 px tall (lane F8, M2)", () => {
+  it("keeps the headline size by default and steps to body size at max-height 720px", () => {
+    const view = intro();
+    const { container } = render(<IntroSlide view={view} />);
+    const hook = Array.from(container.querySelectorAll("p")).find((p) => p.querySelector("span[data-m='fade']"));
+    expect(hook?.className).toContain("text-headline");
+    expect(hook?.className).toContain("[@media(max-height:720px)]:text-body");
+  });
+});

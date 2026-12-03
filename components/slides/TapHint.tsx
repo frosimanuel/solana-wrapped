@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useScreenActive, useSettled } from "@/components/stage/use-settle";
 import { BEATS, atStyle } from "@/lib/motion";
 
@@ -17,12 +17,34 @@ function readFlag(): boolean {
   }
 }
 
-function writeFlag(): void {
+/** Kept in memory too, so with storage unavailable the hint still goes after the first advance of this page load. */
+let doneInMemory = false;
+const listeners = new Set<() => void>();
+
+function isDone(): boolean {
+  return doneInMemory || readFlag();
+}
+
+function markDone(): void {
+  doneInMemory = true;
   try {
     window.localStorage.setItem(TAP_HINT_KEY, "1");
   } catch {
-    // Storage unavailable: the hint shows once per page load, which is the fallback.
+    // Storage unavailable: the in-memory flag covers this page load.
   }
+  listeners.forEach((l) => l());
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return (): void => {
+    listeners.delete(listener);
+  };
+}
+
+/** Test seam: forget the in-memory flag. */
+export function resetTapHintMemory(): void {
+  doneInMemory = false;
 }
 
 /**
@@ -34,20 +56,16 @@ function writeFlag(): void {
 export function TapHint(): React.JSX.Element | null {
   const settled = useSettled();
   const active = useScreenActive();
-  const [done, setDone] = useState(false);
-  const [overflows, setOverflows] = useState(false);
+  const done = useSyncExternalStore(subscribe, isDone, () => false);
+  const [fits, setFits] = useState(false);
   const ref = useRef<HTMLParagraphElement | null>(null);
   const wasActive = useRef(false);
   const mountedAt = useRef(0);
 
-  useLayoutEffect(() => {
-    if (readFlag()) setDone(true);
-  }, []);
-
   useEffect(() => {
     mountedAt.current = performance.now();
     return (): void => {
-      if (wasActive.current && performance.now() - mountedAt.current > MIN_LIVE_MS) writeFlag();
+      if (wasActive.current && performance.now() - mountedAt.current > MIN_LIVE_MS) markDone();
     };
   }, []);
 
@@ -56,18 +74,22 @@ export function TapHint(): React.JSX.Element | null {
       wasActive.current = true;
       return;
     }
-    writeFlag();
-    setDone(true);
+    markDone();
   }, [active]);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const body = ref.current?.closest<HTMLElement>("[data-testid=slide-body]") ?? null;
-    if (body === null) return undefined;
-    const measure = (): void => setOverflows(body.scrollHeight - body.clientHeight > 4);
-    measure();
+    const measure = (): void => setFits(body === null || body.scrollHeight - body.clientHeight <= 4);
+    const frame = requestAnimationFrame(measure);
     window.addEventListener("resize", measure);
-    return (): void => window.removeEventListener("resize", measure);
-  }, []);
+    const observer = typeof ResizeObserver === "function" && body !== null ? new ResizeObserver(measure) : null;
+    if (observer !== null && body !== null) observer.observe(body);
+    return (): void => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", measure);
+      observer?.disconnect();
+    };
+  }, [done]);
 
   if (done) return null;
   const staged = settled ? {} : { "data-m": "fade", style: atStyle(BEATS.intro.hintStartMs) };
@@ -76,7 +98,7 @@ export function TapHint(): React.JSX.Element | null {
       ref={ref}
       data-testid="tap-hint"
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-6 bottom-2 text-center text-meta text-text-2 ${overflows ? "invisible" : ""}`}
+      className={`pointer-events-none absolute inset-x-6 bottom-2 text-center text-meta text-text-2 ${fits ? "" : "invisible"}`}
       {...staged}
     >
       <span className="inline [@media(hover:hover)_and_(pointer:fine)]:hidden">Tap to continue</span>

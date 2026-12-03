@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { TAP_HINT_KEY, TapHint } from "@/components/slides/TapHint";
+import { TAP_HINT_KEY, TapHint, resetTapHintMemory } from "@/components/slides/TapHint";
 import { SettleProvider } from "@/components/stage/SettleProvider";
 import { BEATS } from "@/lib/motion";
 
 beforeEach(() => {
+  resetTapHintMemory();
   window.localStorage.clear();
 });
 afterEach(() => {
