@@ -17,7 +17,8 @@ and image CDN into the scratchpad, for study only. Lane 28 timed every beat (`5c
 g-1 against the frames. D-040 settles lane 28's open questions with defaults parked for cube: the reader drives,
 `motion` for the wipe and the count, a centered stage on desktop.
 **Running:** lane 31 `audit-small-fixes` (lane 29 findings 6 to 10, focus on "Try another wallet", stale plate wording);
-lane 32 `motion-spec-v2` (`docs/design/motion.md` v2 with the implementation split). Then the v2 build lanes, the
+lane 32 `motion-spec-v2` (`docs/design/motion.md` v2 with the implementation split); lane 33 `motion-foundation`
+(`motion@14.14.0`, the count hook); lane 34 `frame-check` (the timing tool for the acceptance check). Then the v2 build lanes, the
 screenshot loop and the frame check. The video re-shoot waits for cube's visual sign-off (D-041).
 **Done:** lane 29 `full-pass` (`9394a37`, ten ranked findings); lane 11 `video-record` (`c6b791a`: 144 s 1080p
 captions-only cut of `51f0d91`, every number checked against `/api/report`, ffprobe re-run by the orchestrator; a

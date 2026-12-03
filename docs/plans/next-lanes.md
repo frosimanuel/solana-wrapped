@@ -86,6 +86,8 @@ lane's report; tick the finish map with the commit hash after an independent che
 | 30 | `end-and-mark` | done `f771e0b`, re-checked (gates on `99c7270`, RED on `6de2e71` components); live at `9394a37` | sonnet |
 | 31 | `audit-small-fixes` | running: lane 29 findings 6 to 10, focus on "Try another wallet", stale plate wording | sonnet |
 | 32 | `motion-spec-v2` | running: `docs/design/motion.md` v2 from lanes 28 and 29, D-038 to D-040, with an implementation split by file | sonnet |
+| 33 | `motion-foundation` | running: `motion@14.14.0`, `MotionRoot`, the g-1 count curve and `useCountTo` (new files only) | sonnet |
+| 34 | `frame-check` | running: `scripts/frame-check/`, CDP frame recorder with motion start and end per region, frame-rate verdict | sonnet |
 
 ---
 
