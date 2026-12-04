@@ -29,7 +29,7 @@ const OUT = join(process.cwd(), "public/aura");
 
 /** Calm box per orientation, as the margin fractions left on each side of the middle box. */
 export const CALM = {
-  portrait: { w: 1080, h: 1920, mx: 0.12, my: 0.19 },
+  portrait: { w: 1080, h: 2340, mx: 0.12, my: 0.19 },
   landscape: { w: 1920, h: 1080, mx: 0.2, my: 0.12 },
 } as const;
 export type Orientation = keyof typeof CALM;
@@ -67,10 +67,10 @@ function ramp(stops: readonly [number, number, number][], pos: number): [number,
 }
 
 const RINGS: readonly { e: number; amp: number }[] = [
-  { e: 0.08, amp: 0.95 },
-  { e: 0.28, amp: 0.78 },
-  { e: 0.46, amp: 0.58 },
-  { e: 0.6, amp: 0.3 },
+  { e: 0.1, amp: 1.0 },
+  { e: 0.34, amp: 0.9 },
+  { e: 0.56, amp: 0.7 },
+  { e: 0.76, amp: 0.4 },
 ];
 
 export function renderPlate(name: FieldName, orientation: Orientation, seed: number): Buffer {
@@ -95,7 +95,7 @@ export function renderPlate(name: FieldName, orientation: Orientation, seed: num
       let best = 0;
       for (let i = 0; i < RINGS.length; i += 1) {
         const r = RINGS[i] as { e: number; amp: number };
-        const d = (e - r.e) / 0.085;
+        const d = (e - r.e) / 0.12;
         const g = r.amp * Math.exp(-d * d);
         glow += g;
         if (g > best) {
@@ -104,14 +104,14 @@ export function renderPlate(name: FieldName, orientation: Orientation, seed: num
         }
       }
       glow *= 1 + 0.05 * Math.sin(e * 55);
-      const reach = 1 - smooth((e - 0.68) / 0.1); // zero at and beyond e = 0.78: the calm box starts at 0.79
+      const reach = 1 - smooth((e - 0.82) / 0.14); // zero at e = 0.96: the calm box starts at 1
       glow *= reach;
       const haze = 0.16 * Math.exp(-Math.max(e, 0) / 0.5) * reach;
       const hue = ramp(stops, ringIndex * 0.9 + angle * stops.length + 0.6 * Math.sin(e * 7));
       const k = (y * w + x) * 3;
       const noise = (rand() - 0.5) * 2.2;
       for (let c = 0; c < 3; c += 1) {
-        const lit = (base[c] as number) + (hue[c] as number) * (glow * 0.92 + haze) + noise;
+        const lit = (base[c] as number) + (hue[c] as number) * (glow * 0.85 + haze) + noise;
         buf[k + c] = Math.max(0, Math.min(255, Math.round(lit)));
       }
     }
@@ -129,7 +129,7 @@ async function writePlates(): Promise<void> {
       const raw = renderPlate(name, orientation, seed);
       const file = join(OUT, `${name}-${orientation}.webp`);
       await sharp(raw, { raw: { width: w, height: h, channels: 3 } })
-        .blur(6)
+        .blur(12)
         .webp({ quality: 80, effort: 5 })
         .toFile(file);
       console.log(`${file} ${statSync(file).size} bytes`);

@@ -84,7 +84,7 @@
 }
 .sw-aura-plate {
   position: absolute;
-  inset: -6%;
+  inset: -3%;
   display: block;
   transform: translate3d(0, 0, 0) scale(1);
   will-change: transform;

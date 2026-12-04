@@ -7,6 +7,8 @@ export interface StageProps {
   readonly field?: FieldName;
   /** The flood to draw while a transition runs. Leave out at rest and under reduced motion. */
   readonly flood?: BackdropFlood | null;
+  /** The set likely to show next; the Backdrop fetches its aura plates ahead. */
+  readonly nextField?: FieldName;
   /** Hold to pause or hidden tab: sets `data-paused` on the root. A2's kit CSS and stage.css read it. */
   readonly paused?: boolean;
   /** A transition is running: the ambient grain and form loops pause so the frame budget goes to the transition. */
@@ -28,6 +30,7 @@ export interface StageProps {
 export function Stage({
   field = LANDING_FIELD,
   flood = null,
+  nextField,
   paused = false,
   transitioning = false,
   reducedMotion = false,
@@ -45,7 +48,7 @@ export function Stage({
       data-reduced-motion={reducedMotion ? "true" : "false"}
       className={cn("relative flex min-h-dvh items-center justify-center overflow-hidden text-[color:var(--ink)]", isDark ? "dark" : "")}
     >
-      <Backdrop field={field} flood={flood} />
+      <Backdrop field={field} flood={flood} nextField={nextField} />
       <div
         data-testid="stage"
         data-inverted={isDark ? "true" : "false"}
@@ -54,7 +57,7 @@ export function Stage({
         {children}
       </div>
       {outside === undefined || outside === null ? null : (
-        <div data-testid="stage-outside" className="absolute inset-x-0 bottom-4 z-20 hidden items-center justify-center gap-6 md:flex">
+        <div data-testid="stage-outside" className="absolute inset-x-0 bottom-4 z-20 hidden items-center justify-center gap-6 text-[color:var(--ink)] [text-shadow:0_0_8px_var(--field)] md:flex">
           {outside}
         </div>
       )}

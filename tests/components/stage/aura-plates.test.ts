@@ -18,7 +18,7 @@ const sharp = nextRequire("sharp") as Sharp;
 const dir = join(process.cwd(), "public/aura");
 /** Calm box: the middle share of the width and height that cream ink sits on. */
 const BOX = {
-  portrait: { w: 1080, h: 1920, bw: 0.76, bh: 0.62 },
+  portrait: { w: 1080, h: 2340, bw: 0.76, bh: 0.62 },
   landscape: { w: 1920, h: 1080, bw: 0.6, bh: 0.76 },
 } as const;
 

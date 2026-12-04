@@ -107,6 +107,12 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
   const [settledIds, setSettledIds] = useState<ReadonlySet<string>>(() => new Set());
   const [signal, setSignal] = useState(0);
   const [moreVisible, setMoreVisible] = useState(false);
+  /** The body scrolls: its box then stops above the footer controls instead of running under them (no overlap at any height). */
+  const [reserveFoot, setReserveFoot] = useState(false);
+  /** Heights of the chrome above and below the screen. The slide body spans the whole stage and pads past them. */
+  const [chromeBox, setChromeBox] = useState({ top: 0, bottom: 0 });
+  const topRef = useRef<HTMLDivElement>(null);
+  const footRef = useRef<HTMLDivElement>(null);
   const [held, setHeld] = useState(false);
   const [hidden, setHidden] = useState(false);
   const getJobId = useGetJobId();
@@ -128,6 +134,8 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
   const swallowClick = useRef(false);
   const last = slides.length - 1;
   const canWipe = !motion.reduced && wipeSupported();
+  const nextSlide = slides[index + 1];
+  const nextField: FieldName | undefined = nextSlide === undefined ? undefined : (nextSlide.field ?? fieldFor(nextSlide.id, index + 1));
   const fieldOf = useCallback((s: StorySlide, i: number): FieldName => s.field ?? fieldFor(s.id, i), []);
 
   /** A tap or a new transition: jump the running one to its end (T0, then done). Idempotent. */
@@ -227,6 +235,25 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
 
   useEffect(() => () => runRef.current?.cancel(), []);
 
+  /** D-059: the art and the aura sit behind the chrome, edge to edge, so the body pads past the chrome it no longer sits below. */
+  useLayoutEffect(() => {
+    const top = topRef.current;
+    const foot = footRef.current;
+    if (top === null || foot === null) return;
+    function measure(): void {
+      setChromeBox((prev) => {
+        const next = { top: Math.round(top?.offsetHeight ?? 0), bottom: Math.round(foot?.offsetHeight ?? 0) };
+        return prev.top === next.top && prev.bottom === next.bottom ? prev : next;
+      });
+    }
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(top);
+    observer.observe(foot);
+    return () => observer.disconnect();
+  }, []);
+
   useArtPreload(
     SLIDE_KEYS.includes(slideId as SlideKey) ? (slideId as SlideKey) : "intro",
     slides.slice(index + 1).map((s) => s.id).filter((id): id is SlideKey => SLIDE_KEYS.includes(id as SlideKey)).slice(0, 1),
@@ -312,16 +339,29 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
   const updateMore = useCallback((): void => {
     const body = bodyRef.current;
     if (body === null) return;
-    const overflows = body.scrollHeight - body.clientHeight > 4;
+    const layer = body.parentElement;
+    const layerHeight = layer === null ? body.clientHeight : layer.clientHeight;
+    const foot = footRef.current?.offsetHeight ?? 0;
+    // Where the readable content really ends, in body coordinates. The slide's own box can end above its text (a child that
+    // does not shrink), so scrollHeight alone misses it; art is aria-hidden and may reach under the footer.
+    const bodyTop = body.getBoundingClientRect().top;
+    let contentBottom = 0;
+    body.querySelectorAll<HTMLElement>("h1, h2, h3, p, li, dd, dt, td, button, a").forEach((el) => {
+      if (el.closest('[aria-hidden="true"]') !== null) return;
+      contentBottom = Math.max(contentBottom, el.getBoundingClientRect().bottom - bodyTop + body.scrollTop);
+    });
+    const runsUnderFoot = layerHeight > 0 && contentBottom > layerHeight - foot - 8;
+    const overflows = body.scrollHeight - body.clientHeight > 4 || runsUnderFoot;
     const atEnd = body.scrollTop + body.clientHeight >= body.scrollHeight - 4;
     setMoreVisible(overflows && !atEnd);
+    setReserveFoot(runsUnderFoot);
   }, []);
 
   useEffect(() => {
     updateMore();
     window.addEventListener("resize", updateMore);
     return () => window.removeEventListener("resize", updateMore);
-  }, [updateMore, index]);
+  }, [updateMore, index, chromeBox.bottom]);
 
   /** A tap, Space, Enter or ArrowRight: motion.md 5.1. The first one settles; the next one moves. */
   const forward = useCallback(
@@ -435,11 +475,8 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
       <button type="button" aria-label="Previous slide" disabled={index === 0} onClick={back} className={navWord}>
         Previous
       </button>
-      {isLast ? (
-        <button type="button" aria-label="Replay" onClick={replay} className={navWord}>
-          Replay
-        </button>
-      ) : (
+      {/* The last slide's Replay lives in the EndRow; a second one out here read as a duplicate at 1280. */}
+      {isLast ? null : (
         <button type="button" aria-label="Next slide" onClick={() => forward(false)} className={navWord}>
           Next
         </button>
@@ -448,7 +485,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
   );
 
   return (
-    <Stage field={slideField} flood={flood} paused={paused} transitioning={outgoing !== null} reducedMotion={motion.reduced} outside={outside}>
+    <Stage field={slideField} nextField={nextField} flood={flood} paused={paused} transitioning={outgoing !== null} reducedMotion={motion.reduced} outside={outside}>
       <section
         aria-roledescription="carousel"
         aria-label="Your Solana year, wrapped"
@@ -461,9 +498,11 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
         onPointerCancel={onPointerEnd}
         onClickCapture={onClickCapture}
         className="relative flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden"
+        style={{ "--chrome-top": `${chromeBox.top}px`, "--chrome-bottom": `${chromeBox.bottom}px` } as React.CSSProperties}
       >
         <div
           data-testid="chrome-top"
+          ref={topRef}
           data-field={chromeField}
           className="z-20 flex shrink-0 items-center gap-1 pl-4 pr-1 pt-2"
           style={{ color: "var(--ink)" }}
@@ -477,7 +516,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
         <div aria-hidden="true" data-testid="tap-prev" onClick={back} className="absolute inset-y-0 left-0 z-0 w-[35%]" />
         <div aria-hidden="true" data-testid="tap-next" onClick={() => forward(false)} className="absolute inset-y-0 right-0 z-0 w-[65%]" />
 
-        <div className="relative z-10 min-h-0 flex-1 overflow-hidden">
+        <div data-testid="screen-layer" className="absolute inset-0 z-10 overflow-hidden">
           <div
             id="slide-content"
             data-testid="slide-body"
@@ -488,8 +527,12 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
             ref={bodyRef}
             onClick={onBodyTap}
             onScroll={updateMore}
-            style={SCREEN_STYLE}
-            className="field inset-0 flex min-h-0 flex-col gap-6 overflow-y-auto px-6 pt-4 pb-8"
+            data-reserve-foot={reserveFoot ? "true" : "false"}
+            style={reserveFoot ? { ...SCREEN_STYLE, bottom: "var(--chrome-bottom,0px)" } : SCREEN_STYLE}
+            className={cn(
+              "field inset-0 flex min-h-0 flex-col gap-6 overflow-y-auto px-6 pt-[calc(var(--chrome-top,0px)+1rem)]",
+              reserveFoot ? "pb-8" : "pb-[calc(var(--chrome-bottom,0px)+2rem)]",
+            )}
           >
             <SettleProvider settled={isSettled} active={arrived} signal={signal} paused={paused} onSettle={settleCurrent}>
               {slide.children}
@@ -507,7 +550,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
               inert
               style={SCREEN_STYLE}
               className={cn(
-                "field pointer-events-none inset-0 flex min-h-0 flex-col gap-6 overflow-hidden px-6 pt-4 pb-8",
+                "field pointer-events-none inset-0 flex min-h-0 flex-col gap-6 overflow-hidden px-6 pt-[calc(var(--chrome-top,0px)+1rem)] pb-[calc(var(--chrome-bottom,0px)+2rem)]",
                 outgoingTheme,
               )}
             >
@@ -520,13 +563,13 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
             aria-hidden="true"
             data-testid="more-cue"
             data-visible={moreVisible ? "true" : "false"}
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-[color:var(--field)] py-1 text-center text-label font-semibold tracking-[0.08em] text-[color:var(--ink)] uppercase opacity-0 transition-opacity duration-150 data-[visible=true]:opacity-100"
+            className="pointer-events-none absolute inset-x-0 bottom-[var(--chrome-bottom,0px)] z-10 bg-[color:var(--field)] py-1 text-center text-label font-semibold tracking-[0.08em] text-[color:var(--ink)] uppercase opacity-0 transition-opacity duration-150 data-[visible=true]:opacity-100"
           >
             More
           </span>
         </div>
 
-        <div data-testid="shell-footer" data-field={chromeField} className="relative z-20 shrink-0" style={{ color: "var(--ink)" }}>
+        <div data-testid="shell-footer" ref={footRef} data-field={chromeField} className="relative z-20 mt-auto shrink-0" style={{ color: "var(--ink)" }}>
           {isLast ? (
             <div className="px-4">
               <SettleProvider settled={isSettled} active={arrived} signal={signal}>

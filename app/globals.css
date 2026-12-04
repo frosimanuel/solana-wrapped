@@ -288,8 +288,8 @@
   background: var(--field);
   color: var(--ink);
 }
-/* Grain (D-051): a tileable generated texture (public/textures/grain-fine.webp, 256 px, seamless, see
-   docs/design/textures.md). Static here, for every .field surface that is not the Backdrop; the Backdrop turns this
+/* Grain (D-051): a tileable generated texture (public/textures/grain-fine.webp, 256 px, seamless; see
+   docs/design/aura.md). Static here, for every .field surface that is not the Backdrop; the Backdrop turns this
    off and runs its own boiling layer (.sw-grain in components/stage/stage.css). inset 0 on purpose: slide-body is a
    .field with overflow-y: auto, and a negative inset would give it phantom scroll. Opacity is the field token
    times 1.5 (the old value was too faint); surfaces that set --grain-opacity to 0 stay clean. */

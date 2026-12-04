@@ -1,7 +1,7 @@
 # Aura base (D-059, lane U2)
 
 Dark warm base, cream ink, pastel accents, and a soft iridescent glow along the screen edges. The glow is a baked
-WebP plate, not live CSS. This replaces the grainy forms of `docs/design/textures.md`.
+WebP plate, not live CSS. This replaces the old grainy forms (textures doc removed).
 
 ## Palette (`lib/design/fields.ts`, mirrored in `app/globals.css`)
 - Ink `#F3EAD7` (cream). Base `#0D0A0E`. On-accent `#0D0A0E`. Coral headline `#FF7A66`. Receipt ink `#14110A` on `PAPER`.
@@ -19,7 +19,7 @@ WebP plate, not live CSS. This replaces the grainy forms of `docs/design/texture
 `mint` is an alias of sky, `lime` of sun.
 
 ## Plates (`public/aura/` (outside `public/art/`, whose manifest and 120 KB budget are for slide art))
-`<set>-portrait.webp` 1080x1920 and `<set>-landscape.webp` 1920x1080 for the six sets, each about 18 KB, plus
+`<set>-portrait.webp` 1080x2340 and `<set>-landscape.webp` 1920x1080 for the six sets, each about 18 KB, plus
 `grain.webp` (256 px tile, RGBA, 67 KB). Current files are procedural placeholders from
 `pnpm tsx scripts/art/make-aura-plates.ts`; art replaces them at the same paths. Size cap per plate: 220 KB.
 
@@ -30,7 +30,7 @@ real plates).
 
 ### Prompt briefs for the art pass
 Same brief per set, swap the colors from the table. No brand, artist or service names.
-1. Portrait 1080x1920, near-black warm background. Soft glowing bands of light bending along the four edges and around
+1. Portrait 1080x2340, near-black warm background. Soft glowing bands of light bending along the four edges and around
    the corners, like concentric arcs seen through frosted glass. Colors: the set's four stops, blending into each other.
    Large empty dark center, nothing in the middle 76% by 62%. No text, no shapes, no grain.
 2. Landscape 1920x1080, same idea. Empty center 60% by 76%.
@@ -40,7 +40,7 @@ Same brief per set, swap the colors from the table. No brand, artist or service 
 - Grain: stepped at about 11 fps (`sw-boil`, 1000 ms, 11 steps), clipped by the Backdrop, under a screen blend.
 - Pointer follow: up to 2.5% translate, rAF-throttled, eased back on leave. Off under reduced motion.
 - Field change: 700 ms crossfade, old layer leaves while the new one enters. `preloadAura(field)` warms the next set;
-  `Backdrop` takes `nextField`, but the deck does not pass it yet.
+  `Backdrop` takes `nextField` and StoryShell passes the next slide's field, so the next set's plates are preloaded.
 - Flood between slides is now an aura bloom (plates scaled 1.35 to 1 with opacity).
 - Reduced motion (OS or in-app toggle): a still plate, no grain motion, no follow. Hold to pause stops every loop
   because all motion is CSS animation.
@@ -50,6 +50,11 @@ Same brief per set, swap the colors from the table. No brand, artist or service 
 for comparison with Bricolage. It is not wired into the app font or the card font. `public/fonts/README.md` is not
 updated by this lane.
 
-## Orphaned
-`public/textures/form-*.webp` and `grain-*.webp` are no longer used by Backdrop (`.field::after` still uses
-`grain-fine.webp`). `components/stage/flood.ts` `candlesFor` is unused by Backdrop.
+## Removed orphans
+`public/textures/form-*.webp`, `grain-soft.webp`, `docs/design/textures.md` and `candlesFor` in `components/stage/flood.ts`
+were deleted (K0b, zero references). `grain-fine.webp` stays: `.field::after` still uses it.
+
+## Portrait ratio and edge strength (K0b)
+The portrait plate is 9:19.5 (1080x2340) so `object-fit: cover` at 375x812 (ratio 0.46) keeps the side glow instead of
+cropping it away. Calm zone portrait is the middle 76% by 62%. Four glow rings, blur 12, glow multiplier 0.85; the
+contrast test still requires cream ink at 4.5 or more (worst 6.7 today). Contact sheet shot at 375x812 for all six sets.

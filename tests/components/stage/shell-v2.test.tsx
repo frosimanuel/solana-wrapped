@@ -282,6 +282,69 @@ describe("StoryShell v2: chrome", () => {
     expect(screen.getAllByRole("button", { name: "Replay" }).length).toBeGreaterThan(0);
   });
 
+  // Clause (K0b): EndRow owns Replay, so the outside nav shows no Replay of its own on the last slide.
+  it("the outside nav renders no Replay on the last slide (no duplicate)", () => {
+    render(<StoryShell slides={slides} />);
+    fireEvent.keyDown(window, { key: "End" });
+    finishWipe();
+    const frame = screen.getByTestId("stage");
+    const outside = screen.getAllByRole("button", { name: "Replay" }).filter((b) => !frame.contains(b));
+    expect(outside.length).toBe(0);
+    expect(screen.queryByRole("button", { name: "Next slide" })).toBeNull();
+  });
+
+  // Clause (K0b, handoff item 1): the slide body spans the whole stage, behind the chrome, and pads past it with CSS vars.
+  it("the screen layer is absolute edge to edge and pads past the chrome by CSS variables", () => {
+    render(<StoryShell slides={slides} />);
+    const layer = screen.getByTestId("screen-layer");
+    expect(layer.className).toContain("absolute");
+    expect(layer.className).toContain("inset-0");
+    expect(screen.getByTestId("slide-body").className).toContain("var(--chrome-top");
+    expect(screen.getByTestId("slide-body").className).toContain("var(--chrome-bottom");
+  });
+
+  // Clause (K0b, coordinator): a scrolling body stops above the footer controls (SharePill, EndRow, band) instead of
+  // running under them, so a footnote can never overlap the pill. Text is not shrunk: the box is clipped and scrolls.
+  it("a body whose text runs under the footer reserves the footer height; a short one does not", () => {
+    const ch = vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(600);
+    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const bottom = this.tagName === "P" ? 700 : 0;
+      return { top: 0, bottom, left: 0, right: 0, width: 0, height: bottom, x: 0, y: 0, toJSON: () => ({}) };
+    });
+    try {
+      render(<StoryShell slides={slides} />);
+      const body = screen.getByTestId("slide-body");
+      expect(body.getAttribute("data-reserve-foot")).toBe("true");
+      expect(body.style.bottom).toContain("var(--chrome-bottom");
+      expect(body.className).toContain("pb-8");
+    } finally {
+      rect.mockRestore();
+      ch.mockRestore();
+    }
+    cleanup();
+    render(<StoryShell slides={slides} />);
+    const short = screen.getByTestId("slide-body");
+    expect(short.getAttribute("data-reserve-foot")).toBe("false");
+    expect(short.style.bottom).toBe("");
+  });
+
+  // Clause (K0b): StoryShell passes the next slide's field to Backdrop so its plates are preloaded.
+  it("preloads the next slide's aura plates through nextField", () => {
+    const made: string[] = [];
+    class FakeImage {
+      set src(value: string) {
+        made.push(value);
+      }
+    }
+    vi.stubGlobal("Image", FakeImage);
+    try {
+      render(<StoryShell slides={[{ ...(slides[0] as StorySlide), field: "night" }, { ...(slides[1] as StorySlide), field: "sky" }]} />);
+      expect(made.some((src) => src.includes("sky-"))).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   // Rewritten for section 3: the tone follows the field. Read from FIELDS so a palette change (D-059 made every set dark)
   // cannot make this assertion stale: the tone is the incoming screen's `dark` flag, flipped at the start of the flood.
   it("the stage tone follows the incoming screen's field at the start of the flood", () => {
