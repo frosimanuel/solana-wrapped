@@ -885,6 +885,21 @@ so: cube named Codex.
 **Rejected.** Pausing the narrative research (it costs no build time and feeds the story later); starting narrative
 screens before the visual pick (it would spread review attention).
 
+## D-057 · 2026-12-04 · SOLYEAR is SOL's year, not the wallet's (orchestrator)
+
+**Context.** D1 (`7409d62`) built `solYear` from the first daily SOL/USD point of the year to the end of the wallet's
+window. The plan row said "over the wallet's window", which could mean starting at the wallet's first swap.
+
+**Decision.** Keep D1's version: SOL's own daily price from Jan 1 to the end of the wallet's window (the last day we
+have trades for, so a truncated wallet like 5FZf ends at its last data day, not today). The screen labels it "SOL's
+price, not your chart" (N3 row) and the Method drawer states the window. One call to `coins/solana/market_chart/range`.
+
+**Why.** It is the same backdrop for every wallet, which makes the comparison half ("SOL did X, you did Y") fair, and it
+matches the narrative framing of the year (D-055). Starting at the first swap would give each wallet a different SOL
+story and hide the early-year moves.
+
+**Rejected.** Starting at the wallet's first swap (different baseline per wallet, harder to explain on one screen).
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

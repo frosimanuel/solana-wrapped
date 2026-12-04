@@ -5,6 +5,32 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 4, ~17:35 UTC: phase 1 contracts landed; first screen lanes (RS1, RS3) and D2 started. Local only, 30 ahead of origin.**
+- Landed on main:
+  - U1 `dfd545f` and `44721dd`: palette with no green, F6 sky, type scale, margin; the stage test follows the mint alias.
+  - A1 `22d0c15`, `db17070`, `b947826` and `4079976`: manifest, ArtLayer, placeholders, kit raster shim, import stub, `art.md`.
+  - K0 `c233395`: kernel types, plan, machine, flip, handoff.
+  - D1 `68d1515` and `7409d62`: Wave C extras assembly.
+  - V1 `39cf364`: 23 slide keys, view types, copy, screen registry.
+- Orchestrator gate at `39cf364`, from `/Users/cube/casa/solana-wrapped`, main:
+  - tsc exit 2. The only errors are in `tests/lib/motion/transitions/flip.test.ts` (possibly-null); K0 is fixing them first.
+  - vitest exit 1: 3,553 of 3,560 passed in 182 files. All 7 failures are screen tests that still query the old SVG kit
+    markup: intro-v3 4, trades-v3 1, what-if-v3 1, landing-v3 1. A1 fixes what-if-v3; RS1 and RS3 own the other three.
+- D-057: SOLYEAR is SOL's daily price from Jan 1 to the end of the wallet's window, labeled as SOL's, not the wallet's.
+- Running:
+  - V1, deck shape and field order. Also told: the hook teases without the 12x, and resolve the sun-next-to-sun case.
+  - V2, beat builders.
+  - K0, flood, cut and fade runners and shell integration.
+  - A1, manifest typed on SlideKey; art for fees, longhold, persona.
+  - RS1, Intro, Totals, Trades.
+  - RS3, Card, End, Method, landing.
+  - D2, fetch wiring with no network, then stops for the orchestrator's go before the bake (≤300 calls).
+- Sign-off slice for cube: RS1's Intro and Totals plus RS3's Card, shot at 375x812 in placeholder art, come first.
+- Next to start: N1 to N3 once V2 lands, T1 once K0's flood lands.
+- Art options:
+  - O1, O2 and O3 fixed every review note (O1 iter-3b, O2 iter-4, O3 iter-2), with no Chrome left running.
+  - All three still wait on `codex login` (401 since 16:52).
+
 **Dec 4, ~17:20 UTC: Wave C phase 0 done, phase 1 running (six lanes). Visual first (D-056). All local, nothing pushed.**
 - cube, ~17:02: "the visual layer is the first thing too" (D-056). Order: generated art and the pick, every screen
   reskinned with transitions, share images in the same art, narrative beats last and never blocking.
