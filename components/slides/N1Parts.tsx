@@ -41,21 +41,6 @@ export function Rise({ shown, settled, delayMs = 0, className, as = "p", childre
   );
 }
 
-/** The loud beat of the quiet screens: a coral bar draws across the frame (transform only). Decorative. */
-export function BeatBar({ on, settled }: { readonly on: boolean; readonly settled: boolean }): React.JSX.Element {
-  return (
-    <div
-      aria-hidden="true"
-      className="h-1.5 w-full origin-left rounded-full"
-      style={{
-        background: "var(--accent-2)",
-        transform: on ? "scaleX(1)" : "scaleX(0)",
-        transition: settled ? "none" : "transform 600ms cubic-bezier(0.22, 1, 0.36, 1)",
-      }}
-    />
-  );
-}
-
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
 /** "2026-10-26" becomes "Oct 26"; an already formatted label passes through. */

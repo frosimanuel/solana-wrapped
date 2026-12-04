@@ -1,7 +1,7 @@
 "use client";
 
 import "./rhythm.css";
-import { BeatBar, Rise, shortDate, useN1Phase } from "@/components/slides/N1Parts";
+import { Rise, shortDate, useN1Phase } from "@/components/slides/N1Parts";
 import { EmptyState } from "@/components/slides/states";
 import { WrappedHero } from "@/components/slides/WrappedHero";
 import type { RhythmSlide as View } from "@/lib/slides/view-model";
@@ -63,7 +63,6 @@ export function RhythmSlide({ view }: { readonly view: View }): React.JSX.Elemen
       <Rise shown={setupOn} settled={settled} className="type-sentence">
         {view.setup}
       </Rise>
-      <BeatBar on={beatOn} settled={settled} />
       {view.hero === null ? <p className="type-headline">{`${d.activeDays} active days`}</p> : <WrappedHero hero={view.hero} />}
       {cells.length === 0 ? null : (
         <div aria-hidden="true" className="rhythm-grid" style={{ "--rhythm-cols": cols, opacity: beatOn ? 1 : 0, transition: settled ? "none" : "opacity 400ms ease-out" } as React.CSSProperties}>

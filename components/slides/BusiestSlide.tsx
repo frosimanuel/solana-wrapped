@@ -1,6 +1,6 @@
 "use client";
 
-import { BeatBar, Rise, shortDate, useN1Phase } from "@/components/slides/N1Parts";
+import { Rise, shortDate, useN1Phase } from "@/components/slides/N1Parts";
 import { EmptyState } from "@/components/slides/states";
 import { TokenChip } from "@/components/slides/TokenChip";
 import { WrappedHero } from "@/components/slides/WrappedHero";
@@ -11,7 +11,7 @@ import type { BusiestSlide as View } from "@/lib/slides/view-model";
  * from the view) and the most traded token sit under it.
  */
 export function BusiestSlide({ view }: { readonly view: View }): React.JSX.Element {
-  const { settled, beatOn, revealed, setupOn } = useN1Phase();
+  const { settled, revealed, setupOn } = useN1Phase();
   const d = view.data;
   if (d === null) {
     return (
@@ -29,7 +29,6 @@ export function BusiestSlide({ view }: { readonly view: View }): React.JSX.Eleme
       <Rise shown={setupOn} settled={settled} className="type-sentence">
         {view.setup}
       </Rise>
-      <BeatBar on={beatOn} settled={settled} />
       {view.hero === null ? <p className="type-headline">{`${d.swaps} trades`}</p> : <WrappedHero hero={view.hero} />}
       <Rise shown={revealed} settled={settled} delayMs={200} className="type-tag">
         {when}
