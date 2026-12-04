@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ACCENT_TEXT_ON_FIELD, FIELDS, LOADING_FIELD, SLIDE_FIELD, SLIDE_ORDER, type FieldName } from "@/lib/design/fields";
+import { ACCENT_TEXT_ON_FIELD, FIELDS, LOADING_FIELD, SLIDE_FIELD, SLIDE_ORDER, type FieldName, type SlideFieldKey } from "@/lib/design/fields";
 import { contrast } from "./wcag";
 
 const NAMES = Object.keys(FIELDS) as FieldName[];
@@ -66,7 +66,9 @@ describe("neighbor fields (section 2, invariant 10)", () => {
     for (let mask = 1; mask < 1 << n; mask += 1) {
       const subset = SLIDE_ORDER.filter((_, i) => (mask & (1 << i)) !== 0);
       for (let i = 1; i < subset.length; i += 1) {
-        expect(SLIDE_FIELD[subset[i]]).not.toBe(SLIDE_FIELD[subset[i - 1]]);
+        const prev = subset[i - 1] as SlideFieldKey;
+        const cur = subset[i] as SlideFieldKey;
+        expect(SLIDE_FIELD[cur]).not.toBe(SLIDE_FIELD[prev]);
       }
     }
   });
@@ -79,7 +81,7 @@ describe("neighbor fields (section 2, invariant 10)", () => {
   it.fails("loading differs from the first slide of every subset", () => {
     for (let mask = 1; mask < 1 << SLIDE_ORDER.length; mask += 1) {
       const subset = SLIDE_ORDER.filter((_, i) => (mask & (1 << i)) !== 0);
-      expect(LOADING_FIELD).not.toBe(SLIDE_FIELD[subset[0]]);
+      expect(LOADING_FIELD).not.toBe(SLIDE_FIELD[subset[0] as SlideFieldKey]);
     }
   });
 });
@@ -90,12 +92,12 @@ describe("globals.css mirrors fields.ts", () => {
   function block(name: FieldName): string {
     const m = css.match(new RegExp(`\\[data-field="${name}"\\]\\s*\\{([^}]*)\\}`));
     expect(m, `missing [data-field="${name}"] block`).not.toBeNull();
-    return (m as RegExpMatchArray)[1];
+    return (m as RegExpMatchArray)[1] as string;
   }
 
   function value(body: string, prop: string): string | null {
     const m = body.match(new RegExp(`${prop}:\\s*([^;]+);`));
-    return m ? m[1].trim().toUpperCase() : null;
+    return m && m[1] ? m[1].trim().toUpperCase() : null;
   }
 
   it.each(NAMES)("%s block equals the contract", (name) => {

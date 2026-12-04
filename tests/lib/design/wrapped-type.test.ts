@@ -35,13 +35,13 @@ describe("globals.css type utilities", () => {
     },
   );
   it("type-hero reads --hero-chars with the heroFit formula and the short-screen floor", () => {
-    expect(css).toMatch(/\.type-hero\s*\{[^}]*100cqi - 32px[^}]*var\(--hero-chars[^}]*0\.47/s);
+    expect(css).toMatch(/\.type-hero\s*\{[^}]*100cqi - 32px[^}]*var\(--hero-chars[^}]*0\.47/);
     expect(css).toContain("--hero-floor: 88px");
     expect(css).toContain("max-height: 699.98px");
   });
   it("grain is an feTurbulence data URI at z-index 0 and never intercepts input", () => {
-    expect(css).toMatch(/\.field::after\s*\{[^}]*feTurbulence[^}]*baseFrequency='0\.8'[^}]*numOctaves='2'/s);
-    expect(css).toMatch(/\.field::after\s*\{[^}]*pointer-events:\s*none/s);
-    expect(css).toMatch(/\.field::after\s*\{[^}]*z-index:\s*0/s);
+    expect(css).toMatch(/\.field::after\s*\{[^}]*feTurbulence[^}]*baseFrequency='0\.8'[^}]*numOctaves='2'/);
+    expect(css).toMatch(/\.field::after\s*\{[^}]*pointer-events:\s*none/);
+    expect(css).toMatch(/\.field::after\s*\{[^}]*z-index:\s*0/);
   });
 });
