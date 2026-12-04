@@ -71,3 +71,24 @@ export const LOGO_SRC: Readonly<Record<LogoVariant, string>> = {
 
 /** The receipt's cream (A2 kit). Field inks that sit on the receipt must pass 4.5 on it (sun's ink does). */
 export const PAPER = "#FFF3C4";
+
+/**
+ * Backdrop glow colors (D-051, lane B9). Each field gets two tonal shades of its own hue for the grainy forms behind
+ * the screen: `a` the lighter or hotter one, `b` the deeper or shifted one. The ink stays at 4.5 to 1 or better on
+ * both (and any accent text on the field at 3 to 1), pinned by tests/components/stage/backdrop-texture.test.tsx.
+ * Mirrored as `--glow-a` and `--glow-b` in the `[data-field]` blocks of app/globals.css.
+ */
+export interface GlowSpec {
+  readonly a: string;
+  readonly b: string;
+}
+
+export const GLOWS: Readonly<Record<FieldName, GlowSpec>> = {
+  night: { a: "#3A2672", b: "#241552" },
+  ultraviolet: { a: "#6A4DFF", b: "#1B0FA0" },
+  sun: { a: "#FFEC8A", b: "#F5A300" },
+  coral: { a: "#FF8E64", b: "#E8452B" },
+  mint: { a: "#6BF2C6", b: "#0FB887" },
+  pink: { a: "#FFC0E0", b: "#F26BB0" },
+  lime: { a: "#EDFF8C", b: "#B5E61A" },
+};

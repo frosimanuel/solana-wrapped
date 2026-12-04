@@ -39,8 +39,10 @@ describe("globals.css type utilities", () => {
     expect(css).toContain("--hero-floor: 88px");
     expect(css).toContain("max-height: 699.98px");
   });
-  it("grain is an feTurbulence data URI at z-index 0 and never intercepts input", () => {
-    expect(css).toMatch(/\.field::after\s*\{[^}]*feTurbulence[^}]*baseFrequency='0\.8'[^}]*numOctaves='2'/);
+  // Rewritten by lane B9: the old pin required the feTurbulence data URI. Replaced by D-051 item 4 (the grain is the
+  // generated tileable texture); the z-index 0 and no-input parts are kept, the rest is in backdrop-texture.test.tsx.
+  it("grain is the generated tileable texture at z-index 0 and never intercepts input", () => {
+    expect(css).toMatch(/\.field::after\s*\{[^}]*url\("\/textures\/grain-fine\.webp"\)/);
     expect(css).toMatch(/\.field::after\s*\{[^}]*pointer-events:\s*none/);
     expect(css).toMatch(/\.field::after\s*\{[^}]*z-index:\s*0/);
   });

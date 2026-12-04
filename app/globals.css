@@ -165,7 +165,8 @@
 /* ---- Wrapped fields (docs/design/wrapped-direction.md sections 3 and 5, D-047) ----
    Mirrors lib/design/fields.ts; tests/lib/design/fields.test.ts fails on drift.
    z-order contract inside a .field: grain 0 (.field::after), content 1, footer band 2 with its own
-   `background: var(--field)` so no grain crosses it. Grain is static, one layer, pointer-events none. */
+   `background: var(--field)` so no grain crosses it. --glow-a / --glow-b color the Backdrop forms (D-051);
+   --grain-live-* drive the Backdrop's boiling grain. Mirrors GLOWS in lib/design/fields.ts. */
 [data-field="night"] {
   --field: #0E0B14;
   --ink: #EFEAF7;
@@ -175,6 +176,10 @@
   --accent-text: #B9A7FF;
   --grain-blend: screen;
   --grain-opacity: 0.10;
+  --glow-a: #3A2672;
+  --glow-b: #241552;
+  --grain-live-blend: screen;
+  --grain-live-opacity: 0.11;
 }
 [data-field="ultraviolet"] {
   --field: #2B1BD6;
@@ -185,6 +190,10 @@
   --accent-text: #D8FF3D;
   --grain-blend: screen;
   --grain-opacity: 0.10;
+  --glow-a: #6A4DFF;
+  --glow-b: #1B0FA0;
+  --grain-live-blend: screen;
+  --grain-live-opacity: 0.11;
 }
 [data-field="sun"] {
   --field: #FFD400;
@@ -194,6 +203,10 @@
   --on-accent: #14110A;
   --grain-blend: multiply;
   --grain-opacity: 0.14;
+  --glow-a: #FFEC8A;
+  --glow-b: #F5A300;
+  --grain-live-blend: overlay;
+  --grain-live-opacity: 0.55;
 }
 [data-field="coral"] {
   --field: #FF5A3C;
@@ -203,6 +216,10 @@
   --on-accent: #120A08;
   --grain-blend: multiply;
   --grain-opacity: 0.14;
+  --glow-a: #FF8E64;
+  --glow-b: #E8452B;
+  --grain-live-blend: overlay;
+  --grain-live-opacity: 0.55;
 }
 [data-field="mint"] {
   --field: #14D9A0;
@@ -212,6 +229,10 @@
   --on-accent: #F4F0FF;
   --grain-blend: multiply;
   --grain-opacity: 0.14;
+  --glow-a: #6BF2C6;
+  --glow-b: #0FB887;
+  --grain-live-blend: overlay;
+  --grain-live-opacity: 0.55;
 }
 [data-field="pink"] {
   --field: #FF8FC7;
@@ -221,6 +242,10 @@
   --on-accent: #F4F0FF;
   --grain-blend: multiply;
   --grain-opacity: 0.14;
+  --glow-a: #FFC0E0;
+  --glow-b: #F26BB0;
+  --grain-live-blend: overlay;
+  --grain-live-opacity: 0.55;
 }
 [data-field="lime"] {
   --field: #D8FF3D;
@@ -230,6 +255,10 @@
   --on-accent: #F4F0FF;
   --grain-blend: multiply;
   --grain-opacity: 0.14;
+  --glow-a: #EDFF8C;
+  --glow-b: #B5E61A;
+  --grain-live-blend: overlay;
+  --grain-live-opacity: 0.55;
 }
 
 .field {
@@ -238,16 +267,21 @@
   background: var(--field);
   color: var(--ink);
 }
+/* Grain (D-051): a tileable generated texture (public/textures/grain-fine.webp, 256 px, seamless, see
+   docs/design/textures.md). Static here, for every .field surface that is not the Backdrop; the Backdrop turns this
+   off and runs its own boiling layer (.sw-grain in components/stage/stage.css). inset 0 on purpose: slide-body is a
+   .field with overflow-y: auto, and a negative inset would give it phantom scroll. Opacity is the field token
+   times 1.5 (the old value was too faint); surfaces that set --grain-opacity to 0 stay clean. */
 .field::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
-  background-size: 240px 240px;
+  background-image: url("/textures/grain-fine.webp");
+  background-size: 256px 256px;
   mix-blend-mode: var(--grain-blend, multiply);
-  opacity: var(--grain-opacity, 0.14);
+  opacity: calc(var(--grain-opacity, 0.14) * 1.5);
 }
 
 /* Wrapped type utilities (section 4). Families come from next/font/local variables set in lib/slides/fonts.ts. */

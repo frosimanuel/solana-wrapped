@@ -146,10 +146,15 @@ shapes, and they add a runtime).
 | **Receipt** | In numbers | A cream paper strip with a zigzag torn edge (clip-path), ruled Space Mono rows and a total line. |
 | **Trading card** | Your card | A 4:5 face with a token or archetype emblem from the kit, the stat rows and the comet tail crossing one corner. |
 
-**Grain** (wv1 4.4, wv2 R7):
-- An SVG `feTurbulence` (baseFrequency 0.8, numOctaves 2) as a data-URI background on `.field::after`.
-- Multiply blend at 0.14 on light fields, screen blend at 0.10 on dark fields.
-- Static, one layer, never over the footer band.
+**Grain** (D-051, amends wv1 4.4 and wv2 R7):
+- A tileable, seamless grayscale texture (`public/textures/grain-fine.webp`, 256 px, and `grain-soft.webp`, 384 px;
+  provenance in `docs/design/textures.md`). The old feTurbulence data URI is gone.
+- Static on every `.field` surface through `.field::after` (landing, loading, share page): `--grain-opacity` times 1.5,
+  multiply on light fields, screen on dark ones. Surfaces that set `--grain-opacity: 0` (the screen container) stay clean.
+- In the Backdrop it **boils**: `.sw-grain`, an element 48 px larger than the Backdrop on each side and clipped by it,
+  translated in six stepped offsets per 0.8 s (transform only). Stronger than the static one: `--grain-live-opacity`
+  0.55 with overlay on light fields (mean-neutral, so ink contrast holds) and 0.11 with screen on dark ones.
+- Under the text and the chrome, so it never crosses the footer band. Reduced motion: static. Hold to pause: stopped.
 
 **Never copy** (wv1 4.7): the reference's stairs, polygons, 2025 rings in its colors, checkerboard, doubled year,
 chrome lettering, monograms, persona captions, illustrations, photos, green, fonts or any exact layout. Our motifs
@@ -159,8 +164,13 @@ are candles, the comet, tombstones, the receipt and the trading card.
 
 **Layers** (wv2 sections 3 and 6 R6):
 1. **Backdrop.** One persistent layer behind the screens. It replaces `components/stage/Band.tsx` and owns the
-   field color, the ambient shapes and the candle flood. It lives outside the Screen, so it carries across screen
-   changes.
+   field color, the grainy forms, the boiling grain and the candle flood. It lives outside the Screen, so it carries
+   across screen changes. **Forms (D-051):** three per field (`FORMS` in `Backdrop.tsx`), each a `div` colored with
+   `--glow-a` or `--glow-b` and masked by a grayscale stipple texture (`public/textures/form-*.webp`), placed off-center
+   and cropped. Each drifts (a few percent), turns (at most 10 degrees) and breathes (0.94 to 1.08) over 12 to 24 s on
+   its own clock, transform only, no blur. When the field changes after the flood, the new forms swell in once (800 ms).
+   The glows keep the field's ink at 4.5 to 1 or better (`GLOWS` in `lib/design/fields.ts`, pinned by test). The screen
+   container stays transparent so they show through.
 2. **Screen.** The current chapter's content.
 3. **Chrome.** The segment bar, close, footer band and share pill. It never animates with the screen.
 
