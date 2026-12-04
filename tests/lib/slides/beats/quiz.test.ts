@@ -134,10 +134,19 @@ describe("buildQuiz, Q3 busiest month", () => {
 });
 
 describe("buildQuiz, kind order", () => {
-  it("takes the first kind in the order that can be built", () => {
-    const noTokens = extrasOf(FKEY);
-    const beat = buildQuiz({ address: AFKEY, tradeCount: 14, extras: noTokens }, ["busiest-month", "top-token", "trades"]);
-    // FKey has three own tokens (Art on top) but no monthly counts: Q3 fails, Q2 runs.
+  // FKey's real top tokens tie at 3 swaps each (4 tokens), so Q2 is not built and the order falls through to trades.
+  it("FKey's real data: the top-token question is skipped on the 3-swap tie and the order falls to trades", () => {
+    const beat = buildQuiz({ address: AFKEY, tradeCount: 24, extras: extrasOf(FKEY) }, ["busiest-month", "top-token", "trades"]);
+    expect(beat?.kind).toBe("trades");
+  });
+
+  it("takes the first kind in the order that can be built (derived: FKey with the tie broken, topTokens[0] at 4 swaps)", () => {
+    const tieBroken = structuredClone(extrasOf(FKEY));
+    const first = tieBroken.topTokens?.[0];
+    if (first === undefined) throw new Error("FKey fixture has no topTokens");
+    first.swaps = 4;
+    const beat = buildQuiz({ address: AFKEY, tradeCount: 24, extras: tieBroken }, ["busiest-month", "top-token", "trades"]);
+    // Under 3 active months: Q3 fails, Q2 runs.
     expect(beat?.kind).toBe("top-token");
   });
 

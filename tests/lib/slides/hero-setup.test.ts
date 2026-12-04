@@ -97,10 +97,15 @@ describe("thin variants", () => {
   it("flags", () => {
     expect(slide(vm(fkeyJson), "trades").thin).toBe(true);
     expect(slide(vm(wallet28Json), "trades").thin).toBe(false);
-    expect(slide(vm(fkeyJson), "totals").thin).toBe(true);
+    // FKey's volume is $1,199 after the Dec 4 re-bake, past the $1,000 volume hero: its totals slide is no longer thin.
+    expect(slide(vm(fkeyJson), "totals").thin).toBe(false);
     expect(slide(vm(wallet28Json), "totals").thin).toBe(false);
     expect(slide(vm(mihaoJson), "intro").thin).toBe(false);
     expect(slide(vm(fkeyJson), "intro").thin).toBe(true);
+  });
+  it("totals is thin when volume is under the volume hero (derived: FKey with volumeUsd 999)", () => {
+    const low = vm(fkeyJson, (r) => withExtras(r, (e) => { e.totals.volumeUsd = 999; }));
+    expect(slide(low, "totals").thin).toBe(true);
   });
   it("graveyard: one dead token is thin", () => {
     const one = vm(fkeyJson, (r) => {
@@ -193,9 +198,21 @@ describe("archetype on the card, from the baked wallets", () => {
     const a = slide(vm(mihaoJson), "card").data?.archetype;
     expect(a).toEqual({ id: "got-away", title: "The One That Got Away", why: "Why: you sold mihao 5 days before a 12x." });
   });
-  it("FKey is a Gravedigger (3 of 6 stopped trading)", () => {
+  it("FKey is The Token Tourist (10 different tokens in 24 trades)", () => {
     const a = slide(vm(fkeyJson), "card").data?.archetype;
-    expect(a).toEqual({ id: "gravedigger", title: "The Gravedigger", why: "Why: 3 of the 6 tokens we checked have stopped trading." });
+    expect(a).toEqual({ id: "token-tourist", title: "The Token Tourist", why: "Why: 10 different tokens in 24 trades." });
+  });
+  // No baked wallet is a Gravedigger any more. Derived: FKey with a 4th tombstone (4 of 10 tokens dead, 40%).
+  it("a wallet with 4 of 10 tokens dead is The Gravedigger (derived from FKey: one more tombstone)", () => {
+    const derived = vm(fkeyJson, (r) => {
+      const copy = structuredClone(r);
+      const g = copy.sections.find((s) => s.kind === "graveyard");
+      if (g?.kind !== "graveyard") throw new Error("no graveyard section");
+      g.tokens.push({ mint: "DerivedDeadMint1111111111111111111111111111111", symbol: "DEAD4", deathDate: "2026-10-03" });
+      return copy;
+    });
+    const a = slide(derived, "card").data?.archetype;
+    expect(a).toEqual({ id: "gravedigger", title: "The Gravedigger", why: "Why: 4 of the 10 tokens we checked have stopped trading." });
   });
 });
 

@@ -25,10 +25,26 @@ describe("pickShape on the baked wallets", () => {
   it.each([
     ["28K7 (35 trades, 5 dead of 12)", a, "graveyard"],
     ["5FZf (640 trades, 2 dead of 25)", b, "heavy"],
-    ["FKey (14 trades, 3 dead of 6)", c, "graveyard"],
+    // FKey is degen now: 3 dead of 10 tokens is 30%, under the 40% graveyard rule (re-baked 2026-12-04, 24 trades).
+    ["FKey (24 trades, 3 dead of 10)", c, "degen"],
     ["demo wallet (1284 trades, no extras)", d, "heavy"],
   ])("%s", (_name, json, shape) => {
     expect(pickShape(factsFromReport(reportSchema.parse(json)))).toBe(shape);
+  });
+});
+
+// No baked wallet is a graveyard wallet any more, so the branch keeps a real-report test through a derived fixture:
+// FKey cloned with one named mutation, a 4th dead token added to the graveyard (4 of 10 tokens = 40%).
+describe("pickShape on a derived real report", () => {
+  it("FKey with 4 dead of 10 is graveyard (mutation: one more tombstone in the graveyard section)", () => {
+    const derived = reportSchema.parse(JSON.parse(JSON.stringify(c)));
+    const graveyard = derived.sections.find((s) => s.kind === "graveyard");
+    if (graveyard?.kind !== "graveyard") throw new Error("FKey fixture has no graveyard section");
+    graveyard.tokens.push({ mint: "DerivedDeadMint1111111111111111111111111111111", symbol: "DEAD4", deathDate: "2026-10-03" });
+    const facts = factsFromReport(derived);
+    expect(facts.deadCount).toBe(4);
+    expect(facts.tokenCount).toBe(10);
+    expect(pickShape(facts)).toBe("graveyard");
   });
 });
 

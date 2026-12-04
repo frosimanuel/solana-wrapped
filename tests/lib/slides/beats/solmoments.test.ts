@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildSolMoments } from "@/lib/slides/beats/solmoments";
-import { FKEY, W5FZF, consecutiveDays, withWaveC } from "./beat-fixtures";
+import { FKEY, W5FZF, consecutiveDays, extrasOf, withWaveC } from "./beat-fixtures";
 
 // solYear and rhythm are SYNTHETIC.
 const YEAR = {
@@ -25,8 +25,10 @@ describe("buildSolMoments", () => {
     expect(beat?.hero).toBe("-12%");
   });
 
-  it("leaves out the 'did you trade' clause when the day list is missing (never guesses)", () => {
-    const extras = withWaveC(FKEY, { solYear: YEAR });
+  it("leaves out the 'did you trade' clause when the day list is missing (never guesses; derived: FKey with rhythm deleted)", () => {
+    // The real FKey fixture now carries rhythm, so the missing-list branch needs a named mutation.
+    const extras = structuredClone(withWaveC(FKEY, { solYear: YEAR }));
+    delete extras.rhythm;
     const beat = buildSolMoments(extras);
     expect(beat?.moments.every((m) => m.traded === null)).toBe(true);
     expect(beat?.moments[0]?.line).toBe("SOL's high: $150 on October 2.");
@@ -51,7 +53,10 @@ describe("buildSolMoments", () => {
 
   it("skips when the high and low are the same price, or there is no solYear", () => {
     expect(buildSolMoments(withWaveC(FKEY, { solYear: { ...YEAR, low: { date: "2026-10-02", usd: 150 } } }))).toBeNull();
-    expect(buildSolMoments(withWaveC(FKEY, {}))).toBeNull();
+    // Derived: the real FKey fixture now carries solYear, so delete it.
+    const noSolYear = structuredClone(extrasOf(FKEY));
+    delete noSolYear.solYear;
+    expect(buildSolMoments(noSolYear)).toBeNull();
     expect(buildSolMoments(undefined)).toBeNull();
   });
 

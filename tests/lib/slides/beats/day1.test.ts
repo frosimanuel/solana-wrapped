@@ -28,8 +28,17 @@ describe("buildDay1", () => {
     expect(buildDay1(extras)?.sentence).toBe("Your first trade of the year was Art. You made all of your trades that day.");
   });
 
-  it("skips without a first swap, or when extras are missing", () => {
-    expect(buildDay1(extrasOf(FKEY))).toBeNull();
+  // FKey's re-baked extras carry a real first swap (Art, 2026-10-02) and last swap (2026-12-02): 61 days apart.
+  it("FKey's real data builds the beat: first trade Art on Oct 2, 61 days before the last", () => {
+    const beat = buildDay1(extrasOf(FKEY));
+    expect(beat?.hero).toBe("OCT 2");
+    expect(beat?.sentence).toBe("Your first trade of the year was Art. 61 days later you were still going.");
+  });
+
+  it("skips without a first swap, or when extras are missing (derived: FKey with firstSwap deleted)", () => {
+    const noFirst = structuredClone(extrasOf(FKEY));
+    delete noFirst.firstSwap;
+    expect(buildDay1(noFirst)).toBeNull();
     expect(buildDay1(undefined)).toBeNull();
   });
 

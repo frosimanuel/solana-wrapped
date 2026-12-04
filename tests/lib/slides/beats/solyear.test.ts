@@ -47,16 +47,24 @@ describe("buildSolYear", () => {
     expect(beat?.comparison).toBeNull();
   });
 
-  it("without solYear but with a whole-window solStory, falls back to the comparison only (no line)", () => {
-    const beat = buildSolYear(extrasOf(W28K));
+  it("without solYear but with a whole-window solStory, falls back to the comparison only (no line; derived: 28K7 with solYear deleted)", () => {
+    const noSolYear = structuredClone(extrasOf(W28K));
+    delete noSolYear.solYear;
+    const beat = buildSolYear(noSolYear);
     expect(beat?.line).toBeNull();
-    expect(beat?.sentence).toBe("SOL went from $83 to $72 while you were trading.");
+    expect(beat?.sentence).toBe("SOL went from $83 to $69 while you were trading.");
     expect(beat?.comparison?.you).toBe("+$157");
   });
 
   it("skips with neither solYear nor a usable solStory", () => {
-    expect(buildSolYear(extrasOf(W5FZF))).toBeNull();
-    expect(buildSolYear({ ...extrasOf(FKEY), solStory: undefined })).toBeNull();
+    // Derived: the real fixtures now carry solYear, so delete it (and the story) by name.
+    const noYearNoStory = structuredClone(extrasOf(W5FZF));
+    delete noYearNoStory.solYear;
+    expect(buildSolYear(noYearNoStory)).toBeNull();
+    const fkeyBare = structuredClone(extrasOf(FKEY));
+    delete fkeyBare.solYear;
+    delete fkeyBare.solStory;
+    expect(buildSolYear(fkeyBare)).toBeNull();
     expect(buildSolYear(undefined)).toBeNull();
   });
 
