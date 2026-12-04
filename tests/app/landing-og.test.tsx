@@ -54,11 +54,12 @@ describe("landing Open Graph and Twitter tags (D-035)", () => {
     }
   });
 
-  it("sits on the night field with ink text and the lime comet as a shape (B7 restyle, replaces the paper look)", () => {
+  it("sits on the night field with ink text and the pastel accent on the headline, no drawn shape (D-068; was the lime comet)", () => {
     const tree = JSON.stringify(LandingOgTree({ logoSrc: "data:image/svg+xml;base64,AAAA" }));
     expect(tree).toContain(FIELDS.night.field);
     expect(tree).toContain(FIELDS.night.ink);
-    expect(tree).toContain(FIELDS.night.accent2 ?? "missing");
+    expect(tree).toContain(FIELDS.night.accent);
+    expect(tree).not.toMatch(/"(svg|path|circle)"/);
     expect(tree).not.toMatch(/gradient|shadow|filter|borderRadius/i);
   });
 

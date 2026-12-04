@@ -2,7 +2,6 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { buildSharePayload } from "@/lib/api/share-card";
-import { cometExtras, cometTailPath } from "@/lib/card/comet";
 import { CARD_FONT_BYTES_CAP, CARD_FONT_FILES, loadAttributionLogo, loadCardFonts, totalFontBytes } from "@/lib/card/fonts";
 import { buildCardModel, genericCardModel } from "@/lib/card/model";
 import { CardTree, POSTER_HEIGHT, POSTER_WIDTH, titleSize } from "@/lib/card/render";
@@ -59,7 +58,7 @@ const demo = JSON.parse(readFileSync("fixtures/report/demo-report.json", "utf8")
 function fixture(address: string): Report {
   return reportSchema.parse(JSON.parse(readFileSync(`fixtures/report/${address}.json`, "utf8")));
 }
-const WALLETS = ["5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ", "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND", "28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K"] as const;
+const WALLETS = ["5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ", "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND", "28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K", "HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS"] as const;
 const LOGO = "data:image/svg+xml;base64,AAAA";
 const NOW = 1_764_590_400_000;
 
@@ -75,48 +74,11 @@ describe("card fonts (D-047, wrapped-direction.md section 4)", () => {
     expect(totalFontBytes(fonts)).toBe(288_840);
     expect(totalFontBytes(fonts)).toBeLessThanOrEqual(CARD_FONT_BYTES_CAP);
   });
-  it("the poster logo is the moonnight file for lime, the night one stays available", async () => {
+  it("the poster logo is the moonnight file for the cream face, the white one stays available", async () => {
     const light = await loadAttributionLogo();
     const white = await loadAttributionLogo("white");
     expect(light.startsWith("data:image/svg+xml;base64,")).toBe(true);
     expect(light).not.toBe(white);
-  });
-});
-
-describe("comet tail path", () => {
-  const spec = { headX: 100, headY: 100, tailX: 400, tailY: 20, radius: 40, bend: 50 };
-  it("is deterministic, closed and tapers to a point", () => {
-    expect(cometTailPath(spec)).toBe(cometTailPath(spec));
-    const d = cometTailPath(spec);
-    expect(d.startsWith("M")).toBe(true);
-    expect(d.endsWith("Z")).toBe(true);
-    const nums = d.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];
-    expect(nums.length).toBeGreaterThan(100);
-  });
-});
-
-describe("comet matches the kit comet (a427d41): round head, straight taper, streaks, dots", () => {
-  const spec = { headX: 100, headY: 400, tailX: 900, tailY: 400, radius: 48, bend: 0 };
-  function halfWidths(d: string): number[] {
-    // On a horizontal tail the upper and lower outlines share x; half-width is half their y gap.
-    const pts = (d.match(/-?\d+(\.\d+)? -?\d+(\.\d+)?/g) ?? []).map((p) => p.split(" ").map(Number) as [number, number]);
-    const n = pts.length / 2;
-    const upper = pts.slice(0, n);
-    const lower = pts.slice(n).reverse();
-    return upper.map((u, i) => Math.abs(u[1] - (lower[i] as [number, number])[1]) / 2);
-  }
-  it("starts at 26 for a head of 48, narrower than the head, and ends at a single point", () => {
-    const w = halfWidths(cometTailPath(spec));
-    expect(w[0]).toBeCloseTo(26, 1);
-    expect(w[0]).toBeLessThan(spec.radius);
-    expect(w[w.length - 1]).toBe(0);
-    for (let i = 1; i < w.length; i += 1) expect(w[i] as number).toBeLessThanOrEqual(w[i - 1] as number);
-  });
-  it("is straight with no bend and draws two streaks and four dots, deterministically", () => {
-    const e = cometExtras(spec);
-    expect(e.streaks).toHaveLength(2);
-    expect(e.debris).toHaveLength(4);
-    expect(cometExtras(spec)).toEqual(e);
   });
 });
 
@@ -180,23 +142,20 @@ describe("poster rows (section 8: trades, dead tokens or top token, lead line)",
   });
 });
 
-describe("CardTree poster look (section 8, section 3 lime row)", () => {
+describe("CardTree poster look (D-068: the type-led cream face, nothing drawn)", () => {
   const model = buildCardModel({ ...buildSharePayload(demo, NOW), archetype: { id: "got-away", title: "The One That Got Away" } });
   const tree = <CardTree model={model} logoSrc={LOGO} />;
 
-  it("is the lime field with ink text and ultraviolet only on shapes", () => {
+  it("is the cream face with the dark base as ink text, and draws no shape", () => {
     const all = styles(tree);
-    expect(all[0]?.backgroundColor).toBe(FIELDS.lime.field);
-    const blob = JSON.stringify(all);
-    expect(blob).not.toContain("color\":\"" + FIELDS.lime.accent);
-    const allowed = new Set<string>([FIELDS.lime.field, FIELDS.lime.ink]);
-    for (const hex of blob.match(/#[0-9A-Fa-f]{6}/g) ?? []) expect(allowed.has(hex)).toBe(true);
-    const fills: string[] = [];
+    expect(all[0]?.backgroundColor).toBe(FIELDS.night.ink);
+    const allowed = new Set<string>([FIELDS.night.ink, FIELDS.night.field]);
+    for (const hex of JSON.stringify(all).match(/#[0-9A-Fa-f]{6}/g) ?? []) expect(allowed.has(hex)).toBe(true);
+    const shapes: string[] = [];
     walk(tree, (el) => {
-      if (el.type === "path" || el.type === "circle") fills.push(String(el.props.fill));
+      if (el.type === "path" || el.type === "circle" || el.type === "svg") shapes.push(String(el.type));
     });
-    expect(fills.length).toBe(8);
-    for (const f of fills) expect(f).toBe(FIELDS.lime.accent);
+    expect(shapes).toEqual([]);
   });
   it("uses Anton for the title and Bricolage for the rest, and only the two loaded weights", () => {
     const families = new Set<string>();

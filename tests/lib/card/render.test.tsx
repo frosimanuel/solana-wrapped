@@ -94,19 +94,16 @@ describe("CardTree", () => {
     expect(g).toContain("A Solana year in review");
   });
 
-  it("uses only the lime field colours, no radius, shadow or gradient, and the accent only on shapes (replaces the inverted-ground palette clause)", () => {
+  it("uses only the cream face and the dark base, no radius, shadow or gradient (D-068; replaces the lime field clause)", () => {
     const styles = hostStyles(<CardTree model={model} logoSrc="data:image/svg+xml;base64,AAAA" />);
-    const lime = FIELDS.lime;
-    const allowed = new Set<string>([lime.field, lime.ink, lime.accent].map((c) => c.toUpperCase()));
+    const night = FIELDS.night;
+    const allowed = new Set<string>([night.field, night.ink].map((c) => c.toUpperCase()));
     const blob = JSON.stringify(styles);
     for (const hex of blob.match(/#[0-9A-Fa-f]{6}/g) ?? []) expect(allowed.has(hex.toUpperCase())).toBe(true);
     expect(blob).not.toMatch(new RegExp(["gradient", "shadow", "borderRadius", "Gei" + "st"].join("|"), "i"));
-    expect(styles[0]?.backgroundColor?.toString().toUpperCase()).toBe(lime.field.toUpperCase());
-    for (const st of styles) {
-      if (st.color !== undefined) expect(String(st.color).toUpperCase()).not.toBe(lime.accent.toUpperCase());
-    }
+    expect(styles[0]?.backgroundColor?.toString().toUpperCase()).toBe(night.ink.toUpperCase());
   });
-  it("never recolours the lockup: it is the raw img on the lime ground, with no filter", () => {
+  it("never recolours the lockup: it is the raw img on the cream face, with no filter", () => {
     const tree = <CardTree model={model} logoSrc="data:image/svg+xml;base64,AAAA" />;
     const img = findImgs(tree)[0];
     expect(img?.props.style).toBeUndefined();

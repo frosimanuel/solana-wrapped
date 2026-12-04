@@ -1422,6 +1422,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   // 7. Your card
   const result = extras?.pnlTotalUsd ?? totals?.realizedPnlUsd;
   const hasCrossRef = crossRefs[0] !== undefined;
+  const cardActiveDays = totals ? (extras?.totals.activeDays ?? null) : null;
   let cardMoment = "";
   if (missedHero !== null) {
     const left = missedHero.leftOnTable === null ? "" : ` That left ${missedHero.leftOnTable} behind.`;
@@ -1430,7 +1431,9 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   else if (hasCrossRef) cardMoment = crossRefs[0] ?? "";
   else if (deadTokens.length > 0 && tokenCount !== null) cardMoment = `${deadTokens.length} of the ${tokenCount} tokens you touched have stopped trading.`;
   else if (topPctInfo && topPctInfo.value <= TOP_PHRASE_MAX) cardMoment = `${heroRank} for ${topPctInfo.label}.`;
-  else if (totals) cardMoment = `${plural(tradeCount, "trade", "trades")} in ${period}.`;
+  else if (cardActiveDays !== null && cardActiveDays > 0) cardMoment = `You traded on ${plural(cardActiveDays, "different day", "different days")} in ${period}.`;
+  // Nothing honest left: the moment stays empty and the card shows its chips only. The trade count is the first chip
+  // already (D-058, one owner per fact), so it is never repeated here.
   const chips: CardChip[] = [];
   if (totals) chips.push({ key: "trades", text: plural(tradeCount, "trade", "trades") });
   if (deadTokens.length > 0) chips.push({ key: "dead", text: `${plural(deadTokens.length, "dead token", "dead tokens")}` });

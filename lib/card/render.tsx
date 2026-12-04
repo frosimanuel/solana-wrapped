@@ -2,7 +2,6 @@ import type { ReactElement } from "react";
 import { ATTRIBUTION_LOGO_RATIO, ATTRIBUTION_PREFIX, ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 import { FIELDS } from "@/lib/design/fields";
 import { fontFamily, fontWeights } from "@/lib/design/tokens";
-import { cometExtras, cometTailPath, type CometSpec } from "./comet";
 import { displayFamily } from "./fonts";
 import type { CardModel } from "./model";
 
@@ -16,18 +15,18 @@ export const POSTER_HEIGHT = 1350;
 export type CardVariant = "og" | "poster";
 
 /**
- * The share image is its own poster on the lime field (wrapped-direction.md section 8): the archetype title in Anton,
- * three ruled rows, the comet tail bleeding off the frame, the attribution bottom-left. Colors come from
- * `FIELDS.lime` (the one table the CSS variables mirror). Ink is the only text color; ultraviolet is the shape accent
- * and never carries text (ink on ultraviolet is 1.99). The logo is the moonnight file, unmodified, bare on the field.
- * Satori renders a CSS subset: flexbox, absolute positioning, solid colors and inline svg only. No blur, gradient or
- * filter. Satori ignores font-feature-settings, and only Anton (400) and Bricolage ExtraBold (800) are loaded.
+ * The share image reads as the same card as the screen's type-led face (D-068, `CardFace` with `data-layout="type"`):
+ * the cream face with the dark base as ink, the archetype title in Anton at hero scale on top, the facts as ruled
+ * bands sharing the rest of the height, the attribution bottom-left. Nothing is drawn by code: no svg, no shapes.
+ * Colors come from `FIELDS.night` (the one table the CSS variables mirror): the face is its ink, the text is its field.
+ * The logo is the moonnight file (dark lockup) for the cream face, unmodified. Satori renders a CSS subset: flexbox,
+ * absolute positioning and solid colors only. No blur, gradient or filter. Only Anton (400) and Bricolage
+ * ExtraBold (800) are loaded.
  */
-const LIME = FIELDS.lime;
-const INK = LIME.ink;
-const ACCENT = LIME.accent;
-/** Row rules: ink at 20%, as the on-screen `type-row` rule. */
-const RULE = "rgba(16, 19, 10, 0.2)";
+const FACE = FIELDS.night.ink;
+const INK = FIELDS.night.field;
+/** Row rules: ink at 25%, as the on-screen `card-v3-row` rule. */
+const RULE = "rgba(13, 10, 14, 0.25)";
 
 interface Layout {
   readonly width: number;
@@ -42,9 +41,6 @@ interface Layout {
   readonly rowPadY: number;
   readonly logoHeight: number;
   readonly prefixPx: number;
-  readonly comet: CometSpec;
-  /** The poster pushes the title down to the rows and gives the comet the space above; the OG keeps it under the tag. */
-  readonly isTitleLow: boolean;
 }
 
 const LAYOUTS: Readonly<Record<CardVariant, Layout>> = {
@@ -52,17 +48,15 @@ const LAYOUTS: Readonly<Record<CardVariant, Layout>> = {
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
     pad: 56,
-    column: 720,
+    column: 1088,
     tagPx: 20,
-    titleSingle: 148,
-    titleWrapped: 100,
+    titleSingle: 168,
+    titleWrapped: 104,
     sentencePx: 30,
     rowPx: 27,
     rowPadY: 12,
     logoHeight: 28,
     prefixPx: 22,
-    comet: { headX: 990, headY: 470, tailX: 1330, tailY: 20, radius: 58, bend: 22 },
-    isTitleLow: false,
   },
   poster: {
     width: POSTER_WIDTH,
@@ -70,15 +64,13 @@ const LAYOUTS: Readonly<Record<CardVariant, Layout>> = {
     pad: 72,
     column: 936,
     tagPx: 26,
-    titleSingle: 200,
-    titleWrapped: 156,
+    titleSingle: 250,
+    titleWrapped: 168,
     sentencePx: 40,
     rowPx: 36,
     rowPadY: 18,
     logoHeight: 36,
     prefixPx: 28,
-    comet: { headX: 800, headY: 380, tailX: 1340, tailY: -40, radius: 100, bend: 30 },
-    isTitleLow: true,
   },
 };
 
@@ -90,26 +82,9 @@ export function titleSize(title: string, variant: CardVariant): number {
   return title.length <= SINGLE_LINE_MAX_CHARS ? layout.titleSingle : layout.titleWrapped;
 }
 
-function Comet({ layout }: { readonly layout: Layout }): ReactElement {
-  const { comet } = layout;
-  const extras = cometExtras(comet);
-  return (
-    <svg width={layout.width} height={layout.height} viewBox={`0 0 ${layout.width} ${layout.height}`} style={{ position: "absolute", left: 0, top: 0 }}>
-      <path d={cometTailPath(comet)} fill={ACCENT} />
-      {extras.streaks.map((d) => (
-        <path key={d} d={d} fill={ACCENT} />
-      ))}
-      {extras.debris.map(([x, y, r]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={ACCENT} />
-      ))}
-      <circle cx={comet.headX} cy={comet.headY} r={comet.radius} fill={ACCENT} />
-    </svg>
-  );
-}
-
 function Row({ text, index, layout }: { readonly text: string; readonly index: number; readonly layout: Layout }): ReactElement {
   return (
-    <div style={{ display: "flex", alignItems: "flex-start", borderTop: `2px solid ${RULE}`, padding: `${layout.rowPadY}px 0`, width: layout.column }}>
+    <div style={{ display: "flex", flexGrow: 1, alignItems: "center", borderTop: `2px solid ${RULE}`, padding: `${layout.rowPadY}px 0`, width: layout.column }}>
       <div style={{ display: "flex", fontFamily: displayFamily, fontWeight: 400, fontSize: layout.rowPx + 6, lineHeight: 1.1, width: layout.rowPx * 2, flexShrink: 0 }}>{index + 1}</div>
       <div style={{ display: "flex", flexGrow: 1, flexShrink: 1, fontFamily, fontWeight: fontWeights.extrabold, fontSize: layout.rowPx, lineHeight: 1.2 }}>{text}</div>
     </div>
@@ -155,43 +130,40 @@ export function CardTree({
         position: "relative",
         width: layout.width,
         height: layout.height,
-        backgroundColor: LIME.field,
+        backgroundColor: FACE,
         padding: layout.pad,
         fontFamily,
         fontWeight: fontWeights.extrabold,
         color: INK,
       }}
     >
-      <Comet layout={layout} />
-
       <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, width: layout.column }}>
         <div style={{ display: "flex", alignItems: "center", fontFamily, fontWeight: fontWeights.extrabold, fontSize: layout.tagPx, lineHeight: 1.2 }}>
           <div style={{ display: "flex", textTransform: "uppercase", letterSpacing: "0.08em" }}>{`Solana Wrapped  ·  ${model.period}`}</div>
           {model.handle === "" ? null : <div style={{ display: "flex", marginLeft: 20 }}>{model.handle}</div>}
         </div>
 
-        {layout.isTitleLow ? <div style={{ display: "flex", flexGrow: 1 }} /> : null}
         <div
           style={{
             display: "flex",
-            flexGrow: layout.isTitleLow ? 0 : 1,
-            alignItems: layout.isTitleLow ? "flex-end" : "center",
+            alignItems: "center",
             fontFamily: displayFamily,
             fontWeight: 400,
             fontSize: titleSize(title, variant),
             lineHeight: 0.95,
             textTransform: "uppercase",
             width: layout.column,
-            marginBottom: layout.isTitleLow ? layout.rowPadY * 2 : 0,
+            marginTop: layout.rowPadY * 2,
+            marginBottom: layout.rowPadY * 2,
           }}
         >
           {title}
         </div>
 
         {isGeneric ? (
-          <div style={{ display: "flex", fontSize: layout.sentencePx, lineHeight: 1.2, maxWidth: layout.column }}>{model.label}</div>
+          <div style={{ display: "flex", flexGrow: 1, alignItems: "center", borderTop: `2px solid ${RULE}`, fontSize: layout.sentencePx, lineHeight: 1.2, maxWidth: layout.column }}>{model.label}</div>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", flexDirection: "column", flexGrow: 1 }}>
             {model.rows.map((text, index) => (
               <Row key={text} text={text} index={index} layout={layout} />
             ))}
