@@ -1,5 +1,5 @@
 import "./kit.css";
-import { KIT_ART, artUrl } from "@/lib/art/manifest";
+import { KIT_ART, artUrl, artVisible } from "@/lib/art/manifest";
 import { clampInt, mulberry32 } from "./prng";
 
 export interface BurstProps {
@@ -17,7 +17,8 @@ export interface BurstProps {
 }
 
 /** A star burst, now a raster rotating 0.5 deg per second (D-054). Decorative: aria-hidden. Does not clip itself. */
-export function Burst({ points = 14, size = 280, seed = 1, settled = false, className, style }: BurstProps): React.JSX.Element {
+export function Burst({ points = 14, size = 280, seed = 1, settled = false, className, style }: BurstProps): React.JSX.Element | null {
+  if (!artVisible(KIT_ART.burst)) return null; // D-066
   const n = clampInt(points, 12, 16);
   const start = Math.floor(mulberry32(seed)() * 360);
   return (

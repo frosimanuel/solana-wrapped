@@ -1,5 +1,5 @@
 import "./kit.css";
-import { KIT_ART, artUrl } from "@/lib/art/manifest";
+import { KIT_ART, artUrl, artVisible } from "@/lib/art/manifest";
 import { clampInt, mulberry32 } from "./prng";
 
 export interface RingStackProps {
@@ -26,7 +26,8 @@ export function RingStack({
   settled = false,
   className,
   style,
-}: RingStackProps): React.JSX.Element {
+}: RingStackProps): React.JSX.Element | null {
+  if (!artVisible(KIT_ART.ring)) return null; // D-066
   const n = clampInt(count, 3, 5);
   const start = Math.floor(mulberry32(seed)() * 360);
   return (

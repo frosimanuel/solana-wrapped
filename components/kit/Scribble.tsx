@@ -1,5 +1,5 @@
 import "./kit.css";
-import { KIT_ART, artUrl } from "@/lib/art/manifest";
+import { KIT_ART, artUrl, artVisible } from "@/lib/art/manifest";
 import { mulberry32 } from "./prng";
 
 export interface ScribbleProps {
@@ -29,9 +29,10 @@ export function Scribble({
   settled = false,
   className,
   style,
-}: ScribbleProps): React.JSX.Element {
+}: ScribbleProps): React.JSX.Element | null {
   const mirror = mulberry32(seed)() < 0.5;
   const id = kind === "loop" ? KIT_ART.scribbleLoop : KIT_ART.scribbleUnderline;
+  if (!artVisible(id)) return null; // D-066
   return (
     // eslint-disable-next-line @next/next/no-img-element -- fixed local WebP
     <img

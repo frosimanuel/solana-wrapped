@@ -1,5 +1,5 @@
 import "./kit.css";
-import { KIT_ART, artUrl } from "@/lib/art/manifest";
+import { KIT_ART, artUrl, artVisible } from "@/lib/art/manifest";
 
 export interface DotGridProps {
   /** Which edge the dots fade toward. Default "bottom". */
@@ -29,7 +29,8 @@ export function DotGrid({
   color = "var(--ink)",
   className,
   style,
-}: DotGridProps): React.JSX.Element {
+}: DotGridProps): React.JSX.Element | null {
+  if (!artVisible(KIT_ART.dots)) return null; // D-066
   const mask = `linear-gradient(${FADE_DIR[fade]}, black 0%, transparent 100%)`;
   return (
     <div

@@ -168,6 +168,16 @@ export function artUrl(id: ArtId): string {
   return `/art/${a.dir}/${prefix}${a.name}.webp`;
 }
 
+/**
+ * D-066: the one gate. In a production build an id outside `GENERATED_IDS` renders nothing (the aura base stands
+ * alone); development builds keep the labeled placeholders. Components and the preloader ask here and never read
+ * `NODE_ENV` themselves. Read at call time so a test can stub the environment.
+ */
+export function artVisible(id: ArtId): boolean {
+  if (GENERATED_IDS.has(id)) return true;
+  return process.env.NODE_ENV !== "production";
+}
+
 /** Whether the image behind this id is a labeled placeholder (art.md marks each asset `generated` or `placeholder`). */
 export function isPlaceholder(id: ArtId): boolean {
   return !GENERATED_IDS.has(id);

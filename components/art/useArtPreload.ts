@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { artUrl, preloadIds, slideArtIds, type SlideKey } from "@/lib/art/manifest";
+import { artUrl, artVisible, preloadIds, slideArtIds, type SlideKey } from "@/lib/art/manifest";
 
 export interface PreloadImage {
   src: string;
@@ -20,6 +20,7 @@ export function createArtPreloader(createImage: () => PreloadImage): ArtPreload 
   return (current, next) => {
     const ids = next ? next.flatMap((k) => slideArtIds(k)) : preloadIds(current);
     for (const id of ids) {
+      if (!artVisible(id)) continue;
       const url = artUrl(id);
       if (requested.has(url)) continue;
       requested.add(url);

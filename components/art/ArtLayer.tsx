@@ -1,4 +1,4 @@
-import { SLIDE_KEYS, SLIDE_ART, artAsset, artUrl, type ArtId, type SlideKey } from "@/lib/art/manifest";
+import { SLIDE_KEYS, SLIDE_ART, artAsset, artUrl, artVisible, type ArtId, type SlideKey } from "@/lib/art/manifest";
 import "./art.css";
 
 export interface ArtLayerProps {
@@ -25,7 +25,8 @@ function slideOf(id: ArtId): SlideKey | null {
  * (`object-fit: cover`, positioned by the slide's focal point); an overlay or carried element is sized and placed by
  * the caller through `style` or `className`. The art is never in the first-load JS: it is a plain image URL.
  */
-export function ArtLayer({ id, priority = false, className, style }: ArtLayerProps): React.JSX.Element {
+export function ArtLayer({ id, priority = false, className, style }: ArtLayerProps): React.JSX.Element | null {
+  if (!artVisible(id)) return null;
   const asset = artAsset(id);
   const isHero = asset.role === "hero";
   const slide = slideOf(id);

@@ -1,5 +1,5 @@
 import "./kit.css";
-import { KIT_ART, artUrl } from "@/lib/art/manifest";
+import { KIT_ART, artUrl, artVisible } from "@/lib/art/manifest";
 import { mulberry32 } from "./prng";
 
 export interface CometProps {
@@ -29,7 +29,8 @@ export function Comet({
   settled = false,
   className,
   style,
-}: CometProps): React.JSX.Element {
+}: CometProps): React.JSX.Element | null {
+  if (!artVisible(KIT_ART.comet)) return null; // D-066
   const rnd = mulberry32(seed);
   const flip = rnd() < 0.5;
   const bend = Math.round((rnd() - 0.5) * 8 * 10) / 10; // -4 to 4 deg, so every seed reads a little different
