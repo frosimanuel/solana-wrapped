@@ -121,7 +121,8 @@ export function CardFace({ data, settled = false, model = null }: CardFaceProps)
               ))}
             </ol>
             <p className="type-tag card-v3-meta">
-              {handle} · {period}
+              {/* The tag style uppercases; a base58 address is case-sensitive, so it keeps its own case. */}
+              <span className="normal-case">{handle}</span> · {period}
             </p>
           </div>
         }

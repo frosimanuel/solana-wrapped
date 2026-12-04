@@ -79,7 +79,8 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
       <h2 className="sr-only">{view.label}</h2>
       <div className="relative z-10 flex flex-col gap-2" style={lands(setupShown, settled)}>
         <p className="type-tag">
-          {d.period} · {d.shortAddress}
+          {/* The tag style uppercases; a base58 address is case-sensitive, so it keeps its own case. */}
+          {d.period} · <span className="normal-case">{d.shortAddress}</span>
         </p>
         <p className="type-display-word">{view.setup}</p>
       </div>
