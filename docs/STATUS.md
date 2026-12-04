@@ -5,6 +5,16 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 4, ~16:30 UTC: Wave A running, local only.**
+- The field palette contract is `lib/design/fields.ts` (`c707d43`). Every lane builds against it.
+- Four lanes run in parallel in the main checkout:
+  - A1 tokens and fonts;
+  - A2 kit shapes;
+  - A3 stage, flood and chrome;
+  - A4 copy, heroes and archetype.
+- A shared `next dev` runs on port 3100 for their screenshots. It stops after the wave.
+- Gate and push come after all four report.
+
 **Dec 4, ~16:00 UTC: research done, direction written, Wave A next (D-047 to D-049).**
 - The three research docs are committed (`488bb2c`).
 - `docs/design/wrapped-direction.md` is the new look and screen spec. It replaces style.md's look, and lifts
