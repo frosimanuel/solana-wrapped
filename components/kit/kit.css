@@ -1,0 +1,238 @@
+/*
+ * Shape kit motion (docs/design/wrapped-direction.md sections 5 and 6).
+ * Rules: transform, opacity and stroke-dashoffset only; no blur, no overshoot, no bounce.
+ * Every animated node carries `.kit-anim`. A settled shape has no `.kit-anim` at all.
+ * Ambient loops pause under [data-paused="true"]; reduced motion (media query or the
+ * [data-reduced-motion="true"] ancestor) renders every shape static and settled.
+ */
+
+.kit-shape {
+  display: block;
+  overflow: visible;
+  flex: none;
+}
+
+/* ---- Comet: draw-on then a 12 px drift over 8 s ---- */
+.kit-comet-mask {
+  stroke-dasharray: 1;
+}
+.kit-draw {
+  animation: kit-draw 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+.kit-drift {
+  animation: kit-drift 8s ease-in-out 1.2s infinite alternate;
+}
+@keyframes kit-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes kit-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(12px);
+  }
+}
+
+/* ---- Ring stack: slow rings plus one highlight that steps around ---- */
+.kit-ring {
+  transform-origin: 100px 100px;
+  animation: kit-spin var(--kit-dur, 60s) linear infinite;
+}
+.kit-ring-step {
+  transform-origin: 100px 100px;
+  animation: kit-spin 12s steps(12) infinite;
+}
+@keyframes kit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- Burst: 0.5 deg per second ---- */
+.kit-burst {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kit-spin 720s linear infinite;
+}
+
+/* ---- Dot grid: static halftone ---- */
+.kit-dots {
+  background: radial-gradient(circle, currentColor 1.5px, transparent 2px) 0 0 / 16px 16px;
+}
+
+/* ---- Tilt slab ---- */
+.kit-slab {
+  display: inline-block;
+  padding: 0.04em 0.28em 0.08em;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 6px 6px 0 var(--ink);
+  line-height: 1.05;
+}
+
+/* ---- Scribble: three paths, one visible per 150 ms (the boil) ---- */
+.kit-scribble path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kit-scribble-draw {
+  stroke-dasharray: 1;
+  animation: kit-draw 0.6s ease-out backwards, kit-boil 450ms steps(1, end) infinite;
+}
+.kit-scribble-draw:nth-child(2) {
+  animation-delay: 0s, -300ms;
+}
+.kit-scribble-draw:nth-child(3) {
+  animation-delay: 0s, -150ms;
+}
+@keyframes kit-boil {
+  0% {
+    opacity: 1;
+  }
+  33.34% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---- Tombstone ---- */
+.kit-tomb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 1.5rem 1rem 1rem;
+  border-radius: 999px 999px 0 0;
+  background: var(--ink);
+  color: var(--field);
+  text-align: center;
+}
+.kit-tomb-sym {
+  font-family: var(--font-anton, "Anton"), Impact, sans-serif;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.kit-tomb-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+.kit-mono {
+  font-family: var(--font-space-mono, "Space Mono"), ui-monospace, monospace;
+}
+.kit-tomb-line {
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+/* ---- Receipt: paper is the kit's own cream, not a field color ---- */
+.kit-receipt {
+  --kit-paper: #fff3c4;
+  --kit-paper-ink: #14110a;
+  padding: 1.25rem 1rem 1.5rem;
+  background: var(--kit-paper);
+  color: var(--kit-paper-ink);
+  font-size: 0.8125rem;
+}
+.kit-receipt-title {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+.kit-receipt-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kit-receipt-rows li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px dashed currentColor;
+}
+.kit-receipt-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 3px double currentColor;
+  font-weight: 700;
+}
+
+/* ---- Trading card ---- */
+.kit-card {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  gap: 0.75rem;
+  background: var(--ink);
+  color: var(--field);
+  border-radius: 14px;
+}
+.kit-card-title {
+  position: relative;
+  margin: 0;
+  font-family: var(--font-anton, "Anton"), Impact, sans-serif;
+  font-size: 1.5rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.kit-card-emblem {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+.kit-card-stats {
+  position: relative;
+}
+.kit-card-comet {
+  position: absolute;
+  top: -4%;
+  right: -30%;
+  width: 100%;
+  color: var(--accent);
+  pointer-events: none;
+}
+
+/* ---- Pause and reduced motion ---- */
+[data-paused="true"] .kit-anim {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-anim {
+    animation: none;
+  }
+  .kit-scribble path:not(:first-child) {
+    display: none;
+  }
+}
+[data-reduced-motion="true"] .kit-anim {
+  animation: none;
+}
+[data-reduced-motion="true"] .kit-scribble path:not(:first-child) {
+  display: none;
+}
