@@ -99,5 +99,8 @@ Planned bake, cold, memory cache (projection: the measured 17, 32 and 133 from s
 | C3 scout, 3 wallets | 3 | n/a |
 | Total | 248 | 300 run ceiling |
 
-The ceiling check: 248 against 300 leaves 52 calls of headroom; the sum of the caps (307) is above 300, so the running `--max-total 300` is what stops a run, not the per-wallet caps. A wallet over its cap aborts alone and keeps its old fixture. Measured counts are added here after the bake.
+The ceiling check: 248 against 300 leaves 52 calls of headroom; the sum of the caps (307) is above 300, so the running `--max-total 300` is what stops a run, not the per-wallet caps. A wallet over its cap aborts alone and keeps its old fixture. 
 
+Measured (bake of 2026-12-04, ledger = `fixtures/report/<address>.meta.json` `calls.coingecko`, memory cache, no retries needed): thin 6, FKey 25, 28K7 34, 5FZf 136, plus the C3 scout 3. Bake total 201, with the scout 204, against the 300 ceiling. Projections were thin 20 (the wallet has 1 token: 6 calls), FKey 18 (the wallet traded more since Dec 2: 10 tokens, 20 day-candle calls instead of 12, so its estimate is now 20 and its cap 25), 28K7 33 (34, includes 1 C1), 5FZf 134 (136). C2 balances ran once, on the thin wallet. C1 ran on 28K7 only. 5FZf's balances and top traders were not called (no holder or thin signal; its win token has no top-traders call in its 136). The `--max-total` and per-wallet caps count attempts at the fetch seam: FKey logged 23 attempts there against 25 in the budget wrapper, so the cap is not a perfect mirror of the ledger (open item).
+
+Scout (C3, `scripts/scout-pnl.ts`, 3 calls): `HfzG...` unrealized share 0.27, `44S7...` 0.30, `G5L1...` 0.07. None reaches 0.5, so there is no holder fixture; the holder shape stays covered by the synthetic fixture only.

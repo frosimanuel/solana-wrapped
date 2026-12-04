@@ -16,13 +16,10 @@ import b from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.js
 import c from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
 
 describe("schema, Wave C fields", () => {
-  it("parses the three baked reports and the demo extras with every new field absent", () => {
+  it("parses every baked report and the demo extras", () => {
     for (const f of [a, b, c]) {
       const extras = (f as { extras?: unknown }).extras;
-      const parsed = reportExtrasSchema.parse(extras);
-      expect(parsed.rhythm).toBeUndefined();
-      expect(parsed.solYear).toBeUndefined();
-      expect(parsed.tokenFacts).toBeUndefined();
+      reportExtrasSchema.parse(extras);
     }
     expect(reportExtrasSchema.safeParse(demoExtras).success).toBe(true);
   });

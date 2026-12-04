@@ -19,8 +19,8 @@ afterEach(() => {
 });
 
 describe("rerenderReport", () => {
-  it("finds the three baked wallets and not the demo or meta files", () => {
-    expect(files).toHaveLength(3);
+  it("finds the four baked wallets and not the demo or meta files", () => {
+    expect(files).toHaveLength(4);
   });
 
   it.each(files)("is idempotent and changes only punchlines for %s", (file) => {

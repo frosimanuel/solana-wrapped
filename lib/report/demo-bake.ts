@@ -131,7 +131,10 @@ export function promotePair(fromDir: string, toDir: string, address: string): Pr
   const meta = JSON.parse(readFileSync(metaFile, "utf8")) as { address?: string };
   if (meta.address !== address) return { ok: false, reason: "meta is for another wallet" };
   const extras = parsed.data.extras as Record<string, unknown> | undefined;
-  if (extras?.firstSwap === undefined) return { ok: false, reason: "extras.firstSwap missing: not a Wave C bake" };
+  // firstSwap is honestly absent when the history window was truncated (the real first swap is unknown); lastSwap is always there.
+  const truncated = (parsed.data as { coverage?: { truncated?: boolean } }).coverage?.truncated === true;
+  const missingMark = extras?.lastSwap === undefined || (extras?.firstSwap === undefined && !truncated);
+  if (missingMark) return { ok: false, reason: "extras.firstSwap or lastSwap missing: not a Wave C bake" };
   mkdirSync(toDir, { recursive: true });
   copyFileSync(reportFile, path.join(toDir, `${address}.json`));
   copyFileSync(metaFile, path.join(toDir, `${address}.meta.json`));

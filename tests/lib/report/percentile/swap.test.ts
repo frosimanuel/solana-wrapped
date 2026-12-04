@@ -70,15 +70,16 @@ describe("refreshPercentile against the committed 59-wallet sample hides the ran
 });
 
 // Expected ranks derived by hand from the synthetic arrays (count below + half of ties, over 100), not from the code.
+// FKey after the Wave C re-bake: 24 swaps (23.5 -> top 77), $1,198.99 (above every $10..$1,000 value -> 100, shown as top 1 because the rank is floored at 1), 10 tokens (9.5 -> top 91).
 describe("refreshPercentile (offline, pure) with a sample of at least MIN_SAMPLE_SIZE", () => {
-  it("FKey: 14 trades, $914.74 volume, 6 tokens", () => {
+  it("FKey: 24 trades, $1,198.99 volume, 10 tokens", () => {
     const out = refreshPercentile(fkeyJson as never, syntheticSample) as never as ReturnType<typeof reportSchema.parse>;
     const section = out.sections.find((s) => s.kind === "percentile");
-    expect(section).toMatchObject({ metric: "Volume", percentile: 91, sampleSize: 100, method: syntheticSample.method, placeholder: false, hidden: false });
+    expect(section).toMatchObject({ metric: "Volume", percentile: 100, sampleSize: 100, method: syntheticSample.method, placeholder: false, hidden: false });
     expect(out.extras?.percentileBars).toEqual([
-      { key: "trades", topPct: 87 },
-      { key: "volume", topPct: 9 },
-      { key: "tokens", topPct: 95 },
+      { key: "trades", topPct: 77 },
+      { key: "volume", topPct: 1 },
+      { key: "tokens", topPct: 91 },
     ]);
     expect(out.extras?.percentileCollectedAt).toBe("2026-12-10");
   });
@@ -87,7 +88,7 @@ describe("refreshPercentile (offline, pure) with a sample of at least MIN_SAMPLE
     const hidden = refreshPercentile(fkeyJson as never, sample);
     const back = refreshPercentile(hidden, syntheticSample) as never as ReturnType<typeof reportSchema.parse>;
     expect(back.sections.some((s) => s.kind === "percentile")).toBe(true);
-    expect(back.metrics?.["percentile.bestTopPct"]).toBe(9);
+    expect(back.metrics?.["percentile.bestTopPct"]).toBe(1);
   });
 
   it("changes only the percentile parts", () => {

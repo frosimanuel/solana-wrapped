@@ -1,7 +1,7 @@
 {
   "address": "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND",
   "year": 2026,
-  "generatedAt": "2026-12-02T03:34:32.527Z",
+  "generatedAt": "2026-12-04T17:35:05.218Z",
   "sections": [
     {
       "kind": "totals",
@@ -9,10 +9,10 @@
         "source": "helius",
         "endpoint": "getTransactionsForAddress",
         "method": "moving-average cost basis",
-        "window": "Jan 1 2026 to 2026-12-02"
+        "window": "Jan 1 2026 to 2026-12-04"
       },
-      "tradeCount": 14,
-      "realizedPnlUsd": -214.68780314523963
+      "tradeCount": 24,
+      "realizedPnlUsd": -354.85683802557185
     },
     {
       "kind": "graveyard",
@@ -20,17 +20,17 @@
         "source": "coingecko",
         "endpoint": "onchain/networks/solana/tokens/{mint}/ohlcv/day",
         "method": "last day with volume",
-        "window": "Jan 1 2026 to 2026-12-02"
+        "window": "Jan 1 2026 to 2026-12-04"
       },
       "tokens": [
         {
           "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM",
-          "symbol": "Art",
+          "symbol": "J1cn…zvMM",
           "deathDate": "2026-10-03"
         },
         {
           "mint": "G14DVXfTwWgb3iHNi1225TZytasEve9hM9CtvQnvFT3w",
-          "symbol": "ÜBERCAT",
+          "symbol": "G14D…FT3w",
           "deathDate": "2026-10-03"
         },
         {
@@ -43,21 +43,21 @@
   ],
   "extras": {
     "totals": {
-      "tokenCount": 6,
-      "volumeUsd": 914.7447577066322,
-      "activeDays": 3,
+      "tokenCount": 10,
+      "volumeUsd": 1198.985249141355,
+      "activeDays": 4,
       "topToken": {
-        "symbol": "Art",
+        "symbol": "J1cn…zvMM",
         "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
       }
     },
     "busiest": {
-      "date": "2026-10-03",
-      "swaps": 7,
-      "volumeUsd": 439.64377515904846,
-      "busiestHourUtc": 13,
+      "date": "2026-12-02",
+      "swaps": 10,
+      "volumeUsd": 284.2404914347232,
+      "busiestHourUtc": 20,
       "topToken": {
-        "symbol": "Art",
+        "symbol": "J1cn…zvMM",
         "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
       }
     },
@@ -76,7 +76,7 @@
       {
         "kind": "dodged",
         "token": {
-          "symbol": "Art",
+          "symbol": "J1cn…zvMM",
           "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
         },
         "soldAt": "2026-10-03",
@@ -90,7 +90,7 @@
       {
         "kind": "dodged",
         "token": {
-          "symbol": "ÜBERCAT",
+          "symbol": "G14D…FT3w",
           "mint": "G14DVXfTwWgb3iHNi1225TZytasEve9hM9CtvQnvFT3w"
         },
         "soldAt": "2026-10-03",
@@ -119,44 +119,416 @@
     ],
     "percentileBars": [],
     "fees": {
-      "usd": 0.11163079183552481,
-      "sol": 0.0011100000000000005,
-      "failedCount": 5,
+      "usd": 0.1908736249875619,
+      "sol": 0.0022100000000000015,
+      "failedCount": 9,
       "tipsUsd": 0
     },
     "solStory": {
       "solFromUsd": 118.38176764361535,
-      "solToUsd": 72.41233049724302,
-      "yourResultUsd": -237.38396684827288,
-      "holdSolResultUsd": 0.28079377124088817
+      "solToUsd": 68.79287123891247,
+      "yourResultUsd": -354.85683802557185,
+      "holdSolResultUsd": 0.2807937712408878
     },
-    "pnlTotalUsd": -237.38396684827288,
-    "pnlUnrealizedShare": 0.09560950558021386,
+    "firstSwap": {
+      "date": "2026-10-02",
+      "token": {
+        "symbol": "J1cn…zvMM",
+        "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
+      }
+    },
+    "lastSwap": {
+      "date": "2026-12-02",
+      "token": {
+        "symbol": "353b…pump",
+        "mint": "353bt7pFK2NCyPRR3XAYkdXPFPak3JtqvPu8hLQhpump"
+      }
+    },
+    "rhythm": {
+      "activeDays": [
+        {
+          "date": "2026-10-02",
+          "swaps": 1
+        },
+        {
+          "date": "2026-10-03",
+          "swaps": 7
+        },
+        {
+          "date": "2026-12-01",
+          "swaps": 6
+        },
+        {
+          "date": "2026-12-02",
+          "swaps": 10
+        }
+      ],
+      "longestStreak": {
+        "days": 2,
+        "from": "2026-10-02",
+        "to": "2026-10-03"
+      },
+      "longestBreak": {
+        "days": 58,
+        "from": "2026-10-04",
+        "to": "2026-11-30"
+      },
+      "monthly": [
+        {
+          "month": "2026-10",
+          "swaps": 8
+        },
+        {
+          "month": "2026-12",
+          "swaps": 16
+        }
+      ]
+    },
+    "topTokens": [
+      {
+        "token": {
+          "symbol": "353b…pump",
+          "mint": "353bt7pFK2NCyPRR3XAYkdXPFPak3JtqvPu8hLQhpump"
+        },
+        "swaps": 3,
+        "volumeUsd": 114.44785844745694
+      },
+      {
+        "token": {
+          "symbol": "444s…EzVB",
+          "mint": "444sE6FHjVnDHdW3BczsgnuTKW4YZQMn3D16aaDWEzVB"
+        },
+        "swaps": 3,
+        "volumeUsd": 43.35660190651524
+      },
+      {
+        "token": {
+          "symbol": "AI",
+          "mint": "EP3eDfeZJpYYsNMFfvSLmXbjjJ7MdSRKWPJ3kBiGUaXu"
+        },
+        "swaps": 3,
+        "volumeUsd": 98.75655802537923
+      },
+      {
+        "token": {
+          "symbol": "G14D…FT3w",
+          "mint": "G14DVXfTwWgb3iHNi1225TZytasEve9hM9CtvQnvFT3w"
+        },
+        "swaps": 3,
+        "volumeUsd": 208.62876480451652
+      },
+      {
+        "token": {
+          "symbol": "2DNC…pump",
+          "mint": "2DNCgyqcDDYfUYGXKxbb8VGZ8E1EDnyka7L4M8Pepump"
+        },
+        "swaps": 2,
+        "volumeUsd": 40.303902491627156
+      }
+    ],
+    "holds": {
+      "longest": {
+        "token": {
+          "symbol": "J1cn…zvMM",
+          "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
+        },
+        "days": 1,
+        "from": "2026-10-02",
+        "to": "2026-10-03"
+      },
+      "medianDays": 0
+    },
+    "moves": {
+      "biggestBuy": {
+        "token": {
+          "symbol": "J1cn…zvMM",
+          "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
+        },
+        "usd": 177.140378073237
+      },
+      "biggestSale": {
+        "token": {
+          "symbol": "J1cn…zvMM",
+          "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
+        },
+        "usd": 132.25845232915273
+      }
+    },
+    "sellStats": {
+      "sells": 10,
+      "winRate": 0,
+      "savedTotalUsd": 133.37321726675768
+    },
+    "pumpShare": {
+      "labeled": 24,
+      "pumpfun": 22
+    },
+    "solYear": {
+      "first": {
+        "date": "2025-12-24",
+        "usd": 124.03308958475714
+      },
+      "last": {
+        "date": "2026-12-04",
+        "usd": 68.79287123891247
+      },
+      "high": {
+        "date": "2026-01-15",
+        "usd": 146.51080044413305
+      },
+      "low": {
+        "date": "2026-06-07",
+        "usd": 62.17918349826299
+      },
+      "worstDay": {
+        "date": "2026-02-06",
+        "pct": -14.830535863082044
+      },
+      "points": [
+        [
+          "2025-12-24",
+          124.03308958475714
+        ],
+        [
+          "2025-12-31",
+          124.82656574921522
+        ],
+        [
+          "2026-01-07",
+          140.8297481272592
+        ],
+        [
+          "2026-01-14",
+          145.73859432253883
+        ],
+        [
+          "2026-01-21",
+          126.10764632319889
+        ],
+        [
+          "2026-01-28",
+          127.20506143377902
+        ],
+        [
+          "2026-02-04",
+          97.6309479602485
+        ],
+        [
+          "2026-02-11",
+          82.97679507645698
+        ],
+        [
+          "2026-02-18",
+          85.34355742185454
+        ],
+        [
+          "2026-02-25",
+          79.15515746010666
+        ],
+        [
+          "2026-03-04",
+          87.05158771027426
+        ],
+        [
+          "2026-03-11",
+          85.89560657695257
+        ],
+        [
+          "2026-03-18",
+          94.88825668690211
+        ],
+        [
+          "2026-03-25",
+          90.95642493892578
+        ],
+        [
+          "2026-04-01",
+          83.03928802068708
+        ],
+        [
+          "2026-04-08",
+          85.73782127486712
+        ],
+        [
+          "2026-04-15",
+          83.81940155901538
+        ],
+        [
+          "2026-04-22",
+          86.0424364200775
+        ],
+        [
+          "2026-04-29",
+          84.04602358960982
+        ],
+        [
+          "2026-05-06",
+          86.30486668344513
+        ],
+        [
+          "2026-05-13",
+          94.28512370471019
+        ],
+        [
+          "2026-05-20",
+          84.19081048342706
+        ],
+        [
+          "2026-05-27",
+          83.67288117414431
+        ],
+        [
+          "2026-06-03",
+          74.13901501343945
+        ],
+        [
+          "2026-06-10",
+          64.9237603504689
+        ],
+        [
+          "2026-06-17",
+          73.4631155495267
+        ],
+        [
+          "2026-06-24",
+          69.6086375465547
+        ],
+        [
+          "2026-07-01",
+          73.56481907476494
+        ],
+        [
+          "2026-07-08",
+          80.58601402999597
+        ],
+        [
+          "2026-07-15",
+          77.80864772344317
+        ],
+        [
+          "2026-07-22",
+          78.08824475788602
+        ],
+        [
+          "2026-07-29",
+          73.77225682424617
+        ],
+        [
+          "2026-08-05",
+          73.7132413282771
+        ],
+        [
+          "2026-08-12",
+          76.21620473970299
+        ],
+        [
+          "2026-08-19",
+          77.00190398395006
+        ],
+        [
+          "2026-08-26",
+          96.57633057135781
+        ],
+        [
+          "2026-09-02",
+          99.96528544069069
+        ],
+        [
+          "2026-09-09",
+          103.36010446946287
+        ],
+        [
+          "2026-09-16",
+          96.87348479401192
+        ],
+        [
+          "2026-09-23",
+          118.50707502712261
+        ],
+        [
+          "2026-09-30",
+          119.09316711111971
+        ],
+        [
+          "2026-10-07",
+          120.68055968041386
+        ],
+        [
+          "2026-10-14",
+          106.74891466272221
+        ],
+        [
+          "2026-10-21",
+          106.38592105276177
+        ],
+        [
+          "2026-10-28",
+          101.19921467158858
+        ],
+        [
+          "2026-11-04",
+          92.78177818124458
+        ],
+        [
+          "2026-11-11",
+          83.2723261776519
+        ],
+        [
+          "2026-11-18",
+          75.12456930553904
+        ],
+        [
+          "2026-11-25",
+          69.61670486990322
+        ],
+        [
+          "2026-12-02",
+          72.41233049724302
+        ],
+        [
+          "2026-12-04",
+          68.79287123891247
+        ]
+      ],
+      "windowEnd": "2026-12-04"
+    },
+    "tokenFacts": [
+      {
+        "mint": "EP3eDfeZJpYYsNMFfvSLmXbjjJ7MdSRKWPJ3kBiGUaXu",
+        "categories": [
+          "Pump Fun"
+        ],
+        "holders": 12
+      }
+    ],
+    "pnlTotalUsd": -354.85683802557185,
+    "pnlUnrealizedShare": 0,
     "coverage": {
-      "sharingOff": false
+      "sharingOff": false,
+      "windowStart": "2026-01-01"
     }
   },
   "metrics": {
-    "totals.swaps": 14,
-    "totals.volumeUsd": 914.7447577066322,
-    "totals.activeDays": 3,
-    "busiest.swaps": 7,
-    "pnl.totalUsd": -237.38396684827288,
-    "pnl.unrealizedShare": 0.09560950558021386,
-    "pnl.vsSolUsd": -237.66,
+    "totals.swaps": 24,
+    "totals.volumeUsd": 1198.985249141355,
+    "totals.activeDays": 4,
+    "busiest.swaps": 10,
+    "pnl.totalUsd": -354.85683802557185,
+    "pnl.unrealizedShare": 0,
+    "pnl.vsSolUsd": -355.14,
     "loss.exists": true,
     "loss.usd": 59.089057007649075,
     "counterfactual.sellCount": 2,
     "counterfactual.missedUsd": 0,
     "counterfactual.avoidedUsd": 77.52667382296394,
     "counterfactual.postSaleDropPct": 100,
-    "fees.usd": 0.11163079183552481,
-    "fees.failedCount": 5,
+    "fees.usd": 0.1908736249875619,
+    "fees.failedCount": 9,
     "graveyard.shortestLifeDays": 0,
     "graveyard.longestLifeDays": 1,
     "graveyard.deadCount": 3,
-    "graveyard.touched": 6,
-    "graveyard.deadShare": 0.5
+    "graveyard.touched": 10,
+    "graveyard.deadShare": 0.3
   },
   "punchlines": {
     "intro": [],
@@ -184,22 +556,23 @@
     "what-if": [
       {
         "id": "pnl-lost-to-sol",
-        "text": "Keeping that SOL until each sale would have left you $237.66 better off.",
+        "text": "Keeping that SOL until each sale would have left you $355.14 better off.",
         "tone": "roast",
         "priority": 2,
         "isFallback": false,
         "pool": "pnl"
       }
     ],
+    "persona": [],
     "card": []
   },
   "bestMoment": null,
   "coverage": {
     "from": 1767225600,
-    "to": 1796182463,
+    "to": 1796405688,
     "truncated": false,
-    "windowEnd": 1796182463,
-    "transactions": 36,
+    "windowEnd": 1796405688,
+    "transactions": 72,
     "monthsFromCache": 0,
     "monthsFetched": 12,
     "parsedEventsCalls": 3,
@@ -207,15 +580,15 @@
     "parserOutage": false,
     "malformed": 0,
     "unpricedSwaps": 0,
-    "noBasis": 0,
+    "noBasis": 1,
     "unpricedHoldings": 0,
     "noPriceHistory": 0,
     "feesUnknown": false,
-    "tokensRequested": 6,
-    "tokensPriced": 6,
+    "tokensRequested": 10,
+    "tokensPriced": 10,
     "tokensFailed": 0,
     "pricingBudgetHit": false,
-    "droppedDust": 7,
+    "droppedDust": 12,
     "droppedUntouched": 0
   }
 }

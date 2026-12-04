@@ -51,7 +51,7 @@ function writePair(opts: { report?: unknown; meta?: unknown | null }): void {
 }
 
 // A real, schema-valid report (the FKey fixture) re-addressed, so the test does not hand-build a whole report.
-const BASE = JSON.parse(readFileSync(path.join(process.cwd(), "fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json"), "utf8")) as { extras: Record<string, unknown> };
+const BASE = JSON.parse(readFileSync(path.join(process.cwd(), "fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json"), "utf8")) as { extras: Record<string, unknown>; coverage: object };
 const GOOD_REPORT = { ...BASE, address: ADDRESS, extras: { ...BASE.extras, firstSwap: { date: "2026-03-01", token: { symbol: "M" } } } };
 
 describe("promotePair: only a validated pair reaches the fixture directory", () => {
@@ -81,10 +81,17 @@ describe("promotePair: only a validated pair reaches the fixture directory", () 
   });
 
   it("never copies a report without the Wave C fields (firstSwap)", () => {
-    writePair({ report: { ...GOOD_REPORT, extras: BASE.extras } });
+    const { firstSwap: _gone, ...noFirst } = BASE.extras;
+    writePair({ report: { ...GOOD_REPORT, extras: noFirst } });
     const r = promotePair(from, to, ADDRESS);
     expect(r).toEqual({ ok: false, reason: expect.stringContaining("firstSwap") });
     expect(existsSync(path.join(to, `${ADDRESS}.json`))).toBe(false);
+  });
+
+  it("copies a truncated-window report that has lastSwap but no firstSwap", () => {
+    const { firstSwap: _dropped, ...rest } = GOOD_REPORT.extras as Record<string, unknown>;
+    writePair({ report: { ...GOOD_REPORT, extras: { ...rest, lastSwap: { date: "2026-03-02", token: { symbol: "M" } } }, coverage: { ...BASE.coverage, truncated: true } } });
+    expect(promotePair(from, to, ADDRESS).ok).toBe(true);
   });
 
   it("a failed promotion leaves the old fixture untouched", () => {
