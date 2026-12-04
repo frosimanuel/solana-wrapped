@@ -10,6 +10,12 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
   heavy 13, FKey degen 13, 28K7 graveyard 14 (adds doa), HfzG holder 10 (floor met honestly). No baked wallet reaches
   longhold, fees, solmoments or survivors. W1 resumed for: the persona line "before a a big jump", the DOA hero "0 DAYS"
   (plain words), and `/dev/screens?at=<key>` with labelled sample views so those four screens can be reviewed.
+- W1 follow-up landed: `e87cd53` (`/dev/screens`, sample views behind a red "SAMPLE DATA, dev only" banner, an import guard
+  test), `bd1ae37` (persona line, no doubled article), `32d4ca2` (DOA hero "UNDER A DAY"). My run of the three suites in
+  `/Users/cube/casa/solana-wrapped` on main: 24 of 24, exit 0. W1's full run: typecheck exit 0, vitest 4243 passed.
+  Why the four screens never show in a baked deck: longhold, fees and solmoments are reserve-only (`deck-shape.ts:61`)
+  and the reserve loop stops at 10 (`:94`); survivors needs a holder with zero dead tokens (`:130`). Open nit for
+  polish: templates like `a ${rise}` can print "a 11x".
 - PL2 landed `3ade06e`: the More cue is a radial pill (no band, no hard edge), the body pads `pb-12`, the hook fits 375x667.
   Test changes are spec changes for the new cue (`pb-8` → `pb-12`, gradient band → radial). The "blank what-if" was a
   capture before settle. Forwarded to N1: RHYTHM's streak line clipped at 375x667.
