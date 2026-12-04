@@ -53,7 +53,7 @@ export function Landing(): React.JSX.Element {
           <h1 data-slot="landing-marquee" className="-mx-6 overflow-hidden px-6 pb-3">
             <span
               data-slot="landing-marquee-text"
-              style={{ fontSize: "clamp(40px, 16cqi, 88px)" }}
+              style={{ fontSize: "clamp(40px, 14.6cqi, 62px)" }}
               className="type-display-word block leading-[0.9] whitespace-nowrap"
             >
               Your Solana{" "}
