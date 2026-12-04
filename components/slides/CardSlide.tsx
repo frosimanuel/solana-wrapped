@@ -21,7 +21,7 @@ import type { CardSlide as View } from "@/lib/slides/view-model";
 export interface CardSlideProps {
   readonly view: View;
   readonly sharingOff?: boolean;
-  /** Kept so `Deck` still compiles. The slide is drawn from the view model (archetype and rows), not from this. */
+  /** The share model: the owner of the face's title, rows, address and period when present (D-058). */
   readonly model?: CardModel | null;
 }
 
@@ -79,6 +79,7 @@ function SetupLine({ text }: { readonly text: string }): React.JSX.Element {
 export function CardSlide({
   view,
   sharingOff = false,
+  model = null,
 }: CardSlideProps): React.JSX.Element {
   const { settled } = useBeat();
   const d = view.data;
@@ -121,7 +122,7 @@ export function CardSlide({
             timing={TURN_TIMING}
             className="h-full w-full [--turn-radius:14px]"
           >
-            <CardFace data={d} settled={settled} />
+            <CardFace data={d} settled={settled} model={model} />
             <ArtLayer id="card.overlay-1" className="card-v3-overlay" />
           </TurnReveal>
         </div>

@@ -4,7 +4,8 @@ import f5FZf from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCfti
 import fFKey from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
 import f28K7 from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
 import fHfzG from "@/fixtures/report/HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS.json";
-import { reportSchema } from "@/lib/report/types";
+import { cardModelForReport } from "@/lib/card/slide-model";
+import { reportSchema, type Report } from "@/lib/report/types";
 import { toSlideViewModel, type SlideViewModel } from "@/lib/slides/view-model";
 
 // Dev-only: the real Deck for a baked fixture. `?w=5FZf|FKey|28K7|HfzG` picks the wallet, `&at=<slide key>` opens on
@@ -12,8 +13,12 @@ import { toSlideViewModel, type SlideViewModel } from "@/lib/slides/view-model";
 const FIXTURES: Readonly<Record<string, unknown>> = { "5FZf": f5FZf, FKey: fFKey, "28K7": f28K7, HfzG: fHfzG };
 const WALLET_IDS = Object.keys(FIXTURES);
 
+function reportFor(id: string): Report {
+  return reportSchema.parse(FIXTURES[id]);
+}
+
 function modelFor(id: string): SlideViewModel {
-  return toSlideViewModel(reportSchema.parse(FIXTURES[id]));
+  return toSlideViewModel(reportFor(id));
 }
 
 type Param = string | string[] | undefined;
@@ -44,5 +49,5 @@ export default async function DevDeckPage({ searchParams }: { readonly searchPar
       </main>
     );
   }
-  return <Deck model={modelFor(w)} initialKey={first(params.at)} />;
+  return <Deck model={modelFor(w)} cardModel={cardModelForReport(reportFor(w))} initialKey={first(params.at)} />;
 }

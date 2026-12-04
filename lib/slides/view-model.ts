@@ -596,6 +596,12 @@ function defaultSetup(key: SlideKey): string {
   }
 }
 
+/** "You traded on a single day in …" for one, "6 different days" for more: plain language for a count of one. */
+export function cardActiveDaysMoment(days: number, period: string): string {
+  if (days === 1) return `You traded on a single day in ${period}.`;
+  return `You traded on ${formatCount(days)} different days in ${period}.`;
+}
+
 function plural(n: number, one: string, many: string): string {
   return `${formatCount(n)} ${n === 1 ? one : many}`;
 }
@@ -1429,9 +1435,10 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
     cardMoment = `${missedCardSentence(missedHero)}${left}`;
   } else if (moment) cardMoment = moment.text;
   else if (hasCrossRef) cardMoment = crossRefs[0] ?? "";
-  else if (deadTokens.length > 0 && tokenCount !== null) cardMoment = `${deadTokens.length} of the ${tokenCount} tokens you touched have stopped trading.`;
+  // No "N of the M tokens have stopped trading" fallback here: the card always carries the "N dead tokens" chip, so it
+  // would say the same thing twice (D-058).
   else if (topPctInfo && topPctInfo.value <= TOP_PHRASE_MAX) cardMoment = `${heroRank} for ${topPctInfo.label}.`;
-  else if (cardActiveDays !== null && cardActiveDays > 0) cardMoment = `You traded on ${plural(cardActiveDays, "different day", "different days")} in ${period}.`;
+  else if (cardActiveDays !== null && cardActiveDays > 0) cardMoment = cardActiveDaysMoment(cardActiveDays, period);
   // Nothing honest left: the moment stays empty and the card shows its chips only. The trade count is the first chip
   // already (D-058, one owner per fact), so it is never repeated here.
   const chips: CardChip[] = [];

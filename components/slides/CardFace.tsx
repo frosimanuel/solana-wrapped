@@ -1,6 +1,7 @@
 import { Burst } from "@/components/kit/Burst";
 import { TradingCardShell } from "@/components/kit/TradingCardShell";
 import { KIT_ART, artVisible } from "@/lib/art/manifest";
+import type { CardModel } from "@/lib/card/model";
 import type { CardSlide as CardView } from "@/lib/slides/view-model";
 
 /**
@@ -47,6 +48,31 @@ export function cardRows(data: CardData): readonly CardRow[] {
   return unique.map((text, i) => ({ num: `0${i + 1}`, text }));
 }
 
+export interface CardFaceContent {
+  readonly title: string;
+  readonly rows: readonly CardRow[];
+  readonly handle: string;
+  readonly period: string;
+}
+
+/**
+ * D-058, one owner per fact: when the share model is a real report card with rows, it owns the title, the rows, the
+ * short address and the period, so the screen shows exactly what the share PNG renders. The view's chips and moment are
+ * only the fallback, for a deck with no share model (`/dev/deck` before this lane, the generic or row-less model).
+ */
+export function cardFaceContent(data: CardData, model: CardModel | null | undefined): CardFaceContent {
+  const isReportModel = model !== null && model !== undefined && model.kind === "report" && model.rows.length > 0;
+  if (!isReportModel) {
+    return { title: data.archetype.title, rows: cardRows(data), handle: data.shortAddress, period: data.period };
+  }
+  return {
+    title: model.archetype ?? data.archetype.title,
+    rows: model.rows.slice(0, MAX_ROWS).map((text, i) => ({ num: `0${i + 1}`, text })),
+    handle: model.handle === "" ? data.shortAddress : model.handle,
+    period: model.period,
+  };
+}
+
 /** A small seeded number from the title, so each archetype keeps its own emblem rotation. */
 function seedOf(text: string): number {
   let h = 7;
@@ -57,6 +83,8 @@ function seedOf(text: string): number {
 export interface CardFaceProps {
   readonly data: CardData;
   readonly settled?: boolean;
+  /** The share model; when it is a report card with rows it owns the face's text (see `cardFaceContent`). */
+  readonly model?: CardModel | null;
 }
 
 /**
@@ -64,9 +92,9 @@ export interface CardFaceProps {
  * the short address and the comet tail crossing the corner. Ink card on the sun field (the card's preferred field, U1); the text is the field color.
  * Attribution is the footer band's job, not the face's.
  */
-export function CardFace({ data, settled = false }: CardFaceProps): React.JSX.Element {
-  const rows = cardRows(data);
-  const seed = seedOf(data.archetype.title);
+export function CardFace({ data, settled = false, model = null }: CardFaceProps): React.JSX.Element {
+  const { title, rows, handle, period } = cardFaceContent(data, model);
+  const seed = seedOf(title);
   // D-068: with no generated art the emblem slot would be an empty cream block, so the face goes type-led instead.
   const hasArt = artVisible("card.hero") || artVisible(KIT_ART.burst);
   return (
@@ -76,7 +104,7 @@ export function CardFace({ data, settled = false }: CardFaceProps): React.JSX.El
         layout={hasArt ? "art" : "type"}
         width="100%"
         style={{ height: "100%" }}
-        title={data.archetype.title}
+        title={title}
         seed={seed}
         settled={settled}
         emblem={hasArt ? <Burst className="card-v3-burst" size={120} seed={seed} points={14} settled={settled} /> : null}
@@ -93,7 +121,7 @@ export function CardFace({ data, settled = false }: CardFaceProps): React.JSX.El
               ))}
             </ol>
             <p className="type-tag card-v3-meta">
-              {data.shortAddress} · {data.period}
+              {handle} · {period}
             </p>
           </div>
         }
