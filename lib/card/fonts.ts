@@ -1,17 +1,20 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { ATTRIBUTION_LOGO_SRC } from "@/lib/content/attribution";
+import { LOGO_SRC, type LogoVariant } from "@/lib/design/fields";
 import { fontFamily, fontWeights } from "@/lib/design/tokens";
+
+/** Satori resolves the family by name; the card loads Anton under this name. */
+export const displayFamily = "Anton";
 
 /** Static OFL ttf shipped in public/fonts (licences beside them). Read from disk, never fetched. */
 /**
- * One family, two weights: ExtraBold for the figure and the wordmark, SemiBold for everything else. Regular (400)
- * ships in public/fonts for the screens but is not loaded here: three static faces are about 340 KB, over the cap
- * below, so card text that would be 400 renders at 600 (same precedent as docs/design/slides.md section 4).
+ * Two faces, 288,840 bytes against the cap below (wrapped-direction.md section 4): Anton (400) for the archetype
+ * title and the figures, Bricolage Grotesque ExtraBold for everything else. SemiBold is gone: with Anton in, three
+ * faces would not fit, so any card text that used 600 now renders at 800. The cap is never raised.
  */
 export const CARD_FONT_FILES = [
+  { name: displayFamily, file: "Anton-Regular.ttf", weight: 400 },
   { name: fontFamily, file: "BricolageGrotesque-ExtraBold.ttf", weight: fontWeights.extrabold },
-  { name: fontFamily, file: "BricolageGrotesque-SemiBold.ttf", weight: fontWeights.semibold },
 ] as const;
 
 /** docs/design/slides.md section 4: hard cap for all card fonts. */
@@ -20,7 +23,7 @@ export const CARD_FONT_BYTES_CAP = 300 * 1024;
 export interface CardFont {
   readonly name: string;
   readonly data: ArrayBuffer;
-  readonly weight: 800 | 600;
+  readonly weight: 400 | 800;
   readonly style: "normal";
 }
 
@@ -57,18 +60,23 @@ export function totalFontBytes(fonts: readonly CardFont[]): number {
   return fonts.reduce((sum, f) => sum + f.data.byteLength, 0);
 }
 
-let logoCached: Promise<string> | undefined;
+const logoCached = new Map<LogoVariant, Promise<string>>();
 
-/** The official lockup from public/brand as a data URI, so ImageResponse never touches the network. */
-export function loadAttributionLogo(): Promise<string> {
-  if (logoCached === undefined) {
-    const file = join(process.cwd(), "public", ATTRIBUTION_LOGO_SRC.replace(/^\//, ""));
-    logoCached = readFile(file)
-      .then((buf) => `data:image/svg+xml;base64,${buf.toString("base64")}`)
-      .catch((err: unknown) => {
-        logoCached = undefined;
-        throw err;
-      });
-  }
-  return logoCached;
+/**
+ * The official lockup from public/brand as a data URI, so ImageResponse never touches the network. The share poster
+ * sits on lime, so the default is the moonnight (light-background) file; the landing's night image asks for the white
+ * one. Never recoloured (public/brand/README.md).
+ */
+export function loadAttributionLogo(variant: LogoVariant = "moonnight"): Promise<string> {
+  const hit = logoCached.get(variant);
+  if (hit !== undefined) return hit;
+  const file = join(process.cwd(), "public", LOGO_SRC[variant].replace(/^\//, ""));
+  const pending = readFile(file)
+    .then((buf) => `data:image/svg+xml;base64,${buf.toString("base64")}`)
+    .catch((err: unknown) => {
+      logoCached.delete(variant);
+      throw err;
+    });
+  logoCached.set(variant, pending);
+  return pending;
 }

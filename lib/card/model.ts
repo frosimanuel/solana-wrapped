@@ -30,6 +30,13 @@ export interface CardModel {
   /** How many dead tokens the wallet has, named or not: the "+N" on the tokens line is this minus the names shown. */
   readonly tokensCount: number;
   readonly bestMoment: string | null;
+  /** The archetype title the poster leads with; null on the generic card and on shares stored before archetypes. */
+  readonly archetype: string | null;
+  /**
+   * The poster's rows (wrapped-direction.md section 8): trades, the dead tokens or the top token, the lead line. A row
+   * with nothing real behind it is dropped, never zeroed, so a thin wallet gets fewer rows and the same poster.
+   */
+  readonly rows: readonly string[];
   readonly attribution: string;
   readonly alt: string;
 }
@@ -37,6 +44,8 @@ export interface CardModel {
 const PERIOD_YEAR = 2026;
 const YEAR_END_MS = Date.parse("2026-12-31T23:59:59Z");
 const MAX_LINES = 3;
+/** The poster row is wider than the card face's chip line. */
+const POSTER_TOKENS_MAX_CHARS = 56;
 const MAX_TOKENS = 3;
 const TOKEN_MAX_CHARS = 10;
 const BEST_MOMENT_MAX_CHARS = 100;
@@ -165,6 +174,8 @@ export function genericCardModel(): CardModel {
     tokens: [],
     tokensCount: 0,
     bestMoment: null,
+    archetype: null,
+    rows: [],
     attribution: ATTRIBUTION_TEXT,
     alt: altText("", headline, label),
   };
@@ -179,7 +190,7 @@ export const TOKENS_LINE_SHORT_MAX_CHARS = 28;
  * The dead-token line shared by the card face and the share image. Names fewer than the count end with "+N" (the
  * number not named), so a short list never reads as complete. Names are dropped from the end until the line fits.
  */
-export function cardTokensText(model: CardModel, maxChars: number = TOKENS_LINE_MAX_CHARS): string | null {
+export function cardTokensText(model: Pick<CardModel, "tokensLabel" | "tokens" | "tokensCount">, maxChars: number = TOKENS_LINE_MAX_CHARS): string | null {
   if (model.tokens.length === 0 && model.tokensLabel === null) return null;
   if (model.tokensLabel === null) return model.tokens.join(", ");
   if (model.tokens.length === 0) return model.tokensLabel;
@@ -335,6 +346,30 @@ function fallbackLead(payload: SharePayload, swaps: number | undefined, graveCou
   return { moment: "empty", headline: "No trades yet", label: `in ${yearLabel(payload.generatedAt)}` };
 }
 
+/**
+ * The poster's rows. The lead line is the label for a missed sale (it already names the multiple) and
+ * "headline label" for every other moment, so each row reads as one sentence.
+ */
+function posterRows(payload: SharePayload, lead: Lead, swaps: number | undefined, graveCount: number, tokens: readonly string[]): string[] {
+  const rows: string[] = [];
+  const isSwapsLead = lead.moment === "swaps";
+  const isGraveyardLead = lead.moment === "graveyard";
+  if (isSwapsLead) {
+    rows.push(`${lead.headline} ${lead.label}`);
+  } else if (swaps !== undefined && swaps > 0) {
+    rows.push(`${compactCount(swaps)} ${plural(swaps, "trade", "trades")}`);
+  }
+  if (graveCount > 0) {
+    const named = cardTokensText({ tokensLabel: `${compactCount(graveCount)} dead ${plural(graveCount, "token", "tokens")}`, tokens, tokensCount: graveCount }, POSTER_TOKENS_MAX_CHARS);
+    if (named !== null) rows.push(named);
+  } else if (payload.topToken !== null) {
+    rows.push(`Top token ${truncateDisplay(payload.topToken.symbol.trim(), TOKEN_MAX_CHARS)}`);
+  }
+  const isLeadRow = !isSwapsLead && !isGraveyardLead;
+  if (isLeadRow) rows.push(lead.moment === "missed" ? lead.label : `${lead.headline} ${lead.label}`);
+  return rows.slice(0, MAX_LINES);
+}
+
 export function buildCardModel(payload: SharePayload, options: CardModelOptions = {}): CardModel {
   if (!isUsablePayload(payload)) return genericCardModel();
 
@@ -378,6 +413,8 @@ export function buildCardModel(payload: SharePayload, options: CardModelOptions 
     tokens,
     tokensCount: graveCount,
     bestMoment: isMomentTextOk ? bestMomentText(payload.bestMoment) : null,
+    archetype: payload.archetype?.title ?? null,
+    rows: posterRows(payload, lead, swaps, graveCount, tokens),
     attribution: ATTRIBUTION_TEXT,
     alt: altText(handle, headline, label),
   };

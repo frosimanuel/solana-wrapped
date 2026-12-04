@@ -5,7 +5,7 @@ import { buildSharePayload } from "@/lib/api/share-card";
 import { ATTRIBUTION_LOGO_RATIO, ATTRIBUTION_PREFIX, ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 import { buildCardModel, genericCardModel } from "@/lib/card/model";
 import { CardTree } from "@/lib/card/render";
-import { colors, fontFamily, invertedColors } from "@/lib/design/tokens";
+import { FIELDS } from "@/lib/design/fields";
 import type { Report } from "@/lib/report/types";
 
 type Props = { children?: ReactNode } & Record<string, unknown>;
@@ -51,12 +51,12 @@ function findImgs(node: ReactNode, out: ReactElement<Props>[] = []): ReactElemen
 }
 
 describe("CardTree", () => {
-  it("renders the best moment only when present", () => {
-    const withMoment = texts(<CardTree model={{ ...model, bestMoment: "You sold early." }} />);
-    expect(withMoment).toContain("You sold early.");
-    expect(texts(<CardTree model={{ ...model, bestMoment: null }} />)).not.toContain("You sold early.");
+  it("renders each row only when present (replaces the best-moment clause)", () => {
+    const withRow = texts(<CardTree model={{ ...model, rows: ["You sold early."] }} />);
+    expect(withRow).toContain("You sold early.");
+    expect(texts(<CardTree model={{ ...model, rows: [] }} />)).not.toContain("You sold early.");
   });
-  it("footer is prefix plus a 24 px logo with the right ratio when a logo is supplied", () => {
+  it("footer is prefix plus a 28 px logo with the right ratio when a logo is supplied (was 24 px)", () => {
     const src = "data:image/svg+xml;base64,AAAA";
     const tree = <CardTree model={model} logoSrc={src} />;
     const t = texts(tree);
@@ -64,17 +64,17 @@ describe("CardTree", () => {
     const imgs = findImgs(tree);
     expect(imgs).toHaveLength(1);
     expect(imgs[0]?.props.src).toBe(src);
-    expect(imgs[0]?.props.height).toBe(24);
-    expect(imgs[0]?.props.width).toBeCloseTo(24 * ATTRIBUTION_LOGO_RATIO, 5);
+    expect(imgs[0]?.props.height).toBe(28);
+    expect(imgs[0]?.props.width).toBeCloseTo(28 * ATTRIBUTION_LOGO_RATIO, 5);
     expect(imgs[0]?.props.alt).toBe(ATTRIBUTION_TEXT);
   });
   it("without a logo the footer falls back to the attribution text", () => {
     expect(findImgs(<CardTree model={model} />)).toHaveLength(0);
   });
-  it("contains the attribution from the constant and the headline", () => {
+  it("contains the attribution from the constant and the archetype title, or the headline when there is none (replaces headline-only)", () => {
     expect(all).toContain(ATTRIBUTION_TEXT);
-    expect(all).toContain(model.headline);
-    expect(all.join("|")).toContain("Solana Wrapped");
+    expect(all).toContain(model.archetype ?? model.headline);
+    expect(all.join("|").toUpperCase()).toContain("SOLANA WRAPPED");
   });
   it("shows only the shortened address, never the full one", () => {
     const joined = all.join("|");
@@ -94,18 +94,19 @@ describe("CardTree", () => {
     expect(g).toContain("A Solana year in review");
   });
 
-  it("uses only token colours, one family, no radius, shadow or gradient, and the accent on one element", () => {
+  it("uses only the lime field colours, no radius, shadow or gradient, and the accent only on shapes (replaces the inverted-ground palette clause)", () => {
     const styles = hostStyles(<CardTree model={model} logoSrc="data:image/svg+xml;base64,AAAA" />);
-    const allowed = new Set<string>([invertedColors.background, invertedColors.text, invertedColors.rule, invertedColors.accent, colors.paper, colors.ink]);
+    const lime = FIELDS.lime;
+    const allowed = new Set<string>([lime.field, lime.ink, lime.accent].map((c) => c.toUpperCase()));
     const blob = JSON.stringify(styles);
-    for (const hex of blob.match(/#[0-9A-Fa-f]{6}/g) ?? []) expect(allowed.has(hex)).toBe(true);
-    expect(blob).not.toMatch(new RegExp(["gradient", "shadow", "borderRadius", "rgba", "Gei" + "st"].join("|"), "i"));
-    for (const st of styles) if (st.fontFamily !== undefined) expect(st.fontFamily).toBe(fontFamily);
-    const accented = styles.filter((st) => JSON.stringify(st).includes(invertedColors.accent));
-    expect(accented).toHaveLength(1);
-    expect(styles[0]?.backgroundColor).toBe(invertedColors.background);
+    for (const hex of blob.match(/#[0-9A-Fa-f]{6}/g) ?? []) expect(allowed.has(hex.toUpperCase())).toBe(true);
+    expect(blob).not.toMatch(new RegExp(["gradient", "shadow", "borderRadius", "Gei" + "st"].join("|"), "i"));
+    expect(styles[0]?.backgroundColor?.toString().toUpperCase()).toBe(lime.field.toUpperCase());
+    for (const st of styles) {
+      if (st.color !== undefined) expect(String(st.color).toUpperCase()).not.toBe(lime.accent.toUpperCase());
+    }
   });
-  it("never recolours the lockup: it is the raw img on the ink ground, with no filter", () => {
+  it("never recolours the lockup: it is the raw img on the lime ground, with no filter", () => {
     const tree = <CardTree model={model} logoSrc="data:image/svg+xml;base64,AAAA" />;
     const img = findImgs(tree)[0];
     expect(img?.props.style).toBeUndefined();

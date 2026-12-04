@@ -1,3 +1,4 @@
+import { pickArchetype, type ArchetypeId } from "@/lib/slides/archetype";
 import { sanitizeLabel } from "@/lib/report/sanitize";
 import type { Report } from "@/lib/report/types";
 
@@ -27,6 +28,15 @@ export interface ShareMoments {
   readonly sol?: { readonly yourResultUsd: number; readonly holdSolResultUsd: number };
 }
 
+/**
+ * The archetype the card slide shows (D-049), frozen at share time so the image says what the slide said. Absent on
+ * shares stored before it existed: the poster then leads with its headline instead (never a guessed archetype).
+ */
+export interface ShareArchetype {
+  readonly id: ArchetypeId;
+  readonly title: string;
+}
+
 export interface SharePayload {
   readonly address: string;
   readonly year: 2026;
@@ -46,11 +56,34 @@ export interface SharePayload {
   /** The percentile sample's method ("placeholder" or the real one). Null when no percentile is shared. */
   readonly percentileMethod: string | null;
   readonly topToken: { readonly symbol: string; readonly mint: string } | null;
+  readonly archetype?: ShareArchetype;
   readonly moments?: ShareMoments;
   readonly createdAt: number;
 }
 
 const MAX_SYMBOLS = 3;
+/** Same cap as the view model's graveyard denominator (lib/slides/view-model.ts GRAVEYARD_TOKEN_CAP). */
+const GRAVEYARD_TOKEN_CAP = 25;
+
+/** The same inputs the view model hands pickArchetype for the card slide; a parity test pins the two together. */
+function buildArchetype(report: Report, tradeCount: number | undefined): ShareArchetype | undefined {
+  // No totals section is a zero-activity report: the slide has no card data, so there is nothing to name.
+  if (tradeCount === undefined || tradeCount === 0) return undefined;
+  const extras = report.extras;
+  const graveyard = report.sections.find((s) => s.kind === "graveyard");
+  const tokenCount = extras?.totals.tokenCount ?? null;
+  const w = extras?.win;
+  const picked = pickArchetype({
+    tradeCount,
+    activeDays: extras?.totals.activeDays ?? null,
+    tokenCount,
+    deadCount: graveyard === undefined ? null : graveyard.tokens.length,
+    checkedCount: tokenCount === null ? null : Math.min(tokenCount, GRAVEYARD_TOKEN_CAP),
+    win: w ? { token: w.token, realized: w.realized, holdDays: w.holdDays, multiple: w.multiple } : null,
+    counterfactuals: extras?.counterfactuals ?? [],
+  });
+  return { id: picked.id, title: picked.title };
+}
 
 function buildMoments(report: Report): ShareMoments | undefined {
   const extras = report.extras;
@@ -148,6 +181,7 @@ export function buildSharePayload(report: Report, now: number): SharePayload {
   const topToken = top?.mint === undefined ? null : { symbol: sanitizeLabel(top.symbol), mint: top.mint };
 
   const moments = buildMoments(report);
+  const archetype = buildArchetype(report, tradeCount);
   // The card slide shows this figure (view-model: `extras.pnlTotalUsd ?? totals.realizedPnlUsd`), so the image does too.
   const resultUsd = report.extras?.pnlTotalUsd ?? realizedPnlUsd;
 
@@ -165,6 +199,7 @@ export function buildSharePayload(report: Report, now: number): SharePayload {
     bestMoment: report.bestMoment?.text ?? null,
     percentileMethod,
     topToken,
+    ...(archetype === undefined ? {} : { archetype }),
     ...(moments === undefined ? {} : { moments }),
     createdAt: now,
   };

@@ -1,0 +1,47 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { SharePayload } from "@/lib/api/share-card";
+import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
+
+vi.mock("next/font/local", () => ({ default: () => ({ variable: "font-var", className: "font-cls" }) }));
+const loadSharePayload = vi.fn();
+vi.mock("@/lib/card/load", () => ({ loadSharePayload: (id: string) => loadSharePayload(id) }));
+
+import SharePage from "@/app/s/[shareId]/page";
+
+afterEach(() => {
+  cleanup();
+  loadSharePayload.mockReset();
+});
+
+const PAYLOAD: SharePayload = {
+  address: "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+  year: 2026,
+  generatedAt: "2026-12-01T00:00:00Z",
+  tradeCount: 37,
+  graveyard: { count: 6, symbols: ["WIF", "BONK"] },
+  bestMoment: null,
+  percentileMethod: null,
+  topToken: null,
+  createdAt: 1,
+  archetype: { id: "quiet-one", title: "The Quiet One" },
+} as SharePayload;
+
+describe("share page on the lime field (B7, direction section 8)", () => {
+  it("sits on the lime field with the archetype as its h1, Make yours as the action and the attribution", async () => {
+    loadSharePayload.mockResolvedValue(PAYLOAD);
+    const { container } = render(await SharePage({ params: Promise.resolve({ shareId: "abc" }) }));
+    expect(container.querySelector('[data-field="lime"]')).not.toBeNull();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The Quiet One");
+    expect(screen.getByRole("link", { name: /make yours/i }).getAttribute("href")).toBe("/");
+    expect(screen.getByLabelText(ATTRIBUTION_TEXT)).toBeTruthy();
+  });
+  it("falls back to the wallet title for a payload stored before archetypes", async () => {
+    const { archetype: _drop, ...legacy } = PAYLOAD as SharePayload & { archetype?: unknown };
+    void _drop;
+    loadSharePayload.mockResolvedValue(legacy);
+    render(await SharePage({ params: Promise.resolve({ shareId: "abc" }) }));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/Solana year, wrapped/);
+  });
+});

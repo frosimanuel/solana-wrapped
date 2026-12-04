@@ -4,7 +4,9 @@ vi.mock("next/font/local", () => ({ default: () => ({ variable: "font-test", cla
 import { metadata } from "@/app/layout";
 import Image, { alt, contentType, size } from "@/app/opengraph-image";
 import TwitterImage, { size as twitterSize } from "@/app/twitter-image";
-import { LANDING_OG_SUBLINE } from "@/lib/landing-og/render";
+import { LANDING_OG_SUBLINE, LandingOgTree } from "@/lib/landing-og/render";
+import { FIELDS } from "@/lib/design/fields";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47];
@@ -50,5 +52,20 @@ describe("landing Open Graph and Twitter tags (D-035)", () => {
       const view = new DataView(bytes.buffer, bytes.byteOffset);
       expect([view.getUint32(16), view.getUint32(20)]).toEqual([1200, 630]);
     }
+  });
+
+  it("sits on the night field with ink text and the lime comet as a shape (B7 restyle, replaces the paper look)", () => {
+    const tree = JSON.stringify(LandingOgTree({ logoSrc: "data:image/svg+xml;base64,AAAA" }));
+    expect(tree).toContain(FIELDS.night.field);
+    expect(tree).toContain(FIELDS.night.ink);
+    expect(tree).toContain(FIELDS.night.accent2 ?? "missing");
+    expect(tree).not.toMatch(/gradient|shadow|filter|borderRadius/i);
+  });
+
+  it("dumps the png for review when LANDING_OG_DIR is set", async () => {
+    const dir = process.env.LANDING_OG_DIR;
+    if (dir === undefined) return;
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(`${dir}/landing-og.png`, new Uint8Array(await (await Image()).arrayBuffer()));
   });
 });
