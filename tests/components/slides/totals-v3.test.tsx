@@ -1,0 +1,129 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { act, cleanup, render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
+import { TotalsSlide } from "@/components/slides/TotalsSlide";
+import { SettleProvider } from "@/components/stage/SettleProvider";
+import { reportSchema } from "@/lib/report/types";
+import { toSlideViewModel, type SlideView } from "@/lib/slides/view-model";
+
+type Totals = Extract<SlideView, { key: "totals" }>;
+
+function baseView(): Totals {
+  const report = reportSchema.parse(mihaoJson);
+  const slide = toSlideViewModel(report, report.extras).slides.find((s) => s.key === "totals");
+  if (!slide || slide.key !== "totals" || slide.data === null) throw new Error("totals slide missing");
+  return slide;
+}
+function withData(patch: Partial<NonNullable<Totals["data"]>>): Totals {
+  const v = baseView();
+  return { ...v, data: { ...(v.data as NonNullable<Totals["data"]>), ...patch } };
+}
+function mount(view: Totals, settled = false) {
+  return render(
+    <SettleProvider settled={settled}>
+      <TotalsSlide view={view} />
+    </SettleProvider>,
+  );
+}
+function labels(c: HTMLElement): string[] {
+  return Array.from(c.querySelectorAll(".kit-receipt-rows li")).map((li) => li.firstElementChild?.textContent ?? "");
+}
+function advance(ms: number): void {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+}
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe("TotalsSlide v3 (direction section 8, screen 2)", () => {
+  it("shows the setup line from the view model and the hero through WrappedHero", () => {
+    const v = baseView();
+    const { container } = mount(v, true);
+    expect(container.textContent).toContain(v.setup);
+    expect(container.querySelector(".type-hero")?.textContent).toBe(v.hero?.text);
+    expect(container.querySelector("p.font-display")).toBeNull();
+  });
+
+  it("draws the receipt on the receipt paper variable with the six rows in order, top token as the total", () => {
+    const v = baseView();
+    const { container } = mount(v, true);
+    expect(labels(container).slice(0, 5)).toEqual(["Trades", "Tokens", "Active days", "Volume", "Fees"]);
+    const receipt = container.querySelector<HTMLElement>(".kit-receipt");
+    expect(receipt?.style.getPropertyValue("--kit-paper")).toBe("var(--receipt-paper)");
+    expect(container.querySelector(".kit-receipt-total")?.textContent).toContain(v.data?.topToken?.symbol ?? "never");
+  });
+
+  it("reads fees from feesText: 'not counted' when unknown, never $0", () => {
+    const { container } = mount(withData({ feesText: "not counted" }), true);
+    const fees = Array.from(container.querySelectorAll(".kit-receipt-rows li")).find((li) => li.firstElementChild?.textContent === "Fees");
+    expect(fees?.lastElementChild?.textContent).toBe("not counted");
+    expect(container.querySelector(".kit-receipt")?.textContent).not.toMatch(/\$0(?![.\d])/);
+  });
+
+  it("drops the failed row when unknown instead of zeroing it, and the receipt still stands (thin)", () => {
+    const { container } = mount(withData({ failedText: null }), true);
+    expect(labels(container)).not.toContain("Failed");
+    expect(labels(container).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("without a top token the trades count becomes the total line", () => {
+    const v = baseView();
+    const { container } = mount(withData({ topToken: null, tradeCount: v.data?.tradeCount ?? "1" }), true);
+    expect(labels(container)).not.toContain("Trades");
+    expect(container.querySelector(".kit-receipt-total")?.firstElementChild?.textContent).toBe("Trades");
+  });
+
+  it("prints the rows stepped: hidden through setup and beat, running at reveal, shown when settled", () => {
+    const { container } = mount(baseView());
+    const print = (): string | null => container.querySelector(".totals-receipt")?.getAttribute("data-print") ?? null;
+    expect(print()).toBe("wait");
+    advance(1000);
+    expect(print()).toBe("wait");
+    advance(900);
+    expect(print()).toBe("run");
+    cleanup();
+    const settled = mount(baseView(), true);
+    expect(settled.container.querySelector(".totals-receipt")?.getAttribute("data-print")).toBe("done");
+  });
+
+  it("steps the print 120 ms per row in the stylesheet", () => {
+    const css = readFileSync("components/slides/totals-receipt.css", "utf8");
+    expect(css).toMatch(/li:nth-child\(2\) \{ animation-delay: 120ms; \}/);
+    expect(css).toMatch(/li:nth-child\(3\) \{ animation-delay: 240ms; \}/);
+    expect(css).toMatch(/steps\(1, end\)/);
+  });
+
+  it("keeps a red ring stack decorative and bleeding off the right edge", () => {
+    const { container } = mount(baseView(), true);
+    const ring = container.querySelector(".totals-ring");
+    expect(ring?.closest("[aria-hidden='true']")).not.toBeNull();
+    expect(readFileSync("components/slides/totals-receipt.css", "utf8")).toMatch(/\.totals-ring \{[^}]*right: -9rem/);
+  });
+
+  it("keeps the window caveat on the slide and the source line off it", () => {
+    const v = baseView();
+    const { container } = render(
+      <SettleProvider settled>
+        <TotalsSlide view={v} truncatedAt="November 13" />
+      </SettleProvider>,
+    );
+    expect(container.textContent).toContain("Covers January 1 to November 13 only.");
+    expect(container.textContent).not.toContain(v.source);
+  });
+
+  it("uses no hex literals, no old HeroNumber and no banned word in the component or its stylesheet", () => {
+    const files = ["components/slides/TotalsSlide.tsx", "components/slides/totals-receipt.css"].map((f) => readFileSync(f, "utf8"));
+    for (const src of files) {
+      expect(src).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      expect(src).not.toMatch(/Spotify/i);
+      expect(src).not.toContain("HeroNumber");
+    }
+  });
+});
