@@ -35,6 +35,10 @@ const assetSchema = z.object({
   seconds: z.number().positive(),
   bytes: z.object({ mp4: z.number().int().positive(), webm: z.number().int().positive(), poster: z.number().int().positive() }),
   greenCheck: greenCheckSchema,
+  /** Set by the Codex frame path (scripts/art/frames); the Google clips leave them out. */
+  generator: z.string().min(1).optional(),
+  promptHash: z.string().min(1).optional(),
+  delivery: z.literal("clip").optional(),
 });
 
 export const manifestSchema = z.object({
