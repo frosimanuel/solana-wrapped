@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ACCENT_TEXT_ON_FIELD, FIELDS, PAPER, LOADING_FIELD, SLIDE_FIELD, SLIDE_ORDER, type FieldName, type SlideFieldKey } from "@/lib/design/fields";
+import wallet28Json from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
+import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
+import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
+import { reportSchema } from "@/lib/report/types";
+import { toSlideViewModel } from "@/lib/slides/view-model";
 import { contrast } from "./wcag";
 
 const NAMES = Object.keys(FIELDS) as FieldName[];
@@ -86,16 +91,29 @@ describe("neighbor fields (section 2, invariant 10)", () => {
     }
   });
 
-  // KNOWN VIOLATION, reported to the orchestrator: LOADING_FIELD is night and the graveyard is night, so a wallet
-  // whose first shown slide is the graveyard (intro, totals and trades all skipped) gets Loading -> Graveyard in the
-  // same field. Section 3 says they are "never adjacent", which only holds if one of the three screens ahead of the
-  // graveyard is always present. `it.fails` keeps the gate green and turns red the moment the palette or the loading
-  // field is fixed, so this marker must then be removed and the test made a plain `it`.
-  it.fails("loading differs from the first slide of every subset", () => {
-    for (let mask = 1; mask < 1 << SLIDE_ORDER.length; mask += 1) {
-      const subset = SLIDE_ORDER.filter((_, i) => (mask & (1 << i)) !== 0);
-      expect(LOADING_FIELD).not.toBe(SLIDE_FIELD[subset[0] as SlideFieldKey]);
+  // Loading and the graveyard are both night. They never meet because the view model always opens the deck with
+  // intro then totals and always ends with the card (lib/slides/view-model.ts, the `slides` list); only the four
+  // middle screens are skipped. The next two tests pin both halves of that argument.
+  it("loading differs from the first slide of every deck a wallet can reach", () => {
+    const optional: readonly SlideFieldKey[] = ["trades", "graveyard", "what-if", "percentile"];
+    for (let mask = 0; mask < 1 << optional.length; mask += 1) {
+      const middle = optional.filter((_, i) => (mask & (1 << i)) !== 0);
+      const deck: readonly SlideFieldKey[] = ["intro", "totals", ...middle, "card"];
+      expect(LOADING_FIELD).not.toBe(SLIDE_FIELD[deck[0] as SlideFieldKey]);
+      for (let i = 1; i < deck.length; i += 1) {
+        expect(SLIDE_FIELD[deck[i] as SlideFieldKey]).not.toBe(SLIDE_FIELD[deck[i - 1] as SlideFieldKey]);
+      }
     }
+  });
+
+  it.each([
+    ["28K7", wallet28Json],
+    ["5FZf", mihaoJson],
+    ["FKey", fkeyJson],
+  ])("the real deck for %s opens with intro then totals and ends with the card", (_name, json) => {
+    const keys = toSlideViewModel(reportSchema.parse(json)).slides.map((s) => s.key);
+    expect(keys.slice(0, 2)).toEqual(["intro", "totals"]);
+    expect(keys[keys.length - 1]).toBe("card");
   });
 });
 
