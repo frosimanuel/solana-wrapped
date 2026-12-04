@@ -1,7 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ArtLayer } from "@/components/art/ArtLayer";
 import { SLIDE_ART, artUrl } from "@/lib/art/manifest";
+
+vi.mock("@/lib/art/manifest", async (importOriginal) =>
+  (await import("../../helpers/art-all-generated")).allArtGenerated(await importOriginal<typeof import("@/lib/art/manifest")>()),
+);
 
 describe("ArtLayer (A1)", () => {
   it("renders the manifest file as a decorative image", () => {

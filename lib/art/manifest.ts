@@ -169,13 +169,13 @@ export function artUrl(id: ArtId): string {
 }
 
 /**
- * D-066: the one gate. In a production build an id outside `GENERATED_IDS` renders nothing (the aura base stands
- * alone); development builds keep the labeled placeholders. Components and the preloader ask here and never read
- * `NODE_ENV` themselves. Read at call time so a test can stub the environment.
+ * D-068: the one gate. An id outside `GENERATED_IDS` renders nothing in every environment (development and test
+ * included): nothing drawn is ever shown. Only `/dev/art` passes `allowPlaceholder` to see the labeled placeholders.
+ * Components and the preloader ask here and never read `NODE_ENV` themselves.
  */
-export function artVisible(id: ArtId): boolean {
+export function artVisible(id: ArtId, allowPlaceholder = false): boolean {
   if (GENERATED_IDS.has(id)) return true;
-  return process.env.NODE_ENV !== "production";
+  return allowPlaceholder;
 }
 
 /** Whether the image behind this id is a labeled placeholder (art.md marks each asset `generated` or `placeholder`). */

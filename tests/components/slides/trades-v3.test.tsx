@@ -9,6 +9,10 @@ import { TradesSlide, tradeSentence } from "@/components/slides/TradesSlide";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type TradeHalf, type TradesSlide as View } from "@/lib/slides/view-model";
 
+vi.mock("@/lib/art/manifest", async (importOriginal) =>
+  (await import("../../helpers/art-all-generated")).allArtGenerated(await importOriginal<typeof import("@/lib/art/manifest")>()),
+);
+
 function viewOf(json: unknown): View {
   const report = reportSchema.parse(json);
   const slide = toSlideViewModel(report, report.extras).slides.find((s) => s.key === "trades");

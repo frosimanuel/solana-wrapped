@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-// D-066: in a production build an art id outside GENERATED_IDS renders nothing; development keeps the labeled placeholders.
+// D-068: an art id outside GENERATED_IDS renders nothing in every environment (development, test, production).
+// Only /dev/art passes allowPlaceholder to see the labeled placeholders. This file never narrows: every test runs per env.
 import { cleanup, render } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,7 +15,7 @@ import { DotGrid } from "@/components/kit/DotGrid";
 import { RingStack } from "@/components/kit/RingStack";
 import { Scribble } from "@/components/kit/Scribble";
 import { Tombstone } from "@/components/kit/Tombstone";
-import { ART_ASSETS, artVisible } from "@/lib/art/manifest";
+import { ART_ASSETS, GENERATED_IDS, artVisible } from "@/lib/art/manifest";
 import { BAKED_DEMO_WALLETS } from "@/lib/report/constants";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel } from "@/lib/slides/view-model";
@@ -59,82 +60,72 @@ function kitMarkup(): string {
   );
 }
 
-describe("D-066 art gate", () => {
-  it("is open in development and closed in production for an id outside GENERATED_IDS", () => {
-    expect(artVisible("intro.hero")).toBe(true);
-    vi.stubEnv("NODE_ENV", "production");
-    expect(artVisible("intro.hero")).toBe(false);
+const ENVS = ["development", "test", "production"] as const;
+
+describe("D-068 art gate", () => {
+  it("every manifest id is a placeholder today, so none is visible without the /dev/art opt-in", () => {
+    expect(GENERATED_IDS.size).toBe(0);
   });
 
-  it("production: ArtLayer and every kit shape render no image and no placeholder text", () => {
-    vi.stubEnv("NODE_ENV", "production");
-    expect(renderToStaticMarkup(<ArtLayer id="intro.hero" />)).toBe("");
-    const html = kitMarkup();
-    expect(html).not.toMatch(PH_URL);
-    expect(html).not.toContain("PLACEHOLDER");
-    expect(html).not.toContain("<img");
-  });
+  for (const env of ENVS) {
+    describe(`NODE_ENV=${env}`, () => {
+      beforeEach(() => vi.stubEnv("NODE_ENV", env));
 
-  it("development: the same shapes still show the labeled placeholders", () => {
-    vi.stubEnv("NODE_ENV", "development");
-    expect(renderToStaticMarkup(<ArtLayer id="intro.hero" />)).toContain("ph-hero.webp");
-    const html = kitMarkup();
-    expect(html).toContain("ph-comet.webp");
-    expect(html).toContain("ph-tomb.webp");
-    expect(html).toContain("ph-dots.webp");
-  });
+      it("artVisible is false for an id outside GENERATED_IDS and true only with the explicit placeholder opt-in", () => {
+        expect(artVisible("intro.hero")).toBe(false);
+        expect(artVisible("intro.hero", true)).toBe(true);
+      });
 
-  it("production: the preloader requests nothing for ids that render nothing", () => {
-    vi.stubEnv("NODE_ENV", "production");
-    const created: string[] = [];
-    const preload = createArtPreloader(() => {
-      const img = { src: "" };
-      created.push("img");
-      return img;
-    });
-    preload("intro");
-    expect(created).toEqual([]);
-  });
+      it("every manifest asset follows the gate", () => {
+        expect(ART_ASSETS.every((a) => !artVisible(a.id))).toBe(true);
+      });
 
-  it("production: the landing and the loading state carry no ph- URL and no PLACEHOLDER", () => {
-    vi.stubEnv("NODE_ENV", "production");
-    const landing = render(<Landing />).container.innerHTML;
-    expect(landing).not.toMatch(PH_URL);
-    expect(landing).not.toContain("PLACEHOLDER");
-    cleanup();
-    const loading = render(<LoadingState counts={{ transactions: 12 }} activeLine={1} />).container.innerHTML;
-    expect(loading).not.toMatch(PH_URL);
-    expect(loading).not.toContain("PLACEHOLDER");
-  });
+      it("ArtLayer and every kit shape render no image and no placeholder text", () => {
+        expect(renderToStaticMarkup(<ArtLayer id="intro.hero" />)).toBe("");
+        const html = kitMarkup();
+        expect(html).not.toMatch(PH_URL);
+        expect(html).not.toContain("PLACEHOLDER");
+        expect(html).not.toContain("<img");
+      });
 
-  it("development: the landing still shows a labeled placeholder", () => {
-    vi.stubEnv("NODE_ENV", "development");
-    const landing = render(<Landing />).container.innerHTML;
-    expect(landing).toMatch(PH_URL);
-  });
+      it("ArtLayer shows the labeled placeholder only with allowPlaceholder (the /dev/art page)", () => {
+        expect(renderToStaticMarkup(<ArtLayer id="intro.hero" allowPlaceholder />)).toContain("ph-hero.webp");
+      });
 
-  it("every manifest asset follows the gate", () => {
-    vi.stubEnv("NODE_ENV", "production");
-    expect(ART_ASSETS.every((a) => !artVisible(a.id))).toBe(true);
-  });
+      it("the preloader requests nothing for ids that render nothing", () => {
+        const created: string[] = [];
+        const preload = createArtPreloader(() => {
+          const img = { src: "" };
+          created.push("img");
+          return img;
+        });
+        preload("intro");
+        expect(created).toEqual([]);
+      });
 
-  for (const address of BAKED_DEMO_WALLETS) {
-    it(`production: every slide of ${address.slice(0, 4)} has no ph- URL and no PLACEHOLDER`, () => {
-      vi.stubEnv("NODE_ENV", "production");
-      const model = bakedModel(address);
-      const { container } = render(<Deck model={model} />);
-      for (let i = 0; i < model.slides.length; i += 1) {
-        const html = container.innerHTML;
-        expect(html, `slide ${model.slides[i]?.key}`).not.toMatch(PH_URL);
-        expect(html, `slide ${model.slides[i]?.key}`).not.toContain("PLACEHOLDER");
-        window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+      it("the landing and the loading state carry no ph- URL and no PLACEHOLDER", () => {
+        const landing = render(<Landing />).container.innerHTML;
+        expect(landing).not.toMatch(PH_URL);
+        expect(landing).not.toContain("PLACEHOLDER");
+        cleanup();
+        const loading = render(<LoadingState counts={{ transactions: 12 }} activeLine={1} />).container.innerHTML;
+        expect(loading).not.toMatch(PH_URL);
+        expect(loading).not.toContain("PLACEHOLDER");
+      });
+
+      for (const address of BAKED_DEMO_WALLETS) {
+        it(`every slide of ${address.slice(0, 4)} has no ph- URL, no PLACEHOLDER and no art image`, () => {
+          const model = bakedModel(address);
+          const { container } = render(<Deck model={model} />);
+          for (let i = 0; i < model.slides.length; i += 1) {
+            const html = container.innerHTML;
+            expect(html, `slide ${model.slides[i]?.key}`).not.toMatch(PH_URL);
+            expect(html, `slide ${model.slides[i]?.key}`).not.toContain("PLACEHOLDER");
+            expect(container.querySelector("img[data-art]"), `slide ${model.slides[i]?.key}`).toBeNull();
+            window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+          }
+        });
       }
     });
   }
-
-  it("development: a baked deck shows a placeholder on at least one slide", () => {
-    vi.stubEnv("NODE_ENV", "development");
-    const { container } = render(<Deck model={bakedModel(BAKED_DEMO_WALLETS[0] ?? "")} />);
-    expect(container.innerHTML).toMatch(PH_URL);
-  });
 });

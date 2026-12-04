@@ -12,6 +12,10 @@ import { SettleContext, DEFAULT_SETTLE_STATE } from "@/components/stage/use-sett
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type CardSlide as CardView } from "@/lib/slides/view-model";
 
+vi.mock("@/lib/art/manifest", async (importOriginal) =>
+  (await import("../../helpers/art-all-generated")).allArtGenerated(await importOriginal<typeof import("@/lib/art/manifest")>()),
+);
+
 afterEach(cleanup);
 
 const vm = toSlideViewModel(reportSchema.parse(mihaoJson));
@@ -71,8 +75,8 @@ describe("screen 7 card art (Wave C, A1 manifest ids)", () => {
     expect(Number(wrap.style.opacity)).toBeLessThanOrEqual(0.2);
   });
 
-  it("in production a placeholder hero is not rendered at all: no wrapper, no dimming layer (D-066, PL2)", () => {
-    vi.stubEnv("NODE_ENV", "production");
+  it("an art id that is not generated renders nothing in every environment: no wrapper, no dimming layer (D-068, was D-066 production only)", () => {
+    vi.stubEnv("ART_GATE", "real");
     try {
       const { container } = render(<CardSlide view={view} />);
       expect(container.querySelector('[data-testid="card-hero-wrap"]')).toBeNull();

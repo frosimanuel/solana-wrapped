@@ -1,6 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createArtPreloader } from "@/components/art/useArtPreload";
 import { SLIDE_ART, artUrl, preloadIds } from "@/lib/art/manifest";
+
+vi.mock("@/lib/art/manifest", async (importOriginal) =>
+  (await import("../../helpers/art-all-generated")).allArtGenerated(await importOriginal<typeof import("@/lib/art/manifest")>()),
+);
 
 function fakeImage(log: string[]): () => { src: string; decode: () => Promise<void> } {
   return () => {

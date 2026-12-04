@@ -10,6 +10,10 @@ import { SettleProvider } from "@/components/stage/SettleProvider";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type IntroSlide as IntroView } from "@/lib/slides/view-model";
 
+vi.mock("@/lib/art/manifest", async (importOriginal) =>
+  (await import("../../helpers/art-all-generated")).allArtGenerated(await importOriginal<typeof import("@/lib/art/manifest")>()),
+);
+
 function intro(json: unknown): IntroView {
   const slide = toSlideViewModel(reportSchema.parse(json)).slides.find((s) => s.key === "intro");
   if (slide === undefined) throw new Error("no intro slide");

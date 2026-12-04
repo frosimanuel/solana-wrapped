@@ -8,6 +8,10 @@ import { SettleProvider } from "@/components/stage/SettleProvider";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type SlideView } from "@/lib/slides/view-model";
 
+vi.mock("@/lib/art/manifest", async (importOriginal) =>
+  (await import("../../helpers/art-all-generated")).allArtGenerated(await importOriginal<typeof import("@/lib/art/manifest")>()),
+);
+
 type Totals = Extract<SlideView, { key: "totals" }>;
 
 function baseView(): Totals {

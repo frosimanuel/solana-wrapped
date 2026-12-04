@@ -1,9 +1,13 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ReceiptShell, TiltSlab, Tombstone, TradingCardShell } from "@/components/kit";
 import { mulberry32 } from "@/components/kit/prng";
+
+vi.mock("@/lib/art/manifest", async (importOriginal) =>
+  (await import("../../helpers/art-all-generated")).allArtGenerated(await importOriginal<typeof import("@/lib/art/manifest")>()),
+);
 
 const KIT_DIR = join(process.cwd(), "components/kit");
 

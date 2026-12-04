@@ -16,6 +16,10 @@ import { LoadingState, StateScreen } from "@/components/slides/states";
 import { FIELDS } from "@/lib/design/fields";
 import { parseWalletAddress } from "@/lib/solana/address";
 
+vi.mock("@/lib/art/manifest", async (importOriginal) =>
+  (await import("../../helpers/art-all-generated")).allArtGenerated(await importOriginal<typeof import("@/lib/art/manifest")>()),
+);
+
 afterEach(cleanup);
 
 describe("Landing on the night field (direction section 8, Landing)", () => {

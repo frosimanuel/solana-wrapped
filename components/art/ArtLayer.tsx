@@ -8,6 +8,8 @@ export interface ArtLayerProps {
   readonly className?: string;
   /** Overlays and carried elements are placed by the caller (position, size, transform). */
   readonly style?: React.CSSProperties;
+  /** Only `/dev/art` sets this (D-068): show the labeled placeholder for an id that is not generated yet. */
+  readonly allowPlaceholder?: boolean;
 }
 
 /** 0..1 to a percent with at most one decimal (0.3 * 100 is 30.000000000000004). */
@@ -25,8 +27,8 @@ function slideOf(id: ArtId): SlideKey | null {
  * (`object-fit: cover`, positioned by the slide's focal point); an overlay or carried element is sized and placed by
  * the caller through `style` or `className`. The art is never in the first-load JS: it is a plain image URL.
  */
-export function ArtLayer({ id, priority = false, className, style }: ArtLayerProps): React.JSX.Element | null {
-  if (!artVisible(id)) return null;
+export function ArtLayer({ id, priority = false, className, style, allowPlaceholder = false }: ArtLayerProps): React.JSX.Element | null {
+  if (!artVisible(id, allowPlaceholder)) return null;
   const asset = artAsset(id);
   const isHero = asset.role === "hero";
   const slide = slideOf(id);

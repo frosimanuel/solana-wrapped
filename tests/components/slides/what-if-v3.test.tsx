@@ -9,6 +9,10 @@ import { PHASE_START_MS } from "@/lib/motion/phases";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type WhatIfSlide as WhatIfView } from "@/lib/slides/view-model";
 
+vi.mock("@/lib/art/manifest", async (importOriginal) =>
+  (await import("../../helpers/art-all-generated")).allArtGenerated(await importOriginal<typeof import("@/lib/art/manifest")>()),
+);
+
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
   cleanup();
