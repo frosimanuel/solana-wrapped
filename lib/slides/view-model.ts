@@ -5,7 +5,8 @@ import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures, type SolDispla
 import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
 import type { Provenance, Report } from "@/lib/report/types";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
-import { CARD_PRIVACY_NOTE, INTRO_CTA, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
+import { pickArchetype, type Archetype } from "@/lib/slides/archetype";
+import { CARD_PRIVACY_NOTE, FEES_NOT_COUNTED, HERO_TAGS, INTRO_CTA, LOSS_AMOUNT_LABEL, PROFIT_LABELS, SETUP_LINES, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import type { SlideMetrics } from "@/lib/slides/metrics";
 
@@ -26,6 +27,8 @@ const FREE_TOKENS_LINE_MIN_USD = 10;
 const MAX_WHAT_IF_ITEMS = 3;
 /** A missed sale under this multiple is not worth a hero on slide 1 or the card (same line as the share image, D-027). */
 const MISSED_HERO_MIN_MULTIPLE = 2;
+/** The receipt leads with the volume from here; under it the trade count leads (section 8). */
+const TOTALS_VOLUME_HERO_MIN_USD = 1000;
 
 export interface TokenView {
   /** Display symbol, already truncated. */
@@ -49,6 +52,66 @@ export interface ProvenanceView {
   readonly notes?: readonly string[];
 }
 
+/** How `hero.countTo` becomes `hero.text`. `heroFormatter` is the one place that knows, so the count lands byte-equal on `text`. */
+export type HeroFormat =
+  | { readonly kind: "count" }
+  | { readonly kind: "money" }
+  | { readonly kind: "multiple" }
+  /** A fall: `-78%`. The value is the percent. */
+  | { readonly kind: "drop" }
+  /** A loss in dollars: `-$102`. The value is the unsigned loss. */
+  | { readonly kind: "loss" }
+  /** `N of M`: the value is N, `total` is M. */
+  | { readonly kind: "of"; readonly total: number }
+  /** Nothing to count: show `text` as is. */
+  | { readonly kind: "fixed" };
+
+/** The big number of a screen, structured so no screen parses numbers out of a sentence. */
+export interface Hero {
+  /** The final display string, formatted with the D-043 formatters. */
+  readonly text: string;
+  /** `text.length`: feeds `heroFit`. */
+  readonly chars: number;
+  /** The engine value the count runs to, or null when the hero does not count. `heroFormatter(hero)(countTo) === text`. */
+  readonly countTo: number | null;
+  readonly format: HeroFormat;
+  /** Small caption saying what the number is. */
+  readonly tag: string;
+  /** Word that follows the number when it needs one, e.g. `trades`. */
+  readonly unit?: string;
+}
+
+/** The `format` for `useCountTo`: `useCountTo({ target: hero.countTo, format: heroFormatter(hero), ... })`. */
+export function heroFormatter(hero: Hero): (value: number) => string {
+  const f = hero.format;
+  switch (f.kind) {
+    case "count":
+      return formatCount;
+    case "money":
+      return formatMoney;
+    case "multiple":
+      return formatMultiple;
+    case "drop":
+      return (value: number): string => `-${Math.round(value)}%`;
+    case "loss":
+      return (value: number): string => `-${formatMoney(value)}`;
+    case "of":
+      return (value: number): string => `${Math.round(value)} of ${f.total}`;
+    case "fixed":
+      return (): string => hero.text;
+  }
+}
+
+function makeHero(text: string, countTo: number | null, format: HeroFormat, tag: string, unit?: string): Hero {
+  const base = { text, chars: text.length, countTo, format, tag };
+  return unit === undefined ? base : { ...base, unit };
+}
+
+export interface ProfitLabel {
+  readonly label: string;
+  readonly method: string;
+}
+
 interface Common<K extends SlideKey> {
   readonly key: K;
   readonly label: string;
@@ -60,6 +123,12 @@ interface Common<K extends SlideKey> {
   readonly punchlines: readonly SelectedPunchline[];
   /** Non-null when the slide has no data: show this sentence instead of numbers. */
   readonly emptyText: string | null;
+  /** The short line above the hero (wrapped-direction.md section 8). */
+  readonly setup: string;
+  /** The screen's big number, or null when it has none. */
+  readonly hero: Hero | null;
+  /** The thin variant of section 8 applies to this wallet. */
+  readonly thin: boolean;
 }
 
 export type IntroSlide = Common<"intro"> & {
@@ -82,6 +151,10 @@ export type TotalsSlide = Common<"totals"> & {
     readonly busiestLine: string | null;
     /** Optional single lines: free tokens worth $10 or more, 10 or more failed transactions. */
     readonly extraLines: readonly string[];
+    /** Receipt fees row: `$0.35`, or "not counted" when unknown. Never `$0`. */
+    readonly feesText: string;
+    /** Receipt failed-transactions row; null when unknown. */
+    readonly failedText: string | null;
   } | null;
 };
 
@@ -95,6 +168,10 @@ export interface TradeHalf {
   readonly realized: boolean;
   /** The token is in the graveyard: the tombstone mark. */
   readonly dead: boolean;
+  /** Names the amount: "Profit on this trade" or "Loss on this trade". */
+  readonly amountLabel: string;
+  /** Win: the multiple. Loss: the loss, `-$102`. */
+  readonly hero: Hero | null;
 }
 
 export type TradesSlide = Common<"trades"> & {
@@ -169,6 +246,8 @@ export interface SolCard {
   readonly tie: boolean;
   /** D-018: shown with the card wherever the SOL comparison appears. */
   readonly provenanceLine: string;
+  /** Names which profit figure `yours` is. */
+  readonly resultLabel: string;
 }
 
 export type WhatIfSlide = Common<"what-if"> & {
@@ -215,6 +294,8 @@ export type CardSlide = Common<"card"> & {
     readonly period: string;
     /** The labelled result: the number must say what it is. */
     readonly result: { readonly label: string; readonly value: string; readonly isGain: boolean } | null;
+    /** D-049: the card title and the line Method shows for it. */
+    readonly archetype: Archetype;
   } | null;
 };
 
@@ -235,6 +316,8 @@ export interface SlideViewModel {
   readonly banners: Banners;
   readonly metrics: SlideMetrics;
   readonly bestMoment: SelectedPunchline | null;
+  /** The three profit figures, each named (best trade, SOL comparison, whole-year result). */
+  readonly profitLabels: typeof PROFIT_LABELS;
 }
 
 /** `Ab3d...x9Qz`: first 4, three dots, last 4. */
@@ -250,6 +333,24 @@ function periodLabel(generatedAt: string): string {
 
 function token(ref: TokenRef): TokenView {
   return { symbol: truncateDisplay(ref.symbol, TOKEN_CHIP_MAX), mint: ref.mint, logoUrl: ref.logoUrl };
+}
+
+function tradesSetup(hasWin: boolean, hasLoss: boolean): string {
+  if (hasWin && hasLoss) return SETUP_LINES.tradesBoth;
+  if (hasWin) return SETUP_LINES.tradesWinOnly;
+  return SETUP_LINES.tradesLossOnly;
+}
+
+/** The setup line before the slide knows its data; trades and what-if refine it below. */
+function defaultSetup(key: SlideKey): string {
+  switch (key) {
+    case "trades":
+      return SETUP_LINES.tradesBoth;
+    case "what-if":
+      return SETUP_LINES.whatIf;
+    default:
+      return SETUP_LINES[key];
+  }
 }
 
 function plural(n: number, one: string, many: string): string {
@@ -406,6 +507,7 @@ function solCard(s: NonNullable<SlideExtras["solStory"]>): SolCard {
     ahead,
     tie,
     provenanceLine: SOL_PROVENANCE_LINE,
+    resultLabel: PROFIT_LABELS.solComparison.label,
   };
 }
 
@@ -512,7 +614,15 @@ function tradeHalf(
   const detail = multiple === null ? when : `${multiple}, ${when}`;
   const isDead = half.token.mint !== undefined && deadMints.has(half.token.mint);
   void kind;
-  return { token: token(half.token), amount: formatMoney(amountUsd), detail, multiple, realized: half.realized, dead: isDead };
+  let hero: Hero | null = null;
+  let amountLabel = LOSS_AMOUNT_LABEL;
+  if ("multiple" in half) {
+    amountLabel = PROFIT_LABELS.bestTrade.label;
+    hero = makeHero(formatMultiple(half.multiple), half.multiple, { kind: "multiple" }, half.realized ? HERO_TAGS.winRealized : HERO_TAGS.winOnPaper);
+  } else {
+    hero = makeHero(`-${formatMoney(amountUsd)}`, amountUsd, { kind: "loss" }, HERO_TAGS.loss);
+  }
+  return { token: token(half.token), amount: formatMoney(amountUsd), detail, multiple, realized: half.realized, dead: isDead, amountLabel, hero };
 }
 
 function crossRefLine(
@@ -796,6 +906,9 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
       provenance: { summary: copy.drawer, entries: entries.length > 0 ? entries : fallbackEntries },
       punchlines: key === "what-if" ? (deck[key] ?? []).filter((line) => !dropsRepeatedSale(line, heroSaleToken, saleFieldsToken)) : (deck[key] ?? []),
       emptyText: hasData ? null : copy.empty.replaceAll("{period}", period),
+      setup: defaultSetup(key),
+      hero: null,
+      thin: false,
     };
   }
 
@@ -809,8 +922,17 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   const tokenCount = extras?.totals.tokenCount ?? null;
 
   // 1. Your year
+  const hasIntroData = totals !== undefined && !isZeroActivity;
+  let introHero: Hero | null = null;
+  if (hasIntroData && heroCf !== undefined && missedHero !== null && heroCf.multiple !== undefined) {
+    introHero = makeHero(formatMultiple(heroCf.multiple), heroCf.multiple, { kind: "multiple" }, HERO_TAGS.introMissed);
+  } else if (hasIntroData) {
+    introHero = makeHero(formatCount(tradeCount), tradeCount, { kind: "count" }, HERO_TAGS.introTrades, "trades");
+  }
   const intro: IntroSlide = {
     ...common("intro", pricedEntries, totals !== undefined && !isZeroActivity),
+    hero: introHero,
+    thin: hasIntroData && missedHero === null,
     data:
       totals && !isZeroActivity
         ? {
@@ -832,8 +954,18 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   if (extras?.fees && extras.fees.failedCount >= FAILED_LINE_MIN) {
     extraLines.push(`${formatCount(extras.fees.failedCount)} failed transactions still paid a network fee.`);
   }
+  const isVolumeHero = extras !== undefined && extras.totals.volumeUsd >= TOTALS_VOLUME_HERO_MIN_USD;
+  let totalsHeroValue: Hero | null = null;
+  if (totals && extras && !isZeroActivity) {
+    totalsHeroValue = isVolumeHero
+      ? makeHero(formatMoney(extras.totals.volumeUsd), extras.totals.volumeUsd, { kind: "money" }, HERO_TAGS.totalsVolume)
+      : makeHero(formatCount(tradeCount), tradeCount, { kind: "count" }, HERO_TAGS.totalsTrades, "trades");
+  }
+  const feesKnown = extras?.fees !== undefined && extras.fees.usd > 0;
   const totalsSlide: TotalsSlide = {
     ...common("totals", pricedEntries, totals !== undefined && !isZeroActivity),
+    hero: totalsHeroValue,
+    thin: totalsHeroValue !== null && !isVolumeHero,
     data:
       totals && extras && !isZeroActivity
         ? {
@@ -846,6 +978,8 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
             busiestLine:
               busiest && busiest.swaps >= BUSIEST_MIN_SWAPS && !busiestInPunchline ? `Busiest day: ${date(busiest.date)}, ${plural(busiest.swaps, "trade", "trades")}` : null,
             extraLines,
+            feesText: feesKnown && extras?.fees ? formatMoney(extras.fees.usd) : FEES_NOT_COUNTED,
+            failedText: extras?.fees ? formatCount(extras.fees.failedCount) : null,
           }
         : null,
   };
@@ -868,6 +1002,9 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   ];
   const trades: TradesSlide = {
     ...common("trades", tradesEntries, winHalf !== null || lossHalf !== null),
+    setup: tradesSetup(winHalf !== null, lossHalf !== null),
+    hero: winHalf?.hero ?? lossHalf?.hero ?? null,
+    thin: winHalf === null && lossHalf !== null,
     data: winHalf || lossHalf ? { win: winHalf, loss: lossHalf } : null,
   };
 
@@ -905,8 +1042,20 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   if (sameDayLine !== null) graveyardNotes.push(sameDayLine);
   graveyardNotes.push(...crossRefs);
   const graveyardCommon = common("graveyard", entriesFrom(graveyard?.provenance), hasGraveyard);
+  let graveyardHeroValue: Hero | null = null;
+  const hasCountedGraveyard = deadTokens.length > 0;
+  if (hasCountedGraveyard && tokenCount !== null) {
+    const total = tokenCount > GRAVEYARD_TOKEN_CAP ? GRAVEYARD_TOKEN_CAP : tokenCount;
+    graveyardHeroValue = makeHero(graveyardHero, deadTokens.length, { kind: "of", total }, HERO_TAGS.graveyard);
+  } else if (hasCountedGraveyard) {
+    graveyardHeroValue = makeHero(graveyardHero, deadTokens.length, { kind: "count" }, HERO_TAGS.graveyard);
+  } else if (isGraveyardBrag) {
+    graveyardHeroValue = makeHero(graveyardHero, null, { kind: "fixed" }, HERO_TAGS.graveyard);
+  }
   const graveyardSlide: GraveyardSlide = {
     ...graveyardCommon,
+    hero: graveyardHeroValue,
+    thin: deadTokens.length === 1,
     provenance: graveyardNotes.length > 0 ? { ...graveyardCommon.provenance, notes: graveyardNotes } : graveyardCommon.provenance,
     data: hasGraveyard
       ? {
@@ -974,8 +1123,18 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
     : baseEntries;
   const whatIfEntries = [...entriesFrom(cfSection?.provenance), ...(sol ? solEntries : [])];
   const hasWhatIf = items.length > 0 || sol !== null;
+  const firstCf = picked.list[0];
+  let whatIfHeroValue: Hero | null = null;
+  if (firstCf !== undefined && itemKind === "missed" && firstCf.multiple !== undefined) {
+    whatIfHeroValue = makeHero(formatMultiple(firstCf.multiple), firstCf.multiple, { kind: "multiple" }, HERO_TAGS.whatIfMissed);
+  } else if (firstCf !== undefined && itemKind === "dodged" && firstCf.dropPct !== undefined) {
+    // A sale whose token simply stopped trading has no fall to count: no hero, the sentence carries it.
+    whatIfHeroValue = makeHero(`-${Math.round(firstCf.dropPct)}%`, firstCf.dropPct, { kind: "drop" }, HERO_TAGS.whatIfDodged);
+  }
   const whatIf: WhatIfSlide = {
     ...common("what-if", whatIfEntries, hasWhatIf, whatIfSource, whatIfWindowText),
+    setup: items.length === 0 && sol !== null ? SETUP_LINES.whatIfSolOnly : SETUP_LINES.whatIf,
+    hero: whatIfHeroValue,
     data: hasWhatIf ? { hero: whatIfHeroText, kind: itemKind, items, sol } : null,
   };
 
@@ -1025,11 +1184,21 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   if (deadTokens.length > 0) chips.push({ key: "dead", text: `${plural(deadTokens.length, "dead token", "dead tokens")}` });
   else if (extras?.totals.topToken) chips.push({ key: "topToken", text: `Top token ${truncateDisplay(extras.totals.topToken.symbol, TOKEN_CHIP_MAX)}` });
   if (topPctInfo && topPctInfo.value <= TOP_PHRASE_MAX) chips.push({ key: "rank", text: `Top ${topPctInfo.value}% of ${formatCount(pctSection?.sampleSize ?? 0)} sampled wallets` });
+  const archetype = pickArchetype({
+    tradeCount,
+    activeDays: extras?.totals.activeDays ?? null,
+    tokenCount,
+    deadCount: graveyard ? deadTokens.length : null,
+    checkedCount: tokenCount === null ? null : Math.min(tokenCount, GRAVEYARD_TOKEN_CAP),
+    win: w ? { token: w.token, realized: w.realized, holdDays: w.holdDays, multiple: w.multiple } : null,
+    counterfactuals: extras?.counterfactuals ?? [],
+  });
   const cardCommon = common("card", pricedEntries, !isZeroActivity);
   const card: CardSlide = {
     ...cardCommon,
     provenance: { ...cardCommon.provenance, notes: [CARD_PRIVACY_NOTE] },
     punchlines: isZeroActivity ? (deck.card ?? []) : [],
+    thin: !isZeroActivity && archetype.id === "quiet-one",
     data:
       totals && !isZeroActivity
         ? {
@@ -1037,6 +1206,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
             chips,
             shortAddress: short,
             period: cardPeriod,
+            archetype,
             result: result === undefined ? null : { label: truncatedAtShort === null ? RESULT_LABEL : resultLabelThrough(truncatedAtShort), value: signed(result), isGain: result >= 0 },
           }
         : null,
@@ -1063,5 +1233,6 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
     },
     metrics: derived.metrics,
     bestMoment: moment,
+    profitLabels: PROFIT_LABELS,
   };
 }

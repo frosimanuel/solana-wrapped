@@ -1,0 +1,212 @@
+import { describe, expect, it } from "vitest";
+import wallet28Json from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
+import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
+import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
+import { buildCountPlan, countTextAt } from "@/lib/motion/count-curve";
+import { COUNT_DURATION_MS } from "@/lib/motion/count-curve";
+import { reportSchema, type Report } from "@/lib/report/types";
+import { SETUP_LINES } from "@/lib/slides/copy";
+import { heroFormatter, toSlideViewModel, type Hero, type SlideView } from "@/lib/slides/view-model";
+
+// Expected strings are derived by hand from the committed fixtures (see the probe of extras in the lane report),
+// never copied from the code's output.
+function vm(json: unknown, patch?: (r: Report) => Report) {
+  const base = reportSchema.parse(json);
+  return toSlideViewModel(patch ? patch(base) : base);
+}
+function slide<K extends SlideView["key"]>(model: ReturnType<typeof vm>, key: K): Extract<SlideView, { key: K }> {
+  const found = model.slides.find((s) => s.key === key);
+  if (found === undefined) throw new Error(`no ${key} slide`);
+  return found as Extract<SlideView, { key: K }>;
+}
+function withExtras(r: Report, patch: (e: NonNullable<Report["extras"]>) => void): Report {
+  const copy = structuredClone(r);
+  if (copy.extras === undefined) throw new Error("fixture has no extras");
+  patch(copy.extras);
+  return copy;
+}
+
+const WALLETS = [
+  { name: "28K", json: wallet28Json },
+  { name: "5Fz", json: mihaoJson },
+  { name: "FKey", json: fkeyJson },
+] as const;
+
+describe("setup lines", () => {
+  it("every slide of every baked wallet carries its section 8 line", () => {
+    for (const w of WALLETS) {
+      const model = vm(w.json);
+      expect(slide(model, "intro").setup).toBe("Your year");
+      expect(slide(model, "totals").setup).toBe("First, the receipt.");
+      expect(slide(model, "card").setup).toBe("So, who were you this year?");
+      for (const s of model.slides) expect(s.setup.length, `${w.name} ${s.key}`).toBeGreaterThan(0);
+    }
+    expect(slide(vm(wallet28Json), "graveyard").setup).toBe("The graveyard");
+    expect(slide(vm(wallet28Json), "what-if").setup).toBe("One sale, looked at again.");
+  });
+  it("trades: two halves, win only, loss only", () => {
+    expect(slide(vm(wallet28Json), "trades").setup).toBe("Two trades stood out.");
+    expect(slide(vm(fkeyJson), "trades").setup).toBe("One trade stood out."); // loss only: thin
+    const winOnly = vm(wallet28Json, (r) => withExtras(r, (e) => { delete e.loss; }));
+    expect(slide(winOnly, "trades").setup).toBe("One trade went right.");
+  });
+  it("SETUP_LINES holds no banned words", () => {
+    for (const line of Object.values(SETUP_LINES)) expect(line).not.toMatch(/spotify/i);
+  });
+});
+
+describe("hero, per slide, on the three baked wallets", () => {
+  it("28K", () => {
+    const m = vm(wallet28Json);
+    expect(slide(m, "intro").hero).toMatchObject({ text: "35", chars: 2, countTo: 35, unit: "trades" });
+    expect(slide(m, "totals").hero).toMatchObject({ text: "$2,085", chars: 6 });
+    expect(slide(m, "trades").hero).toMatchObject({ text: "3.6x", countTo: 3.5513898153801677 });
+    expect(slide(m, "trades").data?.loss?.hero).toMatchObject({ text: "-$102" });
+    expect(slide(m, "graveyard").hero).toMatchObject({ text: "5 of 12", chars: 7, countTo: 5 });
+    expect(slide(m, "what-if").hero).toMatchObject({ text: "-78%", countTo: 77.95418932754585 });
+    expect(slide(m, "card").hero).toBeNull();
+  });
+  it("5Fz", () => {
+    const m = vm(mihaoJson);
+    expect(slide(m, "intro").hero).toMatchObject({ text: "12x", countTo: 12.19634820005238 });
+    expect(slide(m, "totals").hero).toMatchObject({ text: "$65,036" });
+    expect(slide(m, "trades").hero).toMatchObject({ text: "14x" });
+    expect(slide(m, "trades").data?.loss?.hero).toMatchObject({ text: "-$1,752" });
+    expect(slide(m, "graveyard").hero).toMatchObject({ text: "2 of 25", countTo: 2 });
+    expect(slide(m, "what-if").hero).toMatchObject({ text: "12x" });
+  });
+  it("FKey (thin)", () => {
+    const m = vm(fkeyJson);
+    expect(slide(m, "intro").hero).toMatchObject({ text: "14", unit: "trades" });
+    // volume $915 is under $1,000: the hero is the trade count
+    expect(slide(m, "totals").hero).toMatchObject({ text: "14", unit: "trades" });
+    expect(slide(m, "trades").hero).toMatchObject({ text: "-$59" });
+    expect(slide(m, "graveyard").hero).toMatchObject({ text: "3 of 6", countTo: 3 });
+    // the first what-if row stopped trading: no drop number exists, so no hero
+    expect(slide(m, "what-if").hero).toBeNull();
+  });
+  it("totals hero flips to volume at exactly $1,000", () => {
+    const at = (usd: number) => slide(vm(fkeyJson, (r) => withExtras(r, (e) => { e.totals.volumeUsd = usd; })), "totals").hero;
+    expect(at(999.99)).toMatchObject({ unit: "trades" });
+    expect(at(1000)).toMatchObject({ text: "$1,000" });
+  });
+});
+
+describe("thin variants", () => {
+  it("flags", () => {
+    expect(slide(vm(fkeyJson), "trades").thin).toBe(true);
+    expect(slide(vm(wallet28Json), "trades").thin).toBe(false);
+    expect(slide(vm(fkeyJson), "totals").thin).toBe(true);
+    expect(slide(vm(wallet28Json), "totals").thin).toBe(false);
+    expect(slide(vm(mihaoJson), "intro").thin).toBe(false);
+    expect(slide(vm(fkeyJson), "intro").thin).toBe(true);
+  });
+  it("graveyard: one dead token is thin", () => {
+    const one = vm(fkeyJson, (r) => {
+      const copy = structuredClone(r);
+      const g = copy.sections.find((s) => s.kind === "graveyard");
+      if (g?.kind === "graveyard") g.tokens = g.tokens.slice(0, 1);
+      return copy;
+    });
+    const g = slide(one, "graveyard");
+    expect(g.thin).toBe(true);
+    expect(g.hero).toMatchObject({ text: "1 of 6", countTo: 1 });
+    expect(slide(vm(wallet28Json), "graveyard").thin).toBe(false);
+  });
+  it("totals fees: 'not counted' when unknown, never $0; failed row only when known", () => {
+    expect(slide(vm(wallet28Json), "totals").data?.feesText).toBe("$0.35");
+    const noFees = slide(vm(wallet28Json, (r) => withExtras(r, (e) => { delete e.fees; })), "totals").data;
+    expect(noFees?.feesText).toBe("not counted");
+    expect(noFees?.failedText).toBeNull();
+    expect(slide(vm(wallet28Json), "totals").data?.failedText).toBe("11");
+  });
+});
+
+describe("the count lands byte-equal on hero.text", () => {
+  for (const w of WALLETS) {
+    it(`${w.name}: every hero`, () => {
+      const m = vm(w.json);
+      const heroes: Hero[] = [];
+      for (const s of m.slides) {
+        if (s.hero !== null) heroes.push(s.hero);
+        if (s.key === "trades" && s.data !== null) {
+          for (const half of [s.data.win, s.data.loss]) if (half?.hero) heroes.push(half.hero);
+        }
+      }
+      expect(heroes.length).toBeGreaterThanOrEqual(4);
+      for (const h of heroes) {
+        expect(h.chars).toBe(h.text.length);
+        if (h.countTo === null) continue;
+        // 1. the hook's own formatter reproduces the final frame
+        expect(heroFormatter(h)(h.countTo)).toBe(h.text);
+        // 2. and the count plan built from that final frame ends on the same bytes
+        expect(countTextAt(buildCountPlan(heroFormatter(h)(h.countTo)), COUNT_DURATION_MS)).toBe(h.text);
+      }
+    });
+  }
+});
+
+describe("no hero shows a number the report does not hold", () => {
+  for (const w of WALLETS) {
+    it(`${w.name}`, () => {
+      const report = reportSchema.parse(w.json);
+      const e = report.extras;
+      const totals = report.sections.find((s) => s.kind === "totals");
+      const graveyard = report.sections.find((s) => s.kind === "graveyard");
+      const held: number[] = [];
+      if (totals?.kind === "totals") held.push(totals.tradeCount);
+      if (graveyard?.kind === "graveyard") held.push(graveyard.tokens.length);
+      if (e) {
+        held.push(e.totals.tokenCount, e.totals.volumeUsd, e.totals.activeDays, Math.min(e.totals.tokenCount, 25));
+        if (e.win) held.push(e.win.multiple, e.win.profitUsd);
+        if (e.loss) held.push(e.loss.lossUsd);
+        for (const c of e.counterfactuals) held.push(c.multiple ?? 0, c.dropPct ?? 0);
+      }
+      const m = toSlideViewModel(report);
+      const heroes: Hero[] = [];
+      for (const s of m.slides) {
+        if (s.hero !== null) heroes.push(s.hero);
+        if (s.key === "trades" && s.data !== null) for (const half of [s.data.win, s.data.loss]) if (half?.hero) heroes.push(half.hero);
+      }
+      for (const h of heroes) {
+        for (const match of h.text.matchAll(/\d[\d,]*(?:\.\d+)?/g)) {
+          const raw = match[0];
+          const decimals = raw.includes(".") ? raw.split(".")[1]?.length ?? 0 : 0;
+          const n = Number(raw.replaceAll(",", ""));
+          const tolerance = 0.5 * 10 ** -decimals + 1e-9;
+          const scale = /K$/.test(h.text) ? 1e3 : /M$/.test(h.text) ? 1e6 : 1;
+          const ok = held.some((v) => Math.abs(v / scale - n) <= tolerance);
+          expect(ok, `${w.name}: "${h.text}" has ${raw} which no report field holds`).toBe(true);
+        }
+      }
+    });
+  }
+});
+
+describe("archetype on the card, from the baked wallets", () => {
+  it("28K is a Sniper (3.6x on TARD, sold the same day)", () => {
+    const a = slide(vm(wallet28Json), "card").data?.archetype;
+    expect(a).toEqual({ id: "sniper", title: "The Sniper", why: "Why: you made 3.6x on TARD and sold it the same day you bought it." });
+  });
+  it("5Fz is The One That Got Away (mihao, 5 days before a 12x)", () => {
+    const a = slide(vm(mihaoJson), "card").data?.archetype;
+    expect(a).toEqual({ id: "got-away", title: "The One That Got Away", why: "Why: you sold mihao 5 days before a 12x." });
+  });
+  it("FKey is a Gravedigger (3 of 6 stopped trading)", () => {
+    const a = slide(vm(fkeyJson), "card").data?.archetype;
+    expect(a).toEqual({ id: "gravedigger", title: "The Gravedigger", why: "Why: 3 of the 6 tokens we checked have stopped trading." });
+  });
+});
+
+describe("profit labels name which figure they are", () => {
+  it("three distinct labels, each with a Method sentence", () => {
+    const labels = vm(wallet28Json).profitLabels;
+    expect(new Set([labels.bestTrade.label, labels.solComparison.label, labels.total.label]).size).toBe(3);
+    for (const l of Object.values(labels)) expect(l.method.length).toBeGreaterThan(20);
+  });
+  it("a trade half names its own amount", () => {
+    const t = slide(vm(wallet28Json), "trades").data;
+    expect(t?.win?.amountLabel).toBe("Profit on this trade");
+    expect(t?.loss?.amountLabel).toBe("Loss on this trade");
+  });
+});

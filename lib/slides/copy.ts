@@ -250,3 +250,56 @@ export const SLOW_NOTE = "Taking longer than usual. Big wallets can need a few m
 
 /** The privacy disclosure that sits with Share (ux-flows Q3). It lives in the card slide's Method drawer notes. */
 export const CARD_PRIVACY_NOTE = "Only a short address shows on the image.";
+
+/** Short setup line above each hero (wrapped-direction.md section 8). Every line is true for every wallet that reaches the screen. */
+export const SETUP_LINES = {
+  intro: "Your year",
+  totals: "First, the receipt.",
+  tradesBoth: "Two trades stood out.",
+  tradesWinOnly: "One trade went right.",
+  /** Thin: only the toughest trade exists. */
+  tradesLossOnly: "One trade stood out.",
+  graveyard: "The graveyard",
+  whatIf: "One sale, looked at again.",
+  /** What-if with no sale to look at again, only the SOL comparison. */
+  whatIfSolOnly: "Against just holding SOL.",
+  percentile: "Next to other wallets",
+  card: "So, who were you this year?",
+} as const;
+
+/** Small caption under a hero number: says what the number is. */
+export const HERO_TAGS = {
+  introMissed: "it climbed after you sold",
+  introTrades: "trades this year",
+  totalsVolume: "moved in trades",
+  totalsTrades: "trades this year",
+  winRealized: "on your best trade",
+  winOnPaper: "on paper, still holding",
+  loss: "lost on your toughest trade",
+  graveyard: "stopped trading",
+  whatIfMissed: "it climbed after you sold",
+  whatIfDodged: "it fell after you sold",
+} as const;
+
+/** Shown in the receipt when the fee total is not known. Never $0. */
+export const FEES_NOT_COUNTED = "not counted";
+
+/**
+ * Three different profit figures exist, so each place that shows one names which it is. `method` is the sentence Method shows for it.
+ */
+export const PROFIT_LABELS = {
+  bestTrade: {
+    label: "Profit on this trade",
+    method: "Profit on one trade: what you got when you sold, minus the average price you paid, both in dollars on the days you traded.",
+  },
+  solComparison: {
+    label: "Your result on SOL-paid buys",
+    method: "What your sold and still-held tokens are worth now, for the buys you paid in SOL, set against holding that SOL from each buy until its sale.",
+  },
+  total: {
+    label: RESULT_LABEL,
+    method: "Your whole year in one figure: what you sold plus what you still hold, at the prices we have.",
+  },
+} as const;
+
+export const LOSS_AMOUNT_LABEL = "Loss on this trade";

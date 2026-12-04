@@ -1,0 +1,140 @@
+/**
+ * The card's archetype (D-049, docs/design/wrapped-direction.md section 9). Pure: a function of fields the report holds.
+ * The first matching rule wins. `why` is the one line Method shows, built from the numbers that triggered the rule.
+ * "Night Owl" does not exist on purpose: the busiest hour is UTC only.
+ */
+import { formatCount, formatDuration, formatMultiple } from "@/lib/content/format";
+
+export type ArchetypeId = "got-away" | "sniper" | "escape-artist" | "gravedigger" | "grinder" | "token-tourist" | "quiet-one";
+
+export interface Archetype {
+  readonly id: ArchetypeId;
+  readonly title: string;
+  readonly why: string;
+}
+
+export interface ArchetypeCounterfactual {
+  readonly kind: "missed" | "dodged";
+  /** Unpriced rows prove nothing about timing and never trigger a rule. */
+  readonly priced: boolean;
+  readonly token: { readonly symbol: string };
+  readonly multiple?: number;
+  readonly missedUsd?: number;
+  readonly daysBetween?: number;
+  readonly dropPct?: number;
+  readonly savedUsd?: number;
+}
+
+export interface ArchetypeInput {
+  readonly tradeCount: number;
+  /** `extras.totals.activeDays`; null when the report carries no extras. */
+  readonly activeDays: number | null;
+  /** `extras.totals.tokenCount`; null when the report carries no extras. */
+  readonly tokenCount: number | null;
+  /** Dead tokens in the graveyard section; null when there is no graveyard section. */
+  readonly deadCount: number | null;
+  /** The graveyard's own denominator: tokens checked (the most traded, capped). Null when unknown. */
+  readonly checkedCount: number | null;
+  readonly win: { readonly token: { readonly symbol: string }; readonly realized: boolean; readonly holdDays: number; readonly multiple: number } | null;
+  readonly counterfactuals: readonly ArchetypeCounterfactual[];
+}
+
+export const GOT_AWAY_MIN_MULTIPLE = 10;
+export const SNIPER_MAX_HOLD_DAYS = 1;
+export const SNIPER_MIN_MULTIPLE = 2;
+export const ESCAPE_MIN_DROP_PCT = 50;
+export const GRAVEDIGGER_MIN_DEAD = 3;
+export const GRAVEDIGGER_MIN_SHARE = 0.4;
+export const GRINDER_MIN_TRADES_PER_DAY = 20;
+export const TOURIST_MIN_TOKENS = 10;
+export const TOURIST_MIN_TOKEN_SHARE = 0.3;
+
+export const ARCHETYPE_TITLES: Readonly<Record<ArchetypeId, string>> = {
+  "got-away": "The One That Got Away",
+  sniper: "The Sniper",
+  "escape-artist": "The Escape Artist",
+  gravedigger: "The Gravedigger",
+  grinder: "The Grinder",
+  "token-tourist": "The Token Tourist",
+  "quiet-one": "The Quiet One",
+};
+
+function make(id: ArchetypeId, why: string): Archetype {
+  return { id, title: ARCHETYPE_TITLES[id], why };
+}
+
+function plainDays(days: number): string {
+  return formatDuration(days);
+}
+
+function gotAway(input: ArchetypeInput): Archetype | null {
+  const hits = input.counterfactuals
+    .filter((c) => c.kind === "missed" && c.priced && c.multiple !== undefined && c.multiple >= GOT_AWAY_MIN_MULTIPLE)
+    // The sale the What if hero leads with: the biggest miss in dollars.
+    .sort((a, b) => (b.missedUsd ?? 0) - (a.missedUsd ?? 0));
+  const best = hits[0];
+  if (best === undefined || best.multiple === undefined) return null;
+  const rise = formatMultiple(best.multiple);
+  let when = `before a ${rise}`;
+  if (best.daysBetween !== undefined) {
+    const span = plainDays(best.daysBetween);
+    when = span === "less than a day" ? `the same day as a ${rise}` : `${span} before a ${rise}`;
+  }
+  return make("got-away", `Why: you sold ${best.token.symbol} ${when}.`);
+}
+
+function sniper(input: ArchetypeInput): Archetype | null {
+  const win = input.win;
+  if (win === null || !win.realized) return null;
+  const isQuick = win.holdDays <= SNIPER_MAX_HOLD_DAYS;
+  const isBig = win.multiple >= SNIPER_MIN_MULTIPLE;
+  if (!isQuick || !isBig) return null;
+  const held = win.holdDays < 1 ? "the same day you bought it" : "a day after you bought it";
+  return make("sniper", `Why: you made ${formatMultiple(win.multiple)} on ${win.token.symbol} and sold it ${held}.`);
+}
+
+function escapeArtist(input: ArchetypeInput): Archetype | null {
+  const hits = input.counterfactuals
+    .filter((c) => c.kind === "dodged" && c.priced && c.dropPct !== undefined && c.dropPct >= ESCAPE_MIN_DROP_PCT)
+    .sort((a, b) => (b.savedUsd ?? 0) - (a.savedUsd ?? 0));
+  const best = hits[0];
+  if (best === undefined || best.dropPct === undefined) return null;
+  return make("escape-artist", `Why: you sold ${best.token.symbol} before it fell ${Math.round(best.dropPct)}%.`);
+}
+
+function gravedigger(input: ArchetypeInput): Archetype | null {
+  const { deadCount, checkedCount } = input;
+  if (deadCount === null || checkedCount === null || checkedCount <= 0) return null;
+  const isMany = deadCount >= GRAVEDIGGER_MIN_DEAD;
+  const isShare = deadCount / checkedCount >= GRAVEDIGGER_MIN_SHARE;
+  if (!isMany || !isShare) return null;
+  return make("gravedigger", `Why: ${formatCount(deadCount)} of the ${formatCount(checkedCount)} tokens we checked have stopped trading.`);
+}
+
+function grinder(input: ArchetypeInput): Archetype | null {
+  const { activeDays, tradeCount } = input;
+  if (activeDays === null || activeDays <= 0) return null;
+  const perDay = tradeCount / activeDays;
+  if (perDay < GRINDER_MIN_TRADES_PER_DAY) return null;
+  // Floor, so the line never says more than the data holds.
+  return make("grinder", `Why: ${formatCount(tradeCount)} trades over ${formatCount(activeDays)} active days, at least ${Math.floor(perDay)} a day.`);
+}
+
+function tourist(input: ArchetypeInput): Archetype | null {
+  const { tokenCount, tradeCount } = input;
+  if (tokenCount === null || tradeCount <= 0) return null;
+  const isWide = tokenCount >= TOURIST_MIN_TOKENS;
+  const isSpread = tokenCount / tradeCount >= TOURIST_MIN_TOKEN_SHARE;
+  if (!isWide || !isSpread) return null;
+  return make("token-tourist", `Why: ${formatCount(tokenCount)} different tokens in ${formatCount(tradeCount)} trades.`);
+}
+
+/** The first matching rule in D-049's order, else The Quiet One. */
+export function pickArchetype(input: ArchetypeInput): Archetype {
+  const rules = [gotAway, sniper, escapeArtist, gravedigger, grinder, tourist];
+  for (const rule of rules) {
+    const match = rule(input);
+    if (match !== null) return match;
+  }
+  return make("quiet-one", "Why: no other pattern fit this year, so you get the quiet one.");
+}
