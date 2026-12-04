@@ -48,3 +48,44 @@ export const radius = 0;
 export const ruleWidthPx = 1;
 export const buttonHeightPx = 48;
 export const buttonPaddingXPx = 24;
+
+// ---------------------------------------------------------------------------------------------------------------
+// The Wrapped type tokens (docs/design/wrapped-direction.md section 4, D-047). They sit beside the old exports,
+// which stay until Wave C. app/globals.css mirrors these as `.type-*` utilities.
+
+export type WrappedFamily = "anton" | "bricolage" | "space-mono";
+
+export const wrappedType = {
+  /** Anton. Size comes from `heroFit(chars)`; nothing measures the DOM. */
+  hero: { family: "anton", lineHeight: 0.85, maxPx: 240, floorPx: 96, floorShortPx: 88, charWidthEm: 0.47, gutterPx: 32 },
+  headline: { family: "bricolage", weight: 800, sizePx: 36, sizeShortPx: 32, sizeFromTabletPx: 44, lineHeight: 1, trackingEm: -0.02 },
+  displayWord: { family: "anton", uppercase: true, minPx: 56, maxPx: 72 },
+  row: {
+    family: "bricolage",
+    weight: 600,
+    sizePx: 22,
+    numeralFamily: "space-mono",
+    numeralWeight: 700,
+    numeralSizePx: 28,
+    ruleWidthPx: 2,
+    ruleOpacity: 0.2,
+  },
+  sentence: { family: "bricolage", weight: 400, sizePx: 20, lineHeight: 1.3 },
+  tag: { family: "space-mono", weight: 700, sizePx: 12, uppercase: true, trackingEm: 0.08 },
+  body: { family: "bricolage", weight: 400, sizePx: 16, minPx: 14 },
+  footer: { family: "space-mono", weight: 400, sizePx: 12, minPx: 11 },
+} as const;
+
+/** Viewport height below which the 375x667 rule applies (hero floor 88, headline 32). */
+export const shortViewportPx = 700;
+
+/**
+ * CSS size for the hero: `min(240px, max(<floor>, (100cqi - 32px) / (chars * 0.47)))`. The floor reads
+ * `--hero-floor` (96px, or 88px below 700px of viewport height; app/globals.css sets it). Needs an ancestor with
+ * `container-type: inline-size` so `cqi` resolves.
+ */
+export function heroFit(chars: number): string {
+  if (!Number.isFinite(chars) || chars <= 0) throw new Error("heroFit: chars must be a positive number");
+  const h = wrappedType.hero;
+  return `min(${h.maxPx}px, max(var(--hero-floor, ${h.floorPx}px), (100cqi - ${h.gutterPx}px) / (${chars} * ${h.charWidthEm})))`;
+}
