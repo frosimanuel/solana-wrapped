@@ -24,6 +24,9 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
   and loading. A fresh RS3b takes the Card, End and landing re-shoot on the aura base after U2 (handoff in the
   scratchpad). Typecheck exit 0. The full suite is red: 53 failures, all in `tests/lib` fixture suites that wait for
   D2's re-bake.
+- RS1 stopped at aa48c0a: Intro, Totals and Trades (word hero, slab from data, a pausable Trades step clock). It
+  re-shoots on the aura base after U2 (handoff in the scratchpad). Mid-flight the full suite shows 97 failures in
+  stage, design/fields, beats and report fixtures, which U2 and D2 are editing right now. The gate waits for both.
 - Open in the full suite, all owned by lanes:
   - fixtures-wave-c fails until the bake lands.
   - demo-fixtures fails "no rank" (3 tests).
