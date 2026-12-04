@@ -44,110 +44,42 @@ function hero(container: HTMLElement): string {
   return container.querySelector("p.font-display > span[aria-hidden=true]")?.textContent ?? "";
 }
 
+// Lane B4: the old Graveyard choreography block (HeroNumber count, data-m rows, focus cycle) is replaced by
+// tests/components/slides/graveyard-v3.test.tsx (direction section 8, screen 4). Kept here: the shared invariants.
 describe("GraveyardSlide choreography", () => {
-  const b = BEATS.graveyard;
   const d = graveyard.data!;
 
-  it("the hero is one string, 'N of M', and only N counts", () => {
-    expect(d.hero).toMatch(/^\d+ of \d+$/);
-    const [, total] = d.hero.split(" of ");
-    const { container } = render(<GraveyardSlide view={graveyard} />);
-    act(() => void vi.advanceTimersByTime(b.countStartMs - 20));
-    expect(hero(container)).toBe(`0 of ${total}`);
-    act(() => void vi.advanceTimersByTime(600));
-    const mid = hero(container);
-    expect(mid).toMatch(new RegExp(` of ${total}$`));
-    act(() => void vi.advanceTimersByTime(COUNT_DURATION_MS));
-    expect(hero(container)).toBe(d.hero);
-  });
-
-  it("stages the sentence at sentenceStartMs and the rows 250 ms apart from rowsStartMs", () => {
-    const { container } = render(<GraveyardSlide view={graveyard} />);
-    const sentence = container.querySelector("[data-sentence]")!;
-    expect(delay(sentence)).toBe(b.sentenceStartMs);
-    const rows = Array.from(container.querySelectorAll("li[data-row]"));
-    expect(rows.length).toBeGreaterThan(1);
-    rows.forEach((row, i) => expect(delay(row)).toBe(b.rowsStartMs + Math.min(i, b.maxRows - 1) * b.rowStepMs));
-    expect(b.rowStepMs).toBe(250);
-  });
-
-  it("rows are at full opacity until the cycle starts, then one holds focus and the rest rest at 0.7", () => {
-    const { container } = render(<GraveyardSlide view={graveyard} />);
-    const inner = (): number[] => Array.from(container.querySelectorAll("li[data-row] > div")).map((e) => Number((e as HTMLElement).style.opacity));
-    expect(inner().every((o) => o === 1)).toBe(true);
-    const rowCount = d.tombstones.length;
-    const last = b.rowsStartMs + b.rowStepMs * (Math.min(rowCount, b.maxRows) - 1);
-    act(() => void vi.advanceTimersByTime(last + b.focusAfterLastMs));
-    expect(inner()).toEqual(inner().map((_, i) => (i === 0 ? 1 : SHARED.focusRestOpacity)));
-  });
-
-  it("settled: final hero, all rows at 1, no timers", () => {
+  it("shows the hero byte-equal to the view model's 'N of M'", () => {
     const { container } = render(
       <SettleProvider settled>
         <GraveyardSlide view={graveyard} />
       </SettleProvider>,
     );
-    expect(hero(container)).toBe(d.hero);
+    expect(d.hero).toMatch(/^\d+ of \d+$/);
+    expect(container.querySelector(".type-hero")?.textContent).toBe(d.hero);
     expect(vi.getTimerCount()).toBe(0);
-    act(() => void vi.advanceTimersByTime(20000));
-    expect(Array.from(container.querySelectorAll("li[data-row] > div")).every((e) => (e as HTMLElement).style.opacity === "1")).toBe(true);
   });
 
-  it("a settle tap during the count lands the final string and ends the cycle", () => {
-    const view = (signal: number): React.JSX.Element => (
-      <SettleProvider signal={signal}>
-        <GraveyardSlide view={graveyard} />
-      </SettleProvider>
-    );
-    const { container, rerender } = render(view(0));
-    act(() => void vi.advanceTimersByTime(900));
-    rerender(view(1));
-    expect(hero(container)).toBe(d.hero);
-    act(() => void vi.advanceTimersByTime(20000));
-    expect(Array.from(container.querySelectorAll("li[data-row] > div")).every((e) => (e as HTMLElement).style.opacity === "1")).toBe(true);
-  });
-
-  it("not active (wipe in): the hero shows final text and nothing runs", () => {
+  it("not active (wipe in): the hero slot holds the final text and nothing runs", () => {
     const { container } = render(
       <SettleProvider active={false}>
         <GraveyardSlide view={graveyard} />
       </SettleProvider>,
     );
-    expect(hero(container)).toBe(d.hero);
+    expect(container.querySelector(".type-hero")?.textContent).toBe(d.hero);
     expect(vi.getTimerCount()).toBe(0);
-  });
-
-  it("shows the final hero byte-equal after the count", () => {
-    const { container } = render(<GraveyardSlide view={graveyard} />);
-    act(() => void vi.advanceTimersByTime(COUNT_DURATION_MS + 50));
-    expect(hero(container)).toBe(d.hero);
   });
 });
 
 describe("WhatIfSlide choreography", () => {
-  const b = BEATS.whatIf;
-
+  // Rewritten for Wave B (direction section 8, screen 5): the beat clock stages the screen (900 ms beat, 1,800 ms
+  // reveal) instead of the old `BEATS.whatIf` data-m delays. The v3 behaviors live in what-if-v3.test.tsx.
   it("the figure is final in the DOM under the halves and never counts", () => {
     const { container } = render(<WhatIfSlide view={whatIf} />);
-    const figure = whatIf.data!.items[0]!;
-    const value = figure.kind === "missed" ? figure.leftOnTable : figure.saved;
-    expect(container.querySelector("[data-halves]")?.textContent).toContain(value!.replace(/^[+-]/, ""));
-    expect(container.querySelectorAll("[data-halves-panel]")).toHaveLength(2);
-    act(() => void vi.advanceTimersByTime(b.halvesOpenStartMs + 50));
-    expect(container.querySelector("[data-halves]")?.textContent).toContain(value!.replace(/^[+-]/, ""));
-    act(() => void vi.advanceTimersByTime(b.halvesMs));
-    expect(container.querySelectorAll("[data-halves-panel]")).toHaveLength(0);
-  });
-
-  it("stages caption, sentence, first row and the SOL label then rows from beats.ts", () => {
-    const { container } = render(<WhatIfSlide view={whatIf} />);
-    const delays = Array.from(container.querySelectorAll("[data-m=rise]")).map(delay);
-    expect(delays).toContain(b.captionStartMs);
-    expect(delays).toContain(b.sentenceStartMs);
-    expect(delays).toContain(b.firstRowStartMs);
-    expect(delays).toContain(b.solLabelStartMs);
-    expect(delays).toContain(b.solLabelStartMs + b.solRowStepMs);
-    expect(delays).toContain(b.solLabelStartMs + 3 * b.solRowStepMs);
+    const heroText = whatIf.hero?.text ?? whatIf.data!.sol!.differenceSigned;
+    expect(container.querySelector("[data-halves], .type-hero")?.textContent).toContain(heroText.replace(/^[+-]/, ""));
+    act(() => void vi.advanceTimersByTime(900));
+    expect(container.querySelector(".type-hero")?.textContent).toBe(heroText);
   });
 
   it("settled: no panels", () => {

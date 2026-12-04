@@ -105,30 +105,30 @@ describe("StoryShell", () => {
   });
 
   describe("end of the deck", () => {
-    it("offers Watch again and Try another wallet only on the last slide", () => {
+    it("offers Replay and Try another wallet only on the last slide", () => {
       render(<StoryShell slides={slides} />);
-      expect(screen.queryByRole("button", { name: "Watch again" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Replay" })).toBeNull();
       expect(screen.queryByRole("link", { name: "Try another wallet" })).toBeNull();
       fireEvent.keyDown(window, { key: "End" });
-      expect(screen.getAllByRole("button", { name: "Watch again" }).length).toBeGreaterThan(0);
+      expect(screen.getAllByRole("button", { name: "Replay" }).length).toBeGreaterThan(0);
       expect(screen.getByRole("link", { name: "Try another wallet" }).getAttribute("href")).toBe("/?focus=address");
     });
 
-    it("Watch again returns to the first slide", () => {
+    it("Replay returns to the first slide", () => {
       render(<StoryShell slides={slides} />);
       fireEvent.keyDown(window, { key: "End" });
-      fireEvent.click(screen.getAllByRole("button", { name: "Watch again" })[0] as HTMLElement);
+      fireEvent.click(screen.getAllByRole("button", { name: "Replay" })[0] as HTMLElement);
       expect(current()).toContain("body Intro");
       expect(screen.queryByRole("link", { name: "Try another wallet" })).toBeNull();
     });
 
-    it("ArrowRight on the last slide moves focus to Watch again instead of doing nothing, and does not loop", () => {
+    it("ArrowRight on the last slide moves focus to Replay instead of doing nothing, and does not loop", () => {
       render(<StoryShell slides={slides} />);
       fireEvent.keyDown(window, { key: "End" });
       fireEvent.keyDown(window, { key: "ArrowRight" });
       expect(current()).toContain("Biggest win");
       const focused = document.activeElement as HTMLElement;
-      expect(focused.textContent).toBe("Watch again");
+      expect(focused.textContent).toBe("Replay");
     });
 
     it("the desktop Next control is not a dead end on the last slide", () => {

@@ -7,8 +7,6 @@ import { IntroSlide } from "@/components/slides/IntroSlide";
 import { TotalsSlide } from "@/components/slides/TotalsSlide";
 import { TradesSlide } from "@/components/slides/TradesSlide";
 import { SettleProvider } from "@/components/stage/SettleProvider";
-import { BEATS } from "@/lib/motion";
-import { INTRO_TITLE } from "@/lib/slides/copy";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type SlideView } from "@/lib/slides/view-model";
 
@@ -64,30 +62,30 @@ describe("HeroNumber count", () => {
 });
 
 describe("early slides staging", () => {
-  it("stages the Totals caption and rows from beats.ts", () => {
+  it("stages the Totals receipt print: rows hidden until reveal, stepped 120 ms (direction section 8, screen 2)", () => {
     const { container } = render(<TotalsSlide view={view("totals")} />);
-    const b = BEATS.totals;
-    const delays = Array.from(container.querySelectorAll("[data-m]")).map((el) => (el as HTMLElement).style.getPropertyValue("--d"));
-    expect(delays).toContain(String(b.captionStartMs));
-    expect(delays).toContain(String(b.rowsStartMs));
-    expect(delays).toContain(String(b.rowsStartMs + b.rowStepMs));
+    expect(container.querySelector(".totals-receipt")?.getAttribute("data-print")).toBe("wait");
     expect(container.innerHTML).not.toContain("m-settle");
   });
-  it("counts only the best figure on Trades; the toughest arrives final, staged at 2,260", () => {
+  // Rewritten for wrapped-direction.md section 6 and 8 screen 3: the data-m staging by BEATS.trades is replaced by the
+  // beat clock and the slide-through (exit before enter); see trades-v3.test.tsx for the phase checks.
+  it("counts only the best figure on Trades; the toughest arrives final and slides in after the best exits", () => {
     const { container } = render(<TradesSlide view={view("trades")} />);
-    expect(figureText(container, 0)).toMatch(/\$0/);
-    const loss = figureText(container, 1);
-    expect(loss).not.toMatch(/^▼\$0(\.0K)?$/);
-    const staged = Array.from(container.querySelectorAll("[data-m]")).map((el) => (el as HTMLElement).style.getPropertyValue("--d"));
-    expect(staged).toContain(String(BEATS.trades.toughestFigureStartMs));
-    expect(staged).toContain(String(BEATS.trades.detailStartMs));
+    const heroes = Array.from(container.querySelectorAll<HTMLElement>("p.type-hero"));
+    expect(heroes).toHaveLength(2);
+    expect(heroes[0]!.style.opacity).toBe("0");
+    expect(heroes[1]!.textContent).not.toMatch(/^-\$0$/);
+    const toughest = container.querySelector<HTMLElement>("[data-panel='toughest']")!;
+    expect(toughest.style.transform).toBe("translateX(120%)");
+    expect(toughest.getAttribute("aria-hidden")).toBe("true");
   });
-  it("stages the Intro title with the rim, the rows 250 apart, then the teaser", () => {
+  // Rewritten for wrapped-direction.md section 6 and 8 screen 1: the data-m staging by BEATS.intro (rim title, rows, teaser)
+  // is replaced by the beat clock; see intro-v3.test.tsx for the phase checks.
+  it("shows the Intro tag line and display word at setup, with the hook and the hero hidden or landing by phase", () => {
     const { container } = render(<IntroSlide view={view("intro")} />);
-    expect(container.textContent).toContain(INTRO_TITLE);
-    const b = BEATS.intro;
-    const staged = Array.from(container.querySelectorAll("[data-m]")).map((el) => (el as HTMLElement).style.getPropertyValue("--d"));
-    for (const t of [b.titleStartMs, b.rowsStartMs, b.rowsStartMs + b.rowStepMs, b.teaserStartMs]) expect(staged).toContain(String(t));
+    expect(container.querySelector(".type-display-word")?.textContent).toBe(view("intro").setup);
+    expect(container.querySelector(".type-tag")?.textContent).toContain(view("intro").data?.shortAddress ?? "missing");
+    expect(container.querySelector<HTMLElement>(".type-hero")?.style.opacity).toBe("0");
   });
 });
 

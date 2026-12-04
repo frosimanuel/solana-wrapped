@@ -181,14 +181,14 @@ describe("StoryShell v2: seen set and Replay", () => {
     expect(probe("intro")).toBe("true|true|1");
   });
 
-  it("Watch again wipes up to slide 1 with a fresh seen set", () => {
+  it("Replay wipes up to slide 1 with a fresh seen set", () => {
     render(<StoryShell slides={slides} />);
     fireEvent.keyDown(window, { key: "ArrowRight" });
     fireEvent.keyDown(window, { key: "ArrowRight" });
     finishWipe();
     fireEvent.keyDown(window, { key: "End" });
     finishWipe();
-    fireEvent.click(screen.getAllByRole("button", { name: "Watch again" })[0] as HTMLElement);
+    fireEvent.click(screen.getAllByRole("button", { name: "Replay" })[0] as HTMLElement);
     const last = wipes[wipes.length - 1];
     expect(last?.options.dir).toBe("fwd");
     expect(screen.getByTestId("slide-body").textContent).toContain("heading intro");
@@ -272,7 +272,7 @@ describe("StoryShell v2: chrome", () => {
     expect(frame.contains(next)).toBe(false);
     fireEvent.keyDown(window, { key: "End" });
     finishWipe();
-    expect(screen.getByRole("button", { name: "Replay" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Replay" }).length).toBeGreaterThan(0);
   });
 
   // Rewritten for section 3: the tone follows the field. intro is ultraviolet (dark), card is lime (paper).

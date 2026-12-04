@@ -95,7 +95,7 @@ describe("ReportRunner", () => {
     render(<ReportRunner address={ADDRESS} />);
     await waitFor(() => expect(screen.getByTestId("slide-body")).toBeTruthy());
     fireEvent.keyDown(window, { key: "End" });
-    expect(screen.getByTestId("card-face-headline")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Your card" })).toBeTruthy();
     window.localStorage.clear();
   });
 

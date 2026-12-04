@@ -112,7 +112,7 @@ describe("Share row and end row beats", () => {
     const row = screen.getByTestId("end-actions");
     expect(row.style.getPropertyValue("--d")).toBe(String(BEATS.card.endRowStartMs));
     expect(row.style.getPropertyValue("--dur")).toBe(`${BEATS.card.endRowFadeMs}ms`);
-    expect(screen.getByRole("button", { name: "Watch again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Replay" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Try another wallet" }).getAttribute("href")).toBe("/?focus=address");
   });
 

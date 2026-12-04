@@ -65,7 +65,7 @@ afterEach(cleanup);
 describe("StoryShell wipe themes (m7)", () => {
   it("replay from the night graveyard: the outgoing layer keeps the dark theme while the first screen is paper", () => {
     render(<StoryShell slides={slides} initialIndex={2} />);
-    fireEvent.click(screen.getByRole("button", { name: "Watch again" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Replay" })[0] as HTMLElement);
     expect(wipes).toHaveLength(1);
     expect(screen.getByTestId("slide-body-out").textContent).toContain("share graveyard");
     expect(themeOf("slide-body-out")).toBe("dark");
