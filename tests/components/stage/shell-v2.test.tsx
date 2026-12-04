@@ -5,6 +5,7 @@ import { useScreenActive, useSettled, useSettleSignal } from "@/components/stage
 import { StoryShell, type StorySlide } from "@/components/slides/StoryShell";
 import type { RunContext } from "@/lib/motion/transitions/types";
 import { SHARED } from "@/lib/motion/beats";
+import { FIELDS, type FieldName } from "@/lib/design/fields";
 
 /** A started transition, as the mocked `runTransition` saw it. `options` keeps the old wipe vocabulary the assertions use. */
 const wipes: { options: { dir: "fwd" | "back"; durationMs: number; onDone: () => void }; finish: ReturnType<typeof vi.fn>; cancel: ReturnType<typeof vi.fn> }[] = [];
@@ -281,12 +282,15 @@ describe("StoryShell v2: chrome", () => {
     expect(screen.getAllByRole("button", { name: "Replay" }).length).toBeGreaterThan(0);
   });
 
-  // Rewritten for section 3: the tone follows the field. intro is ultraviolet (dark), card is lime (paper).
+  // Rewritten for section 3: the tone follows the field. Read from FIELDS so a palette change (D-059 made every set dark)
+  // cannot make this assertion stale: the tone is the incoming screen's `dark` flag, flipped at the start of the flood.
   it("the stage tone follows the incoming screen's field at the start of the flood", () => {
+    const toneOf = (field: FieldName): string => (FIELDS[field].dark ? "ink" : "paper");
     render(<StoryShell slides={slides} />);
-    expect(screen.getByTestId("stage-root").getAttribute("data-tone")).toBe("ink");
+    const root = screen.getByTestId("stage-root");
+    expect(root.getAttribute("data-tone")).toBe(toneOf(root.getAttribute("data-field") as FieldName));
     fireEvent.keyDown(window, { key: "End" });
-    expect(screen.getByTestId("stage-root").getAttribute("data-tone")).toBe("paper");
+    expect(root.getAttribute("data-tone")).toBe(toneOf(root.getAttribute("data-field") as FieldName));
   });
 });
 

@@ -76,7 +76,9 @@ export function Deck({ model, getJobId, cardModel = null }: DeckProps): React.JS
       children: renderSlide(view, banners.sharingOff, banners, cardModel),
     };
   });
-  const shell = <StoryShell slides={slides} />;
+  const personaView = model.slides.find((view) => view.key === "persona");
+  const archetypeWhy = personaView !== undefined && personaView.key === "persona" ? personaView.data?.why : undefined;
+  const shell = <StoryShell slides={slides} archetypeWhy={archetypeWhy} profitLabels={model.profitLabels} />;
   if (getJobId === undefined) return shell;
   return <ShareProvider value={getJobId}>{shell}</ShareProvider>;
 }

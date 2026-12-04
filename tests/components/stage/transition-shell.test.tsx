@@ -149,3 +149,12 @@ describe("StoryShell art preload hook-up", () => {
     expect(artSpy).toHaveBeenCalledWith("intro", ["totals"], true);
   });
 });
+
+describe("StoryShell Method drawer extras", () => {
+  it("passes archetypeWhy and profitLabels through to the drawer", () => {
+    const profitLabels = { realized: { label: "Realized", meaning: "locked-in meaning" } } as never;
+    render(<StoryShell slides={slides} archetypeWhy="Because you sold early." profitLabels={profitLabels} />);
+    fireEvent.click(screen.getByRole("button", { name: "How we computed this" }));
+    expect(screen.getByText("Because you sold early.")).toBeTruthy();
+  });
+});

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EndRow } from "@/components/slides/EndRow";
-import { ProvenanceDrawer } from "@/components/slides/ProvenanceDrawer";
+import { ProvenanceDrawer, type ProvenanceDrawerProps } from "@/components/slides/ProvenanceDrawer";
 import { useGetJobId } from "@/components/slides/share-context";
 import { CloseLink, FooterBand, PausedTag, SegmentBar, SharePill } from "@/components/stage/Chrome";
 import { fieldFor } from "@/components/stage/field";
@@ -43,6 +43,10 @@ export interface StoryShellProps {
   readonly slides: readonly StorySlide[];
   readonly initialIndex?: number;
   readonly onIndexChange?: (index: number) => void;
+  /** Why the archetype was picked, from the view model; shown in the Method drawer. */
+  readonly archetypeWhy?: string;
+  /** The three named profit figures, from the view model; shown in the Method drawer. */
+  readonly profitLabels?: ProvenanceDrawerProps["profitLabels"];
 }
 
 const SWIPE_DISTANCE_PX = 48;
@@ -96,7 +100,7 @@ function themeClass(field: FieldName): "dark" | "paper" {
 const navWord =
   "text-label font-semibold tracking-[0.08em] uppercase underline-offset-4 hover:underline disabled:text-text-2 disabled:no-underline disabled:opacity-40";
 
-export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShellProps): React.JSX.Element {
+export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeWhy, profitLabels }: StoryShellProps): React.JSX.Element {
   const [index, setIndex] = useState(Math.min(Math.max(initialIndex, 0), slides.length - 1));
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [outgoing, setOutgoing] = useState<Outgoing | null>(null);
@@ -547,6 +551,8 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
         onOpenChange={setDrawerOpen}
         motion={{ state: motionState, onToggle: motion.toggle }}
         extra={extra}
+        archetypeWhy={archetypeWhy}
+        profitLabels={profitLabels}
       />
     </Stage>
   );
