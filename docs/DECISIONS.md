@@ -997,6 +997,42 @@ display size on a demo wallet a judge will open, and a share card should never p
 Rejected: dropping the token (it changes the results), showing the token name instead (it can carry the same word),
 dropping 28K7 as a demo wallet (real users would still hit it).
 
+## D-062 · 2026-12-04 · Every mint shown on screen carries a real name (orchestrator)
+1. A displayed token never shows a truncated mint as its name when a name exists. Today the bake names only the ~12
+   mints in its lookup set, so FKey shows `353b…pump` as its last swap and three top tokens, 28K7 two top tokens, and
+   HfzG's top holding shows `1111…1111` (native SOL).
+2. Names come from CoinGecko where the call is already made (the OHLCV response carries the token meta). The remaining
+   displayed mints get one Helius DAS `getAssetBatch` call. Native SOL and wSOL map to `SOL` with no call.
+3. The baked fixtures get their names through a names-only pass over the same client code (no re-bake, figures
+   untouched), with the calls added to each `.meta.json`.
+
+Why: a judge reads a top-tokens list with mint fragments in it as broken. Per mint, CoinGecko costs one call each on
+Analyst (`tokens/multi` is Enterprise-only); Helius names them all in one call. `docs/research/why-both.md` gets the row.
+
+Rejected: raising `SYMBOL_LOOKUP_CAP` (one CoinGecko call per name, and it still leaves a cap), a full re-bake (the
+wallets have traded since, so every figure and test would move again).
+
+## D-063 · 2026-12-04 · The quiz skips a question whose answer is a tie (orchestrator)
+When the top tokens tie on swap count, "which token did you trade most?" has two right answers, so Q2 is skipped and the
+quiz moves on. A tie-broken clone keeps the kind-order test; the real FKey data (a 3-swap tie) keeps the skip test.
+
+## D-064 · 2026-12-04 · Generated motion objects, made with Google's models through a pipeline in the repo (cube)
+1. The reference animation is one glossy 3D object per screen in a heat-map iridescent finish that rises out of a
+   blurred glow, transforms into a second object and settles in a halo while the glow pulls back to the edges.
+2. Google's models make every generated asset: a Gemini image model for the object stills, Veo for the motion (image to
+   video, first and last frame for the transforms). This replaces Codex as the generator in D-054. D-054's other points
+   stand: no SVG art, iterate in loops, show options. Higgsfield stays out.
+3. The palette is ours, not the reference's: hot coral, pink, magenta, violet, electric blue, amber highlights. The
+   reference's green and teal rims are dropped (D-052, D-059); the no-green hue check runs on every frame.
+4. The pipeline lives in `scripts/motion/` with a manifest of every prompt, model, seed, cost and output. Clips ship
+   from `public/motion/` as small muted inline video with a still poster; reduced motion gets the poster.
+5. Layout on an object screen: headline above, the object in the middle, the body below. The middle is calm except for
+   the object.
+6. The key is `GEMINI_API_KEY` from the shell. It is used only by the pipeline, never at runtime, never on Vercel, sent
+   as a header and never in a URL, and never printed.
+
+Why: cube, Dec 4: "use Google to generate everything", with a whole workflow, after pointing at the clip.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

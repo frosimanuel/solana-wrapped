@@ -188,7 +188,9 @@ Ready when: README, video and deck are frozen (Dec 12). Draft in `docs/plans/sub
 
 ## Tooling
 Ready when: any interactive session.
-- [ ] **Run `codex login` (blocks D-054 art generation).** The stored Codex session is stale: `codex exec` fails with
+- [ ] **Optional now: `codex login`.** D-064 (Dec 4, 18:02 UTC) moved generation to Google's models, so this no longer
+      blocks the art.
+      Old note: The stored Codex session is stale: `codex exec` fails with
       "Failed to refresh token" then HTTP 401, although `codex login status` says logged in. Re-tested 16:50 and 17:57 UTC Dec 4. The three art option
       lanes stopped with placeholder art only, so the option pick waits on this.
       A fresh login unblocks gpt-image generation for the three art options.

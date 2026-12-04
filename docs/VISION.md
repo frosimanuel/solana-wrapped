@@ -379,3 +379,20 @@ Read as: the look we built drifted from the 2026 edition the article shows. That
 
 Our structure (layouts, type steps, chrome, the transition kernel, the deck and its beats) stays. The base layer and the
 art change. D-059 records this.
+
+### 2026-12-04 (~18:02 UTC) — These animations; use Google to generate everything, with a whole workflow
+> https://images.fastcompany.com/image/upload/q_auto,c_fit,f_mp4/wp-cms-2/2026/12/g-2-91650768-spotify-wrapped.gif
+>
+> Podes ver ese gif? fijate ese tipo de animaciones quiero que tengamos usa google para generar todo lo necesario y
+> todo un workflow para armarlo
+
+("Can you see that gif? Look at that kind of animation, I want us to have it. Use Google to generate everything needed,
+and a whole workflow to build it.")
+
+Read as: the clip (8 s, the article's g-2) shows one glossy 3D object in a heat-map iridescent finish (hot pink, coral,
+red, violet, blue rims) rising out of a blurred violet glow on the dark base. It grows, its lid lifts, it turns into a
+second object (a heart box opens into cherries), the first object falls away and the second settles in a halo while the
+glow pulls back to the screen edges. One object per screen, centred, with the headline above it and the body below.
+"Use Google" means Google's generation models (Gemini image for stills, Veo for the motion), and it replaces Codex as
+the generator. "A whole workflow" means a repeatable pipeline in the repo (prompts, generation, post-processing,
+checks, the component that plays the clip), not one-off files. D-064 records this.

@@ -5,6 +5,19 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 4, ~18:15 UTC: cube asked for the clip's object animations, made with Google (D-064). Local only.**
+- cube pointed at the article's g-2 clip: one glossy heat-map iridescent 3D object rises out of a violet glow,
+  opens or transforms into a second object, and settles in a halo. Generation moves from Codex to Google's models
+  (a Gemini image model for stills, Veo for motion), through a pipeline in `scripts/motion/`.
+- Running: MO (the pipeline plus a pilot: gift box opens into a coin for the Intro, coin into tombstone for the
+  Graveyard, the `MotionObject` component, `/dev/motion`; estimated spend cap US$12), MS (`docs/design/motion-objects.md`:
+  one object and transform per screen, persona variants, prompts, clip count), NG (D-061 ticker guard, D-062 real names
+  for every displayed mint through one Helius batch call, D-063 quiz tie).
+- SY finished: the cap bug is fixed (`6c081e9`), the four wallets re-baked at 201 of 240 CoinGecko calls (ledger checked
+  against each `.meta.json`), and nine tests were handled under D-060 (`d255607`, `756943c`, no weakened assertions
+  found). Its gates: typecheck exit 0, vitest 3890 passed, 2 expected fails, exit 0 (`/Users/cube/casa/solana-wrapped`,
+  `main`). Still truncated after it: FKey 4 displayed mints, 28K7 2, HfzG 1 (native SOL), which is NG's D-062.
+
 **Dec 4, ~18:10 UTC: aura base verified, three lanes on it, D-061. Local only, nothing pushed.**
 - U2 `0be013f` landed the D-059 aura base (dark warm base, grain, edge aura plates in `public/aura/`, cream ink, coral
   accents, `/dev/aura`). The orchestrator reverted one thing: U2 had narrowed the no-green test to hue 75-165 and
