@@ -1,0 +1,144 @@
+// @vitest-environment jsdom
+import { act, cleanup, render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import wallet28Json from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
+import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
+import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
+import { SettleProvider, type SettleProviderProps } from "@/components/stage/SettleProvider";
+import { WrappedHero } from "@/components/slides/WrappedHero";
+import { reportSchema } from "@/lib/report/types";
+import { toSlideViewModel, type Hero } from "@/lib/slides/view-model";
+
+const REVEAL_MS = 1800;
+
+function heroesOf(json: unknown): Hero[] {
+  return toSlideViewModel(reportSchema.parse(json)).slides.flatMap((s) => ("hero" in s && s.hero ? [s.hero as Hero] : []));
+}
+const ALL = [wallet28Json, mihaoJson, fkeyJson].flatMap(heroesOf);
+const COUNTED = ALL.filter((h) => h.countTo !== null);
+
+const countHero: Hero = { text: "$1,284", chars: 6, countTo: 1284, format: { kind: "money" }, tag: "made this year", unit: "total" };
+const fixedHero: Hero = { text: "WIF", chars: 3, countTo: null, format: { kind: "fixed" }, tag: "your best call" };
+
+function mount(hero: Hero, state: Partial<Omit<SettleProviderProps, "children">> = {}, showTag?: boolean) {
+  return render(
+    <SettleProvider {...state}>
+      <WrappedHero hero={hero} showTag={showTag} />
+    </SettleProvider>,
+  );
+}
+function number(c: HTMLElement): HTMLElement {
+  const el = c.querySelector<HTMLElement>(".type-hero");
+  if (el === null) throw new Error("no .type-hero");
+  return el;
+}
+function advance(ms: number): void {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe("WrappedHero", () => {
+  it("has non-null heroes in the fixtures to drive", () => {
+    expect(COUNTED.length).toBeGreaterThan(3);
+  });
+
+  it("lands byte-equal on hero.text for every counting hero in the three fixtures", () => {
+    for (const hero of COUNTED) {
+      const { container, unmount } = mount(hero);
+      advance(REVEAL_MS + 400);
+      const mid = number(container).textContent;
+      expect(number(container).style.opacity).toBe("1");
+      advance(5000);
+      expect(number(container).textContent).toBe(hero.text);
+      expect(mid).not.toBeNull();
+      unmount();
+    }
+  });
+
+  it("counts through other values on the way to the final text", () => {
+    const { container } = mount(countHero);
+    advance(REVEAL_MS + 600);
+    expect(number(container).textContent).not.toBe(countHero.text);
+    advance(5000);
+    expect(number(container).textContent).toBe(countHero.text);
+  });
+
+  it("shows a countTo-null hero final at reveal, with no count", () => {
+    const { container } = mount(fixedHero);
+    expect(number(container).textContent).toBe("WIF");
+    advance(REVEAL_MS + 50);
+    expect(number(container).textContent).toBe("WIF");
+    expect(number(container).style.opacity).toBe("1");
+  });
+
+  it("mounts settled with the final text, visible, and leaves no timers", () => {
+    const { container } = mount(countHero, { settled: true });
+    expect(number(container).textContent).toBe(countHero.text);
+    expect(number(container).style.opacity).toBe("1");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("keeps the final text in the DOM but hidden during setup and beat", () => {
+    const { container } = mount(countHero);
+    expect(number(container).textContent).toBe(countHero.text);
+    expect(number(container).style.opacity).toBe("0");
+    advance(1000);
+    expect(number(container).textContent).toBe(countHero.text);
+    expect(number(container).style.opacity).toBe("0");
+  });
+
+  it("stays hidden, final and idle while the screen is not active", () => {
+    const { container } = mount(countHero, { active: false });
+    advance(10000);
+    expect(number(container).textContent).toBe(countHero.text);
+    expect(number(container).style.opacity).toBe("0");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("sets --hero-chars from hero.chars and wraps the number in an inline-size container", () => {
+    const { container } = mount(countHero);
+    expect(number(container).style.getPropertyValue("--hero-chars")).toBe("6");
+    expect((container.firstElementChild as HTMLElement).style.containerType).toBe("inline-size");
+  });
+
+  it("exposes hero.text, unit and tag once to screen readers and hides the animated span", () => {
+    const { container } = mount(countHero, { settled: true });
+    const sr = container.querySelector(".sr-only");
+    expect(sr?.textContent).toBe("$1,284 total made this year");
+    expect(number(container).closest("[aria-hidden='true']")).not.toBeNull();
+    const visibleToAt = Array.from(container.querySelectorAll("*")).filter((el) => el.textContent?.includes("$1,284") && el.closest("[aria-hidden='true']") === null);
+    expect(visibleToAt.every((el) => el.closest(".sr-only") !== null || el.contains(sr))).toBe(true);
+  });
+
+  it("omits the tag when showTag is false", () => {
+    const { container } = mount(countHero, { settled: true }, false);
+    expect(container.querySelector(".type-tag")).toBeNull();
+    expect(container.querySelector(".sr-only")?.textContent).toBe("$1,284 total");
+  });
+
+  it("uses only CSS variables for color", () => {
+    const { container } = mount(countHero, { settled: true });
+    expect(container.innerHTML).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+  });
+
+  it("mounts final under reduced motion (OS query)", () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as typeof window.matchMedia;
+    try {
+      const { container } = mount(countHero);
+      advance(REVEAL_MS + 300);
+      expect(number(container).textContent).toBe(countHero.text);
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+});

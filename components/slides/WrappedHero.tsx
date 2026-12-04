@@ -1,0 +1,62 @@
+"use client";
+
+import { useBeat } from "@/components/stage/use-beat";
+import { useCountTo } from "@/lib/motion/use-count-to";
+import { heroFormatter, type Hero } from "@/lib/slides/view-model";
+import { cn } from "@/lib/utils";
+
+export interface WrappedHeroProps {
+  readonly hero: Hero;
+  /** The small caption under the number. Default true. */
+  readonly showTag?: boolean;
+  readonly className?: string;
+}
+
+const LAND_MS = 200;
+
+/**
+ * The big number of a Wrapped screen (direction section 4 and 6). The final text is always in the DOM, so the width is
+ * reserved: hidden through setup and beat, it lands at reveal (opacity and a small rise, nothing else) and counts from
+ * zero when `countTo` is set. Settled (tap, seen screen, reduced motion) and inactive screens never count.
+ * Reduced motion arrives as `settled` from the shell; the count hook also reads the OS query as a second guard.
+ * Screen readers get one string (number, unit, tag); the animated span is aria-hidden so they never hear the count.
+ * The unit uses `.type-headline` so it reads as part of the number, not as a caption.
+ */
+export function WrappedHero({ hero, showTag = true, className }: WrappedHeroProps): React.JSX.Element {
+  const { phase, settled, active } = useBeat();
+  const counts = hero.countTo !== null;
+  const atReveal = phase === "reveal";
+  const counting = counts && active && atReveal;
+  const count = useCountTo({ target: hero.countTo ?? 0, format: heroFormatter(hero), active: counting });
+  const showsCount = counting && !settled && count.phase === "counting";
+  const text = showsCount ? count.text : hero.text;
+  const visible = settled || atReveal;
+  const lands: React.CSSProperties = {
+    opacity: visible ? 1 : 0,
+    transform: visible ? "translateY(0)" : "translateY(0.06em)",
+    transition: settled ? "none" : `opacity ${LAND_MS}ms ease-out, transform ${LAND_MS}ms ease-out`,
+    color: "var(--ink)",
+  };
+  const numberStyle = { ...lands, "--hero-chars": hero.chars } as React.CSSProperties;
+  const spoken = [hero.text, hero.unit, showTag ? hero.tag : undefined].filter((part) => part !== undefined).join(" ");
+  return (
+    <div className={cn(className)} style={{ containerType: "inline-size" }}>
+      <div aria-hidden="true">
+        <p className="type-hero tabular-nums" style={numberStyle}>
+          {text}
+        </p>
+        {hero.unit === undefined ? null : (
+          <p className="type-headline mt-1" style={lands}>
+            {hero.unit}
+          </p>
+        )}
+        {showTag ? (
+          <p className="type-tag mt-2" style={lands}>
+            {hero.tag}
+          </p>
+        ) : null}
+      </div>
+      <span className="sr-only">{spoken}</span>
+    </div>
+  );
+}
