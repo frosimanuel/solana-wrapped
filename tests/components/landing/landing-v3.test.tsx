@@ -38,15 +38,21 @@ describe("Landing on the night field (direction section 8, Landing)", () => {
     expect(css).not.toMatch(/overshoot|bounce|blur\(/);
   });
 
-  it("draws the comet behind, the ring stack in lilac, and a scribble under year, all decorative", () => {
+  it("draws the comet behind, the ring stack and a scribble under year as raster art, all decorative", () => {
     const { container } = render(<Landing />);
     const comet = container.querySelector("[data-slot=landing-comet]");
     const rings = container.querySelector("[data-slot=landing-rings]");
-    expect(comet?.querySelector("svg")).not.toBeNull();
+    // D-054: the kit shapes are raster <img>, not SVG markup.
+    expect(comet?.querySelector('img[src^="/art/kit/"]')).not.toBeNull();
+    expect(comet?.querySelector("svg")).toBeNull();
     expect(comet?.getAttribute("aria-hidden")).toBe("true");
-    const strokes = Array.from(rings?.querySelectorAll("circle") ?? []).map((c) => c.getAttribute("stroke"));
-    expect(strokes).toContain("var(--accent)");
-    expect(container.querySelector("h1 .kit-scribble")).not.toBeNull();
+    const ringImg = rings?.querySelector('img[src^="/art/kit/"]');
+    expect(ringImg).not.toBeNull();
+    expect(Number(ringImg?.getAttribute("data-count"))).toBeGreaterThanOrEqual(3);
+    expect(rings?.querySelector("svg")).toBeNull();
+    const scribble = container.querySelector('h1 img.kit-scribble[src^="/art/kit/"]');
+    expect(scribble).not.toBeNull();
+    expect(scribble?.getAttribute("aria-hidden")).toBe("true");
     expect(container.querySelector("h1")?.textContent).toBe("Your Solana year");
   });
 

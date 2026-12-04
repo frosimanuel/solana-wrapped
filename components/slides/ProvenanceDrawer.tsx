@@ -1,7 +1,8 @@
 "use client";
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import type { PROFIT_LABELS } from "@/lib/slides/copy";
+import { METHOD_BEATS } from "@/components/slides/method-beats";
+import { SOL_PROVENANCE_LINE, type PROFIT_LABELS } from "@/lib/slides/copy";
 import type { ProvenanceView } from "@/lib/slides/view-model";
 
 export interface ProvenanceDrawerProps {
@@ -76,6 +77,26 @@ export function ProvenanceDrawer({ title, source, provenance, open, onOpenChange
             </ul>
           </div>
         )}
+        <div data-testid="drawer-method-beats" className="flex flex-col gap-2">
+          <p className="text-label font-semibold tracking-[0.08em] uppercase">How the rest of the story is made</p>
+          <p className="text-meta text-text-2">{SOL_PROVENANCE_LINE}</p>
+          <ul className="flex flex-col border-b border-line">
+            {METHOD_BEATS.map((beat) => (
+              <li key={beat.id} className="flex flex-col gap-1 border-t border-line py-3 text-meta">
+                <p className="font-semibold">{beat.name}</p>
+                {beat.entries.map((entry) => (
+                  <div key={`${entry.source}:${entry.endpoint}`} className="flex flex-col gap-1">
+                    <p className="break-all text-text-2">
+                      {entry.source === "coingecko" ? "CoinGecko" : "Helius"}: {entry.endpoint}
+                    </p>
+                    {entry.method ? <p>{entry.method}</p> : null}
+                    {entry.window ? <p className="text-text-2">{entry.window}</p> : null}
+                  </div>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </div>
         {motion === undefined ? null : (
           <button
             type="button"

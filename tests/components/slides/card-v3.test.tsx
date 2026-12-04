@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
 import { CardSlide } from "@/components/slides/CardSlide";
 import { EndRow } from "@/components/slides/EndRow";
+import { METHOD_BEATS } from "@/components/slides/method-beats";
 import { ProvenanceDrawer } from "@/components/slides/ProvenanceDrawer";
 import { SettleContext, DEFAULT_SETTLE_STATE } from "@/components/stage/use-settle";
 import { reportSchema } from "@/lib/report/types";
@@ -118,5 +119,29 @@ describe("Method drawer, card screen", () => {
     render(<ProvenanceDrawer title="x" provenance={view.provenance} open onOpenChange={() => {}} />);
     expect(screen.queryByTestId("drawer-archetype-why")).toBeNull();
     expect(screen.queryByTestId("drawer-profit-labels")).toBeNull();
+  });
+});
+
+describe("Method drawer, Wave C beat provenance", () => {
+  it("lists every new beat with its endpoint, window and method", () => {
+    render(<ProvenanceDrawer title="x" provenance={view.provenance} open onOpenChange={() => {}} />);
+    const section = screen.getByTestId("drawer-method-beats");
+    const ids = ["rhythm", "held", "busiest", "sells", "solyear", "solmoments", "ticker", "dead", "token-facts"];
+    expect(METHOD_BEATS.map((beat) => beat.id)).toEqual(ids);
+    for (const beat of METHOD_BEATS) {
+      expect(section.textContent).toContain(beat.name);
+      for (const entry of beat.entries) {
+        expect(section.textContent).toContain(entry.endpoint);
+        expect(section.textContent).toContain(entry.method ?? "");
+      }
+    }
+  });
+
+  it("labels the SOL year as SOL's own price and carries the D-018 provenance line there", () => {
+    render(<ProvenanceDrawer title="x" provenance={view.provenance} open onOpenChange={() => {}} />);
+    const text = screen.getByTestId("drawer-method-beats").textContent ?? "";
+    expect(text).toContain("SOL's price, not your chart");
+    expect(text).toContain("coins/solana/market_chart/range");
+    expect(text).toContain("Jan 1");
   });
 });

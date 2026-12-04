@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SHARING_OFF_NOTICE } from "@/lib/slides/copy";
+import { SharingOffNotice } from "@/components/slides/states";
 import { useGetJobId, type GetJobId } from "@/components/slides/share-context";
 
 export const BUTTON_CLASS =
@@ -45,11 +45,7 @@ export function ShareActions({ getJobId, fetchImpl, clipboard, origin, initially
   }, [hasAnswer]);
 
   if (phase.kind === "off") {
-    return (
-      <p role="note" className="type-body border-t-2 border-[color:var(--ink)] pt-2">
-        {SHARING_OFF_NOTICE}
-      </p>
-    );
+    return <SharingOffNotice className="type-body border-t-2 border-[color:var(--ink)] pt-2" />;
   }
   if (resolveJobId === null) return null;
 

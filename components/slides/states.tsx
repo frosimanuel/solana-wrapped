@@ -268,16 +268,17 @@ export function EmptyState({ text }: { readonly text: string }): React.JSX.Eleme
   return <p className="text-body text-text-2">{text}</p>;
 }
 
-function Notice({ children }: { readonly children: React.ReactNode }): React.JSX.Element {
+function Notice({ children, className = "border-t border-line pt-2 text-meta text-text-2" }: { readonly children: React.ReactNode; readonly className?: string }): React.JSX.Element {
   return (
-    <p role="note" className="border-t border-line pt-2 text-meta text-text-2">
+    <p role="note" className={className}>
       {children}
     </p>
   );
 }
 
-export function SharingOffNotice(): React.JSX.Element {
-  return <Notice>{SHARING_OFF_NOTICE}</Notice>;
+/** The one sharing-off notice. The card passes its own ink-on-field className; the default is the quiet note style. */
+export function SharingOffNotice({ className }: { readonly className?: string }): React.JSX.Element {
+  return <Notice className={className}>{SHARING_OFF_NOTICE}</Notice>;
 }
 
 export function PartialNotice({ count }: { readonly count: number }): React.JSX.Element {
