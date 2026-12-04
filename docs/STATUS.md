@@ -5,8 +5,14 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Dec 4, ~19:45 UTC: S1, S2 and the address-case fix landed; the card on screen and the share PNG now say the same thing.
-Local only (production still runs Wave A `dc79555`). Next: one full gate, then the push.**
+**Dec 4, ~20:05 UTC: LIVE. Wave C is on production at `60a5f3a` (was Wave A `dc79555`).** Gate from
+`/Users/cube/casa/solana-wrapped` on main at `60a5f3a`: typecheck exit 0; vitest 257 files, 4308 passed, 2 expected fail,
+exit 0; lint 0 errors (5 unused-variable warnings, all there before); `next build` exit 0. Under `next start`: `/` and the
+four baked `/w/` pages 200 with no placeholder, `/dev/art` 404, the Share button shows on the real `/w/` card. After the
+push: Vercel Ready, `BASE_URL=… pnpm smoke:prod` 10/10, `scripts/check-prod-honesty.sh` 0 failed, production's preview
+image is byte-identical to the local build. Next: the generators, both still waiting on cube (WAITING-ON-CUBE, top three).
+
+**Dec 4, ~19:45 UTC: S1, S2 and the address-case fix landed; the card on screen and the share PNG now say the same thing.**
 - **S1** `42fa979`: the share PNG and the landing preview draw nothing (no comet, no shape; cream face, dark ink, Anton
   title; the preview is type on night with a pastel headline). `lib/card/comet.ts` deleted. HfzG's third fact no longer
   repeats "11 trades" (active days instead). Checked by me: contact sheet and 11 files 101 tests, exit 0.
