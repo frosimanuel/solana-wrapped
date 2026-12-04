@@ -5,6 +5,30 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 4, ~16:15 UTC: Wave A live at `dc79555`; Wave B (eight screen lanes plus B9, the backdrop) launched.**
+- Gates at `dc79555` (archive of the sha, branch main):
+  - tsc 0;
+  - vitest 0, with 158 files, 1,692 passed and 2 expected failures (was 148 files and 1,496);
+  - eslint 0, after one fix to the beat clock (`dc79555`);
+  - no test file lost cases (static per-file count against `727856f`).
+- Production:
+  - Vercel Ready;
+  - `check-prod-honesty.sh` 17 PASS;
+  - `smoke:prod` 10/10.
+- Orchestrator screenshots at 375x812 and 1280x800:
+  - the fields, segment bar, footer band with logo, share pill and kit render as specified;
+  - the screens inside are still the old layouts (Wave B replaces them).
+- Candle flood confirmed by a DOM probe: 14 candles in the next field rise from below, cover by about 300 ms, and are
+  gone by 420 ms.
+- Decisions: D-050, D-051 (moving grainy backdrop from gpt-image forms, cube input 16:10 UTC).
+- Brief: `docs/plans/wave-b.md`.
+- The shared `next dev` on 3100 runs detached (PID in the scratchpad); it is killed after the wave.
+- Open for Wave C:
+  - the client JS delta against the 8 KB budget is not measured yet;
+  - footer band edge on night;
+  - the More cue during exit;
+  - dark Prev/Next on night at 1280.
+
 **Dec 4, ~16:30 UTC: Wave A running, local only.**
 - The field palette contract is `lib/design/fields.ts` (`c707d43`). Every lane builds against it.
 - Four lanes run in parallel in the main checkout:

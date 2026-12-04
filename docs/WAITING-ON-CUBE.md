@@ -113,6 +113,9 @@ Ready when: the six-slide deck is on production (slide-model-7 plus the deck vis
     Default: keep.
   - **Setup lines** before each reveal ("First, the receipt.", "One sale, looked at again."). Default: keep; the
     copy lane may refine.
+  - **Intro hero** (lane A4, D-050): the first big number is the multiple or drop behind a missed or dodged sale
+    when the wallet has one ("12x" for 5FZf), else the trade count. Default: keep. The other choice is always the
+    trade count, which repeats the next screen's number.
 - [ ] **Taste calls from the v2 screenshot loop** (`docs/design/v2-exit.md`, "Items for cube's eye"). Defaults apply
       unless you say otherwise. Moot with D-047: the side bands at 1280 (the field fills the viewport), the still
       Loading frame (it gets ring motion), and the 40 px desktop landing headline (new landing). The rest stand:

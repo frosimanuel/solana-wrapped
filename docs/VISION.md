@@ -279,3 +279,21 @@ is; a thin wallet still gets a full-strength screen. Unchanged: never write "Spo
 Spotify logo, typeface, artwork, photos or exact layouts are copied (the genre is studied, the expression is ours);
 reference media stays in the scratchpad. The D-041 visual sign-off of `deb8651` is answered "not yet"; the video still
 waits. D-046 records this.
+
+### 2026-12-04 (16:10 UTC) — More movement in the backgrounds; generated images; the grain
+> dale un poco mas de movimiento a los fondos genera las imagenes podes usar codex por acá adentro mismo para generalas
+> con gpt image que quedan mejor para darle mas movimiento ese granulado que usa spotify creo que se ve muy lindo
+
+Translation: "Give the backgrounds a bit more movement. Generate the images; you can use Codex right here to generate
+them with gpt-image, they come out better, to give more movement. That grain the music-streaming Wrapped uses looks
+very nice, I think."
+
+Read as: the flat fields with a faint static grain are not enough. The Backdrop gets moving, grainy forms and a
+stronger grain that moves. The source imagery is generated with gpt-image through the Codex CLI on this machine
+(cube authorized that use). Unchanged: the field palette and its contrast pairs, reduced motion, the hold-to-pause,
+no copied artwork from the reference, and "Spotify" never appears in prompts, copy or the README. D-051 records this.
+
+### 2026-12-04 (16:15 UTC) — Use subagents to go faster
+> usa subagentes para ir mas rapido
+
+Translation: "Use subagents to go faster." Read as: launch Wave B and the backdrop lane now, in parallel.

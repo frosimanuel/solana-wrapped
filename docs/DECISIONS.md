@@ -749,6 +749,43 @@ WAITING-ON-CUBE; the defaults apply until cube answers.
 **Why.** wv3 section 7: the genre's strongest share device is a named persona, and ours can be built honestly from
 fields the report already holds.
 
+## D-050 · 2026-12-04 · Wave A as built: four contract calls made at the gate
+**Decision.**
+1. **Cutouts on dark fields.** Night and ultraviolet get an `onAccent` value: the field color itself, cut out of the
+   accent slab (9.32 and 8.20 to 1). Section 3 of the direction file had no text-on-accent value for dark fields;
+   without one, a token on a lime slab had no legal text color.
+2. **`--receipt-paper`** names the cream (`#FFF3C4`). `--paper` stays the old look's variable until Wave C removes
+   it, so Wave A could not break the old screens still on main.
+3. **One shared big number.** `components/slides/WrappedHero.tsx` does the count, the hidden-until-reveal slot and
+   the settle for every screen. Five screen lanes would otherwise write five counters. A clock that reaches the
+   settled phase keeps the hero shown and lets its count finish; only a tap or reduced motion jumps to the end.
+4. **Shared old test files** (`early-slides-motion`, `later-slides-motion`, `deck`, `story-shell`): Wave B lanes
+   edit only their own screen's blocks and never commit them; the orchestrator commits them at the gate.
+5. **Intro hero** (A4): the multiple or drop behind a missed or dodged sale when one exists, else the trade count.
+   A taste call, listed in WAITING-ON-CUBE.
+
+**Why.** Each one either filled a hole in the direction file or stopped eight parallel lanes from colliding.
+
+## D-051 · 2026-12-04 · The backdrop moves: generated grainy forms and a live grain (cube input 16:10 UTC)
+**Decision.** This amends section 5 "Grain" and section 6 "Backdrop" of `docs/design/wrapped-direction.md`.
+1. **Grainy forms.** Each field gets two or three soft forms behind the screen, with stippled, grainy edges. They
+   drift, turn and breathe on slow CSS loops (transform and opacity only).
+2. **Generated in grayscale, colored by tokens.** The forms are generated with gpt-image through the Codex CLI. They
+   are grayscale only, turned into alpha masks and colored with per-field glow tokens. So the palette stays exact, and
+   one asset serves every field.
+3. **Glow contrast.** Each glow token keeps the field's ink at 4.5 to 1 or better, pinned by a test.
+4. **A live grain.** The grain becomes a tileable generated texture that boils (a few stepped offsets per second),
+   stronger than before. It stays under the text and never crosses the footer band.
+5. **Motion rules.** Reduced motion shows everything static. Hold-to-pause stops every loop. No new client JS beyond
+   markup.
+6. **Weight caps.** At most 80 KB per texture and 300 KB in total, as WebP.
+7. **Owner.** Lane B9 owns `components/stage/Backdrop.tsx`, `stage.css`, the grain block of `app/globals.css`,
+   additive glow tokens in `lib/design/fields.ts`, `public/textures/*` and `docs/design/textures.md`. The last one
+   holds the prompts and the post-processing, for provenance.
+
+**Why.** cube asked for more movement in the backgrounds and the grain of the genre, with images made by gpt-image.
+Grayscale masks keep the contrast pairs of section 3 true, whatever color the model would have drifted to.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
