@@ -5,7 +5,31 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Dec 4, ~19:00 UTC: the real deck meets D-053 (13, 13, 14, 10 screens); D-068 takes every drawn placeholder out of sight. Local only.**
+**Dec 4, ~19:15 UTC: every Wave C screen is built, reviewed and fits; no placeholder renders outside `/dev/art`. Local
+only (production still runs Wave A `dc79555`). Next: card lane C1, then one full gate and the push.**
+- Screen lanes, each checked by me on its contact sheet and with its suites:
+  - **N2** `d4722d2`: DOA, HELD, QUIZ, SURVIVORS, TOP5 centered with `justify-center-safe`, compact TOP5 rows; `n2-real` 8/8.
+  - **N3** `5642160` then `b8d0f1d`: SolYear says "not your chart" once, Persona drops the burst (D-068); SolYear and
+    SolMoments fit 375x667 (shorter canvas chart, tighter rows); FEES states each number once. "Persona PAUSED" was a
+    hidden capture tab, not the app.
+  - **N1** `12b4af8`: RHYTHM on real dates fits 375x667, short dates ("Oct 26"), no "1 DAYS" streak. Its "frames look
+    settled" worry was its capture tool waiting 5 s for load; the fake-timer suites prove setup, beat, reveal.
+  - **Orchestrator** `c02da5d`: the coral beat bar on DAY1, BUSIEST, LONGHOLD, RHYTHM was decorative by its own comment, so
+    D-068 drops it. New `n1-nothing-drawn.test.tsx` (RED verified with the bar put back). 26/26, typecheck exit 0, eslint 0.
+- **W1** `bd31fce`: fees is never planned next to ticker (D-058); `a9d6a96`: "an 11x" (`withArticle`). Recounted at
+  `b8d0f1d`: 5FZf 13, FKey 13, 28K7 14, HfzG 10, same key lists.
+- **AX** `1b9b621`, `900d85d`: `artVisible` is true only for `GENERATED_IDS` in every environment; placeholders only on
+  `/dev/art` (404 in production). Codex frame path is ready (dry run lists 28 objects; intro 12 frames), but both auth
+  checks failed with 401, so nothing was generated. Spec changes old → new are in its commit and in D-068.
+- README deck section rewritten to the real screens and counts (was "seven at most").
+- What cube sees now: type on the warm aura with an empty calm middle on every screen. That middle is where the generated
+  objects go; both generators are still blocked on cube (WAITING-ON-CUBE › Accounts: `codex login`, a billed Google key).
+- Running: **C1**, the share card face is type-led when `card.hero` is not generated (the cream face had a large empty
+  block), screen and PNG kept in step. Brief: `$S/wave-c/C1-brief.md`.
+- Held: adding HfzG to `scripts/check-prod-honesty.sh` waits for cube's Vercel `DEMO_WALLETS` fix, or the check would open
+  a non-baked `/w/` page on production and start a paid job.
+
+**Earlier, ~19:00 UTC: the real deck meets D-053 (13, 13, 14, 10 screens); D-068 takes every drawn placeholder out of sight.**
 - W1 landed `2b5eb99`: every V2 builder wired. My own count (`$S/count-slides.ts` on the baked fixtures, exit 0): 5FZf
   heavy 13, FKey degen 13, 28K7 graveyard 14 (adds doa), HfzG holder 10 (floor met honestly). No baked wallet reaches
   longhold, fees, solmoments or survivors. W1 resumed for: the persona line "before a a big jump", the DOA hero "0 DAYS"

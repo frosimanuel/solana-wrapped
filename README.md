@@ -19,24 +19,33 @@ Standard, zod and vitest. Deployed on Vercel. The cache is Upstash Redis in prod
 
 ## The deck
 
-The deck has seven screens at most today, and a screen with no data is skipped, so a thin wallet sees fewer. Counted
-from the real view-model (`lib/slides/view-model.ts`) on the four baked wallets: mihao, FKey and 28K7 get **7**, and
-the thin wallet HfzG (11 trades, one token) gets **4** (your year, in numbers, your type, your card). A wallet with
-no trades at all gets 3. Spec: `docs/design/screens.md`.
+The deck picks its screens from what the wallet's data can honestly fill, with a floor of 10 when the data allows it,
+and a screen with no data is skipped. Counted from the real view-model (`lib/slides/view-model.ts`) on the four baked
+wallets: mihao and FKey get **13**, 28K7 gets **14** (it adds "dead on arrival"), and the thin wallet HfzG (11 trades)
+gets **10**. The order is pinned by `tests/lib/slides/deck-real.test.ts`. Spec: `docs/plans/wave-c.md` section 2.3.
 
-1. **Your year.** The hook. When a wallet has a missed sale, this slide leads with it.
-2. **In numbers.** The trade count as the big figure, with the days you traded, then tokens, volume and your top token, your busiest day, and a note on how far the history reaches and how many tokens were priced.
-3. **Best and toughest trade.** The best and the worst trade, each dated.
-4. **The graveyard.** Tokens that stopped trading, with the last day each had real volume.
-5. **What if.** A sale followed by a later climb or fall (missed or dodged), or your result against holding SOL.
-6. **Your type.** The kind of trader the year makes you, chosen by simple rules that the slide names.
-7. **Your card.** The closing line and the share image.
+| Screen | What it shows | Who sees it |
+|---|---|---|
+| Your year | The hook: the sale that still stings, the trade that carried the year, or the year itself | everyone |
+| Quick guess | A question about your year with a few options; tap one to see the real answer | everyone |
+| The receipt | Trades, tokens, active days, volume, fees, failed attempts, top token | everyone |
+| Where it started / Your busiest day | Your first swap, or the day you traded most (with its UTC hour) | one of the two |
+| Your rhythm | A calendar of the days you traded and your longest streak | everyone |
+| Your top five / Still in your wallet | The tokens you traded most, or what you still hold | traders / holders |
+| A few small things | Short true facts from the year, one after another | everyone |
+| SOL's year | SOL's own price line, then your result against just holding SOL | everyone |
+| Two trades stood out | Your best and toughest trade, each dated | wallets with both |
+| The graveyard | Tokens that stopped trading, with the last day each had real volume | wallets with dead tokens |
+| Dead on arrival | Tokens that stopped trading soon after you first traded them, and how short their life was | graveyard-heavy wallets (two or more dead tokens) |
+| One sale, looked at again | A sale followed by a later climb or fall (missed or dodged) | wallets with a sale |
+| So, who were you this year? | Your type, chosen by simple rules that the screen names | everyone |
+| Your card | The closing line and the share image | everyone |
 
-HfzG skips the best and toughest trade, the graveyard and the what-if slide for lack of data. The slide selector
-(`lib/slides/deck-shape.ts`) has more screen keys (a daily rhythm, top tokens, fees and others) that can pad a deck up
-to 10, but they are not built yet, so no wallet sees them today.
+Four more screens (your longest hold, what it cost in fees, SOL's big moments, tokens still alive) are built and fill
+in for a wallet whose data has them; none of the baked wallets reaches them. They can be seen with labelled sample
+data at `/dev/screens?at=<key>` in development only.
 
-A seventh slide, "How you compare", ranks a wallet against a sample of other wallets. It is **hidden** right now, so
+One more screen, "How you compare", ranks a wallet against a sample of other wallets. It is **hidden** right now, so
 no rank appears anywhere in the app. See "Percentile method" below for why.
 
 Screenshots from the live app at https://solana-wrapped-rosy.vercel.app (mihao's report for the deck slides):
