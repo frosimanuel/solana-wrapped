@@ -3,6 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Backdrop } from "@/components/stage/Backdrop";
 import { Stage } from "@/components/stage/Stage";
+import { DEPRECATED_ALIASES, FIELDS } from "@/lib/design/fields";
 import { SHARED } from "@/lib/motion/beats";
 
 afterEach(cleanup);
@@ -71,7 +72,10 @@ describe("Backdrop", () => {
     expect(screen.getByTestId("backdrop").querySelectorAll("*").length).toBeLessThanOrEqual(40);
     expect(screen.getByTestId("backdrop").getAttribute("data-field")).toBe("coral");
     expect(screen.getByTestId("backdrop").getAttribute("data-target-field")).toBe("mint");
-    expect((candles[0] as HTMLElement).style.background).toMatch(/#14d9a0|rgb\(20, 217, 160\)/i);
+    // D-052: mint is a deprecated alias, so the candle color is whatever the unified field it aliases says (no pinned hex).
+    const hex = FIELDS[DEPRECATED_ALIASES.mint].field;
+    const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ");
+    expect((candles[0] as HTMLElement).style.background.toLowerCase()).toMatch(new RegExp(`${hex.toLowerCase()}|rgb\\(${rgb}\\)`));
   });
   it("marks the flood direction, down from the top on back (D-042)", () => {
     render(<Backdrop field="sun" flood={{ dir: "back", from: "coral", id: 2 }} />);
