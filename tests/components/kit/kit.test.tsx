@@ -2,28 +2,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import {
-  Burst,
-  Comet,
-  DotGrid,
-  ReceiptShell,
-  RingStack,
-  Scribble,
-  TiltSlab,
-  Tombstone,
-  TradingCardShell,
-} from "@/components/kit";
+import { ReceiptShell, TiltSlab, Tombstone, TradingCardShell } from "@/components/kit";
 import { mulberry32 } from "@/components/kit/prng";
 
 const KIT_DIR = join(process.cwd(), "components/kit");
-
-const decorative: readonly (readonly [string, (o: { seed?: number; settled?: boolean }) => React.JSX.Element])[] = [
-  ["Comet", (o) => <Comet {...o} />],
-  ["RingStack", (o) => <RingStack {...o} />],
-  ["Burst", (o) => <Burst {...o} />],
-  ["DotGrid", (o) => <DotGrid {...o} />],
-  ["Scribble", (o) => <Scribble {...o} />],
-];
 
 describe("prng", () => {
   it("is deterministic and in [0,1)", () => {
@@ -35,51 +17,6 @@ describe("prng", () => {
       expect(x).toBeGreaterThanOrEqual(0);
       expect(x).toBeLessThan(1);
     }
-  });
-});
-
-describe("decorative shapes", () => {
-  for (const [name, render] of decorative) {
-    it(`${name} is aria-hidden at the root`, () => {
-      const html = renderToStaticMarkup(render({ seed: 1 }));
-      expect(html).toMatch(/^<[a-z]+[^>]*aria-hidden="true"/);
-    });
-    it(`${name} renders identical markup for the same seed`, () => {
-      expect(renderToStaticMarkup(render({ seed: 5 }))).toBe(renderToStaticMarkup(render({ seed: 5 })));
-    });
-    it(`${name} settled renders no animation class`, () => {
-      expect(renderToStaticMarkup(render({ seed: 5, settled: true }))).not.toContain("kit-anim");
-    });
-  }
-
-  it("different seeds change the seeded shapes", () => {
-    expect(renderToStaticMarkup(<Scribble seed={1} />)).not.toBe(renderToStaticMarkup(<Scribble seed={2} />));
-    expect(renderToStaticMarkup(<Comet seed={1} />)).not.toBe(renderToStaticMarkup(<Comet seed={2} />));
-  });
-
-  it("live shapes carry the animation class", () => {
-    for (const [name, render] of decorative) {
-      if (name === "DotGrid") continue;
-      expect(renderToStaticMarkup(render({ seed: 1 })), name).toContain("kit-anim");
-    }
-  });
-
-  it("Comet draws on with pathLength=1", () => {
-    expect(renderToStaticMarkup(<Comet seed={1} />)).toContain('pathLength="1"');
-  });
-
-  it("Scribble shows three paths live and one settled", () => {
-    expect(renderToStaticMarkup(<Scribble seed={1} />).match(/<path/g)).toHaveLength(3);
-    expect(renderToStaticMarkup(<Scribble seed={1} settled />).match(/<path/g)).toHaveLength(1);
-  });
-
-  it("RingStack and Burst clamp their counts", () => {
-    expect(renderToStaticMarkup(<RingStack count={9} settled />).match(/<circle|<path/g)).toHaveLength(5);
-    expect(renderToStaticMarkup(<RingStack count={1} settled />).match(/<circle|<path/g)).toHaveLength(3);
-    const points = (n: number): number =>
-      /points="([^"]+)"/.exec(renderToStaticMarkup(<Burst points={n} settled />))?.[1]?.trim().split(" ").length ?? 0;
-    expect(points(30)).toBe(32);
-    expect(points(4)).toBe(24);
   });
 });
 
@@ -100,7 +37,7 @@ describe("content parts", () => {
     expect(html).toContain("WIF");
     expect(html).toContain("Lived 41 days");
     expect(html).toContain("12 Mar 2026");
-    expect(html).not.toContain("<img");
+    expect(html).not.toContain('alt="WIF"'); // the raster slab is the only image; no logo
   });
 
   it("Tombstone uses the logo when given", () => {

@@ -13,38 +13,28 @@
 }
 
 /* ---- Comet: draw-on then a 12 px drift over 8 s ---- */
-.kit-comet-mask {
-  stroke-dasharray: 1;
+.kit-raster {
+  display: block;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
 }
-.kit-draw {
-  animation: kit-draw 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+.kit-comet-in {
+  transform-origin: 0% 50%;
+  animation: kit-comet-in 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
 }
-/* The head lands first: it is on screen from frame 0 and gives one short settle while the tail draws out of it. */
-.kit-comet-head {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: kit-head-land 0.35s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
-}
-@keyframes kit-head-land {
+@keyframes kit-comet-in {
   from {
-    transform: scale(0.6);
+    transform: translateX(-6%) scale(0.92);
     opacity: 0;
   }
   to {
-    transform: scale(1);
+    transform: none;
     opacity: 1;
   }
 }
 .kit-drift {
   animation: kit-drift 8s ease-in-out 1.2s infinite alternate;
-}
-@keyframes kit-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
 }
 @keyframes kit-drift {
   from {
@@ -55,31 +45,28 @@
   }
 }
 
-/* ---- Ring stack: slow rings plus one highlight that steps around ---- */
-.kit-ring {
-  transform-origin: 100px 100px;
-  animation: kit-spin var(--kit-dur, 60s) linear infinite;
-}
-.kit-ring-step {
-  transform-origin: 100px 100px;
-  animation: kit-spin 12s steps(12) infinite;
+/* ---- Ring stack: one slow turn ---- */
+.kit-ring-spin {
+  animation: kit-spin 60s linear infinite;
 }
 @keyframes kit-spin {
+  from {
+    transform: rotate(var(--kit-start, 0deg));
+  }
   to {
-    transform: rotate(360deg);
+    transform: rotate(calc(var(--kit-start, 0deg) + 360deg));
   }
 }
 
 /* ---- Burst: 0.5 deg per second ---- */
 .kit-burst {
-  transform-box: fill-box;
-  transform-origin: center;
   animation: kit-spin 720s linear infinite;
 }
 
 /* ---- Dot grid: static halftone ---- */
 .kit-dots {
-  background: radial-gradient(circle, currentColor 1.5px, transparent 2px) 0 0 / 16px 16px;
+  background-repeat: repeat;
+  background-size: 16px 16px;
 }
 
 /* ---- Tilt slab ---- */
@@ -89,40 +76,27 @@
   background: var(--accent);
   color: var(--on-accent);
   box-shadow: 6px 6px 0 var(--ink);
+  /* The hard shadow sticks out 6 px: keep 10 px clear after the slab so it never touches the next word. */
+  margin-inline-end: 10px;
   line-height: 1.05;
 }
 
-/* ---- Scribble: three paths, one visible per 150 ms (the boil) ---- */
-.kit-scribble path {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* ---- Scribble: raster line, fades in once ---- */
+.kit-scribble-in {
+  animation: kit-scribble-in 0.5s ease-out backwards;
 }
-.kit-scribble-draw {
-  stroke-dasharray: 1;
-  animation: kit-draw 0.6s ease-out backwards, kit-boil 450ms steps(1, end) infinite;
-}
-.kit-scribble-draw:nth-child(2) {
-  animation-delay: 0s, -300ms;
-}
-.kit-scribble-draw:nth-child(3) {
-  animation-delay: 0s, -150ms;
-}
-@keyframes kit-boil {
-  0% {
+@keyframes kit-scribble-in {
+  from {
+    opacity: 0;
+  }
+  to {
     opacity: 1;
-  }
-  33.34% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 0;
   }
 }
 
 /* ---- Tombstone ---- */
 .kit-tomb {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -133,6 +107,19 @@
   background: var(--ink);
   color: var(--field);
   text-align: center;
+}
+.kit-tomb-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  z-index: 0;
+}
+.kit-tomb > :not(.kit-tomb-art) {
+  position: relative;
+  z-index: 1;
 }
 .kit-tomb-sym {
   font-family: var(--font-anton, "Anton"), Impact, sans-serif;
@@ -242,13 +229,7 @@
   .kit-anim {
     animation: none;
   }
-  .kit-scribble path:not(:first-child) {
-    display: none;
-  }
 }
 [data-reduced-motion="true"] .kit-anim {
   animation: none;
-}
-[data-reduced-motion="true"] .kit-scribble path:not(:first-child) {
-  display: none;
 }

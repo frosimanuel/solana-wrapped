@@ -1,4 +1,5 @@
 import "./kit.css";
+import { KIT_ART, artUrl } from "@/lib/art/manifest";
 
 export interface DotGridProps {
   /** Which edge the dots fade toward. Default "bottom". */
@@ -18,7 +19,7 @@ export interface DotGridProps {
 const FADE_DIR = { top: "to top", bottom: "to bottom", left: "to left", right: "to right" } as const;
 
 /**
- * Radial-gradient halftone, 16 px pitch, masked to fade out (no animation).
+ * Halftone raster tile (D-054), repeated at 16 px pitch, masked to fade out (no animation).
  * Section 8 uses: Graveyard soil, Card back. Decorative: aria-hidden. Size it past the frame to bleed.
  */
 export function DotGrid({
@@ -34,7 +35,15 @@ export function DotGrid({
     <div
       aria-hidden="true"
       className={["kit-dots", className].filter(Boolean).join(" ")}
-      style={{ width, height, color, WebkitMaskImage: mask, maskImage: mask, ...style }}
+      style={{
+        width,
+        height,
+        color,
+        backgroundImage: `url(${artUrl(KIT_ART.dots)})`,
+        WebkitMaskImage: mask,
+        maskImage: mask,
+        ...style,
+      }}
     />
   );
 }

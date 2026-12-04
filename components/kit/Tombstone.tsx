@@ -1,4 +1,5 @@
 import "./kit.css";
+import { KIT_ART, artUrl } from "@/lib/art/manifest";
 import { mulberry32, r2 } from "./prng";
 
 export interface TombstoneProps {
@@ -18,7 +19,7 @@ export interface TombstoneProps {
 }
 
 /**
- * Rounded-top slab with the token logo (or its symbol in Anton), then "Lived N days" and the death date in
+ * Raster slab (D-054) behind the token logo (or its symbol in Anton), then "Lived N days" and the death date in
  * Space Mono. All text comes from the caller; nothing here formats money. Section 8 uses: Graveyard.
  * Content: readable to screen readers.
  */
@@ -40,6 +41,8 @@ export function Tombstone({
       className={["kit-tomb", className].filter(Boolean).join(" ")}
       style={{ width, margin: 0, minHeight: 190, transform: `rotate(${tilt}deg)`, ...style }}
     >
+      {/* eslint-disable-next-line @next/next/no-img-element -- fixed local WebP */}
+      <img className="kit-tomb-art" src={artUrl(KIT_ART.tomb)} alt="" aria-hidden="true" draggable={false} decoding="async" />
       {hasLogo ? (
         // eslint-disable-next-line @next/next/no-img-element -- remote token logo, size unknown ahead of time
         <img className="kit-tomb-logo" src={logoUrl} alt={symbol} width={56} height={56} />
