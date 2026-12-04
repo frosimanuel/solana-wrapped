@@ -6,7 +6,7 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 **Dec 4, ~19:15 UTC: every Wave C screen is built, reviewed and fits; no placeholder renders outside `/dev/art`. Local
-only (production still runs Wave A `dc79555`). Next: card lane C1, then one full gate and the push.**
+only (production still runs Wave A `dc79555`). ~19:25: C1 landed; S1 running. Next: S1, then one full gate and the push.**
 - Screen lanes, each checked by me on its contact sheet and with its suites:
   - **N2** `d4722d2`: DOA, HELD, QUIZ, SURVIVORS, TOP5 centered with `justify-center-safe`, compact TOP5 rows; `n2-real` 8/8.
   - **N3** `5642160` then `b8d0f1d`: SolYear says "not your chart" once, Persona drops the burst (D-068); SolYear and
@@ -24,8 +24,15 @@ only (production still runs Wave A `dc79555`). Next: card lane C1, then one full
 - README deck section rewritten to the real screens and counts (was "seven at most").
 - What cube sees now: type on the warm aura with an empty calm middle on every screen. That middle is where the generated
   objects go; both generators are still blocked on cube (WAITING-ON-CUBE › Accounts: `codex login`, a billed Google key).
-- Running: **C1**, the share card face is type-led when `card.hero` is not generated (the cream face had a large empty
-  block), screen and PNG kept in step. Brief: `$S/wave-c/C1-brief.md`.
+- **C1** (`96ee307`): with no generated art the card face is type-led (hero title, three equal rows, no empty cream
+  block); with art the old layout stays. Checked by me: contact sheet (4 wallets x 3 sizes) and its suites, 14 files
+  179 tests, exit 0 (`/Users/cube/casa/solana-wrapped`, main). Its PNG needed no layout change.
+- Running: **S1**, the share PNG (`lib/card/render.tsx`) and the landing preview image (`lib/landing-og/render.tsx`, a
+  lime comet) still draw the comet as SVG: both go type-only (D-068, D-059). Same lane: the card's fallback fact
+  "11 trades in 2026 so far." repeats the "11 trades" chip on HfzG (D-058). Brief: `$S/wave-c/S1-brief.md`.
+- To check at the gate: C1 saw no Share button on `/dev/deck` card shots (likely no ShareProvider there); confirm it on a
+  baked `/w/` page under `next start`.
+- WAITING-ON-CUBE now opens with the three blockers in order (`77cdbba`).
 - Held: adding HfzG to `scripts/check-prod-honesty.sh` waits for cube's Vercel `DEMO_WALLETS` fix, or the check would open
   a non-baked `/w/` page on production and start a paid job.
 
