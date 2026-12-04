@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
 import { CardSlide } from "@/components/slides/CardSlide";
@@ -41,6 +42,30 @@ describe("screen 7 card (direction section 8)", () => {
     const { container } = render(<CardSlide view={view} />);
     expect(container.innerHTML).not.toMatch(/spotify/i);
     expect(container.innerHTML).not.toMatch(/#[0-9a-fA-F]{6}\b/);
+  });
+});
+
+describe("screen 7 card art (Wave C, A1 manifest ids)", () => {
+  it("draws card.hero full bleed behind the screen and card.overlay-1 on the card face (it turns and fades in with it), both decorative", () => {
+    const { container } = render(<CardSlide view={view} />);
+    const hero = container.querySelector('img[data-art="card.hero"]');
+    const overlay = container.querySelector('img[data-art="card.overlay-1"]');
+    expect(hero?.getAttribute("aria-hidden")).toBe("true");
+    expect(hero?.getAttribute("alt")).toBe("");
+    expect(overlay?.getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelector(".card-v3")?.contains(hero ?? null)).toBe(false);
+    expect(container.querySelector(".turn-face")?.contains(overlay ?? null)).toBe(true);
+  });
+
+  it("keeps the archetype title and the rows as text on top of the art", () => {
+    const { container } = render(<CardSlide view={view} />);
+    expect(container.querySelector(".kit-card-title")?.textContent).toBe(data.archetype.title);
+    expect(container.querySelectorAll(".card-v3-row").length).toBeGreaterThan(0);
+  });
+
+  it("names no green field and no deprecated alias in the card source", () => {
+    const src = readFileSync("components/slides/CardSlide.tsx", "utf8") + readFileSync("components/slides/CardFace.tsx", "utf8");
+    expect(src).not.toMatch(/\blime\b|\bmint\b/i);
   });
 });
 

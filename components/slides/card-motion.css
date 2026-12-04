@@ -108,7 +108,7 @@
   animation-play-state: paused;
 }
 
-/* ---- Screen 7 v3: the trading card on the lime field (direction section 8) ----
+/* ---- Screen 7 v3: the trading card on the sun field (direction section 8) ----
  * Colors come from the field variables only. The card is an ink slab; its text is the field color. */
 /* The back is the ink slab (root --ink on the share page, the field's ink on the card screen). */
 .turn-back {
@@ -197,3 +197,15 @@
 .card-v3 .kit-card-stats {
   flex: none;
 }
+
+/* The overlay cut-out sits on the card's lower right and sits on it; the art pick replaces the placeholder
+ * with no code change. It never takes taps (ArtLayer) and never crosses the rows: it lives in the emblem band. */
+.card-v3-overlay {
+  position: absolute;
+  right: 5%;
+  top: 42%;
+  width: 24%;
+  transform: rotate(6deg);
+  z-index: 2;
+}
+

@@ -1,10 +1,15 @@
 "use client";
 
 import "./card-motion.css";
-import { CARD_FACE_BOX, CARD_FACE_FIT_CLASS, CardFace } from "@/components/slides/CardFace";
+import {
+  CARD_FACE_BOX,
+  CARD_FACE_FIT_CLASS,
+  CardFace,
+} from "@/components/slides/CardFace";
 import { ShareActions } from "@/components/slides/ShareActions";
 import { ShareReveal } from "@/components/slides/ShareReveal";
 import { TurnReveal } from "@/components/slides/TurnReveal";
+import { ArtLayer } from "@/components/art";
 import { useBeat } from "@/components/stage/use-beat";
 import { useScreenActive, useSettled } from "@/components/stage/use-settle";
 import type { CardModel } from "@/lib/card/model";
@@ -39,7 +44,12 @@ function SetupLine({ text }: { readonly text: string }): React.JSX.Element {
       data-run={isActive ? "true" : "false"}
       data-settled={isSettled ? "true" : "false"}
       className="card-stage type-sentence"
-      style={{ ...atStyle(0, SETUP_FADE_MS), "--card-ease": EASE.out } as React.CSSProperties}
+      style={
+        {
+          ...atStyle(0, SETUP_FADE_MS),
+          "--card-ease": EASE.out,
+        } as React.CSSProperties
+      }
     >
       {text}
     </p>
@@ -47,18 +57,23 @@ function SetupLine({ text }: { readonly text: string }): React.JSX.Element {
 }
 
 /**
- * Screen 7, lime (direction section 8). Setup line, the card turns in from the
+ * Screen 7, on the sun field (U1; direction section 8). Setup line, the card turns in from the
  * beat on, then Share. The comet tail lives in the card face. Replay and Try another wallet are the End row in the
  * shell footer. The container stays transparent: the backdrop shows through (D-051).
  */
-export function CardSlide({ view, sharingOff = false }: CardSlideProps): React.JSX.Element {
+export function CardSlide({
+  view,
+  sharingOff = false,
+}: CardSlideProps): React.JSX.Element {
   const { settled } = useBeat();
   const d = view.data;
   if (d === null) {
     return (
       <>
         <SetupLine text={view.setup} />
-        {view.emptyText === null ? null : <p className="type-sentence">{view.emptyText}</p>}
+        {view.emptyText === null ? null : (
+          <p className="type-sentence">{view.emptyText}</p>
+        )}
         {view.punchlines.map((p) => (
           <p key={p.id} className="type-sentence">
             {p.text}
@@ -68,19 +83,33 @@ export function CardSlide({ view, sharingOff = false }: CardSlideProps): React.J
     );
   }
   return (
-    <>
+    <div className="relative flex min-h-full flex-1 flex-col">
+      {/* The screen's generated hero (a labeled placeholder until the art pick lands), full bleed behind the text. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-x-6 inset-y-0 z-0 overflow-hidden"
+      >
+        <ArtLayer id="card.hero" priority />
+      </div>
       <h2 className="sr-only">{view.headline}</h2>
-      <SetupLine text={view.setup} />
-      <div className="flex flex-col gap-6">
-        <div className={`relative self-start ${CARD_FACE_FIT_CLASS}`} style={CARD_FACE_BOX}>
-          <TurnReveal timing={TURN_TIMING} className="h-full w-full [--turn-radius:14px]">
+      <div className="relative z-10 flex flex-col gap-6">
+        <SetupLine text={view.setup} />
+        <div
+          className={`relative self-start ${CARD_FACE_FIT_CLASS}`}
+          style={CARD_FACE_BOX}
+        >
+          <TurnReveal
+            timing={TURN_TIMING}
+            className="h-full w-full [--turn-radius:14px]"
+          >
             <CardFace data={d} settled={settled} />
+            <ArtLayer id="card.overlay-1" className="card-v3-overlay" />
           </TurnReveal>
         </div>
         <ShareReveal>
           <ShareActions initiallyOff={sharingOff} />
         </ShareReveal>
       </div>
-    </>
+    </div>
   );
 }

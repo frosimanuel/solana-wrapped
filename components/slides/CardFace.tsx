@@ -60,7 +60,7 @@ export interface CardFaceProps {
 
 /**
  * The trading card (direction section 8, screen 7): the archetype in Anton, a Burst emblem, up to three numbered rows,
- * the short address and the comet tail crossing the corner. Ink card on the lime field; the text is the field color.
+ * the short address and the comet tail crossing the corner. Ink card on the sun field (the card's preferred field, U1); the text is the field color.
  * Attribution is the footer band's job, not the face's.
  */
 export function CardFace({ data, settled = false }: CardFaceProps): React.JSX.Element {
