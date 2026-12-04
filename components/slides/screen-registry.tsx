@@ -1,17 +1,19 @@
 import type { NewSlideKey, SlideView } from "@/lib/slides/view-model";
+import { N1_RENDERERS } from "@/components/slides/screens/n1";
+import { N2_RENDERERS } from "@/components/slides/screens/n2";
+import { N3_RENDERERS } from "@/components/slides/screens/n3";
 
 /**
- * The screens added in Wave C. One entry per key; a screen lane adds its line and its import here and touches nothing else
- * in Deck.tsx. A key with no entry renders nothing (an empty frame), and the deck selector never lists a screen whose
- * builder is missing, so a missing entry only shows while a lane is mid-flight.
- *
- *   quiz: (view) => <QuizScreen view={view} />,
+ * The screens added in Wave C. One entry per key. Each screen lane owns one file under `components/slides/screens/`
+ * (n1, n2, n3) and adds its lines there; this file only spreads them, and Deck.tsx is never touched for a new screen.
+ * A key with no entry renders nothing (an empty frame), so every key the view model can emit must have an entry before
+ * main is pushed.
  */
 type NewView<K extends NewSlideKey> = Extract<SlideView, { key: K }>;
 
 export type ScreenRenderers = { readonly [K in NewSlideKey]?: (view: NewView<K>) => React.ReactNode };
 
-export const SCREEN_RENDERERS: ScreenRenderers = {};
+export const SCREEN_RENDERERS: ScreenRenderers = { ...N1_RENDERERS, ...N2_RENDERERS, ...N3_RENDERERS };
 
 export function renderNewScreen(view: Extract<SlideView, { key: NewSlideKey }>): React.ReactNode {
   const render = SCREEN_RENDERERS[view.key] as ((v: typeof view) => React.ReactNode) | undefined;
