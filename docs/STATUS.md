@@ -17,6 +17,11 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
     adapting, no copying.
 - B9 (backdrop) committed as `42eff2b`: procedural grain forms (Codex was down), tsc 0 on its checkout, 187 stage and
   design tests pass. Local main is 11 ahead of origin. The Wave C planner was told about D-055.
+- R2 done (`docs/research/narratives-from-coingecko.md`, 9 of 15 calls). Orchestrator re-counted the scout cache:
+  72 raw `info` bodies, 54 carry categories, 51 of those are just "Pump Fun"; narrative-grade tags are rare (Urban
+  Dictionary 5, Animal 4, Meme 2, Ai Agents 1). So "narratives you rode" will skip for many pump.fun wallets; the dated
+  timeline (R1) is likely the stronger hook. `getTokenInfo` drops `categories` today (`lib/clients/coingecko.ts`).
+  No category history exists on CoinGecko; only today's labels and baskets. Per D-056 this waits behind the visual work.
 - Codex still answers 401; the watcher re-checks every ~3 min. `codex login` stays the top item in WAITING-ON-CUBE.
 
 **Dec 4, ~16:57 UTC: Wave B lanes landed locally (B1–B8, K1, 9 commits ahead, not pushed); planning docs S1, S2, S3 done; three art-option lanes running; Codex image generation blocked on cube's `codex login`.**
