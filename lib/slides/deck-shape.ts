@@ -94,6 +94,8 @@ export function planDeck(facts: DeckFacts): DeckPlan {
     if (countedLength(keys) >= DECK_FLOOR) break;
     if (keys.includes(reserve)) continue;
     if (!isPresent(reserve, facts.available)) continue;
+    // D-058: TICKER already says the fees dollars and the failed count, so FEES is no reserve next to it.
+    if (reserve === "fees" && keys.includes("ticker")) continue;
     keys.push(reserve);
   }
   return { shape, keys: inMasterOrder(keys) };
