@@ -5,6 +5,28 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 4, ~17:20 UTC: Wave C phase 0 done, phase 1 running (six lanes). Visual first (D-056). All local, nothing pushed.**
+- cube, ~17:02: "the visual layer is the first thing too" (D-056). Order: generated art and the pick, every screen
+  reskinned with transitions, share images in the same art, narrative beats last and never blocking.
+- Eng review of `docs/plans/wave-c.md` committed (`81c0700`). Its open questions are in WAITING-ON-CUBE › Wave C.
+- Phase 0 baseline at `211d7ef` (Wave B shared test edits committed). From `/Users/cube/casa/solana-wrapped`, main:
+  tsc exit 0; vitest exit 0, 1,848 of 1,848 tests in 169 files; eslint exit 0 (0 errors, 1 warning). A per-test name
+  list was saved for the gate's name diff. The dev server on :3100 was restarted (fresh CSS).
+- Phase 1 lanes (background, one shared checkout, explicit-path commits, no push):
+  - A1: art pipeline before the pick: manifest keyed by slide and role, `ArtLayer`, preloader, kit raster shim,
+    procedural placeholders, import script stub.
+  - U1: one palette with no green field, one type scale, one margin, one chrome position. F6 stays provisional (sky
+    `#6EC6F5` from O1) until the pick.
+  - K0: the transition kernel (flood first, then cut, fade and pause) plus shell fixes. Dec 6 checkpoint: flood green.
+  - D1: new report fields. First landing is `68d1515` (schema fields, `AssembleInput` hooks, synthetic
+    `extras-rich` fixture with heavy, degen, graveyard-heavy, holder and thin). Relayed to V1 and V2; assembly next.
+  - V1: deck shape, field order, view model and slide keys.
+  - V2: visual beat builders (NARR and WHEN wait for phase 5).
+- Art options: O1 iteration 3 reviewed by the orchestrator, with all 13 requested fixes in. Leftovers fold into phase 2:
+  the what-if label overlap and the low-contrast slide counter on screens 13 and 14. The hook, what-if and persona
+  screens all spend the same 12x; that is a deck-story issue for V1/S2, not art. All three option lanes wait on
+  `codex login` (still 401; the watcher started 16:52 and re-checks every ~3 min). No option lane left Chrome running.
+
 **Dec 4, ~17:05 UTC: cube says the share poster is still flat vector art and low quality; asks to study a GitHub year-in-review and to research Solana's year (D-055).**
 - Share poster, OG card and landing OG move to the picked option's generated raster art (Satori embeds the image). The
   three art-option lanes now also build a 1080x1350 poster frame and room for a "your narratives" screen.
