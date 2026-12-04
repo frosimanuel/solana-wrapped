@@ -5,6 +5,34 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 4, ~18:27 UTC: MO, NG and RS3b landed and checked, main gated green, D-066 and D-067, polish lanes running. Local only.**
+- Gate on `e48b6d3` (`/Users/cube/casa/solana-wrapped`, `main`): typecheck exit 0, vitest 4001 passed of 4001 in 221
+  files, exit 0. Lint had 1 error (`no-this-alias` in `tests/helpers/fake-waapi.ts`, from K0); the fix is in `dce9ac9`.
+  139 baseline test names went since Phase 0. Every one belongs to removed SVG kit shapes, the dropped lime and mint
+  fields, three to four chips, or the D-060 re-bake. Contrast coverage moved to the plates' calm-zone gate.
+- MO `ad87f69`:
+  - What landed: the Google pipeline in `scripts/motion/`, `MotionObject`, and `/dev/motion`. The manifest has no
+    stand-ins, and the stand-in media stays out of git.
+  - The key: it goes only in the `x-goog-api-key` header, and a grep of the commit finds none.
+  - The pilot: `pnpm motion:pilot` is a dry run. The orchestrator ran it: estimate US$1.67 (about US$0.43 per 6 s
+    clip), spent US$0. `--run --budget 12` waits on billing.
+  - `e48b6d3` commits both script lines (NG's `name:fixtures`, MO's `motion:pilot`).
+- NG `7e3d9d4` (D-061, D-062): the orchestrator's own count finds 0 truncated names in all four fixtures. The masked
+  ticker shows as `T*RD`. The cost was 4 Helius calls and 0 CoinGecko calls. Its test changes are only `TARD` → `T*RD`
+  plus new tests.
+- RS3b `668ad96`: four demo chips, the End row, and the dark `/dev/states` label bar. Its contact sheet shows every art
+  slot with a painted "PLACEHOLDER" sticker (card, landing, loading), a hard edge above the footer row, and a calm
+  middle that reads as a box.
+- D-066: placeholder art never ships; a production build renders nothing for an art id that is not generated. D-067:
+  tickers are uppercase on every screen, with the mask applied after.
+- Running:
+  - PL1: D-066 and D-067.
+  - PL2: hard edges, the 1280 card panel, and teal in the plates. MO saw teal on the plate edges; PL2 measures it, and
+    any plate over 1% gets regenerated.
+  - PL3: the README (four wallets, real screen counts, motion pipeline note).
+- Push held until PL1 lands, so production never shows a placeholder. The production smoke still needs Vercel
+  `DEMO_WALLETS` (WAITING-ON-CUBE).
+
 **Dec 4, ~18:05 UTC: cube asked for the clip's object animations, made with Google (D-064). Local only.**
 - cube pointed at the article's g-2 clip: one glossy heat-map iridescent 3D object rises out of a violet glow,
   opens or transforms into a second object, and settles in a halo. Generation moves from Codex to Google's models
