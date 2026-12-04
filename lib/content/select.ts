@@ -8,7 +8,7 @@ import {
   formatMultiple,
   truncateDisplay,
 } from "@/lib/content/format";
-import { maskTicker } from "@/lib/content/ticker-guard";
+import { displayTicker } from "@/lib/content/ticker-guard";
 import { rankText } from "@/lib/slides/copy";
 import { FALLBACKS, TEMPLATES } from "@/lib/content/templates.generated";
 import type {
@@ -101,7 +101,7 @@ function periodYear(period: string): number {
 function formatField(name: string, raw: number | string, period: string): string | null {
   const kind = FIELD_KINDS[name];
   if (kind === undefined) return null;
-  if (kind === "token") return truncateDisplay(maskTicker(String(raw)), TOKEN_DISPLAY_MAX);
+  if (kind === "token") return truncateDisplay(displayTicker(String(raw)), TOKEN_DISPLAY_MAX);
   if (kind === "raw") return String(raw);
   // The view model passes the Difference row's own string (cents or whole dollars); a bare number is a plain amount.
   if (kind === "solGap" && typeof raw === "string") return raw;

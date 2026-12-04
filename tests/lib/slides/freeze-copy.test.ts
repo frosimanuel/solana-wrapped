@@ -68,8 +68,8 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
     expect(whatIf?.items[0]?.rise).toBe("12x");
     expect(whatIf?.items[0]?.leftOnTable).toBe("$9,672");
     expect(whatIf?.hero).toBe("The part you sold on November 10 was 5 days before a 12x.");
-    expect(slide(vm, "intro").data?.teaser).toBe("One sale this year still stings: mihao. Hold that thought. Tap to see what it cost.");
-    expect(slide(vm, "card").data?.moment).toBe("You sold part of mihao 5 days before a 12x. That left $9,672 behind.");
+    expect(slide(vm, "intro").data?.teaser).toBe("One sale this year still stings: MIHAO. Hold that thought. Tap to see what it cost.");
+    expect(slide(vm, "card").data?.moment).toBe("You sold part of MIHAO 5 days before a 12x. That left $9,672 behind.");
   });
   it("a wallet with no missed sale keeps the D-027 order (teaser and best moment)", () => {
     for (const report of [fkey, wallet28]) {

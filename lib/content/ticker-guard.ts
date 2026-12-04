@@ -68,3 +68,12 @@ export function maskSlurs(text: string): string {
 export function containsUnmaskedSlur(text: string): boolean {
   return new RegExp(SLUR_WORDS.source, "i").test(text);
 }
+
+/**
+ * D-067: the one display form of a token label. Uppercase first, then the slur mask (so `tard` and `TARD` both read
+ * T*RD). Stored data, fixture fields and mint addresses keep their source casing; only text that reaches a screen,
+ * the card, a share payload or an OG image goes through here.
+ */
+export function displayTicker(text: string): string {
+  return maskTicker(text.trim().toUpperCase());
+}

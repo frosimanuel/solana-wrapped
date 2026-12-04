@@ -28,7 +28,7 @@ describe("buildHeld", () => {
     const extras = withWaveC(FKEY, {
       holdings: { totalValueUsd: 55, count: 2, truncated: false, top: [{ token: { symbol: "Art" }, valueUsd: 55 }, { token: { symbol: "AI" }, valueUsd: 0 }] },
     });
-    expect(buildHeld(extras)?.rows.map((r) => r.label)).toEqual(["Art"]);
+    expect(buildHeld(extras)?.rows.map((r) => r.label)).toEqual(["ART"]);
   });
 
   it("skips with no holdings, an empty list, only zero-value rows, or no extras", () => {
@@ -42,7 +42,7 @@ describe("buildHeld", () => {
     const extras = withWaveC(FKEY, {
       holdings: { totalValueUsd: 70, count: 2, truncated: false, top: [{ token: { symbol: "AI" }, valueUsd: 20 }, { token: { symbol: "Art" }, valueUsd: 50 }] },
     });
-    expect(buildHeld(extras)?.rows.map((r) => r.label)).toEqual(["Art", "AI"]);
+    expect(buildHeld(extras)?.rows.map((r) => r.label)).toEqual(["ART", "AI"]);
   });
 
   it("28K7: the two TARD mints are labelled apart", () => {

@@ -96,7 +96,7 @@ describe("buildQuiz, Q2 top token", () => {
 
   it("decoys never include a token the wallet did not trade", () => {
     const beat = buildQuiz({ address: A28K, tradeCount: 35, extras: extras28 }, ["top-token"]);
-    const allowed = new Set(["T*RD EB8y", "T*RD 8GXB", "PlagueNut", "XMART", "SATOSHI", "SI"]);
+    const allowed = new Set(["T*RD EB8y", "T*RD 8GXB", "PLAGUENUT", "XMART", "SATOSHI", "SI"]);
     expect(beat?.chips.every((c) => allowed.has(c.label))).toBe(true);
   });
 

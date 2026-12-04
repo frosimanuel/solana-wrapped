@@ -155,7 +155,7 @@ describe("moment picker, the two baked wallets", () => {
     const m = buildCardModel(noMoments(WALLET_FKEY));
     expect(m.moment).toBe("graveyard");
     expect(m.headline).toBe("3");
-    expect(m.tokens).toEqual(["Art", "ÜBERCAT", "AI"]);
+    expect(m.tokens).toEqual(["ART", "ÜBERCAT", "AI"]);
   });
   // Protects: the card never shows a rank from a placeholder sample.
   it("neither wallet's rank is shown when the report marks the sample as the placeholder", () => {

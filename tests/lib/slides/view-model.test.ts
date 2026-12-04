@@ -132,7 +132,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
     expect(t.activeDays).toBe("4");
     expect(t.tokens).toBe("10");
     expect(t.volume).toBe("$1,199");
-    expect(t.topToken?.symbol).toBe("Art");
+    expect(t.topToken?.symbol).toBe("ART");
     expect(t.busiestLine).toBe("Busiest day: December 2, 10 trades");
   });
 
@@ -149,7 +149,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
   it("tombstones carry first traded, death date and lifetime", () => {
     const g = graveyardData(vm);
     expect(g.tombstones).toHaveLength(3);
-    expect(g.tombstones[0]).toMatchObject({ token: { symbol: "Art" }, firstTraded: "October 2", lastActive: "October 3", lived: "lived 1 day" });
+    expect(g.tombstones[0]).toMatchObject({ token: { symbol: "ART" }, firstTraded: "October 2", lastActive: "October 3", lived: "lived 1 day" });
     expect(g.tombstones[1]).toMatchObject({ token: { symbol: "ÜBERCAT" }, firstTraded: "October 3", lastActive: "October 3", lived: "gone the same day you bought in" });
     expect(g.tombstones[2]).toMatchObject({ token: { symbol: "AI" }, lived: "gone the same day you bought in" });
   });
@@ -249,7 +249,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
   it("what-if lists the dodged tokens, biggest saving first", () => {
     const w = whatIfData(vm);
     expect(w.kind).toBe("dodged");
-    expect(w.items.map((i) => i.token.symbol)).toEqual(["ÜBERCAT", "Art"]);
+    expect(w.items.map((i) => i.token.symbol)).toEqual(["ÜBERCAT", "ART"]);
     expect(w.items[0]).toMatchObject({ kind: "dodged", saved: "$77.53", diedOn: "October 3", drop: null });
     expect(w.items[1]).toMatchObject({ kind: "dodged", saved: "$55.85", drop: "42%" });
     expect(w.hero).toBe("You sold ÜBERCAT before it stopped trading.");
@@ -327,12 +327,12 @@ describe("toSlideViewModel (28K wallet)", () => {
     const g = graveyardData(vm);
     expect(g.hero).toBe("5 of 12");
     expect(graveyardNotes(vm)).toContain("All 5 were gone the same day you bought in.");
-    expect(g.tombstones.map((t) => t.token.symbol)).toEqual(["T*RD EB8y", "PlagueNut", "T*RD 8GXB", "XMART", "SATOSHI"]);
+    expect(g.tombstones.map((t) => t.token.symbol)).toEqual(["T*RD EB8y", "PLAGUENUT", "T*RD 8GXB", "XMART", "SATOSHI"]);
     expect(g.tombstones[3]).toMatchObject({ firstTraded: "October 15", lastActive: "October 15" });
     expect(graveyardNotes(vm)).toEqual(
       expect.arrayContaining([
         "You got out of T*RD 3.6x up. It stopped trading that same day.",
-        "PlagueNut cost you $102. It stopped trading that same day.",
+        "PLAGUENUT cost you $102. It stopped trading that same day.",
       ]),
     );
   });
@@ -341,7 +341,7 @@ describe("toSlideViewModel (28K wallet)", () => {
     const t = tradesData(vm);
     expect(t).not.toHaveProperty("hero");
     expect(t.win).toMatchObject({ token: { symbol: "T*RD" }, amount: "$313", multiple: "3.6x", detail: "3.6x, bought and sold October 6", dead: true });
-    expect(t.loss).toMatchObject({ token: { symbol: "PlagueNut" }, amount: "$102", dead: true });
+    expect(t.loss).toMatchObject({ token: { symbol: "PLAGUENUT" }, amount: "$102", dead: true });
   });
 
   it("what-if SOL card: ahead by $268 (157 minus -111, the shown rows)", () => {
@@ -352,7 +352,7 @@ describe("toSlideViewModel (28K wallet)", () => {
   it("what-if lists dodged tokens, biggest saving first, capped at 3", () => {
     const w = whatIfData(vm);
     expect(w.kind).toBe("dodged");
-    expect(w.items.map((i) => i.token.symbol)).toEqual(["T*RD", "PlagueNut", "42"]);
+    expect(w.items.map((i) => i.token.symbol)).toEqual(["T*RD", "PLAGUENUT", "42"]);
     expect(w.items[0]).toMatchObject({ saved: "$339", drop: "78%" });
     expect(w.hero).toBe("You sold T*RD before it fell 78%.");
   });

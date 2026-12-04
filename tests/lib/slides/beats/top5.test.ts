@@ -24,8 +24,8 @@ describe("buildTop5", () => {
     });
     const beat = buildTop5(extras);
     expect(beat?.rows).toHaveLength(5);
-    expect(beat?.hero).toBe("mihao");
-    expect(beat?.sentence).toBe("Number one: mihao, 120 trades.");
+    expect(beat?.hero).toBe("MIHAO");
+    expect(beat?.sentence).toBe("Number one: MIHAO, 120 trades.");
     expect(beat?.setup).toBe("Your five most-traded tokens, from the bottom.");
     expect(beat?.countdown.map((r) => r.rank)).toEqual([5, 4, 3, 2, 1]);
     expect(beat?.pricedNote).toContain("of the tokens we priced");
@@ -41,7 +41,7 @@ describe("buildTop5", () => {
     const extras = withWaveC(FKEY, { topTokens: [{ token: ART, swaps: 8 }, { token: UBER, swaps: 4 }, { token: AI, swaps: 2 }] });
     const beat = buildTop5(extras);
     expect(beat?.rows).toHaveLength(3);
-    expect(beat?.sentence).toBe("Number one: Art, 8 trades.");
+    expect(beat?.sentence).toBe("Number one: ART, 8 trades.");
   });
 
   it("four tokens still count down 3 (S2: fewer than 5 counts down 3)", () => {
@@ -60,13 +60,13 @@ describe("buildTop5", () => {
       topTokens: [{ token: TARD_A, swaps: 20 }, { token: TARD_B, swaps: 8 }, { token: PLAGUE, swaps: 5 }],
     });
     const beat = buildTop5(extras);
-    expect(beat?.rows.map((r) => r.label)).toEqual(["T*RD EB8y", "T*RD 8GXB", "PlagueNut"]);
+    expect(beat?.rows.map((r) => r.label)).toEqual(["T*RD EB8y", "T*RD 8GXB", "PLAGUENUT"]);
     expect(beat?.hero).toBe("T*RD EB8y");
   });
 
   it("names a tie for first place instead of crowning one token", () => {
     const extras = withWaveC(FKEY, { topTokens: [{ token: ART, swaps: 6 }, { token: UBER, swaps: 6 }, { token: AI, swaps: 2 }] });
-    expect(buildTop5(extras)?.sentence).toBe("Number one: Art, 6 trades. ÜBERCAT matched it.");
+    expect(buildTop5(extras)?.sentence).toBe("Number one: ART, 6 trades. ÜBERCAT matched it.");
   });
 
   it("keeps every hero within the token chip length", () => {

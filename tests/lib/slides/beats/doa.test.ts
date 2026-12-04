@@ -8,7 +8,7 @@ describe("buildDoa", () => {
   it("FKey: shortest life is the same day, longest is Art at 1 day", () => {
     const beat = buildDoa({ dead: deadTokensOf(FKEY), checkedCount: 6, extras: extrasOf(FKEY) });
     expect(beat?.hero).toBe("0 DAYS");
-    expect(beat?.sentence).toBe("Shortest life: ÜBERCAT and AI, less than a day. Longest: Art, 1 day.");
+    expect(beat?.sentence).toBe("Shortest life: ÜBERCAT and AI, less than a day. Longest: ART, 1 day.");
     expect(beat?.context).toBe("3 of the 6 tokens we checked have stopped trading.");
   });
 
@@ -59,7 +59,7 @@ describe("buildDoa", () => {
     const beat = buildDoa({ dead: deadTokensOf(W5FZF), checkedCount: 25, extras: extrasOf(W5FZF) });
     expect(beat?.window).toBe("January 1 to November 13");
     expect(beat?.context).toBe("4 of the 25 tokens we checked have stopped trading.");
-    expect(beat?.sentence).toBe("Shortest life: dood, less than a day. Longest: PLTR, 6 months.");
+    expect(beat?.sentence).toBe("Shortest life: DOOD, less than a day. Longest: PLTR, 6 months.");
   });
 
   it("leaves the context out when the checked count is unknown", () => {

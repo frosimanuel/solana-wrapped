@@ -7,7 +7,7 @@ describe("buildBusiest", () => {
     const beat = buildBusiest(extrasOf(W5FZF));
     expect(beat?.hero).toBe("94 trades");
     expect(beat?.sentence).toBe("November 1: 94 trades, about $10,629 moved, at its peak around 05:00 UTC.");
-    expect(beat?.topToken).toBe("mihao");
+    expect(beat?.topToken).toBe("MIHAO");
     expect(beat?.window).toBe("January 1 to November 13");
   });
 

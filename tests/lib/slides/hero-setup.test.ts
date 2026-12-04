@@ -196,7 +196,7 @@ describe("archetype on the card, from the baked wallets", () => {
   });
   it("5Fz is The One That Got Away (mihao, 5 days before a 12x)", () => {
     const a = slide(vm(mihaoJson), "card").data?.archetype;
-    expect(a).toEqual({ id: "got-away", title: "The One That Got Away", why: "Why: you sold mihao 5 days before a 12x." });
+    expect(a).toEqual({ id: "got-away", title: "The One That Got Away", why: "Why: you sold MIHAO 5 days before a 12x." });
   });
   it("FKey is The Token Tourist (10 different tokens in 24 trades)", () => {
     const a = slide(vm(fkeyJson), "card").data?.archetype;

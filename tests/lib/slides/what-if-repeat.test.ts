@@ -10,7 +10,7 @@ describe("What if punchlines (mihao)", () => {
 
   it("has the mihao sale as the hero", () => {
     expect(slide?.data).not.toBeNull();
-    expect(slide?.key === "what-if" && slide.data?.items[0]?.token.symbol).toBe("mihao");
+    expect(slide?.key === "what-if" && slide.data?.items[0]?.token.symbol).toBe("MIHAO");
   });
 
   it("drops cf-big, which restates the hero sale", () => {

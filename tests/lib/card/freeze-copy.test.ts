@@ -24,7 +24,7 @@ describe("D-037: the share image leads with the what-if slide's sale", () => {
     const m = buildCardModel(payload);
     expect(m.moment).toBe("missed");
     expect(m.headline).toBe("12x");
-    expect(m.label).toBe("mihao: the part you sold on November 10 rose 12x afterwards, about $9,672 more");
+    expect(m.label).toBe("MIHAO: the part you sold on November 10 rose 12x afterwards, about $9,672 more");
     const slide = toSlideViewModel(report).slides.find((s) => s.key === "what-if");
     if (slide === undefined || slide.key !== "what-if") throw new Error("no what-if");
     expect(slide.data?.items[0]?.rise).toBe("12x");
@@ -36,7 +36,7 @@ describe("D-037: the share image leads with the what-if slide's sale", () => {
     expect(buildCardModel(p).label).toBe("WIF rose 3.4x after you sold it on March 14, about $520 more");
   });
   it("hideAmounts drops the dollars from the split label too", () => {
-    expect(buildCardModel(payload, { hideAmounts: true }).label).toBe("mihao: the part you sold on November 10 rose 12x afterwards");
+    expect(buildCardModel(payload, { hideAmounts: true }).label).toBe("MIHAO: the part you sold on November 10 rose 12x afterwards");
   });
 });
 

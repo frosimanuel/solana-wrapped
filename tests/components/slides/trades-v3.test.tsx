@@ -74,7 +74,7 @@ describe("TradesSlide v3 (direction section 8, screen 3)", () => {
     expect(panel(container, "toughest").getAttribute("aria-hidden")).toBe("true");
     expect(best.querySelector<HTMLElement>(".type-hero")?.textContent).not.toBe("-$1,752");
     expect(best.querySelector<HTMLElement>(".type-hero")?.style.opacity).toBe("1");
-    expect(best.textContent).toContain("mihao");
+    expect(best.textContent).toContain("MIHAO");
     expect(best.textContent).toContain("Profit on this trade: $5,666.");
   });
 
@@ -134,7 +134,7 @@ describe("TradesSlide v3 (direction section 8, screen 3)", () => {
     expect(panel(container, "toughest").querySelector<HTMLElement>(".type-hero")?.textContent).toBe("-$1,752");
     const row = container.querySelector<HTMLElement>("[data-part='best-row']");
     expect(row?.getAttribute("aria-hidden")).toBeNull();
-    expect(row?.textContent).toContain("mihao");
+    expect(row?.textContent).toContain("MIHAO");
     expect(row?.textContent).toContain("14x");
     expect(container.querySelector<HTMLElement>("[data-part='setup']")?.style.opacity).toBe("0");
   });
