@@ -14,8 +14,10 @@
     "smoke:prod": "tsx scripts/smoke-prod.ts",
     "check:prod-honesty": "bash scripts/check-prod-honesty.sh",
     "demo:bake": "tsx --conditions=react-server scripts/demo-bake.ts",
+    "name:fixtures": "tsx --conditions=react-server scripts/name-fixtures.ts",
     "demo:rerender": "tsx --conditions=react-server scripts/rerender-punchlines.ts",
     "gen:punchlines": "pnpm tsx scripts/gen-punchlines.ts",
+    "motion:pilot": "tsx scripts/motion/run-pilot.ts",
     "compare:coverage": "tsx --conditions=react-server scripts/compare-coverage.ts"
   },
   "dependencies": {
