@@ -12,9 +12,9 @@ Ready when: now. Nothing in the repo depends on the order.
 - [ ] **Blocks the art (D-064): turn on billing for the Google project behind `GEMINI_API_KEY`.** The key is on the free
       tier: every image or video generation call returns HTTP 429 with a quota of 0 (lane MO, then the orchestrator
       with one call to `gemini-3.1-flash-lite-image`, Dec 4 ~18:12 UTC). In Google AI Studio, open the key's project and
-      set up billing (pay as you go). A low monthly budget alert is enough: the pilot is estimated at about US$3 and the
-      full P1 set at a few tens of dollars (the exact figure follows the pilot). Nothing else changes: same key, same
-      shell variable. Note: Veo is gone from the model list; the video model is `gemini-omni-1.2-flash`.
+      set up billing (pay as you go). A budget alert of about US$40 is enough. MO's dry run estimates the pilot (two
+      clips) at US$1.67, about US$0.43 per 6 s clip, and the P1 lane is capped at US$25 with retries included. Every run
+      refuses to go over its `--budget`. Nothing else changes: same key, same shell variable. Note: Veo is gone from the model list; the video model is `gemini-omni-1.2-flash`.
 - [ ] Vercel Hobby terms for a hackathon entry (finish map F.5): fine as is, or say "go Pro", before Dec 9.
 - [ ] Spend alerts on the CoinGecko and Helius dashboards. Suggested thresholds (`docs/research/cost-model.md`):
       CoinGecko 4,500 calls per day and 150,000 for Dec 1 to 31; Helius 20,000 credits per day and 500,000 per month;
