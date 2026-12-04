@@ -76,7 +76,7 @@ export interface SlideArt {
 export const GENERATED_IDS: ReadonlySet<ArtId> = new Set<ArtId>([]);
 // art:generated:end
 
-const HERO_SIZE = { width: 540, height: 1170 } as const;
+const HERO_SIZE = { width: 498, height: 1080 } as const;
 const OVERLAY_SIZE = { width: 320, height: 320 } as const;
 const CARRIED_SIZE = { width: 240, height: 240 } as const;
 

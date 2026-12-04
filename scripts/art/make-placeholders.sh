@@ -35,7 +35,7 @@ card|#FFD400|#FFEC8A|#F5A300|1|1
 
 hero() { # key base a b
   local dir="$OUT/$1"; mkdir -p "$dir"
-  magick -size 270x585 radial-gradient:"$3-$4" -resize 540x1170! -blur 0x6 \
+  magick -size 249x540 radial-gradient:"$3-$4" -resize 498x1080! -blur 0x6 \
     -fill "#00000066" -font "$FONT" -pointsize 44 -gravity center -annotate +0+0 "PLACEHOLDER\nhero\n$1" \
     -quality 55 -define webp:method=6 "$dir/ph-hero.webp"
 }
