@@ -149,7 +149,7 @@ export function SolYearSlide({ view }: { readonly view: View }): React.JSX.Eleme
         {d.changeLine}
       </Rise>
       <Rise shown={revealed} settled={settled} delayMs={450} className="type-footer relative">
-        {`High ${d.high} · Low ${d.low} · ${d.honestyLine}`}
+        {`High ${d.high} · Low ${d.low}`}
       </Rise>
       {d.comparison === null ? null : <Comparison sol={d.comparison} shown={revealed} settled={settled} />}
     </div>
