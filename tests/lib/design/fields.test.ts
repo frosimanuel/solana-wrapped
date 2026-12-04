@@ -66,9 +66,9 @@ describe("receipt paper", () => {
     expect(PAPER).toBe("#FFF3C4");
     expect(contrast(FIELDS.sun.ink, PAPER)).toBeGreaterThanOrEqual(4.5);
   });
-  it("--paper in globals.css equals PAPER", () => {
+  it("--receipt-paper in globals.css equals PAPER (--paper is taken by the old look)", () => {
     const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
-    expect(css).toMatch(new RegExp(`:root\\s*\\{[^}]*--paper:\\s*${PAPER};`, "i"));
+    expect(css).toMatch(new RegExp(`:root\\s*\\{[^}]*--receipt-paper:\\s*${PAPER};`, "i"));
   });
 });
 

@@ -252,7 +252,7 @@
 
 /* Wrapped type utilities (section 4). Families come from next/font/local variables set in lib/slides/fonts.ts. */
 :root {
-  --paper: #FFF3C4;
+  --receipt-paper: #FFF3C4;
   --hero-floor: 96px;
   --headline-size: 36px;
 }
