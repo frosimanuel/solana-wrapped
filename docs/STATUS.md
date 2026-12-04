@@ -16,6 +16,13 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
   object B, seven persona objects, shared prompt blocks and a continuity rule (29 clips, 44 stills by tier). D-065 answers
   its two questions: P1 first behind the pilot gate, then P2; the quiz, percentile and ticker keep the aura alone; the
   recurring coin is a plain embossed coin with no mark.
+- K0b finished `f8f5367` (checked on `aura-contact.png` and the test diff): taller 1080x2340 plates put the glow on all
+  four edges with a calm middle (worst calm-zone contrast 6.69, gate 4.5, no-green test untouched); the body spans the
+  stage and reserves the chrome; the 375x667 Totals footnote now scrolls above the Share pill behind a More cue; dead
+  candle code and unused textures removed (5 candle tests went with them). Not done: the frame grid, the `/w` first-load
+  JS figure, and a 50 to 67 ms frame on the flood under 4x CPU throttle. Seen: a hard dark strip behind the More cue.
+  Its full run: 22 failures in `tests/lib/slides` and `tests/lib/card` (TARD labels, dead-token lines, the Sniper rule),
+  which sit in NG's area while NG is still running; typecheck fails on MO's in-flight motion test. Re-gated after both.
 - **Google generation is blocked on billing.** The `GEMINI_API_KEY` project is on the free tier: every image or video
   call returns HTTP 429 with a quota of 0 (MO's report, confirmed by the orchestrator with one call). Veo is gone; the
   video model is `gemini-omni-1.2-flash` (D-064 amendment). MO finishes the pipeline, `MotionObject` and `/dev/motion`
