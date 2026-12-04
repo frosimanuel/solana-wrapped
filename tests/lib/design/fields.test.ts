@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ACCENT_TEXT_ON_FIELD, FIELDS, LOADING_FIELD, SLIDE_FIELD, SLIDE_ORDER, type FieldName, type SlideFieldKey } from "@/lib/design/fields";
+import { ACCENT_TEXT_ON_FIELD, FIELDS, PAPER, LOADING_FIELD, SLIDE_FIELD, SLIDE_ORDER, type FieldName, type SlideFieldKey } from "@/lib/design/fields";
 import { contrast } from "./wcag";
 
 const NAMES = Object.keys(FIELDS) as FieldName[];
@@ -19,6 +19,8 @@ const INK_RATIO: Readonly<Record<FieldName, number>> = {
 
 // Section 3, "Text allowed on accent" column (only where text may sit on the accent).
 const ON_ACCENT_RATIO: Readonly<Partial<Record<FieldName, number>>> = {
+  night: 9.32, // the field color as a cutout on lilac (orchestrator addition, 2026-12-04)
+  ultraviolet: 8.2, // the field color as a cutout on lime
   sun: 5.29,
   coral: 17.59,
   mint: 5.16,
@@ -56,6 +58,17 @@ describe("field contrast (WCAG 2.x, section 3)", () => {
       expect(ratio).toBeGreaterThanOrEqual(4.5);
       expect(ratio.toFixed(2)).toBe((ACCENT_TEXT_RATIO[name] as number).toFixed(2));
     }
+  });
+});
+
+describe("receipt paper", () => {
+  it("is the cream and the sun ink on it passes 4.5", () => {
+    expect(PAPER).toBe("#FFF3C4");
+    expect(contrast(FIELDS.sun.ink, PAPER)).toBeGreaterThanOrEqual(4.5);
+  });
+  it("--paper in globals.css equals PAPER", () => {
+    const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
+    expect(css).toMatch(new RegExp(`:root\\s*\\{[^}]*--paper:\\s*${PAPER};`, "i"));
   });
 });
 

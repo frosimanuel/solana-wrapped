@@ -24,8 +24,8 @@ export interface FieldSpec {
 }
 
 export const FIELDS: Readonly<Record<FieldName, FieldSpec>> = {
-  night: { field: "#0E0B14", ink: "#EFEAF7", accent: "#B9A7FF", accent2: "#D8FF3D", onAccent: null, logo: "white", dark: true },
-  ultraviolet: { field: "#2B1BD6", ink: "#F4F0FF", accent: "#D8FF3D", accent2: null, onAccent: null, logo: "white", dark: true },
+  night: { field: "#0E0B14", ink: "#EFEAF7", accent: "#B9A7FF", accent2: "#D8FF3D", onAccent: "#0E0B14", logo: "white", dark: true },
+  ultraviolet: { field: "#2B1BD6", ink: "#F4F0FF", accent: "#D8FF3D", accent2: null, onAccent: "#2B1BD6", logo: "white", dark: true },
   sun: { field: "#FFD400", ink: "#14110A", accent: "#FF3B1F", accent2: null, onAccent: "#14110A", logo: "moonnight", dark: false },
   coral: { field: "#FF5A3C", ink: "#120A08", accent: "#FFF3C4", accent2: null, onAccent: "#120A08", logo: "moonnight", dark: false },
   mint: { field: "#14D9A0", ink: "#06231B", accent: "#7A2CFF", accent2: null, onAccent: "#F4F0FF", logo: "moonnight", dark: false },
@@ -68,3 +68,6 @@ export const LOGO_SRC: Readonly<Record<LogoVariant, string>> = {
   white: "/brand/coingecko-api-lockup.svg",
   moonnight: "/brand/coingecko-api-lockup-light.svg",
 };
+
+/** The receipt's cream (A2 kit). Field inks that sit on the receipt must pass 4.5 on it (sun's ink does). */
+export const PAPER = "#FFF3C4";

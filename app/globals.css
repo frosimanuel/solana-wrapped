@@ -171,6 +171,7 @@
   --ink: #EFEAF7;
   --accent: #B9A7FF;
   --accent-2: #D8FF3D;
+  --on-accent: #0E0B14;
   --accent-text: #B9A7FF;
   --grain-blend: screen;
   --grain-opacity: 0.10;
@@ -180,6 +181,7 @@
   --ink: #F4F0FF;
   --accent: #D8FF3D;
   --accent-2: #D8FF3D;
+  --on-accent: #2B1BD6;
   --accent-text: #D8FF3D;
   --grain-blend: screen;
   --grain-opacity: 0.10;
@@ -250,6 +252,7 @@
 
 /* Wrapped type utilities (section 4). Families come from next/font/local variables set in lib/slides/fonts.ts. */
 :root {
+  --paper: #FFF3C4;
   --hero-floor: 96px;
   --headline-size: 36px;
 }
