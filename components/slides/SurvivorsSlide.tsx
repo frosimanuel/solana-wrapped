@@ -22,7 +22,7 @@ export function SurvivorsSlide({ view }: { readonly view: View }): React.JSX.Ele
   const shown = d.tokens.slice(0, CHIPS_SHOWN);
   const more = Math.max(d.count, d.tokens.length) - shown.length;
   return (
-    <div className="relative flex min-h-full flex-1 flex-col justify-center gap-5 pb-14">
+    <div className="relative flex min-h-full flex-1 flex-col justify-center-safe gap-5 pb-14">
       <p className="type-sentence">{view.setup}</p>
       {view.hero === null ? <p className="type-headline">All {d.count}</p> : <WrappedHero hero={view.hero} />}
       <ul className="survivor-chips">

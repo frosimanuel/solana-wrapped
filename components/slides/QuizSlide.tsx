@@ -51,7 +51,7 @@ export function QuizSlide({ view }: { readonly view: View }): React.JSX.Element 
   }
 
   return (
-    <div className="relative flex min-h-full flex-1 flex-col justify-center gap-5 pb-14">
+    <div className="relative flex min-h-full flex-1 flex-col justify-center-safe gap-5 pb-14">
       <p className="type-tag">{view.setup}</p>
       <h2 className="type-headline">{d.question}</h2>
       <div

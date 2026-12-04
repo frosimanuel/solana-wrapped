@@ -18,7 +18,7 @@ export function HeldSlide({ view }: { readonly view: View }): React.JSX.Element 
   if (d === null) return null;
   const revealed = settled || phase === "reveal" || phase === "settled";
   return (
-    <div className="relative flex min-h-full flex-1 flex-col justify-center gap-5 pb-14">
+    <div className="relative flex min-h-full flex-1 flex-col justify-center-safe gap-5 pb-14">
       <p className="type-sentence">{view.setup}</p>
       {view.hero === null ? (
         <p className="type-display-word">{d.total}</p>

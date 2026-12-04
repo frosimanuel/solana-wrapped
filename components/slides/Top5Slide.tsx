@@ -30,7 +30,7 @@ export function Top5Slide({ view }: { readonly view: View }): React.JSX.Element 
 
   const heroShown = settled || phase === "reveal" || phase === "settled";
   return (
-    <div className="relative flex min-h-full flex-1 flex-col justify-center gap-5 pb-14">
+    <div className="relative flex min-h-full flex-1 flex-col justify-center-safe gap-5 pb-14 [@media(max-height:820px)]:gap-3">
       <div className="flex flex-col gap-1">
         <p className="type-sentence">{view.setup}</p>
         <p className="type-tag">{d.basis}</p>
@@ -54,7 +54,7 @@ export function Top5Slide({ view }: { readonly view: View }): React.JSX.Element 
           <li
             key={row.token.mint ?? `${row.rank}-${row.token.symbol}`}
             data-rank={row.rank}
-            className="type-row flex items-baseline gap-4 py-3"
+            className="type-row flex items-baseline gap-4 py-3 [@media(max-height:820px)]:py-1.5"
             style={landStyle(settled || steps > rest.length - 1 - i, settled, 0)}
           >
             <span className="type-row-num w-8 shrink-0">{row.rank}</span>
