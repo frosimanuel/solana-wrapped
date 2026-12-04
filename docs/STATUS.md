@@ -5,7 +5,20 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Dec 4, ~18:45 UTC: the real deck misses D-053 (7 screens, persona blank); four lanes wiring and building the beat screens. Local only.**
+**Dec 4, ~19:00 UTC: the real deck meets D-053 (13, 13, 14, 10 screens); D-068 takes every drawn placeholder out of sight. Local only.**
+- W1 landed `2b5eb99`: every V2 builder wired. My own count (`$S/count-slides.ts` on the baked fixtures, exit 0): 5FZf
+  heavy 13, FKey degen 13, 28K7 graveyard 14 (adds doa), HfzG holder 10 (floor met honestly). No baked wallet reaches
+  longhold, fees, solmoments or survivors. W1 resumed for: the persona line "before a a big jump", the DOA hero "0 DAYS"
+  (plain words), and `/dev/screens?at=<key>` with labelled sample views so those four screens can be reviewed.
+- PL2 landed `3ade06e`: the More cue is a radial pill (no band, no hard edge), the body pads `pb-12`, the hook fits 375x667.
+  Test changes are spec changes for the new cue (`pb-8` → `pb-12`, gradient band → radial). The "blank what-if" was a
+  capture before settle. Forwarded to N1: RHYTHM's streak line clipped at 375x667.
+- D-068 (`de285d8`, cube): nothing drawn is ever shown, dev server included; every visual is generated raster that moves
+  (Google clip or Codex frames) through `MotionObject`. **AX** launched: placeholders and kit shapes render only on a new
+  `/dev/art`, and a Codex frame path (plan, runner, assembler with hue and shape checks) is ready to run the moment
+  `codex login` works. Brief: `$S/wave-c/AX-brief.md`.
+- N1, N2, N3 resumed to shoot their screens on `/dev/deck` now that the wiring landed (contact sheets `contact-2.png`).
+- Both generators wait on cube: Codex exec still 401 at 18:49 UTC; Google key still on free-tier quotas (18:38).
 - Found by checking PL3's README count against D-053. `toSlideViewModel` builds only eight views. V2's builders in
   `lib/slides/beats/*` (day1, busiest, rhythm, top5, held, ticker, fees, solyear, solmoments, longhold, doa, survivors,
   quiz) are never called, so `planDeck`'s 15 to 17 planned keys fall back to 7 screens for 5FZf, FKey and 28K7, and 4 for HfzG.
