@@ -1,0 +1,68 @@
+"use client";
+
+import { TokenChip } from "@/components/slides/TokenChip";
+import { WrappedHero } from "@/components/slides/WrappedHero";
+import { landStyle, useStepCount } from "@/components/slides/n2-land";
+import { useBeat } from "@/components/stage/use-beat";
+import type { Top5Row, Top5Slide as View } from "@/lib/slides/view-model";
+
+const STEP_MS = 250;
+
+function figures(row: Top5Row): string {
+  const swaps = `${row.swaps} swaps`;
+  return row.volume === null ? swaps : `${swaps} · ${row.volume}`;
+}
+
+/**
+ * TOP5, coral field. Setup: the short line. Beat: the ranks step up from last place (5, or 3), 250 ms apart, the list reading 1 to 5 top down, on a clock
+ * that stops while the screen is held. Reveal: number one lands as the hero. Settled (tap, seen, reduced motion): every
+ * row is there at once. Rows are exactly the view's (three to five); the stage Chrome carries the CoinGecko attribution.
+ */
+export function Top5Slide({ view }: { readonly view: View }): React.JSX.Element | null {
+  const { phase, settled, paused } = useBeat();
+  const d = view.data;
+  const rows = d?.rows ?? [];
+  const first = rows.find((r) => r.rank === 1);
+  const rest = rows.filter((r) => r.rank !== 1).sort((a, b) => a.rank - b.rank);
+  const armed = !settled && phase !== "setup";
+  const steps = useStepCount(armed, paused, rest.length, STEP_MS);
+  if (d === null || first === undefined) return null;
+
+  const heroShown = settled || phase === "reveal" || phase === "settled";
+  return (
+    <div className="relative flex min-h-full flex-1 flex-col justify-center gap-5 pb-14">
+      <div className="flex flex-col gap-1">
+        <p className="type-sentence">{view.setup}</p>
+        <p className="type-tag">{d.basis}</p>
+      </div>
+      <div data-rank="1" data-hero="" className="flex flex-col gap-3" style={landStyle(heroShown, settled, 0)}>
+        <p className="type-tag">No. 1</p>
+        {view.hero === null ? (
+          <p className="type-display-word" style={{ overflowWrap: "anywhere" }}>
+            {first.token.symbol}
+          </p>
+        ) : (
+          <WrappedHero hero={view.hero} showTag={false} />
+        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <TokenChip symbol={first.token.symbol} mint={first.token.mint} logoUrl={first.token.logoUrl} />
+          <span className="type-tag">{figures(first)}</span>
+        </div>
+      </div>
+      <ol className="m-0 flex list-none flex-col p-0">
+        {rest.map((row, i) => (
+          <li
+            key={row.token.mint ?? `${row.rank}-${row.token.symbol}`}
+            data-rank={row.rank}
+            className="type-row flex items-baseline gap-4 py-3"
+            style={landStyle(settled || steps > rest.length - 1 - i, settled, 0)}
+          >
+            <span className="type-row-num w-8 shrink-0">{row.rank}</span>
+            <span className="min-w-0 flex-1 truncate">{row.token.symbol}</span>
+            <span className="type-tag shrink-0 text-right">{figures(row)}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
