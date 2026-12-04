@@ -353,3 +353,12 @@ tells a year (study the structure and devices, copy nothing). And the story must
 year: the year's narratives (which sectors, launches, cycles and events defined 2026 on Solana, with dates), and which
 of them this wallet rode, missed or got burned by. CoinGecko categories are the natural join between a wallet's tokens
 and those narratives. D-055 records this.
+
+### 2026-12-04 (17:02 UTC) — The visual layer comes first
+> pero bueno tambien la capa visual es lo primero
+
+Translation: "But the visual layer is the first thing too."
+
+Read as: the narrative research is welcome, but the visual layer has priority. Build order: generated art and the
+option pick, the reskin of every screen with transitions, and the share images come before any new data beat.
+Narrative beats join later and must not take a lane or a review slot from the visual work. D-056 records this.

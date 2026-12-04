@@ -869,6 +869,22 @@ so: cube named Codex.
 4. Every narrative claim shown to a user is either computed from the wallet's trades joined to CoinGecko data, or a
    dated, sourced fact about the market. No vibes copy presented as data.
 
+## D-056 · 2026-12-04 · The visual layer comes first (cube input 17:02 UTC)
+
+**Context.** Right after D-055 (narrative research), cube added that the visual layer is still the first thing.
+
+**Decision.**
+1. Priority order for Wave C: (a) the generated art and the option pick (D-054); (b) every screen reskinned in the
+   picked direction, with the transitions from `docs/design/transitions.md`; (c) the share poster, OG and landing OG
+   in the same art (D-055 item 1); (d) only then the narrative beats (D-055 items 2 to 4).
+2. R1, R2 and R3 keep running in the background (cheap, no build lanes). Their beats are planned as a later lane and
+   never block or delay a visual lane, a screenshot loop or cube's visual sign-off (D-041).
+3. While Codex is blocked, the art-option lanes keep raising layout, type and transition quality with placeholders, so
+   generation drops into a finished frame.
+
+**Rejected.** Pausing the narrative research (it costs no build time and feeds the story later); starting narrative
+screens before the visual pick (it would spread review attention).
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
