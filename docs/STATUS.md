@@ -27,6 +27,10 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 - RS1 stopped at aa48c0a: Intro, Totals and Trades (word hero, slab from data, a pausable Trades step clock). It
   re-shoots on the aura base after U2 (handoff in the scratchpad). Mid-flight the full suite shows 97 failures in
   stage, design/fields, beats and report fixtures, which U2 and D2 are editing right now. The gate waits for both.
+- K0 done (`58eea14` last): the kernel, the flood, cut and fade runners, StoryShell integration, the pause handle
+  (`data-paused` on stage-root) and the drawer props. 25 stage tests are palette-stale after D-059; U2 now owns
+  rewriting them. Open for a shell-polish lane after U2: art full-bleed behind the chrome, the duplicate Replay at 1280,
+  and one 50 to 67 ms frame at flood start under 4x CPU. Handoff in the scratchpad.
 - Open in the full suite, all owned by lanes:
   - fixtures-wave-c fails until the bake lands.
   - demo-fixtures fails "no rank" (3 tests).
