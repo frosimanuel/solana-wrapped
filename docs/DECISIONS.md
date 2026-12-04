@@ -1047,6 +1047,6 @@ on the story, not for an object on every screen.
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
   superseded for trade listing. CoinGecko stays primary for everything priced: OHLCV, death dates, SOL/USD, the
   percentile sample and the mint-to-coin lookup. `docs/research/why-both.md` carries the evidence.
-- 2026-12-04 · D-064: the video model is `gemini-omni-1.2-flash` (first and last frame, 3 to 10 s), not Veo. Lane MO
+- **D-064 (amended 2026-12-04).** The video model is `gemini-omni-1.2-flash` (first and last frame, 3 to 10 s), not Veo. Lane MO
   reported Veo 3.1 shut down on 2026-10-22, and the orchestrator's models list (Dec 4) shows no Veo model. Stills stay on
   a Gemini image model. Generation waits on billing for the key's project (WAITING-ON-CUBE › Accounts).
