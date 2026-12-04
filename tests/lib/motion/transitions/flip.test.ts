@@ -9,12 +9,17 @@ const STAGES = [
   { name: "1280x800 column", w: 400, h: 711 },
 ] as const;
 
+function must<T>(value: T | null): T {
+  if (value === null) throw new Error("expected a flip, got null");
+  return value;
+}
+
 describe.each(STAGES)("flipKeyframes in a $name stage", ({ w, h }) => {
   const from = { rect: { x: 24, y: h * 0.3, w: w - 48, h: 120 }, fontSizePx: 96 };
   const to = { rect: { x: 24, y: h * 0.55, w: 180, h: 48 }, fontSizePx: 40 };
 
   it("the clone is laid out at the larger size and the scale never exceeds 1 at either end", () => {
-    const flip = flipKeyframes(from, to);
+    const flip = must(flipKeyframes(from, to));
     expect(flip.fontSizePx).toBe(96);
     expect(flip.scaleFrom).toBe(1);
     expect(flip.scaleTo).toBeCloseTo(40 / 96, 6);
@@ -22,14 +27,14 @@ describe.each(STAGES)("flipKeyframes in a $name stage", ({ w, h }) => {
   });
 
   it("going to a larger slot, the clone is laid out at the larger size and starts scaled down", () => {
-    const flip = flipKeyframes(to, from);
+    const flip = must(flipKeyframes(to, from));
     expect(flip.fontSizePx).toBe(96);
     expect(flip.scaleFrom).toBeCloseTo(40 / 96, 6);
     expect(flip.scaleTo).toBe(1);
   });
 
   it("translates from the source top-left to the target top-left", () => {
-    const flip = flipKeyframes(from, to);
+    const flip = must(flipKeyframes(from, to));
     expect(flip.left).toBe(from.rect.x);
     expect(flip.top).toBe(from.rect.y);
     expect(flip.frames[0]).toEqual({ transform: "translate(0px, 0px) scale(1)" });
@@ -37,7 +42,7 @@ describe.each(STAGES)("flipKeyframes in a $name stage", ({ w, h }) => {
   });
 
   it("equal sizes make a pure translate at scale 1", () => {
-    const flip = flipKeyframes(from, { rect: to.rect, fontSizePx: 96 });
+    const flip = must(flipKeyframes(from, { rect: to.rect, fontSizePx: 96 }));
     expect(flip.scaleFrom).toBe(1);
     expect(flip.scaleTo).toBe(1);
   });
