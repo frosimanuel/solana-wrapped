@@ -1,0 +1,35 @@
+[
+  {
+    "id": "grave-first",
+    "kind": "still",
+    "description": "Graveyard, first frame: an intact coin in the glow",
+    "aspectRatio": "9:16",
+    "variants": 3,
+    "seed": 210,
+    "references": [],
+    "text": "One round glossy coin standing upright and facing the camera at a slight angle, with a raised rim and a plain blank face, floating small in the middle of the frame inside the violet glow. Glossy 3D render, mirror-chrome liquid metal with a heat-map iridescent finish: hot coral, pink, magenta, violet and electric blue reflections with small amber highlights. No green and no teal anywhere, no yellow-green, no lime. Centred in the frame on a flat near-black background (#0D0A0E), with a soft blurred violet glow only directly behind the object and pure near-black at all four edges. Soft rim light, studio product shot, portrait 9:16 framing, the object about 45 percent of the frame width. No text, no letters, no numbers, no logos, no watermark, no people."
+  },
+  {
+    "id": "grave-last",
+    "kind": "still",
+    "description": "Graveyard, last frame: a small rounded tombstone where the coin was",
+    "aspectRatio": "9:16",
+    "variants": 3,
+    "seed": 220,
+    "references": [
+      "grave-first"
+    ],
+    "text": "A small rounded tombstone with a plain blank face, with a few pieces of broken coin and a little pooled molten metal at its base, in the same exact chrome iridescent material and colors as the reference image, quieter and dimmer, resting in a soft low halo. Glossy 3D render, mirror-chrome liquid metal with a heat-map iridescent finish: hot coral, pink, magenta, violet and electric blue reflections with small amber highlights. No green and no teal anywhere, no yellow-green, no lime. Centred in the frame on a flat near-black background (#0D0A0E), with a soft blurred violet glow only directly behind the object and pure near-black at all four edges. Soft rim light, studio product shot, portrait 9:16 framing, the object about 45 percent of the frame width. No text, no letters, no numbers, no logos, no watermark, no people."
+  },
+  {
+    "id": "grave-clip",
+    "kind": "clip",
+    "description": "Graveyard clip: the coin cracks, melts and settles into a tombstone",
+    "aspectRatio": "9:16",
+    "firstFrame": "grave-first",
+    "lastFrame": "grave-last",
+    "seconds": 6,
+    "resolution": "720p",
+    "text": "Locked camera, smooth continuous shot, no cuts. A glossy iridescent chrome coin floats in a blurred violet glow, thin cracks spread across it, it sags and melts like liquid metal and slowly reshapes into a small rounded tombstone that settles, while the violet glow dims and pulls back to near-black at the edges. Heat-map iridescent reflections in hot coral, pink, magenta, violet and electric blue with amber highlights. No green, no teal. Flat near-black background. No text, no logos, no people. No sound."
+  }
+]

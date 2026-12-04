@@ -1,0 +1,35 @@
+[
+  {
+    "id": "gift-first",
+    "kind": "still",
+    "description": "Intro, first frame: closed wrapped gift box, small, low in the glow",
+    "aspectRatio": "9:16",
+    "variants": 3,
+    "seed": 110,
+    "references": [],
+    "text": "A closed wrapped gift box with a ribbon and a bow, seen from a slightly raised three-quarter angle, sitting small in the lower middle of the frame inside the violet glow. Glossy 3D render, mirror-chrome liquid metal with a heat-map iridescent finish: hot coral, pink, magenta, violet and electric blue reflections with small amber highlights. No green and no teal anywhere, no yellow-green, no lime. Centred in the frame on a flat near-black background (#0D0A0E), with a soft blurred violet glow only directly behind the object and pure near-black at all four edges. Soft rim light, studio product shot, portrait 9:16 framing, the object about 45 percent of the frame width. No text, no letters, no numbers, no logos, no watermark, no people."
+  },
+  {
+    "id": "gift-last",
+    "kind": "still",
+    "description": "Intro, last frame: the same box opened, a coin hovering above it in a soft halo",
+    "aspectRatio": "9:16",
+    "variants": 3,
+    "seed": 120,
+    "references": [
+      "gift-first"
+    ],
+    "text": "The same gift box from the reference image, now larger, with its lid lifted off and tilted aside, and one round glossy coin standing upright above the open box, hovering and settled in a soft warm halo of light. Keep the exact same chrome iridescent material and colors as the reference image. Glossy 3D render, mirror-chrome liquid metal with a heat-map iridescent finish: hot coral, pink, magenta, violet and electric blue reflections with small amber highlights. No green and no teal anywhere, no yellow-green, no lime. Centred in the frame on a flat near-black background (#0D0A0E), with a soft blurred violet glow only directly behind the object and pure near-black at all four edges. Soft rim light, studio product shot, portrait 9:16 framing, the object about 45 percent of the frame width. No text, no letters, no numbers, no logos, no watermark, no people."
+  },
+  {
+    "id": "gift-clip",
+    "kind": "clip",
+    "description": "Intro clip: the box opens, a coin rises out and settles; the glow pulls back",
+    "aspectRatio": "9:16",
+    "firstFrame": "gift-first",
+    "lastFrame": "gift-last",
+    "seconds": 6,
+    "resolution": "720p",
+    "text": "Locked camera, smooth continuous shot, no cuts. A small glossy iridescent chrome gift box rises out of a blurred violet glow and grows larger. Its lid lifts off and tilts aside, a glossy round coin rises out of the box, turns slowly and settles hovering above it in a soft halo while the violet glow behind pulls back and fades to near-black at the edges. Heat-map iridescent reflections in hot coral, pink, magenta, violet and electric blue with amber highlights. No green, no teal. Flat near-black background. No text, no logos, no people. No sound."
+  }
+]
