@@ -1,11 +1,11 @@
-import { cardTokensText, TOKENS_LINE_SHORT_MAX_CHARS, type CardLine, type CardModel } from "@/lib/card/model";
-import { BEATS } from "@/lib/motion/beats";
-import { atStyle } from "@/lib/motion/delays";
+import { Burst } from "@/components/kit/Burst";
+import { TradingCardShell } from "@/components/kit/TradingCardShell";
+import type { CardSlide as CardView } from "@/lib/slides/view-model";
 
 /**
- * The face is 4:5 and as tall as the screen allows: motion.md section 6, slide 7. 310 is measured in the browser
+ * The face is 4:5 and as tall as the screen allows: direction section 8, screen 7. 310 is measured in the browser
  * (frame check, lane V4): the slide body ends 106 px above the bottom on a phone and 138 px on desktop, and the face
- * needs the title row, the 24 px gaps and the 48 px Share button above that line. At 812 tall it is 409 (327 wide),
+ * needs the setup line, the 24 px gaps and the 48 px Share button above that line. At 812 tall it is 409 (327 wide),
  * at 667 it is 357. Share stays above the fold.
  */
 const FACE_MAX_PX = 409;
@@ -16,78 +16,84 @@ const FACE_HEIGHT = `min(${FACE_MAX_PX}px, calc(100dvh - ${FACE_CHROME_PX}px))`;
 export const CARD_FACE_BOX = { aspectRatio: "4 / 5", height: FACE_HEIGHT, maxWidth: "100%" } as const satisfies React.CSSProperties;
 
 /**
- * Fit classes for the turn box, measured by lane F2 (docs/design/v2-exit.md M1, m8). The box height above is right at
- * 812 tall. Under 720 tall (375x667) the face plus Share overflowed the body by 36 px, so the face gives up 40 px more.
- * On desktop at 800 tall the body is 18 px short, so under 860 tall the face gives up the same 18 px (plus 4 spare).
+ * Fit classes for the turn box, measured by lane F2 (docs/design/v2-exit.md M1, m8). Under 720 tall (375x667) the face
+ * gives up 40 px more (D-044); on desktop at 800 tall under 860 tall it gives up 18 px plus 4 spare.
  */
 export const CARD_FACE_FIT_CLASS =
   "[@media(max-height:720px)]:max-h-[calc(100dvh-350px)] [@media(min-width:768px)_and_(max-height:859px)]:max-h-[calc(100dvh-412px)]";
 
-/** The share image sets the hero by length (lib/card/render.tsx `heroSize`); here the same ladder on the type scale. */
-function headlineClass(text: string): string {
-  if (text.length <= 5) return "text-display [@media(max-height:720px)]:text-headline";
-  if (text.length <= 10) return "text-headline";
-  return "text-body";
+export type CardData = NonNullable<CardView["data"]>;
+
+export interface CardRow {
+  readonly num: string;
+  readonly text: string;
 }
 
-function Line({ line }: { readonly line: CardLine }): React.JSX.Element {
-  return <li className="border-t border-line py-2 text-meta font-semibold">{line.text}</li>;
+/** The card shows three rows at most: the trade count, the dead tokens or the top token, then the lead line (D-037). */
+const MAX_ROWS = 3;
+
+/**
+ * The stat rows, in order. The percentile chip stays off the card (D-036, the percentile is hidden), the lead line
+ * comes last, a line that repeats an earlier row is dropped, and missing rows are dropped, never padded.
+ */
+export function cardRows(data: CardData): readonly CardRow[] {
+  const texts: string[] = [];
+  for (const chip of data.chips) {
+    if (chip.key !== "rank") texts.push(chip.text);
+  }
+  if (data.moment !== "") texts.push(data.moment);
+  const unique = texts.filter((text, i) => texts.indexOf(text) === i).slice(0, MAX_ROWS);
+  return unique.map((text, i) => ({ num: `0${i + 1}`, text }));
+}
+
+/** A small seeded number from the title, so each archetype keeps its own emblem rotation. */
+function seedOf(text: string): number {
+  let h = 7;
+  for (let i = 0; i < text.length; i += 1) h = (h * 31 + text.charCodeAt(i)) % 9973;
+  return h + 1;
+}
+
+export interface CardFaceProps {
+  readonly data: CardData;
+  readonly settled?: boolean;
 }
 
 /**
- * A DOM render of the card model (`lib/card/model.ts`): the same headline, sentence, lines, tokens, period, handle and
- * attribution that `lib/card/render.tsx` draws into the share image, laid out for the phone. The one accent block sits
- * above the figure, as on the image. Flat ink, radius 0, no gradient, no shadow.
+ * The trading card (direction section 8, screen 7): the archetype in Anton, a Burst emblem, up to three numbered rows,
+ * the short address and the comet tail crossing the corner. Ink card on the lime field; the text is the field color.
+ * Attribution is the footer band's job, not the face's.
  */
-export function CardFace({ model }: { readonly model: CardModel }): React.JSX.Element {
-  const hasMoment = model.bestMoment !== null;
-  const tokens = cardTokensText(model);
-  const tokensShort = cardTokensText(model, TOKENS_LINE_SHORT_MAX_CHARS);
-  const hasShortTokens = tokens !== null && tokensShort !== null && tokensShort !== tokens;
-  const kicker = model.handle === "" ? "Solana Wrapped" : `Solana Wrapped / ${model.handle}`;
+export function CardFace({ data, settled = false }: CardFaceProps): React.JSX.Element {
+  const rows = cardRows(data);
+  const seed = seedOf(data.archetype.title);
   return (
-    <section
-      aria-label="Your card"
-      className="flex h-full w-full flex-col overflow-hidden border border-line bg-bg px-5 py-4 text-text [@media(max-height:720px)]:px-4 [@media(max-height:720px)]:py-3"
-    >
-      <div className="flex flex-col gap-0.5 border-b border-line pb-2 text-label font-semibold tracking-[0.08em] uppercase">
-        <span className="whitespace-nowrap">{kicker}</span>
-        <span className="whitespace-nowrap">{model.period}</span>
-      </div>
-
-      <div className="flex min-h-0 flex-1 flex-col justify-center gap-3">
-        <div aria-hidden="true" className="h-1.5 w-12 bg-accent" />
-        <p
-          data-testid="card-face-headline"
-          className={`${headlineClass(model.headline)} font-extrabold whitespace-nowrap tabular-nums`}
-        >
-          {model.headline}
-        </p>
-        <p
-          data-testid="card-face-label"
-          data-m="fade"
-          style={atStyle(BEATS.card.labelStartMs, BEATS.card.labelFadeMs)}
-          className="text-body leading-[1.25]"
-        >
-          {model.label}
-        </p>
-        {hasMoment ? <p className="text-meta">{model.bestMoment}</p> : null}
-        {model.lines.length === 0 ? null : (
-          <ul className="flex flex-col [@media(max-height:720px)]:hidden">
-            {model.lines.slice(0, hasMoment ? 1 : 2).map((line) => (
-              <Line key={line.text} line={line} />
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-1 border-t border-line pt-2 text-label font-semibold">
-        {tokens === null ? null : (
-          <p className={`tracking-[0.08em] uppercase${hasShortTokens ? " [@media(max-height:720px)]:hidden" : ""}`}>{tokens}</p>
-        )}
-        {hasShortTokens ? <p className="hidden tracking-[0.08em] uppercase [@media(max-height:720px)]:block">{tokensShort}</p> : null}
-        <p>{model.attribution}</p>
-      </div>
+    <section aria-label="Your card" className="h-full w-full">
+      <TradingCardShell
+        className="card-v3"
+        width="100%"
+        style={{ height: "100%" }}
+        title={data.archetype.title}
+        seed={seed}
+        settled={settled}
+        emblem={<Burst className="card-v3-burst" size={120} seed={seed} points={14} settled={settled} />}
+        stats={
+          <div className="card-v3-foot">
+            <ol className="card-v3-rows">
+              {rows.map((row) => (
+                <li key={row.num} className="card-v3-row">
+                  <span aria-hidden="true" className="type-tag card-v3-num">
+                    {row.num}
+                  </span>
+                  <span className="card-v3-text">{row.text}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="type-tag card-v3-meta">
+              {data.shortAddress} · {data.period}
+            </p>
+          </div>
+        }
+      />
     </section>
   );
 }

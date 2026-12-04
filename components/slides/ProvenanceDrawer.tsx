@@ -1,6 +1,7 @@
 "use client";
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import type { PROFIT_LABELS } from "@/lib/slides/copy";
 import type { ProvenanceView } from "@/lib/slides/view-model";
 
 export interface ProvenanceDrawerProps {
@@ -14,12 +15,16 @@ export interface ProvenanceDrawerProps {
   readonly motion?: { readonly state: "on" | "off" | "device"; readonly onToggle: () => void };
   /** Anything the page wants inside the drawer (the wallet chip). */
   readonly extra?: React.ReactNode;
+  /** The card screen's "why" line (`archetype.why`): the rule that picked the title, with the real numbers. */
+  readonly archetypeWhy?: string;
+  /** The three named profit figures (`SlideViewModel.profitLabels`) with what each one means. */
+  readonly profitLabels?: typeof PROFIT_LABELS;
 }
 
 const MOTION_LABEL = { on: "Motion: On", off: "Motion: Off", device: "Motion: Off by your device" } as const;
 
 /** Same shadcn Sheet at every width (decision: no vaul). Radix returns focus to the trigger on close. */
-export function ProvenanceDrawer({ title, source, provenance, open, onOpenChange, motion, extra }: ProvenanceDrawerProps): React.JSX.Element {
+export function ProvenanceDrawer({ title, source, provenance, open, onOpenChange, motion, extra, archetypeWhy, profitLabels }: ProvenanceDrawerProps): React.JSX.Element {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right">
@@ -53,6 +58,24 @@ export function ProvenanceDrawer({ title, source, provenance, open, onOpenChange
             </ul>
           </div>
         ) : null}
+        {archetypeWhy === undefined || archetypeWhy === "" ? null : (
+          <p data-testid="drawer-archetype-why" className="text-body">
+            {archetypeWhy}
+          </p>
+        )}
+        {profitLabels === undefined ? null : (
+          <div data-testid="drawer-profit-labels" className="flex flex-col gap-2">
+            <p className="text-label font-semibold tracking-[0.08em] uppercase">Three different profit figures</p>
+            <ul className="flex flex-col border-b border-line">
+              {Object.values(profitLabels).map((entry) => (
+                <li key={entry.label} className="flex flex-col gap-1 border-t border-line py-3 text-meta">
+                  <p className="font-semibold">{entry.label}</p>
+                  <p className="text-text-2">{entry.method}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {motion === undefined ? null : (
           <button
             type="button"

@@ -17,13 +17,15 @@ const model = buildCardModel(buildSharePayload(report, 0));
 const view = toSlideViewModel(report).slides.find((s): s is CardView => s.key === "card");
 if (view === undefined) throw new Error("card slide missing");
 
-describe("CardSlide with the card model", () => {
-  it("shows the face of the model: the card slide and the share image say the same thing", () => {
+// Rewritten for direction section 8 (screen 7): the slide is drawn from the view model; the old block pinned the face
+// text of the share-image model and the "falls back to the view's own rows" path with SlideFrame and Spec.
+describe("CardSlide on the lime field", () => {
+  it("shows the setup line and a card titled with the archetype", () => {
     render(<CardSlide view={view} model={model} />);
-    const face = screen.getByLabelText("Your card");
-    expect(face.textContent).toContain(model.headline);
-    expect(face.textContent).toContain(model.label);
-    expect(model.moment).toBe("missed");
+    expect(screen.getByTestId("card-setup").textContent).toBe(view.setup);
+    const data = view.data;
+    if (data === null) throw new Error("card data missing");
+    expect(screen.getByLabelText("Your card").textContent).toContain(data.archetype.title);
   });
 
   it("turns the card, then stages Share at 1,800 ms", () => {
@@ -38,17 +40,16 @@ describe("CardSlide with the card model", () => {
     expect(share.querySelector("button")?.textContent).toBe("Share");
   });
 
-  it("keeps the privacy disclosure in the drawer notes, not on the face or as a subline", () => {
+  it("keeps the privacy disclosure in the drawer notes, not on the face", () => {
     expect(view.provenance.notes).toContain("Only a short address shows on the image.");
     const { container } = render(<CardSlide view={view} model={model} />);
     expect(container.textContent).not.toContain("Only a short address");
-    expect(container.querySelector("header p")).toBeNull();
   });
 
-  it("falls back to the view's own rows when no model is given", () => {
-    render(<CardSlide view={view} />);
+  it("with no data shows the empty sentence, with no card", () => {
+    render(<CardSlide view={{ ...view, data: null, emptyText: "Nothing to wrap yet." }} />);
     expect(screen.queryByTestId("turn-reveal")).toBeNull();
-    expect(screen.getByText("Wallet")).toBeTruthy();
+    expect(screen.getByText("Nothing to wrap yet.")).toBeTruthy();
   });
 });
 

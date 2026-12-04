@@ -1,21 +1,21 @@
+"use client";
+
+import "./card-motion.css";
 import { CARD_FACE_BOX, CARD_FACE_FIT_CLASS, CardFace } from "@/components/slides/CardFace";
-import { HeroNumber } from "@/components/slides/HeroNumber";
 import { ShareActions } from "@/components/slides/ShareActions";
 import { ShareReveal } from "@/components/slides/ShareReveal";
-import { Row, SlideFrame, Spec } from "@/components/slides/SlideFrame";
 import { TurnReveal } from "@/components/slides/TurnReveal";
+import { useBeat } from "@/components/stage/use-beat";
+import { useScreenActive, useSettled } from "@/components/stage/use-settle";
 import type { CardModel } from "@/lib/card/model";
-import { BEATS } from "@/lib/motion/beats";
-import { SHARED, atStyle } from "@/lib/motion";
+import { BEATS, EASE } from "@/lib/motion/beats";
+import { atStyle } from "@/lib/motion/delays";
 import type { CardSlide as View } from "@/lib/slides/view-model";
 
 export interface CardSlideProps {
   readonly view: View;
   readonly sharingOff?: boolean;
-  /**
-   * The card model the share image is drawn from (`buildCardModel(buildSharePayload(report, 0))`). With it the slide
-   * shows the same card as the image (D-042). Without it the slide keeps its own rows, as before.
-   */
+  /** Kept so `Deck` still compiles. The slide is drawn from the view model (archetype and rows), not from this. */
   readonly model?: CardModel | null;
 }
 
@@ -27,55 +27,60 @@ const TURN_TIMING = {
   faceFadeMs: BEATS.card.faceFadeMs,
 } as const;
 
-/** The card slide is inverted (ink, paper type). Its one accent block is the one above the figure, as on the shared image. */
-export function CardSlide({ view, sharingOff = false, model = null }: CardSlideProps): React.JSX.Element {
+/** The setup line rises 12 px and fades in over 320 ms (direction section 6). */
+const SETUP_FADE_MS = 320;
+
+function SetupLine({ text }: { readonly text: string }): React.JSX.Element {
+  const isSettled = useSettled();
+  const isActive = useScreenActive();
+  return (
+    <p
+      data-testid="card-setup"
+      data-run={isActive ? "true" : "false"}
+      data-settled={isSettled ? "true" : "false"}
+      className="card-stage type-sentence"
+      style={{ ...atStyle(0, SETUP_FADE_MS), "--card-ease": EASE.out } as React.CSSProperties}
+    >
+      {text}
+    </p>
+  );
+}
+
+/**
+ * Screen 7, lime (direction section 8). Setup line, the card turns in from the
+ * beat on, then Share. The comet tail lives in the card face. Replay and Try another wallet are the End row in the
+ * shell footer. The container stays transparent: the backdrop shows through (D-051).
+ */
+export function CardSlide({ view, sharingOff = false }: CardSlideProps): React.JSX.Element {
+  const { settled } = useBeat();
   const d = view.data;
-  if (d && model !== null) {
+  if (d === null) {
     return (
       <>
-        {/* No subline node: the face is the content. The privacy line lives in the Method drawer notes. */}
-        <header className="flex flex-col gap-2">
-          <div data-m="fade" style={atStyle(0, SHARED.headerLabelFadeMs)}>
-            <h2 className="text-label font-semibold tracking-[0.08em] uppercase">{view.headline}</h2>
-          </div>
-          <div aria-hidden="true" data-m="rule" className="h-px bg-line" style={atStyle(SHARED.headerRuleStartMs, SHARED.headerRuleMs)} />
-        </header>
-        <div className="flex flex-col gap-6">
-          <TurnReveal timing={TURN_TIMING} className={`self-start ${CARD_FACE_FIT_CLASS}`} style={CARD_FACE_BOX}>
-            <CardFace model={model} />
-          </TurnReveal>
-          <ShareReveal>
-            <ShareActions initiallyOff={sharingOff} />
-          </ShareReveal>
-        </div>
+        <SetupLine text={view.setup} />
+        {view.emptyText === null ? null : <p className="type-sentence">{view.emptyText}</p>}
+        {view.punchlines.map((p) => (
+          <p key={p.id} className="type-sentence">
+            {p.text}
+          </p>
+        ))}
       </>
     );
   }
   return (
-    <SlideFrame view={view}>
-      {d ? (
-        <>
-          <p className="bg-accent p-4 text-headline font-extrabold text-ink">{d.moment}</p>
-          <Spec>
-            {d.chips.map((chip) => (
-              <Row key={chip.key} label={chip.key === "topToken" ? "Top token" : chip.key} value={chip.text} className="py-1.5" />
-            ))}
-            <Row label="Wallet" value={`${d.shortAddress} · ${d.period}`} className="py-1.5" />
-          </Spec>
-          {d.result ? (
-            <div className="flex flex-col gap-2">
-              <p className="text-label font-semibold tracking-[0.08em] text-text-2 uppercase">{d.result.label}</p>
-              <HeroNumber
-                value={d.result.value}
-                a11yLabel={`${d.result.label}: ${d.result.value}`}
-                tone={d.result.isGain ? "gain" : "loss"}
-                signed
-              />
-            </div>
-          ) : null}
+    <>
+      <h2 className="sr-only">{view.headline}</h2>
+      <SetupLine text={view.setup} />
+      <div className="flex flex-col gap-6">
+        <div className={`relative self-start ${CARD_FACE_FIT_CLASS}`} style={CARD_FACE_BOX}>
+          <TurnReveal timing={TURN_TIMING} className="h-full w-full [--turn-radius:14px]">
+            <CardFace data={d} settled={settled} />
+          </TurnReveal>
+        </div>
+        <ShareReveal>
           <ShareActions initiallyOff={sharingOff} />
-        </>
-      ) : null}
-    </SlideFrame>
+        </ShareReveal>
+      </div>
+    </>
   );
 }

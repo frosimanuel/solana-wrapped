@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SharingOffNotice } from "@/components/slides/states";
+import { SHARING_OFF_NOTICE } from "@/lib/slides/copy";
 import { useGetJobId, type GetJobId } from "@/components/slides/share-context";
 
 export const BUTTON_CLASS =
-  "inline-flex min-h-12 items-center justify-center bg-text px-6 text-label font-semibold tracking-[0.08em] text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60";
+  "type-tag inline-flex min-h-12 items-center justify-center bg-[color:var(--ink)] px-6 text-[color:var(--field)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ink)] disabled:opacity-60";
 const LINK_CLASS =
-  "inline-flex min-h-12 items-center justify-center text-label font-semibold tracking-[0.08em] text-text uppercase underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "type-tag inline-flex min-h-12 items-center justify-center text-[color:var(--ink)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ink)]";
 
 type Phase =
   | { readonly kind: "idle" }
@@ -44,7 +44,13 @@ export function ShareActions({ getJobId, fetchImpl, clipboard, origin, initially
     statusRef.current?.scrollIntoView?.({ block: "nearest" });
   }, [hasAnswer]);
 
-  if (phase.kind === "off") return <SharingOffNotice />;
+  if (phase.kind === "off") {
+    return (
+      <p role="note" className="type-body border-t-2 border-[color:var(--ink)] pt-2">
+        {SHARING_OFF_NOTICE}
+      </p>
+    );
+  }
   if (resolveJobId === null) return null;
 
   async function onShare(): Promise<void> {
@@ -100,7 +106,7 @@ export function ShareActions({ getJobId, fetchImpl, clipboard, origin, initially
           </a>
         ) : null}
       </div>
-      <div ref={statusRef} role="status" aria-live="polite" className="flex scroll-mb-4 flex-col gap-2 text-meta text-text-2">
+      <div ref={statusRef} role="status" aria-live="polite" className="type-body flex scroll-mb-4 flex-col gap-2">
         {phase.kind === "ready" && phase.copied ? <p>Link copied.</p> : null}
         {phase.kind === "ready" && !phase.copied ? (
           <>
@@ -110,7 +116,7 @@ export function ShareActions({ getJobId, fetchImpl, clipboard, origin, initially
               value={phase.url}
               aria-label="Share link"
               onFocus={(event) => event.currentTarget.select()}
-              className="min-h-11 w-full border-b border-line bg-transparent px-0 text-meta text-text focus-visible:outline-2 focus-visible:outline-focus"
+              className="min-h-11 w-full border-b-2 border-[color:var(--ink)] bg-transparent px-0 text-[color:var(--ink)] focus-visible:outline-2 focus-visible:outline-[color:var(--ink)]"
             />
           </>
         ) : null}

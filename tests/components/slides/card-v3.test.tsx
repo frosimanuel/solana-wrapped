@@ -1,0 +1,97 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
+import { CardSlide } from "@/components/slides/CardSlide";
+import { EndRow } from "@/components/slides/EndRow";
+import { ProvenanceDrawer } from "@/components/slides/ProvenanceDrawer";
+import { SettleContext, DEFAULT_SETTLE_STATE } from "@/components/stage/use-settle";
+import { reportSchema } from "@/lib/report/types";
+import { toSlideViewModel, type CardSlide as CardView } from "@/lib/slides/view-model";
+
+afterEach(cleanup);
+
+const vm = toSlideViewModel(reportSchema.parse(mihaoJson));
+const view = vm.slides.find((s): s is CardView => s.key === "card");
+if (view === undefined || view.data === null) throw new Error("card slide missing");
+const data = view.data;
+
+describe("screen 7 card (direction section 8)", () => {
+  it("the card title is the archetype title, in the Anton title slot", () => {
+    const { container } = render(<CardSlide view={view} />);
+    expect(container.querySelector(".kit-card-title")?.textContent).toBe(data.archetype.title);
+  });
+
+  it("draws no scribble over the card, so no stroke crosses the rows (replaces the outline clause: the loop crossed the text at 375)", () => {
+    const { container } = render(
+      <SettleContext.Provider value={{ ...DEFAULT_SETTLE_STATE, settled: true }}>
+        <CardSlide view={view} />
+      </SettleContext.Provider>,
+    );
+    expect(container.querySelector(".card-outline")).toBeNull();
+    expect(container.querySelectorAll("[data-testid='card-setup'] ~ * svg path.kit-scribble-path, .card-v3 .kit-scribble").length).toBe(0);
+  });
+
+  it("keeps the screen container free of any background (the backdrop shows through, D-051)", () => {
+    const { container } = render(<CardSlide view={view} />);
+    expect(container.innerHTML).not.toMatch(/bg-\[color:var\(--field\)\]|background/);
+  });
+
+  it("never writes a banned word or a hex literal into the screen", () => {
+    const { container } = render(<CardSlide view={view} />);
+    expect(container.innerHTML).not.toMatch(/spotify/i);
+    expect(container.innerHTML).not.toMatch(/#[0-9a-fA-F]{6}\b/);
+  });
+});
+
+describe("End row", () => {
+  it("keeps Replay and Try another wallet, and Replay calls back", () => {
+    const onWatchAgain = vi.fn();
+    render(<EndRow onWatchAgain={onWatchAgain} />);
+    fireEvent.click(screen.getByRole("button", { name: "Replay" }));
+    expect(onWatchAgain).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("link", { name: "Try another wallet" }).getAttribute("href")).toBe("/?focus=address");
+  });
+
+  it("offers Method only when the shell wires it", () => {
+    const { rerender } = render(<EndRow onWatchAgain={() => {}} />);
+    expect(screen.queryByRole("button", { name: "Method" })).toBeNull();
+    const onMethod = vi.fn();
+    rerender(<EndRow onWatchAgain={() => {}} onMethod={onMethod} />);
+    fireEvent.click(screen.getByRole("button", { name: "Method" }));
+    expect(onMethod).toHaveBeenCalledTimes(1);
+  });
+
+  it("uses the field variables, not the old tokens", () => {
+    const { container } = render(<EndRow onWatchAgain={() => {}} />);
+    expect(container.innerHTML).not.toMatch(/text-text|border-line|text-label/);
+  });
+});
+
+describe("Method drawer, card screen", () => {
+  it("shows the archetype why line and the three named profit figures", () => {
+    render(
+      <ProvenanceDrawer
+        title={view.headline}
+        provenance={view.provenance}
+        open
+        onOpenChange={() => {}}
+        archetypeWhy={data.archetype.why}
+        profitLabels={vm.profitLabels}
+      />,
+    );
+    expect(screen.getByTestId("drawer-archetype-why").textContent).toBe(data.archetype.why);
+    const list = screen.getByTestId("drawer-profit-labels");
+    for (const entry of Object.values(vm.profitLabels)) {
+      expect(list.textContent).toContain(entry.label);
+      expect(list.textContent).toContain(entry.method);
+    }
+    expect(list.querySelectorAll("li")).toHaveLength(3);
+  });
+
+  it("shows neither section when the shell passes neither", () => {
+    render(<ProvenanceDrawer title="x" provenance={view.provenance} open onOpenChange={() => {}} />);
+    expect(screen.queryByTestId("drawer-archetype-why")).toBeNull();
+    expect(screen.queryByTestId("drawer-profit-labels")).toBeNull();
+  });
+});

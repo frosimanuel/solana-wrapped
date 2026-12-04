@@ -2,74 +2,91 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
-import { CARD_FACE_BOX, CARD_FACE_FIT_CLASS, CardFace } from "@/components/slides/CardFace";
-import { buildSharePayload } from "@/lib/api/share-card";
-import { buildCardModel, genericCardModel } from "@/lib/card/model";
-import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
+import { CARD_FACE_BOX, CARD_FACE_FIT_CLASS, CardFace, cardRows, type CardData } from "@/components/slides/CardFace";
 import { reportSchema } from "@/lib/report/types";
+import { toSlideViewModel, type CardSlide as CardView } from "@/lib/slides/view-model";
 
 afterEach(cleanup);
 
-const model = buildCardModel(buildSharePayload(reportSchema.parse(mihaoJson), 0));
+const view = toSlideViewModel(reportSchema.parse(mihaoJson)).slides.find((s): s is CardView => s.key === "card");
+if (view === undefined || view.data === null) throw new Error("card slide missing");
+const data: CardData = view.data;
 
-describe("CardFace equals the card model", () => {
-  it("shows the headline, label, lines, period, handle and attribution of the model, as the share image does", () => {
-    const { container } = render(<CardFace model={model} />);
-    const text = container.textContent ?? "";
-    expect(text).toContain(model.headline);
-    expect(text).toContain(model.label);
-    for (const line of model.lines) expect(text).toContain(line.text);
-    expect(text).toContain(model.period);
-    expect(text).toContain(model.handle);
-    expect(text).toContain(ATTRIBUTION_TEXT);
+// Rewritten for direction section 8 (screen 7): the face is the trading card built from the view model, not the share
+// image model (the old "CardFace equals the card model" block pinned bg-bg, border-line and text-label classes).
+describe("CardFace is the trading card of the view model", () => {
+  it("titles the card with the archetype in the title slot and shows the short address and period", () => {
+    const { container } = render(<CardFace data={data} />);
+    expect(container.querySelector(".kit-card-title")?.textContent).toBe(data.archetype.title);
+    expect(container.textContent).toContain(data.shortAddress);
+    expect(container.textContent).toContain(data.period);
   });
 
-  it("keeps the missed sale: the face leads with the same multiple the image leads with (D-042)", () => {
-    expect(model.moment).toBe("missed");
-    render(<CardFace model={model} />);
-    expect(screen.getByTestId("card-face-headline").textContent).toBe(model.headline);
+  it("shows the rows of cardRows, numbered, three at most", () => {
+    const { container } = render(<CardFace data={data} />);
+    const rows = cardRows(data);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.length).toBeLessThanOrEqual(3);
+    const shown = Array.from(container.querySelectorAll(".card-v3-row")).map((li) => li.textContent);
+    expect(shown).toEqual(rows.map((r) => `${r.num}${r.text}`));
   });
 
   it("is a 4:5 box whose height follows the fold rule", () => {
-    const { container } = render(<CardFace model={model} />);
+    render(<CardFace data={data} />);
     expect(CARD_FACE_BOX.aspectRatio.replace(/\s/g, "")).toBe("4/5");
     expect(CARD_FACE_BOX.height).toBe("min(409px, calc(100dvh - 310px))");
-    expect((container.firstElementChild as HTMLElement).className).toContain("h-full");
+    expect(screen.getByLabelText("Your card").className).toContain("h-full");
   });
 
-  it("stages its label on the card beat", () => {
-    render(<CardFace model={model} />);
-    const label = screen.getByTestId("card-face-label");
-    expect(label.getAttribute("data-m")).toBe("fade");
-    expect(label.style.getPropertyValue("--d")).toBe("720");
-  });
-
-  it("renders the generic model without a handle row or tokens", () => {
-    const { container } = render(<CardFace model={genericCardModel()} />);
-    expect(container.textContent).toContain(genericCardModel().headline);
-  });
-
-  it("has one accent block and no radius, shadow or gradient classes", () => {
-    const { container } = render(<CardFace model={model} />);
-    expect(container.querySelectorAll(".bg-accent")).toHaveLength(1);
-    expect(container.innerHTML).not.toMatch(/rounded|shadow|gradient/);
-  });
-
-  it("puts the brand and handle on one line and the period on its own, neither may wrap (F2, m4)", () => {
-    const { container } = render(<CardFace model={model} />);
-    const header = container.querySelector("section > div") as HTMLElement;
-    expect(header.className).toContain("flex-col");
-    expect(header.children).toHaveLength(2);
-    const kicker = header.children[0] as HTMLElement;
-    const period = header.children[1] as HTMLElement;
-    expect(kicker.textContent).toBe(`Solana Wrapped / ${model.handle}`);
-    expect(period.textContent).toBe(model.period);
-    expect(kicker.className).toContain("whitespace-nowrap");
-    expect(period.className).toContain("whitespace-nowrap");
-  });
-
-  it("shrinks on short screens so the face and Share fit the body (F2, M1 and m8)", () => {
+  it("shrinks on short screens so the face and Share fit the body (D-044)", () => {
     expect(CARD_FACE_FIT_CLASS).toContain("[@media(max-height:720px)]:max-h-");
     expect(CARD_FACE_FIT_CLASS).toContain("[@media(min-width:768px)_and_(max-height:859px)]:max-h-");
+  });
+
+  it("draws no hex color and no old-look class: colors come from the field variables", () => {
+    const { container } = render(<CardFace data={data} />);
+    expect(container.innerHTML).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(container.innerHTML).not.toMatch(/bg-bg|text-text|border-line|text-meta|text-label/);
+  });
+});
+
+describe("cardRows", () => {
+  const base: CardData = { ...data, chips: [], moment: "" };
+
+  it("keeps trades, then the dead tokens, then the lead line", () => {
+    const rows = cardRows({
+      ...base,
+      chips: [
+        { key: "trades", text: "14 trades" },
+        { key: "dead", text: "3 dead tokens" },
+      ],
+      moment: "You sold WIF 4 days before a 12x.",
+    });
+    expect(rows.map((r) => r.text)).toEqual(["14 trades", "3 dead tokens", "You sold WIF 4 days before a 12x."]);
+    expect(rows.map((r) => r.num)).toEqual(["01", "02", "03"]);
+  });
+
+  it("leaves the percentile chip off the card (D-036)", () => {
+    const rows = cardRows({ ...base, chips: [{ key: "rank", text: "Top 5% of 1,000 sampled wallets" }], moment: "x" });
+    expect(rows.map((r) => r.text)).toEqual(["x"]);
+  });
+
+  it("drops missing rows and repeated lines, never pads", () => {
+    expect(cardRows(base)).toEqual([]);
+    const rows = cardRows({ ...base, chips: [{ key: "trades", text: "2 trades" }], moment: "2 trades" });
+    expect(rows.map((r) => r.text)).toEqual(["2 trades"]);
+  });
+
+  it("never shows more than three rows", () => {
+    const rows = cardRows({
+      ...base,
+      chips: [
+        { key: "trades", text: "a" },
+        { key: "dead", text: "b" },
+        { key: "topToken", text: "c" },
+      ],
+      moment: "d",
+    });
+    expect(rows).toHaveLength(3);
   });
 });

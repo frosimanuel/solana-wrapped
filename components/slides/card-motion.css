@@ -107,3 +107,93 @@
 .share-stage[data-state="wait"] .card-stage {
   animation-play-state: paused;
 }
+
+/* ---- Screen 7 v3: the trading card on the lime field (direction section 8) ----
+ * Colors come from the field variables only. The card is an ink slab; its text is the field color. */
+/* The back is the ink slab (root --ink on the share page, the field's ink on the card screen). */
+.turn-back {
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: var(--turn-radius, 0);
+}
+
+.card-v3 {
+  container-type: inline-size;
+  padding: 1.1rem;
+}
+
+.card-v3 .kit-card-title {
+  font-size: clamp(1.6rem, 11cqi, 2.6rem);
+  line-height: 0.95;
+}
+
+.card-v3-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.card-v3-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-v3-row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.4rem 0;
+  border-top: 2px solid color-mix(in srgb, var(--field) 25%, transparent);
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+
+.card-v3-num {
+  flex: none;
+}
+
+.card-v3-meta {
+  margin: 0;
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+
+/* D-044: at 375x667 the card gives up room instead of the Share row. Rows shrink, the emblem collapses first. */
+@media (max-height: 720px) {
+  .card-v3 {
+    padding: 0.8rem;
+    gap: 0.4rem;
+  }
+
+  .card-v3-row {
+    padding: 0.25rem 0;
+    font-size: 0.8rem;
+    line-height: 1.15;
+  }
+
+  .card-v3-meta {
+    font-size: 0.65rem;
+  }
+}
+
+/* The emblem fills the slot the title and rows leave, up to 120 px; it never crosses either. */
+.card-v3 .kit-card-emblem {
+  overflow: hidden;
+}
+
+.card-v3-burst {
+  height: 100%;
+  width: auto;
+  max-height: 120px;
+  aspect-ratio: 1;
+}
+
+/* The stats never shrink under the emblem: the emblem gives up room first (it is flex: 1 with min-height 0). */
+.card-v3 .kit-card-stats {
+  flex: none;
+}

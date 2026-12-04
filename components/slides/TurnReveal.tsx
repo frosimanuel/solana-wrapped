@@ -2,7 +2,6 @@
 
 import "./card-motion.css";
 import { useScreenActive, useSettled } from "@/components/stage/use-settle";
-import { invertedColors } from "@/lib/design/tokens";
 import { EASE } from "@/lib/motion/beats";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +24,7 @@ export interface TurnRevealProps {
 }
 
 /**
- * The card turns from a flat back to its face (motion.md 4.4): hold, turn to the edge (E_IN), turn to the face
+ * The card turns from a flat back to its face (motion.md 4.4; on the card screen the back is the ink slab of the face): hold, turn to the edge (E_IN), turn to the face
  * (E_FACE) while the face fades in. `rotateY` and opacity only, `perspective` on this static parent. Settled and
  * reduced motion show the face. Pure CSS, so the share page can use it without the `motion` library (D-042).
  * The parent gives the size; the face fills it.
@@ -56,7 +55,6 @@ export function TurnReveal({ timing, paused = false, className, style, children 
           data-testid="turn-back"
           aria-hidden="true"
           className="turn-back"
-          style={{ backgroundColor: invertedColors.background, border: `1px solid ${invertedColors.rule}` }}
         />
         <div data-testid="turn-face" className="turn-face">
           {children}
