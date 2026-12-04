@@ -19,6 +19,22 @@
 .kit-draw {
   animation: kit-draw 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
 }
+/* The head lands first: it is on screen from frame 0 and gives one short settle while the tail draws out of it. */
+.kit-comet-head {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kit-head-land 0.35s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+@keyframes kit-head-land {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
 .kit-drift {
   animation: kit-drift 8s ease-in-out 1.2s infinite alternate;
 }
