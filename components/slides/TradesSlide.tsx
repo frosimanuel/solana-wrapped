@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArtLayer } from "@/components/art";
+import { ART_EDGE_STYLE } from "@/components/slides/art-edge";
 import { Burst } from "@/components/kit";
 import { EmptyState } from "@/components/slides/states";
 import { TokenChip, fallbackHue } from "@/components/slides/TokenChip";
@@ -58,11 +59,9 @@ function useSlideSteps(armed: boolean, paused: boolean): number {
   return step;
 }
 
-/** The art is only as tall as the screen body, so its top and bottom fade out and never show an edge against the backdrop. */
-const ART_FADE: React.CSSProperties = {
-  maskImage: "linear-gradient(to bottom, transparent, black 14%, black 86%, transparent)",
-  WebkitMaskImage: "linear-gradient(to bottom, transparent, black 14%, black 86%, transparent)",
-};
+
+/** The burst is a faint shape behind the figure, never a light slab under it (D-059: text lives on dark). */
+const BURST_OPACITY = 0.22;
 
 type PanelRole = "best" | "toughest";
 type Stage = "best" | "toughest" | "single";
@@ -140,6 +139,7 @@ function Panel({ half, role, current, single, settled, revealed, burstOn }: Pane
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 flex items-center justify-center"
             style={{
+              opacity: BURST_OPACITY,
               transform: `scale(${burstOn ? 1 : 0})`,
               ...transitionFor(settled, "transform", BURST_GROW_MS, 0, "ease-out"),
             }}
@@ -193,7 +193,7 @@ export function TradesSlide({ view }: { readonly view: View }): React.JSX.Elemen
   if (hasBoth) stage = slid ? "toughest" : "best";
   return (
     <div data-stage={stage} className="relative -mx-6 flex min-h-full flex-1 flex-col justify-center gap-6 overflow-clip px-6">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden" style={ART_FADE}>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden" style={ART_EDGE_STYLE}>
         <ArtLayer id="trades.hero" />
       </div>
       <div className="relative z-10 min-h-[4.5rem]">

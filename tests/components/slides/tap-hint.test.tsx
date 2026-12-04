@@ -91,3 +91,38 @@ describe("TapHint (lane F8, motion.md 3.2)", () => {
     expect(el?.hasAttribute("data-m")).toBe(false);
   });
 });
+
+// Lane RS1b: the hint is absolute at the bottom of the Intro column, so a column that ends in a body line (the teaser)
+// put "Tap to continue" on top of it at 375 (28K7). The column keeps its own strip free for the hint, and the art is
+// masked clear across the middle (D-059).
+describe("Intro keeps the hint strip and the calm middle (RS1b)", () => {
+  it("reserves the hint strip under the last line when the CTA is empty, and not when the CTA is shown", async () => {
+    const { IntroSlide, HINT_RESERVE_CLASS } = await import("@/components/slides/IntroSlide");
+    const { toSlideViewModel } = await import("@/lib/slides/view-model");
+    const { reportSchema } = await import("@/lib/report/types");
+    const fx = (await import("@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json")).default;
+    const report = reportSchema.parse(fx);
+    const base = toSlideViewModel(report, report.extras).slides.find((s) => s.key === "intro") as import("@/lib/slides/view-model").IntroSlide;
+    if (base.data === null) throw new Error("fixture has no intro data");
+    const noCta = { ...base, data: { ...base.data, hook: null } };
+    const a = render(<IntroSlide view={noCta} />);
+    expect(a.container.firstElementChild?.className).toContain(HINT_RESERVE_CLASS);
+    expect(hint(a.container)).not.toBeNull();
+    cleanup();
+    const withCta = render(<IntroSlide view={base} />);
+    expect(withCta.container.firstElementChild?.className).not.toContain(HINT_RESERVE_CLASS);
+  });
+
+  it("masks the intro art clear across the middle", async () => {
+    const { ART_EDGE_MASK } = await import("@/components/slides/art-edge");
+    expect(ART_EDGE_MASK).toMatch(/transparent 6\d%/);
+  });
+});
+
+describe("Trades and Totals art stays off the text (RS1b)", () => {
+  it("masks every hero art layer with the shared edge style", async () => {
+    const { ART_EDGE_STYLE } = await import("@/components/slides/art-edge");
+    expect(String(ART_EDGE_STYLE.maskImage)).toContain("transparent 62%");
+    expect(ART_EDGE_STYLE.maskComposite).toBe("intersect");
+  });
+});

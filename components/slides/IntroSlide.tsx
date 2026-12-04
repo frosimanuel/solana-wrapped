@@ -6,13 +6,11 @@ import { TapHint } from "@/components/slides/TapHint";
 import { WrappedHero } from "@/components/slides/WrappedHero";
 import { useBeat } from "@/components/stage/use-beat";
 import { ArtLayer } from "@/components/art";
+import { ART_EDGE_STYLE } from "@/components/slides/art-edge";
 import type { IntroSlide as View } from "@/lib/slides/view-model";
 
-/** The art is only as tall as the screen body, so its top and bottom fade out and never show an edge against the backdrop. */
-const ART_FADE: React.CSSProperties = {
-  maskImage: "linear-gradient(to bottom, transparent, black 14%, black 86%, transparent)",
-  WebkitMaskImage: "linear-gradient(to bottom, transparent, black 14%, black 86%, transparent)",
-};
+/** Height kept free under the last line for the absolutely placed "Tap to continue" (text-meta line plus its offset). */
+export const HINT_RESERVE_CLASS = "pb-8";
 
 type IntroData = NonNullable<View["data"]>;
 
@@ -73,9 +71,9 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
   const revealed = settled || phase === "reveal" || phase === "settled";
   const seed = seedOf(d.shortAddress);
   return (
-    <div className="relative flex min-h-full flex-1 flex-col">
+    <div className={`relative flex min-h-full flex-1 flex-col ${cta === "" ? HINT_RESERVE_CLASS : ""}`}>
       {/* The screen's generated hero (a labeled placeholder until the art pick lands), full bleed behind the text. */}
-      <div aria-hidden="true" className="pointer-events-none absolute -inset-x-6 inset-y-0 z-0 overflow-hidden" style={ART_FADE}>
+      <div aria-hidden="true" className="pointer-events-none absolute -inset-x-6 inset-y-0 z-0 overflow-hidden" style={ART_EDGE_STYLE}>
         <ArtLayer id="intro.hero" priority />
       </div>
       <h2 className="sr-only">{view.label}</h2>
