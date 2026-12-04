@@ -5,6 +5,25 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 4, ~18:45 UTC: the real deck misses D-053 (7 screens, persona blank); four lanes wiring and building the beat screens. Local only.**
+- Found by checking PL3's README count against D-053. `toSlideViewModel` builds only eight views. V2's builders in
+  `lib/slides/beats/*` (day1, busiest, rhythm, top5, held, ticker, fees, solyear, solmoments, longhold, doa, survivors,
+  quiz) are never called, so `planDeck`'s 15 to 17 planned keys fall back to 7 screens for 5FZf, FKey and 28K7, and 4 for HfzG.
+  No screen component was ever built for any Wave C key: lanes N1 to N3 never ran. **Persona renders an empty frame in
+  every real deck today** (`Deck.tsx` falls through to an empty `SCREEN_RENDERERS`; `deck.test.tsx` excused it).
+- `423bfa3` (orchestrator): one renderer file per screen lane (`components/slides/screens/n1|n2|n3.tsx`), spread by
+  `screen-registry.tsx`, so three lanes never write the same file.
+- Running: **W1** wires every builder into the view model, pins the real key lists per baked wallet (5FZf 13, 28K7 13,
+  FKey 14, HfzG floor 10 or a cube question, never padded), fixes the `R*TARD` mask gap PL1 found, and adds `/dev/deck`
+  (`?w=<wallet>&at=<key>`). **N1** DAY1, BUSIEST, RHYTHM, LONGHOLD. **N2** QUIZ, TOP5, HELD, DOA, SURVIVORS. **N3**
+  PERSONA first, then SOLYEAR (canvas line), SOLMOMENTS, TICKER, FEES, and drops the persona exception in `deck.test.tsx`.
+  Briefs: `$S/wave-c/W1-brief.md`, `N-common.md`, `N1-brief.md` to `N3-brief.md`. PL2 is still running.
+- PL1 landed and checked: `429dae9` (D-066, one `artVisible` gate) and `b6346f9` (D-067, `displayTicker` uppercases, then masks).
+  My own run of its two new suites: 24 of 24, exit 0. No baked punchline string carries a lowercase ticker. CardSlide still
+  dims by `isPlaceholder`; forwarded to PL2.
+- The push stays held until W1, N1 to N3 and PL2 land and the full gate (plus a production-build scan for `ph-` and
+  PLACEHOLDER) is green. Production still runs Wave A (`dc79555`).
+
 **Dec 4, ~18:27 UTC: MO, NG and RS3b landed and checked, main gated green, D-066 and D-067, polish lanes running. Local only.**
 - Gate on `e48b6d3` (`/Users/cube/casa/solana-wrapped`, `main`): typecheck exit 0, vitest 4001 passed of 4001 in 221
   files, exit 0. Lint had 1 error (`no-this-alias` in `tests/helpers/fake-waapi.ts`, from K0); the fix is in `dce9ac9`.
