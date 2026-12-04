@@ -85,14 +85,14 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
       </div>
       {/* The comet band: full width of the frame, so the tail bleeds off both edges, and clipped there so the scroll
           container never gets a sideways scroll. It sits between the words and the hero, so no text crosses the art. */}
-      <div aria-hidden="true" className="pointer-events-none relative -mx-6 min-h-[176px] flex-1 overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none relative -mx-6 min-h-[176px] flex-1 [@media(max-height:699.98px)]:min-h-[72px] overflow-hidden">
         {beatShown ? (
           <div className="absolute" style={{ left: "2%", top: "50%", width: "108%", transform: "translateY(-50%) rotate(-14deg)" }}>
             <Comet width="100%" seed={seed} settled={settled} />
           </div>
         ) : null}
       </div>
-      <div className="relative z-10 flex flex-col gap-6">
+      <div className="relative z-10 flex flex-col gap-6 [@media(max-height:699.98px)]:gap-3">
         {view.hero === null ? null : <WrappedHero hero={view.hero} />}
         <Hook data={d} shown={revealed} instant={settled} />
         {cta === "" ? null : (

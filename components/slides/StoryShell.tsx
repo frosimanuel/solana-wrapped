@@ -531,7 +531,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
             style={reserveFoot ? { ...SCREEN_STYLE, bottom: "var(--chrome-bottom,0px)" } : SCREEN_STYLE}
             className={cn(
               "field inset-0 flex min-h-0 flex-col gap-6 overflow-y-auto px-6 pt-[calc(var(--chrome-top,0px)+1rem)]",
-              reserveFoot ? "pb-8" : "pb-[calc(var(--chrome-bottom,0px)+2rem)]",
+              reserveFoot ? "pb-12" : "pb-[calc(var(--chrome-bottom,0px)+3rem)]",
             )}
           >
             <SettleProvider settled={isSettled} active={arrived} signal={signal} paused={paused} onSettle={settleCurrent}>
@@ -550,7 +550,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
               inert
               style={SCREEN_STYLE}
               className={cn(
-                "field pointer-events-none inset-0 flex min-h-0 flex-col gap-6 overflow-hidden px-6 pt-[calc(var(--chrome-top,0px)+1rem)] pb-[calc(var(--chrome-bottom,0px)+2rem)]",
+                "field pointer-events-none inset-0 flex min-h-0 flex-col gap-6 overflow-hidden px-6 pt-[calc(var(--chrome-top,0px)+1rem)] pb-[calc(var(--chrome-bottom,0px)+3rem)]",
                 outgoingTheme,
               )}
             >
@@ -563,7 +563,8 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
             aria-hidden="true"
             data-testid="more-cue"
             data-visible={moreVisible ? "true" : "false"}
-            className="pointer-events-none absolute inset-x-0 bottom-[var(--chrome-bottom,0px)] z-10 bg-gradient-to-t from-[color:var(--field)] to-transparent pt-5 pb-1 text-center text-label font-semibold tracking-[0.08em] text-[color:var(--ink)] uppercase opacity-0 transition-opacity duration-150 data-[visible=true]:opacity-100"
+            style={{ background: "radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in srgb, var(--field) 85%, transparent) 30%, transparent 100%)" }}
+            className="pointer-events-none absolute bottom-[var(--chrome-bottom,0px)] left-1/2 z-10 flex h-8 w-44 -translate-x-1/2 items-center justify-center text-label font-semibold tracking-[0.08em] text-[color:var(--ink)] uppercase opacity-0 transition-opacity duration-150 data-[visible=true]:opacity-100"
           >
             More
           </span>

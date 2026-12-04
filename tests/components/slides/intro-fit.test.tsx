@@ -53,3 +53,16 @@ describe("Intro punchline on short screens (D-044)", () => {
     expect(hook?.className).not.toContain("max-height");
   });
 });
+
+describe("Intro hook fits 375x667 without scrolling (PL2)", () => {
+  // The comet band and the stack gap step down below 700px of viewport height (same breakpoint as --hero-floor), so the
+  // hook and its call to action sit above the footer band. Text sizes do not change.
+  it("steps the comet band and the stack gap down at short heights", () => {
+    const { container } = render(<IntroSlide view={intro()} />);
+    const band = container.querySelector('[class*="min-h-[176px]"]');
+    expect(band).not.toBeNull();
+    expect(band?.className).toContain("[@media(max-height:699.98px)]:min-h-[72px]");
+    const stack = Array.from(container.querySelectorAll("div")).find((el) => el.className.includes("gap-6"));
+    expect(stack?.className).toContain("[@media(max-height:699.98px)]:gap-3");
+  });
+});

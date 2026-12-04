@@ -269,7 +269,11 @@ describe("StoryShell v2: chrome", () => {
     render(<StoryShell slides={slides} />);
     const cue = screen.getByTestId("more-cue");
     expect(cue.className).not.toContain("bg-[color:var(--field)]");
-    expect(cue.className).toContain("bg-gradient-to-t");
+    expect(cue.className).not.toContain("bg-gradient-to-t");
+    // A soft pill that fades on every side (radial), not a band with a flat bottom edge.
+    expect(cue.style.background).toContain("radial-gradient");
+    expect(cue.style.background).toContain("transparent");
+    expect(cue.className).toContain("h-8");
   });
 
   it("moves focus to the screen heading after a wipe ends", () => {
@@ -323,7 +327,8 @@ describe("StoryShell v2: chrome", () => {
       const body = screen.getByTestId("slide-body");
       expect(body.getAttribute("data-reserve-foot")).toBe("true");
       expect(body.style.bottom).toContain("var(--chrome-bottom");
-      expect(body.className).toContain("pb-8");
+      // PL2: the scroll area pads its bottom by the More cue height (3rem), so the cue never covers the last line.
+      expect(body.className).toContain("pb-12");
     } finally {
       rect.mockRestore();
       ch.mockRestore();
