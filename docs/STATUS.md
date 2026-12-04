@@ -16,6 +16,10 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
   object B, seven persona objects, shared prompt blocks and a continuity rule (29 clips, 44 stills by tier). D-065 answers
   its two questions: P1 first behind the pilot gate, then P2; the quiz, percentile and ticker keep the aura alone; the
   recurring coin is a plain embossed coin with no mark.
+- RS1b finished `ff6b5b2` (checked on its contact sheet): the Intro, Totals and Trades art now sits at the edges behind
+  a shared mask, the Intro reserves room for "Tap to continue", and the aura reads on all four edges. Still open: the
+  placeholder comet crosses the Intro middle (the motion object replaces it), at 375x667 the Totals footnote sits under
+  the Share pill (sent to K0b), and ticker casing is mixed (`MIHAO` hero, `mihao` chip, `Hypurr`); one rule is needed.
 - SY finished: the cap bug is fixed (`6c081e9`), the four wallets re-baked at 201 of 240 CoinGecko calls (ledger checked
   against each `.meta.json`), and nine tests were handled under D-060 (`d255607`, `756943c`, no weakened assertions
   found). Its gates: typecheck exit 0, vitest 3890 passed, 2 expected fails, exit 0 (`/Users/cube/casa/solana-wrapped`,
