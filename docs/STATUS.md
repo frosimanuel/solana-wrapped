@@ -22,6 +22,11 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
   Dictionary 5, Animal 4, Meme 2, Ai Agents 1). So "narratives you rode" will skip for many pump.fun wallets; the dated
   timeline (R1) is likely the stronger hook. `getTokenInfo` drops `categories` today (`lib/clients/coingecko.ts`).
   No category history exists on CoinGecko; only today's labels and baskets. Per D-056 this waits behind the visual work.
+- R1 done (`docs/research/solana-2026-narratives.md`): web sources only, every fact marked page-read (P), snippet (S)
+  or single-source; no mint confirmed (the few listed are from memory, marked `unverified`). Top beats: January
+  memecoin fever (Jan 1-14), bottom buyer (Jun 5-8), SOL's worst day (Feb 6), in before the peak, Alpenglow day.
+  Before any beat ships: confirm each date against CoinGecko SOL data and each mint through the `info` call. The
+  CoinGecko MCP `execute` tool fails here (no Deno); probes via `scripts/probe-coingecko.sh` still work.
 - Codex still answers 401; the watcher re-checks every ~3 min. `codex login` stays the top item in WAITING-ON-CUBE.
 
 **Dec 4, ~16:57 UTC: Wave B lanes landed locally (B1–B8, K1, 9 commits ahead, not pushed); planning docs S1, S2, S3 done; three art-option lanes running; Codex image generation blocked on cube's `codex login`.**
