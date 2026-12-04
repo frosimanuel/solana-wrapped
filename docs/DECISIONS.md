@@ -1033,6 +1033,15 @@ quiz moves on. A tie-broken clone keeps the kind-order test; the real FKey data 
 
 Why: cube, Dec 4: "use Google to generate everything", with a whole workflow, after pointing at the clip.
 
+## D-065 · 2026-12-04 · Motion objects ship by tier; the recurring coin is a plain coin (orchestrator, from VISION)
+1. The full run follows `docs/design/motion-objects.md` by tier: P1 (17 clips) after the orchestrator passes MO's pilot,
+   then P2. P3 (ticker, fees, solmoments, percentile) and the quiz get no clip unless time and the spend cap allow; they
+   keep the aura alone. A screen with nothing to show is better than an object that says nothing.
+2. The recurring coin (C0) is a plain glossy coin with an embossed ring and no mark. No real token's logo, ever (D-064).
+
+Why: MS named quiz, percentile and ticker as the weakest screens for an object. cube asked for the clip's kind of motion
+on the story, not for an object on every screen.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
