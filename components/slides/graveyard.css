@@ -1,0 +1,11 @@
+/*
+ * Screen 4 (lane B4). The kit's Tombstone fixes the symbol at 2rem Anton; on a three-up row the slab is about 100 px
+ * wide, so longer symbols step down to stay inside it. Size only; color and everything else stay the kit's.
+ */
+.grave-stone[data-sym="m"] .kit-tomb-sym {
+  font-size: 1.5rem;
+}
+.grave-stone[data-sym="l"] .kit-tomb-sym {
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
