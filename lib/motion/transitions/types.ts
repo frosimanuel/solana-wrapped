@@ -1,3 +1,4 @@
+import type { SlideKey } from "@/lib/content/types";
 import type { WipeDirection } from "@/components/stage/wipe";
 import type { FieldName } from "@/lib/design/fields";
 
@@ -97,8 +98,8 @@ export interface TransitionPlan {
 
 export interface TransitionInput {
   /** Slide ids. */
-  readonly from: string;
-  readonly to: string;
+  readonly from: SlideKey;
+  readonly to: SlideKey;
   readonly dir: WipeDirection;
   readonly outs: readonly HandoffOut[];
   readonly ins: readonly HandoffIn[];

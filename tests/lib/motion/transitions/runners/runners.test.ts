@@ -1,0 +1,153 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { installFakeWaapi, type FakeWaapi } from "../../../../helpers/fake-waapi";
+import { cutPlan, fadePlan, floodPlan } from "@/lib/motion/transitions/plan";
+import { runTransition } from "@/lib/motion/transitions/run";
+
+// Clauses: S3 section 4 (one pause handle owns the exit animation, the dummy clocks and the Backdrop candles, so a hold
+// stops T0 too: the pause-gap bug), 2.3 (T0 at 930 ms for the flood, once), 2.8 (a tap finishes: T0 then done).
+let fake: FakeWaapi;
+let stage: HTMLElement;
+let layer: HTMLElement;
+let outgoing: HTMLElement;
+let incoming: HTMLElement;
+
+function build(withCandles: boolean): void {
+  document.body.innerHTML = "";
+  stage = document.createElement("div");
+  stage.setAttribute("data-testid", "stage");
+  layer = document.createElement("div");
+  outgoing = document.createElement("div");
+  incoming = document.createElement("div");
+  stage.append(layer, outgoing, incoming);
+  if (withCandles) {
+    const flood = document.createElement("div");
+    flood.className = "sw-flood";
+    for (let i = 0; i < 14; i += 1) {
+      const candle = document.createElement("div");
+      flood.append(candle);
+      fake.addCssAnimation(candle, 650, { delayMs: i * 20 });
+    }
+    stage.append(flood);
+  }
+  document.body.append(stage);
+}
+
+beforeEach(() => {
+  fake = installFakeWaapi();
+});
+afterEach(() => {
+  fake.uninstall();
+});
+
+function start(plan = floodPlan("fwd", "test")): { onT0: ReturnType<typeof vi.fn>; onDone: ReturnType<typeof vi.fn>; handle: ReturnType<typeof runTransition> } {
+  const onT0 = vi.fn();
+  const onDone = vi.fn();
+  const handle = runTransition({ plan, layer, outgoing, incoming, onT0, onDone });
+  return { onT0, onDone, handle };
+}
+
+describe("flood runner", () => {
+  it("fires T0 once at 930 ms, not before, then done", () => {
+    build(true);
+    const { onT0, onDone } = start();
+    expect(incoming.style.opacity).toBe("0");
+    fake.advance(929);
+    expect(onT0).not.toHaveBeenCalled();
+    fake.advance(1);
+    expect(onT0).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledTimes(1);
+    fake.advance(2000);
+    expect(onT0).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(incoming.style.opacity).toBe("");
+  });
+
+  it("a hold pauses the exit, the clock and the candles together: T0 does not fire while paused", () => {
+    build(true);
+    const { onT0, handle } = start();
+    fake.advance(400);
+    handle.pause();
+    expect(fake.live().filter((a) => a.playState === "running")).toHaveLength(0);
+    fake.advance(60_000);
+    expect(onT0).not.toHaveBeenCalled();
+    handle.resume();
+    fake.advance(529);
+    expect(onT0).not.toHaveBeenCalled();
+    fake.advance(1);
+    expect(onT0).toHaveBeenCalledTimes(1);
+  });
+
+  it("finish runs T0 then done at once, and only once", () => {
+    build(true);
+    const order: string[] = [];
+    const handle = runTransition({
+      plan: floodPlan("fwd", "test"),
+      layer,
+      outgoing,
+      incoming,
+      onT0: () => order.push("t0"),
+      onDone: () => order.push("done"),
+    });
+    fake.advance(100);
+    handle.finish();
+    handle.finish();
+    fake.advance(2000);
+    expect(order).toEqual(["t0", "done"]);
+    expect(incoming.style.opacity).toBe("");
+    expect(fake.live().filter((a) => a.source === "script")).toHaveLength(0);
+  });
+
+  it("cancel fires nothing and clears what it set", () => {
+    build(true);
+    const { onT0, onDone, handle } = start();
+    fake.advance(300);
+    handle.cancel();
+    fake.advance(2000);
+    expect(onT0).not.toHaveBeenCalled();
+    expect(onDone).not.toHaveBeenCalled();
+    expect(incoming.style.opacity).toBe("");
+    expect(outgoing.style.willChange).toBe("");
+  });
+
+  it("back runs the exit downward", () => {
+    build(true);
+    start(floodPlan("back", "test"));
+    const exit = fake.animateCalls.find((call) => call.target === outgoing);
+    const frames = exit?.keyframes ?? [];
+    expect(JSON.stringify(frames)).toContain("translateY(");
+    expect(JSON.stringify(frames)).not.toContain("translateY(-");
+  });
+});
+
+describe("cut runner", () => {
+  it("instant cut flips T0 and done synchronously with no animation", () => {
+    build(false);
+    const { onT0, onDone } = start(cutPlan("fwd", "reduced"));
+    expect(onT0).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(fake.animateCalls).toHaveLength(0);
+  });
+
+  it("the beat cut waits 100 ms", () => {
+    build(false);
+    const { onT0, onDone } = start(cutPlan("fwd", "beat", 80));
+    fake.advance(99);
+    expect(onT0).not.toHaveBeenCalled();
+    fake.advance(1);
+    expect(onT0).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("fade runner", () => {
+  it("crossfades over 150 ms and flips T0 at the end", () => {
+    build(false);
+    const { onT0, onDone } = start(fadePlan("fwd", "test"));
+    fake.advance(149);
+    expect(onT0).not.toHaveBeenCalled();
+    fake.advance(1);
+    expect(onT0).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+});
