@@ -68,7 +68,7 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
     expect(whatIf?.items[0]?.rise).toBe("12x");
     expect(whatIf?.items[0]?.leftOnTable).toBe("$9,672");
     expect(whatIf?.hero).toBe("The part you sold on November 10 was 5 days before a 12x.");
-    expect(slide(vm, "intro").data?.teaser).toBe("The part of mihao you sold on November 10 was 5 days before a 12x. Tap to see what it cost.");
+    expect(slide(vm, "intro").data?.teaser).toBe("One sale this year still stings: mihao. Hold that thought. Tap to see what it cost.");
     expect(slide(vm, "card").data?.moment).toBe("You sold part of mihao 5 days before a 12x. That left $9,672 behind.");
   });
   it("a wallet with no missed sale keeps the D-027 order (teaser and best moment)", () => {
@@ -91,7 +91,7 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
       },
     } as Report;
     const vm = toSlideViewModel(one);
-    expect(slide(vm, "intro").data?.teaser).toBe("You sold WIF 5 days before a 12x. Tap to see what it cost.");
+    expect(slide(vm, "intro").data?.teaser).toBe("One sale this year still stings: WIF. Hold that thought. Tap to see what it cost.");
     expect(slide(vm, "card").data?.moment).toBe("You sold WIF 5 days before a 12x. That left $9,671 behind.");
     expect(slide(vm, "what-if").data?.hero).toBe("You sold WIF 5 days before it went 12x.");
   });
@@ -150,10 +150,10 @@ describe("must-fix 10: grammar", () => {
 });
 
 describe("D-036: the deck without a percentile", () => {
-  it("has 6 slides and no word about ranks for all three baked wallets", () => {
+  it("has 7 slides (persona, no percentile) and no word about ranks for all three baked wallets", () => {
     for (const report of [mihao, fkey, wallet28]) {
       const vm = toSlideViewModel(withHiddenPercentile(report));
-      expect(vm.slides.map((s) => s.key)).toEqual(["intro", "totals", "trades", "graveyard", "what-if", "card"]);
+      expect(vm.slides.map((s) => s.key)).toEqual(["intro", "totals", "trades", "graveyard", "what-if", "persona", "card"]);
       const text = JSON.stringify(vm.slides);
       expect(text).not.toMatch(/\bTop \d+%|Ahead of \d+%|sampled wallets|How you compare|percentile/i);
       expect(vm.bestMoment?.text ?? "").not.toMatch(/Top \d+%|sampled/);

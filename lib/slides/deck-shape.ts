@@ -1,0 +1,149 @@
+// Deck shape and floor (docs/plans/wave-c.md 2.1 to 2.3, docs/design/story-arc.md sections 4 and 5). Pure: no clock, no network.
+// The shape only picks screens. The archetype (lib/slides/archetype.ts) is unchanged and picks the card title.
+import { SLIDE_KEYS, type SlideKey } from "@/lib/content/types";
+import { GRAVEDIGGER_MIN_DEAD, GRAVEDIGGER_MIN_SHARE, GRINDER_MIN_TRADES_PER_DAY } from "@/lib/slides/archetype";
+import type { ReportExtras } from "@/lib/report/extras-schema";
+
+export type DeckShape = "graveyard" | "thin" | "holder" | "heavy" | "degen";
+
+export const THIN_MAX_TRADES = 10;
+export const HEAVY_MIN_TRADES = 200;
+export const HOLDER_MIN_UNREALIZED_SHARE = 0.5;
+export const DECK_FLOOR = 10;
+/** The wallet needs at least this many trades for a quiz question to have a decoy to beat. */
+export const QUIZ_MIN_TRADES = 2;
+export const RHYTHM_MIN_ACTIVE_DAYS = 2;
+export const TOP5_MIN_TOKENS = 3;
+export const TICKER_MIN_FACTS = 2;
+
+export interface DeckFacts {
+  readonly tradeCount: number;
+  readonly activeDays: number | null;
+  readonly tokenCount: number | null;
+  readonly deadCount: number | null;
+  /** The graveyard check's own denominator (most traded tokens, capped). */
+  readonly checkedCount: number | null;
+  readonly unrealizedShare: number | null;
+  readonly hasRealizedWin: boolean;
+  /** Keys whose data exists. A slot not listed here is dropped, never padded. intro, totals, persona and card are implied. */
+  readonly available: ReadonlySet<SlideKey>;
+}
+
+export function pickShape(f: Omit<DeckFacts, "available">): DeckShape {
+  const hasChecked = f.checkedCount !== null && f.checkedCount > 0 && f.deadCount !== null;
+  if (hasChecked && f.deadCount !== null && f.checkedCount !== null) {
+    const isMostlyDead = f.deadCount / f.checkedCount >= GRAVEDIGGER_MIN_SHARE;
+    if (isMostlyDead && f.deadCount >= GRAVEDIGGER_MIN_DEAD) return "graveyard";
+  }
+  if (f.tradeCount < THIN_MAX_TRADES) return "thin";
+  const isMostlyUnrealized = f.unrealizedShare !== null && f.unrealizedShare >= HOLDER_MIN_UNREALIZED_SHARE;
+  if (isMostlyUnrealized && !f.hasRealizedWin) return "holder";
+  const perDay = f.activeDays !== null && f.activeDays > 0 ? f.tradeCount / f.activeDays : 0;
+  if (f.tradeCount >= HEAVY_MIN_TRADES || perDay >= GRINDER_MIN_TRADES_PER_DAY) return "heavy";
+  return "degen";
+}
+
+/** Which question the quiz asks: Q1 (a biggest hold or sale) for holder, heavy and thin, Q2 (the most-traded token) for degen and graveyard. */
+export function quizKindFor(shape: DeckShape): "q1" | "q2" {
+  if (shape === "degen" || shape === "graveyard") return "q2";
+  return "q1";
+}
+
+const BASE: Readonly<Record<DeckShape, readonly SlideKey[]>> = {
+  heavy: ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "ticker", "narr", "solyear", "when", "trades", "graveyard", "what-if", "percentile", "persona", "card"],
+  degen: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "ticker", "narr", "solyear", "when", "trades", "graveyard", "what-if", "percentile", "persona", "card"],
+  graveyard: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "ticker", "narr", "solyear", "when", "trades", "graveyard", "doa", "what-if", "percentile", "persona", "card"],
+  holder: ["intro", "quiz", "totals", "day1", "rhythm", "held", "ticker", "narr", "solyear", "when", "trades", "survivors", "percentile", "persona", "card"],
+  thin: ["intro", "quiz", "totals", "day1", "rhythm", "held", "ticker", "solyear", "percentile", "persona", "card"],
+};
+
+/** Added in this order, one at a time, until the deck has DECK_FLOOR screens. */
+export const RESERVE_ORDER: readonly SlideKey[] = ["day1", "rhythm", "solyear", "solmoments", "held", "fees", "busiest", "longhold"];
+
+const ALWAYS: ReadonlySet<SlideKey> = new Set<SlideKey>(["intro", "totals", "persona", "card"]);
+/** Never counted toward the floor: its presence depends on the sample, not on the wallet's story. */
+const NOT_COUNTED: ReadonlySet<SlideKey> = new Set<SlideKey>(["percentile"]);
+
+/** Phase 5: the keys exist but always skip until their builders land (remove from here then). */
+const PHASE_5: ReadonlySet<SlideKey> = new Set<SlideKey>(["narr", "when"]);
+
+function isPresent(key: SlideKey, available: ReadonlySet<SlideKey>): boolean {
+  if (PHASE_5.has(key)) return false;
+  return ALWAYS.has(key) || available.has(key);
+}
+
+function inMasterOrder(keys: readonly SlideKey[]): SlideKey[] {
+  return SLIDE_KEYS.filter((k) => keys.includes(k));
+}
+
+function countedLength(keys: readonly SlideKey[]): number {
+  return keys.filter((k) => !NOT_COUNTED.has(k)).length;
+}
+
+export interface DeckPlan {
+  readonly shape: DeckShape;
+  readonly keys: readonly SlideKey[];
+}
+
+/** The deck for a wallet: shape list, absent slots dropped, reserve screens added up to the floor. A shorter deck is never padded. */
+export function planDeck(facts: DeckFacts): DeckPlan {
+  const shape = pickShape(facts);
+  if (facts.tradeCount === 0) return { shape, keys: ["intro", "totals", "card"] };
+  const keys: SlideKey[] = BASE[shape].filter((k) => isPresent(k, facts.available));
+  for (const reserve of RESERVE_ORDER) {
+    if (countedLength(keys) >= DECK_FLOOR) break;
+    if (keys.includes(reserve)) continue;
+    if (!isPresent(reserve, facts.available)) continue;
+    keys.push(reserve);
+  }
+  return { shape, keys: inMasterOrder(keys) };
+}
+
+export interface AvailabilityInput {
+  readonly tradeCount: number;
+  readonly hasBestOrWorst: boolean;
+  readonly deadCount: number | null;
+  readonly hasPercentile: boolean;
+  readonly hasCounterfactual: boolean;
+}
+
+function tickerFactCount(extras: ReportExtras): number {
+  const sources = [
+    extras.pumpShare,
+    extras.moves?.biggestBuy,
+    extras.moves?.biggestSale,
+    extras.sellStats,
+    extras.airdrops,
+    extras.peerBest,
+    extras.holds?.fastest,
+    extras.tokenFacts !== undefined && extras.tokenFacts.length > 0 ? true : undefined,
+  ];
+  return sources.filter((s) => s !== undefined).length;
+}
+
+/** Which screens have data, from the extras and a few report numbers. Phase 5 screens (narr, when) always skip. */
+export function availableFrom(extras: ReportExtras | undefined, input: AvailabilityInput): ReadonlySet<SlideKey> {
+  const out = new Set<SlideKey>();
+  if (input.tradeCount >= QUIZ_MIN_TRADES) out.add("quiz");
+  if (input.hasBestOrWorst) out.add("trades");
+  if (input.deadCount !== null && input.deadCount > 0) out.add("graveyard");
+  if (input.deadCount === 0) out.add("survivors");
+  if (input.hasCounterfactual) out.add("what-if");
+  if (input.hasPercentile) out.add("percentile");
+  if (extras === undefined) return out;
+  if (extras.firstSwap !== undefined) out.add("day1");
+  if (extras.busiest !== undefined) out.add("busiest");
+  if (extras.rhythm !== undefined && extras.rhythm.activeDays.length >= RHYTHM_MIN_ACTIVE_DAYS) out.add("rhythm");
+  if (extras.topTokens !== undefined && extras.topTokens.length >= TOP5_MIN_TOKENS) out.add("top5");
+  if (extras.holdings !== undefined && extras.holdings.top.length > 0) out.add("held");
+  if (tickerFactCount(extras) >= TICKER_MIN_FACTS) out.add("ticker");
+  if (extras.fees !== undefined) out.add("fees");
+  if (extras.solYear !== undefined) {
+    out.add("solyear");
+    out.add("solmoments");
+  }
+  if (extras.holds?.longest !== undefined) out.add("longhold");
+  const diedFast = extras.graveyardDetails.some((d) => Math.round(d.livedDays) === 0);
+  if (diedFast) out.add("doa");
+  return out;
+}

@@ -17,6 +17,13 @@ export const INTRO_TITLE = "Your year on Solana";
 /** The call to action that closes the Intro teaser when the hook is the missed sale. The Intro shows it on its own line. */
 export const INTRO_CTA = "Tap to see what it cost.";
 
+/** D-058: the Intro hook tells without a number; What if owns the multiple. The lead sale's ticker sits between `before` and `after`. */
+export const INTRO_HOOK = { before: "One sale this year still stings: ", after: ". Hold that thought." } as const;
+export const INTRO_TEASERS = {
+  win: "One token carried your year. You'll see which.",
+  year: "Your year on Solana, in short.",
+} as const;
+
 export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
   intro: {
     label: "Your year",
@@ -429,8 +436,9 @@ export const SETUP_LINES = {
 
 /** Small caption under a hero number: says what the number is. */
 export const HERO_TAGS = {
-  introMissed: "it climbed after you sold",
-  introTrades: "trades this year",
+  introLead: "the sale that still stings",
+  introWin: "carried your year",
+  introYear: "so far",
   totalsVolume: "moved in trades",
   totalsTrades: "trades this year",
   winRealized: "on your best trade",

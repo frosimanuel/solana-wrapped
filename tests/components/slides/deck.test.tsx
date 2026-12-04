@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Deck } from "@/components/slides/Deck";
+import { SCREEN_RENDERERS } from "@/components/slides/screen-registry";
 import demoExtras from "@/fixtures/report/demo-extras.json";
 import demoReport from "@/fixtures/report/demo-report.json";
 import { reportSchema } from "@/lib/report/types";
@@ -19,16 +20,19 @@ afterEach(() => {
 });
 
 describe("Deck (demo wallet)", () => {
-  it("renders all 7 slides one by one (D-023), each with the attribution and a drawer trigger", () => {
+  it("renders every slide one by one (D-023, plus persona from Wave C), each with the attribution and a drawer trigger", () => {
     const model = toSlideViewModel(reportSchema.parse(demoReport), slideExtrasSchema.parse(demoExtras));
     render(<Deck model={model} />);
     for (let i = 0; i < model.slides.length; i += 1) {
       expect(screen.getByLabelText(ATTRIBUTION_TEXT)).toBeTruthy();
       expect(screen.getByRole("button", { name: "How we computed this" })).toBeTruthy();
-      expect(screen.getByTestId("slide-body").textContent?.length).toBeGreaterThan(0);
+      // A Wave C screen without a registered renderer is an empty frame until its lane lands (screen-registry.tsx).
+      const key = model.slides[i]?.key ?? "intro";
+      const isUnregistered = key === "persona" && SCREEN_RENDERERS.persona === undefined;
+      if (!isUnregistered) expect(screen.getByTestId("slide-body").textContent?.length).toBeGreaterThan(0);
       fireEvent.keyDown(window, { key: "ArrowRight" });
     }
-    expect(model.slides.map((x) => x.key)).toEqual(["intro", "totals", "trades", "graveyard", "what-if", "percentile", "card"]);
+    expect(model.slides.map((x) => x.key)).toEqual(["intro", "totals", "trades", "graveyard", "what-if", "percentile", "persona", "card"]);
   });
 
   function renderAt(key: string, extrasOverride: Record<string, unknown> = {}): void {

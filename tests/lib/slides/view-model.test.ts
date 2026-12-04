@@ -43,7 +43,8 @@ const wallet28: Report = withSample(wallet28Json, 83.66666666666667, [
   { key: "tokens", topPct: 96 },
 ]);
 
-const SLIDE_ORDER = ["intro", "totals", "trades", "graveyard", "what-if", "percentile", "card"];
+// Wave C deck assembly: the persona screen sits before the card for every wallet with trades.
+const SLIDE_ORDER = ["intro", "totals", "trades", "graveyard", "what-if", "percentile", "persona", "card"];
 
 function keys(vm: SlideViewModel): string[] {
   return vm.slides.map((s) => s.key);
@@ -97,7 +98,7 @@ afterEach(() => {
 describe("toSlideViewModel (FKey wallet)", () => {
   const vm = toSlideViewModel(fkey);
 
-  it("has the 7 slides in the D-023 order; the win-less wallet still gets a trades slide from its loss", () => {
+  it("has the 8 slides in the D-023 order plus persona; the win-less wallet still gets a trades slide from its loss", () => {
     expect(keys(vm)).toEqual(SLIDE_ORDER);
   });
 
@@ -117,10 +118,11 @@ describe("toSlideViewModel (FKey wallet)", () => {
     expect(late.period).toBe("2026");
   });
 
-  it("intro teaser: 14 trades, 6 tokens, 3 dead", () => {
+  it("intro teaser (D-058): no counts, the year leads when there is no sale or win to name", () => {
     const intro = vm.slides.find((s) => s.key === "intro");
     if (!intro || intro.key !== "intro" || intro.data === null) throw new Error("intro empty");
-    expect(intro.data.teaser).toBe("14 trades, 6 tokens, and 3 of them didn't make it.");
+    expect(intro.data.teaser).toBe("Your year on Solana, in short.");
+    expect(intro.hero?.text).toBe("2026");
   });
 
   it("totals hero says the whole year happened in 3 days (14 trades, 3 active days)", () => {
@@ -310,7 +312,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
 describe("toSlideViewModel (28K wallet)", () => {
   const vm = toSlideViewModel(wallet28);
 
-  it("has the 7 slides in order", () => {
+  it("has the 8 slides in order (persona before the card)", () => {
     expect(keys(vm)).toEqual(SLIDE_ORDER);
   });
 
@@ -382,7 +384,7 @@ describe("percentile placeholder in production (D-014)", () => {
   it("the view model drops the percentile slide and its metric when NODE_ENV is production", () => {
     vi.stubEnv("NODE_ENV", "production");
     const vm = toSlideViewModel(placeholderFkey);
-    expect(keys(vm)).toEqual(["intro", "totals", "trades", "graveyard", "what-if", "card"]);
+    expect(keys(vm)).toEqual(["intro", "totals", "trades", "graveyard", "what-if", "persona", "card"]);
     expect(vm.metrics["percentile.bestTopPct"]).toBeUndefined();
     expect(JSON.stringify(vm)).not.toContain("sampled");
   });
@@ -420,7 +422,7 @@ describe("percentile placeholder in production (D-014)", () => {
 describe("toSlideViewModel (missing data)", () => {
   it("drops the trades slide when there is no win and no loss", () => {
     const vm = toSlideViewModel(fkey, { ...fkey.extras!, win: undefined, loss: undefined });
-    expect(keys(vm)).toEqual(["intro", "totals", "graveyard", "what-if", "percentile", "card"]);
+    expect(keys(vm)).toEqual(["intro", "totals", "graveyard", "what-if", "percentile", "persona", "card"]);
   });
 
   it("drops the graveyard when nothing died and fewer than 3 tokens were touched", () => {

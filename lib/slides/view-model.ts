@@ -6,8 +6,10 @@ import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, 
 import type { Provenance, Report } from "@/lib/report/types";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
 import { pickArchetype, type Archetype } from "@/lib/slides/archetype";
-import { CARD_PRIVACY_NOTE, FEES_NOT_COUNTED, HERO_TAGS, INTRO_CTA, LOSS_AMOUNT_LABEL, PROFIT_LABELS, SETUP_LINES, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
+import { CARD_PRIVACY_NOTE, FEES_NOT_COUNTED, HERO_TAGS, INTRO_CTA, INTRO_HOOK, INTRO_TEASERS, LOSS_AMOUNT_LABEL, PROFIT_LABELS, SETUP_LINES, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
+import { availableFrom, planDeck, type DeckShape } from "@/lib/slides/deck-shape";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
+import { assignFields, type DeckField } from "@/lib/slides/field-order";
 import type { SlideMetrics } from "@/lib/slides/metrics";
 
 const PERIOD_YEAR = 2026;
@@ -107,6 +109,12 @@ function makeHero(text: string, countTo: number | null, format: HeroFormat, tag:
   return unit === undefined ? base : { ...base, unit };
 }
 
+export interface IntroHook {
+  readonly before: string;
+  readonly after: string;
+  readonly cta: string;
+}
+
 export interface ProfitLabel {
   readonly label: string;
   readonly method: string;
@@ -140,7 +148,7 @@ export type IntroSlide = Common<"intro"> & {
     /** The token the hook is about (the missed sale), or null when the hook is the plain trade count. RS1 draws it as a chip. */
     readonly token: TokenView | null;
     /** The teaser sentence cut around the token symbol, so the screen never parses copy: `before + symbol + after + " " + cta`. */
-    readonly hook: { readonly before: string; readonly after: string; readonly cta: string } | null;
+    readonly hook: IntroHook | null;
   } | null;
 };
 
@@ -522,6 +530,10 @@ export interface SlideViewModel {
   readonly shortAddress: string;
   readonly period: string;
   readonly slides: readonly SlideView[];
+  /** The deck shape the selector picked (docs/plans/wave-c.md 2.1). Picks screens only; the card title is `archetype`. */
+  readonly shape: DeckShape;
+  /** One field per slide, parallel to `slides`, after skips and the neighbor rule. Never a green field. */
+  readonly fields: readonly DeckField[];
   readonly banners: Banners;
   readonly metrics: SlideMetrics;
   readonly bestMoment: SelectedPunchline | null;
@@ -786,12 +798,6 @@ function livedShortFor(lived: string | null): string {
   return `${trimmed.charAt(0).toUpperCase()}${trimmed.slice(1)}`;
 }
 
-function hookParts(item: WhatIfItem): { readonly before: string; readonly after: string; readonly cta: string } {
-  const before = item.isPartOfSplit ? "The part of " : "You sold ";
-  const sentence = missedSentence(item, false);
-  return { before, after: sentence.slice(before.length + item.token.symbol.length), cta: INTRO_CTA };
-}
-
 function missedSentence(item: WhatIfItem, withDate: boolean): string {
   const sym = item.token.symbol;
   if (item.isPartOfSplit) return `The part of ${sym} you sold on ${item.soldOn} was ${missedWhen(item)}.`;
@@ -805,6 +811,14 @@ function missedCardSentence(item: WhatIfItem): string {
   const when = missedWhen(item);
   if (item.isPartOfSplit) return `You sold part of ${sym} ${when}.`;
   return `You sold ${sym} ${when}.`;
+}
+
+/** D-058: What if owns the multiple and the drop, so the persona line names the sale or trade without them. */
+function personaWhy(why: string): string {
+  return why
+    .replace(/you made \d[\d.,]*x on (\S+) and/, "you caught $1 and")
+    .replace(/(\d[\d.,]*x)/g, "a big jump")
+    .replace(/before it fell \d+%/, "before it fell");
 }
 
 function whatIfHero(first: WhatIfItem, kind: "missed" | "dodged"): string {
@@ -1019,21 +1033,6 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct 
   return { metrics: m as SlideMetrics, fields, slideFields };
 }
 
-/** The intro hook: "14 trades, 6 tokens, and 3 of them didn't make it." */
-function teaserFor(tradeCount: number, tokenCount: number | null, deadCount: number | null): string {
-  const trades = plural(tradeCount, "trade", "trades");
-  if (tokenCount === null) return `${trades}.`;
-  const tokens = plural(tokenCount, "token", "tokens");
-  if (deadCount === null) return `${trades}, ${tokens}.`;
-  if (deadCount === 0) {
-    if (tokenCount >= 3) return `${trades}, ${tokens}, all still trading.`;
-    return `${trades}, ${tokens}.`;
-  }
-  if (tokenCount > GRAVEYARD_TOKEN_CAP) return `${trades}, ${tokens}, ${deadCount} of the top ${GRAVEYARD_TOKEN_CAP} didn't make it.`;
-  if (deadCount >= tokenCount) return `${trades}, ${tokens}, and none of them made it.`;
-  return `${trades}, ${tokens}, and ${deadCount} of them didn't make it.`;
-}
-
 function totalsHero(tradeCount: number, activeDays: number | null): string {
   const trades = plural(tradeCount, "trade", "trades");
   if (activeDays === null || activeDays === 0) return trades;
@@ -1145,11 +1144,23 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
 
   // 1. Your year
   const hasIntroData = totals !== undefined && !isZeroActivity;
+  // D-058: one owner per fact. The Intro shows no number another screen owns, so the hero is a word: the lead
+  // sale's ticker, else the best win's ticker, else the year.
   let introHero: Hero | null = null;
-  if (hasIntroData && heroCf !== undefined && missedHero !== null && heroCf.multiple !== undefined) {
-    introHero = makeHero(formatMultiple(heroCf.multiple), heroCf.multiple, { kind: "multiple" }, HERO_TAGS.introMissed);
+  let introTeaser = "";
+  let introToken: TokenView | null = null;
+  let introHook: IntroHook | null = null;
+  if (hasIntroData && missedHero !== null) {
+    introHero = makeHero(missedHero.token.symbol.toUpperCase(), null, { kind: "fixed" }, HERO_TAGS.introLead);
+    introHook = { before: INTRO_HOOK.before, after: INTRO_HOOK.after, cta: INTRO_CTA };
+    introToken = missedHero.token;
+    introTeaser = `${introHook.before}${missedHero.token.symbol}${introHook.after} ${INTRO_CTA}`;
+  } else if (hasIntroData && extras?.win !== undefined) {
+    introHero = makeHero(token(extras.win.token).symbol.toUpperCase(), null, { kind: "fixed" }, HERO_TAGS.introWin);
+    introTeaser = INTRO_TEASERS.win;
   } else if (hasIntroData) {
-    introHero = makeHero(formatCount(tradeCount), tradeCount, { kind: "count" }, HERO_TAGS.introTrades, "trades");
+    introHero = makeHero(`${PERIOD_YEAR}`, null, { kind: "fixed" }, `${HERO_TAGS.introYear} \u00b7 ${short}`);
+    introTeaser = INTRO_TEASERS.year;
   }
   const intro: IntroSlide = {
     ...common("intro", pricedEntries, totals !== undefined && !isZeroActivity),
@@ -1157,13 +1168,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
     thin: hasIntroData && missedHero === null,
     data:
       totals && !isZeroActivity
-        ? {
-            shortAddress: short,
-            period: periodShown,
-            teaser: missedHero === null ? teaserFor(tradeCount, tokenCount, graveyard ? deadTokens.length : null) : `${missedSentence(missedHero, false)} ${INTRO_CTA}`,
-            token: missedHero === null ? null : missedHero.token,
-            hook: missedHero === null ? null : hookParts(missedHero),
-          }
+        ? { shortAddress: short, period: periodShown, teaser: introTeaser, token: introToken, hook: introHook }
         : null,
   };
 
@@ -1437,20 +1442,52 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
         : null,
   };
 
-  const slides: SlideView[] = [intro, totalsSlide];
-  if (!isZeroActivity) {
-    if (trades.data !== null) slides.push(trades);
-    if (graveyardSlide.data !== null) slides.push(graveyardSlide);
-    if (whatIf.data !== null) slides.push(whatIf);
-    if (percentileSlide.data !== null) slides.push(percentileSlide);
+  const persona: PersonaSlide = {
+    ...common("persona", pricedEntries, !isZeroActivity),
+    setup: SETUP_LINES.persona,
+    thin: !isZeroActivity && archetype.id === "quiet-one",
+    data: isZeroActivity ? null : { archetype, why: personaWhy(archetype.why) },
+  };
+
+  // Deck assembly (wave-c.md 2.1 to 2.3). Every screen that has a builder is built above; one without a builder is
+  // simply absent from `built`, so the selector treats its slot as having no data and skips it.
+  const built = new Map<SlideKey, SlideView>();
+  const builtViews: readonly SlideView[] = [intro, totalsSlide, trades, graveyardSlide, whatIf, percentileSlide, persona, card];
+  for (const view of builtViews) built.set(view.key, view);
+  const hasBestOrWorst = trades.data !== null;
+  const available = new Set<SlideKey>();
+  for (const view of builtViews) {
+    if (view.data !== null) available.add(view.key);
   }
-  slides.push(card);
+  if (extras !== undefined && !isZeroActivity) {
+    for (const key of availableFrom(extras, { tradeCount, hasBestOrWorst, deadCount: graveyard ? deadTokens.length : null, hasPercentile: percentileSlide.data !== null, hasCounterfactual: whatIf.data !== null })) {
+      if (built.has(key)) available.add(key);
+    }
+  }
+  const plan = planDeck({
+    tradeCount,
+    activeDays: extras?.totals.activeDays ?? null,
+    tokenCount,
+    deadCount: graveyard ? deadTokens.length : null,
+    checkedCount: tokenCount === null ? null : Math.min(tokenCount, GRAVEYARD_TOKEN_CAP),
+    unrealizedShare: extras?.pnlUnrealizedShare ?? null,
+    hasRealizedWin: w?.realized === true,
+    available,
+  });
+  const slides: SlideView[] = [];
+  for (const key of plan.keys) {
+    const view = built.get(key);
+    if (view !== undefined) slides.push(view);
+  }
+  const fields = assignFields(slides.map((v) => v.key));
 
   return {
     address: report.address,
     shortAddress: short,
     period,
     slides,
+    shape: plan.shape,
+    fields,
     banners: {
       sharingOff: coverage?.sharingOff ?? false,
       pricedTopTokens: coverage?.pricedTopTokens ?? null,

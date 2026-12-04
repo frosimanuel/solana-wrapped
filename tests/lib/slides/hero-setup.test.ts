@@ -58,7 +58,8 @@ describe("setup lines", () => {
 describe("hero, per slide, on the three baked wallets", () => {
   it("28K", () => {
     const m = vm(wallet28Json);
-    expect(slide(m, "intro").hero).toMatchObject({ text: "35", chars: 2, countTo: 35, unit: "trades" });
+    // D-058: no number another screen owns. 28K has no missed sale, so the best win's ticker leads.
+    expect(slide(m, "intro").hero).toMatchObject({ text: "TARD", chars: 4, countTo: null });
     expect(slide(m, "totals").hero).toMatchObject({ text: "$2,085", chars: 6 });
     expect(slide(m, "trades").hero).toMatchObject({ text: "3.6x", countTo: 3.5513898153801677 });
     expect(slide(m, "trades").data?.loss?.hero).toMatchObject({ text: "-$102" });
@@ -68,7 +69,7 @@ describe("hero, per slide, on the three baked wallets", () => {
   });
   it("5Fz", () => {
     const m = vm(mihaoJson);
-    expect(slide(m, "intro").hero).toMatchObject({ text: "12x", countTo: 12.19634820005238 });
+    expect(slide(m, "intro").hero).toMatchObject({ text: "MIHAO", countTo: null }); // the lead sale's ticker; What if owns the 12x
     expect(slide(m, "totals").hero).toMatchObject({ text: "$65,036" });
     expect(slide(m, "trades").hero).toMatchObject({ text: "14x" });
     expect(slide(m, "trades").data?.loss?.hero).toMatchObject({ text: "-$1,752" });
@@ -77,7 +78,7 @@ describe("hero, per slide, on the three baked wallets", () => {
   });
   it("FKey (thin)", () => {
     const m = vm(fkeyJson);
-    expect(slide(m, "intro").hero).toMatchObject({ text: "14", unit: "trades" });
+    expect(slide(m, "intro").hero).toMatchObject({ text: "2026", tag: expect.stringMatching(/^so far \u00b7 FKey/) }); // thin: the year, number-free
     // volume $915 is under $1,000: the hero is the trade count
     expect(slide(m, "totals").hero).toMatchObject({ text: "14", unit: "trades" });
     expect(slide(m, "trades").hero).toMatchObject({ text: "-$59" });
@@ -153,7 +154,7 @@ describe("no hero shows a number the report does not hold", () => {
       const e = report.extras;
       const totals = report.sections.find((s) => s.kind === "totals");
       const graveyard = report.sections.find((s) => s.kind === "graveyard");
-      const held: number[] = [];
+      const held: number[] = [2026]; // the year hero (D-058)
       if (totals?.kind === "totals") held.push(totals.tradeCount);
       if (graveyard?.kind === "graveyard") held.push(graveyard.tokens.length);
       if (e) {
