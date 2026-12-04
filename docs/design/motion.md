@@ -1,5 +1,10 @@
 # Motion v2: the immersive story
 
+> **Partly superseded 2026-12-04 (D-047, D-048).** `docs/design/wrapped-direction.md` wins where they disagree.
+> Lifted: constraint 5 (loops, several accents and shapes, clip-path, hard shadows, mask gradients), the 4.9 band,
+> the side bands at 1280 and the "visual rules live in style.md" line below. Kept: constraints 1 to 4, 6 and 7, the
+> count hook, the T0 gate, the settle rule, back and keyboard (5.2), reduced motion, the D-044 card rules.
+
 Status: normative (lane 32, 2026-12-03). Supersedes v1 (cuts, no loops). Authority: `docs/VISION.md` > D-038 to D-041 > this file > `docs/research/wrapped-motion-study.md` (lane 28) > code.
 Visual rules live in `docs/design/style.md` and do not change: flat color, radius 0, one accent block per screen, Bricolage Grotesque.
 The reference is "the article's clips". We copy its timing and structure. We copy no asset, art, palette, typeface or word.

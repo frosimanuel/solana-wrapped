@@ -105,8 +105,17 @@ Ready when: the six-slide deck is on production (slide-model-7 plus the deck vis
     - **Desktop landing:** the headline drops to the 40 px `headline` size at 1280. At 96 px it doesn't fit the
       phone-ratio stage. Look at it at sign-off; the other way is a wider landing stage on desktop.
 
+- [ ] **Wrapped direction taste calls (D-047 to D-049, `docs/design/wrapped-direction.md`).** Defaults apply unless you
+      say otherwise; best judged at sign-off on the built screens:
+  - **Archetype names and tone** on the card (section 9): The One That Got Away, The Sniper, The Escape Artist, The
+    Gravedigger, The Grinder, The Token Tourist, fallback The Quiet One. Default: keep.
+  - **Field colors per chapter** (section 3): ultraviolet, sun, coral, night, mint, lime; landing and loading night.
+    Default: keep.
+  - **Setup lines** before each reveal ("First, the receipt.", "One sale, looked at again."). Default: keep; the
+    copy lane may refine.
 - [ ] **Taste calls from the v2 screenshot loop** (`docs/design/v2-exit.md`, "Items for cube's eye"). Defaults apply
-      unless you say otherwise:
+      unless you say otherwise. Moot with D-047: the side bands at 1280 (the field fills the viewport), the still
+      Loading frame (it gets ring motion), and the 40 px desktop landing headline (new landing). The rest stand:
   - **Side bands at 1280:** three flat stripes of paper and ink tone, 22 vh tall (motion.md 4.9). They match the spec;
     they may read as grey blocks. Default: keep.
   - **Period wording:** k28 and fkey read "2026 so far", mihao reads "January 1 to November 13" because its data ends

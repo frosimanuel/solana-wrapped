@@ -5,6 +5,27 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 4, ~16:00 UTC: research done, direction written, Wave A next (D-047 to D-049).**
+- The three research docs are committed (`488bb2c`).
+- `docs/design/wrapped-direction.md` is the new look and screen spec. It replaces style.md's look, and lifts
+  motion.md constraint 5.
+- **Look and motion:**
+  - one saturated field per screen;
+  - Anton heroes sized by character count;
+  - our own motifs: the candle flood, the comet tail, the receipt, tombstones and the trading card;
+  - grain.
+- **Chrome:** close, hold to pause, a footer band with the attribution, and a share pill.
+- **Card:** an archetype title from fixed rules over real fields.
+- **Order of work:**
+  - **Wave A, foundation:**
+    - A1 tokens and fonts;
+    - A2 kit shapes;
+    - A3 stage, flood and chrome;
+    - A4 copy, view-model and archetype.
+  - **Wave B:** eight screen lanes.
+  - **Wave C:** the screenshot loop, then cube's sign-off.
+- Production stays on `deb8651` until Wave B is gated and live.
+
 **Dec 4, 14:20 UTC: cube's answer to the D-041 sign-off is "not yet" (D-046).** cube says the build does not look like
 the reference at all: the v2 lanes copied its motion onto the flat style.md look. Three visual research lanes run in
 parallel, each writing one doc and one contact sheet, no code:

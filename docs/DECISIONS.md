@@ -677,6 +677,78 @@ the reference.
 **Open until the synthesis:** which parts of `style.md` survive (type tokens, the 2 px focus ring, contrast rules), and
 whether a runtime such as Rive or Lottie is worth adding against code-drawn SVG, CSS and canvas.
 
+## D-047 · 2026-12-04 · The Wrapped direction: color fields, Anton heroes, our own motifs
+**Decision.** `docs/design/wrapped-direction.md` is the look and the screen spec for the report, the landing and the
+share card. It wins over `style.md` and `motion.md` where they disagree.
+- **Field.** One saturated field per screen, in a fixed order with no repeated neighbors: night for Landing and
+  Loading, then ultraviolet, sun, coral, night, mint, (pink, hidden), lime. Contrast was checked by the orchestrator.
+- **Type.** Three OFL families, self-hosted: Anton for heroes, Bricolage for sentences, Space Mono for tags, data
+  and the footer. The hero is sized by character count (`heroFit`) and never drops below 96 px.
+- **Motifs.** Our own:
+  - the candle flood transition;
+  - the comet tail;
+  - ring stacks, bursts, dot grids, tilt slabs and a 6.5 fps scribble;
+  - static grain;
+  - object metaphors: the receipt, tombstones and the trading card.
+- **Chrome.** The segment bar is kept. New: close, hold to pause, a 36 px footer band with the attribution on
+  every data screen, and a share pill.
+- **Screens and data.** Every screen runs setup, loud beat, reveal. A thin wallet gets the same field, shapes and
+  hero size, and no number is padded.
+- **Rive or Lottie:** no. Everything is code-drawn SVG and CSS.
+- **What survives from style.md:** the focus ring, the contrast rules, mobile-first, Bricolage, D-043 money, the
+  screenshot loop and the parts rule. Its paper-and-ink palette, the single accent, the old type tokens and radius
+  0 as an absolute are superseded.
+- **Tests.** Tests that pin the old look are rewritten against the new file, and each lane names what it changed
+  and why. Data, honesty, attribution, money, navigation and accessibility tests stay.
+**Why.** cube's Dec 4 input (D-046): it must look like the genre. The three research lanes agree on the invariants
+(wv1 sections 3 and 6, wv2 section 1, wv3 sections 3 and 8). The motifs are our own because the reference's
+artwork is off limits.
+**Rules out.** Reusing the reference's stairs, polygons, rings in its colors, checkerboard or doubled year;
+Unbounded as a fourth family; raising the card font cap; any device that needs a number the report does not hold.
+
+## D-048 · 2026-12-04 · Motion rules lifted and kept for the Wrapped build
+**Decision.**
+- **Lifted from `motion.md` constraint 5:**
+  - loops in the ambient layer;
+  - several accents and shapes per screen;
+  - `clip-path` for the receipt, the tombstones and the flood;
+  - hard offset shadows without blur;
+  - gradients as masks and halftone fades only.
+- **Kept:**
+  - transform and opacity, plus stroke draw-on;
+  - no blur, overshoot or bounce;
+  - exit before enter;
+  - counts that land exactly on the engine value;
+  - the T0 gate;
+  - the settle rule (a tap settles, the next tap moves on);
+  - reduced motion with a full path;
+  - the reader drives, with no auto-advance.
+- **New:**
+  - a persistent Backdrop replaces the Band;
+  - the candle flood is the transition between every two screens;
+  - hold to pause;
+  - everything pauses on a hidden tab.
+- **Budget:** at most 8 KB gz of added JS and no new runtime dependency.
+**Why.** wv2 found the genre's motion lives in loops, transitions and shapes that constraint 5 banned. The kept rules
+are the honesty and accessibility rules, not the look.
+
+## D-049 · 2026-12-04 · Archetype on the card, from fixed rules over real fields
+**Decision.** The card's title is an archetype from `lib/slides/archetype.ts`. The first matching rule in
+`wrapped-direction.md` section 9 wins:
+1. One That Got Away
+2. Sniper
+3. Escape Artist
+4. Gravedigger
+5. Grinder
+6. Token Tourist
+7. Fallback: The Quiet One
+
+Method shows the matched rule as a "why" line. Nothing is assigned from a placeholder or hidden section. "Night
+Owl" is out because the busiest hour is UTC only. The names and tone are a cube taste call, listed in
+WAITING-ON-CUBE; the defaults apply until cube answers.
+**Why.** wv3 section 7: the genre's strongest share device is a named persona, and ours can be built honestly from
+fields the report already holds.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

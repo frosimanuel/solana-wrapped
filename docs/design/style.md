@@ -1,5 +1,11 @@
 # Style
 
+> **Superseded for the look on 2026-12-04 (D-047).** `docs/design/wrapped-direction.md` is the look now: color
+> fields, Anton heroes, the kit shapes and grain. What survives from this file: the 2 px focus ring, contrast ≥ 4.5 body
+> and ≥ 3 large, mobile-first at 375, Bricolage, tabular numerals, D-043 money, the screenshot-loop exit gate and the
+> parts rule. The palette, the three references, the single accent, the type tokens, radius 0 as an absolute and the
+> gradient, shadow and texture bans no longer apply to the report, landing or share card.
+
 The look of Solana Wrapped. Written by the orchestrator from three references the build agents never
 see. The parts (button, input, card, nav, dialog) come from ui.shadcn.com, beui.dev and rareui.com; the
 look comes from here. Every default token in a fetched part is replaced with the values below before the
