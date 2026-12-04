@@ -39,9 +39,43 @@ const tokenInfoSchema = z.object({
       image_url: z.string().nullable().optional(),
       coingecko_coin_id: z.string().nullable().optional(),
       launchpad_details: launchpadSchema,
+      categories: z.array(z.string()).nullable().optional(),
+      holders: z.object({ count: z.number().nullable().optional() }).nullable().optional(),
     }),
   }),
 });
+
+const numberish = z.union([z.string(), z.number(), z.null()]).optional();
+
+const topTradersSchema = z.object({
+  data: z.object({
+    attributes: z.object({
+      traders: z.array(z.object({ address: z.string(), realized_pnl_usd: numberish })),
+    }),
+  }),
+});
+
+const walletBalancesSchema = z.object({
+  data: z.object({
+    attributes: z.object({
+      total_value_usd: numberish,
+      total_holdings: z.number().nullable().optional(),
+      balances: z.array(z.object({ address: z.string(), value_usd: numberish })),
+    }),
+  }),
+});
+
+const walletPnlSchema = z.object({
+  data: z.object({
+    attributes: z.object({ total_realized_pnl_usd: numberish, total_unrealized_pnl_usd: numberish, total_tokens: z.number().nullable().optional() }),
+  }),
+});
+
+function toNumberOrNull(value: string | number | null | undefined): number | null {
+  if (value === null || value === undefined) return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
 
 const tokenPriceSchema = z.object({
   data: z.object({
@@ -102,12 +136,46 @@ export interface CandleHistory {
   readonly pages: number;
 }
 
+export interface TopTrader {
+  readonly address: string;
+  readonly realizedPnlUsd: number | null;
+}
+
+export interface TopTraders {
+  readonly mint: string;
+  /** As returned: best realized PnL first. */
+  readonly traders: readonly TopTrader[];
+  readonly endpoint: string;
+}
+
+export interface WalletBalances {
+  readonly totalValueUsd: number;
+  /** `total_holdings` as CoinGecko reports it (can exceed the rows returned). */
+  readonly count: number;
+  readonly holdings: readonly { readonly mint: string; readonly valueUsd: number }[];
+  /** The snapshot lists fewer rows than the wallet holds (50 of 79 in the probe, no cursor). */
+  readonly truncated: boolean;
+  readonly endpoint: string;
+}
+
+export interface WalletPnl {
+  /** All-time, not the report window. */
+  readonly realizedUsd: number;
+  readonly unrealizedUsd: number;
+  readonly tokens: number;
+  readonly endpoint: string;
+}
+
 export interface TokenInfo {
   readonly mint: string;
   readonly name: string | null;
   readonly symbol: string | null;
   readonly imageUrl: string | null;
   readonly coingeckoCoinId: string | null;
+  /** CoinGecko's labels for the token today (not at the time of the trade). */
+  readonly categories: readonly string[];
+  /** Holder count now; null when the response carries none. */
+  readonly holders: number | null;
   readonly launchpad: {
     readonly graduationPercentage: number | null;
     readonly completed: boolean | null;
@@ -138,6 +206,12 @@ export interface CoinGeckoClient {
   getTokenDayCandleHistory(mint: string, options: { readonly windowStartUnix: number; readonly maxPages?: number }): Promise<CandleHistory>;
   /** onchain/networks/solana/tokens/{mint}/info. Null when CoinGecko does not know the token (404). */
   getTokenInfo(mint: string): Promise<TokenInfo | null>;
+  /** C1: onchain/networks/solana/tokens/{mint}/top_traders sorted by realized PnL. Cached per token and UTC day. A 404 is an empty list. */
+  getTopTraders(mint: string, options: { readonly limit: number }): Promise<TopTraders>;
+  /** C2: onchain/wallets/{address}/balances?networks=solana. Cached per wallet and UTC day. Null on 404. */
+  getWalletBalances(address: string): Promise<WalletBalances | null>;
+  /** C3: onchain/wallets/{address}/pnl?networks=solana, all-time. Scout probe only, never in a report. Null on 404. */
+  getWalletPnl(address: string): Promise<WalletPnl | null>;
   /** onchain/simple/networks/solana/token_price/{addresses}, 100 per call. */
   getTokenPrices(mints: readonly string[]): Promise<TokenPrices>;
   readonly budget: BudgetedFetch;
@@ -302,6 +376,8 @@ export function createCoinGeckoClient(options: CoinGeckoClientOptions = {}): Coi
         symbol: a.symbol ?? null,
         imageUrl: a.image_url ?? null,
         coingeckoCoinId: a.coingecko_coin_id ?? null,
+        categories: a.categories ?? [],
+        holders: a.holders?.count ?? null,
         launchpad:
           lp === null
             ? null
@@ -312,6 +388,47 @@ export function createCoinGeckoClient(options: CoinGeckoClientOptions = {}): Coi
                 migratedPoolAddress: lp.migrated_destination_pool_address ?? null,
               },
       };
+    });
+  }
+
+  async function getTopTraders(mint: string, opts: { readonly limit: number }): Promise<TopTraders> {
+    const endpoint = `onchain/networks/solana/tokens/${mint}/top_traders`;
+    return cached(`cg:top_traders:${mint}:${opts.limit}:${todayKey()}`, LIVE_TTL_SECONDS * 6, async () => {
+      const response = await getJson(`${endpoint}?traders=${opts.limit}&sort=realized_pnl_usd_desc`);
+      if (response.status === 404) return { mint, traders: [], endpoint };
+      if (!response.ok) throw new ProviderHttpError("coingecko", response.status);
+      const parsed = topTradersSchema.safeParse(await response.json());
+      if (!parsed.success) throw new ProviderShapeError("coingecko", "tokens/top_traders");
+      const traders = parsed.data.data.attributes.traders.map((t) => ({ address: t.address, realizedPnlUsd: toNumberOrNull(t.realized_pnl_usd) }));
+      return { mint, traders, endpoint };
+    });
+  }
+
+  async function getWalletBalances(address: string): Promise<WalletBalances | null> {
+    const endpoint = `onchain/wallets/${address}/balances`;
+    return cached(`cg:wallet_balances:${address}:${todayKey()}`, LIVE_TTL_SECONDS * 6, async () => {
+      const response = await getJson(`${endpoint}?networks=solana`);
+      if (response.status === 404) return null;
+      if (!response.ok) throw new ProviderHttpError("coingecko", response.status);
+      const parsed = walletBalancesSchema.safeParse(await response.json());
+      if (!parsed.success) throw new ProviderShapeError("coingecko", "wallets/balances");
+      const a = parsed.data.data.attributes;
+      const holdings = a.balances.map((b) => ({ mint: b.address, valueUsd: toNumberOrNull(b.value_usd) ?? 0 }));
+      const count = a.total_holdings ?? holdings.length;
+      return { totalValueUsd: toNumberOrNull(a.total_value_usd) ?? 0, count, holdings, truncated: holdings.length < count, endpoint };
+    });
+  }
+
+  async function getWalletPnl(address: string): Promise<WalletPnl | null> {
+    const endpoint = `onchain/wallets/${address}/pnl`;
+    return cached(`cg:wallet_pnl:${address}:${todayKey()}`, LIVE_TTL_SECONDS * 6, async () => {
+      const response = await getJson(`${endpoint}?networks=solana`);
+      if (response.status === 404) return null;
+      if (!response.ok) throw new ProviderHttpError("coingecko", response.status);
+      const parsed = walletPnlSchema.safeParse(await response.json());
+      if (!parsed.success) throw new ProviderShapeError("coingecko", "wallets/pnl");
+      const a = parsed.data.data.attributes;
+      return { realizedUsd: toNumberOrNull(a.total_realized_pnl_usd) ?? 0, unrealizedUsd: toNumberOrNull(a.total_unrealized_pnl_usd) ?? 0, tokens: a.total_tokens ?? 0, endpoint };
     });
   }
 
@@ -379,6 +496,9 @@ export function createCoinGeckoClient(options: CoinGeckoClientOptions = {}): Coi
     getTokenDayCandles,
     getTokenDayCandleHistory,
     getTokenInfo,
+    getTopTraders,
+    getWalletBalances,
+    getWalletPnl,
     getTokenPrices,
   };
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { ApiError } from "@/lib/api/errors";
 import type { Cache } from "@/lib/cache/types";
-import { createCoinGeckoClient, type CoinGeckoClient, type RawCandle, type SolPricePoint } from "@/lib/clients/coingecko";
+import { createCoinGeckoClient, type CoinGeckoClient, type RawCandle, type SolPricePoint, type TokenInfo } from "@/lib/clients/coingecko";
 import { ProviderHttpError } from "@/lib/clients/errors";
 import { createHeliusClient, type HeliusClient } from "@/lib/clients/helius";
 import { SOL_MINT, type AssetAmount, type WalletEvent } from "@/lib/events/types";
@@ -21,6 +21,7 @@ import { HISTORY_FROM_SECONDS, HISTORY_TX_CAP, fetchWalletTransactions, monthBuc
 import { normalizeTransactions } from "./normalize";
 import { toPnlEvents } from "./pnl-adapter";
 import { assembleReport, type AssembleInput } from "./assemble";
+import { fetchMarketExtras, tokenInfoFacts, type MarketExtras, type TokenInfoFact } from "./market-extras";
 import { summarize, type GraveyardRow, type PricingSummary } from "./summarize";
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -466,6 +467,10 @@ export interface MetricsState {
   readonly percentile: PercentileResult | null;
   readonly sampleAvailable: boolean;
   readonly deadPercent: number | null;
+  /** Wave C (D2). `info` facts from the symbol lookups, C2 balances and C1 best peer. Absent on reports built before Wave C. */
+  readonly tokenInfo?: readonly TokenInfoFact[];
+  readonly holdings?: MarketExtras["holdings"];
+  readonly peerBest?: MarketExtras["peerBest"];
 }
 
 const BAR_METRICS: readonly (readonly [SampleMetricKey, "trades" | "volume" | "tokens", string])[] = [
@@ -511,20 +516,40 @@ function metricsStage(deps: StageDeps): Stage {
       for (const c of summary.counterfactuals.slice(0, 5)) wanted.add(c.mint);
       for (const g of summary.graveyard.filter((r) => r.status === "dead").slice(0, 5)) wanted.add(g.mint);
       const symbols: Record<string, string> = {};
+      const infos: TokenInfo[] = [];
+      let extras: MarketExtras = {};
       const cg = deps.makeCoinGecko(ctx.env, ctx.cache);
       await counted(ctx, "metrics", [cg.budget], async () => {
         for (const mint of [...wanted].slice(0, SYMBOL_LOOKUP_CAP)) {
           try {
             const info = await cg.getTokenInfo(mint);
             if (info?.symbol) symbols[mint] = sanitizeLabel(info.symbol);
+            if (info !== null) infos.push(info);
           } catch {
             // The short mint stands in; a lookup failure never fails the report.
           }
         }
+        // C1 and C2 are earned by the wallet's shape (market-extras.ts); a plain wallet adds 0 calls.
+        extras = await fetchMarketExtras(cg, {
+          address: ctx.address,
+          tradeCount: summary.totals.tradesCount ?? 0,
+          unrealizedShare: summary.pnl.totalUsd === 0 ? null : Math.min(1, Math.max(0, summary.pnl.unrealizedUsd / summary.pnl.totalUsd)),
+          win: summary.win === null ? null : { mint: summary.win.mint, usd: summary.win.usd },
+        });
       });
       for (const mint of wanted) symbols[mint] ??= shortMint(mint);
 
-      const data: MetricsState = { symbols, bars: ranked.bars, percentile: ranked.percentile, sampleAvailable: loaded.available, deadPercent: dead?.percent ?? null };
+      const facts = tokenInfoFacts(infos);
+      const data: MetricsState = {
+        symbols,
+        bars: ranked.bars,
+        percentile: ranked.percentile,
+        sampleAvailable: loaded.available,
+        deadPercent: dead?.percent ?? null,
+        ...(facts.length > 0 ? { tokenInfo: facts } : {}),
+        ...(extras.holdings === undefined ? {} : { holdings: extras.holdings }),
+        ...(extras.peerBest === undefined ? {} : { peerBest: extras.peerBest }),
+      };
       return { data: data as unknown as Record<string, unknown>, credits: { coingecko: cg.budget.stats().calls } };
     },
   };
@@ -549,6 +574,9 @@ function renderStage(): Stage {
         summary,
         metrics,
         pricing: { requested: priceState.requested, priced: priceState.fetched.length, failed: priceState.failed.length, budgetHit: priceState.requested > priceState.mints.length },
+        tokenInfo: metrics.tokenInfo,
+        holdings: metrics.holdings,
+        peerBest: metrics.peerBest,
         hidePlaceholderPercentile: ctx.env.NODE_ENV === "production" && ctx.env.ALLOW_PLACEHOLDER_PERCENTILE !== "1",
       };
       const base = assembleReport(input);

@@ -73,3 +73,31 @@ Other free-tier numbers to watch (`docs/research/hosting-limits-2026-12-01.md`, 
 | Helius credits per call, incl. Parsed Events | Read the Helius dashboard usage before and after one `pnpm smoke` run of `28K7...`; compare with 120 recorded |
 | Plan quotas (CoinGecko daily and monthly) | Owner reads the CoinGecko dashboard, plan page |
 | Vercel invocations and Upstash commands per wallet | Read both dashboards before and after `pnpm smoke:prod` (`docs/research/deploy.md`) |
+
+## 6. Wave C fetch wiring and the five-fixture bake (D2, projection until the bake runs)
+
+New CoinGecko calls, all through the budget-counting wrapper and the cache (`lib/clients/coingecko.ts`, `lib/report/stages/market-extras.ts`), keyed by token or wallet plus UTC day (`cg:top_traders:<mint>:<limit>:<day>`, `cg:wallet_balances:<addr>:<day>`, `cg:wallet_pnl:<addr>:<day>`). No Helius change.
+
+| Beat | Call | Per wallet | When | Why it earns the credit |
+|---|---|---|---|---|
+| Token facts (categories, holder count, graduation date) | none new | 0 | rides on the `tokens/{mint}/info` response the symbol lookup already makes (capped at 12) | free |
+| C1 top traders | `onchain/networks/solana/tokens/{mint}/top_traders?traders=50&sort=realized_pnl_usd_desc` | 1 | only with a realized win, for that one token | the peer comparison no on-chain parse gives |
+| C2 balances | `onchain/wallets/{addr}/balances?networks=solana` | 1 | only a holder candidate (unrealized share 0.5 or more, no win) or a thin wallet (under 10 trades) | HELD and the holder shape need current holdings |
+| C3 wallet PnL | `onchain/wallets/{addr}/pnl?networks=solana` | 1 on each of 3 scout wallets, once | `scripts/scout-pnl.ts`, not in the product | picks the holder fixture |
+
+A wallet with no win and no holder signal costs 0 extra calls (`tests/lib/report/stages/market-extras.test.ts`).
+
+Planned bake, cold, memory cache (projection: the measured 17, 32 and 133 from section 5 plus at most 1 for C1):
+
+| Wallet | Estimate | Cap (1.25x) |
+|---|---|---|
+| thin `HfzG...` | 20 | 25 |
+| holder (after the C3 scout) | 40 | 50 |
+| FKey | 18 | 23 |
+| 28K7 | 33 | 41 |
+| 5FZf | 134 | 168 |
+| C3 scout, 3 wallets | 3 | n/a |
+| Total | 248 | 300 run ceiling |
+
+The ceiling check: 248 against 300 leaves 52 calls of headroom; the sum of the caps (307) is above 300, so the running `--max-total 300` is what stops a run, not the per-wallet caps. A wallet over its cap aborts alone and keeps its old fixture. Measured counts are added here after the bake.
+
