@@ -29,6 +29,12 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
   skips the reveal, and on QUIZ skips the answer).
 - Google billing re-checked at 18:38 UTC after cube said it is on for BET and production: still 429 on free-tier quotas.
   The shell's key is from another project; WAITING-ON-CUBE has the two fixes. MP stays parked.
+- PL2 landed `ebf67eb` (teal out of all twelve plates, 0.00%; new ban hue 170 to 190 at 1% per plate, calm-zone worst 5.42)
+  and `442cc01` (card hero fades at its edges, no flat panel at 1280, CardSlide hides the hero via `artVisible`). My run of
+  its five suites: 107 of 107, exit 0; tests only added or widened. Sent back: at 375x667 the MORE cue overlaps the hook's
+  last line and still ends in a hard edge (also at 1280), and the hook should fit 375x667 without scrolling. N2 landed
+  `cddeb29` TOP5, `917e906` HELD, `2e08a3d` DOA, `008204a` SURVIVORS; N3 `90adc01` (persona burst under the text).
+- Stopped the old art option O3 (Codex sign-in never came; superseded by D-064). O2 ended with placeholders only.
 - The push stays held until W1, N1 to N3 and PL2 land and the full gate (plus a production-build scan for `ph-` and
   PLACEHOLDER) is green. Production still runs Wave A (`dc79555`).
 
