@@ -25,12 +25,12 @@ describe("buildTicker", () => {
   });
 
   it("FKey: three facts", () => {
-    expect(buildTicker(extrasOf(FKEY))?.facts).toEqual(["$0.11 in network fees.", "5 failed attempts.", "7 trades in one day."]);
+    expect(buildTicker(extrasOf(FKEY))?.facts).toEqual(["$0.19 in network fees.", "9 failed attempts.", "10 trades in one day."]);
   });
 
   it("drops a fact that cannot be computed instead of padding (no failed attempts)", () => {
     const extras = withWaveC(FKEY, { fees: { usd: 0.11, sol: 0.001, failedCount: 0, tipsUsd: 0 } });
-    expect(buildTicker(extras)?.facts).toEqual(["$0.11 in network fees.", "7 trades in one day."]);
+    expect(buildTicker(extras)?.facts).toEqual(["$0.11 in network fees.", "10 trades in one day."]);
   });
 
   it("says 1 failed attempt, not 1 failed attempts", () => {

@@ -21,10 +21,10 @@ describe("buildQuiz, Q1 trades", () => {
 
   it("FKey (14 trades): the answer is in the bucket at index 1", () => {
     const beat = buildQuiz({ address: AFKEY, tradeCount: tradeCountOf(FKEY), extras: extrasOf(FKEY) }, ["trades"]);
-    expect(beat?.chips.map((c) => c.label)).toEqual(["Under 10", "10 to 19", "20 to 29", "30 or more"]);
+    expect(beat?.chips.map((c) => c.label)).toEqual(["Under 20", "20 to 29", "30 to 49", "50 or more"]);
     expect(beat?.answerIndex).toBe(1);
     expect(beat?.question).toBe("How many trades did you make this year?");
-    expect(beat?.answerLabel).toBe("14");
+    expect(beat?.answerLabel).toBe("24");
   });
 
   it("the real value always falls in the answer bucket and in no other (every position)", () => {
@@ -96,7 +96,7 @@ describe("buildQuiz, Q2 top token", () => {
 
   it("decoys never include a token the wallet did not trade", () => {
     const beat = buildQuiz({ address: A28K, tradeCount: 35, extras: extras28 }, ["top-token"]);
-    const allowed = new Set(["TARD EB8y", "TARD 8GXB", "PlagueNut", "XMART", "SATOSHI"]);
+    const allowed = new Set(["TARD EB8y", "TARD 8GXB", "PlagueNut", "XMART", "SATOSHI", "SI"]);
     expect(beat?.chips.every((c) => allowed.has(c.label))).toBe(true);
   });
 

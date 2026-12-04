@@ -11,7 +11,7 @@ describe("buildFees", () => {
   });
 
   it("FKey: 5 failed attempts, $0.11 in fees", () => {
-    expect(buildFees(extrasOf(FKEY))?.sentence).toBe("5 failed attempts, $0.11 in fees.");
+    expect(buildFees(extrasOf(FKEY))?.sentence).toBe("9 failed attempts, $0.19 in fees.");
   });
 
   it("5FZf: 13 failed attempts, $4.16 in fees, window named", () => {

@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import sample from "@/data/percentile-sample.json";
 import demoReport from "@/fixtures/report/demo-report.json";
+import { BAKED_DEMO_WALLETS } from "@/lib/report/constants";
 import { MIN_SAMPLE_SIZE } from "@/lib/report/percentile/constants";
 import { reportSchema, type Report } from "@/lib/report/types";
 import { EXAMPLE_WALLET_ADDRESS } from "@/lib/slides/demo";
@@ -39,7 +40,7 @@ describe.each(BAKED)("baked demo report %s", (address) => {
     expect(Object.keys(report.metrics ?? {}).filter((k) => k.startsWith("percentile."))).toEqual([]);
     const keys = toSlideViewModel(report).slides.map((x) => x.key);
     expect(keys).not.toContain("percentile");
-    expect(keys).toHaveLength(6);
+    expect(keys).toHaveLength(7);
   });
 
   // Needs `pnpm demo:rerender` after the percentile section was removed (lane 23); fails for the right reason before that.
@@ -72,7 +73,7 @@ describe("mihao, the example wallet", () => {
     expect(EXAMPLE_WALLET_ADDRESS).toBe(MIHAO);
     const env = readFileSync(path.resolve(process.cwd(), ".env.example"), "utf8");
     const line = env.split("\n").find((l) => l.startsWith("DEMO_WALLETS="));
-    expect(line?.slice("DEMO_WALLETS=".length).split(",")).toEqual([...BAKED]);
+    expect(line?.slice("DEMO_WALLETS=".length).split(",")).toEqual([...BAKED_DEMO_WALLETS]);
   });
 
   it("shows the Nov 10 sell at 12.2x with about $9,672 left behind", () => {

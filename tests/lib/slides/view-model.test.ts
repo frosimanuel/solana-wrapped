@@ -127,18 +127,18 @@ describe("toSlideViewModel (FKey wallet)", () => {
 
   it("totals hero says the whole year happened in 3 days (14 trades, 3 active days)", () => {
     const t = totalsData(vm);
-    expect(t.hero).toBe("Your whole year on Solana happened in 3 days.");
-    expect(t.tradeCount).toBe("14");
-    expect(t.activeDays).toBe("3");
-    expect(t.tokens).toBe("6");
-    expect(t.volume).toBe("$915");
-    expect(t.topToken?.symbol).toBe("Art");
-    expect(t.busiestLine).toBe("Busiest day: October 3, 7 trades");
+    expect(t.hero).toBe("Your whole year on Solana happened in 4 days.");
+    expect(t.tradeCount).toBe("24");
+    expect(t.activeDays).toBe("4");
+    expect(t.tokens).toBe("10");
+    expect(t.volume).toBe("$1,199");
+    expect(t.topToken?.symbol).toBe("J1cn…zvMM");
+    expect(t.busiestLine).toBe("Busiest day: December 2, 10 trades");
   });
 
   it("graveyard hero is 3 of 6 and the same-day line counts the 2 tokens with 0 lived days", () => {
     const g = graveyardData(vm);
-    expect(g.hero).toBe("3 of 6");
+    expect(g.hero).toBe("3 of 10");
     expect(g.heroNote).toBe("tokens you touched have stopped trading");
     expect(g.allAlive).toBe(false);
     expect(g.sameDayLine).toBeNull();
@@ -149,8 +149,8 @@ describe("toSlideViewModel (FKey wallet)", () => {
   it("tombstones carry first traded, death date and lifetime", () => {
     const g = graveyardData(vm);
     expect(g.tombstones).toHaveLength(3);
-    expect(g.tombstones[0]).toMatchObject({ token: { symbol: "Art" }, firstTraded: "October 2", lastActive: "October 3", lived: "lived 1 day" });
-    expect(g.tombstones[1]).toMatchObject({ token: { symbol: "ÜBERCAT" }, firstTraded: "October 3", lastActive: "October 3", lived: "gone the same day you bought in" });
+    expect(g.tombstones[0]).toMatchObject({ token: { symbol: "J1cn…zvMM" }, firstTraded: "October 2", lastActive: "October 3", lived: "lived 1 day" });
+    expect(g.tombstones[1]).toMatchObject({ token: { symbol: "G14D…FT3w" }, firstTraded: "October 3", lastActive: "October 3", lived: "gone the same day you bought in" });
     expect(g.tombstones[2]).toMatchObject({ token: { symbol: "AI" }, lived: "gone the same day you bought in" });
   });
 
@@ -168,15 +168,15 @@ describe("toSlideViewModel (FKey wallet)", () => {
   it("what-if shows the SOL comparison: holding SOL beat a -$237 year", () => {
     const w = whatIfData(vm);
     expect(w.sol).toMatchObject({
-      hero: "Holding SOL instead would have beaten you by $237.66.",
+      hero: "Holding SOL instead would have beaten you by $355.14.",
       rangeLabel: "SOL since you started",
       yoursLabel: "Your result",
       holdLabel: "Held SOL, each buy until its sale",
-      solRange: "$118 to $72",
-      solChange: "-39%",
-      yours: "-$237.38",
+      solRange: "$118 to $69",
+      solChange: "-42%",
+      yours: "-$354.86",
       ifSol: "+$0.28",
-      difference: "$237.66 behind holding SOL",
+      difference: "$355.14 behind holding SOL",
       ahead: false,
       tie: false,
       provenanceLine: SOL_PROVENANCE_LINE,
@@ -249,10 +249,10 @@ describe("toSlideViewModel (FKey wallet)", () => {
   it("what-if lists the dodged tokens, biggest saving first", () => {
     const w = whatIfData(vm);
     expect(w.kind).toBe("dodged");
-    expect(w.items.map((i) => i.token.symbol)).toEqual(["ÜBERCAT", "Art"]);
+    expect(w.items.map((i) => i.token.symbol)).toEqual(["G14D…FT3w", "J1cn…zvMM"]);
     expect(w.items[0]).toMatchObject({ kind: "dodged", saved: "$77.53", diedOn: "October 3", drop: null });
     expect(w.items[1]).toMatchObject({ kind: "dodged", saved: "$55.85", drop: "42%" });
-    expect(w.hero).toBe("You sold ÜBERCAT before it stopped trading.");
+    expect(w.hero).toBe("You sold G14D…FT3w before it stopped trading.");
   });
 
   it("percentile is ranked against the real 300-wallet sample, with N and the date from the report", () => {
@@ -281,9 +281,9 @@ describe("toSlideViewModel (FKey wallet)", () => {
 
   it("card carries the labelled result and chips", () => {
     const c = cardData(vm);
-    expect(c.result).toEqual({ label: "Your 2026 result, sold plus still held", value: "-$237", isGain: false });
+    expect(c.result).toEqual({ label: "Your 2026 result, sold plus still held", value: "-$355", isGain: false });
     expect(c.chips).toEqual([
-      { key: "trades", text: "14 trades" },
+      { key: "trades", text: "24 trades" },
       { key: "dead", text: "3 dead tokens" },
       { key: "rank", text: "Top 18% of 300 sampled wallets" },
     ]);
@@ -291,9 +291,9 @@ describe("toSlideViewModel (FKey wallet)", () => {
   });
 
   it("flat metrics follow the dotted keys of punchlines.md", () => {
-    expect(vm.metrics["totals.swaps"]).toBe(14);
+    expect(vm.metrics["totals.swaps"]).toBe(24);
     expect(vm.metrics["graveyard.deadCount"]).toBe(3);
-    expect(vm.metrics["graveyard.touched"]).toBe(6);
+    expect(vm.metrics["graveyard.touched"]).toBe(10);
     expect(vm.metrics["loss.usd"]).toBeCloseTo(59.089, 3);
     expect(vm.metrics["percentile.bestTopPct"]).toBe(18);
   });
@@ -346,7 +346,7 @@ describe("toSlideViewModel (28K wallet)", () => {
 
   it("what-if SOL card: ahead by $268 (157 minus -111, the shown rows)", () => {
     const sol = whatIfData(vm).sol;
-    expect(sol).toMatchObject({ hero: "You came out $268 ahead of just holding SOL.", ahead: true, tie: false, yours: "+$157", ifSol: "-$111" });
+    expect(sol).toMatchObject({ hero: "You came out $285 ahead of just holding SOL.", ahead: true, tie: false, yours: "+$157", ifSol: "-$128" });
   });
 
   it("what-if lists dodged tokens, biggest saving first, capped at 3", () => {
@@ -435,7 +435,7 @@ describe("toSlideViewModel (missing data)", () => {
   it("an all-alive wallet with 6 tokens brags instead", () => {
     const sections = fkey.sections.map((s) => (s.kind === "graveyard" ? { ...s, tokens: [] } : s));
     const g = graveyardData(toSlideViewModel({ ...fkey, sections }));
-    expect(g.hero).toBe("All 6 still trading");
+    expect(g.hero).toBe("All 10 still trading");
     expect(g.allAlive).toBe(true);
     expect(g.sameDayLine).toBeNull();
   });

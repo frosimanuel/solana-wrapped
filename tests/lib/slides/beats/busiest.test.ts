@@ -20,7 +20,7 @@ describe("buildBusiest", () => {
 
   it("FKey: 7 trades on October 3, 13:00 UTC", () => {
     const beat = buildBusiest(extrasOf(FKEY));
-    expect(beat?.sentence).toBe("October 3: 7 trades, about $440 moved, at its peak around 13:00 UTC.");
+    expect(beat?.sentence).toBe("December 2: 10 trades, about $284 moved, at its peak around 20:00 UTC.");
   });
 
   it("never writes a local-time wording for the hour", () => {

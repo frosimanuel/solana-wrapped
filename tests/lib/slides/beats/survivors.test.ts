@@ -8,7 +8,7 @@ describe("buildSurvivors", () => {
   it("all checked tokens still trade (FKey counts: 6 tokens)", () => {
     const beat = buildSurvivors({ dead: [], checkedCount: 6, extras: extrasOf(FKEY) });
     expect(beat?.hero).toBe("ALL 6");
-    expect(beat?.sentence).toBe("All 6 tokens we checked are still trading.");
+    expect(beat?.sentence).toBe("All 6 tokens we checked, the ones you traded most, are still trading.");
     expect(beat?.setup).toBe("STILL STANDING.");
   });
 

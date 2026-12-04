@@ -63,9 +63,9 @@ describe("window strings carry the report's real end date, never 'today'", () =>
     const report = withoutTruncation(parse(wallet28Json));
     const slides = toSlideViewModel(report, report.extras).slides;
     const totals = slides.find((s) => s.key === "totals");
-    expect(totals?.source).toContain("Window: January 1 to December 2.");
+    expect(totals?.source).toContain("Window: January 1 to December 4.");
     const windows = slides.flatMap((s) => s.provenance.entries.map((e) => e.window ?? ""));
-    expect(windows.some((w) => w === "Jan 1 to Dec 2, UTC")).toBe(true);
+    expect(windows.some((w) => w === "Jan 1 to Dec 4, UTC")).toBe(true);
   });
 
   it("a truncated report keeps its cut-off date", () => {

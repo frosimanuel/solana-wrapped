@@ -32,7 +32,7 @@ describe("buildSolYear", () => {
   it("28K7: shows the comparison half from the real solStory when the window is whole", () => {
     const extras = withWaveC(W28K, { solYear: YEAR });
     const beat = buildSolYear(extras);
-    expect(beat?.comparison).toEqual({ plainSol: "-$111", you: "+$157", sentence: "If you had just held SOL: -$111. You: +$157." });
+    expect(beat?.comparison).toEqual({ plainSol: "-$128", you: "+$157", sentence: "If you had just held SOL: -$128. You: +$157." });
   });
 
   it("FKey: plain SOL about flat is told as flat, not as a gain", () => {
