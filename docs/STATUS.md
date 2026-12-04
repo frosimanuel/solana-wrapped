@@ -16,6 +16,10 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
   object B, seven persona objects, shared prompt blocks and a continuity rule (29 clips, 44 stills by tier). D-065 answers
   its two questions: P1 first behind the pilot gate, then P2; the quiz, percentile and ticker keep the aura alone; the
   recurring coin is a plain embossed coin with no mark.
+- **Google generation is blocked on billing.** The `GEMINI_API_KEY` project is on the free tier: every image or video
+  call returns HTTP 429 with a quota of 0 (MO's report, confirmed by the orchestrator with one call). Veo is gone; the
+  video model is `gemini-omni-1.2-flash` (D-064 amendment). MO finishes the pipeline, `MotionObject` and `/dev/motion`
+  without real calls; the pilot is one command, about US$3, and runs once cube turns on billing (WAITING-ON-CUBE).
 - RS1b finished `ff6b5b2` (checked on its contact sheet): the Intro, Totals and Trades art now sits at the edges behind
   a shared mask, the Intro reserves room for "Tap to continue", and the aura reads on all four edges. Still open: the
   placeholder comet crosses the Intro middle (the motion object replaces it), at 375x667 the Totals footnote sits under
