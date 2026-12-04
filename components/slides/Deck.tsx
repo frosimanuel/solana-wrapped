@@ -53,6 +53,8 @@ export interface DeckProps {
   readonly getJobId?: GetJobId;
   /** The model the share image is drawn from. With it the card slide shows that card (D-042). */
   readonly cardModel?: CardModel | null;
+  /** Open on this screen (a slide key). An unknown key opens on the first screen. Used by /dev/deck. */
+  readonly initialKey?: string;
 }
 
 /** The "priced the top N tokens" caveat lives in the Method drawer, not on the Totals slide (it overflowed 375x812). */
@@ -63,7 +65,7 @@ function provenanceFor(view: SlideView, banners: Banners): ProvenanceView {
   return { ...view.provenance, notes: [...(view.provenance.notes ?? []), note] };
 }
 
-export function Deck({ model, getJobId, cardModel = null }: DeckProps): React.JSX.Element {
+export function Deck({ model, getJobId, cardModel = null, initialKey }: DeckProps): React.JSX.Element {
   const { banners } = model;
   const slides: StorySlide[] = model.slides.map((view) => {
     return {
@@ -78,7 +80,9 @@ export function Deck({ model, getJobId, cardModel = null }: DeckProps): React.JS
   });
   const personaView = model.slides.find((view) => view.key === "persona");
   const archetypeWhy = personaView !== undefined && personaView.key === "persona" ? personaView.data?.why : undefined;
-  const shell = <StoryShell slides={slides} archetypeWhy={archetypeWhy} profitLabels={model.profitLabels} />;
+  const keyIndex = initialKey === undefined ? -1 : model.slides.findIndex((view) => view.key === initialKey);
+  const initialIndex = Math.max(keyIndex, 0);
+  const shell = <StoryShell slides={slides} initialIndex={initialIndex} archetypeWhy={archetypeWhy} profitLabels={model.profitLabels} />;
   if (getJobId === undefined) return shell;
   return <ShareProvider value={getJobId}>{shell}</ShareProvider>;
 }
