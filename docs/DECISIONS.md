@@ -900,6 +900,28 @@ story and hide the early-year moves.
 
 **Rejected.** Starting at the wallet's first swap (different baseline per wallet, harder to explain on one screen).
 
+## D-058 · 2026-12-04 · One owner per fact; the hook teases without a number (orchestrator)
+
+**Context.** The orchestrator's review of all three art options found the same 12x spent three times (hook, What if,
+persona). RS1 then found the app does the same: the Intro hero is the missed multiple and the hook sentence ends "...5
+days before a 12x." `docs/design/story-arc.md` §1 specified that.
+
+**Decision.**
+1. Every number in the deck has one owner screen. The Intro shows no number that another screen owns (multiple, days
+   early, trade count, token count, dead count, PnL). What if owns the multiple.
+2. The Intro hero ladder:
+   - First choice: the lead sale's ticker as a word hero, uppercase, with a sentence that teases without a number
+     ("One sale this year still stings. Hold that thought.").
+   - When there is no lead sale: the best win's ticker.
+   - For a thin wallet: the year.
+3. The persona why-line does not restate the multiple.
+4. V1 owns the change in `view-model.ts` and `copy.ts`, with a test that the Intro hero and hook share no digit sequence
+   with What if, Totals or Graveyard for the same wallet.
+
+**Why.** cube asked for better storytelling (D-053). A reveal works once. Spending the payoff on screen 1 empties What if.
+
+**Rejected.** Keeping the multiple on the hook (story-arc §1 as written); a trade-count hero (Totals owns it).
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

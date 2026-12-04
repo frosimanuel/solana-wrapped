@@ -80,6 +80,8 @@ today; the build renders them with the existing formatters).
 
 ### 1. HOOK, "Your year" (ultraviolet) [anchor: Intro]
 - **Job.** Promise one specific thing, fast. Feeling: curiosity with a small sting.
+- **Amended by D-058 (Dec 4):** the hook shows no number another screen owns. Hero = the lead sale's ticker as a word,
+  else the best win's ticker, else the year; the sentence teases without a number. The copy lines below are superseded.
 - **Hero.** `hero` from the view model: the multiple or the drop of the lead sale; a trade count when none exists.
 - **Setup.** Tag `2026 so far · 5FZfE9…CftiJ`, Anton "YOUR YEAR". Comet sweeps in.
 - **One sentence.** The hook, token on a lime tilt slab.
