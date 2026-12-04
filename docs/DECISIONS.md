@@ -1079,6 +1079,23 @@ session fails its token refresh with HTTP 401 (re-tested 18:49 UTC); the Google 
 **Why.** cube reviews on the dev server, and a labeled placeholder there reads as cheap vector art, which is exactly what
 cube keeps rejecting (D-054). One player keeps the two generators interchangeable while both wait on cube.
 
+## D-069 · 2026-12-04 · The card's rows have one owner: the share model (orchestrator)
+**Context.** Reviewing lane S1's contact sheet, the third row of the card on screen and of the share PNG differed on
+three of four baked wallets (HfzG: "You traded on 6 different days…" on screen, "$174 saved by selling NKT on July 4…"
+in the PNG). The screen face built its rows from the slide view (`chips`, `moment`); the PNG from `buildCardModel`
+(`lib/card/model.ts`). `CardSlide` received the share model and ignored it.
+
+**Decision.**
+1. The share model's `rows`, title, short address and period are the card's content, on screen and in the PNG. What
+   you see on "Your card" is what Share sends.
+2. The slide view's card `chips` and `moment` are only the fallback when there is no share model.
+3. `/dev/deck` passes the same share model as `/w/`, so review shows the real card.
+4. The drawn comet is gone from both server images (share PNG and landing preview, lane S1 `42fa979`); `lib/card/comet.ts`
+   is deleted (D-068).
+
+**Why.** D-058 (one owner per fact) applied to the card: two builders drifted apart without anyone deciding it. The share
+model's rows are the richer set (dead tokens named, the dated sale with its figure), and they are what leaves the app.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
