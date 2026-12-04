@@ -333,3 +333,23 @@ critique, regenerate) until whole screens exist, not single assets. cube wants s
 pick from, each shown as full slides. Unchanged: text stays live HTML type (Anton, Bricolage, Space Mono) so numbers
 stay real and accessible; the CoinGecko logo stays the official SVG file, never redrawn or recolored; no green fields
 (D-052); at least 10 screens (D-053); no brand or artist names in prompts. D-054 records this.
+
+### 2026-12-04 (17:00 UTC) — The share poster is still SVG and low quality; look at a GitHub wrapped; research Solana's year
+> [screenshot of the lime share poster with the flat blue comet] esto sigue siendo svg muy mala calidad,
+>
+> fijate tambien el wrapped de github por ejemplo.
+> https://t.co/lpXZ3zNIqt
+>
+> busca cosas del año en solana siento que no estas teniendo en cuenta un montón de cosas de narrativas anuales que son
+> super importantes de tener analizadas para esto
+
+Translation: "This is still SVG, very poor quality. Also look at the GitHub wrapped, for example [link resolves to
+git-wrapped.com, a third-party GitHub year-in-review]. Search for things about the year on Solana; I feel you are not
+taking into account a lot of annual narratives that are super important to have analyzed for this."
+
+Read as: the share poster and OG images (Satori, flat vector shapes) fall under D-054 too: their art becomes the same
+generated raster art as the deck, at production quality. git-wrapped is a reference for how a developer-tool wrapped
+tells a year (study the structure and devices, copy nothing). And the story must place each wallet inside Solana's
+year: the year's narratives (which sectors, launches, cycles and events defined 2026 on Solana, with dates), and which
+of them this wallet rode, missed or got burned by. CoinGecko categories are the natural join between a wallet's tokens
+and those narratives. D-055 records this.

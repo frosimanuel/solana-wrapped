@@ -5,7 +5,21 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Dec 4, ~17:05 UTC: Wave B lanes landed locally (B1–B8, K1, 9 commits ahead, not pushed); planning docs S1, S2, S3 done; three art-option lanes running; Codex image generation blocked on cube's `codex login`.**
+**Dec 4, ~17:05 UTC: cube says the share poster is still flat vector art and low quality; asks to study a GitHub year-in-review and to research Solana's year (D-055).**
+- Share poster, OG card and landing OG move to the picked option's generated raster art (Satori embeds the image). The
+  three art-option lanes now also build a 1080x1350 poster frame and room for a "your narratives" screen.
+- Research lanes running, each writing one doc:
+  - R1 `docs/research/solana-2026-narratives.md`: Solana's 2026 narratives, launches and events, dated and sourced, plus
+    a shortlist of year beats.
+  - R2 `docs/research/narratives-from-coingecko.md`: the per-wallet join through CoinGecko categories (from the `info`
+    call we already make), category performance, launch timing; at most 15 calls, logged.
+  - R3 `docs/research/year-in-review-references.md`: git-wrapped and 3 to 5 other year-in-review products; devices worth
+    adapting, no copying.
+- B9 (backdrop) committed as `42eff2b`: procedural grain forms (Codex was down), tsc 0 on its checkout, 187 stage and
+  design tests pass. Local main is 11 ahead of origin. The Wave C planner was told about D-055.
+- Codex still answers 401; the watcher re-checks every ~3 min. `codex login` stays the top item in WAITING-ON-CUBE.
+
+**Dec 4, ~16:57 UTC: Wave B lanes landed locally (B1–B8, K1, 9 commits ahead, not pushed); planning docs S1, S2, S3 done; three art-option lanes running; Codex image generation blocked on cube's `codex login`.**
 - cube inputs today after 16:30: no green and a unified look (D-052); 10+ screens, story arc, transitions, data per
   wallet type (D-053); no SVG art, everything generated with Codex, review loops, several full options (D-054).
 - Local only (not pushed): `c113e60` B2, `e88ed42` B1, `4213af4` B8, `a427d41` K1, `1636582` B5, `4fb0825` B4,

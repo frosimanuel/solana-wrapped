@@ -850,6 +850,25 @@ stale login (HTTP 401, re-tested 16:50 UTC, still failing).
 **Rejected.** Spending another image service's credits (Higgsfield, the Gemini/OpenAI API keys) without cube saying
 so: cube named Codex.
 
+## D-055 · 2026-12-04 · Share images join D-054; the story places the wallet inside Solana's year (cube input 17:00 UTC)
+
+**Context.** cube sent a screenshot of the B7 lime share poster ("still SVG, very poor quality"), a GitHub wrapped link
+(git-wrapped.com), and asked for Solana's annual narratives to be researched and used.
+
+**Decision.**
+1. The share poster (1080x1350), the OG card (1200x630) and the landing OG use the picked option's generated raster
+   art (Satori embeds it as an image). No flat vector shapes on any image a user shares. The option lanes add a share
+   poster frame to their decks.
+2. Research lanes: R1 Solana's 2026 year (narratives, sectors, launches, events, with dates and sources); R2 the
+   CoinGecko join (categories per token from the `info` call we already make, category performance, what can be
+   computed per wallet at zero or small cost); R3 year-in-review references (git-wrapped and others: structure,
+   devices, how they use outside context), reference media kept in the scratchpad only.
+3. The Wave C arc gains narrative beats only if they are real for the wallet: "the narratives you rode" from
+   CoinGecko categories, and "where you were when" from the dated timeline. A wallet with no category matches skips
+   them (D-053 floor still holds). Timeline facts are cited in `docs/research/solana-2026-narratives.md`.
+4. Every narrative claim shown to a user is either computed from the wallet's trades joined to CoinGecko data, or a
+   dated, sourced fact about the market. No vibes copy presented as data.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
