@@ -27,6 +27,14 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
   memecoin fever (Jan 1-14), bottom buyer (Jun 5-8), SOL's worst day (Feb 6), in before the peak, Alpenglow day.
   Before any beat ships: confirm each date against CoinGecko SOL data and each mint through the `info` call. The
   CoinGecko MCP `execute` tool fails here (no Deno); probes via `scripts/probe-coingecko.sh` still work.
+- R3 done (`docs/research/year-in-review-references.md`): git-wrapped flow is loader with jokey status lines, a huge
+  year, kicker plus one sentence plus count-up per saturated screen, a bento share card with colourway swatches and
+  Share / Save / Replay / compare / "Make yours". Ten ranked devices; the market-year timeline is the one no wallet
+  recap does. Plan section 5.2 adopts colourways for the share card.
+- `docs/plans/wave-c.md` drafted (16 lanes, visual first per D-056, narratives late in N4); restyle lanes renamed
+  RS1 to RS3. Eng review running in a subagent.
+- O3 (soft 3D objects) finished phase 1 with placeholders: 18 frames incl. share poster and narratives; orchestrator
+  reviewed the sheet and sent five fixes. O1 and O2 still in phase 1.
 - Codex still answers 401; the watcher re-checks every ~3 min. `codex login` stays the top item in WAITING-ON-CUBE.
 
 **Dec 4, ~16:57 UTC: Wave B lanes landed locally (B1–B8, K1, 9 commits ahead, not pushed); planning docs S1, S2, S3 done; three art-option lanes running; Codex image generation blocked on cube's `codex login`.**
