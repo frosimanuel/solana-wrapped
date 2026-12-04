@@ -21,6 +21,14 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 - PL1 landed and checked: `429dae9` (D-066, one `artVisible` gate) and `b6346f9` (D-067, `displayTicker` uppercases, then masks).
   My own run of its two new suites: 24 of 24, exit 0. No baked punchline string carries a lowercase ticker. CardSlide still
   dims by `isPlaceholder`; forwarded to PL2.
+- Landed since (local only): W1 `b47f96e` (/dev/deck) and `9fb87ab` (R*TARD mask gap); N3 `9bb6d33` (persona, deck test now
+  fails on any unrendered key), `473f964` SOLYEAR, `f3ab685` SOLMOMENTS, `1530d0c` TICKER, `cb512ae` FEES; N2 `65b0410`
+  QUIZ; N1 `7decc1c` DAY1, `191a3e3` BUSIEST, `662c039` RHYTHM, `1eaf75f` LONGHOLD. My run of N1's four suites: 18 of 18,
+  exit 0. N1 shot no screenshots (W1's wiring had not landed); its contact sheet is still owed.
+- Sent to W1: `SolMomentsData.*.traded` (N3), and `beatsFor` entries for every new key (N2 found that without them a tap
+  skips the reveal, and on QUIZ skips the answer).
+- Google billing re-checked at 18:38 UTC after cube said it is on for BET and production: still 429 on free-tier quotas.
+  The shell's key is from another project; WAITING-ON-CUBE has the two fixes. MP stays parked.
 - The push stays held until W1, N1 to N3 and PL2 land and the full gate (plus a production-build scan for `ph-` and
   PLACEHOLDER) is green. Production still runs Wave A (`dc79555`).
 

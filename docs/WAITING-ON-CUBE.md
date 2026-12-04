@@ -15,6 +15,12 @@ Ready when: now. Nothing in the repo depends on the order.
       set up billing (pay as you go). A budget alert of about US$40 is enough. MO's dry run estimates the pilot (two
       clips) at US$1.67, about US$0.43 per 6 s clip, and the P1 lane is capped at US$25 with retries included. Every run
       refuses to go over its `--budget`. Nothing else changes: same key, same shell variable. Note: Veo is gone from the model list; the video model is `gemini-omni-1.2-flash`.
+      **Re-checked Dec 4 18:38 UTC after cube said billing is on for BET and production:** still 429, and the quota IDs
+      it names are the free-tier ones (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`). Billing is per project, so the
+      key exported in this shell is not from BET's billed project. Either (a) turn on billing for the project that owns
+      this key (keeps hackathon spend apart from BET), or (b) in AI Studio create a new key inside the billed project and
+      export it as `GEMINI_API_KEY` in this shell. To see which key you have, compare `echo ${GEMINI_API_KEY: -4}` in
+      your own terminal with the key list in AI Studio. Never paste the key in chat.
 - [ ] Vercel Hobby terms for a hackathon entry (finish map F.5): fine as is, or say "go Pro", before Dec 9.
 - [ ] Spend alerts on the CoinGecko and Helius dashboards. Suggested thresholds (`docs/research/cost-model.md`):
       CoinGecko 4,500 calls per day and 150,000 for Dec 1 to 31; Helius 20,000 credits per day and 500,000 per month;

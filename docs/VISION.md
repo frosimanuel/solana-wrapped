@@ -396,3 +396,15 @@ glow pulls back to the screen edges. One object per screen, centred, with the he
 "Use Google" means Google's generation models (Gemini image for stills, Veo for the motion), and it replaces Codex as
 the generator. "A whole workflow" means a repeatable pipeline in the repo (prompts, generation, post-processing,
 checks, the component that plays the clip), not one-off files. D-064 records this.
+
+### 2026-12-04 (~18:36 UTC) — Why Gemini for video? Billing is already on for BET and production
+> pero gemini para videos queres usar? por qué? igual está activado gemini para el billing si se usa en bet y en
+> productivo
+
+("So you want to use Gemini for video? Why? Anyway, Gemini billing is on, since it is used in BET and in production.")
+
+Read as: a question, not a change of direction. D-064 stands (Google generates the motion objects). cube believes billing
+is already active. Orchestrator check at 18:38 UTC: one call to `gemini-3.1-flash-lite-image` with the key exported in
+this shell still returns 429 on the free-tier quotas (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`). Billing is per
+Google project, so this key most likely belongs to a project other than BET's billed one. The fix stays cube's
+(WAITING-ON-CUBE, accounts group).
