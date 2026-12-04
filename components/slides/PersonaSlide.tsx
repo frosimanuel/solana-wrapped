@@ -29,17 +29,6 @@ export function PersonaSlide({ view }: { readonly view: View }): React.JSX.Eleme
   const title = d.archetype.title;
   return (
     <div data-testid="persona" className="relative -mx-6 flex flex-col gap-6 overflow-x-clip px-6">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-2 -right-24"
-        style={{
-          opacity: beatOn ? 1 : 0,
-          transform: beatOn ? "scale(1)" : "scale(0.85)",
-          transition: settled ? "none" : "opacity 400ms ease-out, transform 400ms ease-out",
-        }}
-      >
-        <Burst size={BURST_SIZE} seed={seedOf(title)} points={14} settled={!revealed || settled} />
-      </div>
       <Rise shown={active || settled} settled={settled} className="type-sentence relative">
         {view.setup}
       </Rise>
@@ -49,6 +38,17 @@ export function PersonaSlide({ view }: { readonly view: View }): React.JSX.Eleme
       <Rise shown={revealed} settled={settled} delayMs={WHY_DELAY_MS} className="type-sentence relative font-semibold">
         {d.why}
       </Rise>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none relative z-0 -mb-8 flex justify-end self-stretch pt-6 pr-2"
+        style={{
+          opacity: beatOn ? 1 : 0,
+          transform: beatOn ? "scale(1)" : "scale(0.85)",
+          transition: settled ? "none" : "opacity 400ms ease-out, transform 400ms ease-out",
+        }}
+      >
+        <Burst size={BURST_SIZE} seed={seedOf(title)} points={14} settled={!revealed || settled} />
+      </div>
     </div>
   );
 }
