@@ -1,7 +1,7 @@
 {
   "address": "HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS",
   "year": 2026,
-  "generatedAt": "2026-12-04T17:34:47.611Z",
+  "generatedAt": "2026-12-04T17:52:10.732Z",
   "sections": [
     {
       "kind": "totals",
@@ -65,7 +65,7 @@
     "solStory": {
       "solFromUsd": 85.6707931191255,
       "solToUsd": 68.79287123891247,
-      "yourResultUsd": -473.57634521731455,
+      "yourResultUsd": -474.195762759396,
       "holdSolResultUsd": -67.21481007884583
     },
     "firstSwap": {
@@ -436,7 +436,7 @@
       ],
       "truncated": false
     },
-    "pnlTotalUsd": -473.57634521731455,
+    "pnlTotalUsd": -474.195762759396,
     "pnlUnrealizedShare": 1,
     "coverage": {
       "sharingOff": false,
@@ -448,7 +448,7 @@
     "totals.volumeUsd": 778.7125171103188,
     "totals.activeDays": 6,
     "busiest.swaps": 3,
-    "pnl.totalUsd": -473.57634521731455,
+    "pnl.totalUsd": -474.195762759396,
     "pnl.unrealizedShare": 1,
     "pnl.vsSolUsd": -407,
     "loss.exists": false,
@@ -479,9 +479,9 @@
   "bestMoment": null,
   "coverage": {
     "from": 1767225600,
-    "to": 1796405677,
+    "to": 1796406724,
     "truncated": false,
-    "windowEnd": 1796405677,
+    "windowEnd": 1796406724,
     "transactions": 38,
     "monthsFromCache": 0,
     "monthsFetched": 12,

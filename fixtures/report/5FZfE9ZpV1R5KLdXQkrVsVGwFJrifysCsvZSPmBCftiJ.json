@@ -1,7 +1,7 @@
 {
   "address": "5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ",
   "year": 2026,
-  "generatedAt": "2026-12-04T17:36:47.245Z",
+  "generatedAt": "2026-12-04T17:54:10.257Z",
   "sections": [
     {
       "kind": "totals",
@@ -749,7 +749,7 @@
     "solStory": {
       "solFromUsd": 126.95621771235598,
       "solToUsd": 68.79287123891247,
-      "yourResultUsd": 4570.4210715867375,
+      "yourResultUsd": 4552.102566985193,
       "holdSolResultUsd": -4980.892633183153
     },
     "lastSwap": {
@@ -1435,7 +1435,7 @@
       "bestPeerPnlUsd": 336363.22567198065,
       "yourPnlUsd": 5666.06999539364
     },
-    "pnlTotalUsd": 4570.4210715867375,
+    "pnlTotalUsd": 4552.102566985193,
     "pnlUnrealizedShare": 0,
     "coverage": {
       "pricedTopTokens": 60,
@@ -1449,9 +1449,9 @@
     "totals.volumeUsd": 68315.47619908296,
     "totals.activeDays": 62,
     "busiest.swaps": 94,
-    "pnl.totalUsd": 4570.4210715867375,
+    "pnl.totalUsd": 4552.102566985193,
     "pnl.unrealizedShare": 0,
-    "pnl.vsSolUsd": 9551,
+    "pnl.vsSolUsd": 9533,
     "win.usd": 5666.06999539364,
     "win.multiple": 13.86925304938746,
     "win.holdDays": 9,
@@ -1508,7 +1508,7 @@
     "what-if": [
       {
         "id": "pnl-beat-sol",
-        "text": "You beat plain old SOL by about $9,551. Your trading earned its keep.",
+        "text": "You beat plain old SOL by about $9,533. Your trading earned its keep.",
         "tone": "warm",
         "priority": 2,
         "isFallback": false,
@@ -1528,7 +1528,7 @@
   },
   "coverage": {
     "from": 1767225600,
-    "to": 1796405724,
+    "to": 1796406760,
     "truncated": true,
     "windowEnd": 1794531217,
     "transactions": 5000,

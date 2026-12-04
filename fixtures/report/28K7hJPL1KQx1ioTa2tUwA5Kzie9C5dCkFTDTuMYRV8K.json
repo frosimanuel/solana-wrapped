@@ -1,7 +1,7 @@
 {
   "address": "28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K",
   "year": 2026,
-  "generatedAt": "2026-12-04T17:35:24.192Z",
+  "generatedAt": "2026-12-04T17:52:40.589Z",
   "sections": [
     {
       "kind": "totals",
@@ -722,9 +722,9 @@
   },
   "coverage": {
     "from": 1767225600,
-    "to": 1796405705,
+    "to": 1796406742,
     "truncated": false,
-    "windowEnd": 1796405705,
+    "windowEnd": 1796406742,
     "transactions": 87,
     "monthsFromCache": 0,
     "monthsFetched": 12,

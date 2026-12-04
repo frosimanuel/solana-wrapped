@@ -1,7 +1,7 @@
 {
   "address": "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND",
   "year": 2026,
-  "generatedAt": "2026-12-04T17:35:05.218Z",
+  "generatedAt": "2026-12-04T17:52:22.675Z",
   "sections": [
     {
       "kind": "totals",
@@ -25,12 +25,12 @@
       "tokens": [
         {
           "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM",
-          "symbol": "J1cn…zvMM",
+          "symbol": "Art",
           "deathDate": "2026-10-03"
         },
         {
           "mint": "G14DVXfTwWgb3iHNi1225TZytasEve9hM9CtvQnvFT3w",
-          "symbol": "G14D…FT3w",
+          "symbol": "ÜBERCAT",
           "deathDate": "2026-10-03"
         },
         {
@@ -47,7 +47,7 @@
       "volumeUsd": 1198.985249141355,
       "activeDays": 4,
       "topToken": {
-        "symbol": "J1cn…zvMM",
+        "symbol": "Art",
         "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
       }
     },
@@ -57,7 +57,7 @@
       "volumeUsd": 284.2404914347232,
       "busiestHourUtc": 20,
       "topToken": {
-        "symbol": "J1cn…zvMM",
+        "symbol": "Art",
         "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
       }
     },
@@ -76,7 +76,7 @@
       {
         "kind": "dodged",
         "token": {
-          "symbol": "J1cn…zvMM",
+          "symbol": "Art",
           "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
         },
         "soldAt": "2026-10-03",
@@ -90,7 +90,7 @@
       {
         "kind": "dodged",
         "token": {
-          "symbol": "G14D…FT3w",
+          "symbol": "ÜBERCAT",
           "mint": "G14DVXfTwWgb3iHNi1225TZytasEve9hM9CtvQnvFT3w"
         },
         "soldAt": "2026-10-03",
@@ -133,7 +133,7 @@
     "firstSwap": {
       "date": "2026-10-02",
       "token": {
-        "symbol": "J1cn…zvMM",
+        "symbol": "Art",
         "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
       }
     },
@@ -211,7 +211,7 @@
       },
       {
         "token": {
-          "symbol": "G14D…FT3w",
+          "symbol": "ÜBERCAT",
           "mint": "G14DVXfTwWgb3iHNi1225TZytasEve9hM9CtvQnvFT3w"
         },
         "swaps": 3,
@@ -229,7 +229,7 @@
     "holds": {
       "longest": {
         "token": {
-          "symbol": "J1cn…zvMM",
+          "symbol": "Art",
           "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
         },
         "days": 1,
@@ -241,14 +241,14 @@
     "moves": {
       "biggestBuy": {
         "token": {
-          "symbol": "J1cn…zvMM",
+          "symbol": "Art",
           "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
         },
         "usd": 177.140378073237
       },
       "biggestSale": {
         "token": {
-          "symbol": "J1cn…zvMM",
+          "symbol": "Art",
           "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM"
         },
         "usd": 132.25845232915273
@@ -499,6 +499,20 @@
           "Pump Fun"
         ],
         "holders": 12
+      },
+      {
+        "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM",
+        "categories": [
+          "Pump Fun"
+        ],
+        "holders": 7
+      },
+      {
+        "mint": "G14DVXfTwWgb3iHNi1225TZytasEve9hM9CtvQnvFT3w",
+        "categories": [
+          "Pump Fun"
+        ],
+        "holders": 1
       }
     ],
     "pnlTotalUsd": -354.85683802557185,
@@ -569,9 +583,9 @@
   "bestMoment": null,
   "coverage": {
     "from": 1767225600,
-    "to": 1796405688,
+    "to": 1796406730,
     "truncated": false,
-    "windowEnd": 1796405688,
+    "windowEnd": 1796406730,
     "transactions": 72,
     "monthsFromCache": 0,
     "monthsFetched": 12,
