@@ -17,15 +17,15 @@ function tradesView(): TradesView {
 }
 
 describe("TradesSlide type scale", () => {
-  it("sets the win at display size and the loss one step down at headline size, both on the scale", () => {
+  it("sets both heroes in the hero class (Anton, sized by character count), one sentence per trade, nothing on the old scale", () => {
     const view = tradesView();
     expect(view.data?.win).not.toBeNull();
     expect(view.data?.loss).not.toBeNull();
     const { container } = render(<TradesSlide view={view} />);
-    const figures = Array.from(container.querySelectorAll("p.font-display"));
-    expect(figures).toHaveLength(2);
-    expect(figures[0]!.className).toContain("text-display");
-    expect(figures[1]!.className).toContain("text-headline");
+    expect(container.querySelectorAll("p.type-hero")).toHaveLength(2);
+    expect(container.querySelectorAll("p.type-sentence").length).toBeGreaterThanOrEqual(2);
+    expect(container.innerHTML).not.toContain("text-display");
+    expect(container.innerHTML).not.toContain("text-headline");
     expect(container.innerHTML).not.toContain("text-[48px]");
   });
 });

@@ -42,3 +42,32 @@ describe("TokenChip fallback", () => {
     expect(screen.getByText("Dead")).toBeTruthy();
   });
 });
+
+describe("TokenChip trading card (direction sections 3 and 5)", () => {
+  it("is a small card: ink face, field-colored text, hard accent offset, only field variables", () => {
+    const { container } = render(<TokenChip symbol="WIF" mint="m1" logoUrl={null} />);
+    const card = container.firstElementChild as HTMLElement;
+    expect(card.className).toContain("bg-[var(--ink)]");
+    expect(card.className).toContain("text-[var(--field)]");
+    expect(card.className).toContain("shadow-[3px_3px_0_var(--accent)]");
+    expect(container.innerHTML).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+  });
+  it("puts the monogram on an accent block with the on-accent text color, the only text allowed there", () => {
+    const { container } = render(<TokenChip symbol="WIF" mint="m1" logoUrl={null} />);
+    const letters = container.querySelector("[aria-hidden='true']") as HTMLElement;
+    expect(letters.className).toContain("bg-[var(--accent)]");
+    expect(letters.className).toContain("text-[var(--on-accent)]");
+  });
+  it("sets the logo on an accent frame with an explicit size", () => {
+    const { container } = render(<TokenChip symbol="WIF" mint="m1" logoUrl="https://example.invalid/x.png" />);
+    const img = container.querySelector("img") as HTMLImageElement;
+    expect(img.getAttribute("width")).toBe("32");
+    expect(img.className).toContain("border-[var(--accent)]");
+  });
+  it("keeps the old props working: className merges and dead stays a word", () => {
+    const { container } = render(<TokenChip symbol="OLD" className="ml-2" dead />);
+    expect((container.firstElementChild as HTMLElement).className).toContain("ml-2");
+    expect(screen.getByText("Dead")).toBeTruthy();
+  });
+});
+

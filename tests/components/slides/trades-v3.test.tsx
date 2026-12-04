@@ -1,0 +1,160 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { act, cleanup, render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
+import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
+import { SettleProvider } from "@/components/stage/SettleProvider";
+import { TradesSlide, tradeSentence } from "@/components/slides/TradesSlide";
+import { reportSchema } from "@/lib/report/types";
+import { toSlideViewModel, type TradeHalf, type TradesSlide as View } from "@/lib/slides/view-model";
+
+function viewOf(json: unknown): View {
+  const report = reportSchema.parse(json);
+  const slide = toSlideViewModel(report, report.extras).slides.find((s) => s.key === "trades");
+  if (!slide || slide.key !== "trades") throw new Error("trades missing");
+  return slide;
+}
+const BOTH = viewOf(mihaoJson);
+const LOSS_ONLY = viewOf(fkeyJson);
+
+function mount(view: View, settled = false) {
+  return render(
+    <SettleProvider settled={settled}>
+      <TradesSlide view={view} />
+    </SettleProvider>,
+  );
+}
+function advance(ms: number): void {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+}
+function panel(c: HTMLElement, which: "best" | "toughest"): HTMLElement {
+  const el = c.querySelector<HTMLElement>(`[data-panel="${which}"]`);
+  if (el === null) throw new Error(`no ${which} panel`);
+  return el;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe("TradesSlide v3 (direction section 8, screen 3)", () => {
+  it("setup: the setup line shows, the hero is hidden and the burst has not grown", () => {
+    const { container } = mount(BOTH);
+    const setup = container.querySelector<HTMLElement>("[data-part='setup']");
+    expect(setup?.textContent).toBe(BOTH.setup);
+    expect(setup?.style.opacity).toBe("1");
+    const heroes = container.querySelectorAll<HTMLElement>(".type-hero");
+    for (const h of Array.from(heroes)) expect(h.style.opacity).toBe("0");
+    expect(container.querySelector<HTMLElement>("[data-part='burst']")?.style.transform).toBe("scale(0)");
+    expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("best");
+  });
+
+  it("beat: the cream burst grows behind the hero slot (accent color, aria-hidden, drawn by the kit)", () => {
+    const { container } = mount(BOTH);
+    advance(1000);
+    const burst = container.querySelector<HTMLElement>("[data-part='burst']");
+    expect(burst?.style.transform).toBe("scale(1)");
+    const svg = burst?.querySelector("svg");
+    expect(svg?.getAttribute("aria-hidden")).toBe("true");
+    expect(svg?.querySelector("polygon")?.getAttribute("fill")).toBe("var(--accent)");
+  });
+
+  it("reveal: the best trade lands first, as the multiple, with its token card and one sentence", () => {
+    const { container } = mount(BOTH);
+    advance(2000);
+    const best = panel(container, "best");
+    expect(best.getAttribute("aria-hidden")).toBeNull();
+    expect(panel(container, "toughest").getAttribute("aria-hidden")).toBe("true");
+    expect(best.querySelector<HTMLElement>(".type-hero")?.textContent).not.toBe("-$1,752");
+    expect(best.querySelector<HTMLElement>(".type-hero")?.style.opacity).toBe("1");
+    expect(best.textContent).toContain("mihao");
+    expect(best.textContent).toContain("Profit on this trade: $5,666.");
+  });
+
+  it("slides through: after the clock settles the best exits first, then the toughest enters (exit before enter)", () => {
+    const { container } = mount(BOTH);
+    advance(3500);
+    expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("toughest");
+    const best = panel(container, "best");
+    const toughest = panel(container, "toughest");
+    const exitDelay = Number.parseInt(best.style.transitionDelay, 10);
+    const exitMs = Number.parseInt(best.style.transitionDuration, 10);
+    const enterDelay = Number.parseInt(toughest.style.transitionDelay, 10);
+    expect(exitDelay).toBeGreaterThan(0);
+    expect(enterDelay).toBeGreaterThanOrEqual(exitDelay + exitMs);
+    expect(best.getAttribute("aria-hidden")).toBe("true");
+    expect(toughest.getAttribute("aria-hidden")).toBeNull();
+    expect(toughest.querySelector<HTMLElement>(".type-hero")?.textContent).toBe("-$1,752");
+    expect(toughest.querySelector<HTMLElement>(".type-hero")?.textContent).not.toBe("-$0");
+  });
+
+  it("only the best figure counts; the toughest arrives final", () => {
+    const { container } = mount(BOTH);
+    advance(1900);
+    const best = panel(container, "best").querySelector<HTMLElement>(".type-hero");
+    expect(best?.textContent).not.toBe("14x");
+    expect(panel(container, "toughest").querySelector<HTMLElement>(".type-hero")?.textContent).toBe("-$1,752");
+  });
+
+  it("settled frame (tap or reduced motion): no transitions, toughest hero shown, the best stays as a one-line row", () => {
+    const { container } = mount(BOTH, true);
+    expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("toughest");
+    expect(panel(container, "toughest").style.transitionProperty).toBe("none");
+    expect(panel(container, "toughest").querySelector<HTMLElement>(".type-hero")?.textContent).toBe("-$1,752");
+    const row = container.querySelector<HTMLElement>("[data-part='best-row']");
+    expect(row?.getAttribute("aria-hidden")).toBeNull();
+    expect(row?.textContent).toContain("mihao");
+    expect(row?.textContent).toContain("14x");
+    expect(container.querySelector<HTMLElement>("[data-part='setup']")?.style.opacity).toBe("0");
+  });
+
+  it("loss only (thin): one panel, one reveal, no slide-through and no best row", () => {
+    const { container } = mount(LOSS_ONLY);
+    advance(5000);
+    expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("single");
+    expect(container.querySelector("[data-panel='best']")).toBeNull();
+    expect(container.querySelector("[data-part='best-row']")).toBeNull();
+    const only = panel(container, "toughest");
+    expect(only.getAttribute("aria-hidden")).toBeNull();
+    expect(only.querySelector<HTMLElement>(".type-hero")?.textContent).toBe("-$59");
+    expect(container.querySelector("[data-part='setup']")?.textContent).toBe("One trade stood out.");
+  });
+
+  it("says 'on paper' when the trade is not realized, and never when it is", () => {
+    const realized = BOTH.data?.win as TradeHalf;
+    expect(tradeSentence(realized)).not.toContain("on paper");
+    const open: TradeHalf = { ...realized, realized: false, detail: "14x, bought November 2, still holding" };
+    expect(tradeSentence(open)).toBe("Profit on this trade: $5,666 on paper. Bought November 2, still holding.");
+    expect(tradeSentence(realized)).toBe("Profit on this trade: $5,666. Bought November 2, sold November 11, held 9 days.");
+  });
+
+  it("keeps the screen container transparent and the burst inside a clipping wrapper (bleeds off the frame edges)", () => {
+    const { container } = mount(BOTH);
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.className).not.toMatch(/\bbg-/);
+    expect(root.className).toContain("overflow-clip");
+  });
+
+  it("uses only field variables: no hex literals, no old HeroNumber, no old type utilities in the source", () => {
+    const src = [
+      readFileSync("components/slides/TradesSlide.tsx", "utf8"),
+      readFileSync("components/slides/TokenChip.tsx", "utf8"),
+    ].join("\n");
+    expect(src).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(src).not.toContain("HeroNumber");
+    expect(src).not.toContain("SlideFrame");
+    expect(src).not.toMatch(/Spotify/i);
+  });
+
+  it("is ink-only text: no accent color on text", () => {
+    const { container } = mount(BOTH, true);
+    expect(container.innerHTML).not.toMatch(/text-\[var\(--accent/);
+  });
+});

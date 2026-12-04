@@ -27,27 +27,44 @@ export interface TokenChipProps {
   readonly className?: string;
 }
 
-const LOGO_SIZE = 24;
+const LOGO_SIZE = 32;
 
 /**
- * Plain type, not a pill (style.md bans pills and chips): the symbol in 800 weight, led by a square logo or, with no
- * logo, a solid ink monogram block. Dead is a word in label style, not a badge.
+ * A small trading card (direction sections 3 and 5): an ink face with field-colored text, the logo (or a monogram on an
+ * accent block, the only text allowed on an accent) in an accent frame, and a hard 3 px accent offset like the tilt slab.
+ * Colors come from the stage's field variables, so it reads on every screen. Dead is a word in tag style, not a badge.
+ * Props are unchanged from the old chip: other screens import it as is.
  */
 export function TokenChip({ symbol, logoUrl, dead = false, className }: TokenChipProps): React.JSX.Element {
   const [failed, setFailed] = useState(false);
   const showLogo = typeof logoUrl === "string" && logoUrl !== "" && !failed;
   return (
-    <span className={cn("inline-flex items-center gap-2 text-body font-extrabold tracking-[-0.02em]", className)}>
+    <span
+      className={cn(
+        "inline-flex max-w-full items-center gap-2 rounded-[10px] bg-[var(--ink)] py-1 pr-3 pl-1 text-body font-extrabold tracking-[-0.02em] text-[var(--field)] shadow-[3px_3px_0_var(--accent)]",
+        className,
+      )}
+    >
       {showLogo ? (
         // eslint-disable-next-line @next/next/no-img-element -- remote token logos, explicit size, falls back on error
-        <img src={logoUrl} alt="" width={LOGO_SIZE} height={LOGO_SIZE} className="size-6 object-cover" onError={() => setFailed(true)} />
+        <img
+          src={logoUrl}
+          alt=""
+          width={LOGO_SIZE}
+          height={LOGO_SIZE}
+          className="size-8 shrink-0 rounded-[7px] border-2 border-[var(--accent)] object-cover"
+          onError={() => setFailed(true)}
+        />
       ) : (
-        <span aria-hidden="true" className="inline-flex size-6 items-center justify-center bg-foreground text-label leading-none font-semibold text-background">
+        <span
+          aria-hidden="true"
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-[7px] bg-[var(--accent)] text-label leading-none font-bold text-[var(--on-accent)]"
+        >
           {fallbackLetters(symbol)}
         </span>
       )}
-      <span>{symbol}</span>
-      {dead ? <span className="text-label font-semibold tracking-[0.08em] text-text-2 uppercase">Dead</span> : null}
+      <span className="truncate">{symbol}</span>
+      {dead ? <span className="type-tag opacity-80">Dead</span> : null}
     </span>
   );
 }
