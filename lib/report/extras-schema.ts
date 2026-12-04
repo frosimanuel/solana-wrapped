@@ -3,11 +3,59 @@ import { provenanceSchema } from "./provenance-schema";
 
 // The slide extras (busiest day, win, loss, airdrops, fees, SOL story, coverage flags) now live inside the Report.
 // lib/slides/extras.ts mirrors this schema; tests/lib/report/report-extras.test.ts checks that both parse the demo
-// extras alike. TODO(ui lane): make lib/slides/extras.ts re-export this file and delete its copy.
+// extras alike. lib/slides/extras.ts re-exports this file (one copy).
 
 const isoDate = z.string().min(1);
 
 const tokenRef = z.object({ symbol: z.string().min(1), mint: z.string().optional(), logoUrl: z.string().optional() });
+
+const dayRun = z.object({ days: z.number().int().nonnegative(), from: isoDate, to: isoDate });
+const swapMark = z.object({ date: isoDate, token: tokenRef });
+const dated = z.object({ date: isoDate, usd: z.number() });
+const usdMove = z.object({ token: tokenRef, usd: z.number().nonnegative() });
+
+/** Wave C fields (docs/plans/wave-c.md 3.1). All optional so reports baked before Wave C still parse. */
+export const rhythmSchema = z.object({
+  /** One entry per UTC day with at least one swap, oldest first, capped at 366. */
+  activeDays: z.array(z.object({ date: isoDate, swaps: z.number().int().positive() })).max(366),
+  longestStreak: dayRun.optional(),
+  /** Absent when the window is truncated and no break can be proven, or there are fewer than two active spells. */
+  longestBreak: dayRun.optional(),
+  monthly: z.array(z.object({ month: z.string().regex(/^\d{4}-\d{2}$/), swaps: z.number().int().positive() })).max(12),
+});
+export const holdsSchema = z.object({
+  /** "First buy to last sell" per token (moving-average basis, S1 Z10). */
+  longest: z.object({ token: tokenRef, days: z.number().int().nonnegative(), from: isoDate, to: isoDate }),
+  medianDays: z.number().nonnegative().optional(),
+  fastest: z.object({ token: tokenRef, days: z.number().int().nonnegative(), multiple: z.number().positive() }).optional(),
+});
+export const sellStatsSchema = z.object({
+  sells: z.number().int().positive(),
+  /** Share 0..1 of sells that closed above basis, over the sells we could price with a basis. */
+  winRate: z.number().min(0).max(1).optional(),
+  /** Of the tokens we could price. */
+  missedTotalUsd: z.number().nonnegative().optional(),
+  savedTotalUsd: z.number().nonnegative().optional(),
+});
+export const solYearSchema = z.object({
+  first: dated,
+  last: dated,
+  high: dated,
+  low: dated,
+  worstDay: z.object({ date: isoDate, pct: z.number() }),
+  /** Weekly downsample of the daily series, at most 60 points: [date, usd]. */
+  points: z.array(z.tuple([isoDate, z.number()])).max(60),
+  /** The day every end point was taken (truncatedAt, or the report date). */
+  windowEnd: isoDate,
+});
+/** Capture only (Phase 5 reads it): what the `info` response we already pay for says, per looked-up token. Never shown before NARR. */
+export const tokenFactSchema = z.object({
+  mint: z.string().min(1),
+  /** Today's CoinGecko tags, not the tags on the day you traded (R2: no category history exists). */
+  categories: z.array(z.string()).default([]),
+  holders: z.number().int().nonnegative().optional(),
+  graduatedAt: isoDate.optional(),
+});
 
 export const reportExtrasSchema = z.object({
   totals: z.object({
@@ -96,6 +144,29 @@ export const reportExtrasSchema = z.object({
       holdSolResultUsd: z.number(),
     })
     .optional(),
+  firstSwap: swapMark.optional(),
+  lastSwap: swapMark.optional(),
+  rhythm: rhythmSchema.optional(),
+  /** Up to five, ranked by swap count; volume only for priced tokens. */
+  topTokens: z.array(z.object({ token: tokenRef, swaps: z.number().int().positive(), volumeUsd: z.number().nonnegative().optional() })).max(5).optional(),
+  holds: holdsSchema.optional(),
+  /** Per transaction, not per pool hop. */
+  moves: z.object({ biggestBuy: usdMove.optional(), biggestSale: usdMove.optional() }).optional(),
+  sellStats: sellStatsSchema.optional(),
+  /** `labeled` is the denominator: swaps whose protocol label we have. */
+  pumpShare: z.object({ labeled: z.number().int().positive(), pumpfun: z.number().int().nonnegative() }).optional(),
+  solYear: solYearSchema.optional(),
+  tokenFacts: z.array(tokenFactSchema).max(12).optional(),
+  peerBest: z.object({ token: tokenRef, bestPeerPnlUsd: z.number(), yourPnlUsd: z.number() }).optional(),
+  holdings: z
+    .object({
+      totalValueUsd: z.number().nonnegative(),
+      count: z.number().int().nonnegative(),
+      top: z.array(z.object({ token: tokenRef, valueUsd: z.number().nonnegative() })).max(5),
+      /** True when the balance snapshot was cut ("top five we could see"). */
+      truncated: z.boolean(),
+    })
+    .optional(),
   pnlTotalUsd: z.number().optional(),
   pnlUnrealizedShare: z.number().min(0).max(1).optional(),
   coverage: z
@@ -106,8 +177,12 @@ export const reportExtrasSchema = z.object({
       truncatedAt: isoDate.optional(),
       /** Redis missing in production: no share link, download only. */
       sharingOff: z.boolean().default(false),
+      /** Date the data really starts (first event day); absent on reports baked before Wave C. */
+      windowStart: isoDate.optional(),
     })
     .default({ sharingOff: false }),
 });
 export type ReportExtras = z.infer<typeof reportExtrasSchema>;
 export type TokenRef = z.infer<typeof tokenRef>;
+export type RhythmExtras = z.infer<typeof rhythmSchema>;
+export type TokenFactExtras = z.infer<typeof tokenFactSchema>;

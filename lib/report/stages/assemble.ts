@@ -13,6 +13,12 @@ export interface AssembleInput {
   readonly pricing: { readonly requested: number; readonly priced: number; readonly failed: number; readonly budgetHit: boolean };
   /** D-014: a placeholder percentile sample must never be shown in production. */
   readonly hidePlaceholderPercentile: boolean;
+  /** `info` facts for the looked-up tokens (D2 supplies them from coingecko.ts; max 12 kept). Categories are today's tags. */
+  readonly tokenInfo?: readonly { readonly mint: string; readonly categories?: readonly string[]; readonly holders?: number; readonly graduatedAt?: string }[];
+  /** C2 wallet balances snapshot (D2). */
+  readonly holdings?: { readonly totalValueUsd: number; readonly count: number; readonly top: readonly { readonly mint: string; readonly valueUsd: number }[]; readonly truncated: boolean };
+  /** C1 best peer result (D2). */
+  readonly peerBest?: { readonly mint: string; readonly bestPeerPnlUsd: number; readonly yourPnlUsd: number };
 }
 
 export type AssembledReport = Omit<Report, "metrics" | "punchlines" | "bestMoment">;
