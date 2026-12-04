@@ -22,8 +22,16 @@ export interface BeatState {
 export function useBeat(): BeatState {
   const { settled, active, paused, requestSettle } = useContext(SettleContext);
   const [elapsed, setElapsed] = useState(0);
+  const [wasActive, setWasActive] = useState(active);
   const elapsedRef = useRef(0);
   const isRunning = active && !paused && !settled;
+
+  // A screen that leaves resets its clock, so it re-enters at setup. Adjusting state during render (not in an effect)
+  // avoids a stale-phase frame and a cascading render (react.dev, "You might not need an effect").
+  if (wasActive !== active) {
+    setWasActive(active);
+    if (!active) setElapsed(0);
+  }
 
   useEffect(() => {
     if (!isRunning) return;
@@ -46,10 +54,7 @@ export function useBeat(): BeatState {
   }, [isRunning]);
 
   useEffect(() => {
-    if (!active) {
-      elapsedRef.current = 0;
-      setElapsed(0);
-    }
+    if (!active) elapsedRef.current = 0;
   }, [active]);
 
   const phase: BeatPhase = settled ? "settled" : phaseAt(elapsed);

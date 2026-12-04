@@ -45,6 +45,30 @@ describe("useBeat", () => {
     act(() => void vi.advanceTimersByTime(5000));
     expect(phase()).toBe("setup");
   });
+  it("restarts from setup when the screen leaves and comes back (no stale phase on re-entry)", () => {
+    const view = render(
+      <SettleProvider settled={false} active signal={0}>
+        <Probe />
+      </SettleProvider>,
+    );
+    act(() => void vi.advanceTimersByTime(950));
+    act(() => void vi.advanceTimersByTime(900));
+    expect(phase()).toBe("reveal");
+    view.rerender(
+      <SettleProvider settled={false} active={false} signal={0}>
+        <Probe />
+      </SettleProvider>,
+    );
+    expect(phase()).toBe("setup");
+    view.rerender(
+      <SettleProvider settled={false} active signal={0}>
+        <Probe />
+      </SettleProvider>,
+    );
+    expect(phase()).toBe("setup");
+    act(() => void vi.advanceTimersByTime(950));
+    expect(phase()).toBe("beat");
+  });
   it("stops the clock while paused", () => {
     render(
       <SettleProvider settled={false} active paused signal={0}>
