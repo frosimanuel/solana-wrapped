@@ -39,7 +39,7 @@ const SLUR_SET: ReadonlySet<string> = new Set(SLURS);
 const SLUR_WORDS = new RegExp(`\\b(?:${[...SLURS].sort((a, b) => b.length - a.length).join("|")})\\b`, "gi");
 const VOWELS = "aeiouAEIOU";
 
-function maskWord(word: string): string {
+function maskFirstVowel(word: string): string {
   // The first vowel after the first letter (TARD gives T*RD); a word with none loses its second letter.
   let at = -1;
   for (let i = 1; i < word.length; i++) {
@@ -50,6 +50,28 @@ function maskWord(word: string): string {
   }
   if (at === -1) at = 1;
   return `${word.slice(0, at)}*${word.slice(at + 1)}`;
+}
+
+/** The first banned stem still readable inside `text` (case-insensitive, any position), as [start, length]. */
+function readableStem(text: string): readonly [number, number] | null {
+  const lower = text.toLowerCase();
+  for (const stem of SLURS) {
+    const at = lower.indexOf(stem);
+    if (at !== -1) return [at, stem.length];
+  }
+  return null;
+}
+
+/** Masks the inner vowel, then masks inside any stem that is still readable (RETARD gives R*T*RD, not R*TARD). */
+function maskWord(word: string): string {
+  let out = maskFirstVowel(word);
+  for (let guard = 0; guard < word.length; guard++) {
+    const hit = readableStem(out);
+    if (hit === null) break;
+    const [start, length] = hit;
+    out = `${out.slice(0, start)}${maskFirstVowel(out.slice(start, start + length))}${out.slice(start + length)}`;
+  }
+  return out;
 }
 
 /** A ticker or token name, masked when the whole of it (trimmed) is a listed slur; anything else comes back as given. */
