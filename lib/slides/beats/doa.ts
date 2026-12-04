@@ -5,7 +5,7 @@ import type { GraveyardInput } from "./survivors";
 
 export interface DoaBeat {
   readonly setup: string;
-  /** The shortest life, in days: "0 DAYS". */
+  /** The shortest life, in days: "3 DAYS", or "UNDER A DAY" when it was gone the day you first traded it. */
   readonly hero: string;
   readonly sentence: string;
   /** "3 of the 6 tokens we checked have stopped trading." or null when the denominator is unknown. */
@@ -48,7 +48,7 @@ export function buildDoa(input: GraveyardInput): DoaBeat | null {
   const context = checkedCount === null ? null : `${dead.length} of the ${checkedCount} tokens we checked have stopped trading.`;
   return {
     setup: "Dead on arrival.",
-    hero: plural(min, "DAY", "DAYS"),
+    hero: Math.round(min) === 0 ? "UNDER A DAY" : plural(min, "DAY", "DAYS"),
     sentence,
     context,
     window: windowOf(extras),

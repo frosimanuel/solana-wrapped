@@ -78,4 +78,11 @@ describe("RHYTHM carries the calendar (N1)", () => {
     expect(rhythm.data.windowStart).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(rhythm.data.windowEnd).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
+
+  it("28K7 DOA hero says it in plain words, not 0 DAYS", () => {
+    const file = "fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
+    const doa = toSlideViewModel(reportSchema.parse(JSON.parse(readFileSync(file, "utf8")))).slides.find((s) => s.key === "doa");
+    expect(doa?.hero?.text).toBe("UNDER A DAY");
+    expect(doa?.hero?.chars).toBe(11);
+  });
 });

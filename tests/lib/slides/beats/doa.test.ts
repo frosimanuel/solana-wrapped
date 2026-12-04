@@ -7,14 +7,14 @@ import { FKEY, W28K, W5FZF, TARD_A, TARD_B, PLAGUE, XMART, SATOSHI, deadTokensOf
 describe("buildDoa", () => {
   it("FKey: shortest life is the same day, longest is Art at 1 day", () => {
     const beat = buildDoa({ dead: deadTokensOf(FKEY), checkedCount: 6, extras: extrasOf(FKEY) });
-    expect(beat?.hero).toBe("0 DAYS");
+    expect(beat?.hero).toBe("UNDER A DAY");
     expect(beat?.sentence).toBe("Shortest life: ÜBERCAT and AI, less than a day. Longest: ART, 1 day.");
     expect(beat?.context).toBe("3 of the 6 tokens we checked have stopped trading.");
   });
 
   it("28K7: all five were gone the day they were first traded", () => {
     const beat = buildDoa({ dead: deadTokensOf(W28K), checkedCount: 12, extras: extrasOf(W28K) });
-    expect(beat?.hero).toBe("0 DAYS");
+    expect(beat?.hero).toBe("UNDER A DAY");
     expect(beat?.sentence).toBe("All 5 were gone the day you first traded them.");
     expect(beat?.context).toBe("5 of the 12 tokens we checked have stopped trading.");
   });
