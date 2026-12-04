@@ -362,3 +362,20 @@ Translation: "But the visual layer is the first thing too."
 Read as: the narrative research is welcome, but the visual layer has priority. Build order: generated art and the
 option pick, the reskin of every screen with transitions, and the share images come before any new data beat.
 Narrative beats join later and must not take a lane or a review slot from the visual work. D-056 records this.
+
+### 2026-12-04 (17:40 UTC) — Go back properly to the reference
+> https://www.fastcompany.com/91650768/spotify-wrapped-2026-inside-the-design volvé bien a esta refe
+
+Translation: "Go back properly to this reference."
+
+Read as: the look we built drifted from the 2026 edition the article shows. That covers the flat bright color fields
+(D-047, D-052) and the three option directions (riso, collage, soft 3D). The 2026 look in the article's stills and clips:
+- A dark, warm near-black base under heavy film grain.
+- A blurred iridescent glow at the screen edges (concentric arcs, edge bands, a glowing pill rim). It breathes, follows
+  the finger and shifts its hues from story to story, while the middle of the screen stays dark and calm for the content.
+- Wide, rounded, bold type: coral headlines, giant pastel numerals, small outlined tag chips and cream body text.
+- Holographic foil card objects and rounded pill buttons.
+- Continuous motion: nothing cuts, one ambient loop always runs, and the user sets the pace.
+
+Our structure (layouts, type steps, chrome, the transition kernel, the deck and its beats) stays. The base layer and the
+art change. D-059 records this.

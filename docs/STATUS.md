@@ -5,6 +5,29 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 4, ~18:05 UTC: D-059, the look returns to the 2026 reference. Local only, nothing pushed.**
+- cube, 17:40: "go back properly to this reference" (the article). D-059 replaces the flat bright fields with a dark
+  warm grain base, a blurred iridescent edge aura with a calm dark middle, light ink, pastel numerals and foil objects.
+  Field keys become aura hue sets. No green and no lime anywhere. Structure, kernel, deck and beats stay.
+- New lane U2 (aura base): fields, backdrop, grain, `/dev/aura`, placeholder plates until Codex works.
+- RS1 and RS3 are told to stop tuning colors for light fields; they re-shoot the slice after U2.
+- Landed since the 17:35 entry:
+  - A1 `878fdc9`: manifest typed on SlideKey.
+  - K0 `7da9e4e`: the StoryShell kernel.
+  - V1 `70cca5b`: deck by shape and D-058.
+  - RS3 `1f1167d`: the card on sun, now superseded by D-059.
+  - V2 `707c317`: 14 beat builders, 104 tests.
+  - D2 `1c965ab`: fetch wiring.
+  - RS1 `aa48c0a`: the Intro and Totals slice on the old look.
+- D2 has the go for the bake: 248 projected calls, a 300 ceiling, the scout first, thin as the canary.
+- Open in the full suite, all owned by lanes:
+  - fixtures-wave-c fails until the bake lands.
+  - demo-fixtures fails "no rank" (3 tests).
+  - rerender-punchlines fails 1 test.
+- Codex login still fails; the watcher re-checks every ~3 minutes. The option lanes are re-based by D-059 (O1 thermal
+  aura, O2 print and photo plates, O3 foil objects) and resume when the login works.
+- V1's thin one-swap deck has 9 screens (D-053 floor). It is not padded; it is listed in WAITING-ON-CUBE.
+
 **Dec 4, ~17:35 UTC: phase 1 contracts landed; first screen lanes (RS1, RS3) and D2 started. Local only, 30 ahead of origin.**
 - Landed on main:
   - U1 `dfd545f` and `44721dd`: palette with no green, F6 sky, type scale, margin; the stage test follows the mint alias.

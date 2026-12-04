@@ -143,14 +143,20 @@ Ready when: the six-slide deck is on production (slide-model-7 plus the deck vis
 ### Wave C (from `docs/plans/wave-c.md` section 10 and its eng review, Dec 4)
 Ready when: the three art options have real generated art (needs `codex login`, see Tooling) and the comparison page
 is published. STATUS will link it.
-- [ ] **Art pick, by Dec 6:** O1 grain print, O2 cut-paper collage, O3 soft 3D objects. It blocks the final look, the
-      art import and the share images. A mix ("O2's art with O1's grain") is a valid answer.
+- [ ] **Art pick, by Dec 6 (re-based by D-059):** O1 thermal aura, O2 print and photo plates, O3 foil objects, all on
+      the dark grain base. It blocks the final look, the art import and the share images. A mix is a valid answer.
+- [ ] **Aura look on the slice (D-059):** does the dark grain base with the edge aura (Intro, Totals, Card at 375x812)
+      match what you meant by "go back to the reference"? Ready when STATUS links the slice.
+- [ ] **Generated vs procedural aura:** the article says the reference team chose real photography over AI imagery. We
+      keep Codex-generated plates (D-054) unless you prefer a procedural or shader aura. Default: generated.
+- [ ] **Headline face:** Unbounded (wide, rounded, OFL) for headlines and numerals, or keep Bricolage? Default: decide
+      on the slice side by side.
 - [ ] **Thin wallet floor:** if the baked thin wallet cannot honestly reach 10 screens (no holdings, fewer than 2 market
       facts), accept 9 or add a beat? Default: accept the shorter deck, never pad.
 - [ ] **Share colourways:** 2 or 3 color versions of the share poster (plan section 5.2). Wanted at all? They are first
       to cut. Default: build one, add more only if time allows.
-- [ ] **Green and lime (D-052.3):** which green you meant, and whether lime stays as a small accent. Default: no green
-      field anywhere, lime kept on small shapes only.
+- [ ] **Green and lime (D-052.3):** which green you meant. D-059 now drops lime as an accent too; say so if you want it
+      back on small shapes.
 
 ## Real-phone checks
 Ready when: the next push is live on https://solana-wrapped-rosy.vercel.app (wallet flow landed in `3eab028`).

@@ -922,6 +922,50 @@ days before a 12x." `docs/design/story-arc.md` §1 specified that.
 
 **Rejected.** Keeping the multiple on the hook (story-arc §1 as written); a trade-count hero (Totals owns it).
 
+## D-059 · 2026-12-04 · The look returns to the 2026 reference: dark grain base, iridescent edge aura, foil objects (cube)
+
+**Context.** cube, 17:40: "volvé bien a esta refe" ("go back properly to this reference"), with the article link again.
+The orchestrator re-studied the article's stills and clips (`docs/research/wrapped-motion-study.md`; media kept in the
+scratchpad, never shipped). The flat bright color fields (D-047, D-052) are not the 2026 look; they read as slides.
+
+**Decision.**
+1. **Base.** Every screen sits on one dark, warm near-black with animated film grain on top. Ink is light (cream for
+   body, white for heroes). `FieldSpec.dark` becomes true everywhere and the logo variant is `white` everywhere.
+2. **Aura.** A blurred iridescent glow lives at the screen edges as concentric arcs, edge bands or a glowing pill rim.
+   - A calm, dark middle zone is kept for content.
+   - It breathes (slow scale and drift), follows the pointer a little and shifts hue per screen.
+   - Under reduced motion it is a still plate.
+   - No text sits on the bright part of the aura, and a test pins the calm zone.
+3. **Field keys become aura hue sets.** `FieldName` and the neighbor rule stay; each key now names a hue set instead of
+   a flat background (night violet and blue, ultraviolet violet and teal, sun amber and coral, coral coral and pink,
+   pink pink and violet, sky teal and blue). There is no green and no acid lime anywhere, accents included (D-052).
+4. **Type.** Headlines and giant numerals use a wide, rounded, bold grotesque, with pastel numerals (lavender, peach,
+   sky), coral headline accents and small outlined coral tag chips.
+   - Unbounded (OFL, Google Fonts) is the candidate, judged on the slice.
+   - `CARD_FONT_BYTES_CAP` is not raised: the card subsets or keeps its current face.
+5. **Objects.** Token art becomes holographic foil cards and chips (a violet to blue to yellow foil edge) instead of flat
+   color slabs. Buttons are pills.
+6. **Art source.** Aura plates, grain and foil objects are raster, generated with Codex when its login works (D-054).
+   - Until then, procedural placeholders sit at the same paths.
+   - No SVG. Motion is transforms, opacity and filter on the raster layers (WAAPI or CSS).
+   - A WebGL shader is a fallback only if raster plates cannot reach the look.
+7. **What stays.** Layouts, type scale steps, margins, chrome positions, the transition kernel, deck contracts, slide
+   keys and beat builders.
+8. **What changes.** Field backgrounds, inks, accent use, glow colors (`GLOWS`) and art content.
+9. **Option lanes, re-based.** O1 becomes the thermal aura (closest to the clips). O2 becomes print and photo plates
+   (the campaign's poster wall). O3 becomes foil objects. cube picks on the slice.
+
+**Why.** It is cube's direct input, and the article is the 2026 edition. A dark, calm middle also makes every number
+readable without per-field contrast exceptions.
+
+**Rejected.**
+- Keeping flat fields and adding grain only: the base is still wrong.
+- A full-bleed bright gradient: the reference keeps the middle dark.
+- Lime as a small accent on dark: D-052 already said no green.
+
+**Note.** The article says the campaign team chose real photography over AI imagery. D-054 (generated with Codex)
+stands because cube asked for it; it is flagged in WAITING-ON-CUBE.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
