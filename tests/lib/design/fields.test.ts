@@ -44,10 +44,10 @@ function saturation(hex: string): number {
   const max = Math.max(r, g, b);
   return max === 0 ? 0 : (max - Math.min(r, g, b)) / max;
 }
-/** D-059: green or yellow-green with real color: hue 75 to 165 degrees, saturation over 25%. */
+/** Green or yellow-green (lime included) with real color: hue 65 to 170 degrees, saturation over 25% (D-052, D-059). */
 function isGreen(hex: string): boolean {
   const h = hue(hex);
-  return saturation(hex) > 0.25 && h >= 75 && h <= 165;
+  return saturation(hex) > 0.25 && h >= 65 && h <= 170;
 }
 
 describe("field contrast (WCAG 2.x), computed from the tokens", () => {
@@ -110,7 +110,8 @@ describe("field contrast (WCAG 2.x), computed from the tokens", () => {
 describe("no green anywhere the deck can resolve (D-052)", () => {
   it("the detector flags the old mint and the lime, and passes the F6 default", () => {
     expect(isGreen("#14D9A0")).toBe(true);
-    expect(isGreen("#8FE04A")).toBe(true); // the old lime #D8FF3D sits at hue 72, below the 75 floor; the grep test below bans it by name
+    expect(isGreen("#D8FF3D")).toBe(true); // the old lime, hue 72
+    expect(isGreen("#8FE04A")).toBe(true);
     expect(isGreen("#6EC6F5")).toBe(false);
     expect(isGreen("#27D3D0")).toBe(false); // teal stays legal
   });

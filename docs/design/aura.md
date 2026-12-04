@@ -5,7 +5,7 @@ WebP plate, not live CSS. This replaces the grainy forms of `docs/design/texture
 
 ## Palette (`lib/design/fields.ts`, mirrored in `app/globals.css`)
 - Ink `#F3EAD7` (cream). Base `#0D0A0E`. On-accent `#0D0A0E`. Coral headline `#FF7A66`. Receipt ink `#14110A` on `PAPER`.
-- No green anywhere (hue 75-165 with saturation above 25% is banned; the old lime `#D8FF3D` is banned by name).
+- No green anywhere (hue 65-170 with saturation above 25% is banned, lime included; the old lime `#D8FF3D` is banned by name).
 
 | Set | field | accent | aura stops |
 |---|---|---|---|
