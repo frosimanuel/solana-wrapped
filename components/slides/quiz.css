@@ -1,0 +1,60 @@
+/*
+ * Screen QUIZ (lane N2). One option is a button with an ink outline on the pink field; ink and the field's own colors only
+ * (no green for "right": the right answer is the one that fills with ink). Motion is transform and opacity; the
+ * state changes are instant so a settled screen has nothing to animate.
+ */
+.quiz-option {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: transparent;
+  padding: 0.5rem 1rem;
+  color: var(--ink);
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--accent);
+}
+.quiz-option:hover:not([aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.quiz-option:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.quiz-option[aria-disabled="true"] {
+  cursor: default;
+}
+.quiz-option[data-state="correct"] {
+  background: var(--ink);
+  color: var(--field);
+}
+.quiz-option[data-state="wrong"] {
+  border-style: dashed;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  box-shadow: none;
+  opacity: 0.7;
+}
+.quiz-option[data-state="idle"] {
+  box-shadow: none;
+  opacity: 0.55;
+}
+.quiz-mark {
+  flex-shrink: 0;
+  font-family: var(--font-space-mono), ui-monospace, monospace;
+  font-size: 18px;
+}
+.quiz-answer {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}

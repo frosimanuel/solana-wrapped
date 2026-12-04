@@ -1,3 +1,4 @@
+import { QuizSlide } from "@/components/slides/QuizSlide";
 import type { ScreenRenderers } from "@/components/slides/screen-registry";
 
 /**
@@ -6,4 +7,6 @@ import type { ScreenRenderers } from "@/components/slides/screen-registry";
  *
  *   day1: (view) => <Day1Slide view={view} />,
  */
-export const N2_RENDERERS: ScreenRenderers = {};
+export const N2_RENDERERS: ScreenRenderers = {
+  quiz: (view) => <QuizSlide view={view} />,
+};
