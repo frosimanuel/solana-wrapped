@@ -7,6 +7,7 @@ import type { DailySeries, Ledger, Mint } from "@/lib/report/pricing/types";
 import { holdSolResultUsd } from "./sol-hold";
 import { computeTotals } from "@/lib/report/totals";
 import type { ActivityEvent, Totals } from "@/lib/report/totals/types";
+import { computeWaveFacts, type WaveFacts } from "./wave-extras";
 
 /** Compact, JSON-safe result of the price stage. Everything later stages need; no Maps, no raw candles. */
 export interface TokenFacts {
@@ -64,6 +65,8 @@ export interface PricingSummary {
   readonly fees: { readonly sol: number; readonly usd: number; readonly failedCount: number };
   /** fromUsd/toUsd: first event day to the last daily point (the slide's SOL move). holdUsd: per-buy hold result (D-021). */
   readonly sol: { readonly fromUsd: number; readonly toUsd: number; readonly holdUsd: number } | null;
+  /** Wave C facts (D1). Optional so summaries persisted before Wave C still load. */
+  readonly wave?: WaveFacts;
   readonly counts: {
     readonly unpricedSwaps: number;
     readonly noBasis: number;
@@ -260,6 +263,14 @@ export function summarize(input: SummarizeInput): PricingSummary {
     airdrops: { count: totals.airdropsCount, valueUsd: airdropValue, best },
     fees: { sol: totals.feesSol, usd: feesUsd, failedCount: events.filter((e) => e.failed).length },
     sol: solInfo,
+    wave: computeWaveFacts({
+      events,
+      ledger,
+      totals,
+      sol,
+      missedTotalUsd: cfRows.reduce((t, r) => t + (r.kind === "missed" && r.priced ? r.missedUsd ?? 0 : 0), 0),
+      savedTotalUsd: cfRows.reduce((t, r) => t + (r.kind === "dodged" ? r.savedUsd ?? 0 : 0), 0),
+    }),
     counts: {
       unpricedSwaps: ledger.coverage.counts.unpricedSwaps,
       noBasis: ledger.coverage.counts.noBasis,

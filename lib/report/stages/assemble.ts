@@ -3,6 +3,7 @@ import { reportExtrasSchema, type ReportExtras, type TokenRef } from "@/lib/repo
 import type { Report, ReportCoverage, Slide } from "@/lib/report/types";
 import type { FetchState, MetricsState } from "./pipeline";
 import type { PricingSummary } from "./summarize";
+import { computeSolYear } from "./wave-extras";
 
 export interface AssembleInput {
   readonly address: string;
@@ -104,6 +105,61 @@ function buildSections(input: AssembleInput): Slide[] {
   return sections;
 }
 
+const MAX_TOKEN_FACTS = 12;
+
+/** Wave C fields: undefined when the wallet is too thin to say them. */
+function buildWaveExtras(input: AssembleInput, coverage: ReportCoverage): Record<string, unknown> {
+  const { summary, metrics } = input;
+  const w = summary.wave;
+  const windowEndDay = isoDay(coverage.truncated ? coverage.windowEnd : coverage.to);
+  const tok = (mint: string): TokenRef => ref(mint, metrics);
+  const swapMark = (m: { date: string; mint: string } | undefined): unknown => (m === undefined ? undefined : { date: m.date, token: tok(m.mint) });
+  const seen = new Set<string>();
+  const facts: { mint: string; categories: string[]; holders?: number; graduatedAt?: string }[] = [];
+  for (const t of input.tokenInfo ?? []) {
+    if (t.mint === "" || seen.has(t.mint) || facts.length >= MAX_TOKEN_FACTS) continue;
+    seen.add(t.mint);
+    facts.push({ mint: t.mint, categories: [...(t.categories ?? [])], holders: t.holders, graduatedAt: t.graduatedAt });
+  }
+  const h = input.holdings;
+  const peer = input.peerBest;
+  return {
+    firstSwap: swapMark(w?.firstSwap),
+    lastSwap: swapMark(w?.lastSwap),
+    rhythm: w?.rhythm,
+    topTokens: w?.topTokens?.map((t) => ({ token: tok(t.mint), swaps: t.swaps, volumeUsd: t.volumeUsd })),
+    holds:
+      w?.holds === undefined
+        ? undefined
+        : {
+            longest: { token: tok(w.holds.longest.mint), days: w.holds.longest.days, from: w.holds.longest.from, to: w.holds.longest.to },
+            medianDays: w.holds.medianDays,
+            fastest: w.holds.fastest === undefined ? undefined : { token: tok(w.holds.fastest.mint), days: w.holds.fastest.days, multiple: w.holds.fastest.multiple },
+          },
+    moves:
+      w?.moves === undefined
+        ? undefined
+        : {
+            biggestBuy: w.moves.biggestBuy === undefined ? undefined : { token: tok(w.moves.biggestBuy.mint), usd: w.moves.biggestBuy.usd },
+            biggestSale: w.moves.biggestSale === undefined ? undefined : { token: tok(w.moves.biggestSale.mint), usd: w.moves.biggestSale.usd },
+          },
+    sellStats: w?.sellStats,
+    pumpShare: w?.pumpShare,
+    solYear: computeSolYear(w?.solDaily, windowEndDay),
+    tokenFacts: facts.length === 0 ? undefined : facts,
+    peerBest: peer === undefined ? undefined : { token: tok(peer.mint), bestPeerPnlUsd: peer.bestPeerPnlUsd, yourPnlUsd: peer.yourPnlUsd },
+    holdings:
+      h === undefined || h.count <= 0
+        ? undefined
+        : {
+            totalValueUsd: h.totalValueUsd,
+            count: h.count,
+            top: [...h.top].sort((a, b) => b.valueUsd - a.valueUsd).slice(0, 5).map((t) => ({ token: tok(t.mint), valueUsd: t.valueUsd })),
+            truncated: h.truncated,
+          },
+  };
+}
+
 function buildExtras(input: AssembleInput, coverage: ReportCoverage): ReportExtras {
   const { summary, metrics } = input;
   const percentileHidden = metrics.percentile?.placeholder === true && input.hidePlaceholderPercentile;
@@ -176,6 +232,7 @@ function buildExtras(input: AssembleInput, coverage: ReportCoverage): ReportExtr
             yourResultUsd: summary.pnl.totalUsd,
             holdSolResultUsd: summary.sol.holdUsd,
           },
+    ...buildWaveExtras(input, coverage),
     pnlTotalUsd: summary.pnl.totalUsd,
     pnlUnrealizedShare:
       summary.pnl.totalUsd === 0 ? undefined : Math.min(1, Math.max(0, summary.pnl.unrealizedUsd / summary.pnl.totalUsd)),
@@ -183,6 +240,7 @@ function buildExtras(input: AssembleInput, coverage: ReportCoverage): ReportExtr
       pricedTopTokens: coverage.pricingBudgetHit && coverage.tokensPriced > 0 ? coverage.tokensPriced : undefined,
       truncatedAt: coverage.truncated ? isoDay(coverage.windowEnd) : undefined,
       sharingOff: false,
+      windowStart: isoDay(coverage.from),
     },
   };
   return reportExtrasSchema.parse(raw);
