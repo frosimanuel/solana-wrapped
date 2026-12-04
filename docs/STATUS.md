@@ -1,10 +1,20 @@
 # Status
 
 Living tracker. The orchestrator updates it at the end of every turn that moved something.
-Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 3.
+Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 4, 14:20 UTC: cube's answer to the D-041 sign-off is "not yet" (D-046).** cube says the build does not look like
+the reference at all: the v2 lanes copied its motion onto the flat style.md look. Three visual research lanes run in
+parallel, each writing one doc and one contact sheet, no code:
+- `wv1-art` → `docs/research/wrapped-visual-1-art-direction.md` (color, type, shape, texture, an original system).
+- `wv2-motion` → `docs/research/wrapped-visual-2-motion.md` (layered motion, transitions, web recipes and cost).
+- `wv3-ux` → `docs/research/wrapped-visual-3-ux-creative.md` (screen anatomy, story craft, a concept per screen).
+Then: the orchestrator's synthesis into a direction doc that replaces style.md's look, the build lanes, the screenshot
+loop, and cube's sign-off. Production stays on `deb8651` until then. The video still waits.
+
+**Before Dec 4:**
 **Live at `df38b48` (Dec 3, ~16:25 UTC).** Lanes 31, 32 and 33 are on production.
 - **Lane 31, audit fixes:**
   - Money on What if is shown at one precision (`$9,672`).
@@ -129,9 +139,8 @@ once; each was resumed from its in-flight files.
   - Not checked: Safari and Firefox on the pause rule's selector; a real phone.
 
 **Next:**
-1. **cube's visual sign-off (D-041) is ready.** Open https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ
-   in a fresh tab (the hint shows on the first visit only). Taste calls with defaults are in `docs/WAITING-ON-CUBE.md`.
-2. Only then is the video re-shot.
+1. ~~cube's visual sign-off (D-041) of `deb8651`~~: answered "not yet" on Dec 4 (D-046). See the top of this section.
+2. Only after a sign-off is the video re-shot.
 **Done:** lane 29 `full-pass` (`9394a37`, ten ranked findings); lane 11 `video-record` (`c6b791a`: 144 s 1080p
 captions-only cut of `51f0d91`, every number checked against `/api/report`, ffprobe re-run by the orchestrator; a
 fallback until the v2 re-shoot).

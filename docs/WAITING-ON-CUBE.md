@@ -124,9 +124,9 @@ Ready when: the six-slide deck is on production (slide-model-7 plus the deck vis
   - **Card face width:** the card face is narrower than the text column above it. Default: keep.
   - **Intro at 375x667:** the hook keeps the headline size and the screen scrolls with the More cue (D-044). F8's
     smaller-type version was reverted. Default: keep scrolling.
-- [ ] **READY NOW (since `deb8651`, 2026-12-03 22:35 UTC).** Visual sign-off of the v2 build at 100% (D-041). Start at
-      `/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ` in a fresh tab. The demo video re-shoot waits on it. Ready when: the v2
-      lanes pass the screenshot loop and the frame check and are live; STATUS will say so.
+- [ ] Visual sign-off at 100% (D-041). The demo video re-shoot waits on it. **Dec 4: `deb8651` answered "not yet"**
+      (D-046: it must look like the genre, not only move like it). Ready again when the D-046 build is live; STATUS
+      will say so. The v2 taste calls above may go moot with the new look; they stay until the direction doc lands.
 
 ## Real-phone checks
 Ready when: the next push is live on https://solana-wrapped-rosy.vercel.app (wallet flow landed in `3eab028`).

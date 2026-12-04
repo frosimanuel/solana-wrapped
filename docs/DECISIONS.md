@@ -655,6 +655,28 @@ default (D-042). Shrinking type there would add a third size rule to every scree
 repeat the Intro's sale and the k28 card name 2 of 5 dead tokens with no count.
 **Rules out.** JS timers for staged entrances; a type step by viewport height on the Intro.
 
+## D-046 · 2026-12-04 · The look moves to the Wrapped genre; three visual research lanes first
+**Decision.**
+- cube's 2026-12-04 input (VISION 14:18 UTC) overrides the part of D-039 that kept the look on `docs/design/style.md`.
+  The report experience must read as the Wrapped genre in its look as well as its motion: color fields, display type,
+  shape language, texture, in-between animation and story chrome.
+- Order of work: three research lanes in parallel, each on one axis of the reference only, then an orchestrator
+  synthesis into a new direction doc, then build lanes, then the screenshot loop and frame check, then cube's sign-off.
+  - `wv1-art`: art direction (color, type, shape, composition, texture, data as graphics).
+  - `wv2-motion`: layered and in-between motion, transitions, kinetic type, web recipes and their cost.
+  - `wv3-ux`: screen anatomy, chrome, story craft, personalization devices, the share moment, a concept per screen.
+- A thin wallet gets a full-strength screen: the design carries the screen when the data is thin ("beyond the data we
+  can get"). Every number shown still comes from the real report; a device that would need an invented number is out.
+- Still in force: no "Spotify" in product copy or the README; no Spotify logo, typeface, artwork, photos or exact
+  layouts; reference media stays in the scratchpad; the CoinGecko attribution with its SVG logo on every data screen
+  (D-015); the D-043 money format; the reader drives (D-040); the video waits for cube's sign-off (D-041).
+**Why.** cube saw the v2 build (`deb8651`) and said it does not look like the reference at all. The v2 lanes copied
+the reference's timing onto a flat black-on-paper magazine look.
+**Rules out.** Shipping the v2 look as final; restyling with only new motion on the old look; fonts, art or files from
+the reference.
+**Open until the synthesis:** which parts of `style.md` survive (type tokens, the 2 px focus ring, contrast rules), and
+whether a runtime such as Rive or Lottie is worth adding against code-drawn SVG, CSS and canvas.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

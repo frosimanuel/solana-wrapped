@@ -261,3 +261,21 @@ earlier Dec 3 entries labelled 16:00 and 16:15 were estimates; their commits lan
 
 Translation: "ok, let's keep going!" Read as: a go-ahead after the status recap on the HEAD break. It changes no
 decision. Continue: V2 commits, the orchestrator gates the HEAD export and pushes, then V7, then cube's visual sign-off.
+
+### 2026-12-04 (14:18 UTC) — It does not look like Wrapped at all; three visual agents study it as a design object
+> no le diste mucha atencion a lo que es realmente el spotify, en la estética, no se parece ni un poco, dedica 3 agentes
+> visaules a investigar unicamente sobre el spotify wrapped como elemento de diseño UI UX creative etc etc, para luego
+> generar algo que realmente esté a la altura mas allá de la info que podemos conseguir y etc etc
+
+Translation: "You did not pay much attention to what the music-streaming Wrapped really is, aesthetically; it does not
+look like it even a little. Put three visual agents on researching only that Wrapped as a design object (UI, UX,
+creative and so on), and then generate something that is really up to its level, beyond the data we can get."
+
+Read as: the v2 build copied the reference's motion and pacing but kept the flat newsweekly and spec-sheet look of
+`docs/design/style.md` (D-039 said "the look stays cube's own"). This input overrides that part of D-039: the look itself
+must now read as the Wrapped genre (color, type, shape, composition, texture, in-between animation, UI chrome), not only
+its timing. "Beyond the data we can get" reads as: a screen's visual quality must not depend on how rich a wallet's data
+is; a thin wallet still gets a full-strength screen. Unchanged: never write "Spotify" in product copy or the README; no
+Spotify logo, typeface, artwork, photos or exact layouts are copied (the genre is studied, the expression is ours);
+reference media stays in the scratchpad. The D-041 visual sign-off of `deb8651` is answered "not yet"; the video still
+waits. D-046 records this.
