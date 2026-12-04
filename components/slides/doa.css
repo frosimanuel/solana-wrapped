@@ -1,0 +1,21 @@
+/*
+ * Screens DOA and SURVIVORS (lane N2), night field. Layout only: the colors come from the stage (--ink, --accent),
+ * nothing here paints. Sentences stay in a readable measure; the dead token is a plain row, never a joke.
+ */
+.doa-sentence {
+  max-width: 32ch;
+}
+.doa-life {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.survivor-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

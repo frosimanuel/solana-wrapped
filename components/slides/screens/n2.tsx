@@ -1,6 +1,7 @@
 import { QuizSlide } from "@/components/slides/QuizSlide";
 import { Top5Slide } from "@/components/slides/Top5Slide";
 import { HeldSlide } from "@/components/slides/HeldSlide";
+import { DoaSlide } from "@/components/slides/DoaSlide";
 import type { ScreenRenderers } from "@/components/slides/screen-registry";
 
 /**
@@ -13,4 +14,5 @@ export const N2_RENDERERS: ScreenRenderers = {
   quiz: (view) => <QuizSlide view={view} />,
   top5: (view) => <Top5Slide view={view} />,
   held: (view) => <HeldSlide view={view} />,
+  doa: (view) => <DoaSlide view={view} />,
 };
