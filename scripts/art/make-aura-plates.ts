@@ -39,6 +39,41 @@ function hex(h: string): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
+/** Hue (0 to 360) of an RGB triple. */
+function hueOf([r, g, b]: [number, number, number]): number {
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  if (d === 0) return 0;
+  if (max === r) return (60 * (((g - b) / d) % 6) + 360) % 360;
+  if (max === g) return 60 * ((b - r) / d + 2);
+  return 60 * ((r - g) / d + 4);
+}
+
+/** Hue range the plates never carry (PL2): teal and its neighbors read as the dropped green rim. */
+const TEAL_FROM = 160;
+const TEAL_TO = 195;
+const TEAL_REPLACEMENT_HUE = 208; // clear sky blue
+
+/**
+ * A stop in the teal band is turned to a sky blue of the same lightness and saturation, so the cyan stops in GLOWS
+ * (`#2FD0D8`, `#27D3D0`) never reach a plate. Pure function; GLOWS itself is not edited.
+ */
+export function avoidTeal(rgb: [number, number, number]): [number, number, number] {
+  const hue = hueOf(rgb);
+  if (hue < TEAL_FROM || hue > TEAL_TO) return rgb;
+  const [r, g, b] = rgb.map((v) => v / 255) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const sat = (max - min) / (1 - Math.abs(2 * l - 1));
+  const c = (1 - Math.abs(2 * l - 1)) * sat;
+  const hp = TEAL_REPLACEMENT_HUE / 60;
+  const x = c * (1 - Math.abs((hp % 2) - 1));
+  const m = l - c / 2;
+  // hp is in [3, 4): (0, x, c)
+  return [m, x + m, c + m].map((v) => Math.round(v * 255)) as [number, number, number];
+}
+
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -75,7 +110,7 @@ const RINGS: readonly { e: number; amp: number }[] = [
 
 export function renderPlate(name: FieldName, orientation: Orientation, seed: number): Buffer {
   const { w, h, mx, my } = CALM[orientation];
-  const stops = GLOWS[name].stops.map(hex);
+  const stops = GLOWS[name].stops.map(hex).map(avoidTeal);
   const base = hex(FIELDS[name].field);
   const rand = mulberry32(seed);
   const buf = Buffer.alloc(w * h * 3);
@@ -104,9 +139,9 @@ export function renderPlate(name: FieldName, orientation: Orientation, seed: num
         }
       }
       glow *= 1 + 0.05 * Math.sin(e * 55);
-      const reach = 1 - smooth((e - 0.82) / 0.14); // zero at e = 0.96: the calm box starts at 1
+      const reach = 1 - smooth((e - 0.82) / 0.7); // PL2: fades out well past the box edge (e = 1), so no rim shows
       glow *= reach;
-      const haze = 0.16 * Math.exp(-Math.max(e, 0) / 0.5) * reach;
+      const haze = 0.3 * Math.exp(-Math.max(e, 0) / 0.7) * reach;
       const hue = ramp(stops, ringIndex * 0.9 + angle * stops.length + 0.6 * Math.sin(e * 7));
       const k = (y * w + x) * 3;
       const noise = (rand() - 0.5) * 2.2;

@@ -58,3 +58,14 @@ were deleted (K0b, zero references). `grain-fine.webp` stays: `.field::after` st
 The portrait plate is 9:19.5 (1080x2340) so `object-fit: cover` at 375x812 (ratio 0.46) keeps the side glow instead of
 cropping it away. Calm zone portrait is the middle 76% by 62%. Four glow rings, blur 12, glow multiplier 0.85; the
 contrast test still requires cream ink at 4.5 or more (worst 6.7 today). Contact sheet shot at 375x812 for all six sets.
+
+## No teal, no rim (PL2)
+- Measured before: share of pixels with hue 170 to 190 and saturation over 25% was 5.2% pink landscape, 5.5% pink portrait,
+  6.0% sky landscape, 5.8% sky portrait, 3.2% ultraviolet (both); 0.00% on night, sun and coral. The cyan stops
+  (`#2FD0D8`, `#27D3D0`) were the source. `make-aura-plates.ts` now turns any stop with hue 160 to 195 into a sky blue
+  (hue 208) before drawing (`avoidTeal`); GLOWS in `lib/design/fields.ts` is not edited. After: 0.00% on all twelve.
+  `aura-plates.test.ts` bans the band at 1% per plate.
+- The glow now fades out well past the calm box edge (reach ends at e = 1.52) with a wider haze, so the middle no longer
+  reads as a dark rounded box with a rim. Calm-zone worst ratio is 5.42 (night landscape), above the 4.5 gate.
+- Stage rule: no straight or box edge that is not a component's own border. The card hero layer fades at its own edges
+  (`.card-art-fade`), the footer band and the More cue fade in from transparent, and from 768 px the footer band has no fill.

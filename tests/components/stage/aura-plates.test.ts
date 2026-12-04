@@ -82,3 +82,36 @@ describe("aura plates: the calm zone keeps cream ink at 4.5 or better", () => {
     expect(contrast("#F3EAD7", "#0D0A0E")).toBeGreaterThan(7);
   });
 });
+
+/** Share of pixels with hue 170 to 190 and HSL saturation over 25% (the teal band, banned from the plates; PL2). */
+async function tealShare(file: string): Promise<number> {
+  const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true });
+  let hits = 0;
+  const total = info.width * info.height;
+  for (let i = 0; i < data.length; i += info.channels) {
+    const r = (data[i] as number) / 255;
+    const g = (data[i + 1] as number) / 255;
+    const b = (data[i + 2] as number) / 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const d = max - min;
+    if (d === 0) continue;
+    const l = (max + min) / 2;
+    const s = d / (1 - Math.abs(2 * l - 1));
+    let h: number;
+    if (max === r) h = 60 * (((g - b) / d + 6) % 6);
+    else if (max === g) h = 60 * ((b - r) / d + 2);
+    else h = 60 * ((r - g) / d + 4);
+    if (h >= 170 && h <= 190 && s > 0.25) hits += 1;
+  }
+  return hits / total;
+}
+
+describe("aura plates: no teal (hue 170 to 190, saturation over 25%) on the frame edges (PL2)", () => {
+  const cases = SETS.flatMap((n) => (["portrait", "landscape"] as const).map((o) => ({ n, o })));
+  it.each(cases)("$n $o: at most 1% of pixels in the teal band", async ({ n, o }) => {
+    const share = await tealShare(join(dir, `${n}-${o}.webp`));
+    console.log(`teal share ${n} ${o}: ${(share * 100).toFixed(2)}%`);
+    expect(share).toBeLessThanOrEqual(0.01);
+  });
+});
