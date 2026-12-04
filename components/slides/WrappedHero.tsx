@@ -25,12 +25,14 @@ const LAND_MS = 200;
 export function WrappedHero({ hero, showTag = true, className }: WrappedHeroProps): React.JSX.Element {
   const { phase, settled, active } = useBeat();
   const counts = hero.countTo !== null;
-  const atReveal = phase === "reveal";
-  const counting = counts && active && atReveal;
+  // The clock moves `phase` to "settled" at 3,400 ms on its own; only a tap or reduced motion sets `settled`. A clock
+  // settle keeps the hero shown and lets a running count finish (it ends about 3,560 ms).
+  const revealed = phase === "reveal" || phase === "settled";
+  const counting = counts && active && revealed && !settled;
   const count = useCountTo({ target: hero.countTo ?? 0, format: heroFormatter(hero), active: counting });
-  const showsCount = counting && !settled && count.phase === "counting";
+  const showsCount = counting && count.phase === "counting";
   const text = showsCount ? count.text : hero.text;
-  const visible = settled || atReveal;
+  const visible = settled || revealed;
   const lands: React.CSSProperties = {
     opacity: visible ? 1 : 0,
     transform: visible ? "translateY(0)" : "translateY(0.06em)",

@@ -72,6 +72,30 @@ describe("WrappedHero", () => {
     expect(number(container).textContent).toBe(countHero.text);
   });
 
+  // Regression: the clock reaching the settled phase (3,400 ms, no tap) must not hide the hero. Only a tap or reduced
+  // motion sets the context's `settled`; the clock only moves `phase`.
+  it("stays visible and final after the clock passes the settled phase without a tap", () => {
+    for (const hero of [countHero, fixedHero]) {
+      const { container, unmount } = mount(hero);
+      advance(3400 + 50);
+      expect(number(container).style.opacity).toBe("1");
+      advance(5000);
+      expect(number(container).style.opacity).toBe("1");
+      expect(number(container).textContent).toBe(hero.text);
+      unmount();
+    }
+  });
+
+  it("does not cut the count short when the clock reaches the settled phase mid-count", () => {
+    const { container } = mount(countHero);
+    // Step into reveal first: one act() over the whole span would only flush React (and start the count) at its end.
+    advance(REVEAL_MS + 10);
+    advance(3400 + 20 - (REVEAL_MS + 10));
+    expect(number(container).textContent).not.toBe(countHero.text);
+    advance(1000);
+    expect(number(container).textContent).toBe(countHero.text);
+  });
+
   it("shows a countTo-null hero final at reveal, with no count", () => {
     const { container } = mount(fixedHero);
     expect(number(container).textContent).toBe("WIF");
