@@ -18,7 +18,7 @@ export function Attribution(): React.JSX.Element {
       rel="noopener noreferrer"
       aria-label={ATTRIBUTION_TEXT}
       data-slot="landing-attribution"
-      className="inline-flex items-center gap-3 text-meta text-ink-2 hover:underline hover:underline-offset-4"
+      className="inline-flex items-center gap-3 type-footer hover:underline hover:underline-offset-4"
     >
       <span aria-hidden="true">{ATTRIBUTION_PREFIX}</span>
       <CoinGeckoMark alt={ATTRIBUTION_LOGO_ALT} />

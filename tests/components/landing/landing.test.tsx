@@ -35,9 +35,11 @@ describe("Landing", () => {
     expect(link.contains(logo)).toBe(true);
   });
 
-  it("offers the example wallet as a word link", () => {
+  it("offers the example wallet among the three demo chips", () => {
     render(<Landing />);
-    expect(screen.getByRole("link", { name: /example/i }).getAttribute("href")).toBe(EXAMPLE_WALLET_HREF);
+    const hrefs = screen.getAllByRole("link", { name: /example wallet/i }).map((a) => a.getAttribute("href"));
+    expect(hrefs).toContain(EXAMPLE_WALLET_HREF);
+    expect(hrefs).toHaveLength(3);
   });
 
   it("says what the year contains, in the review wording", () => {

@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
+import { DemoChips } from "@/components/landing/DemoChips";
 import { Button } from "@/components/ui/button";
 import { Input, InputLabel, InputMessage } from "@/components/ui/input";
 import { ConnectButton } from "@/components/wallet/ConnectButton";
 import { routeForAddress } from "@/components/wallet/address-display";
-import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 import { describeAddressError, parseWalletAddress } from "@/lib/solana/address";
 
 export function LandingForm(): React.JSX.Element {
@@ -64,10 +63,8 @@ export function LandingForm(): React.JSX.Element {
         <Button type="submit" className="mt-2 self-start">
           Show my year
         </Button>
-        <Button asChild variant="secondary" className="min-h-11 self-start text-body normal-case">
-          <Link href={EXAMPLE_WALLET_HREF}>See an example wallet</Link>
-        </Button>
       </form>
+      <DemoChips />
       <ConnectButton />
     </div>
   );

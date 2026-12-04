@@ -12,7 +12,7 @@ import { Landing } from "@/components/landing/Landing";
 import { sampleLineFor } from "@/components/landing/sample-line";
 import fixture from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
-import { BEATS, EASE } from "@/lib/motion/beats";
+import { BEATS } from "@/lib/motion/beats";
 import { reportSchema } from "@/lib/report/types";
 import { EXAMPLE_WALLET_ADDRESS } from "@/lib/slides/demo";
 import { toSlideViewModel } from "@/lib/slides/view-model";
@@ -37,27 +37,14 @@ describe("landing beats (motion.md section 6, Landing)", () => {
     expect(nav?.getAttribute("data-m")).toBe("fade");
     expect(delayOf(nav as HTMLElement)).toBe("0");
     expect((nav as HTMLElement).style.getPropertyValue("--dur")).toBe(`${b.navFadeMs}ms`);
-    expect(delayOf(staged(container, "Your Solana"))).toBe(String(b.lineStartMs));
-    expect(delayOf(staged(container, "year."))).toBe(String(b.accentStartMs));
     const sub = staged(container, "The sale you made too early, the tokens that died, and what it all came to.");
     expect(delayOf(sub)).toBe(String(b.subStartMs));
     expect(delayOf(container.querySelector<HTMLElement>("[data-slot=landing-form]") as HTMLElement)).toBe(String(b.formStartMs));
   });
 
-  it("draws the accent block with scaleX from the left, E_IO, behind the word", () => {
-    const { container } = render(<Landing />);
-    const block = container.querySelector<HTMLElement>("[data-slot=landing-accent]");
-    expect(block?.getAttribute("data-m")).toBe("rule");
-    expect(block?.getAttribute("aria-hidden")).toBe("true");
-    expect(delayOf(block as HTMLElement)).toBe(String(BEATS.landing.accentStartMs));
-    expect((block as HTMLElement).style.getPropertyValue("--dur")).toBe(`${BEATS.landing.accentMs}ms`);
-    expect((block as HTMLElement).style.animationTimingFunction).toBe(EASE.io);
-    expect(block?.className).toContain("bg-accent");
-  });
-
-  it("keeps one h1 that still reads as one sentence", () => {
+  it("keeps one h1 that still reads as the one sentence", () => {
     render(<Landing />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Your Solana year.");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Your Solana year");
   });
 
   it("keeps the attribution out of the staging: it is there from the first frame", () => {
@@ -134,12 +121,5 @@ describe("the sample line", () => {
     expect((scroll as HTMLElement).contains(footer)).toBe(false);
     expect((footer as HTMLElement).querySelector("[data-m]")).toBeNull();
     expect(container.querySelector("[data-testid='stage']")?.contains(footer)).toBe(true);
-  });
-
-  it("sizes the headline down inside the desktop frame so the settled page fits without scroll, and not on a phone", () => {
-    const { container } = render(<Landing />);
-    const h1 = container.querySelector("h1");
-    expect(h1?.className).toContain("text-display");
-    expect(h1?.className).toContain("md:text-headline");
   });
 });

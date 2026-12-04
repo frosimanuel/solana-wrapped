@@ -18,7 +18,7 @@ export function SampleLine(): React.JSX.Element | null {
       data-m="fade"
       title={SAMPLE.title}
       style={asStyle(atStyle(BEATS.landing.sampleStartMs, BEATS.landing.sampleFadeMs))}
-      className="max-w-[36ch] border-t border-rule pt-3 text-meta text-ink-2"
+      className="type-footer max-w-[36ch] border-t border-ink/30 pt-3"
     >
       {SAMPLE.text}
     </p>

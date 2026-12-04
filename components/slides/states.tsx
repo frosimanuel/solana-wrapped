@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { asStyle } from "@/components/landing/beat-style";
+import "@/components/landing/night-controls.css";
+import { RingStack } from "@/components/kit";
 import { AttributionLink } from "@/components/slides/AttributionLink";
 import { Stage } from "@/components/stage/Stage";
 import { Button } from "@/components/ui/button";
@@ -45,8 +47,6 @@ export function effectiveRetryAfter(error: ErrorCase, retryAfterSeconds: number 
 }
 
 const LINE_COUNT_KEYS: readonly (keyof LoadingCounts | null)[] = ["transactions", "tokens", null, null, null];
-
-const RIM_FRAMES = [0, 1] as const;
 
 function fillLine(line: string, count: number | undefined): string {
   if (count === undefined) {
@@ -119,28 +119,32 @@ export function LoadingState({ counts, activeLine, slow = false, sampleWallets }
     ...asStyle(mergeStyles(durStyle(BEATS.loading.barStepMs), { "--bar-ms": `${BEATS.loading.barStepMs}ms` })),
     transform: `scaleX(${step})`,
   };
-  const rimStyle = asStyle({ "--rim-to": SHARED.rimScaleTo, "--rim-ms": `${SHARED.rimBreatheMs}ms` });
+  // One notch per real job stage: the whole ring stack turns by 360 / stage count. Nothing here runs on a timer.
+  const notches = Math.max(lines.length, 1);
+  const turn = hasProgress ? (position * 360) / notches : 0;
+  const ringsStyle = asStyle(mergeStyles(durStyle(BEATS.loading.barStepMs), { "--bar-ms": `${BEATS.loading.barStepMs}ms` }));
+  const ringsTurn: React.CSSProperties = { ...ringsStyle, transform: `rotate(${turn}deg)` };
   const lineStyle = asStyle(
     mergeStyles(atStyle(lineDelay), { "--swap-ms": `${BEATS.loading.lineSwapMs}ms`, "--swap-px": `${BEATS.loading.lineSwapPx}px` }),
   );
   return (
     <div role="status" aria-live="polite" className="flex flex-col gap-6">
-      <div className="relative flex min-h-40 items-center justify-center px-8 py-10" style={rimStyle}>
-        {RIM_FRAMES.map((i) => (
-          <span
-            key={i}
-            aria-hidden="true"
-            data-slot="rim-frame"
-            className="pointer-events-none absolute border-2 border-rule"
-            style={{ inset: `${i * 8}px` }}
-          />
-        ))}
+      <div className="relative flex flex-col items-center gap-6 py-4">
+        <span
+          aria-hidden="true"
+          data-slot="loading-rings"
+          data-notch={position}
+          style={ringsTurn}
+          className="block"
+        >
+          <RingStack size={200} seed={5} settled color="var(--accent)" highlightColor="var(--accent-2)" />
+        </span>
         <p
           key={lineKey}
           data-slot="loading-line"
           aria-current="step"
           style={lineStyle}
-          className="relative text-center text-body font-semibold text-text"
+          className="type-sentence relative text-center font-semibold"
         >
           {lineText}
         </p>
@@ -208,7 +212,7 @@ export function ErrorState({ error, period, onAction, onExample, retryAfterSecon
   const step = (index: number): React.CSSProperties => asStyle(listStyle(0, SHARED.listStepMs, index));
   return (
     <div role="alert" className="flex flex-col items-start gap-4">
-      <h2 data-m="rise" style={step(0)} className="font-display text-headline font-extrabold tracking-tight">
+      <h2 data-m="rise" style={step(0)} className="type-display-word">
         {copy.title}
       </h2>
       <p data-m="rise" style={step(1)} className="text-body text-text-2">
@@ -241,15 +245,16 @@ export interface StateScreenProps {
  */
 export function StateScreen({ address, children }: StateScreenProps): React.JSX.Element {
   return (
-    <Stage>
+    <Stage field="night">
       <div
+        data-night-controls=""
         data-slot="state-content"
         data-m="fade"
         style={asStyle(atStyle(BEATS.loading.noFlashMs, BEATS.loading.rimFadeMs))}
         className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-8 pb-8"
       >
-        <h1 className="text-label font-semibold tracking-[0.08em] text-text uppercase">Your Solana year, wrapped</h1>
-        <p className="font-mono text-label break-all text-text-2">{address}</p>
+        <h1 className="type-tag">Your Solana year, wrapped</h1>
+        <p className="type-footer break-all">{address}</p>
         <div className="flex flex-col gap-6 pt-6">{children}</div>
         <div className="mt-auto pt-12">
           <AttributionLink />

@@ -1,0 +1,27 @@
+/*
+ * The old paper-and-ink controls (Button, Input, nav, connect words) read their colors from shadcn tokens that were set
+ * for a light page. On the night field those tokens fail contrast (the dark scope pairs paper with the field's ink).
+ * Inside `[data-night-controls]` they are re-pointed at the field's own variables, so the controls keep their markup.
+ * Text stays ink; the submit slab is ink with the field as its text color.
+ */
+[data-night-controls] {
+  --primary: var(--ink);
+  --primary-foreground: var(--field);
+  --foreground: var(--ink);
+  --muted-foreground: var(--ink);
+  --ring: var(--ink);
+  --rule: color-mix(in srgb, var(--ink) 35%, transparent);
+  --border: var(--rule);
+  --input: var(--rule);
+  --ink-2: var(--ink);
+  --color-ink-2: var(--ink);
+  --color-rule: var(--rule);
+  --color-text: var(--ink);
+  --color-text-2: var(--ink);
+  --color-foreground: var(--ink);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--field);
+  --color-muted-foreground: var(--ink);
+  --color-line: var(--rule);
+  --color-ring: var(--ink);
+}

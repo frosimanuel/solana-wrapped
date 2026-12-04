@@ -63,7 +63,7 @@ describe("landing page", () => {
     render(<Home />);
     expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
     expect(screen.getByLabelText(/^solana wallet$/i)).toBeTruthy();
-    expect(screen.getByRole("link", { name: /see an example wallet/i }).getAttribute("href")).toBe(EXAMPLE_WALLET_HREF);
+    expect(screen.getAllByRole("link", { name: /example wallet/i }).map((a) => a.getAttribute("href"))).toContain(EXAMPLE_WALLET_HREF);
     expect(screen.getByLabelText(ATTRIBUTION_TEXT)).toBeTruthy();
   });
 });

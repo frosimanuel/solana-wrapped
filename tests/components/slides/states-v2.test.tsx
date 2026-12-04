@@ -72,16 +72,18 @@ describe("loading shows one true stage line, not the list", () => {
     expect(track?.getAttribute("aria-valuenow")).toBe(String(Math.round((3 / total) * 100)));
   });
 
-  it("draws the rim frames, two flat ones, that breathe by transform only", () => {
-    const { container } = render(<LoadingState counts={{}} activeLine={0} />);
-    const frames = container.querySelectorAll("[data-slot=rim-frame]");
-    expect(frames).toHaveLength(2);
-    for (const frame of Array.from(frames)) {
-      expect(frame.className).not.toMatch(/rounded|shadow|blur|bg-gradient/);
-    }
+  it("turns a settled ring stack one notch per real stage, by transform only", () => {
+    const first = render(<LoadingState counts={{}} activeLine={0} />);
+    const rings = first.container.querySelector<HTMLElement>("[data-slot=loading-rings]");
+    expect(rings?.style.transform).toBe("rotate(0deg)");
+    expect(rings?.querySelector(".kit-anim")).toBeNull();
+    first.unmount();
+    const next = render(<LoadingState counts={{}} activeLine={1} />);
+    const turned = next.container.querySelector<HTMLElement>("[data-slot=loading-rings]");
+    expect(turned?.getAttribute("data-notch")).toBe("1");
+    expect(turned?.style.transform).not.toBe("rotate(0deg)");
     const css = readFileSync("components/slides/states.css", "utf8");
-    expect(css).toContain("scale(var(--rim-to");
-    expect(css).not.toMatch(/\b(width|height|top|left|margin|padding)\s*:[^;]*;\s*}\s*}/);
+    expect(css).toMatch(/\[data-slot="loading-rings"\][^}]*transition: transform/);
     expect(css).toMatch(/prefers-reduced-motion/);
   });
 

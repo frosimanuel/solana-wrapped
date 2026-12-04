@@ -48,25 +48,26 @@ describe("LandingForm", () => {
     expect(screen.getByRole("alert").textContent).toContain("Paste a Solana wallet address");
   });
 
-  it("links to a real baked example wallet (never ?demo=1) and offers the wallet connect", () => {
+  it("offers three baked demo chips (never ?demo=1) and the wallet connect", () => {
     render(<LandingForm />);
-    const href = screen.getByRole("link", { name: /see an example wallet/i }).getAttribute("href");
-    expect(href).toBe(EXAMPLE_WALLET_HREF);
-    expect(href).not.toContain("demo=1");
+    const hrefs = screen.getAllByRole("link", { name: /example wallet/i }).map((a) => a.getAttribute("href"));
+    expect(hrefs).toHaveLength(3);
+    expect(hrefs).toContain(EXAMPLE_WALLET_HREF);
+    for (const href of hrefs) expect(href).not.toContain("demo=1");
     expect(screen.getByText("or connect a wallet")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Phantom" })).toBeTruthy();
   });
 
-  it("puts the example button right after the submit and before the wallet connect (freeze-review 6)", () => {
+  it("puts the demo chips right after the submit and before the wallet connect", () => {
     render(<LandingForm />);
-    const example = screen.getByRole("link", { name: /see an example wallet/i });
-    expect(example.getAttribute("data-slot")).toBe("button");
-    expect(example.getAttribute("class")).toMatch(/min-h-11/);
+    const chip = screen.getAllByRole("link", { name: /example wallet/i })[0] as HTMLElement;
+    expect(chip.getAttribute("data-slot")).toBe("demo-chip");
+    expect(chip.getAttribute("class")).toMatch(/min-h-11/);
     const submitBtn = screen.getByRole("button", { name: /show my year/i });
     const connect = screen.getByText("or connect a wallet");
     const after = Node.DOCUMENT_POSITION_FOLLOWING;
-    expect(submitBtn.compareDocumentPosition(example) & after).toBeTruthy();
-    expect(example.compareDocumentPosition(connect) & after).toBeTruthy();
+    expect(submitBtn.compareDocumentPosition(chip) & after).toBeTruthy();
+    expect(chip.compareDocumentPosition(connect) & after).toBeTruthy();
   });
 
   it("is built on Input and Button: hairline input, ink submit, no box, radius, mono or red", () => {
