@@ -243,7 +243,7 @@ never use.
 
 Checks against production, which start no live job and spend no credits:
 - `pnpm smoke:prod` smoke-tests the deployed app.
-- `pnpm check:prod-honesty` (`scripts/check-prod-honesty.sh`) checks the baked wallets on production: no
+- `pnpm check:prod-honesty` (`scripts/check-prod-honesty.sh`) checks three of the baked wallets (not HfzG) on production: no
   synthetic demo, no placeholder percentile, retention copy present.
 
 Commands that call the real providers and spend credits (both keys needed):
