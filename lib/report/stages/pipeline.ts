@@ -2,7 +2,7 @@ import "server-only";
 import { ApiError } from "@/lib/api/errors";
 import type { Cache } from "@/lib/cache/types";
 import { createCoinGeckoClient, type CoinGeckoClient, type RawCandle, type SolPricePoint, type TokenInfo } from "@/lib/clients/coingecko";
-import { ProviderHttpError } from "@/lib/clients/errors";
+import { CapReachedError, ProviderHttpError } from "@/lib/clients/errors";
 import { createHeliusClient, type HeliusClient } from "@/lib/clients/helius";
 import { SOL_MINT, type AssetAmount, type WalletEvent } from "@/lib/events/types";
 import { swapReferencesByMint } from "./swap-references";
@@ -525,7 +525,9 @@ function metricsStage(deps: StageDeps): Stage {
             const info = await cg.getTokenInfo(mint);
             if (info?.symbol) symbols[mint] = sanitizeLabel(info.symbol);
             if (info !== null) infos.push(info);
-          } catch {
+          } catch (error) {
+            // A spent bake cap aborts the wallet: baking on would ship truncated mints as names.
+            if (error instanceof CapReachedError) throw error;
             // The short mint stands in; a lookup failure never fails the report.
           }
         }

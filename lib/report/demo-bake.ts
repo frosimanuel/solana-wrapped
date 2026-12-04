@@ -3,6 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import path from "node:path";
 import { createMemoryCache } from "@/lib/cache/memory";
 import { createCoinGeckoClient } from "@/lib/clients/coingecko";
+import { CapReachedError } from "@/lib/clients/errors";
 import type { FetchImpl } from "@/lib/clients/fetch-with-budget";
 import type { Diagnostics } from "./diagnostics";
 import { DEFAULT_LIMITS, reportKey } from "./constants";
@@ -35,7 +36,7 @@ export interface CallLimit {
 /** Counts every HTTP attempt against `limit` and throws before the call that would pass it. */
 export function cappedFetch(inner: FetchImpl, limit: CallLimit): FetchImpl {
   return async (input, init) => {
-    if (limit.spent >= limit.max) throw new Error(`CoinGecko cap of ${limit.max} calls reached for this wallet`);
+    if (limit.spent >= limit.max) throw new CapReachedError(limit.max);
     limit.spent += 1;
     return inner(input, init);
   };

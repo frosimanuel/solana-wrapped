@@ -1,3 +1,4 @@
+import { CapReachedError } from "@/lib/clients/errors";
 import type { CoinGeckoClient, TokenInfo } from "@/lib/clients/coingecko";
 
 // Wave C extra CoinGecko beats (docs/plans/wave-c.md 3.3, docs/research/cost-model.md section 6).
@@ -79,14 +80,16 @@ export async function fetchMarketExtras(cg: CoinGeckoClient, facts: MarketExtras
   if (plan.topTraders) {
     try {
       peerBest = await peerBestFor(cg, facts);
-    } catch {
+    } catch (error) {
+      if (error instanceof CapReachedError) throw error;
       peerBest = undefined;
     }
   }
   if (plan.balances) {
     try {
       holdings = await holdingsFor(cg, facts);
-    } catch {
+    } catch (error) {
+      if (error instanceof CapReachedError) throw error;
       holdings = undefined;
     }
   }

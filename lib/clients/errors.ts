@@ -28,3 +28,13 @@ export class ProviderShapeError extends Error {
     this.provider = provider;
   }
 }
+
+/** A per-wallet call cap (the bake's budget) was spent. It must abort the wallet; no stage may swallow it. */
+export class CapReachedError extends Error {
+  readonly max: number;
+  constructor(max: number) {
+    super(`CoinGecko cap of ${max} calls reached for this wallet`);
+    this.name = "CapReachedError";
+    this.max = max;
+  }
+}
