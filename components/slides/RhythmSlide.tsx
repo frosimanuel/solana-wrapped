@@ -1,23 +1,15 @@
 "use client";
 
 import "./rhythm.css";
-import { BeatBar, Rise, useN1Phase } from "@/components/slides/N1Parts";
+import { BeatBar, Rise, shortDate, useN1Phase } from "@/components/slides/N1Parts";
 import { EmptyState } from "@/components/slides/states";
 import { WrappedHero } from "@/components/slides/WrappedHero";
 import type { RhythmSlide as View } from "@/lib/slides/view-model";
 
 const DAY_MS = 86_400_000;
-
 interface DaySwaps {
   readonly date: string;
   readonly swaps: number;
-}
-
-/** The calendar span the view carries (W1 adds `days`, `windowStart`, `windowEnd`); absent fields degrade to the active days' own span. */
-interface CalendarData {
-  readonly days?: readonly DaySwaps[];
-  readonly windowStart?: string;
-  readonly windowEnd?: string;
 }
 
 interface Cell {
@@ -62,9 +54,9 @@ export function RhythmSlide({ view }: { readonly view: View }): React.JSX.Elemen
       </>
     );
   }
-  const cal = d as typeof d & CalendarData;
-  const cells = calendarCells(cal.days ?? [], cal.windowStart, cal.windowEnd);
+  const cells = calendarCells(d.days, d.windowStart, d.windowEnd);
   const pad = cells[0]?.weekday ?? 0;
+  const cols = Math.ceil((pad + cells.length) / 7);
   return (
     <div data-testid="rhythm" className="relative flex min-h-full flex-col gap-6">
       <h2 className="sr-only">{view.label}</h2>
@@ -74,7 +66,7 @@ export function RhythmSlide({ view }: { readonly view: View }): React.JSX.Elemen
       <BeatBar on={beatOn} settled={settled} />
       {view.hero === null ? <p className="type-headline">{`${d.activeDays} active days`}</p> : <WrappedHero hero={view.hero} />}
       {cells.length === 0 ? null : (
-        <div aria-hidden="true" className="rhythm-grid" style={{ opacity: beatOn ? 1 : 0, transition: settled ? "none" : "opacity 400ms ease-out" }}>
+        <div aria-hidden="true" className="rhythm-grid" style={{ "--rhythm-cols": cols, opacity: beatOn ? 1 : 0, transition: settled ? "none" : "opacity 400ms ease-out" } as React.CSSProperties}>
           {Array.from({ length: pad }, (_, i) => (
             <span key={`pad-${i}`} />
           ))}
@@ -92,9 +84,9 @@ export function RhythmSlide({ view }: { readonly view: View }): React.JSX.Elemen
       <Rise shown={revealed} settled={settled} delayMs={200} className="type-sentence">
         {d.sentence}
       </Rise>
-      {d.streak === null ? null : (
+      {d.streak === null || d.streak.days < 2 ? null : (
         <Rise shown={revealed} settled={settled} delayMs={300} className="type-tag">
-          {`Longest streak: ${d.streak.days} days, ${d.streak.from} to ${d.streak.to}`}
+          {`Longest streak: ${d.streak.days} days, ${shortDate(d.streak.from)} to ${shortDate(d.streak.to)}`}
         </Rise>
       )}
     </div>

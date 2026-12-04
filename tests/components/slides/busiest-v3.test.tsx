@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { shortDate } from "@/components/slides/N1Parts";
 import { BusiestSlide } from "@/components/slides/BusiestSlide";
 import { SettleProvider } from "@/components/stage/SettleProvider";
 import { PHASE_START_MS } from "@/lib/motion/phases";
@@ -28,7 +29,7 @@ describe("BusiestSlide", () => {
     expect(container.querySelector(".type-hero")?.textContent).toBe("94");
     expect(container.textContent).toContain(v.data!.token!.symbol);
     expect(container.textContent).toContain(v.data!.sentence);
-    expect(container.textContent).toContain(v.data!.dateLabel);
+    expect(container.textContent).toContain(shortDate(v.data!.dateLabel));
     expect(container.textContent).toContain("05:00 UTC");
   });
   it("reduced motion (settled) shows the sentence at once; unsettled hides it until the reveal", () => {

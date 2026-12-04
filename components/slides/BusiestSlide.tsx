@@ -1,6 +1,6 @@
 "use client";
 
-import { BeatBar, Rise, useN1Phase } from "@/components/slides/N1Parts";
+import { BeatBar, Rise, shortDate, useN1Phase } from "@/components/slides/N1Parts";
 import { EmptyState } from "@/components/slides/states";
 import { TokenChip } from "@/components/slides/TokenChip";
 import { WrappedHero } from "@/components/slides/WrappedHero";
@@ -21,7 +21,8 @@ export function BusiestSlide({ view }: { readonly view: View }): React.JSX.Eleme
       </>
     );
   }
-  const when = d.hourLabel === null ? d.dateLabel : `${d.dateLabel} · peak ${d.hourLabel}`;
+  const day = shortDate(d.dateLabel);
+  const when = d.hourLabel === null ? day : `${day} · peak ${d.hourLabel}`;
   return (
     <div data-testid="busiest" className="relative flex min-h-full flex-col gap-6">
       <h2 className="sr-only">{view.label}</h2>

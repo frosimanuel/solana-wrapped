@@ -57,13 +57,7 @@ export const RHYTHM_DAYS = [
   { date: "2026-03-30", swaps: 9 },
 ] as const;
 
-export type RhythmFixtureData = NonNullable<RhythmSlide["data"]> & {
-  readonly days: readonly { readonly date: string; readonly swaps: number }[];
-  readonly windowStart: string;
-  readonly windowEnd: string;
-};
-
-export const rhythmData: RhythmFixtureData = {
+export const rhythmData: NonNullable<RhythmSlide["data"]> = {
   activeDays: RHYTHM_DAYS.length,
   streak: { days: 2, from: "January 2", to: "January 3" },
   longestBreak: { days: 56, from: "February 2", to: "March 29" },

@@ -55,3 +55,12 @@ export function BeatBar({ on, settled }: { readonly on: boolean; readonly settle
     />
   );
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
+
+/** "2026-10-26" becomes "Oct 26"; an already formatted label passes through. */
+export function shortDate(label: string): string {
+  const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(label);
+  if (m === null) return label;
+  return `${MONTHS[Number(m[1]) - 1] ?? ""} ${Number(m[2])}`;
+}

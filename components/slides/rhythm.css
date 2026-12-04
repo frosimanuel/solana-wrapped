@@ -1,26 +1,21 @@
-/* RHYTHM calendar: one DOM dot per real day, weeks as columns (Monday on top). No SVG; opacity and background only. */
+/* RHYTHM calendar: one DOM dot per real day, weeks as columns (Monday on top). The columns share the width, so the
+   whole window fits at any screen size. No SVG; opacity and background only. */
 .rhythm-grid {
   display: grid;
-  grid-template-rows: repeat(7, var(--rhythm-dot, 6px));
+  grid-template-columns: repeat(var(--rhythm-cols, 53), 1fr);
+  grid-template-rows: repeat(7, auto);
   grid-auto-flow: column;
-  grid-auto-columns: var(--rhythm-dot, 6px);
-  gap: 3px;
-  width: max-content;
-  max-width: 100%;
+  gap: 2px;
+  width: 100%;
+  max-width: 28rem;
 }
 .rhythm-dot {
+  aspect-ratio: 1;
   width: 100%;
-  height: 100%;
   border-radius: 9999px;
-  background: color-mix(in srgb, var(--ink) 16%, transparent);
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
 }
 .rhythm-dot[data-lit="true"] {
   background: var(--accent);
   box-shadow: 0 0 0 1px var(--accent-2);
-}
-@media (min-width: 768px) {
-  .rhythm-grid {
-    --rhythm-dot: 12px;
-    gap: 4px;
-  }
 }
