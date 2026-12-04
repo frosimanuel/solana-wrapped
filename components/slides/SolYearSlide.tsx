@@ -32,7 +32,7 @@ function drawLine(canvas: HTMLCanvasElement, points: readonly Point[], progress:
   if (ctx === null || ctx === undefined) return;
   const dpr = window.devicePixelRatio || 1;
   const cssW = canvas.clientWidth || 327;
-  const cssH = CANVAS_HEIGHT;
+  const cssH = canvas.clientHeight || CANVAS_HEIGHT;
   canvas.width = Math.round(cssW * dpr);
   canvas.height = Math.round(cssH * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -91,8 +91,8 @@ function SolLine({ points, drawing, settled, label }: LineProps): React.JSX.Elem
       role="img"
       aria-label={label}
       data-points={points.length}
-      className="block w-full"
-      style={{ height: CANVAS_HEIGHT, color: "var(--ink)" }}
+      className="block h-[132px] w-full [@media(max-height:820px)]:h-[72px]"
+      style={{ color: "var(--ink)" }}
     />
   );
 }
@@ -104,13 +104,13 @@ function Comparison({ sol, shown, settled }: { readonly sol: SolCard; readonly s
     { label: "Difference", value: sol.differenceSigned },
   ];
   return (
-    <section data-testid="solyear-comparison" className="relative flex flex-col gap-2">
+    <section data-testid="solyear-comparison" className="relative flex flex-col gap-1">
       <Rise shown={shown} settled={settled} delayMs={700} className="type-tag">
         {sol.sectionLabel}
       </Rise>
       <dl className="flex flex-col">
         {rows.map((row, i) => (
-          <Rise key={row.label} as="div" shown={shown} settled={settled} delayMs={900 + 200 * i} className="flex items-baseline justify-between gap-4 py-1.5">
+          <Rise key={row.label} as="div" shown={shown} settled={settled} delayMs={900 + 200 * i} className="flex items-baseline justify-between gap-4 py-1.5 [@media(max-height:820px)]:py-0.5">
             <dt className="type-tag">{row.label}</dt>
             <dd className="type-row-num text-right tabular-nums">{row.value}</dd>
           </Rise>
@@ -131,7 +131,7 @@ export function SolYearSlide({ view }: { readonly view: View }): React.JSX.Eleme
   const revealed = phase === "reveal" || phase === "settled" || settled;
   const beatOn = phase === "beat" || revealed;
   return (
-    <div data-testid="solyear" className="relative flex flex-col gap-4">
+    <div data-testid="solyear" className="relative flex flex-col gap-4 [@media(max-height:820px)]:gap-2">
       <Rise shown={active || settled} settled={settled} className="type-sentence relative">
         {view.setup}
       </Rise>

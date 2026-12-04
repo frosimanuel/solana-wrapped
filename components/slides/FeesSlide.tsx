@@ -10,8 +10,9 @@ export const FEES_PLAIN =
 
 /**
  * Fees: the cost of trying. The hero is the view's own (the failed count when there were failures, else the dollars),
- * with its own unit and tag; under it the sentence, the dollars paid and the failed count, then what a fee is in plain
- * words. Nothing is recomputed here.
+ * with its own unit and tag. Each number is said once (D-058 inside a screen): with failures the dollars paid sit in
+ * one row under the count; with none the hero is the dollars and nothing repeats it. The view's sentence restates both
+ * numbers, so the screen does not show it. Then what a fee is in plain words. Nothing is recomputed here.
  */
 export function FeesSlide({ view }: { readonly view: View }): React.JSX.Element | null {
   const { phase, settled, active } = useBeat();
@@ -28,22 +29,15 @@ export function FeesSlide({ view }: { readonly view: View }): React.JSX.Element 
       ) : (
         <WrappedHero hero={view.hero} />
       )}
-      <Rise shown={revealed} settled={settled} delayMs={250} className="type-sentence relative font-semibold">
-        {d.sentence}
-      </Rise>
-      <dl className="relative flex flex-col">
-        <Rise as="div" shown={revealed} settled={settled} delayMs={450} className="flex items-baseline justify-between gap-4 py-1.5">
-          <dt className="type-tag">Fees paid</dt>
-          <dd className="type-row-num text-right tabular-nums">{d.paid}</dd>
-        </Rise>
-        {d.failedCount > 0 ? (
-          <Rise as="div" shown={revealed} settled={settled} delayMs={650} className="flex items-baseline justify-between gap-4 py-1.5">
-            <dt className="type-tag">Failed attempts</dt>
-            <dd className="type-row-num text-right tabular-nums">{d.failedCount}</dd>
+      {d.failedCount > 0 ? (
+        <dl className="relative flex flex-col">
+          <Rise as="div" shown={revealed} settled={settled} delayMs={250} className="flex items-baseline justify-between gap-4 py-1.5">
+            <dt className="type-tag">Fees paid</dt>
+            <dd className="type-row-num text-right tabular-nums">{d.paid}</dd>
           </Rise>
-        ) : null}
-      </dl>
-      <Rise shown={revealed} settled={settled} delayMs={850} className="type-footer relative">
+        </dl>
+      ) : null}
+      <Rise shown={revealed} settled={settled} delayMs={450} className="type-footer relative">
         {FEES_PLAIN}
       </Rise>
     </div>

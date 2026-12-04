@@ -16,13 +16,20 @@ function shown(view = feesView(3)): HTMLElement {
 }
 
 describe("FeesSlide v3", () => {
-  it("the hero text and unit are the view's, with the sentence and paid value beside it", () => {
+  it("the hero is the view's; the paid dollars sit beside it once", () => {
     const view = feesView(3);
     const c = shown(view);
     expect(c.querySelector(".type-hero")!.textContent).toBe(view.hero!.text);
-    expect(c.textContent).toContain(view.data!.sentence);
     expect(c.textContent).toContain(view.data!.paid);
-    expect(c.textContent).toContain("Failed attempts");
+  });
+
+  it("D-058 inside the screen: the failed count and the dollars each appear once in what is seen", () => {
+    const view = feesView(13);
+    const c = shown(view);
+    c.querySelectorAll(".sr-only").forEach((n) => n.remove());
+    const text = c.textContent!;
+    expect(text.match(/(?<!\d)13(?!\d)/g) ?? []).toHaveLength(1);
+    expect(text.split(view.data!.paid)).toHaveLength(2);
   });
 
   it("with no failures the hero is the dollars and no failed row shows", () => {
@@ -30,6 +37,8 @@ describe("FeesSlide v3", () => {
     const c = shown(view);
     expect(c.querySelector(".type-hero")!.textContent).toBe("$12");
     expect(c.textContent).not.toContain("Failed attempts");
+    c.querySelectorAll(".sr-only").forEach((n) => n.remove());
+    expect(c.textContent!.split("$12")).toHaveLength(2);
   });
 
   it("says in plain words what a fee is", () => {
