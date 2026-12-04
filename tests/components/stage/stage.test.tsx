@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { Backdrop } from "@/components/stage/Backdrop";
 import { Stage } from "@/components/stage/Stage";
 import { DEPRECATED_ALIASES, FIELDS } from "@/lib/design/fields";
-import { SHARED } from "@/lib/motion/beats";
 
 afterEach(cleanup);
 
@@ -22,14 +21,14 @@ describe("Stage", () => {
     expect(root.querySelector('[data-testid="backdrop"]')).not.toBeNull();
     expect(root.querySelector('[data-testid="band"]')).toBeNull();
   });
-  it("carries data-field and the tone of that field (section 3)", () => {
+  it("carries data-field and the tone of that field (D-059: every field is dark)", () => {
     render(<Stage field="sun">x</Stage>);
     const root = screen.getByTestId("stage-root");
     expect(root.getAttribute("data-field")).toBe("sun");
-    expect(root.getAttribute("data-tone")).toBe("paper");
-    expect(root.className).not.toContain("dark");
+    expect(root.getAttribute("data-tone")).toBe("ink");
+    expect(root.className).toContain("dark");
   });
-  it("puts the dark scope on the root for night and ultraviolet", () => {
+  it("puts the dark scope on the root for night", () => {
     render(<Stage field="night">x</Stage>);
     expect(screen.getByTestId("stage-root").getAttribute("data-tone")).toBe("ink");
     expect(screen.getByTestId("stage-root").className).toContain("dark");
@@ -50,7 +49,7 @@ describe("Stage", () => {
         x
       </Stage>,
     );
-    expect(screen.getByTestId("stage-root").getAttribute("data-tone")).toBe("paper");
+    expect(screen.getByTestId("stage-root").getAttribute("data-tone")).toBe("ink");
     expect(screen.getByTestId("backdrop")).not.toBeNull();
   });
 });
@@ -65,32 +64,33 @@ describe("Backdrop", () => {
     expect(el.className).toContain("field");
     expect(screen.queryByTestId("flood")).toBeNull();
   });
-  it("floods with 14 candles in the destination color, at most 40 layers (section 6)", () => {
+  it("floods with an aura bloom in the destination's base, at most 40 layers (D-059, section 6)", () => {
     render(<Backdrop field="mint" flood={{ dir: "fwd", from: "coral", id: 1 }} />);
-    const candles = screen.getByTestId("backdrop").querySelectorAll("[data-candle]");
-    expect(candles.length).toBe(SHARED.floodCandles);
-    expect(screen.getByTestId("backdrop").querySelectorAll("*").length).toBeLessThanOrEqual(40);
-    expect(screen.getByTestId("backdrop").getAttribute("data-field")).toBe("coral");
-    expect(screen.getByTestId("backdrop").getAttribute("data-target-field")).toBe("mint");
-    // D-052: mint is a deprecated alias, so the candle color is whatever the unified field it aliases says (no pinned hex).
+    const backdrop = screen.getByTestId("backdrop");
+    expect(backdrop.querySelectorAll("[data-candle]").length).toBe(0);
+    expect(backdrop.querySelector('[data-testid="bloom"]')).not.toBeNull();
+    expect(backdrop.querySelectorAll("*").length).toBeLessThanOrEqual(40);
+    expect(backdrop.getAttribute("data-field")).toBe("coral");
+    expect(backdrop.getAttribute("data-target-field")).toBe("mint");
+    // D-052: mint is a deprecated alias, so the flood base is whatever the unified field it aliases says (no pinned hex).
     const hex = FIELDS[DEPRECATED_ALIASES.mint].field;
     const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ");
-    expect((candles[0] as HTMLElement).style.background.toLowerCase()).toMatch(new RegExp(`${hex.toLowerCase()}|rgb\\(${rgb}\\)`));
+    const flood = screen.getByTestId("flood") as HTMLElement;
+    expect(flood.style.background.toLowerCase()).toMatch(new RegExp(`${hex.toLowerCase()}|rgb\\(${rgb}\\)`));
   });
   it("marks the flood direction, down from the top on back (D-042)", () => {
     render(<Backdrop field="sun" flood={{ dir: "back", from: "coral", id: 2 }} />);
     expect(screen.getByTestId("backdrop").getAttribute("data-flood")).toBe("back");
     expect(screen.getByTestId("flood").getAttribute("data-dir")).toBe("back");
   });
-  it("renders the same candles for the same destination", () => {
-    const heights = (): string[] => {
+  it("renders the same bloom plates for the same destination", () => {
+    const plates = (): string[] => {
       const { unmount } = render(<Backdrop field="pink" flood={{ dir: "fwd", from: "mint", id: 3 }} />);
-      const out = Array.from(screen.getByTestId("backdrop").querySelectorAll<HTMLElement>("[data-candle]")).map((c) =>
-        c.style.getPropertyValue("--sw-rest"),
-      );
+      const out = Array.from(screen.getByTestId("bloom").querySelectorAll("img")).map((img) => img.getAttribute("src") ?? "");
       unmount();
       return out;
     };
-    expect(heights()).toEqual(heights());
+    expect(plates()).toEqual(plates());
+    expect(plates().length).toBe(2);
   });
 });

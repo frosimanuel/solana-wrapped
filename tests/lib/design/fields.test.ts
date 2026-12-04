@@ -10,6 +10,7 @@ import {
   LANDING_FIELD,
   LOADING_FIELD,
   PAPER,
+  RECEIPT_INK,
   PREFERRED_FIELD,
   SLIDE_FIELD,
   SLIDE_ORDER,
@@ -43,10 +44,10 @@ function saturation(hex: string): number {
   const max = Math.max(r, g, b);
   return max === 0 ? 0 : (max - Math.min(r, g, b)) / max;
 }
-/** Green or yellow-green (lime included) with real color: hue 65 to 170 degrees. */
+/** D-059: green or yellow-green with real color: hue 75 to 165 degrees, saturation over 25%. */
 function isGreen(hex: string): boolean {
   const h = hue(hex);
-  return saturation(hex) > 0.25 && h >= 65 && h <= 170;
+  return saturation(hex) > 0.25 && h >= 75 && h <= 165;
 }
 
 describe("field contrast (WCAG 2.x), computed from the tokens", () => {
@@ -61,36 +62,70 @@ describe("field contrast (WCAG 2.x), computed from the tokens", () => {
     expect(contrast(f.onAccent, f.accent)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(NAMES)("ink on both glow shades of %s is at least 4.5", (name) => {
+  it.each(NAMES)("ink on %s is at least 7 (D-059: cream on the dark base)", (name) => {
     const f = FIELDS[name];
-    expect(contrast(f.ink, GLOWS[name].a)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(f.ink, GLOWS[name].b)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(f.ink, f.field)).toBeGreaterThanOrEqual(7);
   });
 
-  it("accent text on its field passes 4.5 and only night and ultraviolet have it", () => {
-    expect(Object.keys(ACCENT_TEXT_ON_FIELD).sort()).toEqual(["night", "ultraviolet"]);
-    for (const name of Object.keys(ACCENT_TEXT_ON_FIELD) as FieldName[]) {
+  it("the six sets differ in luminance by under 3% (one warm base, slight tints)", () => {
+    const lum = UNIFIED_FIELDS.map((n) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(FIELDS[n].field.slice(i, i + 2), 16) / 255) as [number, number, number];
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    });
+    expect(Math.max(...lum) - Math.min(...lum)).toBeLessThan(0.03);
+  });
+
+  it.each(NAMES)("%s is dark with a white logo and the dark base as onAccent (D-059)", (name) => {
+    const f = FIELDS[name];
+    expect(f.dark).toBe(true);
+    expect(f.logo).toBe("white");
+    expect(f.onAccent).toBe("#0D0A0E");
+  });
+
+  it.each(NAMES)("%s has 3 or 4 aura stops and a, b are the first two", (name) => {
+    const g = GLOWS[name];
+    expect(g.stops.length).toBeGreaterThanOrEqual(3);
+    expect(g.stops.length).toBeLessThanOrEqual(4);
+    expect(g.a).toBe(g.stops[0]);
+    expect(g.b).toBe(g.stops[1]);
+  });
+
+  it("every set has pastel accent text on its field and it passes 4.5 (D-059; was night and ultraviolet only)", () => {
+    expect(Object.keys(ACCENT_TEXT_ON_FIELD).sort()).toEqual([...NAMES].sort());
+    for (const name of NAMES) {
       expect(contrast(ACCENT_TEXT_ON_FIELD[name] as string, FIELDS[name].field)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it("the sets' hue pairs follow D-059", () => {
+    expect(GLOWS.night.stops.slice(0, 2)).toEqual(["#7B4DFF", "#3C6BFF"]); // violet + blue
+    expect(GLOWS.ultraviolet.stops.slice(0, 2)).toEqual(["#8A5CFF", "#27D3D0"]); // violet + teal
+    expect(GLOWS.sun.stops.slice(0, 2)).toEqual(["#FFB224", "#FF5A4A"]); // amber + coral
+    expect(GLOWS.coral.stops.slice(0, 2)).toEqual(["#FF6B57", "#FF5FA8"]); // coral + pink
+    expect(GLOWS.pink.stops.slice(0, 2)).toEqual(["#FF6FB5", "#9B6BFF"]); // pink + violet
+    expect(GLOWS.sky.stops.slice(0, 2)).toEqual(["#2FD0D8", "#3D8BFF"]); // teal + blue
   });
 });
 
 describe("no green anywhere the deck can resolve (D-052)", () => {
   it("the detector flags the old mint and the lime, and passes the F6 default", () => {
     expect(isGreen("#14D9A0")).toBe(true);
-    expect(isGreen("#D8FF3D")).toBe(true);
+    expect(isGreen("#8FE04A")).toBe(true); // the old lime #D8FF3D sits at hue 72, below the 75 floor; the grep test below bans it by name
     expect(isGreen("#6EC6F5")).toBe(false);
+    expect(isGreen("#27D3D0")).toBe(false); // teal stays legal
   });
 
-  it.each(NAMES)("%s has no green field and no green glow, deprecated aliases included", (name) => {
-    expect(isGreen(FIELDS[name].field)).toBe(false);
-    expect(isGreen(GLOWS[name].a)).toBe(false);
-    expect(isGreen(GLOWS[name].b)).toBe(false);
+  it.each(NAMES)("%s has no green in field, ink, accents or any aura stop, deprecated aliases included", (name) => {
+    const f = FIELDS[name];
+    const colors = [f.field, f.ink, f.accent, ...(f.accent2 === null ? [] : [f.accent2]), ...GLOWS[name].stops];
+    for (const c of colors) expect(isGreen(c), `${name} ${c}`).toBe(false);
   });
 
-  it("lime survives only as an accent on night and ultraviolet, never as a field", () => {
-    const limes = NAMES.filter((n) => [FIELDS[n].field, FIELDS[n].accent, FIELDS[n].accent2].includes("#D8FF3D"));
-    expect(limes.sort()).toEqual(["night", "ultraviolet"]);
+  it("the old lime #D8FF3D is gone from fields.ts and globals.css (D-059)", () => {
+    const root = process.cwd();
+    for (const file of ["lib/design/fields.ts", "app/globals.css"]) {
+      expect(readFileSync(join(root, file), "utf8").toUpperCase()).not.toContain("#D8FF3D");
+    }
   });
 
   it("every slot of PREFERRED_FIELD and the screens outside the deck resolve to a unified field", () => {
@@ -111,9 +146,9 @@ describe("no green anywhere the deck can resolve (D-052)", () => {
 });
 
 describe("receipt paper", () => {
-  it("is the cream and the sun ink on it passes 4.5", () => {
+  it("is the cream and the receipt ink on it passes 4.5 (D-059: field ink is cream now, so the receipt has its own dark ink)", () => {
     expect(PAPER).toBe("#FFF3C4");
-    expect(contrast(FIELDS.sun.ink, PAPER)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(RECEIPT_INK, PAPER)).toBeGreaterThanOrEqual(4.5);
   });
   it("--receipt-paper in globals.css equals PAPER (--paper is taken by the old look)", () => {
     const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");

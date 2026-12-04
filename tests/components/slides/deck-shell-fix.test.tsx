@@ -24,10 +24,10 @@ describe("a dark field owns the whole viewport (invariant 1)", () => {
     const root = screen.getByTestId("stage-root");
     expect(root.classList.contains("dark")).toBe(true);
   });
-  it("leaves a light field on paper", () => {
+  it("stays dark on every field, there is no light field (D-059 spec change)", () => {
     render(<StoryShell slides={[slide("totals"), slide("graveyard")]} initialIndex={0} />);
     const root = screen.getByTestId("stage-root");
-    expect(root.classList.contains("dark")).toBe(false);
+    expect(root.classList.contains("dark")).toBe(true);
   });
 });
 

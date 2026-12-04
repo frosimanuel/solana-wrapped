@@ -8,8 +8,8 @@
  */
 
 /**
- * The unified palette (Wave C U1, D-052): night, ultraviolet, sun, coral, pink and one F6 slot (`sky`). No green field
- * anywhere the deck can resolve; lime `#D8FF3D` survives only as a small accent on night and ultraviolet.
+ * The unified palette (Wave C U1, D-052): night, ultraviolet, sun, coral, pink and one F6 slot (`sky`). No green
+ * anywhere the deck can resolve (D-059 also retired the old lime accent).
  *
  * `mint` and `lime` are DEPRECATED ALIASES. They stay in the union only so exhaustive `Record<FieldName, …>` maps in
  * other lanes keep compiling; they resolve to non-green unified fields (`mint` is `sky`, `lime` is `sun`). Nothing may
@@ -23,7 +23,7 @@ export interface FieldSpec {
   readonly field: string;
   readonly ink: string;
   readonly accent: string;
-  /** A second accent for shapes only (landing and loading use lime next to lilac). Null when the field has one. */
+  /** A second accent for shapes only (coral next to the pastel numeral). Null when the field has one. */
   readonly accent2: string | null;
   /** The text color allowed on the accent, or null when no text may sit on the accent. */
   readonly onAccent: string | null;
@@ -32,18 +32,31 @@ export interface FieldSpec {
 }
 
 /**
- * F6 is provisional (the art pick, Wave C, may retune it): the o1 value is the default. One token, one place: change
- * the hex here and in the `[data-field="sky"]` block of app/globals.css; the tests recompute every contrast from it.
+ * D-059 (the look returns to the 2026 reference): one dark warm near-black base under film grain, light ink, a pastel
+ * accent per set, and an iridescent aura at the screen edges (see GLOWS and docs/design/aura.md). The six sets differ
+ * by their tint (under 3% luminance apart) and by their aura hues, not by a bright field. No green anywhere.
  */
-const SKY: FieldSpec = { field: "#6EC6F5", ink: "#0A1220", accent: "#2B1BD6", accent2: null, onAccent: "#F4F0FF", logo: "moonnight", dark: false };
-const SUN: FieldSpec = { field: "#FFD400", ink: "#14110A", accent: "#FF3B1F", accent2: null, onAccent: "#14110A", logo: "moonnight", dark: false };
+const INK = "#F3EAD7";
+const BASE = "#0D0A0E";
+const CORAL = "#FF7A66";
+const dark = (field: string, accent: string, accent2: string | null): FieldSpec => ({
+  field,
+  ink: INK,
+  accent,
+  accent2,
+  onAccent: BASE,
+  logo: "white",
+  dark: true,
+});
+const SKY: FieldSpec = dark("#0B0B10", "#A9DDFF", CORAL);
+const SUN: FieldSpec = dark("#0E0A0C", "#FFC8A0", CORAL);
 
 export const FIELDS: Readonly<Record<FieldName, FieldSpec>> = {
-  night: { field: "#0E0B14", ink: "#EFEAF7", accent: "#B9A7FF", accent2: "#D8FF3D", onAccent: "#0E0B14", logo: "white", dark: true },
-  ultraviolet: { field: "#2B1BD6", ink: "#F4F0FF", accent: "#D8FF3D", accent2: null, onAccent: "#2B1BD6", logo: "white", dark: true },
+  night: dark("#0D0A0E", "#C9B8FF", CORAL),
+  ultraviolet: dark("#0C0A12", "#B7B4FF", CORAL),
   sun: SUN,
-  coral: { field: "#FF5A3C", ink: "#120A08", accent: "#FFF3C4", accent2: null, onAccent: "#120A08", logo: "moonnight", dark: false },
-  pink: { field: "#FF8FC7", ink: "#1B0620", accent: "#2B1BD6", accent2: null, onAccent: "#F4F0FF", logo: "moonnight", dark: false },
+  coral: dark("#0F0A0B", "#FF8F7A", null),
+  pink: dark("#0E0A0E", "#FFB3DA", CORAL),
   sky: SKY,
   /** @deprecated alias of `sky`. Removed in step 2. */
   mint: SKY,
@@ -58,12 +71,18 @@ export const UNIFIED_FIELDS = ["night", "ultraviolet", "sun", "coral", "pink", "
 export const DEPRECATED_ALIASES = { mint: "sky", lime: "sun" } as const satisfies Partial<Record<FieldName, FieldName>>;
 
 /**
- * Accent-colored text allowed on the field itself (section 3): lilac on night 9.32, lime on ultraviolet 8.20.
- * Only these two; every other field keeps text in ink.
+ * Accent-colored text allowed on the field itself (D-059): the pastel numeral color, at 4.5 or better on the base for
+ * every set (the tests recompute it). Pastels on the dark base are the look, so every set has one.
  */
 export const ACCENT_TEXT_ON_FIELD: Readonly<Partial<Record<FieldName, string>>> = {
-  night: "#B9A7FF",
-  ultraviolet: "#D8FF3D",
+  night: FIELDS.night.accent,
+  ultraviolet: FIELDS.ultraviolet.accent,
+  sun: FIELDS.sun.accent,
+  coral: FIELDS.coral.accent,
+  pink: FIELDS.pink.accent,
+  sky: FIELDS.sky.accent,
+  mint: FIELDS.mint.accent,
+  lime: FIELDS.lime.accent,
 };
 
 /**
@@ -100,27 +119,39 @@ export const LOGO_SRC: Readonly<Record<LogoVariant, string>> = {
   moonnight: "/brand/coingecko-api-lockup-light.svg",
 };
 
-/** The receipt's cream (A2 kit). Field inks that sit on the receipt must pass 4.5 on it (sun's ink does). */
+/** The receipt's cream (A2 kit). Text on the receipt uses RECEIPT_INK (4.5 or better on it). */
 export const PAPER = "#FFF3C4";
+/** D-059: field ink is cream now, which is invisible on the cream receipt. Text on the receipt uses this dark ink. */
+export const RECEIPT_INK = "#14110A";
 
 /**
- * Backdrop glow colors (D-051, lane B9). Each field gets two tonal shades of its own hue for the grainy forms behind
- * the screen: `a` the lighter or hotter one, `b` the deeper or shifted one. The ink stays at 4.5 to 1 or better on
- * both (and any accent text on the field at 3 to 1), pinned by tests/components/stage/backdrop-texture.test.tsx.
- * Mirrored as `--glow-a` and `--glow-b` in the `[data-field]` blocks of app/globals.css.
+ * Aura stops per set (D-059). The aura is a blurred iridescent glow at the screen edges, baked into the plates under
+ * public/aura (scripts/art/make-aura-plates.mjs reads these hexes). `a` and `b` are the two lead hues (kept under
+ * their old names so old callers compile), `stops` is the full ordered list of 3 or 4: the two leads, then the touches
+ * (coral, pink, amber) that make the arcs read iridescent. Mirrored as `--glow-a` and `--glow-b` in app/globals.css.
+ * Aura stops are light, not text backgrounds: ink never sits on them. The plate's calm center is what text sits on
+ * (tests/components/stage/aura-plates.test.ts).
  */
 export interface GlowSpec {
   readonly a: string;
   readonly b: string;
+  readonly stops: readonly string[];
 }
 
+function glow(stops: readonly [string, string, ...string[]]): GlowSpec {
+  return { a: stops[0], b: stops[1], stops };
+}
+
+const AURA_NIGHT = glow(["#7B4DFF", "#3C6BFF", "#FF6B8A", "#FFB86B"]);
+const AURA_SUN = glow(["#FFB224", "#FF5A4A", "#FF6FB5", "#7B4DFF"]);
+
 export const GLOWS: Readonly<Record<FieldName, GlowSpec>> = {
-  night: { a: "#3A2672", b: "#241552" },
-  ultraviolet: { a: "#6A4DFF", b: "#1B0FA0" },
-  sun: { a: "#FFEC8A", b: "#F5A300" },
-  coral: { a: "#FF8E64", b: "#E8452B" },
-  pink: { a: "#FFC0E0", b: "#F26BB0" },
-  sky: { a: "#B4E2FA", b: "#3FA3E0" },
-  mint: { a: "#B4E2FA", b: "#3FA3E0" },
-  lime: { a: "#FFEC8A", b: "#F5A300" },
+  night: AURA_NIGHT,
+  ultraviolet: glow(["#8A5CFF", "#27D3D0", "#3C6BFF", "#FF6FB5"]),
+  sun: AURA_SUN,
+  coral: glow(["#FF6B57", "#FF5FA8", "#FFB224", "#7B4DFF"]),
+  pink: glow(["#FF6FB5", "#9B6BFF", "#FF6B57", "#2FD0D8"]),
+  sky: glow(["#2FD0D8", "#3D8BFF", "#9B6BFF", "#FF7A66"]),
+  mint: glow(["#2FD0D8", "#3D8BFF", "#9B6BFF", "#FF7A66"]),
+  lime: AURA_SUN,
 };

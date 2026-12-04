@@ -162,118 +162,124 @@
   }
 }
 
-/* ---- Wrapped fields (docs/design/wrapped-direction.md sections 3 and 5, D-047) ----
+/* ---- Wrapped fields (D-059: one dark warm base, cream ink, a pastel accent and an aura hue pair per set) ----
    Mirrors lib/design/fields.ts; tests/lib/design/fields.test.ts fails on drift.
    z-order contract inside a .field: grain 0 (.field::after), content 1, footer band 2 with its own
-   `background: var(--field)` so no grain crosses it. --glow-a / --glow-b color the Backdrop forms (D-051);
-   --grain-live-* drive the Backdrop's boiling grain. Mirrors GLOWS in lib/design/fields.ts. */
+   `background: var(--field)` so no grain crosses it. --glow-a / --glow-b are the set's two lead aura hues (GLOWS in
+   lib/design/fields.ts; the plates under public/aura carry the full stop list); --grain-live-* drive the
+   Backdrop's boiling grain (components/stage/stage.css). */
 [data-field="night"] {
-  --field: #0E0B14;
-  --ink: #EFEAF7;
-  --accent: #B9A7FF;
-  --accent-2: #D8FF3D;
-  --on-accent: #0E0B14;
-  --accent-text: #B9A7FF;
+  --field: #0D0A0E;
+  --ink: #F3EAD7;
+  --accent: #C9B8FF;
+  --accent-2: #FF7A66;
+  --on-accent: #0D0A0E;
+  --accent-text: #C9B8FF;
   --grain-blend: screen;
   --grain-opacity: 0.10;
-  --glow-a: #3A2672;
-  --glow-b: #241552;
-  --grain-live-blend: screen;
-  --grain-live-opacity: 0.11;
+  --glow-a: #7B4DFF;
+  --glow-b: #3C6BFF;
+  --grain-live-blend: normal;
+  --grain-live-opacity: 0.16;
 }
 [data-field="ultraviolet"] {
-  --field: #2B1BD6;
-  --ink: #F4F0FF;
-  --accent: #D8FF3D;
-  --accent-2: #D8FF3D;
-  --on-accent: #2B1BD6;
-  --accent-text: #D8FF3D;
+  --field: #0C0A12;
+  --ink: #F3EAD7;
+  --accent: #B7B4FF;
+  --accent-2: #FF7A66;
+  --on-accent: #0D0A0E;
+  --accent-text: #B7B4FF;
   --grain-blend: screen;
   --grain-opacity: 0.10;
-  --glow-a: #6A4DFF;
-  --glow-b: #1B0FA0;
-  --grain-live-blend: screen;
-  --grain-live-opacity: 0.11;
+  --glow-a: #8A5CFF;
+  --glow-b: #27D3D0;
+  --grain-live-blend: normal;
+  --grain-live-opacity: 0.16;
 }
 [data-field="sun"] {
-  --field: #FFD400;
-  --ink: #14110A;
-  --accent: #FF3B1F;
-  --accent-2: #FF3B1F;
-  --on-accent: #14110A;
-  --grain-blend: multiply;
-  --grain-opacity: 0.14;
-  --glow-a: #FFEC8A;
-  --glow-b: #F5A300;
-  --grain-live-blend: overlay;
-  --grain-live-opacity: 0.55;
+  --field: #0E0A0C;
+  --ink: #F3EAD7;
+  --accent: #FFC8A0;
+  --accent-2: #FF7A66;
+  --on-accent: #0D0A0E;
+  --accent-text: #FFC8A0;
+  --grain-blend: screen;
+  --grain-opacity: 0.10;
+  --glow-a: #FFB224;
+  --glow-b: #FF5A4A;
+  --grain-live-blend: normal;
+  --grain-live-opacity: 0.16;
 }
 [data-field="coral"] {
-  --field: #FF5A3C;
-  --ink: #120A08;
-  --accent: #FFF3C4;
-  --accent-2: #FFF3C4;
-  --on-accent: #120A08;
-  --grain-blend: multiply;
-  --grain-opacity: 0.14;
-  --glow-a: #FF8E64;
-  --glow-b: #E8452B;
-  --grain-live-blend: overlay;
-  --grain-live-opacity: 0.55;
+  --field: #0F0A0B;
+  --ink: #F3EAD7;
+  --accent: #FF8F7A;
+  --accent-2: #FF8F7A;
+  --on-accent: #0D0A0E;
+  --accent-text: #FF8F7A;
+  --grain-blend: screen;
+  --grain-opacity: 0.10;
+  --glow-a: #FF6B57;
+  --glow-b: #FF5FA8;
+  --grain-live-blend: normal;
+  --grain-live-opacity: 0.16;
 }
 [data-field="pink"] {
-  --field: #FF8FC7;
-  --ink: #1B0620;
-  --accent: #2B1BD6;
-  --accent-2: #2B1BD6;
-  --on-accent: #F4F0FF;
-  --grain-blend: multiply;
-  --grain-opacity: 0.14;
-  --glow-a: #FFC0E0;
-  --glow-b: #F26BB0;
-  --grain-live-blend: overlay;
-  --grain-live-opacity: 0.55;
+  --field: #0E0A0E;
+  --ink: #F3EAD7;
+  --accent: #FFB3DA;
+  --accent-2: #FF7A66;
+  --on-accent: #0D0A0E;
+  --accent-text: #FFB3DA;
+  --grain-blend: screen;
+  --grain-opacity: 0.10;
+  --glow-a: #FF6FB5;
+  --glow-b: #9B6BFF;
+  --grain-live-blend: normal;
+  --grain-live-opacity: 0.16;
 }
-/* F6 (provisional, the art pick may retune it). `mint` below is a deprecated alias of it. */
 [data-field="sky"] {
-  --field: #6EC6F5;
-  --ink: #0A1220;
-  --accent: #2B1BD6;
-  --accent-2: #2B1BD6;
-  --on-accent: #F4F0FF;
-  --grain-blend: multiply;
-  --grain-opacity: 0.14;
-  --glow-a: #B4E2FA;
-  --glow-b: #3FA3E0;
-  --grain-live-blend: overlay;
-  --grain-live-opacity: 0.55;
+  --field: #0B0B10;
+  --ink: #F3EAD7;
+  --accent: #A9DDFF;
+  --accent-2: #FF7A66;
+  --on-accent: #0D0A0E;
+  --accent-text: #A9DDFF;
+  --grain-blend: screen;
+  --grain-opacity: 0.10;
+  --glow-a: #2FD0D8;
+  --glow-b: #3D8BFF;
+  --grain-live-blend: normal;
+  --grain-live-opacity: 0.16;
 }
-/* Deprecated aliases (U1 step 1): no green field is reachable. Step 2 deletes these two blocks. */
+/* Deprecated aliases (U1 step 1): step 2 deletes the next two blocks. */
 [data-field="mint"] {
-  --field: #6EC6F5;
-  --ink: #0A1220;
-  --accent: #2B1BD6;
-  --accent-2: #2B1BD6;
-  --on-accent: #F4F0FF;
-  --grain-blend: multiply;
-  --grain-opacity: 0.14;
-  --glow-a: #B4E2FA;
-  --glow-b: #3FA3E0;
-  --grain-live-blend: overlay;
-  --grain-live-opacity: 0.55;
+  --field: #0B0B10;
+  --ink: #F3EAD7;
+  --accent: #A9DDFF;
+  --accent-2: #FF7A66;
+  --on-accent: #0D0A0E;
+  --accent-text: #A9DDFF;
+  --grain-blend: screen;
+  --grain-opacity: 0.10;
+  --glow-a: #2FD0D8;
+  --glow-b: #3D8BFF;
+  --grain-live-blend: normal;
+  --grain-live-opacity: 0.16;
 }
 [data-field="lime"] {
-  --field: #FFD400;
-  --ink: #14110A;
-  --accent: #FF3B1F;
-  --accent-2: #FF3B1F;
-  --on-accent: #14110A;
-  --grain-blend: multiply;
-  --grain-opacity: 0.14;
-  --glow-a: #FFEC8A;
-  --glow-b: #F5A300;
-  --grain-live-blend: overlay;
-  --grain-live-opacity: 0.55;
+  --field: #0E0A0C;
+  --ink: #F3EAD7;
+  --accent: #FFC8A0;
+  --accent-2: #FF7A66;
+  --on-accent: #0D0A0E;
+  --accent-text: #FFC8A0;
+  --grain-blend: screen;
+  --grain-opacity: 0.10;
+  --glow-a: #FFB224;
+  --glow-b: #FF5A4A;
+  --grain-live-blend: normal;
+  --grain-live-opacity: 0.16;
 }
 
 .field {

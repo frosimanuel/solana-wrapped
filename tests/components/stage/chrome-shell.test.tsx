@@ -99,11 +99,12 @@ describe("flood direction (D-042)", () => {
     expect(wipes[wipes.length - 1]?.options.dir).toBe("back");
     expect(wipes[wipes.length - 1]?.options.durationMs).toBe(SHARED.floodTotalMs);
   });
-  it("renders aria-hidden candles, 14 of them", () => {
+  it("renders an aria-hidden aura bloom and no candles (D-059)", () => {
     render(<StoryShell slides={slides} />);
     fireEvent.click(screen.getByRole("button", { name: "Slide 2 of 7: totals" }));
     expect(screen.getByTestId("backdrop").getAttribute("aria-hidden")).toBe("true");
-    expect(screen.getByTestId("flood").querySelectorAll("[data-candle]").length).toBe(14);
+    expect(screen.getByTestId("flood").querySelector('[data-testid="bloom"]')).not.toBeNull();
+    expect(screen.getByTestId("flood").querySelectorAll("[data-candle]").length).toBe(0);
   });
 });
 
@@ -186,12 +187,12 @@ describe("chrome (section 7)", () => {
   });
   it.each([
     ["intro", "white"],
-    ["totals", "moonnight"],
-    ["trades", "moonnight"],
+    ["totals", "white"],
+    ["trades", "white"],
     ["graveyard", "white"],
-    ["what-if", "moonnight"],
-    ["percentile", "moonnight"],
-    ["card", "moonnight"],
+    ["what-if", "white"],
+    ["percentile", "white"],
+    ["card", "white"],
   ] as const)("footer band on %s uses the %s logo, linked, 12 px mono, at least 14 px tall", (id, variant) => {
     render(<StoryShell slides={slides} initialIndex={ids.indexOf(id)} />);
     const band = screen.getByTestId("footer-band");

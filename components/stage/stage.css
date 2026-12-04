@@ -6,41 +6,33 @@
   overflow: hidden;
   pointer-events: none;
 }
-.sw-candle {
-  position: relative;
-  flex: 1 1 0;
-  height: 100%;
-  /* Starts below the frame, rests at --rest of the height with its wick showing, then surges to cover. */
-  transform: translateY(115%);
-  animation: sw-rise var(--sw-flood-ms, 650ms) cubic-bezier(0.65, 0, 0.35, 1) both;
-  animation-delay: calc(var(--sw-exit-ms, 280ms) + var(--sw-delay, 0ms));
-}
-.sw-candle > span {
+/* Aura bloom (D-059): the destination's glow rises from the edges and settles. transform and opacity only. The flood
+   box paints the destination's near-black base, so the old aura is covered by the bloom's own plates. */
+.sw-bloom {
   position: absolute;
-  left: 50%;
-  width: 4px;
-  margin-left: -2px;
-  height: calc(var(--sw-wick, 0.08) * 100%);
-  bottom: 100%;
-  background: inherit;
+  inset: 0;
+  transform-origin: 50% 50%;
+  animation: sw-bloom-in var(--sw-flood-ms, 650ms) cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation-delay: var(--sw-exit-ms, 280ms);
 }
-.sw-flood[data-dir="back"] .sw-candle {
-  transform: translateY(-115%);
-  animation-name: sw-drop;
+.sw-flood[data-dir="back"] .sw-bloom {
+  animation-name: sw-bloom-back;
 }
-.sw-flood[data-dir="back"] .sw-candle > span {
-  bottom: auto;
-  top: 100%;
+.sw-flood {
+  animation: sw-flood-base var(--sw-flood-ms, 650ms) ease-out both;
+  animation-delay: var(--sw-exit-ms, 280ms);
 }
-@keyframes sw-rise {
-  0% { transform: translateY(115%); }
-  60% { transform: translateY(calc((1 - var(--sw-rest, 0.7)) * 100%)); }
-  100% { transform: translateY(0); }
+@keyframes sw-flood-base {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
-@keyframes sw-drop {
-  0% { transform: translateY(-115%); }
-  60% { transform: translateY(calc((var(--sw-rest, 0.7) - 1) * 100%)); }
-  100% { transform: translateY(0); }
+@keyframes sw-bloom-in {
+  0% { transform: scale(1.35); opacity: 0.2; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes sw-bloom-back {
+  0% { transform: scale(0.8); opacity: 0.2; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 /* Hold to pause, hidden tab: the flood and the screens' CSS beats stop (WCAG 2.2.2 for the ambient layer). */
@@ -52,7 +44,7 @@
 
 /* A transition owns the frame budget: the ambient loops wait (S3 section 2.7). The flood itself is not under .sw-grain or .sw-form. */
 [data-transitioning="true"] .sw-grain,
-[data-transitioning="true"] .sw-form {
+[data-transitioning="true"] .sw-aura-plate {
   animation-play-state: paused;
 }
 
@@ -61,75 +53,104 @@
   display: none;
 }
 
-/* ---- Backdrop texture and motion (D-051, lane B9) ----
-   Grainy forms: alpha masks (public/textures/form-*.webp, grayscale) colored by the field's --glow-a / --glow-b.
-   Each loops on its own 12 to 24 s clock (drift, turn up to 10 degrees, breathe 0.94 to 1.08). transform and opacity
-   only, no blur. The composition box is the phone column, so at 1280 the forms sit behind the frame and bleed out. */
+/* ---- Backdrop aura and motion (D-059, lane U2; docs/design/aura.md) ----
+   Two plate layers per hue set (public/aura/<set>-portrait|landscape.webp: a pre-blurred iridescent glow at the
+   edges, a dark calm center) plus a boiling grain. transform and opacity only: no live blur, no hue-rotate (both are
+   baked into the plates). The follow wrapper is moved by Aura.tsx (rAF); the layers breathe, drift and crossfade. */
 .sw-backdrop::after {
   content: none; /* the Backdrop runs its own boiling grain (.sw-grain), not the static .field::after one */
 }
-.sw-forms {
+.sw-aura {
   position: absolute;
   inset: 0;
-  margin: auto;
+  pointer-events: none;
+  --sw-aura-fade: 700ms;
+}
+.sw-aura-follow {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  transition: transform 900ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.sw-aura-layer {
+  position: absolute;
+  inset: 0;
+}
+.sw-aura-layer[data-state="entering"] {
+  animation: sw-aura-in var(--sw-aura-fade) ease-out both;
+}
+.sw-aura-layer[data-state="leaving"] {
+  animation: sw-aura-out var(--sw-aura-fade) ease-in both;
+}
+.sw-aura-plate {
+  position: absolute;
+  inset: -6%;
+  display: block;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: transform;
+}
+.sw-aura-plate img {
+  display: block;
   width: 100%;
   height: 100%;
-  pointer-events: none;
-  animation: sw-swell 800ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  object-fit: cover;
+  user-select: none;
 }
-@media (min-width: 768px) {
-  .sw-forms {
-    --sw-col: min(calc(100dvh - 64px), 900px);
-    width: calc(var(--sw-col) * 9 / 16);
-    height: var(--sw-col);
-  }
+/* The second plate is the mirror of the first at half strength, drifting the other way, so the arcs shimmer. */
+.sw-aura-plate-b {
+  opacity: 0.5;
 }
-.sw-form {
-  position: absolute;
-  aspect-ratio: 1 / 1;
-  pointer-events: none;
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  transform: translate3d(0, 0, 0) rotate(var(--sw-r0, 0deg)) scale(1);
-  will-change: transform;
-  animation: sw-drift var(--sw-dur, 18s) ease-in-out var(--sw-delay, 0s) infinite alternate;
+.sw-aura-plate-b img {
+  transform: scaleX(-1);
 }
-@keyframes sw-drift {
-  0% {
-    transform: translate3d(calc(var(--sw-dx, 4%) * -1), calc(var(--sw-dy, 4%) * -1), 0) rotate(calc(var(--sw-r0, 0deg) - var(--sw-turn, 6deg))) scale(var(--sw-s0, 0.95));
-  }
-  100% {
-    transform: translate3d(var(--sw-dx, 4%), var(--sw-dy, 4%), 0) rotate(calc(var(--sw-r0, 0deg) + var(--sw-turn, 6deg))) scale(var(--sw-s1, 1.07));
-  }
+.sw-aura[data-motion="live"] .sw-aura-plate-a {
+  animation: sw-aura-breathe 9s ease-in-out infinite alternate;
 }
-@keyframes sw-swell {
-  0% { opacity: 0; transform: scale(0.88); }
-  100% { opacity: 1; transform: scale(1); }
+.sw-aura[data-motion="live"] .sw-aura-plate-b {
+  animation: sw-aura-drift 14s ease-in-out infinite alternate;
+}
+@keyframes sw-aura-breathe {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(0, 0, 0) scale(1.05); }
+}
+@keyframes sw-aura-drift {
+  0% { transform: translate3d(-2.5%, 1.5%, 0) scale(1.02); }
+  100% { transform: translate3d(2.5%, -1.5%, 0) scale(1.04); }
+}
+@keyframes sw-aura-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes sw-aura-out {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
-/* Live grain: a tileable texture on its own layer, bigger than the Backdrop by 48 px each side and clipped by its
-   overflow:hidden parent, so it can be translated (compositor only) without giving any scroller phantom scroll.
-   Six stepped offsets per 0.8 s. Under the screen and the chrome, so it never crosses the footer band. */
+/* Live grain: a tileable RGBA texture (public/aura/grain.webp) on its own layer, bigger than the Backdrop by 48 px
+   each side and clipped by its overflow:hidden parent, so it can be translated (compositor only) without phantom scroll.
+   Eleven stepped offsets per second (about 11 fps), heavy on purpose (the 2026 look), under the screen and the chrome. */
 .sw-grain {
   position: absolute;
   inset: -48px;
   pointer-events: none;
-  background-image: url("/textures/grain-soft.webp");
-  background-size: 384px 384px;
-  mix-blend-mode: var(--grain-live-blend, multiply);
-  opacity: var(--grain-live-opacity, 0.3);
+  background-image: url("/aura/grain.webp");
+  background-size: 256px 256px;
+  opacity: var(--grain-live-opacity, 0.55);
   will-change: transform;
-  animation: sw-boil 800ms steps(1, end) infinite;
+  animation: sw-boil 1000ms steps(1, end) infinite;
 }
 @keyframes sw-boil {
   0% { transform: translate3d(0, 0, 0); }
-  16.66% { transform: translate3d(-31px, 17px, 0); }
-  33.33% { transform: translate3d(22px, -37px, 0); }
-  50% { transform: translate3d(-12px, -24px, 0); }
-  66.66% { transform: translate3d(36px, 29px, 0); }
-  83.33% { transform: translate3d(-40px, -9px, 0); }
+  9.09% { transform: translate3d(-31px, 17px, 0); }
+  18.18% { transform: translate3d(22px, -37px, 0); }
+  27.27% { transform: translate3d(-12px, -24px, 0); }
+  36.36% { transform: translate3d(36px, 29px, 0); }
+  45.45% { transform: translate3d(-40px, -9px, 0); }
+  54.54% { transform: translate3d(14px, 38px, 0); }
+  63.63% { transform: translate3d(-27px, 5px, 0); }
+  72.72% { transform: translate3d(40px, -18px, 0); }
+  81.81% { transform: translate3d(-6px, -40px, 0); }
+  90.9% { transform: translate3d(29px, 24px, 0); }
 }
 /* A surface whose live grain is 0 draws nothing and runs nothing. */
 @container style(--grain-live-opacity: 0) {
@@ -139,17 +160,21 @@
   }
 }
 
-/* Reduced motion (OS or the in-app toggle): forms and grain are static. Hold to pause is the
-   `[data-paused="true"]` rule above, which already pauses every animation under the stage root. */
+/* Reduced motion (OS or the in-app toggle): a still plate, no breathing, no grain motion, no follow, no fade.
+   Hold to pause is the `[data-paused="true"]` rule above, which already pauses every animation under the stage root. */
 @media (prefers-reduced-motion: reduce) {
-  .sw-form,
-  .sw-forms,
+  .sw-aura-plate,
+  .sw-aura-layer,
+  .sw-aura-follow,
   .sw-grain {
     animation: none;
+    transition: none;
   }
 }
-[data-reduced-motion="true"] .sw-form,
-[data-reduced-motion="true"] .sw-forms,
+[data-reduced-motion="true"] .sw-aura-plate,
+[data-reduced-motion="true"] .sw-aura-layer,
+[data-reduced-motion="true"] .sw-aura-follow,
 [data-reduced-motion="true"] .sw-grain {
   animation: none;
+  transition: none;
 }

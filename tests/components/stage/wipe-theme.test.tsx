@@ -75,11 +75,11 @@ describe("StoryShell wipe themes (m7)", () => {
     expect(screen.queryByTestId("slide-body-out")).toBeNull();
   });
 
-  it("trades to the night graveyard: the outgoing paper layer keeps the paper theme", () => {
+  it("trades to the night graveyard: the outgoing layer is dark too (D-059: no paper field)", () => {
     render(<StoryShell slides={slides} initialIndex={1} />);
     fireEvent.click(screen.getByRole("button", { name: "Slide 3 of 3: graveyard" }));
     expect(screen.getByTestId("slide-body-out").textContent).toContain("share trades");
-    expect(themeOf("slide-body-out")).toBe("paper");
+    expect(themeOf("slide-body-out")).toBe("dark");
   });
 
   it("back from the night graveyard to a paper slide: the outgoing layer stays dark", () => {
@@ -88,10 +88,10 @@ describe("StoryShell wipe themes (m7)", () => {
     expect(themeOf("slide-body-out")).toBe("dark");
   });
 
-  it("two paper fields: the outgoing layer adds a paper reset only, no dark", () => {
+  it("two dark fields: the outgoing layer stays dark (D-059: there is no paper reset any more)", () => {
     render(<StoryShell slides={slides} initialIndex={0} />);
     fireEvent.click(screen.getByRole("button", { name: "Slide 2 of 3: trades" }));
-    expect(screen.getByTestId("slide-body-out").classList.contains("dark")).toBe(false);
+    expect(themeOf("slide-body-out")).toBe("dark");
   });
 });
 
