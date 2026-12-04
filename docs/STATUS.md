@@ -5,6 +5,14 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 4, ~18:00 UTC: re-pin landed, token-name regression found. Local only, nothing pushed.**
+- RP `5286fa8` re-pinned 12 test files from the re-baked fixtures (derivations in its report). The full suite after
+  it: 14 failures in 11 files. 4 are U2's in-flight work (art-budget, art-doc, type-scale, deck-shell-fix), told to U2.
+- The re-bake replaced real token names with truncated mints (FKey "Art" became `J1cn…zvMM`; truncated names FKey
+  0 → 5, 28K7 0 → 2). Lane SY fixes it in code with a regression test, re-bakes the four wallets (cap 240 calls, no
+  scout), re-pins, and applies D-060 to the nine tests whose intent the new data broke (FKey is now The Token
+  Tourist, degen shape; graveyard and Gravedigger keep coverage on derived fixtures).
+
 **Dec 4, ~17:50 UTC: D2 closed, test re-pin lane running. Local only, nothing pushed.**
 - D2's bake is checked through the meta files: 201 CoinGecko calls (thin 6, FKey 25, 28K7 34, 5FZf 136) plus 3 scout
   calls = 204 of 300. Four wallets are baked; `HfzG…` (thin) joins `BAKED_DEMO_WALLETS` and `.env.example`.

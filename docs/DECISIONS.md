@@ -966,6 +966,23 @@ readable without per-field contrast exceptions.
 **Note.** The article says the campaign team chose real photography over AI imagery. D-054 (generated with Codex)
 stands because cube asked for it; it is flagged in WAITING-ON-CUBE.
 
+## D-060 · 2026-12-04 · After a re-bake, tests about a real wallet follow its data; branch coverage moves to derived fixtures (orchestrator)
+**Decision.** When a re-bake changes a demo wallet's numbers:
+1. Expected values in tests about that wallet are re-derived from the new fixture, with the derivation shown in the
+   lane report. Assertion logic, thresholds and matchers do not change.
+2. When the new data no longer exercises a branch (FKey stopped being graveyard-heavy at 3 of 10 dead, gained a first
+   swap, gained `solYear`), the test about the real wallet asserts the new outcome, and the branch keeps its own test
+   on a derived fixture: a deep clone of the real fixture with one named mutation, or an existing synthetic fixture.
+3. A test whose name states a fact that is now false may be renamed; every rename is listed in the lane's name diff.
+4. A test must never pin a defect the re-bake introduced (the truncated token names of Dec 4). That is fixed in code
+   and re-baked, not pinned.
+
+**Why.** The Dec 4 re-bake moved FKey from The Gravedigger to The Token Tourist and broke nine tests' intent. Pinning
+the new values alone would drop coverage of the graveyard shape; bending the thresholds would fabricate a wallet type.
+
+**Rejected.** Freezing the demo wallets at their Dec 2 data (stale numbers on a live product); editing fixture JSON by
+hand (fabricated results).
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
