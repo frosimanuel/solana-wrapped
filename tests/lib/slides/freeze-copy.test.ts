@@ -150,10 +150,13 @@ describe("must-fix 10: grammar", () => {
 });
 
 describe("D-036: the deck without a percentile", () => {
-  it("has 7 slides (persona, no percentile) and no word about ranks for all three baked wallets", () => {
+  it("keeps the 7 old slides (persona, no percentile) and no word about ranks for all three baked wallets", () => {
     for (const report of [mihao, fkey, wallet28]) {
       const vm = toSlideViewModel(withHiddenPercentile(report));
-      expect(vm.slides.map((s) => s.key)).toEqual(["intro", "totals", "trades", "graveyard", "what-if", "persona", "card"]);
+      // The 7 D-023 screens without a percentile; the Wave C screens sit between them (deck-real.test.ts pins the full lists).
+      const oldScreens = ["intro", "totals", "trades", "graveyard", "what-if", "persona", "card"];
+      expect(vm.slides.map((s) => s.key).filter((k) => oldScreens.includes(k))).toEqual(oldScreens);
+      expect(vm.slides.map((s) => s.key)).not.toContain("percentile");
       const text = JSON.stringify(vm.slides);
       expect(text).not.toMatch(/\bTop \d+%|Ahead of \d+%|sampled wallets|How you compare|percentile/i);
       expect(vm.bestMoment?.text ?? "").not.toMatch(/Top \d+%|sampled/);

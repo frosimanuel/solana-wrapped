@@ -40,7 +40,10 @@ describe.each(BAKED)("baked demo report %s", (address) => {
     expect(Object.keys(report.metrics ?? {}).filter((k) => k.startsWith("percentile."))).toEqual([]);
     const keys = toSlideViewModel(report).slides.map((x) => x.key);
     expect(keys).not.toContain("percentile");
-    expect(keys).toHaveLength(7);
+    // Was 7 (the old eight without a percentile); the beats now reach the deck (docs/plans/wave-c.md 2.3):
+    // 5FZf 13, FKey 13, 28K7 14. The exact key lists are pinned in tests/lib/slides/deck-real.test.ts.
+    const deckLength: Record<string, number> = { "5FZf": 13, FKey: 13, "28K7": 14 };
+    expect(keys).toHaveLength(deckLength[address.slice(0, 4)] ?? -1);
   });
 
   // Needs `pnpm demo:rerender` after the percentile section was removed (lane 23); fails for the right reason before that.

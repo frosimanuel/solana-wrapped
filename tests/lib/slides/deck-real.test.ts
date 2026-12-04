@@ -1,0 +1,81 @@
+// The real deck for each baked wallet (docs/plans/wave-c.md 2.3, D-053 floor of 10, D-060). Pins the exact key order the
+// view model emits from the committed reports, so a beat that stops reaching the deck fails here.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { BAKED_DEMO_WALLETS } from "@/lib/report/constants";
+import { reportSchema } from "@/lib/report/types";
+import { DECK_FLOOR } from "@/lib/slides/deck-shape";
+import { toSlideViewModel, type SlideViewModel } from "@/lib/slides/view-model";
+
+function bakedModel(address: string): SlideViewModel {
+  const file = path.resolve(process.cwd(), "fixtures/report", `${address}.json`);
+  return toSlideViewModel(reportSchema.parse(JSON.parse(readFileSync(file, "utf8"))));
+}
+
+const [HEAVY, FKEY, DEGEN, THIN] = ["5FZf", "FKey", "28K7", "HfzG"].map((prefix) => {
+  const address = BAKED_DEMO_WALLETS.find((a) => a.startsWith(prefix));
+  if (address === undefined) throw new Error(`no baked wallet starts with ${prefix}`);
+  return address;
+}) as [string, string, string, string];
+
+const KEYS: Readonly<Record<string, readonly string[]>> = {
+  heavy: ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "ticker", "solyear", "trades", "graveyard", "what-if", "persona", "card"],
+  degen: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "ticker", "solyear", "trades", "graveyard", "what-if", "persona", "card"],
+  graveyard: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "ticker", "solyear", "trades", "graveyard", "doa", "what-if", "persona", "card"],
+};
+
+describe("the real deck, from the baked reports", () => {
+  it.each([
+    ["5FZf (heavy)", HEAVY, "heavy"],
+    ["FKey (degen)", FKEY, "degen"],
+    ["28K7 (graveyard)", DEGEN, "graveyard"],
+  ] as const)("%s: 13 or 14 screens in the planned order", (_name, address, shape) => {
+    const model = bakedModel(address);
+    expect(model.shape).toBe(shape);
+    expect(model.slides.map((s) => s.key)).toEqual(KEYS[shape]);
+  });
+
+  it("HfzG (holder, 10 screens) reaches the floor without padding", () => {
+    const model = bakedModel(THIN);
+    expect(model.shape).toBe("holder");
+    expect(model.slides.map((s) => s.key)).toEqual(["intro", "quiz", "totals", "day1", "rhythm", "held", "ticker", "solyear", "persona", "card"]);
+    expect(model.slides.filter((s) => s.key !== "percentile").length).toBeGreaterThanOrEqual(DECK_FLOOR);
+  });
+
+  it.each([HEAVY, DEGEN, FKEY, THIN])("%s: every emitted view has data, no key repeats, no two neighbors share a field", (address) => {
+    const model = bakedModel(address);
+    const keys = model.slides.map((s) => s.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const view of model.slides) expect(view.data, view.key).not.toBeNull();
+    expect(model.fields).toHaveLength(model.slides.length);
+    for (let i = 1; i < model.fields.length; i += 1) expect(model.fields[i], `${keys[i - 1]} to ${keys[i]}`).not.toBe(model.fields[i - 1]);
+  });
+
+  it("narr and when stay out until Phase 5", () => {
+    for (const address of BAKED_DEMO_WALLETS) {
+      const keys: string[] = bakedModel(address).slides.map((s) => s.key);
+      expect(keys).not.toContain("narr");
+      expect(keys).not.toContain("when");
+    }
+  });
+});
+
+describe("RHYTHM carries the calendar (N1)", () => {
+  it.each([HEAVY, DEGEN, FKEY, THIN])("%s: the lit days are exactly the report's active days, on the right dates", (address) => {
+    const file = path.resolve(process.cwd(), "fixtures/report", `${address}.json`);
+    const report = reportSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+    const rhythm = toSlideViewModel(report).slides.find((s) => s.key === "rhythm");
+    expect(rhythm).toBeDefined();
+    if (rhythm === undefined || rhythm.key !== "rhythm" || rhythm.data === null) throw new Error("no rhythm data");
+    const expected = report.extras?.rhythm?.activeDays ?? [];
+    expect(rhythm.data.days.length).toBe(rhythm.data.activeDays);
+    expect(rhythm.data.days).toEqual(expected);
+    for (const day of rhythm.data.days) {
+      expect(day.date >= rhythm.data.windowStart).toBe(true);
+      expect(day.date <= rhythm.data.windowEnd).toBe(true);
+    }
+    expect(rhythm.data.windowStart).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(rhythm.data.windowEnd).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});

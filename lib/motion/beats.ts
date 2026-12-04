@@ -178,6 +178,22 @@ export const BEATS = {
     lineStartMs: 120,
     actionStartMs: 440,
   },
+  /**
+   * The Wave C screens share one four-step shape (docs/plans/wave-c.md 4.2: setup, beat, reveal, settled), built on the
+   * same clock as the old screens: setup line first, the loud beat at the count hold, the reveal when a count caption
+   * lands (SHARED.captionStartMs), everything settled when the first row of detail lands. A screen whose reveal is a tap
+   * (QUIZ) uses the same table so a tap settles it before it advances.
+   */
+  story: {
+    setupStartMs: 120,
+    setupFadeMs: 200,
+    beatStartMs: COUNT_HOLD_MS,
+    beatEndMs: COUNT_DURATION_MS,
+    revealStartMs: 2140,
+    revealFadeMs: 400,
+    settledStartMs: 2540,
+    rowStepMs: 250,
+  },
 } as const;
 
 /** Slide id (as in `Deck.tsx`) to its table. Unknown ids return null. */
@@ -197,6 +213,23 @@ export function beatsFor(slideId: string): (typeof BEATS)[keyof typeof BEATS] | 
       return BEATS.percentile;
     case "card":
       return BEATS.card;
+    case "quiz":
+    case "day1":
+    case "busiest":
+    case "rhythm":
+    case "top5":
+    case "held":
+    case "ticker":
+    case "fees":
+    case "solyear":
+    case "solmoments":
+    case "longhold":
+    case "doa":
+    case "survivors":
+    case "persona":
+    case "narr":
+    case "when":
+      return BEATS.story;
     default:
       return null;
   }

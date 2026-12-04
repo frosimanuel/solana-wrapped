@@ -167,6 +167,19 @@ describe("no hero shows a number the report does not hold", () => {
         if (e.win) held.push(e.win.multiple, e.win.profitUsd);
         if (e.loss) held.push(e.loss.lossUsd);
         for (const c of e.counterfactuals) held.push(c.multiple ?? 0, c.dropPct ?? 0);
+        // Wave C heroes: each number below is a field of the report, or the percent move between two of its prices.
+        if (e.firstSwap) held.push(Number(e.firstSwap.date.slice(8, 10)));
+        if (e.busiest) held.push(e.busiest.swaps, e.busiest.volumeUsd);
+        if (e.rhythm) held.push(e.rhythm.activeDays.length);
+        if (e.fees) held.push(e.fees.failedCount, e.fees.usd);
+        if (e.holdings) held.push(e.holdings.totalValueUsd);
+        for (const t of e.topTokens ?? []) held.push(t.swaps);
+        if (e.holds) held.push(e.holds.longest.days);
+        if (e.solYear) {
+          const y = e.solYear;
+          held.push(Math.round((Math.abs(y.last.usd - y.first.usd) / y.first.usd) * 100), y.high.usd, Math.abs(y.worstDay.pct));
+        }
+        for (const d of e.graveyardDetails) held.push(d.livedDays);
       }
       const m = toSlideViewModel(report);
       const heroes: Hero[] = [];

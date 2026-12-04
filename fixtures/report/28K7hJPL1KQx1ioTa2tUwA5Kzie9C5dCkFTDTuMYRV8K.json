@@ -661,6 +661,7 @@
   },
   "punchlines": {
     "intro": [],
+    "quiz": [],
     "totals": [
       {
         "id": "fb-totals-1",
@@ -671,6 +672,11 @@
         "pool": "totals"
       }
     ],
+    "day1": [],
+    "rhythm": [],
+    "top5": [],
+    "ticker": [],
+    "solyear": [],
     "trades": [
       {
         "id": "win-quick",
@@ -691,6 +697,7 @@
         "pool": "graveyard"
       }
     ],
+    "doa": [],
     "what-if": [
       {
         "id": "cf-none",

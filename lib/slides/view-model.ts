@@ -7,9 +7,23 @@ import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, 
 import type { Provenance, Report } from "@/lib/report/types";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
 import { pickArchetype, type Archetype } from "@/lib/slides/archetype";
-import { CARD_PRIVACY_NOTE, FEES_NOT_COUNTED, HERO_TAGS, INTRO_CTA, INTRO_HOOK, INTRO_TEASERS, LOSS_AMOUNT_LABEL, PROFIT_LABELS, SETUP_LINES, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
-import { availableFrom, planDeck, type DeckShape } from "@/lib/slides/deck-shape";
+import { CARD_PRIVACY_NOTE, FEES_NOT_COUNTED, HERO_TAGS, INTRO_CTA, INTRO_HOOK, INTRO_TEASERS, LOSS_AMOUNT_LABEL, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
+import { pickShape, planDeck, quizKindFor, type DeckShape } from "@/lib/slides/deck-shape";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
+import { buildBusiest } from "@/lib/slides/beats/busiest";
+import { buildDay1 } from "@/lib/slides/beats/day1";
+import { buildDoa } from "@/lib/slides/beats/doa";
+import { buildFees } from "@/lib/slides/beats/fees";
+import { buildHeld } from "@/lib/slides/beats/held";
+import { buildLongHold } from "@/lib/slides/beats/longhold";
+import { buildQuiz, type QuizKind } from "@/lib/slides/beats/quiz";
+import { buildRhythm } from "@/lib/slides/beats/rhythm";
+import { labelIn, longDay, shortDay } from "@/lib/slides/beats/shared";
+import { buildSolMoments } from "@/lib/slides/beats/solmoments";
+import { buildSolYear } from "@/lib/slides/beats/solyear";
+import { buildSurvivors } from "@/lib/slides/beats/survivors";
+import { buildTicker } from "@/lib/slides/beats/ticker";
+import { buildTop5 } from "@/lib/slides/beats/top5";
 import { assignFields, type DeckField } from "@/lib/slides/field-order";
 import type { SlideMetrics } from "@/lib/slides/metrics";
 
@@ -334,6 +348,8 @@ export interface DayRun {
 export interface QuizData {
   /** Q1 asks about the biggest hold or sale, Q2 about the most-traded token. */
   readonly kind: "q1" | "q2";
+  /** Which question the beat built: trades count, most-traded token or busiest month. */
+  readonly topic?: "trades" | "top-token" | "busiest-month";
   readonly question: string;
   /** Three or four options, decoys from the wallet's own tokens, the same order for the same address. */
   readonly options: readonly string[];
@@ -371,6 +387,11 @@ export interface RhythmData {
   readonly months: readonly { readonly month: string; readonly swaps: number }[];
   readonly busiestMonth: string | null;
   readonly sentence: string;
+  /** One entry per real active day (ISO dates): the dot calendar lights exactly these. */
+  readonly days: readonly { readonly date: string; readonly swaps: number }[];
+  /** The calendar span as ISO dates: January 1 (or the first day of the data) to the last day of the window. */
+  readonly windowStart: string;
+  readonly windowEnd: string;
 }
 export type RhythmSlide = Common<"rhythm"> & { readonly data: RhythmData | null };
 
@@ -449,9 +470,9 @@ export interface WhenData {
 export type WhenSlide = Common<"when"> & { readonly data: WhenData | null };
 
 export interface SolMomentsData {
-  readonly worstDay: { readonly dateLabel: string; readonly pct: string };
-  readonly high: { readonly dateLabel: string; readonly usd: string };
-  readonly low: { readonly dateLabel: string; readonly usd: string };
+  readonly worstDay: { readonly dateLabel: string; readonly pct: string; readonly traded: boolean | null };
+  readonly high: { readonly dateLabel: string; readonly usd: string; readonly traded: boolean | null };
+  readonly low: { readonly dateLabel: string; readonly usd: string; readonly traded: boolean | null };
   readonly honestyLine: string;
 }
 export type SolMomentsSlide = Common<"solmoments"> & { readonly data: SolMomentsData | null };
@@ -1450,20 +1471,256 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
     data: isZeroActivity ? null : { archetype, why: personaWhy(archetype.why) },
   };
 
+  // Wave C screens (wave-c.md 2.2). Each pure beat builder returns its beat, or null when the screen must stay out; a null
+  // beat means the key is simply absent from `built` (never padded). NARR and WHEN are Phase 5 and have no builder.
+  const gDead = graveyard ? graveyard.tokens.map((t) => ({ mint: t.mint, symbol: t.symbol, deathDate: t.deathDate })) : null;
+  const gInput = { dead: gDead, checkedCount: tokenCount === null ? null : Math.min(tokenCount, GRAVEYARD_TOKEN_CAP), extras };
+  const solEntryList: readonly DrawerEntry[] = [{ source: "coingecko", endpoint: "coins/solana/market_chart/range", method: SOL_PROVENANCE_LINE, window: entryWindow }, ...baseEntries];
+  const hasWallet = extras !== undefined && !isZeroActivity;
+  function tok(symbol: string, mint?: string): TokenView {
+    return mint === undefined ? { symbol } : { symbol, mint };
+  }
+  function fixedHero(text: string, tag: string): Hero {
+    return makeHero(text, null, { kind: "fixed" }, tag);
+  }
+  function monthName(month: string): string {
+    return longDay(`${month}-01`).split(" ")[0] ?? month;
+  }
+  const wave: SlideView[] = [];
+
+  const shapeForQuiz = pickShape({
+    tradeCount,
+    activeDays: extras?.totals.activeDays ?? null,
+    tokenCount,
+    deadCount: graveyard ? deadTokens.length : null,
+    checkedCount: gInput.checkedCount,
+    unrealizedShare: extras?.pnlUnrealizedShare ?? null,
+    hasRealizedWin: w?.realized === true,
+  });
+  const quizOrder: readonly QuizKind[] = quizKindFor(shapeForQuiz) === "q2" ? ["top-token", "trades", "busiest-month"] : ["trades", "busiest-month", "top-token"];
+  const quizBeat = hasWallet ? buildQuiz({ address: report.address, tradeCount, extras }, quizOrder) : null;
+  if (quizBeat !== null) {
+    wave.push({
+      ...common("quiz", baseEntries, true),
+      setup: quizBeat.setup,
+      data: {
+        kind: quizBeat.kind === "top-token" ? "q2" : "q1",
+        topic: quizBeat.kind,
+        question: quizBeat.question,
+        options: quizBeat.chips.map((c) => c.label),
+        correctIndex: quizBeat.answerIndex,
+        answer: quizBeat.answerLabel,
+        rightLine: quizBeat.rightLine,
+        wrongLine: quizBeat.wrongLine,
+      },
+    });
+  }
+
+  const day1Beat = hasWallet ? buildDay1(extras) : null;
+  if (day1Beat !== null) {
+    wave.push({
+      ...common("day1", baseEntries, true),
+      setup: day1Beat.setup,
+      hero: fixedHero(day1Beat.hero, HERO_TAGS.day1),
+      data: { dateLabel: day1Beat.date, token: tok(day1Beat.token), sentence: day1Beat.sentence, windowStartsLate: day1Beat.window !== null },
+    });
+  }
+
+  const busiestBeat = hasWallet ? buildBusiest(extras) : null;
+  if (busiestBeat !== null) {
+    wave.push({
+      ...common("busiest", pricedEntries, true),
+      setup: busiestBeat.setup,
+      hero: makeHero(formatCount(busiestBeat.swaps), busiestBeat.swaps, { kind: "count" }, HERO_TAGS.busiest, busiestBeat.swaps === 1 ? "trade" : "trades"),
+      data: {
+        dateLabel: busiestBeat.date,
+        swaps: busiestBeat.swaps,
+        hourLabel: busiestBeat.hourLabel,
+        token: busiestBeat.topToken === null ? null : tok(busiestBeat.topToken),
+        sentence: busiestBeat.sentence,
+      },
+    });
+  }
+
+  const rhythmBeat = hasWallet ? buildRhythm(extras) : null;
+  const rhythmExtras = extras?.rhythm;
+  if (rhythmBeat !== null && rhythmExtras !== undefined) {
+    const topMonth = [...rhythmExtras.monthly].sort((a, b) => b.swaps - a.swaps)[0];
+    wave.push({
+      ...common("rhythm", baseEntries, true),
+      setup: rhythmBeat.setup,
+      hero: makeHero(formatCount(rhythmBeat.dots.length), rhythmBeat.dots.length, { kind: "count" }, HERO_TAGS.rhythm, "days"),
+      data: {
+        activeDays: rhythmBeat.dots.length,
+        streak: rhythmExtras.longestStreak ?? null,
+        longestBreak: rhythmExtras.longestBreak ?? null,
+        months: rhythmExtras.monthly,
+        busiestMonth: topMonth === undefined ? null : monthName(topMonth.month),
+        sentence: rhythmBeat.sentence,
+        days: rhythmBeat.dots,
+        windowStart: extras?.coverage.windowStart ?? `${endIso.slice(0, 4)}-01-01`,
+        windowEnd: endIso.slice(0, 10),
+      },
+    });
+  }
+
+  const top5Beat = hasWallet ? buildTop5(extras) : null;
+  if (top5Beat !== null) {
+    const top5Cut = top5Beat.window !== null || top5Beat.pricedNote !== null;
+    wave.push({
+      ...common("top5", pricedEntries, true),
+      setup: top5Beat.setup,
+      hero: fixedHero(top5Beat.hero, HERO_TAGS.top5),
+      data: {
+        rows: top5Beat.rows.map((r) => ({ rank: r.rank, token: tok(r.label), swaps: r.swaps, volume: r.volumeUsd === undefined ? null : formatMoney(r.volumeUsd) })),
+        basis: top5Cut ? "Top five we could see" : "Top five",
+      },
+    });
+  }
+
+  const heldBeat = hasWallet ? buildHeld(extras) : null;
+  const holdings = extras?.holdings;
+  if (heldBeat !== null && holdings !== undefined) {
+    wave.push({
+      ...common("held", pricedEntries, true),
+      setup: heldBeat.setup,
+      hero: fixedHero(heldBeat.hero, HERO_TAGS.held),
+      data: {
+        rows: heldBeat.rows.map((r) => ({ token: tok(r.label), value: formatMoney(r.valueUsd) })),
+        total: formatMoney(holdings.totalValueUsd),
+        count: holdings.count,
+        truncated: heldBeat.truncated,
+        basis: heldBeat.truncated ? "Top five we could see" : "Your top holdings",
+      },
+    });
+  }
+
+  const tickerBeat = hasWallet ? buildTicker(extras) : null;
+  if (tickerBeat !== null) {
+    wave.push({ ...common("ticker", baseEntries, true), setup: tickerBeat.setup, data: { facts: tickerBeat.facts } });
+  }
+
+  const feesBeat = hasWallet ? buildFees(extras) : null;
+  const feesExtras = extras?.fees;
+  if (feesBeat !== null && feesExtras !== undefined) {
+    const hasFailedTries = feesExtras.failedCount > 0;
+    const feesHero = hasFailedTries
+      ? makeHero(formatCount(feesExtras.failedCount), feesExtras.failedCount, { kind: "count" }, HERO_TAGS.feesFailed)
+      : makeHero(formatMoney(feesExtras.usd), feesExtras.usd, { kind: "money" }, HERO_TAGS.feesPaid);
+    wave.push({
+      ...common("fees", pricedEntries, true),
+      setup: feesBeat.setup,
+      hero: feesHero,
+      data: { paid: feesExtras.usd > 0 ? formatMoney(feesExtras.usd) : FEES_NOT_COUNTED, failedCount: feesExtras.failedCount, sentence: feesBeat.sentence },
+    });
+  }
+
+  const solYearBeat = hasWallet ? buildSolYear(extras) : null;
+  const solYearExtras = extras?.solYear;
+  if (solYearBeat !== null && solYearBeat.line !== null && solYearExtras !== undefined) {
+    const isUp = solYearExtras.last.usd > solYearExtras.first.usd;
+    const movePct = Math.round((Math.abs(solYearExtras.last.usd - solYearExtras.first.usd) / solYearExtras.first.usd) * 100);
+    let changeLine = "SOL barely moved";
+    if (solYearBeat.hero !== "FLAT" && isUp) changeLine = `SOL rose ${movePct}%`;
+    else if (solYearBeat.hero !== "FLAT") changeLine = `SOL fell ${movePct}%`;
+    wave.push({
+      ...common("solyear", solEntryList, true),
+      setup: solYearBeat.setup,
+      hero: fixedHero(solYearBeat.hero, HERO_TAGS.solyear),
+      data: {
+        from: `${formatMoney(solYearExtras.first.usd)} on ${shortDay(solYearExtras.first.date)}`,
+        to: `${formatMoney(solYearExtras.last.usd)} on ${shortDay(solYearExtras.last.date)}`,
+        changeLine,
+        isUp,
+        high: `${formatMoney(solYearExtras.high.usd)} on ${shortDay(solYearExtras.high.date)}`,
+        low: `${formatMoney(solYearExtras.low.usd)} on ${shortDay(solYearExtras.low.date)}`,
+        points: solYearBeat.line.points,
+        honestyLine: SOL_NOT_YOURS,
+        comparison: solYearBeat.comparison === null ? null : sol,
+      },
+    });
+  }
+
+  const solMomentsBeat = hasWallet ? buildSolMoments(extras) : null;
+  if (solMomentsBeat !== null && solYearExtras !== undefined) {
+    const tradedOf = (kind: "high" | "low" | "worst"): boolean | null => solMomentsBeat.moments.find((m) => m.kind === kind)?.traded ?? null;
+    const hasWorst = solMomentsBeat.moments.some((m) => m.kind === "worst");
+    const heroTag = hasWorst ? HERO_TAGS.solmomentsWorst : HERO_TAGS.solmomentsHigh;
+    wave.push({
+      ...common("solmoments", solEntryList, true),
+      setup: solMomentsBeat.setup,
+      hero: fixedHero(solMomentsBeat.hero, heroTag),
+      data: {
+        worstDay: { dateLabel: longDay(solYearExtras.worstDay.date), pct: `${Math.round(solYearExtras.worstDay.pct)}%`, traded: tradedOf("worst") },
+        high: { dateLabel: longDay(solYearExtras.high.date), usd: formatMoney(solYearExtras.high.usd), traded: tradedOf("high") },
+        low: { dateLabel: longDay(solYearExtras.low.date), usd: formatMoney(solYearExtras.low.usd), traded: tradedOf("low") },
+        honestyLine: SOL_NOT_YOURS,
+      },
+    });
+  }
+
+  const longHoldBeat = hasWallet ? buildLongHold(extras) : null;
+  const longest = extras?.holds?.longest;
+  if (longHoldBeat !== null && longest !== undefined && extras !== undefined) {
+    wave.push({
+      ...common("longhold", baseEntries, true),
+      setup: longHoldBeat.setup,
+      hero: fixedHero(longHoldBeat.hero, HERO_TAGS.longhold),
+      data: {
+        token: tok(labelIn(extras, longest.token), longest.token.mint),
+        days: longest.days,
+        from: longest.from,
+        to: longest.to,
+        medianDays: extras.holds?.medianDays ?? null,
+        sentence: longHoldBeat.sentence,
+      },
+    });
+  }
+
+  const doaBeat = hasWallet ? buildDoa(gInput) : null;
+  if (doaBeat !== null && extras !== undefined) {
+    const lived = extras.graveyardDetails.flatMap((d) => {
+      const t = deadTokens.find((dead) => dead.mint === d.mint);
+      return t === undefined ? [] : [{ token: t, days: d.livedDays }];
+    });
+    const shortest = lived.reduce((best, row) => (row.days < best.days ? row : best), lived[0] ?? { token: deadTokens[0], days: 0 });
+    const shortestToken = shortest.token;
+    if (shortestToken !== undefined) {
+      wave.push({
+        ...common("doa", baseEntries, true),
+        setup: doaBeat.setup,
+        hero: fixedHero(doaBeat.hero, HERO_TAGS.doa),
+        data: {
+          token: tok(truncateDisplay(displayTicker(shortestToken.symbol), TOKEN_CHIP_MAX), shortestToken.mint),
+          lived: shortest.days === 0 ? "less than a day" : formatDuration(shortest.days),
+          sentence: doaBeat.context === null ? doaBeat.sentence : `${doaBeat.sentence} ${doaBeat.context}`,
+        },
+      });
+    }
+  }
+
+  const survivorsBeat = hasWallet ? buildSurvivors(gInput) : null;
+  if (survivorsBeat !== null && extras !== undefined) {
+    wave.push({
+      ...common("survivors", baseEntries, true),
+      setup: survivorsBeat.setup,
+      hero: fixedHero(survivorsBeat.hero, HERO_TAGS.survivors),
+      data: {
+        tokens: (extras.topTokens ?? []).map((t) => tok(labelIn(extras, t.token), t.token.mint)),
+        count: gInput.checkedCount ?? 0,
+        sentence: survivorsBeat.sentence,
+      },
+    });
+  }
+
   // Deck assembly (wave-c.md 2.1 to 2.3). Every screen that has a builder is built above; one without a builder is
   // simply absent from `built`, so the selector treats its slot as having no data and skips it.
   const built = new Map<SlideKey, SlideView>();
-  const builtViews: readonly SlideView[] = [intro, totalsSlide, trades, graveyardSlide, whatIf, percentileSlide, persona, card];
+  const builtViews: readonly SlideView[] = [intro, totalsSlide, trades, graveyardSlide, whatIf, percentileSlide, persona, card, ...wave];
   for (const view of builtViews) built.set(view.key, view);
-  const hasBestOrWorst = trades.data !== null;
   const available = new Set<SlideKey>();
   for (const view of builtViews) {
     if (view.data !== null) available.add(view.key);
-  }
-  if (extras !== undefined && !isZeroActivity) {
-    for (const key of availableFrom(extras, { tradeCount, hasBestOrWorst, deadCount: graveyard ? deadTokens.length : null, hasPercentile: percentileSlide.data !== null, hasCounterfactual: whatIf.data !== null })) {
-      if (built.has(key)) available.add(key);
-    }
   }
   const plan = planDeck({
     tradeCount,

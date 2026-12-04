@@ -546,6 +546,7 @@
   },
   "punchlines": {
     "intro": [],
+    "quiz": [],
     "totals": [
       {
         "id": "fb-totals-4",
@@ -556,6 +557,11 @@
         "pool": "totals"
       }
     ],
+    "day1": [],
+    "rhythm": [],
+    "top5": [],
+    "ticker": [],
+    "solyear": [],
     "trades": [
       {
         "id": "loss-small",

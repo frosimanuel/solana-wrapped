@@ -201,9 +201,9 @@ describe("neighbor fields (section 2, invariant 10)", () => {
     ["28K7", wallet28Json],
     ["5FZf", mihaoJson],
     ["FKey", fkeyJson],
-  ])("the real deck for %s opens with intro then totals and ends with the card", (_name, json) => {
+  ])("the real deck for %s opens with intro, quiz, totals and ends with the card", (_name, json) => {
     const keys = toSlideViewModel(reportSchema.parse(json)).slides.map((s) => s.key);
-    expect(keys.slice(0, 2)).toEqual(["intro", "totals"]);
+    expect(keys.slice(0, 3)).toEqual(["intro", "quiz", "totals"]);
     expect(keys[keys.length - 1]).toBe("card");
   });
 });

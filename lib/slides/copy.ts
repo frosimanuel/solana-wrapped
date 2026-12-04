@@ -447,7 +447,23 @@ export const HERO_TAGS = {
   graveyard: "stopped trading",
   whatIfMissed: "it climbed after you sold",
   whatIfDodged: "it fell after you sold",
+  day1: "your first trade of the year",
+  busiest: "your busiest day",
+  rhythm: "active days",
+  top5: "your most-traded token",
+  held: "still in your wallet",
+  feesFailed: "failed attempts",
+  feesPaid: "paid in network fees",
+  solyear: "SOL's move, not your chart",
+  solmomentsHigh: "SOL's high, not your chart",
+  solmomentsWorst: "SOL's worst day, not your chart",
+  longhold: "your longest hold",
+  doa: "the shortest life",
+  survivors: "still trading",
 } as const;
+
+/** The honesty line on the SOL market screens. */
+export const SOL_NOT_YOURS = "This is SOL's price, not your chart.";
 
 /** Shown in the receipt when the fee total is not known. Never $0. */
 export const FEES_NOT_COUNTED = "not counted";

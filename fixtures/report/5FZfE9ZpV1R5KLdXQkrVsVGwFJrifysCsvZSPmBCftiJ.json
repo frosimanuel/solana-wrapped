@@ -1475,6 +1475,7 @@
   },
   "punchlines": {
     "intro": [],
+    "quiz": [],
     "totals": [
       {
         "id": "totals-busiest-day",
@@ -1485,6 +1486,11 @@
         "pool": "totals"
       }
     ],
+    "busiest": [],
+    "rhythm": [],
+    "top5": [],
+    "ticker": [],
+    "solyear": [],
     "trades": [
       {
         "id": "win-big-usd",
