@@ -1,0 +1,135 @@
+/**
+ * Shared helpers for the Wave C beat builders (docs/plans/wave-c.md 4.2, copy from docs/design/story-arc.md section 3).
+ * Pure. Every builder returns its beat, or null when it must be skipped; nothing is padded or zeroed.
+ */
+import { formatDate, formatDateShort, formatMoney, truncateDisplay } from "@/lib/content/format";
+import type { ReportExtras, TokenRef } from "@/lib/report/extras-schema";
+
+/** The report year. The view model keeps its own copy (not exported); both are the product's one year. */
+export const BEAT_YEAR = 2026;
+/** Longest token name a hero may carry (same cap as a token chip). Re-check against U1's type scale (/dev/type). */
+export const HERO_MAX_CHARS = 12;
+/** Under this many swaps a day did not "stand out" (same line as the view model). */
+export const BUSIEST_MIN_SWAPS = 3;
+/** The graveyard judges at most this many tokens (lib/report/graveyard/constants.ts GRAVEYARD_TOKEN_CAP). */
+export const GRAVEYARD_CAP = 25;
+
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five"] as const;
+
+export function numberWord(n: number): string {
+  return NUMBER_WORDS[n] ?? String(n);
+}
+
+export function plural(n: number, one: string, many: string): string {
+  return n === 1 ? `1 ${one}` : `${n} ${many}`;
+}
+
+/** "November 1". The year is added only when it differs from the report year. */
+export function longDay(iso: string): string {
+  return formatDate(iso, BEAT_YEAR);
+}
+
+/** "Nov 1". */
+export function shortDay(iso: string): string {
+  return formatDateShort(iso, BEAT_YEAR);
+}
+
+/** Whole UTC days from `from` to `to`. */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+}
+
+/** Hours are UTC only (D-049): never the wallet's local time. */
+export function utcHour(hour: number): string {
+  return `${String(hour).padStart(2, "0")}:00 UTC`;
+}
+
+/** Named window when the history cap cut the data, else null. */
+export function windowNote(extras: ReportExtras): string | null {
+  const end = extras.coverage.truncatedAt;
+  if (end === undefined) return null;
+  return `January 1 to ${longDay(end)}`;
+}
+
+/** FNV-1a, 32 bit. Stable across runs and machines. */
+export function hash32(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+
+/**
+ * Display names for a list of tokens. Two different mints with one symbol (28K7 holds two TARD) get the first four
+ * characters of the mint added, the same rule the graveyard uses. The result is at most HERO_MAX_CHARS long.
+ */
+export function labelTokens(tokens: readonly TokenRef[]): string[] {
+  const mintsBySymbol = new Map<string, Set<string>>();
+  for (const t of tokens) {
+    const set = mintsBySymbol.get(t.symbol) ?? new Set<string>();
+    set.add(t.mint ?? "");
+    mintsBySymbol.set(t.symbol, set);
+  }
+  return tokens.map((t) => {
+    const isDuplicate = (mintsBySymbol.get(t.symbol)?.size ?? 0) > 1 && t.mint !== undefined;
+    if (isDuplicate) return `${truncateDisplay(t.symbol, HERO_MAX_CHARS - 5)} ${(t.mint ?? "").slice(0, 4)}`;
+    return truncateDisplay(t.symbol, HERO_MAX_CHARS);
+  });
+}
+
+/** Every token the extras name, one entry per mint (or per symbol when a mint is missing). */
+export function tokenPool(extras: ReportExtras): TokenRef[] {
+  const all: (TokenRef | undefined)[] = [
+    extras.totals.topToken,
+    extras.firstSwap?.token,
+    extras.lastSwap?.token,
+    extras.win?.token,
+    extras.loss?.token,
+    extras.holds?.longest.token,
+    extras.moves?.biggestBuy?.token,
+    extras.moves?.biggestSale?.token,
+    ...(extras.topTokens ?? []).map((t) => t.token),
+    ...(extras.holdings?.top ?? []).map((t) => t.token),
+  ];
+  const seen = new Set<string>();
+  const out: TokenRef[] = [];
+  for (const t of all) {
+    if (t === undefined) continue;
+    const key = t.mint ?? `symbol:${t.symbol}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(t);
+  }
+  return out;
+}
+
+/** The label of one token, disambiguated against every other token the extras name. */
+export function labelIn(extras: ReportExtras, token: TokenRef): string {
+  const pool = tokenPool(extras);
+  const inPool = pool.some((t) => t.mint === token.mint && t.symbol === token.symbol);
+  const list = inPool ? pool : [...pool, token];
+  const index = list.findIndex((t) => t.mint === token.mint && t.symbol === token.symbol);
+  return labelTokens(list)[index] ?? token.symbol;
+}
+
+/** "+$157" or "-$111"; under a dollar either way is "about flat" (a sign on noise would be an invented direction). */
+export function signedMoney(value: number): string {
+  if (Math.abs(value) < 1) return "about flat";
+  const sign = value > 0 ? "+" : "-";
+  return `${sign}${formatMoney(Math.abs(value))}`;
+}
+
+/** "A", "A and B", "A, B and 3 more". Names are already display labels. */
+export function nameList(names: readonly string[]): string {
+  if (names.length <= 1) return names.join("");
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names[0]}, ${names[1]} and ${names.length - 2} more`;
+}
+
+/** The window note for extras that may be absent. */
+export function windowOf(extras: ReportExtras | undefined): string | null {
+  if (extras === undefined) return null;
+  return windowNote(extras);
+}

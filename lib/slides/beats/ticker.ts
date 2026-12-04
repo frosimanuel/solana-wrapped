@@ -1,0 +1,35 @@
+/** TICKER: the small print as short facts. Each fact is computed or left out; fewer than two skips the beat. */
+import { formatMoney } from "@/lib/content/format";
+import type { ReportExtras } from "@/lib/report/extras-schema";
+import { BUSIEST_MIN_SWAPS, plural, windowNote } from "./shared";
+
+export interface TickerBeat {
+  readonly setup: string;
+  readonly facts: readonly string[];
+  readonly window: string | null;
+}
+
+const MAX_FACTS = 5;
+
+export function buildTicker(extras: ReportExtras | undefined): TickerBeat | null {
+  if (extras === undefined) return null;
+  const facts: string[] = [];
+
+  const fees = extras.fees;
+  if (fees !== undefined && fees.usd > 0) facts.push(`${formatMoney(fees.usd)} in network fees.`);
+  if (fees !== undefined && fees.failedCount > 0) facts.push(`${plural(fees.failedCount, "failed attempt", "failed attempts")}.`);
+
+  const airdrops = extras.airdrops;
+  if (airdrops !== undefined && airdrops.count > 0) {
+    const noun = airdrops.count === 1 ? "free token landed" : "free tokens landed";
+    // A $0 value is never shown: free tokens are only valued when a price exists.
+    const worth = airdrops.valueUsd > 0 ? `, worth about ${formatMoney(airdrops.valueUsd)}` : "";
+    facts.push(`${airdrops.count} ${noun} in your wallet${worth}.`);
+  }
+
+  const busiest = extras.busiest;
+  if (busiest !== undefined && busiest.swaps >= BUSIEST_MIN_SWAPS) facts.push(`${busiest.swaps} trades in one day.`);
+
+  if (facts.length < 2) return null;
+  return { setup: "And the small print.", facts: facts.slice(0, MAX_FACTS), window: windowNote(extras) };
+}

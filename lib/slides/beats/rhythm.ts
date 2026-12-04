@@ -1,0 +1,45 @@
+/** RHYTHM: active days over a calendar of real days (docs/design/story-arc.md 3.5). Pure; null means skip. */
+import { formatDuration, formatMoney } from "@/lib/content/format";
+import type { ReportExtras } from "@/lib/report/extras-schema";
+import { BUSIEST_MIN_SWAPS, longDay, utcHour, windowNote } from "./shared";
+
+export interface RhythmBeat {
+  readonly setup: string;
+  /** The count of active days, as text. */
+  readonly hero: string;
+  readonly sentence: string;
+  /** One dot per real active day: the dot strip is exactly this list. */
+  readonly dots: readonly { readonly date: string; readonly swaps: number }[];
+  readonly streakLine: string | null;
+  readonly breakLine: string | null;
+  readonly window: string | null;
+}
+
+export function buildRhythm(extras: ReportExtras | undefined): RhythmBeat | null {
+  const rhythm = extras?.rhythm;
+  if (extras === undefined || rhythm === undefined) return null;
+  const dots = rhythm.activeDays;
+  if (dots.length < 2) return null;
+
+  let sentence = `${dots.length} active days.`;
+  const busiest = extras.busiest;
+  if (busiest !== undefined && busiest.swaps >= BUSIEST_MIN_SWAPS) {
+    const moved = busiest.volumeUsd > 0 ? `, about ${formatMoney(busiest.volumeUsd)} moved` : "";
+    sentence += ` Your busiest was ${longDay(busiest.date)}: ${busiest.swaps} trades${moved}, at its peak around ${utcHour(busiest.busiestHourUtc)}.`;
+  } else {
+    const top = dots.reduce((best, d) => (d.swaps > best.swaps ? d : best), dots[0] ?? { date: "", swaps: 0 });
+    sentence += ` Your busiest was ${longDay(top.date)}: ${top.swaps} trades.`;
+  }
+
+  const streak = rhythm.longestStreak;
+  const quiet = rhythm.longestBreak;
+  return {
+    setup: "Here is when you showed up.",
+    hero: String(dots.length),
+    sentence,
+    dots,
+    streakLine: streak !== undefined && streak.days >= 2 ? `Longest streak: ${formatDuration(streak.days)} in a row, ${longDay(streak.from)} to ${longDay(streak.to)}.` : null,
+    breakLine: quiet === undefined ? null : `Longest quiet stretch: ${formatDuration(quiet.days)}, ${longDay(quiet.from)} to ${longDay(quiet.to)}.`,
+    window: windowNote(extras),
+  };
+}
