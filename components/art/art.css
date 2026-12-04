@@ -1,0 +1,18 @@
+/* ArtLayer (A1). Decorative raster; never takes pointer events so taps still advance the story. */
+.art-layer {
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.art-layer-hero {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.art-layer-piece {
+  max-width: none;
+  height: auto;
+}
