@@ -19,15 +19,22 @@ Standard, zod and vitest. Deployed on Vercel. The cache is Upstash Redis in prod
 
 ## The deck
 
-The three baked wallets get **six slides**. A slide with no data is skipped, so a thin wallet gets fewer.
-Spec: `docs/design/screens.md`.
+The deck has seven screens at most today, and a screen with no data is skipped, so a thin wallet sees fewer. Counted
+from the real view-model (`lib/slides/view-model.ts`) on the four baked wallets: mihao, FKey and 28K7 get **7**, and
+the thin wallet HfzG (11 trades, one token) gets **4** (your year, in numbers, your type, your card). A wallet with
+no trades at all gets 3. Spec: `docs/design/screens.md`.
 
 1. **Your year.** The hook. When a wallet has a missed sale, this slide leads with it.
 2. **In numbers.** The trade count as the big figure, with the days you traded, then tokens, volume and your top token, your busiest day, and a note on how far the history reaches and how many tokens were priced.
 3. **Best and toughest trade.** The best and the worst trade, each dated.
 4. **The graveyard.** Tokens that stopped trading, with the last day each had real volume.
 5. **What if.** A sale followed by a later climb or fall (missed or dodged), or your result against holding SOL.
-6. **Your card.** The closing line and the share image.
+6. **Your type.** The kind of trader the year makes you, chosen by simple rules that the slide names.
+7. **Your card.** The closing line and the share image.
+
+HfzG skips the best and toughest trade, the graveyard and the what-if slide for lack of data. The slide selector
+(`lib/slides/deck-shape.ts`) has more screen keys (a daily rhythm, top tokens, fees and others) that can pad a deck up
+to 10, but they are not built yet, so no wallet sees them today.
 
 A seventh slide, "How you compare", ranks a wallet against a sample of other wallets. It is **hidden** right now, so
 no rank appears anywhere in the app. See "Percentile method" below for why.
@@ -68,18 +75,20 @@ is gitignored):
 | `START_LIMIT_PER_HOUR`, `STEP_LIMIT_PER_HOUR` | Optional | Per-IP limits (defaults 10 and 120). |
 | `DAILY_COINGECKO_CALL_BUDGET`, `JUDGING_WEEK_RESERVE` | Optional | CoinGecko daily breaker (defaults 5000 and 1000). |
 | `DAILY_HELIUS_CALL_BUDGET` | Optional | Helius daily breaker (default 2000). |
-| `DEMO_WALLETS` | Optional | Comma-separated addresses served from baked reports. Unset means the three baked wallets below; set but empty means none; a value replaces the list. |
+| `DEMO_WALLETS` | Optional | Comma-separated addresses served from baked reports. Unset means the four baked wallets below; set but empty means none; a value replaces the list. |
 | `SMOKE_ADDRESS`, `SMOKE_LIVE` | Only for `pnpm smoke` | See "How to test". |
 
-**Try it with no key.** Three real wallets are baked into `fixtures/report/` and open without any provider call.
-With `DEMO_WALLETS` unset (the default) or copied from `.env.example`, run `pnpm dev` and open:
+**Try it with no key.** Four real wallets are baked into `fixtures/report/` and open without any provider call.
+With `DEMO_WALLETS` unset (the default) or copied from `.env.example`, run `pnpm dev`. The landing shows them as four
+sample chips, and each also opens by path:
 
 - `http://localhost:3000/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ` (mihao, the lead example: a missed sale)
 - `http://localhost:3000/w/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND`
 - `http://localhost:3000/w/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K` (the better graveyard)
+- `http://localhost:3000/w/HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS` (HfzG, a thin wallet: 11 trades, one token, a short deck)
 
-The same paths work on the live app. All three were produced by the real pipeline (live CoinGecko and Helius) on
-2026-12-02. Each wallet's `fixtures/report/<address>.meta.json` records its calls. Setting `DEMO_WALLETS` to an
+The same paths work on the live app. All four were produced by the real pipeline (live CoinGecko and Helius) and
+re-baked on 2026-12-04 (`bakedAt` in each meta file). Each wallet's `fixtures/report/<address>.meta.json` records its calls. Setting `DEMO_WALLETS` to an
 empty value turns the baked list off; those wallets are then treated like any other address and fail without keys.
 
 **Any other address** needs both keys. A missing key is answered with its own message before any job starts. A
@@ -94,7 +103,7 @@ included at 10 credits per request. Source: https://www.helius.dev/docs/billing/
 2026-12-01. Whether `getTransactionsForAddress` and `POST /v1/parsed-events/transactions` run on the Free plan:
 **not confirmed.** The docs page for `getTransactionsForAddress` (https://www.helius.dev/docs/rpc/gettransactionsforaddress)
 states its credit cost (10 credits per 100 full transactions) but names no plans. If a Free key is refused on that
-method, use the three baked wallets above. We have not yet run a full report on a Free key.
+method, use the four baked wallets above. We have not yet run a full report on a Free key.
 
 ## How CoinGecko API is used
 
@@ -113,8 +122,8 @@ fetch wrapper that counts calls (`lib/clients/fetch-with-budget.ts`).
 
 The mint-to-coin-id lookup is `meta.base.coingecko_coin_id` on the OHLCV response.
 
-**Calls per report.** The three baked reports cost 133 CoinGecko calls (mihao, 5,000 transactions, 60 tokens
-priced), 32 (28K) and 17 (FKey), alongside 51, 17 and 16 Helius calls. Source: `calls` in
+**Calls per report.** The four baked reports cost 136 CoinGecko calls (mihao, 5,000 transactions), 34 (28K7), 25
+(FKey) and 6 (HfzG), alongside 52, 18, 17 and 16 Helius calls. Source: `calls` in
 `fixtures/report/*.meta.json`. Cost grows with the number of distinct tokens, and the app prices the top 60 by
 value; a report that hits that limit says so on its slides.
 
@@ -164,6 +173,15 @@ new wallet). All the swaps on both wallets are pump.fun swaps (the bonding curve
 pump.fun coverage only; other venues are not in the sample. So Helius builds the trade list and CoinGecko prices
 everything. The probe numbers, and a ranked list of 11 requests that would let CoinGecko alone do the job, are in
 [docs/research/why-both.md](docs/research/why-both.md).
+
+## Optional: offline motion assets
+
+Some screens can show a short looping clip of an iridescent object (`components/motion/MotionObject.tsx`). The clips
+are made ahead of time by an offline script, never at runtime: `pnpm motion:pilot` runs a dry run that lists every
+call and the estimate and spends nothing, and adding `--run` makes real calls. A real run needs `GEMINI_API_KEY` from
+a Google project with billing on (named in `.env.example`, set it in your shell or `.env`, never commit it). The app
+runs fully without it: a screen with no generated clip shows only its background art. Prices, models, the green-colour
+check and the manifest are in `scripts/motion/README.md`.
 
 ## Percentile method
 
@@ -225,13 +243,17 @@ never use.
 
 Checks against production, which start no live job and spend no credits:
 - `pnpm smoke:prod` smoke-tests the deployed app.
-- `pnpm check:prod-honesty` (`scripts/check-prod-honesty.sh`) checks the three baked wallets on production: no
+- `pnpm check:prod-honesty` (`scripts/check-prod-honesty.sh`) checks the baked wallets on production: no
   synthetic demo, no placeholder percentile, retention copy present.
 
 Commands that call the real providers and spend credits (both keys needed):
 - `SMOKE_LIVE=1 SMOKE_ADDRESS=<address> pnpm smoke`: a live smoke test. It skips without `SMOKE_LIVE=1`.
 - `pnpm compare:coverage <wallet...>` regenerates the CoinGecko-versus-Helius table. Re-runs read a local cache.
-- `pnpm demo:bake` re-bakes the three baked wallets through the real pipeline.
+- `pnpm demo:bake` re-bakes the four baked wallets through the real pipeline.
+- `pnpm name:fixtures` fills in the real token names for every mint in the baked reports through Helius `getAssetBatch`.
+
+No credits: `pnpm demo:rerender` re-renders the baked punchline text offline with zero provider calls. Use it after a
+copy or rounding change instead of a re-bake.
 
 ## Limits
 
