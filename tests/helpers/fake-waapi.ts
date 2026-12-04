@@ -103,11 +103,11 @@ export function installFakeWaapi(): FakeWaapi {
   };
 
   proto.getAnimations = function getAnimations(this: Element, options?: { subtree?: boolean }): FakeAnimation[] {
-    const root = this;
+    // The arrow keeps this function's `this` (the element getAnimations was called on).
     return all.filter((animation) => {
       if (animation.playState === "idle") return false;
-      if (animation.target === root) return true;
-      return options?.subtree === true && root.contains(animation.target);
+      if (animation.target === this) return true;
+      return options?.subtree === true && this.contains(animation.target);
     });
   };
 

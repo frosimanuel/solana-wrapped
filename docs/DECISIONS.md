@@ -1042,6 +1042,24 @@ Why: cube, Dec 4: "use Google to generate everything", with a whole workflow, af
 Why: MS named quiz, percentile and ticker as the weakest screens for an object. cube asked for the clip's kind of motion
 on the story, not for an object on every screen.
 
+## D-066 · 2026-12-04 · Placeholder art never ships (orchestrator)
+1. In a production build, an art id not listed in `GENERATED_IDS` renders nothing: no hero, overlay, carried element or
+   kit shape. The screen stands on the aura base (D-059) alone.
+2. Labeled placeholders stay in development builds and on `/dev/*` pages, where they mark the empty slots.
+3. A test pins both cases. It checks that no rendered production markup contains `ph-` or the word PLACEHOLDER.
+
+Why: `GENERATED_IDS` is empty, and every art slot shows a "PLACEHOLDER" sticker (RS3b contact sheet, Dec 4). Generated art
+waits on Google billing (D-064). Main must be able to ship the aura base without showing judges an unfinished slot.
+
+## D-067 · 2026-12-04 · Tickers display in uppercase (orchestrator)
+Every token label shown to a person (slide, hero, chip, punchline, card, share image, OG) is uppercase. The change
+happens at the display boundary that already applies the slur mask (D-061), uppercase first and the mask second.
+Stored data, fixtures' raw fields and mint addresses keep their source casing. Baked punchlines are re-rendered
+offline (`pnpm demo:rerender`, zero calls).
+
+Why: the deck showed `MIHAO` in a hero, `mihao` in a chip and `Hypurr` in a list on the same wallet (review notes, Dec 4).
+One rule reads as one product.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
