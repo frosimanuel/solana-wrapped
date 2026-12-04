@@ -50,7 +50,7 @@ describe("pickArchetype: each rule on a minimal input", () => {
   it("2 The Sniper", () => {
     const a = pickArchetype(input({ win: win(3.55, 0) }));
     expect(a.id).toBe("sniper");
-    expect(a.why).toBe("Why: you made 3.6x on TARD and sold it the same day you bought it.");
+    expect(a.why).toBe("Why: you made 3.6x on T*RD and sold it the same day you bought it.");
   });
   it("3 The Escape Artist", () => {
     const a = pickArchetype(input({ counterfactuals: [dodged(78)] }));

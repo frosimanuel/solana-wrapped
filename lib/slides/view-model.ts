@@ -1,3 +1,4 @@
+import { maskTicker } from "@/lib/content/ticker-guard";
 import { formatCount, formatDate, formatDateShort, formatDuration, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 import { bestMoment, selectDeck } from "@/lib/content/select";
 import { TEMPLATES } from "@/lib/content/templates.generated";
@@ -553,7 +554,7 @@ function periodLabel(generatedAt: string): string {
 }
 
 function token(ref: TokenRef): TokenView {
-  return { symbol: truncateDisplay(ref.symbol, TOKEN_CHIP_MAX), mint: ref.mint, logoUrl: ref.logoUrl };
+  return { symbol: truncateDisplay(maskTicker(ref.symbol), TOKEN_CHIP_MAX), mint: ref.mint, logoUrl: ref.logoUrl };
 }
 
 function tradesSetup(hasWin: boolean, hasLoss: boolean): string {
@@ -866,7 +867,7 @@ function crossRefLine(
   half: NonNullable<SlideExtras["win"]> | NonNullable<SlideExtras["loss"]>,
   deathDate: string,
 ): string {
-  const sym = truncateDisplay(half.token.symbol, TOKEN_CHIP_MAX);
+  const sym = truncateDisplay(maskTicker(half.token.symbol), TOKEN_CHIP_MAX);
   const isSameDay = half.soldAt !== undefined && dayOf(half.soldAt) === dayOf(deathDate);
   const stopped = isSameDay ? "It stopped trading that same day." : `It stopped trading on ${date(deathDate)}.`;
   if (kind === "win" && "multiple" in half) {
@@ -1299,7 +1300,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
             const details = deadDetails[i];
             const isDuplicate = (symbolCounts.get(t.symbol) ?? 0) > 1;
             // Pump.fun mints all end in "pump", so the first four characters tell two same-name tokens apart.
-            const label = isDuplicate ? `${truncateDisplay(t.symbol, TOKEN_CHIP_MAX - 5)} ${t.mint.slice(0, 4)}` : truncateDisplay(t.symbol, TOKEN_CHIP_MAX);
+            const label = isDuplicate ? `${truncateDisplay(maskTicker(t.symbol), TOKEN_CHIP_MAX - 5)} ${t.mint.slice(0, 4)}` : truncateDisplay(maskTicker(t.symbol), TOKEN_CHIP_MAX);
             let lived: string | null = null;
             if (details) lived = Math.round(details.livedDays) === 0 ? "gone the same day you bought in" : `lived ${plural(Math.round(details.livedDays), "day", "days")}`;
             return {
@@ -1412,7 +1413,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   const chips: CardChip[] = [];
   if (totals) chips.push({ key: "trades", text: plural(tradeCount, "trade", "trades") });
   if (deadTokens.length > 0) chips.push({ key: "dead", text: `${plural(deadTokens.length, "dead token", "dead tokens")}` });
-  else if (extras?.totals.topToken) chips.push({ key: "topToken", text: `Top token ${truncateDisplay(extras.totals.topToken.symbol, TOKEN_CHIP_MAX)}` });
+  else if (extras?.totals.topToken) chips.push({ key: "topToken", text: `Top token ${truncateDisplay(maskTicker(extras.totals.topToken.symbol), TOKEN_CHIP_MAX)}` });
   if (topPctInfo && topPctInfo.value <= TOP_PHRASE_MAX) chips.push({ key: "rank", text: `Top ${topPctInfo.value}% of ${formatCount(pctSection?.sampleSize ?? 0)} sampled wallets` });
   const archetype = pickArchetype({
     tradeCount,

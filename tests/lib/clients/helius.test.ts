@@ -114,3 +114,50 @@ describe("getAccountInfo", () => {
     expect(await client.getAccountInfo(ADDRESS)).toEqual({ exists: false });
   });
 });
+
+describe("getAssetBatch (D-062)", () => {
+  const A = "2DNCgyXQEEgKLBqPtaAjb4cyQiYFhsMqTzhcmzhbpump";
+  const B = "353bt7pHmW4mUXzaPvq3WGCpfaJMNoSHRtpKsqdbpump";
+  const C = "3kRQDKAwkHTvXjL8KrvT5thQ46JzkD8XoLfVFbFFpump";
+  const asset = (id: string, symbol: string, name: string): unknown => ({ id, content: { metadata: { symbol, name } }, token_info: { symbol } });
+
+  it("names a batch in ONE call: getAssetBatch with params.ids, null entries skipped", async () => {
+    const { fetchImpl, calls } = fakeFetch([{ jsonrpc: "2.0", id: "1", result: [asset(A, "CI", "Charity Inu"), null, asset(C, "tipr", "tipr")] }]);
+    const client = createHeliusClient({ env, fetchImpl, sleep: noSleep });
+    const names = await client.getAssetBatch([A, B, C]);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.body).toMatchObject({ method: "getAssetBatch", params: { ids: [A, B, C] } });
+    expect(names).toEqual({ [A]: { symbol: "CI", name: "Charity Inu" }, [C]: { symbol: "tipr", name: "tipr" } });
+  });
+
+  it("falls back to token_info.symbol when the metadata has none", async () => {
+    const odd = { id: A, content: { metadata: { name: "Charity Inu" } }, token_info: { symbol: "CI" } };
+    const { fetchImpl } = fakeFetch([{ jsonrpc: "2.0", id: "1", result: [odd] }]);
+    const client = createHeliusClient({ env, fetchImpl, sleep: noSleep });
+    expect(await client.getAssetBatch([A])).toEqual({ [A]: { symbol: "CI", name: "Charity Inu" } });
+  });
+
+  it("makes no call for an empty list, and counts the call in usage", async () => {
+    const { fetchImpl, calls } = fakeFetch([{ jsonrpc: "2.0", id: "1", result: [asset(A, "CI", "Charity Inu")] }]);
+    const client = createHeliusClient({ env, fetchImpl, sleep: noSleep });
+    expect(await client.getAssetBatch([])).toEqual({});
+    expect(calls).toHaveLength(0);
+    await client.getAssetBatch([A]);
+    expect(client.usage().calls).toBe(1);
+  });
+
+  it("splits more than 1000 ids into calls of at most 1000", async () => {
+    const ids = Array.from({ length: 1001 }, (_, i) => `id${i}`);
+    const { fetchImpl, calls } = fakeFetch([{ jsonrpc: "2.0", id: "1", result: [] }]);
+    const client = createHeliusClient({ env, fetchImpl, sleep: noSleep });
+    await client.getAssetBatch(ids);
+    expect(calls).toHaveLength(2);
+    expect((calls[0]?.body as { params: { ids: string[] } }).params.ids).toHaveLength(1000);
+  });
+
+  it("a JSON-RPC error body throws HeliusError", async () => {
+    const { fetchImpl } = fakeFetch([{ jsonrpc: "2.0", id: "1", error: { code: -32602, message: "bad ids" } }]);
+    const client = createHeliusClient({ env, fetchImpl, sleep: noSleep });
+    await expect(client.getAssetBatch([A])).rejects.toBeInstanceOf(HeliusError);
+  });
+});

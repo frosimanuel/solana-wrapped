@@ -49,7 +49,7 @@ describe("buildHeld", () => {
     const extras = withWaveC(W28K, {
       holdings: { totalValueUsd: 40, count: 2, truncated: false, top: [{ token: TARD_A, valueUsd: 30 }, { token: TARD_B, valueUsd: 10 }] },
     });
-    expect(buildHeld(extras)?.rows.map((r) => r.label)).toEqual(["TARD EB8y", "TARD 8GXB"]);
+    expect(buildHeld(extras)?.rows.map((r) => r.label)).toEqual(["T*RD EB8y", "T*RD 8GXB"]);
   });
 
   it("says 1 token, not 1 tokens", () => {

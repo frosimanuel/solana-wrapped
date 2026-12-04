@@ -4,6 +4,7 @@
  * "Night Owl" does not exist on purpose: the busiest hour is UTC only.
  */
 import { formatCount, formatDuration, formatMultiple } from "@/lib/content/format";
+import { maskTicker } from "@/lib/content/ticker-guard";
 
 export type ArchetypeId = "got-away" | "sniper" | "escape-artist" | "gravedigger" | "grinder" | "token-tourist" | "quiet-one";
 
@@ -80,7 +81,7 @@ function gotAway(input: ArchetypeInput): Archetype | null {
     const span = plainDays(best.daysBetween);
     when = span === "less than a day" ? `the same day as a ${rise}` : `${span} before a ${rise}`;
   }
-  return make("got-away", `Why: you sold ${best.token.symbol} ${when}.`);
+  return make("got-away", `Why: you sold ${maskTicker(best.token.symbol)} ${when}.`);
 }
 
 function sniper(input: ArchetypeInput): Archetype | null {
@@ -90,7 +91,7 @@ function sniper(input: ArchetypeInput): Archetype | null {
   const isBig = win.multiple >= SNIPER_MIN_MULTIPLE;
   if (!isQuick || !isBig) return null;
   const held = win.holdDays < 1 ? "the same day you bought it" : "a day after you bought it";
-  return make("sniper", `Why: you made ${formatMultiple(win.multiple)} on ${win.token.symbol} and sold it ${held}.`);
+  return make("sniper", `Why: you made ${formatMultiple(win.multiple)} on ${maskTicker(win.token.symbol)} and sold it ${held}.`);
 }
 
 function escapeArtist(input: ArchetypeInput): Archetype | null {
@@ -99,7 +100,7 @@ function escapeArtist(input: ArchetypeInput): Archetype | null {
     .sort((a, b) => (b.savedUsd ?? 0) - (a.savedUsd ?? 0));
   const best = hits[0];
   if (best === undefined || best.dropPct === undefined) return null;
-  return make("escape-artist", `Why: you sold ${best.token.symbol} before it fell ${Math.round(best.dropPct)}%.`);
+  return make("escape-artist", `Why: you sold ${maskTicker(best.token.symbol)} before it fell ${Math.round(best.dropPct)}%.`);
 }
 
 function gravedigger(input: ArchetypeInput): Archetype | null {

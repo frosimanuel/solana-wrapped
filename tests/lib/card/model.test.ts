@@ -127,7 +127,7 @@ describe("moment picker, the two baked wallets", () => {
     const m = buildCardModel(WALLET_28K);
     expect(m.moment).toBe("dodged");
     expect(m.headline).toBe("$339");
-    expect(m.label).toBe("saved by selling TARD on October 6, before it stopped trading");
+    expect(m.label).toBe("saved by selling T*RD on October 6, before it stopped trading");
     expect(m.bestMoment).toBeNull();
   });
   it("28K7 with hideAmounts shows the fall in percent and no dollar sign anywhere", () => {
@@ -140,7 +140,7 @@ describe("moment picker, the two baked wallets", () => {
     const m = buildCardModel(onlyWin(WALLET_28K));
     expect(m.moment).toBe("win");
     expect(m.headline).toBe("$313");
-    expect(m.label).toBe("profit on TARD, 3.6x what you paid");
+    expect(m.label).toBe("profit on T*RD, 3.6x what you paid");
     expect(buildCardModel(onlyWin(WALLET_28K), { hideAmounts: true }).headline).toBe("3.6x");
   });
   it("FKey (a loss year, one dodged token that died, 3 dead, ranked on the real 300-wallet sample) leads with the dodge, never the rank or the loss", () => {
@@ -310,11 +310,11 @@ describe("dead-token line counts the names it does not show (lane F9)", () => {
   const base = payload({ tradeCount: 40, graveyard: { count: 5, symbols: ["TARD", "PLAGUENUT"] } });
   it("ends with +N when fewer names than the count are shown", () => {
     const m = buildCardModel({ ...base, moments: { win } });
-    expect(cardTokensText(m)).toBe("5 dead tokens: TARD, PLAGUENUT +3");
+    expect(cardTokensText(m)).toBe("5 dead tokens: T*RD, PLAGUENUT +3");
   });
   it("adds nothing when every dead token is named", () => {
     const m = buildCardModel({ ...base, graveyard: { count: 2, symbols: ["TARD", "PLAGUENUT"] }, moments: { win } });
-    expect(cardTokensText(m)).toBe("2 dead tokens: TARD, PLAGUENUT");
+    expect(cardTokensText(m)).toBe("2 dead tokens: T*RD, PLAGUENUT");
   });
   it("shows fewer names rather than wrapping, and counts the rest", () => {
     const long = ["AAAAAAAAAA", "BBBBBBBBBB", "CCCCCCCCCC"];
@@ -325,6 +325,6 @@ describe("dead-token line counts the names it does not show (lane F9)", () => {
   });
   it("the short line (phones under 720 tall) shows fewer names and still counts the rest", () => {
     const m = buildCardModel({ ...base, moments: { win } });
-    expect(cardTokensText(m, TOKENS_LINE_SHORT_MAX_CHARS)).toBe("5 dead tokens: TARD +4");
+    expect(cardTokensText(m, TOKENS_LINE_SHORT_MAX_CHARS)).toBe("5 dead tokens: T*RD +4");
   });
 });

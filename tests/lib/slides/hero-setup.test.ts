@@ -59,7 +59,7 @@ describe("hero, per slide, on the three baked wallets", () => {
   it("28K", () => {
     const m = vm(wallet28Json);
     // D-058: no number another screen owns. 28K has no missed sale, so the best win's ticker leads.
-    expect(slide(m, "intro").hero).toMatchObject({ text: "TARD", chars: 4, countTo: null });
+    expect(slide(m, "intro").hero).toMatchObject({ text: "T*RD", chars: 4, countTo: null });
     expect(slide(m, "totals").hero).toMatchObject({ text: "$2,085", chars: 6 });
     expect(slide(m, "trades").hero).toMatchObject({ text: "3.6x", countTo: 3.5513898153801677 });
     expect(slide(m, "trades").data?.loss?.hero).toMatchObject({ text: "-$102" });
@@ -192,7 +192,7 @@ describe("no hero shows a number the report does not hold", () => {
 describe("archetype on the card, from the baked wallets", () => {
   it("28K is a Sniper (3.6x on TARD, sold the same day)", () => {
     const a = slide(vm(wallet28Json), "card").data?.archetype;
-    expect(a).toEqual({ id: "sniper", title: "The Sniper", why: "Why: you made 3.6x on TARD and sold it the same day you bought it." });
+    expect(a).toEqual({ id: "sniper", title: "The Sniper", why: "Why: you made 3.6x on T*RD and sold it the same day you bought it." });
   });
   it("5Fz is The One That Got Away (mihao, 5 days before a 12x)", () => {
     const a = slide(vm(mihaoJson), "card").data?.archetype;

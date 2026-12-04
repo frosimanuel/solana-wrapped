@@ -3,6 +3,7 @@
  * Pure. Every builder returns its beat, or null when it must be skipped; nothing is padded or zeroed.
  */
 import { formatDate, formatDateShort, formatMoney, truncateDisplay } from "@/lib/content/format";
+import { maskTicker } from "@/lib/content/ticker-guard";
 import type { ReportExtras, TokenRef } from "@/lib/report/extras-schema";
 
 /** The report year. The view model keeps its own copy (not exported); both are the product's one year. */
@@ -74,8 +75,10 @@ export function labelTokens(tokens: readonly TokenRef[]): string[] {
   }
   return tokens.map((t) => {
     const isDuplicate = (mintsBySymbol.get(t.symbol)?.size ?? 0) > 1 && t.mint !== undefined;
-    if (isDuplicate) return `${truncateDisplay(t.symbol, HERO_MAX_CHARS - 5)} ${(t.mint ?? "").slice(0, 4)}`;
-    return truncateDisplay(t.symbol, HERO_MAX_CHARS);
+    // D-061: masked at the display boundary only; the grouping above still runs on the real symbol.
+    const shown = maskTicker(t.symbol);
+    if (isDuplicate) return `${truncateDisplay(shown, HERO_MAX_CHARS - 5)} ${(t.mint ?? "").slice(0, 4)}`;
+    return truncateDisplay(shown, HERO_MAX_CHARS);
   });
 }
 
@@ -111,7 +114,7 @@ export function labelIn(extras: ReportExtras, token: TokenRef): string {
   const inPool = pool.some((t) => t.mint === token.mint && t.symbol === token.symbol);
   const list = inPool ? pool : [...pool, token];
   const index = list.findIndex((t) => t.mint === token.mint && t.symbol === token.symbol);
-  return labelTokens(list)[index] ?? token.symbol;
+  return labelTokens(list)[index] ?? maskTicker(token.symbol);
 }
 
 /** "+$157" or "-$111"; under a dollar either way is "about flat" (a sign on noise would be an invented direction). */

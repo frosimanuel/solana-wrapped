@@ -30,7 +30,7 @@ describe("buildDoa", () => {
       ],
     });
     const beat = buildDoa({ dead: deadTokensOf(W28K), checkedCount: 12, extras });
-    expect(beat?.sentence).toBe("Shortest life: TARD EB8y, less than a day. Longest: TARD 8GXB, 3 days.");
+    expect(beat?.sentence).toBe("Shortest life: T*RD EB8y, less than a day. Longest: T*RD 8GXB, 3 days.");
   });
 
   it("names at most two tied tokens and counts the rest", () => {
@@ -44,7 +44,7 @@ describe("buildDoa", () => {
       ],
     });
     const beat = buildDoa({ dead: deadTokensOf(W28K), checkedCount: 12, extras });
-    expect(beat?.sentence).toBe("Shortest life: TARD EB8y, TARD 8GXB and 1 more, less than a day. Longest: XMART, 5 days.");
+    expect(beat?.sentence).toBe("Shortest life: T*RD EB8y, T*RD 8GXB and 1 more, less than a day. Longest: XMART, 5 days.");
   });
 
   it("skips with fewer than 2 dead tokens whose life is known, or no graveyard", () => {

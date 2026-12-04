@@ -80,11 +80,11 @@ describe("buildQuiz, Q2 top token", () => {
     expect(beat?.chips).toHaveLength(4);
     const labels = beat?.chips.map((c) => c.label) ?? [];
     expect(new Set(labels).size).toBe(4);
-    expect(labels.filter((l) => l.startsWith("TARD")).every((l) => /^TARD [0-9A-Za-z]{4}$/.test(l))).toBe(true);
+    expect(labels.filter((l) => l.startsWith("T*RD")).every((l) => /^T\*RD [0-9A-Za-z]{4}$/.test(l))).toBe(true);
     const answer = beat?.chips[beat.answerIndex];
-    expect(answer?.label).toBe("TARD EB8y");
+    expect(answer?.label).toBe("T*RD EB8y");
     expect(answer?.isAnswer).toBe(true);
-    expect(beat?.answerLabel).toBe("TARD EB8y");
+    expect(beat?.answerLabel).toBe("T*RD EB8y");
   });
 
   it("answer position is hash32(address) % chip count", () => {
@@ -96,7 +96,7 @@ describe("buildQuiz, Q2 top token", () => {
 
   it("decoys never include a token the wallet did not trade", () => {
     const beat = buildQuiz({ address: A28K, tradeCount: 35, extras: extras28 }, ["top-token"]);
-    const allowed = new Set(["TARD EB8y", "TARD 8GXB", "PlagueNut", "XMART", "SATOSHI", "SI"]);
+    const allowed = new Set(["T*RD EB8y", "T*RD 8GXB", "PlagueNut", "XMART", "SATOSHI", "SI"]);
     expect(beat?.chips.every((c) => allowed.has(c.label))).toBe(true);
   });
 

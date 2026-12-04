@@ -140,7 +140,7 @@
     "lastSwap": {
       "date": "2026-12-02",
       "token": {
-        "symbol": "353b…pump",
+        "symbol": "Thalie",
         "mint": "353bt7pFK2NCyPRR3XAYkdXPFPak3JtqvPu8hLQhpump"
       }
     },
@@ -187,7 +187,7 @@
     "topTokens": [
       {
         "token": {
-          "symbol": "353b…pump",
+          "symbol": "Thalie",
           "mint": "353bt7pFK2NCyPRR3XAYkdXPFPak3JtqvPu8hLQhpump"
         },
         "swaps": 3,
@@ -195,7 +195,7 @@
       },
       {
         "token": {
-          "symbol": "444s…EzVB",
+          "symbol": "CLAUDIA",
           "mint": "444sE6FHjVnDHdW3BczsgnuTKW4YZQMn3D16aaDWEzVB"
         },
         "swaps": 3,
@@ -219,7 +219,7 @@
       },
       {
         "token": {
-          "symbol": "2DNC…pump",
+          "symbol": "CI",
           "mint": "2DNCgyqcDDYfUYGXKxbb8VGZ8E1EDnyka7L4M8Pepump"
         },
         "swaps": 2,

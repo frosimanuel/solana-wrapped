@@ -2,6 +2,7 @@ import type { SharePayload, ShareMoments } from "@/lib/api/share-card";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures } from "@/lib/content/sol-figures";
 import { formatDate, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
+import { maskTicker } from "@/lib/content/ticker-guard";
 
 export type LineTone = "gain" | "loss" | "neutral";
 
@@ -112,7 +113,7 @@ function periodLabel(payload: SharePayload): string {
 
 function tokenSymbols(symbols: readonly string[]): string[] {
   return symbols
-    .map((s) => truncateDisplay(s.trim(), TOKEN_MAX_CHARS))
+    .map((s) => truncateDisplay(maskTicker(s.trim()), TOKEN_MAX_CHARS))
     .filter((s) => s.length > 0)
     .filter((s, i, all) => all.indexOf(s) === i)
     .slice(0, MAX_TOKENS);
@@ -244,7 +245,7 @@ function onDate(iso: string | undefined): string {
 }
 
 function symbolOr(symbol: string, fallback: string): string {
-  const clean = truncateDisplay(symbol.trim(), TOKEN_MAX_CHARS);
+  const clean = truncateDisplay(maskTicker(symbol.trim()), TOKEN_MAX_CHARS);
   return clean === "" ? fallback : clean;
 }
 
@@ -363,7 +364,7 @@ function posterRows(payload: SharePayload, lead: Lead, swaps: number | undefined
     const named = cardTokensText({ tokensLabel: `${compactCount(graveCount)} dead ${plural(graveCount, "token", "tokens")}`, tokens, tokensCount: graveCount }, POSTER_TOKENS_MAX_CHARS);
     if (named !== null) rows.push(named);
   } else if (payload.topToken !== null) {
-    rows.push(`Top token ${truncateDisplay(payload.topToken.symbol.trim(), TOKEN_MAX_CHARS)}`);
+    rows.push(`Top token ${truncateDisplay(maskTicker(payload.topToken.symbol.trim()), TOKEN_MAX_CHARS)}`);
   }
   const isLeadRow = !isSwapsLead && !isGraveyardLead;
   if (isLeadRow) rows.push(lead.moment === "missed" ? lead.label : `${lead.headline} ${lead.label}`);

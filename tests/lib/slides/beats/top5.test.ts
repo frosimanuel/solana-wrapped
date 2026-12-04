@@ -60,8 +60,8 @@ describe("buildTop5", () => {
       topTokens: [{ token: TARD_A, swaps: 20 }, { token: TARD_B, swaps: 8 }, { token: PLAGUE, swaps: 5 }],
     });
     const beat = buildTop5(extras);
-    expect(beat?.rows.map((r) => r.label)).toEqual(["TARD EB8y", "TARD 8GXB", "PlagueNut"]);
-    expect(beat?.hero).toBe("TARD EB8y");
+    expect(beat?.rows.map((r) => r.label)).toEqual(["T*RD EB8y", "T*RD 8GXB", "PlagueNut"]);
+    expect(beat?.hero).toBe("T*RD EB8y");
   });
 
   it("names a tie for first place instead of crowning one token", () => {

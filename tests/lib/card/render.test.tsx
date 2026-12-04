@@ -138,6 +138,6 @@ describe("share image dead-token line (lane F9)", () => {
       moments: { win: { symbol: "WIF", multiple: 3.5, profitUsd: 313 } },
       graveyard: { count: 5, symbols: ["TARD", "PLAGUENUT"] },
     });
-    expect(texts(<CardTree model={m} />)).toContain("5 dead tokens: TARD, PLAGUENUT +3");
+    expect(texts(<CardTree model={m} />)).toContain("5 dead tokens: T*RD, PLAGUENUT +3");
   });
 });

@@ -65,7 +65,7 @@ describe("buildDay1", () => {
   it("tells the two TARD tokens of 28K7 apart", () => {
     const extras = withWaveC(W28K, { firstSwap: { date: "2026-10-06", token: TARD_B } });
     expect(extras.totals.topToken?.mint).toBe(TARD_A.mint);
-    expect(buildDay1(extras)?.sentence).toContain("TARD 8GXB");
+    expect(buildDay1(extras)?.sentence).toContain("T*RD 8GXB");
   });
 
   it("does not use a local-time wording", () => {

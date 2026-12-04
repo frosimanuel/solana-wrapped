@@ -93,6 +93,7 @@ function buildTopToken(input: QuizInput): QuizBeat | null {
   const answer = extras?.totals.topToken;
   if (extras === undefined || answer === undefined) return null;
   const ranked = extras.topTokens;
+  // D-063: a tie on swap count gives two right answers, so the question is skipped and the quiz moves on to the next kind.
   if (ranked !== undefined && ranked.length >= 2 && ranked[0]?.swaps === ranked[1]?.swaps) return null;
 
   const decoys = tokenPool(extras).filter((t) => !sameToken(t, answer)).slice(0, 3);

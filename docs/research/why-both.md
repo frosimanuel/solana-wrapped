@@ -50,6 +50,7 @@ Helius returned no price history, no candle, no liquidity, no death signal and n
 | Death date | day OHLCV, `include_inactive_source=true` | See table |
 | Launchpad and graduation | `tokens/{mint}/info` | Graduation date and flag |
 | Names and symbols on slides | `tokens/{mint}/info`, capped at 12 per report (`SYMBOL_LOOKUP_CAP`) | Used for the 5 headline slots |
+| Names for mints with no CoinGecko listing (D-062) | On Analyst, `tokens/multi` is Enterprise-only, so names cost one `tokens/{mint}/info` call per mint (capped at 12 per report). OHLCV `meta.base` carries `name` and `symbol` (with a `$` prefix) but only for priced mints | Helius DAS `getAssetBatch` names up to 1,000 mints in one call (`content.metadata.symbol`, `token_info.symbol`; `null` for unknown mints). Native SOL and wSOL map to `SOL` with no call. Baked fixtures were named with 3 calls total |
 | Market context and sample pools | `trending_pools`, `new_pools`, `pools`, `search/trending`, `coins/categories` (782 entries incl. `solana-meme-coins`, `pump-fun`) | Helius has no market context (per docs) |
 
 ### Calls per stage for a typical wallet (CoinGecko)

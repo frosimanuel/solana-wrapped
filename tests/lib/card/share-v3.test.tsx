@@ -152,7 +152,7 @@ describe("poster rows (section 8: trades, dead tokens or top token, lead line)",
     const rows = buildCardModel(payload).rows;
     expect(rows).toHaveLength(3);
     expect(rows[0]).toBe("40 trades");
-    expect(rows[1]).toBe("5 dead tokens: TARD, PLAGUENUT +3");
+    expect(rows[1]).toBe("5 dead tokens: T*RD, PLAGUENUT +3");
     expect(rows[2]).toContain("WIF rose 12x after you sold it");
   });
   it("drops what is missing instead of zeroing it", () => {

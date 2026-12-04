@@ -51,6 +51,6 @@ describe("buildBusiest", () => {
         { token: { symbol: "PlagueNut", mint: "FDnHSGvksz3VMn6nvT5jFh1JWyiPrAZf4rRLwwKvpump" }, swaps: 3 },
       ],
     });
-    expect(buildBusiest(extras)?.topToken).toBe("TARD EB8y");
+    expect(buildBusiest(extras)?.topToken).toBe("T*RD EB8y");
   });
 });

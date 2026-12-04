@@ -3,7 +3,7 @@
   "bakedAt": "2026-12-04T17:54:10.275Z",
   "calls": {
     "coingecko": 136,
-    "helius": 51
+    "helius": 52
   },
   "byStage": {
     "classify": {
@@ -21,6 +21,9 @@
     "metrics": {
       "coingecko:onchain/networks/solana/tokens/{mint}/info": 8,
       "coingecko:onchain/networks/solana/tokens/{mint}/top_traders": 1
+    },
+    "render": {
+      "helius:getAssetBatch": 1
     }
   },
   "credits": {

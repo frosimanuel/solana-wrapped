@@ -21,6 +21,7 @@ import { HISTORY_FROM_SECONDS, HISTORY_TX_CAP, fetchWalletTransactions, monthBuc
 import { normalizeTransactions } from "./normalize";
 import { toPnlEvents } from "./pnl-adapter";
 import { assembleReport, type AssembleInput } from "./assemble";
+import { nameUnnamed, shortMint } from "./names";
 import { fetchMarketExtras, tokenInfoFacts, type MarketExtras, type TokenInfoFact } from "./market-extras";
 import { summarize, type GraveyardRow, type PricingSummary } from "./summarize";
 
@@ -82,10 +83,6 @@ async function counted<T>(ctx: StageContext, stage: StageName, budgets: readonly
   } finally {
     budgets.forEach((b, i) => ctx.diagnostics.addCallsFromStats(before[i] as never, b.stats()));
   }
-}
-
-function shortMint(mint: string): string {
-  return `${mint.slice(0, 4)}…${mint.slice(-4)}`;
 }
 
 /** The assets an event touches (null for a failed swap's missing side). */
@@ -559,7 +556,7 @@ function metricsStage(deps: StageDeps): Stage {
 
 // ---- render ----
 
-function renderStage(): Stage {
+function renderStage(deps: StageDeps): Stage {
   return {
     name: "render",
     async run(ctx): Promise<StageOutput> {
@@ -581,7 +578,11 @@ function renderStage(): Stage {
         peerBest: metrics.peerBest,
         hidePlaceholderPercentile: ctx.env.NODE_ENV === "production" && ctx.env.ALLOW_PLACEHOLDER_PERCENTILE !== "1",
       };
-      const base = assembleReport(input);
+      const assembled = assembleReport(input);
+      // D-062: every mint that reaches display carries a real name. CoinGecko named the lookup set; Helius DAS names the
+      // rest in one getAssetBatch call (native SOL and wSOL map to SOL with no call). Best effort, never fails the report.
+      const helius = deps.makeHelius(ctx.env);
+      const base = (await counted(ctx, "render", [helius.budget], () => nameUnnamed(assembled, helius))).report;
       const vm = toSlideViewModel(base);
       const punchlines: Record<string, readonly unknown[]> = {};
       for (const s of vm.slides) punchlines[s.key] = s.punchlines;
@@ -600,7 +601,7 @@ export function createStages(deps: StageDeps = defaultStageDeps): readonly Stage
     normalize: normalizeStage(),
     price: priceStage(deps),
     metrics: metricsStage(deps),
-    render: renderStage(),
+    render: renderStage(deps),
   };
   return STAGE_NAMES.map((name) => byName[name]);
 }

@@ -153,6 +153,21 @@ export interface ParseResult {
   readonly credits: null;
 }
 
+/** A token's own name as DAS reports it (D-062). */
+export interface AssetName {
+  readonly symbol: string;
+  readonly name: string;
+}
+
+/** DAS getAssetBatch accepts up to 1000 ids per call. */
+export const ASSET_BATCH_SIZE = 1000;
+
+const assetSchema = z.looseObject({
+  id: z.string().optional(),
+  content: z.looseObject({ metadata: z.looseObject({ symbol: z.string().nullish(), name: z.string().nullish() }).nullish() }).nullish(),
+  token_info: z.looseObject({ symbol: z.string().nullish() }).nullish(),
+});
+
 export interface HeliusUsage {
   readonly calls: number;
   /** Credits counted for getTransactionsForAddress only. */
@@ -174,6 +189,8 @@ export interface HeliusClient {
   getTransactionsForAddress(request: FullRequest): Promise<FullPage>;
   parseTransactions(signatures: readonly string[]): Promise<ParseResult>;
   getAccountInfo(address: string): Promise<AccountInfo>;
+  /** DAS names for a list of mints, one call per 1000 (D-062). A mint DAS does not know is absent from the result. */
+  getAssetBatch(mints: readonly string[]): Promise<Readonly<Record<string, AssetName>>>;
   usage(): HeliusUsage;
   readonly budget: BudgetedFetch;
 }
@@ -238,7 +255,7 @@ export function createHeliusClient(options: HeliusClientOptions = {}): HeliusCli
     throw new HeliusError(method, error.code ?? 0, error.message ?? "unknown");
   }
 
-  async function rpc(method: string, params: unknown[]): Promise<unknown> {
+  async function rpc(method: string, params: unknown): Promise<unknown> {
     const json = await post(HELIUS_RPC_URL, { jsonrpc: "2.0", id: "1", method, params });
     throwIfErrorBody(method, json);
     const envelope = rpcEnvelopeSchema.safeParse(json);
@@ -322,6 +339,25 @@ export function createHeliusClient(options: HeliusClientOptions = {}): HeliusCli
       if (!info.success) throw new ProviderShapeError("helius", "getAccountInfo result");
       if (info.data.value === null) return { exists: false };
       return { exists: true, ...info.data.value };
+    },
+    async getAssetBatch(mints: readonly string[]): Promise<Readonly<Record<string, AssetName>>> {
+      const out: Record<string, AssetName> = {};
+      for (let start = 0; start < mints.length; start += ASSET_BATCH_SIZE) {
+        const ids = mints.slice(start, start + ASSET_BATCH_SIZE);
+        const result = await rpc("getAssetBatch", { ids });
+        const list = z.array(z.unknown()).safeParse(result);
+        if (!list.success) throw new ProviderShapeError("helius", "getAssetBatch result");
+        list.data.forEach((raw, index) => {
+          const asset = assetSchema.safeParse(raw);
+          if (!asset.success) return;
+          const id = asset.data.id ?? ids[index];
+          const symbol = asset.data.content?.metadata?.symbol ?? asset.data.token_info?.symbol ?? "";
+          const name = asset.data.content?.metadata?.name ?? "";
+          if (id === undefined || symbol.trim() === "") return;
+          out[id] = { symbol: symbol.trim(), name: name.trim() };
+        });
+      }
+      return out;
     },
     usage(): HeliusUsage {
       return { calls: budget.stats().calls, credits, parsedEventsCalls };

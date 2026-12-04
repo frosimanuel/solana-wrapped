@@ -38,8 +38,8 @@ describe("buildLongHold", () => {
   it("28K7: the two TARD mints are told apart", () => {
     const extras = withWaveC(W28K, { holds: { longest: { token: TARD_B, days: 3, from: "2026-10-06", to: "2026-10-09" }, fastest: { token: TARD_A, days: 0, multiple: 3.6 } } });
     const beat = buildLongHold(extras);
-    expect(beat?.sentence).toContain("TARD 8GXB");
-    expect(beat?.fastestLine).toBe("Fastest: TARD EB8y, 3.6x in less than a day.");
+    expect(beat?.sentence).toContain("T*RD 8GXB");
+    expect(beat?.fastestLine).toBe("Fastest: T*RD EB8y, 3.6x in less than a day.");
   });
 
   it("explains that a hold runs from the first buy to the last sale", () => {
