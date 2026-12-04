@@ -89,15 +89,15 @@ A wallet with no win and no holder signal costs 0 extra calls (`tests/lib/report
 
 Planned bake, cold, memory cache (projection: the measured 17, 32 and 133 from section 5 plus at most 1 for C1):
 
-| Wallet | Estimate | Cap (1.25x) |
-|---|---|---|
-| thin `HfzG...` | 20 | 25 |
-| holder (after the C3 scout) | 40 | 50 |
-| FKey | 18 | 23 |
-| 28K7 | 33 | 41 |
-| 5FZf | 134 | 168 |
-| C3 scout, 3 wallets | 3 | n/a |
-| Total | 248 | 300 run ceiling |
+| Wallet | Estimate | Cap (1.25x) | Measured (bake of 2026-12-04, `calls.coingecko`) |
+|---|---|---|---|
+| thin `HfzG...` | 20 | 25 | 6 |
+| holder (after the C3 scout) | 40 | 50 | not baked (no scouted wallet reached 0.5; synthetic fixture only) |
+| FKey | 18, re-estimated 20 before the run | 23, re-set 25 | 25 |
+| 28K7 | 33 | 41 | 34 |
+| 5FZf | 134 | 168 | 136 |
+| C3 scout, 3 wallets | 3 | n/a | 3 |
+| Total | 248 | 300 run ceiling | 204 |
 
 The ceiling check: 248 against 300 leaves 52 calls of headroom; the sum of the caps (307) is above 300, so the running `--max-total 300` is what stops a run, not the per-wallet caps. A wallet over its cap aborts alone and keeps its old fixture. 
 

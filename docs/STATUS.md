@@ -5,6 +5,18 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 4, ~17:50 UTC: D2 closed, test re-pin lane running. Local only, nothing pushed.**
+- D2's bake is checked through the meta files: 201 CoinGecko calls (thin 6, FKey 25, 28K7 34, 5FZf 136) plus 3 scout
+  calls = 204 of 300. Four wallets are baked; `HfzG…` (thin) joins `BAKED_DEMO_WALLETS` and `.env.example`.
+- No holder wallet: the scout found none at unrealized share >= 0.5 (best 0.30). Per wave-c.md the holder shape stays
+  a tests-only synthetic fixture, never shown as a real wallet.
+- Vercel sets `DEMO_WALLETS` to the old three in Production and Preview: added to WAITING-ON-CUBE. The landing chips
+  will render only addresses the server actually serves from fixtures (rule handed to the landing re-shoot).
+- The local dev server on :3100 still has the old three-wallet env. Do not open `/w/HfzG…` there until it restarts
+  after U2.
+- Lane RP re-pins about 35 tests that pin pre-re-bake FKey numbers and the 6 → 7 slide count, each value derived from
+  the fixture.
+
 **Dec 4, ~17:40 UTC: D-059, the look returns to the 2026 reference. Local only, nothing pushed.**
 - cube, ~17:30: "go back properly to this reference" (the article). D-059 replaces the flat bright fields with a dark
   warm grain base, a blurred iridescent edge aura with a calm dark middle, light ink, pastel numerals and foil objects.

@@ -155,6 +155,11 @@ is published. STATUS will link it.
       facts), accept 9 or add a beat? Default: accept the shorter deck, never pad.
 - [ ] **Share colourways:** 2 or 3 color versions of the share poster (plan section 5.2). Wanted at all? They are first
       to cut. Default: build one, add more only if time allows.
+- [ ] **Vercel `DEMO_WALLETS` before the Wave C push (2 minutes):** Production and Preview set it to the old three
+      wallets. The fourth baked wallet (thin, `HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS`) is not served from its
+      fixture there, so opening it on production starts a paid live job. Fix: delete `DEMO_WALLETS` in both
+      environments (the code default is the baked list, `BAKED_DEMO_WALLETS`), or set it to the four addresses in
+      `.env.example`. Until then the landing hides that chip (a code rule, not your action).
 - [ ] **Green and lime (D-052.3):** which green you meant. D-059 now drops lime as an accent too; say so if you want it
       back on small shapes.
 
