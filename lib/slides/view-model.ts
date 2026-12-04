@@ -836,10 +836,10 @@ function missedCardSentence(item: WhatIfItem): string {
 }
 
 /** D-058: What if owns the multiple and the drop, so the persona line names the sale or trade without them. */
-function personaWhy(why: string): string {
+export function personaWhy(why: string): string {
   return why
     .replace(/you made \d[\d.,]*x on (\S+) and/, "you caught $1 and")
-    .replace(/(\d[\d.,]*x)/g, "a big jump")
+    .replace(/\b(?:an? )?\d[\d.,]*x\b/g, "a big jump")
     .replace(/before it fell \d+%/, "before it fell");
 }
 
