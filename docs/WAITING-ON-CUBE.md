@@ -7,6 +7,14 @@ orchestrator parks questions here instead of asking in session; `docs/STATUS.md 
 How to answer: tick the item, add the date and a one-line answer under it. The orchestrator folds answers into
 `docs/VISION.md` (as a cube input) and `docs/DECISIONS.md` (as a decision), then removes the item.
 
+## Do these three first (Dec 4, ~19:20 UTC)
+Every screen today shows its type over an empty middle reserved for generated art (D-068 hides everything not
+generated). Nothing fills it until one of the first two is done.
+1. **`codex logout` then `codex login`** in your own terminal (Tooling group below). Unblocks the Codex frames.
+   Check with `pnpm tsx scripts/art/frames/runner.ts --auth-check`.
+2. **A billed key for `GEMINI_API_KEY`** (first item of the next group). Unblocks the moving 3D objects (D-064).
+3. **Vercel `DEMO_WALLETS`** (Design and product group). Needed before the Wave C push serves the fourth demo wallet.
+
 ## Accounts, spend and keys
 Ready when: now. Nothing in the repo depends on the order.
 - [ ] **Blocks the art (D-064): turn on billing for the Google project behind `GEMINI_API_KEY`.** The key is on the free
