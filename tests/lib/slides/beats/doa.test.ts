@@ -8,7 +8,7 @@ describe("buildDoa", () => {
   it("FKey: shortest life is the same day, longest is Art at 1 day", () => {
     const beat = buildDoa({ dead: deadTokensOf(FKEY), checkedCount: 6, extras: extrasOf(FKEY) });
     expect(beat?.hero).toBe("0 DAYS");
-    expect(beat?.sentence).toBe("Shortest life: G14D…FT3w and AI, less than a day. Longest: J1cn…zvMM, 1 day.");
+    expect(beat?.sentence).toBe("Shortest life: ÜBERCAT and AI, less than a day. Longest: Art, 1 day.");
     expect(beat?.context).toBe("3 of the 6 tokens we checked have stopped trading.");
   });
 

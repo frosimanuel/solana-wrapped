@@ -147,7 +147,7 @@ describe("moment picker, the two baked wallets", () => {
     const m = buildCardModel(WALLET_FKEY);
     expect(m.moment).toBe("dodged");
     expect(m.headline).toBe("$77.53");
-    expect(m.label).toBe("saved by selling G14D…FT3w on October 3, before it stopped trading");
+    expect(m.label).toBe("saved by selling ÜBERCAT on October 3, before it stopped trading");
     expect(m.lines.map((l) => l.text).join("|")).not.toMatch(/-\$|realized/);
     expect(buildCardModel(WALLET_FKEY, { hideAmounts: true }).headline).toBe("Dodged");
   });

@@ -8,7 +8,7 @@ import { rankText, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX } from "@/lib/slides/copy
 import { toSlideViewModel, type SlideViewModel } from "@/lib/slides/view-model";
 
 // Expected values below were derived by hand from the two committed fixtures (D-023 7-slide model),
-// never copied from the code's output. FKey: 14 trades, 3 active days, 6 tokens, 3 dead tokens.
+// never copied from the code's output. FKey: 24 trades, 4 active days, 10 tokens, 3 dead tokens.
 // 28K: 35 trades, 6 active days, 12 tokens, 5 dead tokens.
 // The baked fixtures carry no percentile since D-036 (sample under 100: rank hidden). These tests pin how the deck
 // reads a real 300-wallet sample, so the sample section is put back here exactly as the 2026-12-02 bake had it.
@@ -125,18 +125,18 @@ describe("toSlideViewModel (FKey wallet)", () => {
     expect(intro.hero?.text).toBe("2026");
   });
 
-  it("totals hero says the whole year happened in 3 days (14 trades, 3 active days)", () => {
+  it("totals hero says the whole year happened in 4 days (24 trades, 4 active days)", () => {
     const t = totalsData(vm);
     expect(t.hero).toBe("Your whole year on Solana happened in 4 days.");
     expect(t.tradeCount).toBe("24");
     expect(t.activeDays).toBe("4");
     expect(t.tokens).toBe("10");
     expect(t.volume).toBe("$1,199");
-    expect(t.topToken?.symbol).toBe("J1cn…zvMM");
+    expect(t.topToken?.symbol).toBe("Art");
     expect(t.busiestLine).toBe("Busiest day: December 2, 10 trades");
   });
 
-  it("graveyard hero is 3 of 6 and the same-day line counts the 2 tokens with 0 lived days", () => {
+  it("graveyard hero is 3 of 10 and the same-day line counts the 2 tokens with 0 lived days", () => {
     const g = graveyardData(vm);
     expect(g.hero).toBe("3 of 10");
     expect(g.heroNote).toBe("tokens you touched have stopped trading");
@@ -149,8 +149,8 @@ describe("toSlideViewModel (FKey wallet)", () => {
   it("tombstones carry first traded, death date and lifetime", () => {
     const g = graveyardData(vm);
     expect(g.tombstones).toHaveLength(3);
-    expect(g.tombstones[0]).toMatchObject({ token: { symbol: "J1cn…zvMM" }, firstTraded: "October 2", lastActive: "October 3", lived: "lived 1 day" });
-    expect(g.tombstones[1]).toMatchObject({ token: { symbol: "G14D…FT3w" }, firstTraded: "October 3", lastActive: "October 3", lived: "gone the same day you bought in" });
+    expect(g.tombstones[0]).toMatchObject({ token: { symbol: "Art" }, firstTraded: "October 2", lastActive: "October 3", lived: "lived 1 day" });
+    expect(g.tombstones[1]).toMatchObject({ token: { symbol: "ÜBERCAT" }, firstTraded: "October 3", lastActive: "October 3", lived: "gone the same day you bought in" });
     expect(g.tombstones[2]).toMatchObject({ token: { symbol: "AI" }, lived: "gone the same day you bought in" });
   });
 
@@ -249,10 +249,10 @@ describe("toSlideViewModel (FKey wallet)", () => {
   it("what-if lists the dodged tokens, biggest saving first", () => {
     const w = whatIfData(vm);
     expect(w.kind).toBe("dodged");
-    expect(w.items.map((i) => i.token.symbol)).toEqual(["G14D…FT3w", "J1cn…zvMM"]);
+    expect(w.items.map((i) => i.token.symbol)).toEqual(["ÜBERCAT", "Art"]);
     expect(w.items[0]).toMatchObject({ kind: "dodged", saved: "$77.53", diedOn: "October 3", drop: null });
     expect(w.items[1]).toMatchObject({ kind: "dodged", saved: "$55.85", drop: "42%" });
-    expect(w.hero).toBe("You sold G14D…FT3w before it stopped trading.");
+    expect(w.hero).toBe("You sold ÜBERCAT before it stopped trading.");
   });
 
   it("percentile is ranked against the real 300-wallet sample, with N and the date from the report", () => {
