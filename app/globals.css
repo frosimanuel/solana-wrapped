@@ -221,19 +221,6 @@
   --grain-live-blend: overlay;
   --grain-live-opacity: 0.55;
 }
-[data-field="mint"] {
-  --field: #14D9A0;
-  --ink: #06231B;
-  --accent: #7A2CFF;
-  --accent-2: #7A2CFF;
-  --on-accent: #F4F0FF;
-  --grain-blend: multiply;
-  --grain-opacity: 0.14;
-  --glow-a: #6BF2C6;
-  --glow-b: #0FB887;
-  --grain-live-blend: overlay;
-  --grain-live-opacity: 0.55;
-}
 [data-field="pink"] {
   --field: #FF8FC7;
   --ink: #1B0620;
@@ -247,16 +234,44 @@
   --grain-live-blend: overlay;
   --grain-live-opacity: 0.55;
 }
-[data-field="lime"] {
-  --field: #D8FF3D;
-  --ink: #10130A;
+/* F6 (provisional, the art pick may retune it). `mint` below is a deprecated alias of it. */
+[data-field="sky"] {
+  --field: #6EC6F5;
+  --ink: #0A1220;
   --accent: #2B1BD6;
   --accent-2: #2B1BD6;
   --on-accent: #F4F0FF;
   --grain-blend: multiply;
   --grain-opacity: 0.14;
-  --glow-a: #EDFF8C;
-  --glow-b: #B5E61A;
+  --glow-a: #B4E2FA;
+  --glow-b: #3FA3E0;
+  --grain-live-blend: overlay;
+  --grain-live-opacity: 0.55;
+}
+/* Deprecated aliases (U1 step 1): no green field is reachable. Step 2 deletes these two blocks. */
+[data-field="mint"] {
+  --field: #6EC6F5;
+  --ink: #0A1220;
+  --accent: #2B1BD6;
+  --accent-2: #2B1BD6;
+  --on-accent: #F4F0FF;
+  --grain-blend: multiply;
+  --grain-opacity: 0.14;
+  --glow-a: #B4E2FA;
+  --glow-b: #3FA3E0;
+  --grain-live-blend: overlay;
+  --grain-live-opacity: 0.55;
+}
+[data-field="lime"] {
+  --field: #FFD400;
+  --ink: #14110A;
+  --accent: #FF3B1F;
+  --accent-2: #FF3B1F;
+  --on-accent: #14110A;
+  --grain-blend: multiply;
+  --grain-opacity: 0.14;
+  --glow-a: #FFEC8A;
+  --glow-b: #F5A300;
   --grain-live-blend: overlay;
   --grain-live-opacity: 0.55;
 }
@@ -289,6 +304,8 @@
   --receipt-paper: #FFF3C4;
   --hero-floor: 96px;
   --headline-size: 36px;
+  /* One screen margin at 375 (U1): content, tag and attribution all start 24px from the edge. */
+  --margin: 24px;
 }
 /* 375x667 rule: hero floor 88, headline 32 below 700px of viewport height. */
 @media (max-height: 699.98px) {
@@ -303,7 +320,10 @@
   font-family: var(--font-anton), Impact, sans-serif;
   font-weight: 400;
   line-height: 0.85;
-  font-size: min(240px, max(var(--hero-floor), (100cqi - 32px) / (var(--hero-chars, 7) * 0.47)));
+  /* Width fit inside the 24px margins, capped at 30svh so a short number does not eat a 667px screen (B2). The
+     bottom padding keeps the tag clear of a comma or a $ descender that line-height 0.85 would let overlap (B2). */
+  font-size: min(240px, 30svh, max(var(--hero-floor), (100cqi - 48px) / (var(--hero-chars, 7) * 0.47)));
+  padding-bottom: 0.14em;
 }
 .type-headline {
   font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
@@ -340,13 +360,13 @@
 .type-sentence {
   font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   font-weight: 400;
-  font-size: 20px;
+  font-size: 17px;
   line-height: 1.3;
 }
 .type-tag {
   font-family: var(--font-space-mono), ui-monospace, monospace;
   font-weight: 700;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.2;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -360,6 +380,6 @@
 .type-footer {
   font-family: var(--font-space-mono), ui-monospace, monospace;
   font-weight: 400;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.3;
 }

@@ -7,7 +7,15 @@
  * (section 3, "Text allowed on accent"), or null where no text may sit on it.
  */
 
-export type FieldName = "night" | "ultraviolet" | "sun" | "coral" | "mint" | "pink" | "lime";
+/**
+ * The unified palette (Wave C U1, D-052): night, ultraviolet, sun, coral, pink and one F6 slot (`sky`). No green field
+ * anywhere the deck can resolve; lime `#D8FF3D` survives only as a small accent on night and ultraviolet.
+ *
+ * `mint` and `lime` are DEPRECATED ALIASES. They stay in the union only so exhaustive `Record<FieldName, …>` maps in
+ * other lanes keep compiling; they resolve to non-green unified fields (`mint` is `sky`, `lime` is `sun`). Nothing may
+ * add a new use. Step 2 deletes them once a grep shows zero users.
+ */
+export type FieldName = "night" | "ultraviolet" | "sun" | "coral" | "pink" | "sky" | "mint" | "lime";
 
 export type LogoVariant = "white" | "moonnight";
 
@@ -23,15 +31,31 @@ export interface FieldSpec {
   readonly dark: boolean;
 }
 
+/**
+ * F6 is provisional (the art pick, Wave C, may retune it): the o1 value is the default. One token, one place: change
+ * the hex here and in the `[data-field="sky"]` block of app/globals.css; the tests recompute every contrast from it.
+ */
+const SKY: FieldSpec = { field: "#6EC6F5", ink: "#0A1220", accent: "#2B1BD6", accent2: null, onAccent: "#F4F0FF", logo: "moonnight", dark: false };
+const SUN: FieldSpec = { field: "#FFD400", ink: "#14110A", accent: "#FF3B1F", accent2: null, onAccent: "#14110A", logo: "moonnight", dark: false };
+
 export const FIELDS: Readonly<Record<FieldName, FieldSpec>> = {
   night: { field: "#0E0B14", ink: "#EFEAF7", accent: "#B9A7FF", accent2: "#D8FF3D", onAccent: "#0E0B14", logo: "white", dark: true },
   ultraviolet: { field: "#2B1BD6", ink: "#F4F0FF", accent: "#D8FF3D", accent2: null, onAccent: "#2B1BD6", logo: "white", dark: true },
-  sun: { field: "#FFD400", ink: "#14110A", accent: "#FF3B1F", accent2: null, onAccent: "#14110A", logo: "moonnight", dark: false },
+  sun: SUN,
   coral: { field: "#FF5A3C", ink: "#120A08", accent: "#FFF3C4", accent2: null, onAccent: "#120A08", logo: "moonnight", dark: false },
-  mint: { field: "#14D9A0", ink: "#06231B", accent: "#7A2CFF", accent2: null, onAccent: "#F4F0FF", logo: "moonnight", dark: false },
   pink: { field: "#FF8FC7", ink: "#1B0620", accent: "#2B1BD6", accent2: null, onAccent: "#F4F0FF", logo: "moonnight", dark: false },
-  lime: { field: "#D8FF3D", ink: "#10130A", accent: "#2B1BD6", accent2: null, onAccent: "#F4F0FF", logo: "moonnight", dark: false },
+  sky: SKY,
+  /** @deprecated alias of `sky`. Removed in step 2. */
+  mint: SKY,
+  /** @deprecated alias of `sun`. Removed in step 2. */
+  lime: SUN,
 };
+
+/** The fields the deck is designed around. The deprecated aliases are not in it. */
+export const UNIFIED_FIELDS = ["night", "ultraviolet", "sun", "coral", "pink", "sky"] as const satisfies readonly FieldName[];
+
+/** Deprecated alias to the unified field it resolves to. Step 2 deletes this with the aliases. */
+export const DEPRECATED_ALIASES = { mint: "sky", lime: "sun" } as const satisfies Partial<Record<FieldName, FieldName>>;
 
 /**
  * Accent-colored text allowed on the field itself (section 3): lilac on night 9.32, lime on ultraviolet 8.20.
@@ -42,16 +66,23 @@ export const ACCENT_TEXT_ON_FIELD: Readonly<Partial<Record<FieldName, string>>> 
   ultraviolet: "#D8FF3D",
 };
 
-/** View-model slide keys (lib/slides/view-model.ts `SlideView["key"]`) in deck order, with their field. */
-export const SLIDE_FIELD = {
+/**
+ * The field each slide prefers (provisional until the art pick, wave-c.md 2.2). The deck then re-runs the neighbor
+ * rule after skips (V1's `assignFields`): the only real deck where two neighbors share a preference is intro, totals,
+ * card with every middle screen skipped (totals and card are both sun), which that pass resolves.
+ */
+export const PREFERRED_FIELD = {
   intro: "ultraviolet",
   totals: "sun",
   trades: "coral",
   graveyard: "night",
-  "what-if": "mint",
+  "what-if": "sky",
   percentile: "pink",
-  card: "lime",
+  card: "sun",
 } as const satisfies Readonly<Record<string, FieldName>>;
+
+/** Same table under the name the stage already imports. */
+export const SLIDE_FIELD = PREFERRED_FIELD;
 
 export type SlideFieldKey = keyof typeof SLIDE_FIELD;
 
@@ -61,7 +92,7 @@ export const SLIDE_ORDER: readonly SlideFieldKey[] = ["intro", "totals", "trades
 /** Screens outside the deck. */
 export const LANDING_FIELD: FieldName = "night";
 export const LOADING_FIELD: FieldName = "night";
-export const END_FIELD: FieldName = "lime";
+export const END_FIELD: FieldName = "night";
 
 /** Logo files per variant (public/brand/README.md). Never recolored, never on a plate. */
 export const LOGO_SRC: Readonly<Record<LogoVariant, string>> = {
@@ -88,7 +119,8 @@ export const GLOWS: Readonly<Record<FieldName, GlowSpec>> = {
   ultraviolet: { a: "#6A4DFF", b: "#1B0FA0" },
   sun: { a: "#FFEC8A", b: "#F5A300" },
   coral: { a: "#FF8E64", b: "#E8452B" },
-  mint: { a: "#6BF2C6", b: "#0FB887" },
   pink: { a: "#FFC0E0", b: "#F26BB0" },
-  lime: { a: "#EDFF8C", b: "#B5E61A" },
+  sky: { a: "#B4E2FA", b: "#3FA3E0" },
+  mint: { a: "#B4E2FA", b: "#3FA3E0" },
+  lime: { a: "#FFEC8A", b: "#F5A300" },
 };

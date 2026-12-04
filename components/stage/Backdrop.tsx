@@ -56,6 +56,12 @@ export const FORMS: Readonly<Record<FieldName, readonly FormSpec[]>> = {
     { form: "lobes", tone: "a", left: -34, top: 46, size: 130, r0: 200, dx: 5, dy: -5, turn: 10, s0: 0.94, s1: 1.08, dur: 23, opacity: 0.85 },
     { form: "comet", tone: "a", left: 36, top: 66, size: 100, r0: -20, dx: -4, dy: -3, turn: 6, s0: 0.96, s1: 1.05, dur: 13, opacity: 0.7 },
   ],
+  // U1: F6 shares the old mint composition until the art pick (mint is a deprecated alias of sky).
+  sky: [
+    { form: "blob", tone: "b", left: 28, top: -18, size: 140, r0: 30, dx: -6, dy: 5, turn: 8, s0: 0.95, s1: 1.07, dur: 18, opacity: 0.95 },
+    { form: "lobes", tone: "a", left: -34, top: 46, size: 130, r0: 200, dx: 5, dy: -5, turn: 10, s0: 0.94, s1: 1.08, dur: 23, opacity: 0.85 },
+    { form: "comet", tone: "a", left: 36, top: 66, size: 100, r0: -20, dx: -4, dy: -3, turn: 6, s0: 0.96, s1: 1.05, dur: 13, opacity: 0.7 },
+  ],
   pink: [
     { form: "lobes", tone: "b", left: -30, top: -6, size: 140, r0: 10, dx: 6, dy: 4, turn: 7, s0: 0.95, s1: 1.07, dur: 22, opacity: 0.9 },
     { form: "comet", tone: "a", left: 20, top: 58, size: 150, r0: 170, dx: -5, dy: -5, turn: 8, s0: 0.95, s1: 1.06, dur: 15, opacity: 0.85 },

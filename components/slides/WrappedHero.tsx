@@ -14,6 +14,20 @@ export interface WrappedHeroProps {
 
 const LAND_MS = 200;
 
+function wordsOf(text: string): string[] {
+  return text
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter((word) => word.length >= 3);
+}
+
+/** True when the unit and the tag share a word ("trades" over "trades this year"): the tag is dropped, never both. */
+export function tagRepeatsUnit(unit: string | undefined, tag: string): boolean {
+  if (unit === undefined) return false;
+  const tagWords = new Set(wordsOf(tag));
+  return wordsOf(unit).some((word) => tagWords.has(word));
+}
+
 /**
  * The big number of a Wrapped screen (direction section 4 and 6). The final text is always in the DOM, so the width is
  * reserved: hidden through setup and beat, it lands at reveal (opacity and a small rise, nothing else) and counts from
@@ -40,7 +54,8 @@ export function WrappedHero({ hero, showTag = true, className }: WrappedHeroProp
     color: "var(--ink)",
   };
   const numberStyle = { ...lands, "--hero-chars": hero.chars } as React.CSSProperties;
-  const spoken = [hero.text, hero.unit, showTag ? hero.tag : undefined].filter((part) => part !== undefined).join(" ");
+  const tagShown = showTag && !tagRepeatsUnit(hero.unit, hero.tag);
+  const spoken = [hero.text, hero.unit, tagShown ? hero.tag : undefined].filter((part) => part !== undefined).join(" ");
   return (
     <div className={cn(className)} style={{ containerType: "inline-size" }}>
       <div aria-hidden="true">
@@ -52,7 +67,7 @@ export function WrappedHero({ hero, showTag = true, className }: WrappedHeroProp
             {hero.unit}
           </p>
         )}
-        {showTag ? (
+        {tagShown ? (
           <p className="type-tag mt-2" style={lands}>
             {hero.tag}
           </p>

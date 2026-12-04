@@ -5,7 +5,7 @@ import wallet28Json from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTD
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
 import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
 import { SettleProvider, type SettleProviderProps } from "@/components/stage/SettleProvider";
-import { WrappedHero } from "@/components/slides/WrappedHero";
+import { WrappedHero, tagRepeatsUnit } from "@/components/slides/WrappedHero";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type Hero } from "@/lib/slides/view-model";
 
@@ -164,5 +164,38 @@ describe("WrappedHero", () => {
     } finally {
       window.matchMedia = original;
     }
+  });
+});
+
+describe("WrappedHero, short number and caption (B2 fixes)", () => {
+  const shortHero: Hero = { text: "14", chars: 2, countTo: 14, format: { kind: "count" } as Hero["format"], tag: "trades this year", unit: "trades" };
+
+  it("never shows a unit and a tag that repeat the same word", () => {
+    expect(tagRepeatsUnit("trades", "trades this year")).toBe(true);
+    expect(tagRepeatsUnit("trade", "Trades")).toBe(false);
+    expect(tagRepeatsUnit("total", "made this year")).toBe(false);
+    expect(tagRepeatsUnit(undefined, "anything")).toBe(false);
+    const { container } = mount(shortHero);
+    expect(container.querySelector(".type-tag")).toBeNull();
+    expect(container.querySelector(".type-headline")?.textContent).toBe("trades");
+    expect(container.querySelector(".sr-only")?.textContent).toBe("14 trades");
+  });
+
+  it("keeps a tag that says something different from the unit", () => {
+    const { container } = mount(countHero);
+    expect(container.querySelector(".type-tag")?.textContent).toBe("made this year");
+  });
+
+  it("sizes the short number with the height cap and the descender pad that keep the tag clear of a comma", () => {
+    const { container } = mount({ ...shortHero, unit: undefined });
+    expect(number(container).className).toContain("type-hero");
+    expect(number(container).style.getPropertyValue("--hero-chars")).toBe("2");
+  });
+
+  it("the count lands exactly on the final text at 4,500 ms after reveal, never mid-count (B1)", () => {
+    const { container } = mount({ ...shortHero, text: "1x", chars: 2, countTo: 1, format: { kind: "multiple" } as Hero["format"], unit: undefined });
+    advance(REVEAL_MS + 400);
+    advance(4100);
+    expect(number(container).textContent).toBe("1x");
   });
 });

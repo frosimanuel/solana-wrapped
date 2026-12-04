@@ -45,11 +45,11 @@ number is padded.
    - At 375 it fills the width or reaches 120 px, whichever comes first.
    - It never drops below 96 px, except for the 375x667 rule in section 4.
    - The size follows from the character count (section 4, `heroFit`). Nothing measures the DOM.
-3. **A tag above the hero:** 12 px Space Mono Bold, uppercase, tracking 0.08em.
+3. **A tag above the hero:** 11 px Space Mono Bold (amended Dec 4, U1), uppercase, tracking 0.08em.
 4. **Scale contrast ≥ 8:1** between the hero and the body text on the same screen.
 5. **Text is the field's ink only.** The accent color goes on shapes and slabs. Text sits on an accent only where
    section 3 gives a passing pair.
-6. **Lists:** ruled and numbered, five rows at most. More rows become "+N more" in Method. Nothing scrolls inside
+6. **Lists:** ruled and numbered, five rows at most (the receipt on screen 2 prints six, see the Dec 4 amendment). More rows become "+N more" in Method. Nothing scrolls inside
    a list.
 7. **Shapes bleed.** At least one kit shape is cropped by the frame edge on every data screen.
 8. **Grain:** on every field, under the text, and never over the footer band.
@@ -106,14 +106,14 @@ mirrors them):
 
 | Token | Spec |
 |---|---|
-| `hero` | Anton. `heroFit(chars)` = `min(240px, max(96px, (100cqi - 32px) / (chars × 0.47)))`, line-height 0.85. Tabular widths come from the reserve rule below. |
+| `hero` | Anton. `heroFit(chars)` = `min(240px, 30svh, max(96px, (100cqi - 48px) / (chars × 0.47)))` (amended Dec 4), line-height 0.85. Tabular widths come from the reserve rule below. |
 | `headline` | Bricolage 800, 36 px at 375 (32 px below 700 px of height), 44 px from 768. Line-height 1.0, tracking −0.02em. |
 | `display-word` | Anton uppercase, 56 to 72 px, for one- to three-word headlines ("THE GRAVEYARD"). |
 | `row` | Bricolage 600, 22 px, with a Space Mono 700 numeral at 28 px. Ruled with a 2 px ink line at 20% opacity. |
-| `sentence` | Bricolage 400, 20 px, line-height 1.3. |
-| `tag` | Space Mono 700, 12 px, uppercase, tracking 0.08em. |
+| `sentence` | Bricolage 400, 17 px, line-height 1.3 (amended Dec 4: the three art options converged on 17). |
+| `tag` | Space Mono 700, 11 px, uppercase, tracking 0.08em. |
 | `body` | Bricolage 400, 16 px. Never under 14. |
-| `footer` | Space Mono 400, 12 px. Never under 11. |
+| `footer` | Space Mono 400, 11 px. Never under 11. |
 
 **Count reserve.** Anton has no tabular figures. A counting hero renders the final string invisibly to reserve
 its width, and the counting string sits over it, right-aligned. Nothing reflows during a count.
@@ -444,3 +444,42 @@ They run targeted tests while iterating and leave the full gates to the orchestr
 **Servers.** During a wave the orchestrator runs one shared `next dev` on port 3100 with `DEMO_WALLETS` set, and
 stops it after the wave. Lanes screenshot against it with `cdp-tools/shot.mjs` and their own headless Chrome on
 their own CDP port. They only open `/`, `/dev/*` and `/w/<baked demo address>`.
+
+
+## Amendment, Dec 4 2026 (Wave C, lane U1, step 1)
+
+Cube asked for one higher, unified look instead of thirteen posters (D-056). This amendment overrides the matching
+lines above; the code follows it (`lib/design/fields.ts`, `lib/design/tokens.ts`, `app/globals.css`).
+
+**Fields.** One palette: night `#0E0B14`, ultraviolet `#2B1BD6`, sun `#FFD400`, coral `#FF5A3C`, pink `#FF8FC7`,
+plus one F6 slot, `sky` `#6EC6F5` (the o1 value, **provisional: the art pick may retune it**, and the tests recompute
+every contrast from the token, so retuning is one hex in `fields.ts` and `globals.css`). Lime `#D8FF3D` is a small
+accent on night and ultraviolet only, never a field. **No green field anywhere the deck can resolve (D-052).**
+The section 3 table rows for What if (mint) and Your card, End (lime) are superseded:
+
+| Slot | Preferred field (`PREFERRED_FIELD`, provisional until the art pick) |
+|---|---|
+| intro | ultraviolet |
+| totals | sun |
+| trades | coral |
+| graveyard | night |
+| what-if | sky |
+| percentile (hidden) | pink |
+| card | sun |
+| Landing, Loading, End | night |
+
+`mint` and `lime` remain in `FieldName` for now as deprecated aliases (`mint` is `sky`, `lime` is `sun`) so other
+lanes keep compiling. Step 2 deletes them once nothing uses them. The order rule above ("seven distinct colors") no
+longer holds: neighbors are decided by `PREFERRED_FIELD` and then re-run after skips (V1's `assignFields`). The one
+shape where two neighbors prefer the same field is intro, totals, card with every middle screen skipped (totals and
+card are both sun); the re-run resolves it.
+
+**Type scale.** Sentence 17 px (was 20), tag and footer 11 px (were 12), hero gutter 48 px (two 24 px margins) with
+a 30svh cap, and a 0.14em bottom pad on the hero so the tag clears a comma. Headline 36 (32 short), row 22 with a 28
+numeral, display-word 56 to 72 and body 16 are unchanged. A tag that shares a word with the hero's unit is dropped.
+
+**Margin and chrome.** One 24 px margin at 375 (`--margin`, `wrappedChrome.marginPx`). One chrome position: the tag
+top-left, the attribution at the bottom. This supersedes "a tag above the hero" where a screen has no hero tag.
+
+**Invariant text.** Invariant 6 now reads "five rows at most, except the receipt's six" (trades, tokens, active
+days, volume, fees, failed), which is what screen 2 already prints.
