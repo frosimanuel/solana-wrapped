@@ -39,6 +39,17 @@ export function formatMultiple(value: number): string {
   return `${trimDecimal(Math.round(value * 10) / 10, 1)}x`;
 }
 
+/**
+ * "a 12x" or "an 11x": the article follows how the number is said (an 8x, 80x, 800x, 11x, 18x, 11,000x), not how it
+ * is written. `multiple` is the text `formatMultiple` returns.
+ */
+export function withArticle(multiple: string): string {
+  const integerPart = multiple.replace(/[^\d.].*$/, "").split(".")[0] ?? "";
+  const startsWithEight = integerPart.startsWith("8");
+  const isElevenOrEighteen = (integerPart.length === 2 || integerPart.length === 5) && (integerPart.startsWith("11") || integerPart.startsWith("18"));
+  return startsWithEight || isElevenOrEighteen ? `an ${multiple}` : `a ${multiple}`;
+}
+
 /** `less than a day`, `1 day`, `4 days`, `3 weeks` from 21 days up, `5 months` from 90 days up. */
 export function formatDuration(days: number): string {
   const d = Math.max(0, Math.round(days));

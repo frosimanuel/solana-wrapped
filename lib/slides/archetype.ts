@@ -3,7 +3,7 @@
  * The first matching rule wins. `why` is the one line Method shows, built from the numbers that triggered the rule.
  * "Night Owl" does not exist on purpose: the busiest hour is UTC only.
  */
-import { formatCount, formatDuration, formatMultiple } from "@/lib/content/format";
+import { formatCount, formatDuration, formatMultiple, withArticle } from "@/lib/content/format";
 import { displayTicker } from "@/lib/content/ticker-guard";
 
 export type ArchetypeId = "got-away" | "sniper" | "escape-artist" | "gravedigger" | "grinder" | "token-tourist" | "quiet-one";
@@ -75,11 +75,11 @@ function gotAway(input: ArchetypeInput): Archetype | null {
     .sort((a, b) => (b.missedUsd ?? 0) - (a.missedUsd ?? 0));
   const best = hits[0];
   if (best === undefined || best.multiple === undefined) return null;
-  const rise = formatMultiple(best.multiple);
-  let when = `before a ${rise}`;
+  const rise = withArticle(formatMultiple(best.multiple));
+  let when = `before ${rise}`;
   if (best.daysBetween !== undefined) {
     const span = plainDays(best.daysBetween);
-    when = span === "less than a day" ? `the same day as a ${rise}` : `${span} before a ${rise}`;
+    when = span === "less than a day" ? `the same day as ${rise}` : `${span} before ${rise}`;
   }
   return make("got-away", `Why: you sold ${displayTicker(best.token.symbol)} ${when}.`);
 }

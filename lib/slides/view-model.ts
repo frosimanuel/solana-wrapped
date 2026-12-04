@@ -1,5 +1,5 @@
 import { displayTicker } from "@/lib/content/ticker-guard";
-import { formatCount, formatDate, formatDateShort, formatDuration, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
+import { formatCount, formatDate, formatDateShort, formatDuration, formatMoney, formatMultiple, truncateDisplay, withArticle } from "@/lib/content/format";
 import { bestMoment, selectDeck } from "@/lib/content/select";
 import { TEMPLATES } from "@/lib/content/templates.generated";
 import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures, type SolDisplay } from "@/lib/content/sol-figures";
@@ -802,11 +802,11 @@ function whatIfItem(c: BestCf, kind: "missed" | "dodged", all: readonly BestCf[]
 }
 
 /** The timing clause shared by every missed-sale sentence: "5 days before a 12x", "before a 12x", "the same day as a 12x". */
-function missedWhen(item: WhatIfItem): string {
-  const rise = item.rise ?? "climb";
-  if (item.daysBefore === null) return `before a ${rise}`;
-  if (item.daysBefore === "less than a day") return `the same day as a ${rise}`;
-  return `${item.daysBefore} before a ${rise}`;
+export function missedWhen(item: WhatIfItem): string {
+  const rise = item.rise === null ? "a climb" : withArticle(item.rise);
+  if (item.daysBefore === null) return `before ${rise}`;
+  if (item.daysBefore === "less than a day") return `the same day as ${rise}`;
+  return `${item.daysBefore} before ${rise}`;
 }
 
 /**
