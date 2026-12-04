@@ -20,6 +20,10 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
   - D2 `1c965ab`: fetch wiring.
   - RS1 `aa48c0a`: the Intro and Totals slice on the old look.
 - D2 has the go for the bake: 248 projected calls, a 300 ceiling, the scout first, thin as the canary.
+- RS3 stopped at 0e8183d and c5a78ab: the Method drawer with 9 beats, one sharing-off notice, the landing headline fit
+  and loading. A fresh RS3b takes the Card, End and landing re-shoot on the aura base after U2 (handoff in the
+  scratchpad). Typecheck exit 0. The full suite is red: 53 failures, all in `tests/lib` fixture suites that wait for
+  D2's re-bake.
 - Open in the full suite, all owned by lanes:
   - fixtures-wave-c fails until the bake lands.
   - demo-fixtures fails "no rank" (3 tests).
