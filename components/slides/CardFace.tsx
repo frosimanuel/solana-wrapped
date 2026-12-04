@@ -1,5 +1,6 @@
 import { Burst } from "@/components/kit/Burst";
 import { TradingCardShell } from "@/components/kit/TradingCardShell";
+import { KIT_ART, artVisible } from "@/lib/art/manifest";
 import type { CardSlide as CardView } from "@/lib/slides/view-model";
 
 /**
@@ -66,16 +67,19 @@ export interface CardFaceProps {
 export function CardFace({ data, settled = false }: CardFaceProps): React.JSX.Element {
   const rows = cardRows(data);
   const seed = seedOf(data.archetype.title);
+  // D-068: with no generated art the emblem slot would be an empty cream block, so the face goes type-led instead.
+  const hasArt = artVisible("card.hero") || artVisible(KIT_ART.burst);
   return (
     <section aria-label="Your card" className="h-full w-full">
       <TradingCardShell
         className="card-v3"
+        layout={hasArt ? "art" : "type"}
         width="100%"
         style={{ height: "100%" }}
         title={data.archetype.title}
         seed={seed}
         settled={settled}
-        emblem={<Burst className="card-v3-burst" size={120} seed={seed} points={14} settled={settled} />}
+        emblem={hasArt ? <Burst className="card-v3-burst" size={120} seed={seed} points={14} settled={settled} /> : null}
         stats={
           <div className="card-v3-foot">
             <ol className="card-v3-rows">

@@ -209,3 +209,64 @@
   z-index: 2;
 }
 
+
+/* D-068: no generated art, so no emblem slot. The face is type: the title at hero scale on top, the facts filling the
+ * rest, each fact its own band sharing the height. Same cream face, ink and coral (D-059); nothing drawn. */
+.card-v3[data-layout="type"] {
+  gap: 0.9rem;
+}
+
+.card-v3[data-layout="type"] .kit-card-title {
+  font-size: clamp(2.2rem, 17cqi, 4.2rem);
+  line-height: 0.92;
+}
+
+.card-v3[data-layout="type"] .kit-card-stats {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.card-v3[data-layout="type"] .card-v3-foot {
+  flex: 1;
+  min-height: 0;
+  gap: 0.6rem;
+}
+
+.card-v3[data-layout="type"] .card-v3-rows {
+  flex: 1;
+  min-height: 0;
+}
+
+.card-v3[data-layout="type"] .card-v3-row {
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+  font-size: clamp(0.95rem, 5.6cqi, 1.45rem);
+  line-height: 1.15;
+}
+
+.card-v3[data-layout="type"] .card-v3-num {
+  font-size: clamp(0.8rem, 4cqi, 1.1rem);
+}
+
+.card-v3[data-layout="type"] .card-v3-meta {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+@media (max-height: 720px) {
+  .card-v3[data-layout="type"] {
+    gap: 0.5rem;
+  }
+
+  .card-v3[data-layout="type"] .kit-card-title {
+    font-size: clamp(2rem, 14.5cqi, 3.4rem);
+  }
+
+  .card-v3[data-layout="type"] .card-v3-row {
+    padding: 0.2rem 0;
+    font-size: clamp(0.85rem, 4.8cqi, 1.2rem);
+  }
+}
