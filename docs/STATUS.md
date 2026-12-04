@@ -5,8 +5,20 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Dec 4, ~19:15 UTC: every Wave C screen is built, reviewed and fits; no placeholder renders outside `/dev/art`. Local
-only (production still runs Wave A `dc79555`). ~19:25: C1 landed; S1 running. Next: S1, then one full gate and the push.**
+**Dec 4, ~19:45 UTC: S1, S2 and the address-case fix landed; the card on screen and the share PNG now say the same thing.
+Local only (production still runs Wave A `dc79555`). Next: one full gate, then the push.**
+- **S1** `42fa979`: the share PNG and the landing preview draw nothing (no comet, no shape; cream face, dark ink, Anton
+  title; the preview is type on night with a pastel headline). `lib/card/comet.ts` deleted. HfzG's third fact no longer
+  repeats "11 trades" (active days instead). Checked by me: contact sheet and 11 files 101 tests, exit 0.
+- **D-069** `38a137d` and **S2** `272f054`: my review of S1's sheet found the screen card and the PNG had different third
+  rows (and row 2 named the dead tokens only in the PNG). Now the share model owns the card's title, rows, address and
+  period on both; the view's chips are only the fallback. `/dev/deck` passes the same model as `/w/`. Contact sheet
+  reviewed (4 wallets, screen next to PNG). Lane gates: typecheck exit 0; vitest 256 files, 4306 passed, 2 expected fail.
+- **Orchestrator** `0b29a67`: the tag style uppercased the short address ("5FZF...FTIJ" is a different address). The
+  address now keeps its case on the intro and the card (`address-case.test.tsx`, RED first). 52 slide files, 464 tests,
+  exit 0 (`/Users/cube/casa/solana-wrapped`, main); checked on a 375x812 screenshot.
+- Small, tracked, not fixed: the intro shortens the address with "..." and the card with "…"; the card's meta line wraps
+  the period onto a second line at 375 px.
 - Screen lanes, each checked by me on its contact sheet and with its suites:
   - **N2** `d4722d2`: DOA, HELD, QUIZ, SURVIVORS, TOP5 centered with `justify-center-safe`, compact TOP5 rows; `n2-real` 8/8.
   - **N3** `5642160` then `b8d0f1d`: SolYear says "not your chart" once, Persona drops the burst (D-068); SolYear and
@@ -27,9 +39,6 @@ only (production still runs Wave A `dc79555`). ~19:25: C1 landed; S1 running. Ne
 - **C1** (`96ee307`): with no generated art the card face is type-led (hero title, three equal rows, no empty cream
   block); with art the old layout stays. Checked by me: contact sheet (4 wallets x 3 sizes) and its suites, 14 files
   179 tests, exit 0 (`/Users/cube/casa/solana-wrapped`, main). Its PNG needed no layout change.
-- Running: **S1**, the share PNG (`lib/card/render.tsx`) and the landing preview image (`lib/landing-og/render.tsx`, a
-  lime comet) still draw the comet as SVG: both go type-only (D-068, D-059). Same lane: the card's fallback fact
-  "11 trades in 2026 so far." repeats the "11 trades" chip on HfzG (D-058). Brief: `$S/wave-c/S1-brief.md`.
 - To check at the gate: C1 saw no Share button on `/dev/deck` card shots (likely no ShareProvider there); confirm it on a
   baked `/w/` page under `next start`.
 - WAITING-ON-CUBE now opens with the three blockers in order (`77cdbba`).
