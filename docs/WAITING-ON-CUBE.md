@@ -200,12 +200,10 @@ Ready when: README, video and deck are frozen (Dec 12). Draft in `docs/plans/sub
 
 ## Tooling
 Ready when: any interactive session.
-- [ ] **Optional now: `codex login`.** D-064 (Dec 4, 18:02 UTC) moved generation to Google's models, so this no longer
-      blocks the art.
-      Old note: The stored Codex session is stale: `codex exec` fails with
-      "Failed to refresh token" then HTTP 401, although `codex login status` says logged in. Re-tested 16:50 and 17:57 UTC Dec 4. The three art option
-      lanes stopped with placeholder art only, so the option pick waits on this.
-      A fresh login unblocks gpt-image generation for the three art options.
+- [ ] **Blocks the art again (D-068): `codex logout`, then `codex login`, in your own terminal.** cube allowed Codex
+      image frames on Dec 4 (~18:47 UTC). The stored session is stale: `codex exec` fails with "Failed to refresh token",
+      HTTP 401, although `codex login status` says logged in (re-tested 16:50, 17:57 and 18:49 UTC Dec 4). Either this or
+      the Google billing item (accounts group) unblocks the art; Google gives real video motion, Codex gives frames.
 - [ ] gstack upgrade (`/gstack-upgrade`) in an interactive session.
 - [ ] Trust this repo for `/verify`: `~/.claude/skills/gstack/bin/gstack-checks trust` (it runs `pnpm typecheck`, `lint`,
       `build` and the tests). Until then the orchestrator runs those commands directly.

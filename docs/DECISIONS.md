@@ -1060,11 +1060,32 @@ offline (`pnpm demo:rerender`, zero calls).
 Why: the deck showed `MIHAO` in a hero, `mihao` in a chip and `Hypurr` in a list on the same wallet (review notes, Dec 4).
 One rule reads as one product.
 
+## D-068 · 2026-12-04 · Nothing drawn is ever shown; every visual is generated and moves (cube)
+**Context.** cube on the intro comet (VISION 2026-12-04 ~18:47 UTC). The comet is `ph-comet.webp`, a procedural
+placeholder, and every art slot is one: `GENERATED_IDS` is empty. Both generators are blocked on cube. Codex's stored
+session fails its token refresh with HTTP 401 (re-tested 18:49 UTC); the Google key is on the free tier (429, 18:38 UTC).
+
+**Decision.**
+1. Every visual on a screen is generated raster that moves: a Google motion clip (D-064), or a short frame sequence
+   generated with Codex's image model. Both play through one player, `components/motion/MotionObject.tsx` (mp4, webm,
+   poster), so a screen does not care which generator made its object.
+2. Placeholders render nowhere outside `/dev/art`, the dev server included. Until an id is in `GENERATED_IDS`, its slot
+   renders nothing and the screen is type on the aura. This amends D-066 point 2.
+3. Kit shapes and procedural masks never ship and never show in review.
+4. A Codex frame sequence must hold the object's shape from frame to frame. If the frames wobble, that object ships as a
+   generated still with CSS motion (float, slow turn, glow breathing), and the review says so.
+5. No prompt names a brand, artist, product, service or the reference (as in D-054 and D-064).
+
+**Why.** cube reviews on the dev server, and a labeled placeholder there reads as cheap vector art, which is exactly what
+cube keeps rejecting (D-054). One player keeps the two generators interchangeable while both wait on cube.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
   superseded for trade listing. CoinGecko stays primary for everything priced: OHLCV, death dates, SOL/USD, the
   percentile sample and the mint-to-coin lookup. `docs/research/why-both.md` carries the evidence.
+- **D-066 (amended 2026-12-04 by D-068).** Point 2 no longer holds: placeholders render only on `/dev/art`, not in development
+  builds or other `/dev/*` pages.
 - **D-064 (amended 2026-12-04).** The video model is `gemini-omni-1.2-flash` (first and last frame, 3 to 10 s), not Veo. Lane MO
   reported Veo 3.1 shut down on 2026-10-22, and the orchestrator's models list (Dec 4) shows no Veo model. Stills stay on
   a Gemini image model. Generation waits on billing for the key's project (WAITING-ON-CUBE › Accounts).
