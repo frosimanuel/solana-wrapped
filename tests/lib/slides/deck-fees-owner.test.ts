@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { planDeck, type DeckFacts, type SlideKey } from "@/lib/slides/deck-shape";
+import type { SlideKey } from "@/lib/content/types";
+import { planDeck, type DeckFacts } from "@/lib/slides/deck-shape";
 
 // D-058, one owner per fact: TICKER carries the fees dollars and the failed count, so FEES never fills a short deck
 // when ticker is in it. Hand-built facts: a thin wallet far short of the 10-screen floor.
