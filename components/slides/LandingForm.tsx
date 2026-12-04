@@ -9,7 +9,7 @@ import { ConnectButton } from "@/components/wallet/ConnectButton";
 import { routeForAddress } from "@/components/wallet/address-display";
 import { describeAddressError, parseWalletAddress } from "@/lib/solana/address";
 
-export function LandingForm(): React.JSX.Element {
+export function LandingForm({ demoWallets }: { readonly demoWallets: readonly string[] }): React.JSX.Element {
   const router = useRouter();
   const inputId = useId();
   const errorId = useId();
@@ -64,7 +64,7 @@ export function LandingForm(): React.JSX.Element {
           Show my year
         </Button>
       </form>
-      <DemoChips />
+      <DemoChips wallets={demoWallets} />
       <ConnectButton />
     </div>
   );

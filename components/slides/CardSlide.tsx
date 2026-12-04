@@ -12,6 +12,7 @@ import { TurnReveal } from "@/components/slides/TurnReveal";
 import { ArtLayer } from "@/components/art";
 import { useBeat } from "@/components/stage/use-beat";
 import { useScreenActive, useSettled } from "@/components/stage/use-settle";
+import { isPlaceholder } from "@/lib/art/manifest";
 import type { CardModel } from "@/lib/card/model";
 import { BEATS, EASE } from "@/lib/motion/beats";
 import { atStyle } from "@/lib/motion/delays";
@@ -31,6 +32,21 @@ const TURN_TIMING = {
   faceMs: BEATS.card.faceMs,
   faceFadeMs: BEATS.card.faceFadeMs,
 } as const;
+
+/**
+ * D-059: the middle of the screen is calm and dark and the card sits in it. The screen's hero shows only in a ring at
+ * the edges (clear across the middle, opaque at the rim), so a saturated placeholder never floods the screen behind the
+ * card. The same mask as the Intro hero.
+ */
+export const CARD_ART_EDGE_MASK = "radial-gradient(ellipse 62% 56% at 50% 50%, transparent 62%, black 100%)";
+/** A flat amber placeholder over the near-black base reads olive, so it stays a faint ring until real art replaces it. */
+const PLACEHOLDER_HERO_OPACITY = 0.14;
+const GENERATED_HERO_OPACITY = 0.85;
+const CARD_ART_FADE: React.CSSProperties = {
+  maskImage: CARD_ART_EDGE_MASK,
+  WebkitMaskImage: CARD_ART_EDGE_MASK,
+  opacity: isPlaceholder("card.hero") ? PLACEHOLDER_HERO_OPACITY : GENERATED_HERO_OPACITY,
+};
 
 /** The setup line rises 12 px and fades in over 320 ms (direction section 6). */
 const SETUP_FADE_MS = 320;
@@ -88,11 +104,12 @@ export function CardSlide({
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -inset-x-6 inset-y-0 z-0 overflow-hidden"
+        style={CARD_ART_FADE}
       >
         <ArtLayer id="card.hero" priority />
       </div>
       <h2 className="sr-only">{view.headline}</h2>
-      <div className="relative z-10 flex flex-col gap-6">
+      <div className="relative z-10 flex flex-col gap-6 pt-3">
         <SetupLine text={view.setup} />
         <div
           className={`relative self-start ${CARD_FACE_FIT_CLASS}`}

@@ -58,6 +58,14 @@ describe("screen 7 card art (Wave C, A1 manifest ids)", () => {
     expect(container.querySelector(".turn-face")?.contains(overlay ?? null)).toBe(true);
   });
 
+  it("keeps the placeholder hero to a faint edge ring on the aura base: masked clear in the middle, low opacity (no olive wash, D-059)", () => {
+    const { container } = render(<CardSlide view={view} />);
+    const wrap = container.querySelector('img[data-art="card.hero"]')?.parentElement as HTMLElement;
+    expect(wrap.style.maskImage || wrap.style.getPropertyValue("-webkit-mask-image")).toMatch(/radial-gradient/);
+    expect(Number(wrap.style.opacity)).toBeGreaterThan(0);
+    expect(Number(wrap.style.opacity)).toBeLessThanOrEqual(0.2);
+  });
+
   it("keeps the archetype title and the rows as text on top of the art", () => {
     const { container } = render(<CardSlide view={view} />);
     expect(container.querySelector(".kit-card-title")?.textContent).toBe(data.archetype.title);

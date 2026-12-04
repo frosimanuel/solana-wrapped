@@ -8,9 +8,11 @@ vi.mock("@/components/wallet/WalletProvider", () => ({
   useWallet: () => ({ wallets: [{ name: "Phantom", icon: "" }], address: null, connect: vi.fn(), disconnect: vi.fn(), error: null }),
 }));
 
+import { BAKED_DEMO_WALLETS } from "@/lib/report/constants";
 import { LandingForm } from "@/components/slides/LandingForm";
 import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 
+const SERVED = BAKED_DEMO_WALLETS;
 const VALID = "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
 
 afterEach(() => {
@@ -26,14 +28,14 @@ function submit(value: string): void {
 
 describe("LandingForm", () => {
   it("routes a valid address to its report", () => {
-    render(<LandingForm />);
+    render(<LandingForm demoWallets={SERVED} />);
     submit(`  ${VALID}  `);
     expect(push).toHaveBeenCalledWith(`/w/${VALID}`);
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("shows the plain-language error and does not navigate on an invalid address", () => {
-    render(<LandingForm />);
+    render(<LandingForm demoWallets={SERVED} />);
     submit("hello");
     expect(push).not.toHaveBeenCalled();
     expect(screen.getByRole("alert").textContent).toBe("That is not a valid Solana address.");
@@ -41,17 +43,17 @@ describe("LandingForm", () => {
   });
 
   it("explains an Ethereum address and an empty field", () => {
-    render(<LandingForm />);
+    render(<LandingForm demoWallets={SERVED} />);
     submit("0x" + "a".repeat(40));
     expect(screen.getByRole("alert").textContent).toContain("Ethereum");
     submit("");
     expect(screen.getByRole("alert").textContent).toContain("Paste a Solana wallet address");
   });
 
-  it("offers three baked demo chips (never ?demo=1) and the wallet connect", () => {
-    render(<LandingForm />);
+  it("offers one chip per served wallet (never ?demo=1) and the wallet connect", () => {
+    render(<LandingForm demoWallets={SERVED} />);
     const hrefs = screen.getAllByRole("link", { name: /example wallet/i }).map((a) => a.getAttribute("href"));
-    expect(hrefs).toHaveLength(3);
+    expect(hrefs).toHaveLength(BAKED_DEMO_WALLETS.length);
     expect(hrefs).toContain(EXAMPLE_WALLET_HREF);
     for (const href of hrefs) expect(href).not.toContain("demo=1");
     expect(screen.getByText("or connect a wallet")).toBeTruthy();
@@ -59,7 +61,7 @@ describe("LandingForm", () => {
   });
 
   it("puts the demo chips right after the submit and before the wallet connect", () => {
-    render(<LandingForm />);
+    render(<LandingForm demoWallets={SERVED} />);
     const chip = screen.getAllByRole("link", { name: /example wallet/i })[0] as HTMLElement;
     expect(chip.getAttribute("data-slot")).toBe("demo-chip");
     expect(chip.getAttribute("class")).toMatch(/min-h-11/);
@@ -71,7 +73,7 @@ describe("LandingForm", () => {
   });
 
   it("is built on Input and Button: hairline input, ink submit, no box, radius, mono or red", () => {
-    const { container } = render(<LandingForm />);
+    const { container } = render(<LandingForm demoWallets={SERVED} />);
     const input = screen.getByLabelText(/^solana wallet$/i);
     expect(input.getAttribute("data-slot")).toBe("input");
     const submit = screen.getByRole("button", { name: /show my year/i });
@@ -82,7 +84,7 @@ describe("LandingForm", () => {
   });
 
   it("shows the error as a meta line under the rule, tied to the input, never a red border", () => {
-    render(<LandingForm />);
+    render(<LandingForm demoWallets={SERVED} />);
     submit("hello");
     const alert = screen.getByRole("alert");
     expect(alert.getAttribute("data-slot")).toBe("input-message");
@@ -92,19 +94,19 @@ describe("LandingForm", () => {
   });
 
   it("keeps the typed value after an error", () => {
-    render(<LandingForm />);
+    render(<LandingForm demoWallets={SERVED} />);
     submit("hello");
     expect((screen.getByLabelText(/^solana wallet$/i) as HTMLInputElement).value).toBe("hello");
   });
 
   it("focuses the address field when the page is opened with ?focus=address (Try another wallet)", () => {
     window.history.replaceState({}, "", "/?focus=address");
-    render(<LandingForm />);
+    render(<LandingForm demoWallets={SERVED} />);
     expect(document.activeElement).toBe(screen.getByLabelText(/^solana wallet$/i));
   });
 
   it("leaves focus alone on a plain visit", () => {
-    render(<LandingForm />);
+    render(<LandingForm demoWallets={SERVED} />);
     expect(document.activeElement).not.toBe(screen.getByLabelText(/^solana wallet$/i));
   });
 });

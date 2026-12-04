@@ -10,7 +10,7 @@ vi.mock("@/components/wallet/WalletProvider", () => ({
 }));
 
 import NotFound from "@/app/not-found";
-import { DEMO_WALLET_ADDRESSES } from "@/components/landing/demo-wallets";
+import { BAKED_DEMO_WALLETS } from "@/lib/report/constants";
 import { Landing } from "@/components/landing/Landing";
 import { LoadingState, StateScreen } from "@/components/slides/states";
 import { FIELDS } from "@/lib/design/fields";
@@ -62,12 +62,25 @@ describe("Landing on the night field (direction section 8, Landing)", () => {
     expect(screen.getByText(/no wallet found/i)).toBeTruthy();
   });
 
-  it("links exactly the three baked wallets as chips, no other address", () => {
+  it("links exactly the four baked wallets as chips, no other address", () => {
     const { container } = render(<Landing />);
     const hrefs = Array.from(container.querySelectorAll("[data-slot=demo-chip]")).map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(DEMO_WALLET_ADDRESSES.map((address) => `/w/${address}`));
-    expect(DEMO_WALLET_ADDRESSES).toHaveLength(3);
-    for (const address of DEMO_WALLET_ADDRESSES) expect(parseWalletAddress(address).ok).toBe(true);
+    expect(hrefs).toEqual(BAKED_DEMO_WALLETS.map((address) => `/w/${address}`));
+    expect(BAKED_DEMO_WALLETS).toHaveLength(4);
+    for (const address of BAKED_DEMO_WALLETS) expect(parseWalletAddress(address).ok).toBe(true);
+  });
+
+  it("dissolves the comet and ring art into the base: a mask fade on each, kept inside the column, so no hard vertical edge shows at 1280", () => {
+    const css = readFileSync("components/landing/landing.css", "utf8");
+    expect(css).toMatch(/\[data-slot="landing-rings"\][\s\S]*mask-image: radial-gradient/);
+    const { container } = render(<Landing />);
+    expect(container.querySelector("[data-slot=landing-rings]")?.className).not.toMatch(/-right-/);
+    expect(container.querySelector("[data-slot=landing-comet]")?.className).not.toMatch(/-left-10/);
+  });
+
+  it("starts the ring turn after the marquee has parked (120 ms start + 1100 ms), not at mount", () => {
+    const css = readFileSync("components/landing/landing.css", "utf8");
+    expect(css).toMatch(/\[data-slot="landing-rings"\] \.kit-ring-spin\s*{\s*animation-delay: 1220ms/);
   });
 
   it("re-points the old controls at the field's variables, with no literal colors", () => {

@@ -1,4 +1,5 @@
 import { asStyle } from "@/components/landing/beat-style";
+import { servedDemoWallets } from "@/components/landing/demo-wallets";
 import { SampleLine } from "@/components/landing/SampleLine";
 import { LandingForm } from "@/components/slides/LandingForm";
 import { Comet, RingStack, Scribble } from "@/components/kit";
@@ -27,10 +28,10 @@ export function Landing(): React.JSX.Element {
         data-night-controls=""
         className="relative flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-6 pt-4 [container-type:inline-size]"
       >
-        <span data-slot="landing-comet" aria-hidden="true" className="absolute top-16 -left-10 z-0">
+        <span data-slot="landing-comet" aria-hidden="true" className="absolute top-16 -left-4 z-0">
           <Comet width={460} seed={4} angle={-14} color="var(--accent)" />
         </span>
-        <span data-slot="landing-rings" aria-hidden="true" className="absolute top-72 -right-36 z-0">
+        <span data-slot="landing-rings" aria-hidden="true" className="absolute top-72 right-0 z-0">
           <RingStack size={340} seed={7} color="var(--accent)" highlightColor="var(--accent-2)" />
         </span>
 
@@ -69,7 +70,7 @@ export function Landing(): React.JSX.Element {
             The sale you made too early, the tokens that died, and what it all came to.
           </p>
           <div data-slot="landing-form" data-m="rise" style={asStyle(atStyle(B.formStartMs))} className="w-full max-w-[480px]">
-            <LandingForm />
+            <LandingForm demoWallets={servedDemoWallets()} />
           </div>
           <SampleLine />
         </main>

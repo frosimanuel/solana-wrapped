@@ -22,13 +22,21 @@
 
 [data-slot="landing-comet"],
 [data-slot="landing-rings"] {
-  --landing-shape-opacity: 0.35;
+  --landing-shape-opacity: 0.22;
+  /* The column clips its overflow, so the art dissolves before any edge instead of ending on a hard line. */
+  -webkit-mask-image: radial-gradient(closest-side, black 25%, transparent 75%);
+  mask-image: radial-gradient(closest-side, black 25%, transparent 75%);
   opacity: var(--landing-shape-opacity);
   pointer-events: none;
 }
 
 [data-slot="landing-comet"] {
   animation: landing-comet-in 500ms linear 200ms backwards;
+}
+
+/* Ambient loops start once the marquee has parked (its 120 ms delay plus 1100 ms), not at mount. */
+[data-slot="landing-rings"] .kit-ring-spin {
+  animation-delay: 1220ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
