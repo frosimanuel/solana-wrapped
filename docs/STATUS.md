@@ -5,6 +5,21 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 4, ~18:10 UTC: aura base verified, three lanes on it, D-061. Local only, nothing pushed.**
+- U2 `0be013f` landed the D-059 aura base (dark warm base, grain, edge aura plates in `public/aura/`, cream ink, coral
+  accents, `/dev/aura`). The orchestrator reverted one thing: U2 had narrowed the no-green test to hue 75-165 and
+  dropped the lime case; `45c20d1` restores 65-170 with lime banned (72 tests pass).
+- Seen on U2's shots: the 28K7 Intro hero reads `TARD` (a real ticker, two mints), placeholder art floods the calm
+  middle, "Tap to continue" overlaps the body line, and the aura reads only as thin top and bottom bands.
+- D-061: a slur in a ticker is masked on screen (`T*RD`), the data stays whole. The guard lane starts after SY lands,
+  since it touches `lib/slides` and the tests SY is re-pinning.
+- Dev server `:3100` restarted 17:58 UTC without `DEMO_WALLETS`, so it serves the four baked wallets (HfzG checked).
+- Running: SY (symbol fix, re-bake, re-pin), RS1b (Intro, Totals, Trades on the aura; art out of the middle; tap
+  hint), RS3b (Card, End, landing with four chips under the served-list rule, loading), K0b (art full-bleed, flood
+  labels, next-set preload, aura strength on all four edges, orphan cleanup).
+- The three art option lanes ended with placeholder art only: Codex still fails with HTTP 401 (re-tested 17:57 UTC).
+  The option pick waits on `codex login` (WAITING-ON-CUBE › Tooling).
+
 **Dec 4, ~18:00 UTC: re-pin landed, token-name regression found. Local only, nothing pushed.**
 - RP `5286fa8` re-pinned 12 test files from the re-baked fixtures (derivations in its report). The full suite after
   it: 14 failures in 11 files. 4 are U2's in-flight work (art-budget, art-doc, type-scale, deck-shell-fix), told to U2.

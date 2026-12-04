@@ -983,6 +983,20 @@ the new values alone would drop coverage of the graveyard shape; bending the thr
 **Rejected.** Freezing the demo wallets at their Dec 2 data (stale numbers on a live product); editing fixture JSON by
 hand (fabricated results).
 
+## D-061 · 2026-12-04 · A slur in a ticker is masked on screen; the data stays whole (orchestrator)
+1. A ticker or token name that is a slur is shown masked wherever it is displayed: word heroes, punchlines, the card,
+   share and OG images (`TARD` → `T*RD`). The mint, the counts, the ranking and every figure stay untouched, and the
+   Method drawer still links the mint.
+2. One short explicit list in `lib/content/ticker-guard.ts`, matched on the whole ticker or name, case-insensitive.
+   Slurs only: crude but not hateful words (FARTCOIN, PNUT) stay as they are.
+3. Tests first: the 28K7 Intro hero, its card and its punchlines never carry the unmasked word.
+
+Why: 28K7's top token is `TARD` (two real mints, `EB8y…pump` and `8GXB…pump`). The D-058 word hero prints it at
+display size on a demo wallet a judge will open, and a share card should never put a slur in giant type.
+
+Rejected: dropping the token (it changes the results), showing the token name instead (it can carry the same word),
+dropping 28K7 as a demo wallet (real users would still hit it).
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
