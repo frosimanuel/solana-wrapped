@@ -1,4 +1,3 @@
-import { animate } from "motion/mini";
 import { EASE, SHARED } from "@/lib/motion/beats";
 
 export type WipeDirection = "fwd" | "back";
@@ -6,77 +5,63 @@ export type WipeDirection = "fwd" | "back";
 export interface WipeOptions {
   readonly outgoing: HTMLElement;
   readonly incoming: HTMLElement;
-  /** `fwd` wipes up (outgoing leaves through the top), `back` wipes down (motion.md 5, 5.2). */
+  /** `fwd` exits upward and the flood rises; `back` exits downward and the flood runs down from the top (D-042). */
   readonly dir: WipeDirection;
+  /** Exit plus flood. Defaults to `SHARED.floodTotalMs`. */
   readonly durationMs?: number;
-  /** Called once, when the wipe ran to its end. Not called after `cancel()`. */
+  /** Called once, when the transition ran to its end. Not called after `cancel()`. */
   readonly onDone: () => void;
 }
 
 export interface WipeHandle {
-  /** Stop now, clear every inline style the wipe set, never call `onDone`. */
+  /** Stop now, clear every inline style the transition set, never call `onDone`. */
   readonly cancel: () => void;
 }
 
-/** Parses the points of a `cubic-bezier(a, b, c, d)` string from beats.ts. */
-export function bezierPoints(curve: string): [number, number, number, number] {
-  const numbers = curve.match(/-?\d*\.?\d+/g) ?? [];
-  const [a = 0, b = 0, c = 1, d = 1] = numbers.map(Number);
-  return [a, b, c, d];
-}
-
-/** Without the Web Animations API (old engines, jsdom) the shell cuts instead of wiping. */
+/** Without the Web Animations API (old engines, jsdom) the shell cuts instead of running the flood. */
 export function wipeSupported(): boolean {
   return typeof Element !== "undefined" && typeof Element.prototype.animate === "function";
 }
 
 /**
- * The 400 ms wipe: both screens move together on `translateY` only, flat seam, `E_IO`.
- * `will-change` is set for the wipe and removed after it (motion.md section 10).
+ * Exit first, then the Backdrop's flood (wrapped-direction.md section 6). The outgoing content fades and moves
+ * `exitPx` out over `exitMs`, then stays hidden while the flood paints the next field. The incoming content stays
+ * hidden until the end, so the next screen's T0 starts on a solid field. `opacity` and `transform` only.
+ * The flood itself is CSS in the Backdrop; both start in the same commit.
  */
-export function runWipe({ outgoing, incoming, dir, durationMs = SHARED.wipeMs, onDone }: WipeOptions): WipeHandle {
-  const isForward = dir === "fwd";
-  const outgoingTo = isForward ? "-100%" : "100%";
-  const incomingFrom = isForward ? "100%" : "-100%";
-  const ease = bezierPoints(EASE.io);
-  const seconds = durationMs / 1000;
+export function runWipe({ outgoing, incoming, dir, durationMs = SHARED.floodTotalMs, onDone }: WipeOptions): WipeHandle {
+  const travel = dir === "fwd" ? -SHARED.exitPx : SHARED.exitPx;
+  const exitEnd = Math.min(SHARED.exitMs / durationMs, 1);
   let finished = false;
 
-  incoming.style.transform = `translateY(${incomingFrom})`;
-  outgoing.style.willChange = "transform";
-  incoming.style.willChange = "transform";
+  incoming.style.opacity = "0";
+  outgoing.style.willChange = "transform, opacity";
 
   function clear(): void {
-    for (const element of [outgoing, incoming]) {
-      element.style.willChange = "";
-      element.style.transform = "";
-    }
+    incoming.style.opacity = "";
+    outgoing.style.willChange = "";
   }
 
-  const outgoingAnimation = animate(
-    outgoing,
-    { transform: ["translateY(0%)", `translateY(${outgoingTo})`] },
-    { duration: seconds, ease },
+  const animation = outgoing.animate(
+    [
+      { opacity: 1, transform: "translateY(0px)", offset: 0, easing: EASE.out },
+      { opacity: 0, transform: `translateY(${travel}px)`, offset: exitEnd },
+      { opacity: 0, transform: `translateY(${travel}px)`, offset: 1 },
+    ],
+    { duration: durationMs, fill: "forwards" },
   );
-  const incomingAnimation = animate(
-    incoming,
-    { transform: [`translateY(${incomingFrom})`, "translateY(0%)"] },
-    { duration: seconds, ease },
-  );
-
-  void Promise.all([outgoingAnimation, incomingAnimation]).then(() => {
+  animation.onfinish = (): void => {
     if (finished) return;
     finished = true;
     clear();
     onDone();
-  });
+  };
 
   return {
     cancel(): void {
       if (finished) return;
       finished = true;
-      outgoingAnimation.cancel();
-      incomingAnimation.cancel();
+      animation.cancel();
       clear();
     },
   };

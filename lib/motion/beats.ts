@@ -15,7 +15,21 @@ export const EASE = {
 
 /** Patterns that more than one screen uses (sections 2 to 5). */
 export const SHARED = {
+  /** @deprecated The 400 ms wipe is replaced by exit plus flood (floodTotalMs). Removed in Wave C. */
   wipeMs: 400,
+  /** Wrapped direction section 6: outgoing content fades and moves exitPx out first. */
+  exitMs: 280,
+  exitPx: 16,
+  /** Candle flood: 14 candles, stagger calc(abs(i - 7) * 30ms), 600 to 700 ms in all. */
+  floodMs: 650,
+  floodCandles: 14,
+  floodStaggerMs: 30,
+  /** Exit and flood back to back: the incoming screen's T0 is the end of this. */
+  floodTotalMs: 930,
+  /** Hold to pause (section 7). */
+  holdPauseMs: 250,
+  /** Reduced motion crossfade (section 6). Reduced motion currently cuts. */
+  reducedFadeMs: 150,
   progressFillMs: 240,
   /** K: header label opacity at t 0. Exempt from the T0 gate in motion.css: motion.md 5 says the label is already there on arrival. */
   headerLabelFadeMs: 200,

@@ -1,32 +1,51 @@
-import { Band } from "@/components/stage/Band";
+import { Backdrop, type BackdropFlood } from "@/components/stage/Backdrop";
+import { FIELDS, LANDING_FIELD, type FieldName } from "@/lib/design/fields";
 import { cn } from "@/lib/utils";
 
 export interface StageProps {
-  /** Ink screen: ink frame, paper type, ink Band tone. */
+  /** The active screen's field (wrapped-direction.md section 3). Defaults to night, the landing field. */
+  readonly field?: FieldName;
+  /** The flood to draw while a transition runs. Leave out at rest and under reduced motion. */
+  readonly flood?: BackdropFlood | null;
+  /** Hold to pause or hidden tab: sets `data-paused` on the root. A2's kit CSS and stage.css read it. */
+  readonly paused?: boolean;
+  /** Reduced motion (OS or in-app toggle): sets `data-reduced-motion` on the root. */
+  readonly reducedMotion?: boolean;
+  /** @deprecated Wave B reads the field instead; the screen's tone now follows `field`. Removed in Wave C. */
   readonly inverted?: boolean;
-  /** Show the Band behind the frame. Default true. */
+  /** @deprecated The Backdrop is always present. Removed in Wave C. */
   readonly band?: boolean;
-  /** Controls that sit beside the frame, outside it (desktop Previous, Next, Replay). Additive. */
   readonly outside?: React.ReactNode;
   readonly children: React.ReactNode;
 }
 
 /**
- * The phone-ratio frame that hosts a Screen (motion.md sections 2 and 3). Phase A: a centered frame with the Band
- * behind it. Not wired into StoryShell yet. Below 768 px the frame is the viewport, full bleed.
+ * The phone-ratio frame that hosts a Screen, over one persistent Backdrop. At 1280 the Backdrop fills the viewport
+ * and the frame sits centered with no border and no side bands (invariant 1). Below 768 px the frame is the viewport.
  */
-export function Stage({ inverted = false, band = true, outside, children }: StageProps): React.JSX.Element {
+export function Stage({
+  field = LANDING_FIELD,
+  flood = null,
+  paused = false,
+  reducedMotion = false,
+  outside,
+  children,
+}: StageProps): React.JSX.Element {
+  const isDark = FIELDS[field].dark;
   return (
     <div
       data-testid="stage-root"
-      data-tone={inverted ? "ink" : "paper"}
-      className={cn("relative flex min-h-dvh items-center justify-center text-foreground", inverted ? "dark" : "")}
+      data-field={field}
+      data-tone={isDark ? "ink" : "paper"}
+      data-paused={paused ? "true" : "false"}
+      data-reduced-motion={reducedMotion ? "true" : "false"}
+      className={cn("relative flex min-h-dvh items-center justify-center overflow-hidden text-[color:var(--ink)]", isDark ? "dark" : "")}
     >
-      {band ? <Band tone={inverted ? "ink" : "paper"} /> : null}
+      <Backdrop field={field} flood={flood} />
       <div
         data-testid="stage"
-        data-inverted={inverted ? "true" : "false"}
-        className="relative z-10 flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground md:h-[min(calc(100dvh-64px),900px)] md:w-[calc(min(calc(100dvh-64px),900px)*9/16)]"
+        data-inverted={isDark ? "true" : "false"}
+        className="relative z-10 flex h-dvh w-full flex-col overflow-hidden md:h-[min(calc(100dvh-64px),900px)] md:w-[calc(min(calc(100dvh-64px),900px)*9/16)]"
       >
         {children}
       </div>

@@ -1,0 +1,58 @@
+"use client";
+
+import { useContext, useEffect, useRef, useState } from "react";
+import { msToNextPhase, phaseAt, type BeatPhase } from "@/lib/motion/phases";
+import { SettleContext } from "./use-settle";
+
+export interface BeatState {
+  /** setup, beat, reveal or settled. Settled when a tap, a seen screen or reduced motion put the screen at its end. */
+  readonly phase: BeatPhase;
+  readonly settled: boolean;
+  /** False while the flood brings the screen in; the clock starts at T0, when this turns true. */
+  readonly active: boolean;
+  readonly paused: boolean;
+  /** Jump to the settled frame, like a tap. The next tap moves on (D-040). */
+  readonly requestSettle: () => void;
+}
+
+/**
+ * The one hook a screen uses to read the beat phase. The clock runs from T0 (the screen becoming active), stops while
+ * paused (hold, hidden tab) and is overridden by `settled`.
+ */
+export function useBeat(): BeatState {
+  const { settled, active, paused, requestSettle } = useContext(SettleContext);
+  const [elapsed, setElapsed] = useState(0);
+  const elapsedRef = useRef(0);
+  const isRunning = active && !paused && !settled;
+
+  useEffect(() => {
+    if (!isRunning) return;
+    const startedAt = Date.now() - elapsedRef.current;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    function schedule(): void {
+      const now = Date.now() - startedAt;
+      elapsedRef.current = now;
+      setElapsed(now);
+      const wait = msToNextPhase(now);
+      if (wait === null) return;
+      timer = setTimeout(schedule, wait);
+    }
+    const first = msToNextPhase(elapsedRef.current);
+    if (first !== null) timer = setTimeout(schedule, first);
+    return () => {
+      if (timer !== undefined) clearTimeout(timer);
+      elapsedRef.current = Date.now() - startedAt;
+    };
+  }, [isRunning]);
+
+  useEffect(() => {
+    if (!active) {
+      elapsedRef.current = 0;
+      setElapsed(0);
+    }
+  }, [active]);
+
+  const phase: BeatPhase = settled ? "settled" : phaseAt(elapsed);
+  return { phase, settled, active, paused, requestSettle };
+}
+

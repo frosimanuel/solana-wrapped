@@ -67,10 +67,10 @@ describe("landing beats (motion.md section 6, Landing)", () => {
     expect(container.querySelector("footer")?.contains(link)).toBe(true);
   });
 
-  it("sits in the Stage with the Band, and imports no motion library", () => {
+  it("sits in the Stage over the Backdrop (invariant 1, Band replaced), and imports no motion library", () => {
     const { container } = render(<Landing />);
     expect(container.querySelector("[data-testid=stage-root]")).not.toBeNull();
-    expect(container.querySelector("[data-testid=band]")).not.toBeNull();
+    expect(container.querySelector("[data-testid=backdrop]")).not.toBeNull();
     for (const file of ["Landing.tsx", "SampleLine.tsx", "sample-line.ts"]) {
       const source = readFileSync(`components/landing/${file}`, "utf8");
       expect(source).not.toMatch(/from "motion|from "framer-motion|motion\/react/);

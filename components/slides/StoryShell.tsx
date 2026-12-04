@@ -2,13 +2,16 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EndRow } from "@/components/slides/EndRow";
-import { AttributionLink as Attribution } from "@/components/slides/AttributionLink";
 import { ProvenanceDrawer } from "@/components/slides/ProvenanceDrawer";
+import { useGetJobId } from "@/components/slides/share-context";
+import { CloseLink, FooterBand, PausedTag, SegmentBar, SharePill } from "@/components/stage/Chrome";
+import { fieldFor } from "@/components/stage/field";
 import { useDrawerExtra } from "@/components/stage/DrawerSlot";
 import { SettleProvider } from "@/components/stage/SettleProvider";
 import { Stage } from "@/components/stage/Stage";
 import { useMotionPreference } from "@/components/stage/use-motion-preference";
 import { runWipe, wipeSupported, type WipeDirection, type WipeHandle } from "@/components/stage/wipe";
+import { FIELDS, type FieldName } from "@/lib/design/fields";
 import { SHARED, beatsFor } from "@/lib/motion/beats";
 import { cn } from "@/lib/utils";
 import type { ProvenanceView } from "@/lib/slides/view-model";
@@ -19,7 +22,7 @@ export interface StorySlide {
   readonly id: string;
   readonly title: string;
   readonly mood: Mood;
-  /** Ink background, paper type: the graveyard and the card only (style.md). */
+  /** @deprecated The field now follows the slide id (`SLIDE_FIELD`). Accepted and ignored; removed in Wave C. */
   readonly inverted?: boolean;
   readonly provenance: ProvenanceView;
   /** The slide's source line; it leads the Method drawer instead of sitting in the body. */
@@ -37,6 +40,7 @@ const SWIPE_DISTANCE_PX = 48;
 const SWIPE_SPEED_PX_PER_MS = 0.3;
 const SWIPE_MIN_FAST_PX = 16;
 const SWIPE_MIN_FAST_MS = 20;
+const HOLD_SLOP_PX = 10;
 
 const INTERACTIVE_TAGS = new Set([
   "BUTTON",
@@ -53,7 +57,18 @@ function isInteractive(target: EventTarget | null): boolean {
 interface Outgoing {
   readonly slide: StorySlide;
   readonly dir: WipeDirection;
+  readonly field: FieldName;
+  /** Counts transitions so each flood restarts its CSS animation. */
+  readonly id: number;
 }
+
+/** The screen container paints nothing itself: the Backdrop owns the field color and the grain. */
+const SCREEN_STYLE = {
+  position: "absolute",
+  background: "transparent",
+  containerType: "inline-size",
+  "--grain-opacity": 0,
+} as React.CSSProperties;
 
 function focusHeading(root: HTMLElement | null): void {
   const heading = root?.querySelector<HTMLElement>("h1, h2");
@@ -61,6 +76,10 @@ function focusHeading(root: HTMLElement | null): void {
   heading.setAttribute("tabindex", "-1");
   heading.style.outline = "none";
   heading.focus({ preventScroll: true });
+}
+
+function themeClass(field: FieldName): "dark" | "paper" {
+  return FIELDS[field].dark ? "dark" : "paper";
 }
 
 const navWord =
@@ -73,6 +92,9 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
   const [settledIds, setSettledIds] = useState<ReadonlySet<string>>(() => new Set());
   const [signal, setSignal] = useState(0);
   const [moreVisible, setMoreVisible] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const getJobId = useGetJobId();
   const motion = useMotionPreference();
   const extra = useDrawerExtra();
   const watchAgainRef = useRef<HTMLButtonElement>(null);
@@ -81,6 +103,10 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
   const outRef = useRef<HTMLDivElement>(null);
   const wipeRef = useRef<WipeHandle | null>(null);
   const movedRef = useRef(false);
+  const transitionCount = useRef(0);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const holdStart = useRef<{ x: number; y: number } | null>(null);
+  const swallowClick = useRef(false);
   const last = slides.length - 1;
   const canWipe = !motion.reduced && wipeSupported();
 
@@ -102,7 +128,17 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
       finishWipe();
       if (leaving !== undefined) markSettled(leaving.id);
       movedRef.current = true;
-      setOutgoing(canWipe && leaving !== undefined ? { slide: leaving, dir: forceDir ?? (clamped > index ? "fwd" : "back") } : null);
+      transitionCount.current += 1;
+      setOutgoing(
+        canWipe && leaving !== undefined
+          ? {
+              slide: leaving,
+              dir: forceDir ?? (clamped > index ? "fwd" : "back"),
+              field: fieldFor(leaving.id, index),
+              id: transitionCount.current,
+            }
+          : null,
+      );
       setIndex(clamped);
       onIndexChange?.(clamped);
     },
@@ -111,6 +147,12 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
 
   const slide = slides[index];
   const slideId = slide === undefined ? "" : slide.id;
+  const slideField = fieldFor(slideId, index);
+  /** Chrome stays in the leaving field until the flood has covered it, then switches once. It never animates. */
+  const chromeField = outgoing === null ? slideField : outgoing.field;
+  const paused = held || hidden;
+  const cardIndex = slides.findIndex((s) => s.id === "card");
+  const showSharePill = getJobId !== null && cardIndex >= 0 && index !== cardIndex;
   const isSettled = motion.reduced || settledIds.has(slideId);
 
   useLayoutEffect(() => {
@@ -122,7 +164,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
       outgoing: out,
       incoming,
       dir: outgoing.dir,
-      durationMs: SHARED.wipeMs,
+      durationMs: SHARED.floodTotalMs,
       onDone: () => {
         wipeRef.current = null;
         setOutgoing(null);
@@ -132,6 +174,77 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
   }, [outgoing]);
 
   useEffect(() => () => wipeRef.current?.cancel(), []);
+
+  useEffect(() => {
+    function onVisibility(): void {
+      setHidden(document.visibilityState === "hidden");
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (holdTimer.current !== null) clearTimeout(holdTimer.current);
+    },
+    [],
+  );
+
+  const settleCurrent = useCallback((): void => {
+    markSettled(slideId);
+    setSignal((value) => value + 1);
+  }, [markSettled, slideId]);
+
+  /** Hold to pause (section 7): 250 ms down anywhere pauses; the release that ends a hold is never a tap. */
+  const clearHoldTimer = useCallback((): void => {
+    if (holdTimer.current === null) return;
+    clearTimeout(holdTimer.current);
+    holdTimer.current = null;
+  }, []);
+
+  const onPointerDown = useCallback(
+    (event: React.PointerEvent): void => {
+      const isPrimary = event.pointerType !== "mouse" || event.button === 0;
+      if (!isPrimary) return;
+      swallowClick.current = false;
+      holdStart.current = { x: event.clientX, y: event.clientY };
+      clearHoldTimer();
+      holdTimer.current = setTimeout(() => {
+        holdTimer.current = null;
+        swallowClick.current = true;
+        setHeld(true);
+      }, SHARED.holdPauseMs);
+    },
+    [clearHoldTimer],
+  );
+
+  const onPointerMove = useCallback(
+    (event: React.PointerEvent): void => {
+      const start = holdStart.current;
+      if (start === null || holdTimer.current === null) return;
+      const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+      if (moved > HOLD_SLOP_PX) clearHoldTimer();
+    },
+    [clearHoldTimer],
+  );
+
+  const onPointerEnd = useCallback((): void => {
+    clearHoldTimer();
+    holdStart.current = null;
+    setHeld(false);
+    if (!swallowClick.current) return;
+    // The click that follows this release belongs to the hold. Forget it if none arrives.
+    setTimeout(() => {
+      swallowClick.current = false;
+    }, 50);
+  }, [clearHoldTimer]);
+
+  const onClickCapture = useCallback((event: React.MouseEvent): void => {
+    if (!swallowClick.current) return;
+    swallowClick.current = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, []);
 
   useEffect(() => {
     if (!movedRef.current || outgoing !== null) return;
@@ -155,10 +268,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
   /** A tap, Space, Enter or ArrowRight: motion.md 5.1. The first one settles; the next one moves. */
   const forward = useCallback(
     (fromKey: boolean): void => {
-      const settleHere = (): void => {
-        markSettled(slideId);
-        setSignal((value) => value + 1);
-      };
+      const settleHere = settleCurrent;
       if (outgoing !== null) {
         finishWipe();
         settleHere();
@@ -175,7 +285,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
       }
       goTo(index + 1);
     },
-    [finishWipe, goTo, index, isSettled, last, markSettled, outgoing, slideId],
+    [finishWipe, goTo, index, isSettled, last, outgoing, settleCurrent, slideId],
   );
 
   const back = useCallback((): void => {
@@ -258,9 +368,9 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
   const position = `Slide ${index + 1} of ${slides.length}: ${slide.title}`;
   const isLast = index === last && slides.length > 1;
   const motionState = motion.osReduce ? "device" : motion.userOff ? "off" : "on";
-  /** The Stage themes itself from the current slide; the leaving slide keeps its own tokens through the wipe (F3, m7). */
-  const outgoingTheme = outgoing?.slide.inverted === true ? "dark" : "paper";
-  const progressStyle = { "--dur": `${SHARED.progressFillMs}ms` } as React.CSSProperties;
+  /** Each layer carries the theme of its own field, so the leaving screen keeps its tokens through the flood (F3, m7). */
+  const outgoingTheme = outgoing === null ? "paper" : themeClass(outgoing.field);
+  const flood = outgoing === null ? null : { dir: outgoing.dir, from: outgoing.field, id: outgoing.id };
 
   const outside = (
     <>
@@ -280,46 +390,31 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
   );
 
   return (
-    <Stage inverted={slide.inverted === true} outside={outside}>
+    <Stage field={slideField} flood={flood} paused={paused} reducedMotion={motion.reduced} outside={outside}>
       <section
         aria-roledescription="carousel"
         aria-label="Your Solana year, wrapped"
         data-testid="swipe-area"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+        onClickCapture={onClickCapture}
         className="relative flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden"
       >
-        <div className="z-20 flex shrink-0 items-center px-6 pt-4">
-          <ol className="flex flex-1 gap-1" aria-label="Progress">
-            {slides.map((s, i) => {
-              const isCurrent = i === index;
-              return (
-                <li key={s.id} className="flex-1">
-                  <button
-                    type="button"
-                    aria-label={`Slide ${i + 1} of ${slides.length}: ${s.title}`}
-                    aria-current={isCurrent ? "step" : undefined}
-                    onClick={() => goTo(i)}
-                    className="group flex h-11 w-full items-center"
-                  >
-                    <span className="relative block h-0.5 w-full overflow-hidden bg-line">
-                      {i < index ? <span className="absolute inset-0 bg-foreground" /> : null}
-                      {isCurrent ? (
-                        <span
-                          key={s.id}
-                          data-testid="progress-fill"
-                          data-m={motion.reduced ? undefined : "rule"}
-                          style={progressStyle}
-                          className="absolute inset-0 origin-left bg-foreground"
-                        />
-                      ) : null}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+        <div
+          data-testid="chrome-top"
+          data-field={chromeField}
+          className="z-20 flex shrink-0 items-center gap-1 pl-4 pr-1 pt-2"
+          style={{ color: "var(--ink)" }}
+        >
+          <SegmentBar segments={slides} index={index} reduced={motion.reduced} onGo={goTo} />
+          <CloseLink />
         </div>
+
+        {paused ? <PausedTag /> : null}
 
         <div aria-hidden="true" data-testid="tap-prev" onClick={back} className="absolute inset-y-0 left-0 z-0 w-[35%]" />
         <div aria-hidden="true" data-testid="tap-next" onClick={() => forward(false)} className="absolute inset-y-0 right-0 z-0 w-[65%]" />
@@ -328,28 +423,32 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
           <div
             id="slide-content"
             data-testid="slide-body"
+            data-field={slideField}
             data-settled={isSettled ? "true" : "false"}
             data-run={outgoing === null ? "true" : "false"}
             key={slide.id}
             ref={bodyRef}
             onClick={onBodyTap}
             onScroll={updateMore}
-            className="absolute inset-0 flex min-h-0 flex-col gap-6 overflow-y-auto bg-background px-6 pt-4 pb-8"
+            style={SCREEN_STYLE}
+            className="field inset-0 flex min-h-0 flex-col gap-6 overflow-y-auto px-6 pt-4 pb-8"
           >
-            <SettleProvider settled={isSettled} active={outgoing === null} signal={signal}>
+            <SettleProvider settled={isSettled} active={outgoing === null} signal={signal} paused={paused} onSettle={settleCurrent}>
               {slide.children}
             </SettleProvider>
           </div>
           {outgoing === null ? null : (
             <div
               data-testid="slide-body-out"
+              data-field={outgoing.field}
               data-settled="true"
               key={`out-${outgoing.slide.id}`}
               ref={outRef}
               aria-hidden="true"
               inert
+              style={SCREEN_STYLE}
               className={cn(
-                "pointer-events-none absolute inset-0 flex min-h-0 flex-col gap-6 overflow-hidden bg-background px-6 pt-4 pb-8 text-foreground",
+                "field pointer-events-none inset-0 flex min-h-0 flex-col gap-6 overflow-hidden px-6 pt-4 pb-8",
                 outgoingTheme,
               )}
             >
@@ -362,29 +461,22 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
             aria-hidden="true"
             data-testid="more-cue"
             data-visible={moreVisible ? "true" : "false"}
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-background py-1 text-center text-label font-semibold tracking-[0.08em] text-text-2 uppercase opacity-0 transition-opacity duration-150 data-[visible=true]:opacity-100"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-[color:var(--field)] py-1 text-center text-label font-semibold tracking-[0.08em] text-[color:var(--ink)] uppercase opacity-0 transition-opacity duration-150 data-[visible=true]:opacity-100"
           >
             More
           </span>
         </div>
 
-        <div data-testid="shell-footer" className="relative z-20 shrink-0 px-6">
+        <div data-testid="shell-footer" data-field={chromeField} className="relative z-20 shrink-0" style={{ color: "var(--ink)" }}>
           {isLast ? (
-            <SettleProvider settled={isSettled} active={outgoing === null} signal={signal}>
-              <EndRow onWatchAgain={replay} watchAgainRef={watchAgainRef} />
-            </SettleProvider>
+            <div className="px-4">
+              <SettleProvider settled={isSettled} active={outgoing === null} signal={signal}>
+                <EndRow onWatchAgain={replay} watchAgainRef={watchAgainRef} />
+              </SettleProvider>
+            </div>
           ) : null}
-          <div className="flex items-center justify-between border-t border-line py-2">
-            <Attribution />
-            <button
-              type="button"
-              aria-label="How we computed this"
-              onClick={() => setDrawerOpen(true)}
-              className="inline-flex h-11 items-center text-label font-semibold tracking-[0.08em] uppercase underline-offset-4 hover:underline"
-            >
-              Method
-            </button>
-          </div>
+          {showSharePill ? <SharePill onShare={() => goTo(cardIndex)} /> : null}
+          <FooterBand field={chromeField} onMethod={() => setDrawerOpen(true)} />
         </div>
 
         <p data-testid="live-region" aria-live="polite" className="sr-only">

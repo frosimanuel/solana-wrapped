@@ -12,18 +12,20 @@ afterEach(cleanup);
 
 const provenance = { source: "x", endpoint: "y", method: "z", window: "w" } as never;
 
-function slide(id: string, inverted: boolean): StorySlide {
-  return { id, title: id, mood: "neutral", inverted, provenance, children: <p>{id}</p> };
+function slide(id: string): StorySlide {
+  return { id, title: id, mood: "neutral", provenance, children: <p>{id}</p> };
 }
 
-describe("inverted slides own the whole viewport (style.md)", () => {
+// Rewritten for wrapped-direction.md invariant 1 and section 3: the field owns the whole viewport, and a dark field
+// (night, ultraviolet) puts the dark scope on the page root, not only on the phone-ratio column.
+describe("a dark field owns the whole viewport (invariant 1)", () => {
   it("puts the dark scope on the page root, not only on the 520px column", () => {
-    render(<StoryShell slides={[slide("a", false), slide("b", true)]} initialIndex={1} />);
+    render(<StoryShell slides={[slide("totals"), slide("graveyard")]} initialIndex={1} />);
     const root = screen.getByTestId("stage-root");
     expect(root.classList.contains("dark")).toBe(true);
   });
-  it("leaves a normal slide on paper", () => {
-    render(<StoryShell slides={[slide("a", false), slide("b", true)]} initialIndex={0} />);
+  it("leaves a light field on paper", () => {
+    render(<StoryShell slides={[slide("totals"), slide("graveyard")]} initialIndex={0} />);
     const root = screen.getByTestId("stage-root");
     expect(root.classList.contains("dark")).toBe(false);
   });

@@ -17,3 +17,5 @@ export {
 } from "./delays";
 export type { BeatStyle } from "./delays";
 export { BEATS, EASE, SHARED, beatsFor } from "./beats";
+export { PHASE_START_MS, phaseAt, msToNextPhase } from "./phases";
+export type { BeatPhase } from "./phases";

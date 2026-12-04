@@ -41,7 +41,7 @@ describe.each([
   it("sits in the Stage and Band, and the file imports no motion library", () => {
     const { container } = render(<Page />);
     expect(container.querySelector("[data-testid=stage]")).not.toBeNull();
-    expect(container.querySelector("[data-testid=band]")).not.toBeNull();
+    expect(container.querySelector("[data-testid=backdrop]")).not.toBeNull();
     const source = readFileSync(file, "utf8");
     expect(source).not.toMatch(/from "motion|framer-motion|motion\/react/);
     expect(source).not.toContain('"use client"');

@@ -112,10 +112,10 @@ describe("StateScreen", () => {
     expect(gate?.textContent).toContain("Powered by");
   });
 
-  it("is hosted by the Stage and the Band", () => {
+  it("is hosted by the Stage and the Backdrop (invariant 1, Band replaced)", () => {
     const { container } = render(<StateScreen address="x"><p>child</p></StateScreen>);
     expect(container.querySelector("[data-testid=stage]")).not.toBeNull();
-    expect(container.querySelector("[data-testid=band]")).not.toBeNull();
+    expect(container.querySelector("[data-testid=backdrop]")).not.toBeNull();
   });
 });
 

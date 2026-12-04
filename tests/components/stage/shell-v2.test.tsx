@@ -101,12 +101,16 @@ describe("StoryShell v2: wipe", () => {
     expect(screen.getByTestId("slide-body").textContent).toContain("heading card");
   });
 
-  it("uses the shared 400 ms duration", () => {
-    expect(SHARED.wipeMs).toBe(400);
+  // Section 6: exit 250 to 300 ms first, then a 600 to 700 ms flood; the next screen's T0 is the end of both.
+  it("runs exit then flood: 250 to 300 ms plus 600 to 700 ms", () => {
+    expect(SHARED.exitMs).toBeGreaterThanOrEqual(250);
+    expect(SHARED.exitMs).toBeLessThanOrEqual(300);
+    expect(SHARED.floodMs).toBeGreaterThanOrEqual(600);
+    expect(SHARED.floodMs).toBeLessThanOrEqual(700);
+    expect(SHARED.floodTotalMs).toBe(SHARED.exitMs + SHARED.floodMs);
     render(<StoryShell slides={slides} />);
     fireEvent.keyDown(window, { key: "End" });
-    const { durationMs } = wipes[0]?.options ?? {};
-    expect(durationMs === undefined || durationMs === 400).toBe(true);
+    expect(wipes[0]?.options.durationMs).toBe(SHARED.floodTotalMs);
   });
 });
 
@@ -271,11 +275,12 @@ describe("StoryShell v2: chrome", () => {
     expect(screen.getByRole("button", { name: "Replay" })).toBeTruthy();
   });
 
-  it("the stage tone follows the incoming slide at the start of the wipe", () => {
+  // Rewritten for section 3: the tone follows the field. intro is ultraviolet (dark), card is lime (paper).
+  it("the stage tone follows the incoming screen's field at the start of the flood", () => {
     render(<StoryShell slides={slides} />);
-    expect(screen.getByTestId("stage-root").getAttribute("data-tone")).toBe("paper");
-    fireEvent.keyDown(window, { key: "End" });
     expect(screen.getByTestId("stage-root").getAttribute("data-tone")).toBe("ink");
+    fireEvent.keyDown(window, { key: "End" });
+    expect(screen.getByTestId("stage-root").getAttribute("data-tone")).toBe("paper");
   });
 });
 

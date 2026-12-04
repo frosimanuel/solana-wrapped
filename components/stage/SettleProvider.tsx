@@ -7,6 +7,8 @@ export interface SettleProviderProps {
   readonly settled?: boolean;
   readonly active?: boolean;
   readonly signal?: number;
+  readonly paused?: boolean;
+  readonly onSettle?: () => void;
   readonly children: React.ReactNode;
 }
 
@@ -15,8 +17,13 @@ export function SettleProvider({
   settled = false,
   active = true,
   signal = 0,
+  paused = false,
+  onSettle,
   children,
 }: SettleProviderProps): React.JSX.Element {
-  const value = useMemo<SettleState>(() => ({ settled, active, signal }), [settled, active, signal]);
+  const value = useMemo<SettleState>(
+    () => ({ settled, active, signal, paused, requestSettle: onSettle ?? (() => {}) }),
+    [settled, active, signal, paused, onSettle],
+  );
   return <SettleContext.Provider value={value}>{children}</SettleContext.Provider>;
 }
