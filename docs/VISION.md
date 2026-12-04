@@ -297,3 +297,39 @@ no copied artwork from the reference, and "Spotify" never appears in prompts, co
 > usa subagentes para ir mas rapido
 
 Translation: "Use subagents to go faster." Read as: launch Wave B and the backdrop lane now, in parallel.
+
+### 2026-12-04 (16:35 UTC) — Not that green; raise the look and unify it
+> ojo ese verde no me gusta mejora mas el nivel estético y unificá
+
+Translation: "Careful, I don't like that green. Raise the aesthetic level further and unify it."
+
+Read as: the mint field (`#14D9A0`, What if) goes. Lime as a full-screen field (card and End) goes too, since it is the
+other green and cube did not say which one. Lime stays only as a small accent where it reads crisp (the comet on
+ultraviolet), and the muddy olive ring on the night landing goes. "Unify" means one system across every screen: a
+tighter palette, one type scale, one spacing rhythm, one shape language and the same chrome, so the screens read as
+one piece and not as eight lanes. Unchanged: the Wrapped genre direction (D-046, D-047), the contrast pairs, attribution
+on every data screen. D-052 records this.
+
+### 2026-12-04 (16:40 UTC) — At least 10 screens, better storytelling, transitions; mine the data per wallet type
+> and we should have at least 10 slides make a better story telling focus on transitions let's review the full process
+> to see if we can get more out of the data to show as good wrapped as apossible for the different types of wallets
+
+Read as: the deck grows from 7 screens to at least 10 for every wallet type, built as a story arc (a hook, a build,
+a peak, an identity reveal, then the card) rather than a list of stats. Transitions between screens get first-class
+design: each screen hands something to the next. The whole pipeline (what we fetch from CoinGecko and Helius, what we
+compute, what we drop) is reviewed to find more honest beats, with per-archetype variants so a thin wallet, a heavy
+memecoin trader, a holder and a wallet full of dead tokens each get a strong 10-screen story. Every number stays real
+and sourced. D-053 records this.
+
+### 2026-12-04 (16:50 UTC) — No SVG art; fully generated with Codex; loop until full slides; give me options
+> this i like more but don't use any svg, do a full generated with codex as i said you can plan and generate any asset
+> and review constantly with loops iterations until you have a the full slides and and give me multiple options
+
+Said after reading the lane reports on the grainy backdrop textures and the kit shapes. Read as: the decorative art
+(comet, rings, halves, tombstones, scribbles, blobs, dot grids, any illustration) stops being hand-drawn SVG and becomes
+generated raster imagery made with gpt-image through the Codex CLI (cube's earlier authorization, D-051). Every asset
+can be planned and generated. The work runs in review loops (generate, composite into the real screen, screenshot,
+critique, regenerate) until whole screens exist, not single assets. cube wants several complete visual directions to
+pick from, each shown as full slides. Unchanged: text stays live HTML type (Anton, Bricolage, Space Mono) so numbers
+stay real and accessible; the CoinGecko logo stays the official SVG file, never redrawn or recolored; no green fields
+(D-052); at least 10 screens (D-053); no brand or artist names in prompts. D-054 records this.

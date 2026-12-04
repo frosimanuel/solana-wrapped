@@ -5,6 +5,22 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 4, ~17:05 UTC: Wave B lanes landed locally (B1–B8, K1, 9 commits ahead, not pushed); planning docs S1, S2, S3 done; three art-option lanes running; Codex image generation blocked on cube's `codex login`.**
+- cube inputs today after 16:30: no green and a unified look (D-052); 10+ screens, story arc, transitions, data per
+  wallet type (D-053); no SVG art, everything generated with Codex, review loops, several full options (D-054).
+- Local only (not pushed): `c113e60` B2, `e88ed42` B1, `4213af4` B8, `a427d41` K1, `1636582` B5, `4fb0825` B4,
+  `a2933c4` B7, `7456f35` B6, `7c85d76` B3. B9 (backdrop textures) still running. Shared test edits sit uncommitted
+  for the orchestrator's gate. Known reds to fix at the gate: tsc TS1501 in B9's `backdrop-texture.test.tsx` (B9 told),
+  `report-runner` card-model test, timeouts under load in deck and Satori tests.
+- Planning, all in `docs/`: `research/story-data-audit.md` (S1: 38 zero-cost beats, 7 CoinGecko beats, 5 of 15 calls
+  spent), `design/story-arc.md` (S2: a 14-slot master deck, 10 to 15 screens per wallet type),
+  `design/transitions.md` (S3: 12 transition types, one WAAPI handle, ~11 lane-days estimated).
+- Art options (D-054): O1 riso grain, O2 cut-paper collage, O3 soft 3D objects, each a full 13-screen deck in the
+  scratchpad with live text and real numbers. Phase 1 (layout, placeholders, transitions) runs now; generation starts
+  when `codex login` is redone (a watcher checks every ~3 min). Then a comparison page goes to cube for the pick.
+- Next: the pick, then `docs/plans/wave-c.md` (arc + transitions + data + chosen art), one plan review, Wave C lanes,
+  then the gate and push of Wave B + C together.
+
 **Dec 4, ~16:15 UTC: Wave A live at `dc79555`; Wave B (eight screen lanes plus B9, the backdrop) launched.**
 - Gates at `dc79555` (archive of the sha, branch main):
   - tsc 0;

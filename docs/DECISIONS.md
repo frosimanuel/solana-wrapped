@@ -786,6 +786,70 @@ fields the report already holds.
 **Why.** cube asked for more movement in the backgrounds and the grain of the genre, with images made by gpt-image.
 Grayscale masks keep the contrast pairs of section 3 true, whatever color the model would have drifted to.
 
+## D-052 · 2026-12-04 · No green fields; one unified look (cube input 16:35 UTC)
+**Decision.**
+1. **The mint field is removed.** What if moves to another field. **Lime stops being a full-screen field** (card and
+   End move off it). Lime stays only as a small accent where it reads crisp, such as the comet on ultraviolet. The muddy
+   olive ring highlight on the night landing is replaced.
+2. **One unified system,** written as an amendment to `docs/design/wrapped-direction.md` by the unification lane (U1):
+   - a tighter palette: night, ultraviolet, sun, coral and pink, plus at most one new field, which must not be green;
+   - one type scale and one spacing rhythm, used by every screen;
+   - one shape language and the same chrome everywhere.
+   The new field set lands in `lib/design/fields.ts` and `app/globals.css` at the Wave C gate. Lanes keep reading color
+   only through CSS variables, so a field swap moves no screen code.
+3. **Taste call for cube** (`docs/WAITING-ON-CUBE.md`): which green they meant, and whether the lime accent stays.
+
+**Why.** cube does not like the green and asked for a higher, unified look. Both greens go, because the input did not
+say which one; that is the conservative reading.
+
+## D-053 · 2026-12-04 · Ten screens or more, a story arc, designed transitions, a data review per wallet type (cube input 16:40 UTC)
+**Decision.**
+1. **The deck becomes a story of at least 10 screens for every wallet type.** It moves through a hook, a build, a
+   peak, an identity reveal, then the card and End. A thin wallet also gets 10 or more strong screens. Its beats come
+   from what it does have: its first trade, its rhythm, what it held while others sold, SOL against its picks, the
+   market around it. A screen is never padding and never a made-up number.
+2. **Transitions are designed, not defaults.** Each screen hands an element to the next: a shape, a number, a color or
+   a token. The flood stays the base. Motion rules of D-048 hold: transform and opacity only, reduced motion,
+   hold-to-pause.
+3. **A full data review comes first.** It covers what we fetch, what we compute and what we drop, and it is done per
+   archetype (heavy trader, memecoin degen, holder, graveyard-heavy, thin or new). New beats must come from data we
+   already pay for, or from a cheap and justified extra CoinGecko call (logged in `docs/research/cost-model.md`).
+   Helius extras get the `why-both.md` justification.
+4. **Planning first.** Three research lanes run in parallel: data per archetype (S1), story arc (S2) and transitions
+   (S3). U1 runs the visual unification at the same time. The orchestrator then writes `docs/plans/wave-c.md`. One plan
+   review runs in a subagent, and then Wave C lanes build it. Wave B lanes that are still running finish their screens.
+   Those screens are kept and re-slotted into the arc.
+
+**Why.** cube asked for at least 10 screens, better storytelling with a focus on transitions, and a review of the whole
+process to get more out of the data for each type of wallet.
+
+## D-054 · 2026-12-04 · Generated raster art replaces decorative SVG; three full-deck options to pick from (cube input 16:50 UTC)
+
+**Context.** cube: "don't use any svg, do a full generated with codex", loop until there are full slides, and "give me
+multiple options". The B9 backdrop forms are procedural ImageMagick masks because Codex image generation failed on a
+stale login (HTTP 401, re-tested 16:50 UTC, still failing).
+
+**Decision.**
+1. Decorative art is generated raster (gpt-image through `codex exec` in the scratchpad, `--sandbox workspace-write`).
+   SVG stays only for the official CoinGecko logo file, icons inside shadcn parts, and focus/UI chrome. The kit's
+   hand-drawn SVG shapes (comet, rings, halves, scribbles) are replaced screen by screen in Wave C.
+2. Text, numbers, labels and attribution stay live HTML type over the art. Generated images never contain text or
+   numbers, so nothing shown can drift from the data.
+3. Three art directions are built as full 10+ screen decks in the scratchpad (option lanes O1, O2, O3), each with real
+   fixture numbers, screenshotted at 375x812 and critiqued at least twice. The orchestrator publishes a comparison page;
+   cube picks one (WAITING-ON-CUBE). Wave C ships the pick.
+4. Asset budget per screen: one hero image ≤120 KB WebP (≤1080 px on the long side) plus at most two small overlays
+   ≤40 KB each; the next screen's art is preloaded during the current one. Whole deck ≤1.2 MB of art. Full-color
+   assets are allowed (not only grayscale masks), but each must sit on its field color without a visible edge.
+5. No green fields (D-052), no brand or artist names in prompts, no shape that reads as a known logo (the K1 swoosh
+   lesson), no copied artwork from any reference.
+6. Until `codex login` is redone, option lanes build composition, the per-screen asset plan, the prompt sheet and a
+   one-command generation script, and use clearly labeled procedural raster placeholders. Generation runs as soon as
+   the login works; a monitor watches for it.
+
+**Rejected.** Spending another image service's credits (Higgsfield, the Gemini/OpenAI API keys) without cube saying
+so: cube named Codex.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
