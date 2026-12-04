@@ -1,3 +1,4 @@
+import { SLIDE_KEYS, type SlideKey } from "@/lib/content/types";
 import type { FieldName } from "@/lib/design/fields";
 
 /**
@@ -13,31 +14,9 @@ import type { FieldName } from "@/lib/design/fields";
  * option's image there it is `<name>.webp` and its id joins `GENERATED_IDS`. Screens only ever see ids.
  */
 
-/** Every view key the story can show (wave-c.md 2.2), in master order. Skips are the stage's business. */
-export const SLIDE_KEYS = [
-  "intro",
-  "quiz",
-  "totals",
-  "day1",
-  "busiest",
-  "rhythm",
-  "top5",
-  "held",
-  "ticker",
-  "narr",
-  "solyear",
-  "when",
-  "solmoments",
-  "trades",
-  "graveyard",
-  "doa",
-  "survivors",
-  "what-if",
-  "percentile",
-  "card",
-] as const;
-
-export type SlideKey = (typeof SLIDE_KEYS)[number];
+/** The 23 view keys come from the V1 contract (lib/content/types.ts); the manifest is typed on them. */
+export { SLIDE_KEYS };
+export type { SlideKey };
 
 export type ArtRole = "hero" | "overlay" | "carried";
 
@@ -100,16 +79,19 @@ const SLIDE_SPECS: Readonly<Record<SlideKey, SlideSpec>> = {
   top5: { field: "coral", overlays: 0, carried: false, focal: centre },
   held: { field: "coral", overlays: 0, carried: false, focal: centre },
   ticker: { field: "ultraviolet", overlays: 0, carried: true, focal: centre }, // the ticker band
+  fees: { field: "coral", overlays: 0, carried: false, focal: centre },
   narr: { field: "pink", overlays: 0, carried: false, focal: centre },
   solyear: { field: "sun", overlays: 0, carried: false, focal: centre },
   when: { field: "night", overlays: 0, carried: false, focal: centre },
   solmoments: { field: "night", overlays: 0, carried: false, focal: centre },
   trades: { field: "coral", overlays: 1, carried: false, focal: centre }, // medal or chip
+  longhold: { field: "sun", overlays: 0, carried: false, focal: centre },
   graveyard: { field: "night", overlays: 1, carried: false, focal: { x: 0.5, y: 0.7 } }, // tombstone
   doa: { field: "night", overlays: 0, carried: false, focal: { x: 0.5, y: 0.7 } },
   survivors: { field: "night", overlays: 0, carried: false, focal: centre },
   "what-if": { field: "sun", overlays: 1, carried: false, focal: centre },
   percentile: { field: "pink", overlays: 0, carried: false, focal: centre },
+  persona: { field: "ultraviolet", overlays: 0, carried: false, focal: centre },
   card: { field: "sun", overlays: 1, carried: true, focal: centre }, // the card shrinking into the End
 };
 

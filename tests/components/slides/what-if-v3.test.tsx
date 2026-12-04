@@ -55,9 +55,13 @@ describe("WhatIfSlide v3 (direction section 8, screen 5)", () => {
     expect(sentence.style.opacity).toBe("1");
   });
 
-  it("the ring stack appears at the beat, is static until the reveal, and uses the accent variable", () => {
+  it("the ring stack (a raster, D-054) appears at the beat, is static until the reveal, and is decorative", () => {
     const { container } = render(<WhatIfSlide view={mihao} />);
-    const holder = container.querySelector<HTMLElement>("svg")!.parentElement!;
+    const ring = container.querySelector<HTMLImageElement>('img[src^="/art/kit/"]')!;
+    expect(ring.getAttribute("aria-hidden")).toBe("true");
+    expect(ring.getAttribute("alt")).toBe("");
+    expect(container.querySelector("svg")).toBeNull();
+    const holder = ring.parentElement!;
     expect(holder.style.opacity).toBe("0");
     advance(PHASE_START_MS.beat);
     expect(holder.style.opacity).toBe("1");

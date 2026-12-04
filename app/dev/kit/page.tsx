@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Burst, Comet, DotGrid, ReceiptShell, RingStack, Scribble, TiltSlab, Tombstone, TradingCardShell } from "@/components/kit";
-import { FIELDS, type FieldName, type FieldSpec } from "@/lib/design/fields";
+import { FIELDS, UNIFIED_FIELDS, type FieldName, type FieldSpec } from "@/lib/design/fields";
 
 // Dev-only gallery of the Wrapped shape kit (docs/design/wrapped-direction.md section 5). 404 in production.
 // Each tile sets the field variables inline from fields.ts so the page works before globals.css defines them.
@@ -77,7 +77,7 @@ function Shapes({ settled }: { settled: boolean }): React.JSX.Element {
 
 export default function KitPage(): React.JSX.Element {
   if (process.env.NODE_ENV === "production") notFound();
-  const names = Object.keys(FIELDS) as FieldName[];
+  const names: readonly FieldName[] = UNIFIED_FIELDS;
 
   return (
     <main style={{ margin: 0 }}>

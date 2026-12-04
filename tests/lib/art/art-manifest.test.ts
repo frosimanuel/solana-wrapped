@@ -9,17 +9,22 @@ import {
   nextSlideKey,
   preloadIds,
 } from "@/lib/art/manifest";
-
-/** wave-c.md 2.2 master slot table: every view key the story can show. */
-const SECTION_2_2_KEYS = [
-  "intro", "quiz", "totals", "day1", "busiest", "rhythm", "top5", "held", "ticker", "narr", "solyear", "when",
-  "solmoments", "trades", "graveyard", "doa", "survivors", "what-if", "percentile", "card",
-] as const;
+import { SLIDE_KEYS as CONTRACT_KEYS } from "@/lib/content/types";
 
 describe("art manifest (A1)", () => {
-  it("covers every slide key in wave-c 2.2, and only those", () => {
-    expect([...SLIDE_KEYS].sort()).toEqual([...SECTION_2_2_KEYS].sort());
-    expect(Object.keys(SLIDE_ART).sort()).toEqual([...SECTION_2_2_KEYS].sort());
+  it("every manifest slide key is in the V1 contract SLIDE_KEYS, and the manifest has exactly those", () => {
+    const contract: readonly string[] = CONTRACT_KEYS;
+    for (const key of Object.keys(SLIDE_ART)) expect(contract, key).toContain(key);
+    expect(Object.keys(SLIDE_ART).sort()).toEqual([...CONTRACT_KEYS].sort());
+    expect(SLIDE_KEYS).toEqual(CONTRACT_KEYS);
+  });
+
+  it("every visual key in SLIDE_KEYS has a .hero (fees, longhold and persona included)", () => {
+    for (const key of CONTRACT_KEYS) {
+      expect(SLIDE_ART[key].hero, key).toBe(`${key}.hero`);
+      expect(artAsset(`${key}.hero`).role, key).toBe("hero");
+    }
+    for (const key of ["fees", "longhold", "persona"] as const) expect(SLIDE_ART[key]).toBeDefined();
   });
 
   it("every slide has a hero, a field and a focal point inside the frame", () => {

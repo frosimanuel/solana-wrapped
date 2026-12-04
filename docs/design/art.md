@@ -46,6 +46,7 @@ Prompt: none. Tool: ImageMagick procedural. Date: 2026-12-04. Verdict: not art; 
 | `art/card/ph-overlay-1.webp` | placeholder | 3664 |
 | `art/day1/ph-hero.webp` | placeholder | 2364 |
 | `art/doa/ph-hero.webp` | placeholder | 2336 |
+| `art/fees/ph-hero.webp` | placeholder | 3826 |
 | `art/graveyard/ph-hero.webp` | placeholder | 2544 |
 | `art/graveyard/ph-overlay-1.webp` | placeholder | 4564 |
 | `art/held/ph-hero.webp` | placeholder | 3788 |
@@ -58,8 +59,10 @@ Prompt: none. Tool: ImageMagick procedural. Date: 2026-12-04. Verdict: not art; 
 | `art/kit/ph-scribble-loop.webp` | placeholder | 760 |
 | `art/kit/ph-scribble-underline.webp` | placeholder | 472 |
 | `art/kit/ph-tomb.webp` | placeholder | 3246 |
+| `art/longhold/ph-hero.webp` | placeholder | 4702 |
 | `art/narr/ph-hero.webp` | placeholder | 3660 |
 | `art/percentile/ph-hero.webp` | placeholder | 4104 |
+| `art/persona/ph-hero.webp` | placeholder | 3508 |
 | `art/quiz/ph-hero.webp` | placeholder | 3646 |
 | `art/rhythm/ph-carried.webp` | placeholder | 3726 |
 | `art/rhythm/ph-hero.webp` | placeholder | 3818 |
