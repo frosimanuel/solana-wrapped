@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
 import { CardSlide } from "@/components/slides/CardSlide";
@@ -61,9 +62,24 @@ describe("screen 7 card art (Wave C, A1 manifest ids)", () => {
   it("keeps the placeholder hero to a faint edge ring on the aura base: masked clear in the middle, low opacity (no olive wash, D-059)", () => {
     const { container } = render(<CardSlide view={view} />);
     const wrap = container.querySelector('img[data-art="card.hero"]')?.parentElement as HTMLElement;
-    expect(wrap.style.maskImage || wrap.style.getPropertyValue("-webkit-mask-image")).toMatch(/radial-gradient/);
+    // PL2: the ring mask moved from an inline style into `.card-art-fade` (stage.css) so the layer's own edges can fade too.
+    expect(wrap.className).toContain("card-art-fade");
+    const css = readFileSync(join(process.cwd(), "components/stage/stage.css"), "utf8");
+    const rule = css.slice(css.indexOf(".card-art-fade {"), css.indexOf("}", css.indexOf(".card-art-fade {")));
+    expect(rule).toContain("radial-gradient(ellipse 62% 56% at 50% 50%, transparent 62%, black 100%)");
     expect(Number(wrap.style.opacity)).toBeGreaterThan(0);
     expect(Number(wrap.style.opacity)).toBeLessThanOrEqual(0.2);
+  });
+
+  it("in production a placeholder hero is not rendered at all: no wrapper, no dimming layer (D-066, PL2)", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    try {
+      const { container } = render(<CardSlide view={view} />);
+      expect(container.querySelector('[data-testid="card-hero-wrap"]')).toBeNull();
+      expect(container.querySelector('img[data-art="card.hero"]')).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("keeps the archetype title and the rows as text on top of the art", () => {

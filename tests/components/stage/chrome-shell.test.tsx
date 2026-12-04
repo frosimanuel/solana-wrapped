@@ -204,6 +204,12 @@ describe("chrome (section 7)", () => {
     expect(Number(img.getAttribute("height"))).toBeGreaterThanOrEqual(14);
     expect(band.textContent).toContain(ATTRIBUTION_TEXT);
   });
+  it("the footer band fades in from transparent: no hard top edge on the aura (PL2)", () => {
+    render(<StoryShell slides={slides} initialIndex={ids.indexOf("card")} />);
+    const band = screen.getByTestId("footer-band");
+    expect(band.style.background).toMatch(/^linear-gradient\(/);
+    expect(band.style.background).toContain("transparent");
+  });
   it("footer Method opens the drawer", () => {
     render(<StoryShell slides={slides} />);
     fireEvent.click(screen.getByRole("button", { name: "How we computed this" }));

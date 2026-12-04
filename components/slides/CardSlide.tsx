@@ -12,7 +12,7 @@ import { TurnReveal } from "@/components/slides/TurnReveal";
 import { ArtLayer } from "@/components/art";
 import { useBeat } from "@/components/stage/use-beat";
 import { useScreenActive, useSettled } from "@/components/stage/use-settle";
-import { isPlaceholder } from "@/lib/art/manifest";
+import { artVisible, isPlaceholder } from "@/lib/art/manifest";
 import type { CardModel } from "@/lib/card/model";
 import { BEATS, EASE } from "@/lib/motion/beats";
 import { atStyle } from "@/lib/motion/delays";
@@ -42,11 +42,10 @@ export const CARD_ART_EDGE_MASK = "radial-gradient(ellipse 62% 56% at 50% 50%, t
 /** A flat amber placeholder over the near-black base reads olive, so it stays a faint ring until real art replaces it. */
 const PLACEHOLDER_HERO_OPACITY = 0.14;
 const GENERATED_HERO_OPACITY = 0.85;
-const CARD_ART_FADE: React.CSSProperties = {
-  maskImage: CARD_ART_EDGE_MASK,
-  WebkitMaskImage: CARD_ART_EDGE_MASK,
-  opacity: isPlaceholder("card.hero") ? PLACEHOLDER_HERO_OPACITY : GENERATED_HERO_OPACITY,
-};
+/** The mask itself lives in `.card-art-fade` (stage.css): the ring above plus fades on the layer's own edges, so the layer never shows a box. */
+function cardArtFade(): React.CSSProperties {
+  return { opacity: isPlaceholder("card.hero") ? PLACEHOLDER_HERO_OPACITY : GENERATED_HERO_OPACITY };
+}
 
 /** The setup line rises 12 px and fades in over 320 ms (direction section 6). */
 const SETUP_FADE_MS = 320;
@@ -101,13 +100,16 @@ export function CardSlide({
   return (
     <div className="relative flex min-h-full flex-1 flex-col">
       {/* The screen's generated hero (a labeled placeholder until the art pick lands), full bleed behind the text. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-6 inset-y-0 z-0 overflow-hidden"
-        style={CARD_ART_FADE}
-      >
-        <ArtLayer id="card.hero" priority />
-      </div>
+      {artVisible("card.hero") ? (
+        <div
+          aria-hidden="true"
+          data-testid="card-hero-wrap"
+          className="card-art-fade pointer-events-none absolute -inset-x-6 inset-y-0 z-0 overflow-hidden"
+          style={cardArtFade()}
+        >
+          <ArtLayer id="card.hero" priority />
+        </div>
+      ) : null}
       <h2 className="sr-only">{view.headline}</h2>
       <div className="relative z-10 flex flex-col gap-6 pt-3">
         <SetupLine text={view.setup} />

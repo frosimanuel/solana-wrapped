@@ -265,6 +265,13 @@ describe("StoryShell v2: chrome", () => {
     expect(cue.getAttribute("data-visible")).toBe("false");
   });
 
+  it("the More cue fades from transparent and has no solid fill, so no dark strip shows behind it (PL2)", () => {
+    render(<StoryShell slides={slides} />);
+    const cue = screen.getByTestId("more-cue");
+    expect(cue.className).not.toContain("bg-[color:var(--field)]");
+    expect(cue.className).toContain("bg-gradient-to-t");
+  });
+
   it("moves focus to the screen heading after a wipe ends", () => {
     render(<StoryShell slides={slides} />);
     fireEvent.keyDown(window, { key: "End" });

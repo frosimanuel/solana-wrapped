@@ -563,7 +563,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
             aria-hidden="true"
             data-testid="more-cue"
             data-visible={moreVisible ? "true" : "false"}
-            className="pointer-events-none absolute inset-x-0 bottom-[var(--chrome-bottom,0px)] z-10 bg-[color:var(--field)] py-1 text-center text-label font-semibold tracking-[0.08em] text-[color:var(--ink)] uppercase opacity-0 transition-opacity duration-150 data-[visible=true]:opacity-100"
+            className="pointer-events-none absolute inset-x-0 bottom-[var(--chrome-bottom,0px)] z-10 bg-gradient-to-t from-[color:var(--field)] to-transparent pt-5 pb-1 text-center text-label font-semibold tracking-[0.08em] text-[color:var(--ink)] uppercase opacity-0 transition-opacity duration-150 data-[visible=true]:opacity-100"
           >
             More
           </span>

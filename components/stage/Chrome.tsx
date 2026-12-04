@@ -102,16 +102,21 @@ export interface FooterBandProps {
 
 /**
  * 36 px, 16 px side padding, inside the safe area, on every data screen. The attribution is a hard rule (D-015): the
- * logo variant for the field (never recolored, never on a plate) plus the shared text, linked. 70% field color over the
- * aura, so the bottom glow shows through while the text stays readable.
+ * logo variant for the field (never recolored, never on a plate) plus the shared text, linked. The band fades in from transparent (no
+ * hard top edge) to 70% field color, so the bottom glow shows through while the text stays readable.
  */
 export function FooterBand({ field, onMethod }: FooterBandProps): React.JSX.Element {
   const spec = FIELDS[field];
   return (
     <div
       data-testid="footer-band"
-      className="relative z-[2] flex shrink-0 items-center justify-between gap-3 px-4 pb-[env(safe-area-inset-bottom)]"
-      style={{ background: "color-mix(in srgb, var(--field) 70%, transparent)", color: "var(--ink)", minHeight: "calc(36px + env(safe-area-inset-bottom))", ...MONO }}
+      className="sw-footer-band relative z-[2] flex shrink-0 items-center justify-between gap-3 px-4 pt-3 pb-[env(safe-area-inset-bottom)]"
+      style={{
+        background: "linear-gradient(to bottom, transparent, color-mix(in srgb, var(--field) 70%, transparent) 45%)",
+        color: "var(--ink)",
+        minHeight: "calc(48px + env(safe-area-inset-bottom))",
+        ...MONO,
+      }}
     >
       <a
         href={ATTRIBUTION_URL}
