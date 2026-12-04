@@ -140,6 +140,18 @@ Ready when: the six-slide deck is on production (slide-model-7 plus the deck vis
       (D-046: it must look like the genre, not only move like it). Ready again when the D-046 build is live; STATUS
       will say so. The v2 taste calls above may go moot with the new look; they stay until the direction doc lands.
 
+### Wave C (from `docs/plans/wave-c.md` section 10 and its eng review, Dec 4)
+Ready when: the three art options have real generated art (needs `codex login`, see Tooling) and the comparison page
+is published. STATUS will link it.
+- [ ] **Art pick, by Dec 6:** O1 grain print, O2 cut-paper collage, O3 soft 3D objects. It blocks the final look, the
+      art import and the share images. A mix ("O2's art with O1's grain") is a valid answer.
+- [ ] **Thin wallet floor:** if the baked thin wallet cannot honestly reach 10 screens (no holdings, fewer than 2 market
+      facts), accept 9 or add a beat? Default: accept the shorter deck, never pad.
+- [ ] **Share colourways:** 2 or 3 color versions of the share poster (plan section 5.2). Wanted at all? They are first
+      to cut. Default: build one, add more only if time allows.
+- [ ] **Green and lime (D-052.3):** which green you meant, and whether lime stays as a small accent. Default: no green
+      field anywhere, lime kept on small shapes only.
+
 ## Real-phone checks
 Ready when: the next push is live on https://solana-wrapped-rosy.vercel.app (wallet flow landed in `3eab028`).
 - [ ] iOS Safari and Android Chrome with no wallet app: the landing shows "Paste an address above, or open this page
