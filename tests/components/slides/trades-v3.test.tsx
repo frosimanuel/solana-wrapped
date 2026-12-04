@@ -56,14 +56,14 @@ describe("TradesSlide v3 (direction section 8, screen 3)", () => {
     expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("best");
   });
 
-  it("beat: the cream burst grows behind the hero slot (accent color, aria-hidden, drawn by the kit)", () => {
+  it("beat: the burst raster grows behind the hero slot (aria-hidden, kit image with its point count)", () => {
     const { container } = mount(BOTH);
     advance(1000);
     const burst = container.querySelector<HTMLElement>("[data-part='burst']");
     expect(burst?.style.transform).toBe("scale(1)");
-    const svg = burst?.querySelector("svg");
-    expect(svg?.getAttribute("aria-hidden")).toBe("true");
-    expect(svg?.querySelector("polygon")?.getAttribute("fill")).toBe("var(--accent)");
+    const img = burst?.querySelector('img[src^="/art/kit/"]');
+    expect(img?.getAttribute("aria-hidden")).toBe("true");
+    expect(img?.getAttribute("data-points")).not.toBeNull();
   });
 
   it("reveal: the best trade lands first, as the multiple, with its token card and one sentence", () => {
@@ -78,21 +78,45 @@ describe("TradesSlide v3 (direction section 8, screen 3)", () => {
     expect(best.textContent).toContain("Profit on this trade: $5,666.");
   });
 
-  it("slides through: after the clock settles the best exits first, then the toughest enters (exit before enter)", () => {
+  it("slides through on a clock: after the beat settles the best exits first, then the toughest enters (exit before enter)", () => {
     const { container } = mount(BOTH);
     advance(3500);
+    expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("best");
+    advance(1000);
+    expect(panel(container, "best").getAttribute("aria-hidden")).toBe("true");
+    expect(panel(container, "toughest").getAttribute("aria-hidden")).toBe("true");
+    advance(400);
     expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("toughest");
-    const best = panel(container, "best");
-    const toughest = panel(container, "toughest");
-    const exitDelay = Number.parseInt(best.style.transitionDelay, 10);
-    const exitMs = Number.parseInt(best.style.transitionDuration, 10);
-    const enterDelay = Number.parseInt(toughest.style.transitionDelay, 10);
-    expect(exitDelay).toBeGreaterThan(0);
-    expect(enterDelay).toBeGreaterThanOrEqual(exitDelay + exitMs);
-    expect(best.getAttribute("aria-hidden")).toBe("true");
-    expect(toughest.getAttribute("aria-hidden")).toBeNull();
-    expect(toughest.querySelector<HTMLElement>(".type-hero")?.textContent).toBe("-$1,752");
-    expect(toughest.querySelector<HTMLElement>(".type-hero")?.textContent).not.toBe("-$0");
+    expect(panel(container, "toughest").getAttribute("aria-hidden")).toBeNull();
+    expect(panel(container, "toughest").style.transitionDelay).toBe("0ms");
+    expect(panel(container, "toughest").querySelector<HTMLElement>(".type-hero")?.textContent).toBe("-$1,752");
+    expect(container.querySelector<HTMLElement>("[data-part='best-row']")?.getAttribute("aria-hidden")).toBe("true");
+    advance(400);
+    expect(container.querySelector<HTMLElement>("[data-part='best-row']")?.getAttribute("aria-hidden")).toBeNull();
+  });
+
+  it("a hold freezes the slide-through (B3 gate note): paused screens do not step, and resume where they stopped", () => {
+    const view = (paused: boolean) => (
+      <SettleProvider paused={paused}>
+        <TradesSlide view={BOTH} />
+      </SettleProvider>
+    );
+    const { container, rerender } = render(view(false));
+    advance(3500);
+    advance(600);
+    rerender(view(true));
+    advance(5000);
+    expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("best");
+    expect(panel(container, "best").getAttribute("aria-hidden")).toBeNull();
+    rerender(view(false));
+    advance(700);
+    expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("toughest");
+  });
+
+  it("draws the trades hero art and the medal overlay as aria-hidden ArtLayers", () => {
+    const { container } = mount(BOTH, true);
+    expect(container.querySelector('img[data-art="trades.hero"]')?.getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelector('img[data-art="trades.overlay-1"]')?.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("only the best figure counts; the toughest arrives final", () => {

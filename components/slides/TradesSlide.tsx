@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import { ArtLayer } from "@/components/art";
 import { Burst } from "@/components/kit";
 import { EmptyState } from "@/components/slides/states";
 import { TokenChip, fallbackHue } from "@/components/slides/TokenChip";
@@ -11,17 +13,56 @@ import type { Hero, TradeHalf, TradesSlide as View } from "@/lib/slides/view-mod
  * Screen 3, "Best and toughest", coral (docs/design/wrapped-direction.md section 8).
  * Setup line, then a cream burst grows behind the hero slot (beat), then the best trade lands as the multiple (reveal).
  * With both trades, the toughest slides through after the clock settles: the best exits first, then the toughest
- * enters (exit before enter), both with CSS transitions and delays so no screen timer runs. A tap or reduced motion
- * jumps to the same end frame, where the best stays as a one-line row above the toughest hero. With the loss only,
+ * enters (exit before enter). The steps are driven by `useSlideSteps`, a clock that stops while the screen is held or the
+ * tab is hidden (a CSS delay would keep running through a hold). A tap or reduced motion jumps to the same end frame, where the best stays as a one-line row above the toughest hero. With the loss only,
  * one reveal and no slide-through. Text is ink only; the accent is the burst and the chip's shadow.
  */
 
-const EXIT_DELAY_MS = 1000;
+/** Steps after the beat clock settles: 0 best shown, 1 best exits, 2 toughest enters, 3 best row shows. */
+const STEP_AT_MS = [0, 1000, 1300, 1600] as const;
 const SLIDE_MS = 300;
-const ENTER_DELAY_MS = EXIT_DELAY_MS + SLIDE_MS;
-const ROW_DELAY_MS = ENTER_DELAY_MS + SLIDE_MS;
 const BURST_GROW_MS = 900;
 const LAND_MS = 200;
+
+/**
+ * Elapsed time since `armed`, in steps. It counts only while `armed` and not `paused`, so a hold (or a hidden tab)
+ * freezes the slide-through where it is and resumes from there.
+ */
+function useSlideSteps(armed: boolean, paused: boolean): number {
+  const [elapsed, setElapsed] = useState(0);
+  const elapsedRef = useRef(0);
+  const running = armed && !paused;
+  useEffect(() => {
+    if (!running) return;
+    const startedAt = Date.now() - elapsedRef.current;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    function schedule(): void {
+      const now = Date.now() - startedAt;
+      elapsedRef.current = now;
+      setElapsed(now);
+      const next = STEP_AT_MS.find((at) => at > now);
+      if (next === undefined) return;
+      timer = setTimeout(schedule, next - now);
+    }
+    const first = STEP_AT_MS.find((at) => at > elapsedRef.current);
+    if (first !== undefined) timer = setTimeout(schedule, first - elapsedRef.current);
+    return () => {
+      if (timer !== undefined) clearTimeout(timer);
+      elapsedRef.current = Date.now() - startedAt;
+    };
+  }, [running]);
+  let step = 0;
+  STEP_AT_MS.forEach((at, i) => {
+    if (elapsed >= at) step = i;
+  });
+  return step;
+}
+
+/** The art is only as tall as the screen body, so its top and bottom fade out and never show an edge against the backdrop. */
+const ART_FADE: React.CSSProperties = {
+  maskImage: "linear-gradient(to bottom, transparent, black 14%, black 86%, transparent)",
+  WebkitMaskImage: "linear-gradient(to bottom, transparent, black 14%, black 86%, transparent)",
+};
 
 type PanelRole = "best" | "toughest";
 type Stage = "best" | "toughest" | "single";
@@ -58,28 +99,23 @@ function landStyle(visible: boolean, settled: boolean, delayMs: number): React.C
 interface PanelProps {
   readonly half: TradeHalf;
   readonly role: PanelRole;
-  readonly stage: Stage;
+  /** Whether this panel is the one on show. Both are on in the single (loss only) layout. */
+  readonly current: boolean;
+  readonly single: boolean;
   readonly settled: boolean;
   readonly revealed: boolean;
   readonly burstOn: boolean;
 }
 
-function Panel({ half, role, stage, settled, revealed, burstOn }: PanelProps): React.JSX.Element {
-  const isSingle = stage === "single";
-  const isCurrent = isSingle || stage === role;
+function Panel({ half, role, current, single, settled, revealed, burstOn }: PanelProps): React.JSX.Element {
+  const isCurrent = single || current;
   let style: React.CSSProperties = {};
-  if (!isSingle && role === "best") {
+  if (!single) {
+    const off = role === "best" ? "translateX(-120%)" : "translateX(120%)";
     style = {
       opacity: isCurrent ? 1 : 0,
-      transform: isCurrent ? "translateX(0)" : "translateX(-120%)",
-      ...transitionFor(settled, "opacity, transform", SLIDE_MS, isCurrent ? 0 : EXIT_DELAY_MS, "ease-in"),
-    };
-  }
-  if (!isSingle && role === "toughest") {
-    style = {
-      opacity: isCurrent ? 1 : 0,
-      transform: isCurrent ? "translateX(0)" : "translateX(120%)",
-      ...transitionFor(settled, "opacity, transform", SLIDE_MS, isCurrent ? ENTER_DELAY_MS : 0, "ease-out"),
+      transform: isCurrent ? "translateX(0)" : off,
+      ...transitionFor(settled, "opacity, transform", SLIDE_MS, 0, role === "best" ? "ease-in" : "ease-out"),
     };
   }
   // The toughest never counts: its hero arrives final (rule 1: only the first figure counts).
@@ -129,7 +165,7 @@ function BestRow({ half, shown, settled }: { readonly half: TradeHalf; readonly 
       data-part="best-row"
       aria-hidden={shown ? undefined : true}
       className="absolute inset-x-0 top-0 z-20 flex flex-col gap-1"
-      style={{ opacity: shown ? 1 : 0, ...transitionFor(settled, "opacity", LAND_MS, ROW_DELAY_MS, "ease-out") }}
+      style={{ opacity: shown ? 1 : 0, ...transitionFor(settled, "opacity", LAND_MS, 0, "ease-out") }}
     >
       <p className="type-tag">Best trade</p>
       <div className="type-row flex items-center justify-between gap-3 pb-2">
@@ -141,20 +177,26 @@ function BestRow({ half, shown, settled }: { readonly half: TradeHalf; readonly 
 }
 
 export function TradesSlide({ view }: { readonly view: View }): React.JSX.Element {
-  const { phase, settled } = useBeat();
+  const { phase, settled, paused } = useBeat();
   const d = view.data;
+  const hasBoth = d !== null && d.win !== null && d.loss !== null;
+  const clockSettled = phase === "settled";
+  const step = useSlideSteps(hasBoth && clockSettled && !settled, paused);
   if (view.emptyText !== null || d === null) return <EmptyState text={view.emptyText ?? ""} />;
   const { win, loss } = d;
-  const hasBoth = win !== null && loss !== null;
-  const clockSettled = phase === "settled";
   const revealed = phase === "reveal" || clockSettled;
   const burstOn = phase !== "setup";
-  const slid = hasBoth && clockSettled;
+  // Tap or reduced motion jump to the end frame; otherwise the steps decide (exit before enter).
+  const slid = hasBoth && (settled || step >= 2);
+  const rowShown = hasBoth && (settled || step >= 3);
   let stage: Stage = "single";
   if (hasBoth) stage = slid ? "toughest" : "best";
   return (
-    <div data-stage={stage} className="relative -mx-6 flex flex-1 flex-col justify-center gap-6 overflow-clip px-6">
-      <div className="relative min-h-[4.5rem]">
+    <div data-stage={stage} className="relative -mx-6 flex min-h-full flex-1 flex-col justify-center gap-6 overflow-clip px-6">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden" style={ART_FADE}>
+        <ArtLayer id="trades.hero" />
+      </div>
+      <div className="relative z-10 min-h-[4.5rem]">
         <p
           data-part="setup"
           className="type-sentence absolute inset-x-0 top-0"
@@ -162,11 +204,18 @@ export function TradesSlide({ view }: { readonly view: View }): React.JSX.Elemen
         >
           {view.setup}
         </p>
-        {hasBoth ? <BestRow half={win} shown={slid} settled={settled} /> : null}
+        {hasBoth && win !== null ? <BestRow half={win} shown={rowShown} settled={settled} /> : null}
       </div>
-      <div className="relative grid">
-        {win === null ? null : <Panel half={win} role="best" stage={stage} settled={settled} revealed={revealed} burstOn={burstOn} />}
-        {loss === null ? null : <Panel half={loss} role="toughest" stage={stage} settled={settled} revealed={revealed} burstOn={burstOn} />}
+      <div className="relative z-10 grid">
+        <div aria-hidden="true" className="pointer-events-none absolute -top-6 right-0 z-0 w-20 -rotate-6">
+          <ArtLayer id="trades.overlay-1" className="w-full" />
+        </div>
+        {win === null ? null : (
+          <Panel half={win} role="best" current={stage === "best" && step < 1} single={stage === "single"} settled={settled} revealed={revealed} burstOn={burstOn} />
+        )}
+        {loss === null ? null : (
+          <Panel half={loss} role="toughest" current={slid} single={stage === "single"} settled={settled} revealed={revealed} burstOn={burstOn} />
+        )}
       </div>
     </div>
   );

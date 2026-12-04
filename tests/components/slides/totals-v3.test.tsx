@@ -127,3 +127,13 @@ describe("TotalsSlide v3 (direction section 8, screen 2)", () => {
     }
   });
 });
+
+describe("Totals v3 (RS1): art layers, a screen's own placeholders", () => {
+  it("draws the totals hero and the receipt-paper overlay as aria-hidden ArtLayers", () => {
+    const { container } = mount(baseView(), true);
+    const hero = container.querySelector('img[data-art="totals.hero"]');
+    const overlay = container.querySelector('img[data-art="totals.overlay-1"]');
+    expect(hero?.getAttribute("aria-hidden")).toBe("true");
+    expect(overlay?.getAttribute("aria-hidden")).toBe("true");
+  });
+});

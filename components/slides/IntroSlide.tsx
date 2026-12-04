@@ -5,37 +5,16 @@ import { EmptyState } from "@/components/slides/states";
 import { TapHint } from "@/components/slides/TapHint";
 import { WrappedHero } from "@/components/slides/WrappedHero";
 import { useBeat } from "@/components/stage/use-beat";
-import { INTRO_CTA } from "@/lib/slides/copy";
+import { ArtLayer } from "@/components/art";
 import type { IntroSlide as View } from "@/lib/slides/view-model";
 
-/** The dead-token clause of the teaser, the one phrase that gets the accent highlighter (docs/design/screens.md slide 1). */
-const DEAD_CLAUSE = /(\d+ of (?:them|the top \d+) didn.t make it\.?|all still trading\.?)$/;
+/** The art is only as tall as the screen body, so its top and bottom fade out and never show an edge against the backdrop. */
+const ART_FADE: React.CSSProperties = {
+  maskImage: "linear-gradient(to bottom, transparent, black 14%, black 86%, transparent)",
+  WebkitMaskImage: "linear-gradient(to bottom, transparent, black 14%, black 86%, transparent)",
+};
 
-export function splitTeaser(teaser: string): { readonly lead: string; readonly clause: string } {
-  const match = DEAD_CLAUSE.exec(teaser);
-  if (match === null) return { lead: teaser, clause: "" };
-  return { lead: teaser.slice(0, match.index), clause: match[1] ?? "" };
-}
-
-/** The missed-sale teaser ends with the CTA. It moves to its own line so the hook keeps the sentence size (lane F1). */
-export function splitCta(teaser: string): { readonly hook: string; readonly cta: string } {
-  const suffix = ` ${INTRO_CTA}`;
-  if (!teaser.endsWith(suffix)) return { hook: teaser, cta: "" };
-  return { hook: teaser.slice(0, teaser.length - suffix.length), cta: INTRO_CTA };
-}
-
-/**
- * The missed-sale hook names its token right after "You sold " or "The part of " (lib/slides/view-model.ts
- * `missedSentence`). The view model has no structured token field, so the slab is found from that fixed shape.
- * No match (a count teaser, or a future wording): no slab, the sentence reads whole.
- */
-const HOOK_TOKEN = /^(You sold |The part of )(\S+)( .*)$/;
-
-export function splitHookToken(hook: string): { readonly before: string; readonly token: string; readonly after: string } | null {
-  const match = HOOK_TOKEN.exec(hook);
-  if (match === null) return null;
-  return { before: match[1] ?? "", token: match[2] ?? "", after: match[3] ?? "" };
-}
+type IntroData = NonNullable<View["data"]>;
 
 /** A small deterministic number from a string, so the comet and the slab tilt are the same on every render. */
 function seedOf(text: string): number {
@@ -53,26 +32,20 @@ function lands(shown: boolean, instant: boolean, delayMs = 0): React.CSSProperti
   };
 }
 
-function Hook({ hook, shown, instant }: { readonly hook: string; readonly shown: boolean; readonly instant: boolean }): React.JSX.Element {
-  const token = splitHookToken(hook);
-  if (token !== null) {
+function Hook({ data, shown, instant }: { readonly data: IntroData; readonly shown: boolean; readonly instant: boolean }): React.JSX.Element {
+  const { token, hook } = data;
+  if (token !== null && hook !== null) {
     return (
       <p className="type-sentence font-semibold" style={lands(shown, instant, 300)}>
-        {token.before}
-        <TiltSlab seed={seedOf(token.token)}>{token.token}</TiltSlab>
-        {token.after}
+        {hook.before}
+        <TiltSlab seed={seedOf(token.symbol)}>{token.symbol}</TiltSlab>
+        {hook.after}
       </p>
     );
   }
-  const { lead, clause } = splitTeaser(hook);
   return (
     <p className="type-sentence font-semibold" style={lands(shown, instant, 300)}>
-      {lead}
-      {clause === "" ? null : (
-        <mark className="box-decoration-clone px-1" style={{ background: "var(--accent)", color: "var(--on-accent)" }}>
-          {clause}
-        </mark>
-      )}
+      {data.teaser}
     </p>
   );
 }
@@ -80,7 +53,7 @@ function Hook({ hook, shown, instant }: { readonly hook: string; readonly shown:
 /**
  * Screen 1, "Your year", on the ultraviolet field (wrapped-direction.md section 8).
  * Setup: the tag line and the display word. Beat: the comet sweeps from lower left to top right, no data in it.
- * Reveal: the hero lands (WrappedHero), then the hook sentence with the token on a lime slab, then the call to action.
+ * Reveal: the hero lands (WrappedHero), then the hook sentence with the token on an accent slab, then the call to action.
  * Everything is driven by the beat clock; the container stays transparent so the backdrop shows through.
  */
 export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element {
@@ -94,13 +67,17 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
       </>
     );
   }
-  const parts = splitCta(d.teaser);
+  const cta = d.hook === null ? "" : d.hook.cta;
   const setupShown = settled || active;
   const beatShown = settled || phase !== "setup";
   const revealed = settled || phase === "reveal" || phase === "settled";
   const seed = seedOf(d.shortAddress);
   return (
     <div className="relative flex min-h-full flex-1 flex-col">
+      {/* The screen's generated hero (a labeled placeholder until the art pick lands), full bleed behind the text. */}
+      <div aria-hidden="true" className="pointer-events-none absolute -inset-x-6 inset-y-0 z-0 overflow-hidden" style={ART_FADE}>
+        <ArtLayer id="intro.hero" priority />
+      </div>
       <h2 className="sr-only">{view.label}</h2>
       <div className="relative z-10 flex flex-col gap-2" style={lands(setupShown, settled)}>
         <p className="type-tag">
@@ -109,25 +86,25 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
         <p className="type-display-word">{view.setup}</p>
       </div>
       {/* The comet band: full width of the frame, so the tail bleeds off both edges, and clipped there so the scroll
-          container never gets a sideways scroll. It sits between the words and the hero, so no text crosses lime. */}
+          container never gets a sideways scroll. It sits between the words and the hero, so no text crosses the art. */}
       <div aria-hidden="true" className="pointer-events-none relative -mx-6 min-h-[176px] flex-1 overflow-hidden">
         {beatShown ? (
-          <div className="absolute" style={{ left: "-8%", top: "50%", width: "116%", transform: "translateY(-50%) rotate(-14deg)" }}>
+          <div className="absolute" style={{ left: "2%", top: "50%", width: "108%", transform: "translateY(-50%) rotate(-14deg)" }}>
             <Comet width="100%" seed={seed} settled={settled} />
           </div>
         ) : null}
       </div>
       <div className="relative z-10 flex flex-col gap-6">
         {view.hero === null ? null : <WrappedHero hero={view.hero} />}
-        <Hook hook={parts.hook} shown={revealed} instant={settled} />
-        {parts.cta === "" ? null : (
+        <Hook data={d} shown={revealed} instant={settled} />
+        {cta === "" ? null : (
           <p className="type-body font-extrabold" style={lands(revealed, settled, 600)}>
-            {parts.cta}
+            {cta}
           </p>
         )}
       </div>
       {/* The missed-sale call to action already says to tap; the generic hint would sit on top of it. */}
-      {parts.cta === "" ? <TapHint /> : null}
+      {cta === "" ? <TapHint /> : null}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
-import { IntroSlide, splitCta } from "@/components/slides/IntroSlide";
+import { IntroSlide } from "@/components/slides/IntroSlide";
 import { INTRO_CTA } from "@/lib/slides/copy";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type IntroSlide as IntroView } from "@/lib/slides/view-model";
@@ -15,25 +15,14 @@ function intro(): IntroView {
 }
 
 describe("Intro fits 375x812 (lane F1)", () => {
-  it("splits the trailing CTA off the hook and leaves count teasers whole", () => {
-    expect(splitCta(`The part of x you sold on May 1 was 5 days before a 12x. ${INTRO_CTA}`)).toEqual({
-      hook: "The part of x you sold on May 1 was 5 days before a 12x.",
-      cta: INTRO_CTA,
-    });
-    expect(splitCta("14 trades, 6 tokens, and 3 of them didn't make it.")).toEqual({
-      hook: "14 trades, 6 tokens, and 3 of them didn't make it.",
-      cta: "",
-    });
-  });
-
   // Rewritten for wrapped-direction.md section 4 (the `sentence` token) and section 8 screen 1: the old `text-headline`,
   // `text-body` pins are now `type-sentence` and `type-body`.
   it("keeps mihao's hook at sentence size and puts the CTA on its own body line", () => {
     const view = intro();
-    expect(view.data?.teaser.endsWith(INTRO_CTA)).toBe(true);
+    expect(view.data?.hook?.cta).toBe(INTRO_CTA);
     const { container } = render(<IntroSlide view={view} />);
     const paragraphs = Array.from(container.querySelectorAll("p"));
-    const hook = paragraphs.find((p) => p.textContent === view.data?.teaser.replace(` ${INTRO_CTA}`, ""));
+    const hook = paragraphs.find((p) => p.textContent === `${view.data?.hook?.before}${view.data?.token?.symbol}${view.data?.hook?.after}`);
     expect(hook?.className).toContain("type-sentence");
     const cta = paragraphs.find((p) => p.textContent === INTRO_CTA);
     expect(cta?.className).toContain("type-body");

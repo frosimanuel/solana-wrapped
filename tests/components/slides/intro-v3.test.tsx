@@ -5,9 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import wallet28Json from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
 import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
-import { IntroSlide, splitCta, splitHookToken } from "@/components/slides/IntroSlide";
+import { IntroSlide } from "@/components/slides/IntroSlide";
 import { SettleProvider } from "@/components/stage/SettleProvider";
-import { INTRO_CTA } from "@/lib/slides/copy";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type IntroSlide as IntroView } from "@/lib/slides/view-model";
 
@@ -44,14 +43,14 @@ describe("Intro v3: setup, beat, reveal (direction section 8, screen 1)", () => 
     const tag = container.querySelector(".type-tag");
     expect(tag?.textContent).toBe(`${mihao.data?.period} · ${mihao.data?.shortAddress}`);
     expect(container.querySelector(".type-display-word")?.textContent).toBe(mihao.setup);
-    expect(container.querySelector(".kit-comet-mask")).toBeNull();
+    expect(container.querySelector('img[src^="/art/kit/"]')).toBeNull();
     expect(heroEl(container).style.opacity).toBe("0");
   });
 
   it("the comet mounts in the beat (900 ms), animated, and the hero lands at reveal (1,800 ms)", () => {
     const { container } = render(<IntroSlide view={mihao} />);
     advance(950);
-    expect(container.querySelector(".kit-comet-mask.kit-anim")).not.toBeNull();
+    expect(container.querySelector('img[src^="/art/kit/"].kit-anim')).not.toBeNull();
     expect(heroEl(container).style.opacity).toBe("0");
     advance(900);
     expect(heroEl(container).style.opacity).toBe("1");
@@ -63,7 +62,7 @@ describe("Intro v3: setup, beat, reveal (direction section 8, screen 1)", () => 
         <IntroSlide view={mihao} />
       </SettleProvider>,
     );
-    expect(container.querySelector(".kit-comet-mask")).not.toBeNull();
+    expect(container.querySelector('img[src^="/art/kit/"]')).not.toBeNull();
     expect(container.querySelector(".kit-anim")).toBeNull();
     expect(heroEl(container).style.opacity).toBe("1");
     const sentence = container.querySelector<HTMLElement>(".type-sentence");
@@ -80,21 +79,26 @@ describe("Intro v3: the missed-sale wallet", () => {
     expect(heroEl(container).className).toContain("type-hero");
   });
 
-  it("puts the token on a lime tilt slab and keeps the hook sentence whole", () => {
-    const hook = splitCta(mihao.data?.teaser ?? "").hook;
-    const token = splitHookToken(hook);
-    expect(token).not.toBeNull();
+  it("puts the token on an accent tilt slab from data.token and keeps the hook sentence whole, no parsing", () => {
+    const d = mihao.data;
+    expect(d?.token).not.toBeNull();
+    expect(d?.hook).not.toBeNull();
     const { container } = render(<IntroSlide view={mihao} />);
     const slab = container.querySelector(".kit-slab");
-    expect(slab?.textContent).toBe(token?.token);
+    expect(slab?.textContent).toBe(d?.token?.symbol);
     const sentence = container.querySelector(".type-sentence");
-    expect(sentence?.textContent).toBe(hook);
+    expect(sentence?.textContent).toBe(`${d?.hook?.before}${d?.token?.symbol}${d?.hook?.after}`);
     expect((slab as HTMLElement).style.background).toBe("var(--accent)");
+  });
+
+  it("draws the intro hero art layer behind the text (placeholder until the art pick)", () => {
+    const { container } = render(<IntroSlide view={mihao} />);
+    expect(container.querySelector('img[data-art="intro.hero"]')).not.toBeNull();
   });
 
   it("puts the call to action on its own body line", () => {
     const { container } = render(<IntroSlide view={mihao} />);
-    const cta = Array.from(container.querySelectorAll("p")).find((p) => p.textContent === INTRO_CTA);
+    const cta = Array.from(container.querySelectorAll("p")).find((p) => p.textContent === mihao.data?.hook?.cta);
     expect(cta?.className).toContain("type-body");
   });
 });
@@ -103,25 +107,45 @@ describe("Intro v3: a thin wallet gets the same screen, full strength", () => {
   it("has a thin fixture to drive", () => {
     expect(thinViews.length).toBeGreaterThan(0);
   });
-  it.each(thinViews.map((v, i) => [i, v] as const))("thin #%i: hero is the trade count, same hero class, comet present, no slab", (_i, view) => {
-    expect(view.hero?.format.kind).toBe("count");
+  it.each(thinViews.map((v, i) => [i, v] as const))("thin #%i: hero is the view model hero (a word under D-058), same hero class, comet present, no slab", (_i, view) => {
+    expect(view.hero).not.toBeNull();
     const { container } = render(
       <SettleProvider settled>
         <IntroSlide view={view} />
       </SettleProvider>,
     );
     expect(heroEl(container).textContent).toBe(view.hero?.text);
-    expect(container.querySelector(".kit-comet-mask")).not.toBeNull();
+    expect(container.querySelector('img[src^="/art/kit/"]')).not.toBeNull();
     expect(container.querySelector(".kit-slab")).toBeNull();
     expect(container.querySelector(".type-sentence")?.textContent).toBe(view.data?.teaser);
   });
 });
 
-describe("Intro v3: splitHookToken", () => {
-  it("finds the token in both missed-sale wordings and ignores count teasers", () => {
-    expect(splitHookToken("You sold WIF 5 days before a 12x.")).toEqual({ before: "You sold ", token: "WIF", after: " 5 days before a 12x." });
-    expect(splitHookToken("The part of BONK you sold on May 1 was 5 days before a 12x.")?.token).toBe("BONK");
-    expect(splitHookToken("14 trades, 6 tokens, and 3 of them didn't make it.")).toBeNull();
+describe("Intro v3: tap hint only without a call to action", () => {
+  it("the missed-sale wallet has its own CTA, so no generic hint; a thin wallet shows the hint", () => {
+    const a = render(<IntroSlide view={mihao} />);
+    expect(a.container.textContent).not.toContain("Tap to continue");
+    cleanup();
+    const thin = thinViews[0] as IntroView;
+    const b = render(<IntroSlide view={thin} />);
+    expect(b.container.querySelector("[data-testid=tap-hint]")).not.toBeNull();
+  });
+});
+
+describe("Intro v3: a word hero (D-058) takes the same hero slot", () => {
+  it.each(["MIHAO", "WIF", "FARTCOIN", "2026"])("hero %s renders through WrappedHero with its char count feeding the fit", (word) => {
+    const view: IntroView = {
+      ...mihao,
+      hero: { text: word, chars: word.length, countTo: null, format: { kind: "count" }, tag: "the sale that stings" },
+    };
+    const { container } = render(
+      <SettleProvider settled>
+        <IntroSlide view={view} />
+      </SettleProvider>,
+    );
+    const el = heroEl(container);
+    expect(el.textContent).toBe(word);
+    expect(el.style.getPropertyValue("--hero-chars")).toBe(String(word.length));
   });
 });
 

@@ -1,6 +1,7 @@
 "use client";
 
 import "./totals-receipt.css";
+import { ArtLayer } from "@/components/art";
 import { ReceiptShell, RingStack, type ReceiptRow } from "@/components/kit";
 import { WrappedHero } from "@/components/slides/WrappedHero";
 import { useBeat } from "@/components/stage/use-beat";
@@ -13,6 +14,12 @@ interface TotalsSlideProps {
   /** Set when the history cap cut the report short. */
   readonly truncatedAt?: string | null;
 }
+
+/** The art is only as tall as the screen body, so its top and bottom fade out and never show an edge against the backdrop. */
+const ART_FADE: React.CSSProperties = {
+  maskImage: "linear-gradient(to bottom, transparent, black 14%, black 86%, transparent)",
+  WebkitMaskImage: "linear-gradient(to bottom, transparent, black 14%, black 86%, transparent)",
+};
 
 type Data = NonNullable<View["data"]>;
 
@@ -47,7 +54,11 @@ export function TotalsSlide({ view, truncatedAt = null }: TotalsSlideProps): Rea
   }
   const receipt = d === null ? null : receiptOf(d);
   return (
-    <div className="flex flex-col gap-6">
+    <div className="relative flex min-h-full flex-col gap-6">
+      {/* The screen's generated hero (labeled placeholder until the art pick), full bleed behind the text. */}
+      <div aria-hidden="true" className="pointer-events-none absolute -inset-x-6 inset-y-0 z-0 overflow-hidden" style={ART_FADE}>
+        <ArtLayer id="totals.hero" />
+      </div>
       <p className="type-sentence totals-setup kit-anim relative">{view.setup}</p>
       {d === null || view.hero === null ? (
         <p className="type-sentence relative">{view.emptyText ?? ""}</p>
@@ -60,6 +71,9 @@ export function TotalsSlide({ view, truncatedAt = null }: TotalsSlideProps): Rea
             <div className="totals-ring" data-in={inBeat ? "true" : "false"} data-instant={settled ? "true" : "false"}>
               <RingStack count={4} size="100%" seed={RING_SEED} settled={settled || !(active && revealed)} />
             </div>
+          </div>
+          <div aria-hidden="true" className="pointer-events-none absolute right-0 top-2 z-0 w-24 rotate-6">
+            <ArtLayer id="totals.overlay-1" className="w-full" />
           </div>
           <div className="totals-receipt relative" data-print={print} style={{ "--rows": receipt.rows.length } as React.CSSProperties}>
             <ReceiptShell rows={receipt.rows} total={receipt.total} title={RECEIPT_TITLE} width="min(100%, 16.5rem)" style={RECEIPT_STYLE} />
