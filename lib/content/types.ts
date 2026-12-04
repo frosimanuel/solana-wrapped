@@ -2,7 +2,35 @@ import type { SlideMetrics } from "@/lib/slides/metrics";
 
 export type Tone = "roast" | "warm" | "neutral";
 
-export const SLIDE_KEYS = ["intro", "totals", "trades", "graveyard", "what-if", "percentile", "card"] as const;
+/**
+ * Every screen the deck can show, in master order (docs/plans/wave-c.md 2.2). A deck is a subset of this list, chosen by
+ * `lib/slides/deck-shape.ts`. `narr` and `when` are Phase 5: they exist as keys and always skip until their builders land.
+ */
+export const SLIDE_KEYS = [
+  "intro",
+  "quiz",
+  "totals",
+  "day1",
+  "busiest",
+  "rhythm",
+  "top5",
+  "held",
+  "ticker",
+  "fees",
+  "narr",
+  "solyear",
+  "when",
+  "solmoments",
+  "trades",
+  "longhold",
+  "graveyard",
+  "doa",
+  "survivors",
+  "what-if",
+  "percentile",
+  "persona",
+  "card",
+] as const;
 export type SlideKey = (typeof SLIDE_KEYS)[number];
 
 /**

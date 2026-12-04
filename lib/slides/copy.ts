@@ -27,6 +27,15 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
     empty: "No trades found for this wallet in {period}. Try another wallet, or come back after your first trade.",
     source: "Trades from Solana, read through Helius. Prices and token history from CoinGecko.",
   },
+  quiz: {
+    label: "Quick guess",
+    headline: "A quick guess",
+    subline: "One question about your year before the numbers.",
+    drawer:
+      "The answer comes from your own trades on Solana. The other choices are tokens from the same wallet, so every option is real.",
+    empty: "Not enough trades for a question yet.",
+    source: "Answer from your Solana trades. Token names from CoinGecko.",
+  },
   totals: {
     label: "In numbers",
     headline: "Your year in numbers",
@@ -35,6 +44,105 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
       "A trade is one swap of one token for another, counted once even if it went through several steps. Dollar amounts use CoinGecko's daily price for each token on the day you traded.",
     empty: "No trades in {period}.",
     source: "Trades from Solana. Dollar amounts use CoinGecko daily prices on the day you traded.",
+  },
+  day1: {
+    label: "Day one",
+    headline: "Where it started",
+    subline: "The first token you swapped this year.",
+    drawer:
+      "The first swap we can see in your public Solana history for this window, in UTC. Wallets that traded before the window show their first swap inside it.",
+    empty: "No first swap to show.",
+    source: "First swap in the window, from Solana. Dates in UTC.",
+  },
+  busiest: {
+    label: "Busiest day",
+    headline: "Your busiest day",
+    subline: "The day you swapped the most.",
+    drawer:
+      "The calendar day, in UTC, with the most swaps. A swap is counted once even if it went through several pools. The hour shown is also UTC.",
+    empty: "No busiest day to show.",
+    source: "Swaps per day from Solana. Days and hours in UTC.",
+  },
+  rhythm: {
+    label: "Your rhythm",
+    headline: "Your rhythm",
+    subline: "How your year spread across days.",
+    drawer:
+      "Active days are UTC days with at least one swap. A streak is days in a row with a swap, and a break is days in a row without one.",
+    empty: "Not enough active days to show a rhythm.",
+    source: "Active days from Solana. Days in UTC.",
+  },
+  top5: {
+    label: "Top five",
+    headline: "Your top five",
+    subline: "The tokens you swapped most.",
+    drawer:
+      "Ranked by number of swaps, each counted once. Volume is shown only for tokens CoinGecko could price. When we could not see every token, this says top five we could see.",
+    empty: "Not enough tokens for a top list.",
+    source: "Swap counts from Solana. Volume priced by CoinGecko.",
+  },
+  held: {
+    label: "Still holding",
+    headline: "What you still hold",
+    subline: "The tokens in your wallet right now.",
+    drawer:
+      "A snapshot of your wallet balances priced by CoinGecko. When the snapshot was cut short, this shows the top we could see.",
+    empty: "Nothing we could price in this wallet right now.",
+    source: "Balances now, priced by CoinGecko.",
+  },
+  ticker: {
+    label: "Quick facts",
+    headline: "Quick facts",
+    subline: "A few small things we noticed.",
+    drawer:
+      "Each line comes from your own trades or from CoinGecko token data, and says where in its text.",
+    empty: "Not enough facts to show.",
+    source: "Facts from Solana trades and CoinGecko token data.",
+  },
+  fees: {
+    label: "Fees",
+    headline: "What fees cost",
+    subline: "What it cost to trade, and what failed.",
+    drawer:
+      "Network fees and tips paid on your transactions, priced in dollars on the day each was paid. Failed transactions still pay a fee.",
+    empty: "No fee total we could trust.",
+    source: "Fees from Solana. Priced with CoinGecko daily prices.",
+  },
+  narr: {
+    label: "Your story",
+    headline: "Your story",
+    subline: "Your year in a few lines.",
+    drawer:
+      "Every line is written from numbers on the other slides and cites where it came from.",
+    empty: "No story to tell yet.",
+    source: "Written from the numbers on your other slides.",
+  },
+  solyear: {
+    label: "SOL's year",
+    headline: "SOL's year",
+    subline: "What SOL did while you traded.",
+    drawer:
+      "This is the price of SOL, not your chart. Daily prices from CoinGecko, in dollars, for the window shown.",
+    empty: "No SOL history to show.",
+    source: "SOL price, not your result. CoinGecko daily prices.",
+  },
+  when: {
+    label: "When you trade",
+    headline: "When you trade",
+    subline: "The hours and days you trade most.",
+    drawer:
+      "Counted from your swaps, in UTC, so the hours may not match your local clock.",
+    empty: "Not enough trades to show when.",
+    source: "Swap times from Solana. All in UTC.",
+  },
+  solmoments: {
+    label: "SOL moments",
+    headline: "SOL's big moments",
+    subline: "The best and worst days SOL had.",
+    drawer:
+      "The highest price, the lowest price and the worst single day of SOL in the window. This is the market, not your trades.",
+    empty: "No SOL moments to show.",
+    source: "SOL price, not your result. CoinGecko daily prices.",
   },
   trades: {
     label: "Best and toughest",
@@ -45,6 +153,15 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
     empty: "No sold trades we could price yet.",
     source: "Profit on what you sold, at the average price you paid. CoinGecko daily prices.",
   },
+  longhold: {
+    label: "Longest hold",
+    headline: "Your longest hold",
+    subline: "The token you held the longest.",
+    drawer:
+      "Days between the first buy and the last sale, or today if you still hold it. Days in UTC.",
+    empty: "No long hold to show.",
+    source: "Hold times from Solana trades. Days in UTC.",
+  },
   graveyard: {
     label: "Graveyard",
     headline: "The token graveyard",
@@ -53,6 +170,24 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
       "A token counts as dead when its trading volume stays under $100 a day from some day on, and 30 quiet days follow. Its death date is the last day above that line. Volume comes from CoinGecko's daily history, and we only check tokens your wallet traded, up to your 25 most traded.",
     empty: "No dead tokens. Everything you touched is still trading.",
     source: "Dead means no day with $100 of trading since that date. CoinGecko daily volume.",
+  },
+  doa: {
+    label: "Dead on arrival",
+    headline: "Dead on arrival",
+    subline: "Tokens that stopped trading almost at once.",
+    drawer:
+      "A token counts as dead on arrival when it stopped trading within a day of your first buy, using CoinGecko's daily volume.",
+    empty: "No token died that fast.",
+    source: "Death dates from CoinGecko daily volume.",
+  },
+  survivors: {
+    label: "Survivors",
+    headline: "The survivors",
+    subline: "Tokens you traded that are all still alive.",
+    drawer:
+      "We checked each token you traded for trading volume in recent days on CoinGecko. All of these are still trading.",
+    empty: "No survivors to show.",
+    source: "Still trading, from CoinGecko daily volume.",
   },
   "what-if": {
     label: "What if",
@@ -71,6 +206,15 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
       "We sampled active wallets from popular Solana trading pools on the date shown. We counted their trades with CoinGecko's wallet trades, which miss some bonding-curve swaps that yours include. The sorted numbers and the method are in the open-source repo. Profit only counts trades we could price.",
     empty: "We could not rank this wallet yet: too few trades to compare fairly.",
     source: "Ranked against {N} Solana wallets we sampled on {date} from CoinGecko pool trades.",
+  },
+  persona: {
+    label: "Your type",
+    headline: "Your type",
+    subline: "The kind of trader this year makes you.",
+    drawer:
+      "Chosen from your trades by simple rules shown here, never by guesswork. The rule that matched is named on the slide.",
+    empty: "A quiet year has no type yet.",
+    source: "Chosen from your trades by simple rules.",
   },
   card: {
     label: "Your card",
@@ -264,7 +408,23 @@ export const SETUP_LINES = {
   /** What-if with no sale to look at again, only the SOL comparison. */
   whatIfSolOnly: "Against just holding SOL.",
   percentile: "Next to other wallets",
-  card: "So, who were you this year?",
+  card: "Here is your card.",
+  quiz: "Quick guess",
+  day1: "Where it started",
+  busiest: "Your busiest day",
+  rhythm: "Your rhythm",
+  top5: "Your top five",
+  held: "Still in your wallet",
+  ticker: "A few small things",
+  fees: "What it cost",
+  narr: "Your story",
+  solyear: "SOL's year",
+  when: "When you trade",
+  solmoments: "SOL's big moments",
+  longhold: "Your longest hold",
+  doa: "Dead on arrival",
+  survivors: "Still alive",
+  persona: "So, who were you this year?",
 } as const;
 
 /** Small caption under a hero number: says what the number is. */

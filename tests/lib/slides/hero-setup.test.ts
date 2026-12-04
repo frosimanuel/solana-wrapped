@@ -38,7 +38,7 @@ describe("setup lines", () => {
       const model = vm(w.json);
       expect(slide(model, "intro").setup).toBe("Your year");
       expect(slide(model, "totals").setup).toBe("First, the receipt.");
-      expect(slide(model, "card").setup).toBe("So, who were you this year?");
+      expect(slide(model, "card").setup).toBe("Here is your card.");
       for (const s of model.slides) expect(s.setup.length, `${w.name} ${s.key}`).toBeGreaterThan(0);
     }
     expect(slide(vm(wallet28Json), "graveyard").setup).toBe("The graveyard");

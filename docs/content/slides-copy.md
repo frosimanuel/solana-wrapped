@@ -84,12 +84,28 @@ so it is present on every slide, and the zero-activity deck of 3 slides carries 
 | # | Slide id | Label | Data shown | Attribution |
 |---|----------|-------|------------|-------------|
 | 1 | `intro` | Your year | short address, period, teaser (trades, tokens, dead count) | yes |
-| 2 | `totals` | In numbers | trades, active days, tokens, volume, top token, busiest day, optional free-token and failed-transaction lines | yes |
-| 3 | `trades` | Best and toughest | best trade (token, dates, hold, profit, multiple), toughest trade (token, dates, loss), realized or still holding | yes |
-| 4 | `graveyard` | Graveyard | dead count of tokens touched, up to 5 tombstones (first traded, last active), "and N more" | yes |
-| 5 | `what-if` | What if | sell-then-climb cards (sold on, peak on, days between, rise), SOL comparison with provenance line "SOL/USD daily prices from CoinGecko" | yes |
-| 6 | `percentile` | How you compare | headline rank, metric label, four bars, sample size, collected date | yes |
-| 7 | `card` | Your card | best moment, up to three chips, short address, period | yes (inside the image) |
+| 2 | `quiz` | Quick guess | one question about the wallet, three or four choices from its own tokens, the answer | yes |
+| 3 | `totals` | In numbers | trades, active days, tokens, volume, top token, busiest day, optional free-token and failed-transaction lines | yes |
+| 4 | `day1` | Day one | date and token of the first swap in the window | yes |
+| 5 | `busiest` | Busiest day | date, swaps that day, busiest hour in UTC | yes |
+| 6 | `rhythm` | Your rhythm | active days, longest streak, longest break, swaps by month | yes |
+| 7 | `top5` | Top five | up to five tokens by swaps, volume where priced | yes |
+| 8 | `held` | Still holding | top holdings now, total, count, snapshot note | yes |
+| 9 | `ticker` | Quick facts | two or more short facts from trades and token data | yes |
+| 10 | `fees` | Fees | fees paid, failed transactions | yes |
+| 11 | `narr` | Your story | Phase 5: a few lines written from the other slides, each cited | yes |
+| 12 | `solyear` | SOL's year | SOL first and last price, high, low, line chart, optional comparison with your result | yes |
+| 13 | `when` | When you trade | Phase 5: hours and weekdays of swaps in UTC | yes |
+| 14 | `solmoments` | SOL moments | SOL high, low and worst day | yes |
+| 15 | `trades` | Best and toughest | best trade (token, dates, hold, profit, multiple), toughest trade (token, dates, loss), realized or still holding | yes |
+| 16 | `longhold` | Longest hold | token, days held, dates, median hold | yes |
+| 17 | `graveyard` | Graveyard | dead count of tokens touched, up to 5 tombstones (first traded, last active), "and N more" | yes |
+| 18 | `doa` | Dead on arrival | tokens that stopped trading within a day of the first buy | yes |
+| 19 | `survivors` | Survivors | tokens traded that are all still trading | yes |
+| 20 | `what-if` | What if | sell-then-climb cards (sold on, peak on, days between, rise), SOL comparison with provenance line "SOL/USD daily prices from CoinGecko" | yes |
+| 21 | `percentile` | How you compare | headline rank, metric label, four bars, sample size, collected date | yes |
+| 22 | `persona` | Your type | archetype title and the rule that matched | yes |
+| 23 | `card` | Your card | best moment, up to three chips, short address, period | yes (inside the image) |
 
 Skipped when empty: trades, graveyard, what-if, percentile. Always shown: intro, totals, card. The zero-activity deck is intro, totals and card.
 

@@ -5,6 +5,7 @@ import { GraveyardSlide } from "@/components/slides/GraveyardSlide";
 import { IntroSlide } from "@/components/slides/IntroSlide";
 import { PercentileSlide } from "@/components/slides/PercentileSlide";
 import { ShareProvider, type GetJobId } from "@/components/slides/share-context";
+import { renderNewScreen } from "@/components/slides/screen-registry";
 import { StoryShell, type Mood, type StorySlide } from "@/components/slides/StoryShell";
 import { TotalsSlide } from "@/components/slides/TotalsSlide";
 import { TradesSlide } from "@/components/slides/TradesSlide";
@@ -41,6 +42,8 @@ function renderSlide(view: SlideView, sharingOff: boolean, banners: Banners, car
       return <PercentileSlide view={view} />;
     case "card":
       return <CardSlide view={view} sharingOff={sharingOff} model={cardModel} />;
+    default:
+      return renderNewScreen(view);
   }
 }
 

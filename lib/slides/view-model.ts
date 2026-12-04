@@ -112,7 +112,7 @@ export interface ProfitLabel {
   readonly method: string;
 }
 
-interface Common<K extends SlideKey> {
+export interface Common<K extends SlideKey> {
   readonly key: K;
   readonly label: string;
   readonly headline: string;
@@ -133,7 +133,15 @@ interface Common<K extends SlideKey> {
 
 export type IntroSlide = Common<"intro"> & {
   /** `teaser` is the hook line: "14 trades, 6 tokens, and 3 of them didn't make it." */
-  readonly data: { readonly shortAddress: string; readonly period: string; readonly teaser: string } | null;
+  readonly data: {
+    readonly shortAddress: string;
+    readonly period: string;
+    readonly teaser: string;
+    /** The token the hook is about (the missed sale), or null when the hook is the plain trade count. RS1 draws it as a chip. */
+    readonly token: TokenView | null;
+    /** The teaser sentence cut around the token symbol, so the screen never parses copy: `before + symbol + after + " " + cta`. */
+    readonly hook: { readonly before: string; readonly after: string; readonly cta: string } | null;
+  } | null;
 };
 
 export type TotalsSlide = Common<"totals"> & {
@@ -184,6 +192,8 @@ export interface Tombstone {
   readonly lastActive: string;
   /** "gone the same day you bought in" or "lived 4 days". */
   readonly lived: string | null;
+  /** The short form for a stone ("Gone the same day", "Lived 4 days"): the screen never edits `lived`. */
+  readonly livedShort: string;
 }
 
 export type GraveyardSlide = Common<"graveyard"> & {
@@ -299,7 +309,206 @@ export type CardSlide = Common<"card"> & {
   } | null;
 };
 
-export type SlideView = IntroSlide | TotalsSlide | TradesSlide | GraveyardSlide | WhatIfSlide | PercentileSlide | CardSlide;
+// ---------------------------------------------------------------------------------------------------------------------
+// Wave C screens (docs/plans/wave-c.md 2.2). One view type per new key: the screen lanes read these, the beat builders
+// (lib/slides/beats/*) produce them. Every string is final copy: a screen draws it and computes nothing.
+// A slot whose data is absent is not built at all (no `data: null` placeholder in the deck): the builder returns null.
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** A short "from -> to" run of days, already formatted ("March 1 to March 30"). */
+export interface DayRun {
+  readonly days: number;
+  readonly from: string;
+  readonly to: string;
+}
+
+export interface QuizData {
+  /** Q1 asks about the biggest hold or sale, Q2 about the most-traded token. */
+  readonly kind: "q1" | "q2";
+  readonly question: string;
+  /** Three or four options, decoys from the wallet's own tokens, the same order for the same address. */
+  readonly options: readonly string[];
+  readonly correctIndex: number;
+  readonly answer: string;
+  readonly rightLine: string;
+  readonly wrongLine: string;
+}
+export type QuizSlide = Common<"quiz"> & { readonly data: QuizData | null };
+
+export interface Day1Data {
+  /** "January 4" */
+  readonly dateLabel: string;
+  readonly token: TokenView;
+  readonly sentence: string;
+  /** True when the window starts after January 1: the sentence says "first swap we can see". */
+  readonly windowStartsLate: boolean;
+}
+export type Day1Slide = Common<"day1"> & { readonly data: Day1Data | null };
+
+export interface BusiestData {
+  readonly dateLabel: string;
+  readonly swaps: number;
+  /** "14:00 UTC", always with the zone. Null when the hour is unknown. */
+  readonly hourLabel: string | null;
+  readonly token: TokenView | null;
+  readonly sentence: string;
+}
+export type BusiestSlide = Common<"busiest"> & { readonly data: BusiestData | null };
+
+export interface RhythmData {
+  readonly activeDays: number;
+  readonly streak: DayRun | null;
+  readonly longestBreak: DayRun | null;
+  readonly months: readonly { readonly month: string; readonly swaps: number }[];
+  readonly busiestMonth: string | null;
+  readonly sentence: string;
+}
+export type RhythmSlide = Common<"rhythm"> & { readonly data: RhythmData | null };
+
+export interface Top5Row {
+  readonly rank: number;
+  readonly token: TokenView;
+  readonly swaps: number;
+  /** Formatted money, only for priced tokens. */
+  readonly volume: string | null;
+}
+export interface Top5Data {
+  /** Three to five rows. Under three tokens the slot is skipped. */
+  readonly rows: readonly Top5Row[];
+  /** "Top five" or "Top five we could see" when the list was cut. */
+  readonly basis: string;
+}
+export type Top5Slide = Common<"top5"> & { readonly data: Top5Data | null };
+
+export interface HeldRow {
+  readonly token: TokenView;
+  readonly value: string;
+}
+export interface HeldData {
+  readonly rows: readonly HeldRow[];
+  readonly total: string;
+  readonly count: number;
+  readonly truncated: boolean;
+  /** "Top five we could see" when truncated, else "Your top holdings". */
+  readonly basis: string;
+}
+export type HeldSlide = Common<"held"> & { readonly data: HeldData | null };
+
+export interface TickerData {
+  /** Two or more one-line facts, each naming where it comes from. */
+  readonly facts: readonly string[];
+}
+export type TickerSlide = Common<"ticker"> & { readonly data: TickerData | null };
+
+export interface FeesData {
+  readonly paid: string;
+  readonly failedCount: number;
+  readonly sentence: string;
+}
+export type FeesSlide = Common<"fees"> & { readonly data: FeesData | null };
+
+/** Phase 5. Always skipped in Phase 1. */
+export interface NarrData {
+  readonly lines: readonly string[];
+  /** One citation per line: the slide and the number it was written from. */
+  readonly citations: readonly string[];
+}
+export type NarrSlide = Common<"narr"> & { readonly data: NarrData | null };
+
+export interface SolYearData {
+  readonly from: string;
+  readonly to: string;
+  /** "SOL fell 33%" in words. */
+  readonly changeLine: string;
+  readonly isUp: boolean;
+  readonly high: string;
+  readonly low: string;
+  readonly points: readonly (readonly [string, number])[];
+  /** Always "This is SOL's price, not your chart." */
+  readonly honestyLine: string;
+  /** The same comparison the What if slide has, when the wallet paid in SOL. */
+  readonly comparison: SolCard | null;
+}
+export type SolYearSlide = Common<"solyear"> & { readonly data: SolYearData | null };
+
+/** Phase 5. Always skipped in Phase 1. */
+export interface WhenData {
+  readonly hours: readonly { readonly hourUtc: number; readonly swaps: number }[];
+  readonly weekdays: readonly { readonly weekday: string; readonly swaps: number }[];
+  readonly sentence: string;
+}
+export type WhenSlide = Common<"when"> & { readonly data: WhenData | null };
+
+export interface SolMomentsData {
+  readonly worstDay: { readonly dateLabel: string; readonly pct: string };
+  readonly high: { readonly dateLabel: string; readonly usd: string };
+  readonly low: { readonly dateLabel: string; readonly usd: string };
+  readonly honestyLine: string;
+}
+export type SolMomentsSlide = Common<"solmoments"> & { readonly data: SolMomentsData | null };
+
+export interface BestWorstSecondary {
+  readonly note: string;
+}
+
+export interface LongHoldData {
+  readonly token: TokenView;
+  readonly days: number;
+  readonly from: string;
+  readonly to: string;
+  readonly medianDays: number | null;
+  readonly sentence: string;
+}
+export type LongHoldSlide = Common<"longhold"> & { readonly data: LongHoldData | null };
+
+export interface DoaData {
+  readonly token: TokenView;
+  readonly lived: string;
+  readonly sentence: string;
+}
+export type DoaSlide = Common<"doa"> & { readonly data: DoaData | null };
+
+export interface SurvivorsData {
+  readonly tokens: readonly TokenView[];
+  readonly count: number;
+  readonly sentence: string;
+}
+export type SurvivorsSlide = Common<"survivors"> & { readonly data: SurvivorsData | null };
+
+export interface PersonaData {
+  readonly archetype: Archetype;
+  /** The rule that matched, in a sentence ("You traded 12 times a day on average."). */
+  readonly why: string;
+}
+export type PersonaSlide = Common<"persona"> & { readonly data: PersonaData | null };
+
+/** Keys added in Wave C, each with its own view type above. */
+export type NewSlideKey = Exclude<SlideKey, "intro" | "totals" | "trades" | "graveyard" | "what-if" | "percentile" | "card">;
+
+export type SlideView =
+  | IntroSlide
+  | QuizSlide
+  | TotalsSlide
+  | Day1Slide
+  | BusiestSlide
+  | RhythmSlide
+  | Top5Slide
+  | HeldSlide
+  | TickerSlide
+  | FeesSlide
+  | NarrSlide
+  | SolYearSlide
+  | WhenSlide
+  | SolMomentsSlide
+  | TradesSlide
+  | LongHoldSlide
+  | GraveyardSlide
+  | DoaSlide
+  | SurvivorsSlide
+  | WhatIfSlide
+  | PercentileSlide
+  | PersonaSlide
+  | CardSlide;
 
 export interface Banners {
   readonly sharingOff: boolean;
@@ -570,6 +779,19 @@ function missedWhen(item: WhatIfItem): string {
  * The missed sale in one sentence, for slide 1 and the card slide (D-037). A split sale says "the part ... you sold";
  * `withDate` adds the sale date where no what-if row sits beside it (the card).
  */
+/** "gone the same day you bought in" becomes "Gone the same day"; null is "Stopped trading". */
+function livedShortFor(lived: string | null): string {
+  if (lived === null) return "Stopped trading";
+  const trimmed = lived.replace(/ you bought in$/, "");
+  return `${trimmed.charAt(0).toUpperCase()}${trimmed.slice(1)}`;
+}
+
+function hookParts(item: WhatIfItem): { readonly before: string; readonly after: string; readonly cta: string } {
+  const before = item.isPartOfSplit ? "The part of " : "You sold ";
+  const sentence = missedSentence(item, false);
+  return { before, after: sentence.slice(before.length + item.token.symbol.length), cta: INTRO_CTA };
+}
+
 function missedSentence(item: WhatIfItem, withDate: boolean): string {
   const sym = item.token.symbol;
   if (item.isPartOfSplit) return `The part of ${sym} you sold on ${item.soldOn} was ${missedWhen(item)}.`;
@@ -939,6 +1161,8 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
             shortAddress: short,
             period: periodShown,
             teaser: missedHero === null ? teaserFor(tradeCount, tokenCount, graveyard ? deadTokens.length : null) : `${missedSentence(missedHero, false)} ${INTRO_CTA}`,
+            token: missedHero === null ? null : missedHero.token,
+            hook: missedHero === null ? null : hookParts(missedHero),
           }
         : null,
   };
@@ -1078,6 +1302,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
               firstTraded: details ? date(details.firstTradedAt) : null,
               lastActive: date(t.deathDate),
               lived,
+              livedShort: livedShortFor(lived),
             };
           }),
           moreCount: Math.max(0, deadTokens.length - MAX_TOMBSTONES),
