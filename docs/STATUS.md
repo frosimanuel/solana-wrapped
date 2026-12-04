@@ -5,20 +5,23 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Dec 4, ~18:15 UTC: cube asked for the clip's object animations, made with Google (D-064). Local only.**
+**Dec 4, ~18:05 UTC: cube asked for the clip's object animations, made with Google (D-064). Local only.**
 - cube pointed at the article's g-2 clip: one glossy heat-map iridescent 3D object rises out of a violet glow,
   opens or transforms into a second object, and settles in a halo. Generation moves from Codex to Google's models
   (a Gemini image model for stills, Veo for motion), through a pipeline in `scripts/motion/`.
 - Running: MO (the pipeline plus a pilot: gift box opens into a coin for the Intro, coin into tombstone for the
-  Graveyard, the `MotionObject` component, `/dev/motion`; estimated spend cap US$12), MS (`docs/design/motion-objects.md`:
-  one object and transform per screen, persona variants, prompts, clip count), NG (D-061 ticker guard, D-062 real names
-  for every displayed mint through one Helius batch call, D-063 quiz tie).
+  Graveyard, the `MotionObject` component, `/dev/motion`; estimated spend cap US$12), NG (D-061 ticker guard, D-062
+  real names for every displayed mint through one Helius batch call, D-063 quiz tie).
+- MS finished `9f6d888`: `docs/design/motion-objects.md` gives every screen in deck order an object A, a transform and an
+  object B, seven persona objects, shared prompt blocks and a continuity rule (29 clips, 44 stills by tier). D-065 answers
+  its two questions: P1 first behind the pilot gate, then P2; the quiz, percentile and ticker keep the aura alone; the
+  recurring coin is a plain embossed coin with no mark.
 - SY finished: the cap bug is fixed (`6c081e9`), the four wallets re-baked at 201 of 240 CoinGecko calls (ledger checked
   against each `.meta.json`), and nine tests were handled under D-060 (`d255607`, `756943c`, no weakened assertions
   found). Its gates: typecheck exit 0, vitest 3890 passed, 2 expected fails, exit 0 (`/Users/cube/casa/solana-wrapped`,
   `main`). Still truncated after it: FKey 4 displayed mints, 28K7 2, HfzG 1 (native SOL), which is NG's D-062.
 
-**Dec 4, ~18:10 UTC: aura base verified, three lanes on it, D-061. Local only, nothing pushed.**
+**Dec 4, ~18:00 UTC: aura base verified, three lanes on it, D-061. Local only, nothing pushed.**
 - U2 `0be013f` landed the D-059 aura base (dark warm base, grain, edge aura plates in `public/aura/`, cream ink, coral
   accents, `/dev/aura`). The orchestrator reverted one thing: U2 had narrowed the no-green test to hue 75-165 and
   dropped the lime case; `45c20d1` restores 65-170 with lime banned (72 tests pass).
@@ -33,7 +36,7 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 - The three art option lanes ended with placeholder art only: Codex still fails with HTTP 401 (re-tested 17:57 UTC).
   The option pick waits on `codex login` (WAITING-ON-CUBE › Tooling).
 
-**Dec 4, ~18:00 UTC: re-pin landed, token-name regression found. Local only, nothing pushed.**
+**Dec 4, ~17:50 UTC: re-pin landed, token-name regression found. Local only, nothing pushed.**
 - RP `5286fa8` re-pinned 12 test files from the re-baked fixtures (derivations in its report). The full suite after
   it: 14 failures in 11 files. 4 are U2's in-flight work (art-budget, art-doc, type-scale, deck-shell-fix), told to U2.
 - The re-bake replaced real token names with truncated mints (FKey "Art" became `J1cn…zvMM`; truncated names FKey
