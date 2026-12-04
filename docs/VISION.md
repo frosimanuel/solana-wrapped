@@ -363,7 +363,7 @@ Read as: the narrative research is welcome, but the visual layer has priority. B
 option pick, the reskin of every screen with transitions, and the share images come before any new data beat.
 Narrative beats join later and must not take a lane or a review slot from the visual work. D-056 records this.
 
-### 2026-12-04 (17:40 UTC) — Go back properly to the reference
+### 2026-12-04 (~17:30 UTC) — Go back properly to the reference
 > https://www.fastcompany.com/91650768/spotify-wrapped-2026-inside-the-design volvé bien a esta refe
 
 Translation: "Go back properly to this reference."

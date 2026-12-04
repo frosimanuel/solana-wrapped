@@ -4,7 +4,7 @@ Written by the orchestrator on 2026-12-04 from the three research lanes:
 `docs/research/wrapped-visual-1-art-direction.md` (wv1), `wrapped-visual-2-motion.md` (wv2) and
 `wrapped-visual-3-ux-creative.md` (wv3). Decisions D-047 to D-049.
 
-> **D-059 (Dec 4, 17:40 UTC) supersedes this file's look:** section 3 (Palette), the flat-field parts of section 5
+> **D-059 (Dec 4, ~17:30 UTC) supersedes this file's look:** section 3 (Palette), the flat-field parts of section 5
 > (Shape kit and texture) and the field backgrounds in section 8. The 2026 reference is a dark, warm near-black base
 > with heavy grain, a blurred iridescent aura at the screen edges with a calm dark middle, light ink, wide rounded
 > type with pastel numerals, and holographic foil objects. Field keys now name aura hue sets. Layouts, type steps,

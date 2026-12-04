@@ -5,8 +5,8 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Dec 4, ~18:05 UTC: D-059, the look returns to the 2026 reference. Local only, nothing pushed.**
-- cube, 17:40: "go back properly to this reference" (the article). D-059 replaces the flat bright fields with a dark
+**Dec 4, ~17:40 UTC: D-059, the look returns to the 2026 reference. Local only, nothing pushed.**
+- cube, ~17:30: "go back properly to this reference" (the article). D-059 replaces the flat bright fields with a dark
   warm grain base, a blurred iridescent edge aura with a calm dark middle, light ink, pastel numerals and foil objects.
   Field keys become aura hue sets. No green and no lime anywhere. Structure, kernel, deck and beats stay.
 - New lane U2 (aura base): fields, backdrop, grain, `/dev/aura`, placeholder plates until Codex works.

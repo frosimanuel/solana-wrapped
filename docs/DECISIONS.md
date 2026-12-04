@@ -924,7 +924,7 @@ days before a 12x." `docs/design/story-arc.md` §1 specified that.
 
 ## D-059 · 2026-12-04 · The look returns to the 2026 reference: dark grain base, iridescent edge aura, foil objects (cube)
 
-**Context.** cube, 17:40: "volvé bien a esta refe" ("go back properly to this reference"), with the article link again.
+**Context.** cube, ~17:30: "volvé bien a esta refe" ("go back properly to this reference"), with the article link again.
 The orchestrator re-studied the article's stills and clips (`docs/research/wrapped-motion-study.md`; media kept in the
 scratchpad, never shipped). The flat bright color fields (D-047, D-052) are not the 2026 look; they read as slides.
 
