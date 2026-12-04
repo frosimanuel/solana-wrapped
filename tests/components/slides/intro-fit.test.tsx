@@ -26,35 +26,41 @@ describe("Intro fits 375x812 (lane F1)", () => {
     });
   });
 
-  it("keeps mihao's hook at headline size and puts the CTA on its own body line", () => {
+  // Rewritten for wrapped-direction.md section 4 (the `sentence` token) and section 8 screen 1: the old `text-headline`,
+  // `text-body` pins are now `type-sentence` and `type-body`.
+  it("keeps mihao's hook at sentence size and puts the CTA on its own body line", () => {
     const view = intro();
     expect(view.data?.teaser.endsWith(INTRO_CTA)).toBe(true);
     const { container } = render(<IntroSlide view={view} />);
     const paragraphs = Array.from(container.querySelectorAll("p"));
     const hook = paragraphs.find((p) => p.textContent === view.data?.teaser.replace(` ${INTRO_CTA}`, ""));
-    expect(hook?.className).toContain("text-headline");
+    expect(hook?.className).toContain("type-sentence");
     const cta = paragraphs.find((p) => p.textContent === INTRO_CTA);
-    expect(cta?.className).toContain("text-body");
-    expect(cta?.className).not.toContain("text-headline");
+    expect(cta?.className).toContain("type-body");
+    expect(cta?.className).not.toContain("type-sentence");
   });
 
-  it("packs the Intro tighter for a laptop stage: rim py-5, one gap-3 stack for rim, rows, hook and CTA", () => {
+  // Rewritten for section 8 screen 1: the rim (`py-5`) and the one `gap-3` stack are gone; the screen is a tag, the display
+  // word, then one hero group in a flex column that fills the screen container (the stage sets the padding and the gap).
+  it("lays the Intro out as one column: the tag and display word, then the hero group", () => {
     const { container } = render(<IntroSlide view={intro()} />);
-    const rim = container.querySelector("[data-m='rise'].relative");
-    expect(rim?.className).toContain("py-5");
-    expect(rim?.className).not.toContain("py-8");
-    expect(rim?.parentElement?.className).toContain("gap-3");
+    const root = container.firstElementChild;
+    expect(root?.className).toContain("flex-col");
+    expect(root?.querySelector(".type-tag")).not.toBeNull();
+    expect(root?.querySelector(".type-display-word")).not.toBeNull();
+    expect(root?.querySelector(".type-hero")).not.toBeNull();
   });
 });
 
 describe("Intro punchline on short screens (D-044)", () => {
   // D-044 and cube's D-042 rule ("scrolls rather than shrinking"): at 375x667 the Intro scrolls with the More cue.
-  // The hook keeps the headline size at every height; no type step by viewport height.
-  it("keeps the headline size with no max-height type step", () => {
+  // The hook keeps the sentence size at every height; no type step by viewport height (section 4: only the hero and the
+  // headline step down at 375x667).
+  it("keeps the sentence size with no max-height type step", () => {
     const view = intro();
     const { container } = render(<IntroSlide view={view} />);
-    const hook = Array.from(container.querySelectorAll("p")).find((p) => p.querySelector("span[data-m='fade']"));
-    expect(hook?.className).toContain("text-headline");
+    const hook = container.querySelector(".type-sentence");
+    expect(hook?.className).toContain("type-sentence");
     expect(hook?.className).not.toContain("max-height");
   });
 });
