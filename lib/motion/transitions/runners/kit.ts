@@ -13,7 +13,7 @@ export interface RunnerParts {
 
 /** The Backdrop candles are CSS animations outside the layer; the handle still has to pause them (the pause-gap bug). */
 function floodAnimations(layer: HTMLElement): Animation[] {
-  const root = layer.closest<HTMLElement>('[data-testid="stage"]') ?? layer.ownerDocument.body;
+  const root = layer.closest<HTMLElement>('[data-testid="stage-root"]') ?? layer.ownerDocument.body;
   const found: Animation[] = [];
   for (const flood of root.querySelectorAll<HTMLElement>(".sw-flood")) {
     found.push(...flood.getAnimations({ subtree: true }));

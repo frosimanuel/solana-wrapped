@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SLIDE_KEYS } from "@/lib/content/types";
+import { SLIDE_KEYS, type SlideKey } from "@/lib/content/types";
 import { SHARED } from "@/lib/motion/beats";
 import { cutPlan, fadePlan, floodPlan, resolveTransition, TRANSITION_RULES } from "@/lib/motion/transitions/plan";
 import type { TransitionInput } from "@/lib/motion/transitions/types";
@@ -8,11 +8,11 @@ import type { TransitionInput } from "@/lib/motion/transitions/types";
 // 2.2 (plan shape), D-042 (back runs the flood down).
 const VIEWPORT = { x: 0, y: 0, w: 375, h: 812 };
 
-function input(from: string, to: string, patch: Partial<TransitionInput> = {}): TransitionInput {
+function input(from: SlideKey, to: SlideKey, patch: Partial<TransitionInput> = {}): TransitionInput {
   return { from, to, dir: "fwd", outs: [], ins: [], reduced: false, canAnimate: true, viewport: VIEWPORT, ...patch };
 }
 
-const pairs: readonly (readonly [string, string])[] = SLIDE_KEYS.flatMap((from) =>
+const pairs: readonly (readonly [SlideKey, SlideKey])[] = SLIDE_KEYS.flatMap((from) =>
   SLIDE_KEYS.filter((to) => to !== from).map((to) => [from, to] as const),
 );
 
@@ -40,7 +40,7 @@ describe("resolveTransition: every ordered pair of slide keys", () => {
   });
 
   it("an unknown slide id (a screen or a variant not in the table) still floods", () => {
-    const plan = resolveTransition(input("brand-new-screen", "another-new-screen"));
+    const plan = resolveTransition(input("narr", "when"));
     expect(plan.kind).toBe("flood");
   });
 });

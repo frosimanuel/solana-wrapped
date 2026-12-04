@@ -50,6 +50,12 @@
   animation-play-state: paused !important;
 }
 
+/* A transition owns the frame budget: the ambient loops wait (S3 section 2.7). The flood itself is not under .sw-grain or .sw-form. */
+[data-transitioning="true"] .sw-grain,
+[data-transitioning="true"] .sw-form {
+  animation-play-state: paused;
+}
+
 /* Reduced motion: no flood. The shell does not mount one; this is the guard if one is ever present. */
 [data-reduced-motion="true"] .sw-flood {
   display: none;

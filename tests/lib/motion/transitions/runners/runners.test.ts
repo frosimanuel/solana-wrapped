@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installFakeWaapi, type FakeWaapi } from "../../../../helpers/fake-waapi";
+import { SHARED } from "@/lib/motion/beats";
 import { cutPlan, fadePlan, floodPlan } from "@/lib/motion/transitions/plan";
 import { runTransition } from "@/lib/motion/transitions/run";
 
@@ -15,7 +16,7 @@ let incoming: HTMLElement;
 function build(withCandles: boolean): void {
   document.body.innerHTML = "";
   stage = document.createElement("div");
-  stage.setAttribute("data-testid", "stage");
+  stage.setAttribute("data-testid", "stage-root");
   layer = document.createElement("div");
   outgoing = document.createElement("div");
   incoming = document.createElement("div");
@@ -110,13 +111,26 @@ describe("flood runner", () => {
     expect(outgoing.style.willChange).toBe("");
   });
 
-  it("back runs the exit downward", () => {
+  it("exits up 16 px on fwd over the plan's exit share, then holds hidden; opacity and transform only", () => {
+    build(true);
+    start(floodPlan("fwd", "test"));
+    const exit = fake.animateCalls.find((call) => call.target === outgoing);
+    const frames = (exit?.keyframes ?? []) as Keyframe[];
+    expect(exit?.options.duration).toBe(SHARED.floodTotalMs);
+    expect(frames[0]).toMatchObject({ opacity: 1, offset: 0 });
+    expect(frames[1]).toMatchObject({ opacity: 0, transform: "translateY(-16px)" });
+    expect(frames[1]?.offset).toBeCloseTo(SHARED.exitMs / SHARED.floodTotalMs, 5);
+    expect(frames[2]).toMatchObject({ opacity: 0, offset: 1 });
+    for (const frame of frames) {
+      expect(Object.keys(frame).filter((k) => !["offset", "easing", "opacity", "transform"].includes(k))).toEqual([]);
+    }
+  });
+
+  it("back exits down (D-042)", () => {
     build(true);
     start(floodPlan("back", "test"));
     const exit = fake.animateCalls.find((call) => call.target === outgoing);
-    const frames = exit?.keyframes ?? [];
-    expect(JSON.stringify(frames)).toContain("translateY(");
-    expect(JSON.stringify(frames)).not.toContain("translateY(-");
+    expect((exit?.keyframes ?? [])[1]).toMatchObject({ transform: "translateY(16px)" });
   });
 });
 

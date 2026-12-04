@@ -3,18 +3,24 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useScreenActive, useSettled, useSettleSignal } from "@/components/stage/use-settle";
 import { StoryShell, type StorySlide } from "@/components/slides/StoryShell";
-import type { WipeOptions } from "@/components/stage/wipe";
+import type { RunContext } from "@/lib/motion/transitions/types";
 import { SHARED } from "@/lib/motion/beats";
 
-const wipes: { options: WipeOptions; cancel: ReturnType<typeof vi.fn> }[] = [];
-vi.mock("@/components/stage/wipe", () => ({
-  wipeSupported: () => true,
-  runWipe: (options: WipeOptions) => {
+/** A started transition, as the mocked `runTransition` saw it. `options` keeps the old wipe vocabulary the assertions use. */
+const wipes: { options: { dir: "fwd" | "back"; durationMs: number; onDone: () => void }; finish: ReturnType<typeof vi.fn>; cancel: ReturnType<typeof vi.fn> }[] = [];
+vi.mock("@/lib/motion/transitions/run", () => ({
+  runTransition: (ctx: RunContext) => {
     const cancel = vi.fn();
-    wipes.push({ options, cancel });
-    return { cancel };
+    const finish = vi.fn(() => {
+      ctx.onT0();
+      ctx.onDone();
+    });
+    wipes.push({ options: { dir: ctx.plan.dir, durationMs: ctx.plan.totalMs, onDone: ctx.onDone }, finish, cancel });
+    return { pause: vi.fn(), resume: vi.fn(), finish, cancel };
   },
 }));
+vi.mock("@/components/stage/wipe", () => ({ wipeSupported: () => true }));
+
 
 function Probe({ name }: { readonly name: string }): React.JSX.Element {
   return (
@@ -132,7 +138,7 @@ describe("StoryShell v2: interrupts (motion.md 5.1)", () => {
     fireEvent.keyDown(window, { key: "End" });
     expect(screen.getByTestId("slide-body-out")).toBeTruthy();
     fireEvent.click(screen.getByTestId("tap-next"));
-    expect(wipes[0]?.cancel).toHaveBeenCalled();
+    expect(wipes[0]?.finish).toHaveBeenCalled();
     expect(screen.queryByTestId("slide-body-out")).toBeNull();
     expect(probe("card")).toBe("true|true|1");
     expect(wipes).toHaveLength(1);
@@ -151,7 +157,7 @@ describe("StoryShell v2: interrupts (motion.md 5.1)", () => {
     render(<StoryShell slides={slides} />);
     fireEvent.keyDown(window, { key: "End" });
     fireEvent.keyDown(window, { key: "Home" });
-    expect(wipes[0]?.cancel).toHaveBeenCalled();
+    expect(wipes[0]?.finish).toHaveBeenCalled();
     expect(wipes).toHaveLength(2);
     expect(wipes[1]?.options.dir).toBe("back");
     expect(screen.getAllByTestId("slide-body-out")).toHaveLength(1);

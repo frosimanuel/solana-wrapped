@@ -3,20 +3,26 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ShareProvider } from "@/components/slides/share-context";
 import { StoryShell, type StorySlide } from "@/components/slides/StoryShell";
-import type { WipeOptions } from "@/components/stage/wipe";
+import type { RunContext } from "@/lib/motion/transitions/types";
 import { ATTRIBUTION_TEXT, ATTRIBUTION_URL } from "@/lib/content/attribution";
 import { LOGO_SRC } from "@/lib/design/fields";
 import { SHARED } from "@/lib/motion/beats";
 
-const wipes: { options: WipeOptions; cancel: ReturnType<typeof vi.fn> }[] = [];
-vi.mock("@/components/stage/wipe", () => ({
-  wipeSupported: () => true,
-  runWipe: (options: WipeOptions) => {
+/** A started transition, as the mocked `runTransition` saw it. `options` keeps the old wipe vocabulary the assertions use. */
+const wipes: { options: { dir: "fwd" | "back"; durationMs: number; onDone: () => void }; finish: ReturnType<typeof vi.fn>; cancel: ReturnType<typeof vi.fn> }[] = [];
+vi.mock("@/lib/motion/transitions/run", () => ({
+  runTransition: (ctx: RunContext) => {
     const cancel = vi.fn();
-    wipes.push({ options, cancel });
-    return { cancel };
+    const finish = vi.fn(() => {
+      ctx.onT0();
+      ctx.onDone();
+    });
+    wipes.push({ options: { dir: ctx.plan.dir, durationMs: ctx.plan.totalMs, onDone: ctx.onDone }, finish, cancel });
+    return { pause: vi.fn(), resume: vi.fn(), finish, cancel };
   },
 }));
+vi.mock("@/components/stage/wipe", () => ({ wipeSupported: () => true }));
+
 
 const prov = { summary: "How.", entries: [{ source: "coingecko" as const, endpoint: "/x", method: "m", window: "w" }] };
 // Deck order and fields: intro ultraviolet, totals sun, trades coral, graveyard night, what-if mint, percentile pink, card lime.

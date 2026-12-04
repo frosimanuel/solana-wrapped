@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StoryShell, type StorySlide } from "@/components/slides/StoryShell";
-import type { WipeOptions } from "@/components/stage/wipe";
+import type { RunContext } from "@/lib/motion/transitions/types";
 
 /**
  * Lane F3, finding m7, rewritten for wrapped-direction.md section 3 (one field per screen, D-047). The theme (`dark`
@@ -10,14 +10,15 @@ import type { WipeOptions } from "@/components/stage/wipe";
  * slide that is current, so during the transition the outgoing layer must carry the theme of its own field.
  * "totals" is sun (paper), "trades" is coral (paper), "graveyard" is night (dark).
  */
-const wipes: WipeOptions[] = [];
-vi.mock("@/components/stage/wipe", () => ({
-  wipeSupported: () => true,
-  runWipe: (options: WipeOptions) => {
-    wipes.push(options);
-    return { cancel: vi.fn() };
+const wipes: { dir: "fwd" | "back"; durationMs: number; onDone: () => void }[] = [];
+vi.mock("@/lib/motion/transitions/run", () => ({
+  runTransition: (ctx: RunContext) => {
+    wipes.push({ dir: ctx.plan.dir, durationMs: ctx.plan.totalMs, onDone: ctx.onDone });
+    return { pause: vi.fn(), resume: vi.fn(), finish: vi.fn(), cancel: vi.fn() };
   },
 }));
+vi.mock("@/components/stage/wipe", () => ({ wipeSupported: () => true }));
+
 
 const prov = { summary: "How.", entries: [{ source: "coingecko" as const, endpoint: "/x", method: "m", window: "w" }] };
 const ids = ["totals", "trades", "graveyard"];

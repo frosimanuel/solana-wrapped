@@ -9,6 +9,8 @@ export interface StageProps {
   readonly flood?: BackdropFlood | null;
   /** Hold to pause or hidden tab: sets `data-paused` on the root. A2's kit CSS and stage.css read it. */
   readonly paused?: boolean;
+  /** A transition is running: the ambient grain and form loops pause so the frame budget goes to the transition. */
+  readonly transitioning?: boolean;
   /** Reduced motion (OS or in-app toggle): sets `data-reduced-motion` on the root. */
   readonly reducedMotion?: boolean;
   /** @deprecated Wave B reads the field instead; the screen's tone now follows `field`. Removed in Wave C. */
@@ -27,6 +29,7 @@ export function Stage({
   field = LANDING_FIELD,
   flood = null,
   paused = false,
+  transitioning = false,
   reducedMotion = false,
   outside,
   children,
@@ -38,6 +41,7 @@ export function Stage({
       data-field={field}
       data-tone={isDark ? "ink" : "paper"}
       data-paused={paused ? "true" : "false"}
+      data-transitioning={transitioning ? "true" : "false"}
       data-reduced-motion={reducedMotion ? "true" : "false"}
       className={cn("relative flex min-h-dvh items-center justify-center overflow-hidden text-[color:var(--ink)]", isDark ? "dark" : "")}
     >

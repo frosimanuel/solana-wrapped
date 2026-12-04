@@ -10,7 +10,14 @@ import { useDrawerExtra } from "@/components/stage/DrawerSlot";
 import { SettleProvider } from "@/components/stage/SettleProvider";
 import { Stage } from "@/components/stage/Stage";
 import { useMotionPreference } from "@/components/stage/use-motion-preference";
-import { runWipe, wipeSupported, type WipeDirection, type WipeHandle } from "@/components/stage/wipe";
+import { TransitionLayer } from "@/components/stage/TransitionLayer";
+import { wipeSupported, type WipeDirection } from "@/components/stage/wipe";
+import { useArtPreload } from "@/components/art";
+import { SLIDE_KEYS, type SlideKey } from "@/lib/content/types";
+import { measureIns, measureOuts } from "@/lib/motion/transitions/handoff";
+import { resolveTransition } from "@/lib/motion/transitions/plan";
+import { runTransition } from "@/lib/motion/transitions/run";
+import type { HandoffOut, TransitionHandle, TransitionPlan } from "@/lib/motion/transitions/types";
 import { FIELDS, type FieldName } from "@/lib/design/fields";
 import { SHARED, beatsFor } from "@/lib/motion/beats";
 import { cn } from "@/lib/utils";
@@ -22,6 +29,8 @@ export interface StorySlide {
   readonly id: string;
   readonly title: string;
   readonly mood: Mood;
+  /** The slide's field. Wins over the id lookup, so a deck of any shape (V1's `model.fields`) carries its own palette. */
+  readonly field?: FieldName;
   /** @deprecated The field now follows the slide id (`SLIDE_FIELD`). Accepted and ignored; removed in Wave C. */
   readonly inverted?: boolean;
   readonly provenance: ProvenanceView;
@@ -58,6 +67,8 @@ interface Outgoing {
   readonly slide: StorySlide;
   readonly dir: WipeDirection;
   readonly field: FieldName;
+  /** Hand-off sources measured before the swap, while the live node still had its real style. */
+  readonly outs: readonly HandoffOut[];
   /** Counts transitions so each flood restarts its CSS animation. */
   readonly id: number;
 }
@@ -101,7 +112,11 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
   const touchStart = useRef<{ x: number; y: number; t: number } | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const outRef = useRef<HTMLDivElement>(null);
-  const wipeRef = useRef<WipeHandle | null>(null);
+  const runRef = useRef<TransitionHandle | null>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
+  const [plan, setPlan] = useState<TransitionPlan | null>(null);
+  /** T0: the incoming screen's `active`. True at rest; false from the swap until the plan's T0. */
+  const [arrived, setArrived] = useState(true);
   const movedRef = useRef(false);
   const transitionCount = useRef(0);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -109,11 +124,15 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
   const swallowClick = useRef(false);
   const last = slides.length - 1;
   const canWipe = !motion.reduced && wipeSupported();
+  const fieldOf = useCallback((s: StorySlide, i: number): FieldName => s.field ?? fieldFor(s.id, i), []);
 
+  /** A tap or a new transition: jump the running one to its end (T0, then done). Idempotent. */
   const finishWipe = useCallback((): void => {
-    wipeRef.current?.cancel();
-    wipeRef.current = null;
+    const running = runRef.current;
+    runRef.current = null;
+    running?.finish();
     setOutgoing(null);
+    setArrived(true);
   }, []);
 
   const markSettled = useCallback((id: string): void => {
@@ -129,25 +148,28 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
       if (leaving !== undefined) markSettled(leaving.id);
       movedRef.current = true;
       transitionCount.current += 1;
-      setOutgoing(
-        canWipe && leaving !== undefined
-          ? {
-              slide: leaving,
-              dir: forceDir ?? (clamped > index ? "fwd" : "back"),
-              field: fieldFor(leaving.id, index),
-              id: transitionCount.current,
-            }
-          : null,
-      );
+      if (canWipe && leaving !== undefined) {
+        const stage = bodyRef.current?.closest<HTMLElement>('[data-testid="stage"]') ?? null;
+        setArrived(false);
+        setOutgoing({
+          slide: leaving,
+          dir: forceDir ?? (clamped > index ? "fwd" : "back"),
+          field: fieldOf(leaving, index),
+          outs: stage === null ? [] : measureOuts(bodyRef.current, stage),
+          id: transitionCount.current,
+        });
+      } else {
+        setOutgoing(null);
+      }
       setIndex(clamped);
       onIndexChange?.(clamped);
     },
-    [canWipe, finishWipe, index, last, markSettled, onIndexChange, slides],
+    [canWipe, fieldOf, finishWipe, index, last, markSettled, onIndexChange, slides],
   );
 
   const slide = slides[index];
   const slideId = slide === undefined ? "" : slide.id;
-  const slideField = fieldFor(slideId, index);
+  const slideField = slide === undefined ? fieldFor(slideId, index) : fieldOf(slide, index);
   /** Chrome stays in the leaving field until the flood has covered it, then switches once. It never animates. */
   const chromeField = outgoing === null ? slideField : outgoing.field;
   const paused = held || hidden;
@@ -159,21 +181,53 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
     if (outgoing === null) return;
     const out = outRef.current;
     const incoming = bodyRef.current;
-    if (out === null || incoming === null) return;
-    wipeRef.current = runWipe({
+    const layer = layerRef.current;
+    if (out === null || incoming === null || layer === null) return;
+    const stage = incoming.closest<HTMLElement>('[data-testid="stage"]');
+    const stageBox = stage === null ? incoming.getBoundingClientRect() : stage.getBoundingClientRect();
+    const resolved = resolveTransition({
+      from: outgoing.slide.id as SlideKey,
+      to: slideId as SlideKey,
+      dir: outgoing.dir,
+      outs: outgoing.outs,
+      ins: stage === null ? [] : measureIns(incoming, stage),
+      reduced: motion.reduced,
+      canAnimate: wipeSupported(),
+      viewport: { x: 0, y: 0, w: stageBox.width, h: stageBox.height },
+    });
+    setPlan(resolved);
+    const handle = runTransition({
+      plan: resolved,
+      layer,
       outgoing: out,
       incoming,
-      dir: outgoing.dir,
-      durationMs: SHARED.floodTotalMs,
+      onT0: () => setArrived(true),
       onDone: () => {
-        wipeRef.current = null;
+        runRef.current = null;
         setOutgoing(null);
+        setArrived(true);
         focusHeading(bodyRef.current);
       },
     });
+    runRef.current = handle;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [outgoing]);
 
-  useEffect(() => () => wipeRef.current?.cancel(), []);
+  /** One handle: a hold or a hidden tab pauses the exit, the clocks and the candles together, so T0 cannot fire early. */
+  useEffect(() => {
+    const running = runRef.current;
+    if (running === null) return;
+    if (paused) running.pause();
+    else running.resume();
+  }, [paused, outgoing]);
+
+  useEffect(() => () => runRef.current?.cancel(), []);
+
+  useArtPreload(
+    SLIDE_KEYS.includes(slideId as SlideKey) ? (slideId as SlideKey) : "intro",
+    slides.slice(index + 1).map((s) => s.id).filter((id): id is SlideKey => SLIDE_KEYS.includes(id as SlideKey)).slice(0, 1),
+    SLIDE_KEYS.includes(slideId as SlideKey),
+  );
 
   useEffect(() => {
     function onVisibility(): void {
@@ -304,7 +358,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
   const onBodyTap = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
       const target = event.target as HTMLElement;
-      if (target.closest("a, button, input, summary")) return;
+      if (target.closest("a, button, input, summary, [data-no-advance]")) return;
       const box = event.currentTarget.getBoundingClientRect();
       const inBackZone = event.clientX - box.left < box.width * 0.35;
       if (inBackZone) {
@@ -390,7 +444,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
   );
 
   return (
-    <Stage field={slideField} flood={flood} paused={paused} reducedMotion={motion.reduced} outside={outside}>
+    <Stage field={slideField} flood={flood} paused={paused} transitioning={outgoing !== null} reducedMotion={motion.reduced} outside={outside}>
       <section
         aria-roledescription="carousel"
         aria-label="Your Solana year, wrapped"
@@ -425,7 +479,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
             data-testid="slide-body"
             data-field={slideField}
             data-settled={isSettled ? "true" : "false"}
-            data-run={outgoing === null ? "true" : "false"}
+            data-run={arrived ? "true" : "false"}
             key={slide.id}
             ref={bodyRef}
             onClick={onBodyTap}
@@ -433,10 +487,11 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
             style={SCREEN_STYLE}
             className="field inset-0 flex min-h-0 flex-col gap-6 overflow-y-auto px-6 pt-4 pb-8"
           >
-            <SettleProvider settled={isSettled} active={outgoing === null} signal={signal} paused={paused} onSettle={settleCurrent}>
+            <SettleProvider settled={isSettled} active={arrived} signal={signal} paused={paused} onSettle={settleCurrent}>
               {slide.children}
             </SettleProvider>
           </div>
+          {outgoing === null ? null : <TransitionLayer key={outgoing.id} ref={layerRef} kind={plan === null ? "flood" : plan.kind} id={outgoing.id} />}
           {outgoing === null ? null : (
             <div
               data-testid="slide-body-out"
@@ -470,7 +525,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange }: StoryShe
         <div data-testid="shell-footer" data-field={chromeField} className="relative z-20 shrink-0" style={{ color: "var(--ink)" }}>
           {isLast ? (
             <div className="px-4">
-              <SettleProvider settled={isSettled} active={outgoing === null} signal={signal}>
+              <SettleProvider settled={isSettled} active={arrived} signal={signal}>
                 <EndRow onWatchAgain={replay} watchAgainRef={watchAgainRef} />
               </SettleProvider>
             </div>
