@@ -418,3 +418,17 @@ drawn by code is not acceptable anywhere, including on the dev server cube revie
 generated with Codex's image model, played as a sprite. Codex is a generator again, next to Google (D-064). The comet
 cube saw is a procedural placeholder raster (`ph-comet.webp`, labeled PLACEHOLDER), not SVG, but it reads as drawn and
 that is the point: no real art exists yet (`GENERATED_IDS` is empty). D-068 records this.
+
+### 2026-12-05 — Could we use Juice-1 (a design taste model)?
+> hay chance de hacer esto?
+
+(cube pasted the launch text: "Today we're introducing Juice-1, the first design taste model. … trained to reason and
+work like a designer. On our benchmark, Juice consistently outperforms frontier models like Opus, Fable, Astra, and
+Gemini 4.")
+
+Read as: a question, not a change of direction. Orchestrator's reading of the public reports (Dec 4 launch by MagicPath):
+a text brief goes in, one HTML page with its own generated photos comes out; paid API credits (one hands-on report saw
+about US$0.64 to 2.21 per page), a research-preview app and an MCP plugin; the scoring judge is not offered; the benchmark
+is self-run and not reproduced. It does not make moving generated objects, so it does not replace D-064/D-068's
+generators. Possible use: a capped second opinion on layout and type for a few screens. Needs cube's account, credits
+and key (WAITING-ON-CUBE, optional).
