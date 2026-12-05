@@ -16,11 +16,11 @@ generated). Nothing fills it until one of the first two is done.
 3. **Vercel `DEMO_WALLETS`** (Design and product group). Needed before the Wave C push serves the fourth demo wallet.
 
 ## Accounts, spend and keys
+Ready when: now. Nothing in the repo depends on the order.
 - **Optional (Dec 5): Juice-1 trial.** Only if you want a second design opinion on layout and type. Create the account
   at tryjuice.ai yourself, add a small credit balance (suggest a US$10 cap, about 5 to 10 pages), and export
   `JUICE_API_KEY` in your shell (never in `.env` committed files, never on Vercel). It does not unblock the art; the three
   items above do.
-Ready when: now. Nothing in the repo depends on the order.
 - [ ] **Blocks the art (D-064): turn on billing for the Google project behind `GEMINI_API_KEY`.** The key is on the free
       tier: every image or video generation call returns HTTP 429 with a quota of 0 (lane MO, then the orchestrator
       with one call to `gemini-3.1-flash-lite-image`, Dec 4 ~18:12 UTC). In Google AI Studio, open the key's project and
