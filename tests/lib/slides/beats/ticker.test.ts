@@ -20,6 +20,11 @@ describe("buildTicker", () => {
     expect(buildTicker(extras)?.facts).toContain("216 free tokens landed in your wallet, worth about $30.");
   });
 
+  it("never says worth about $0.00 for a value under a cent (review 5, 4DaB)", () => {
+    const extras = withWaveC(W5FZF, { airdrops: { count: 1, valueUsd: 0.004 } });
+    expect(buildTicker(extras)?.facts).toContain("1 free token landed in your wallet.");
+  });
+
   it("28K7: three facts", () => {
     expect(buildTicker(extrasOf(W28K))?.facts).toEqual(["$0.35 in network fees.", "11 failed attempts.", "11 trades in one day."]);
   });

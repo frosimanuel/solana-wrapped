@@ -163,6 +163,15 @@ describe("toSlideViewModel (FKey wallet)", () => {
     expect(g.tombstones[2]).toMatchObject({ token: { symbol: "AI" }, lived: "dead the day you first traded it" });
   });
 
+  it("tombstones read in death order, earliest first, whatever the traded-USD rank", () => {
+    const dates = ["2026-10-20", "2026-10-05", "2026-10-12"];
+    const sections = fkey.sections.map((s) =>
+      s.kind === "graveyard" ? { ...s, tokens: s.tokens.map((t, i) => ({ ...t, deathDate: dates[i] ?? t.deathDate })) } : s,
+    );
+    const g = graveyardData(toSlideViewModel({ ...fkey, sections }));
+    expect(g.tombstones.map((t) => t.lastActive)).toEqual(["October 5", "October 12", "October 20"]);
+  });
+
   it("graveyard cross-references the dead loss token", () => {
     expect(graveyardNotes(vm)).toContain("AI cost you $59. It stopped trading that same day.");
   });

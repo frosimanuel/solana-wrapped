@@ -369,11 +369,23 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
 
   // Measured again when a transition ends: during the flood the incoming screen has not reached its final layout.
   const isTransitioning = outgoing !== null;
+  // Measured again once the footer space is reserved (review 5, 375x667): text 8 to 52 px under the footer did not scroll
+  // until the body stopped above the footer, and the measure taken before that said "at the end", so MORE never showed.
+  // A ResizeObserver catches content that grows in place (the quiz's answer line, a reveal) with no index change.
   useEffect(() => {
     updateMore();
     window.addEventListener("resize", updateMore);
-    return () => window.removeEventListener("resize", updateMore);
-  }, [updateMore, index, chromeBox.bottom, isTransitioning]);
+    const body = bodyRef.current;
+    const observer = typeof ResizeObserver === "undefined" || body === null ? null : new ResizeObserver(() => updateMore());
+    if (observer !== null && body !== null) {
+      observer.observe(body);
+      for (const child of Array.from(body.children)) observer.observe(child);
+    }
+    return () => {
+      window.removeEventListener("resize", updateMore);
+      observer?.disconnect();
+    };
+  }, [updateMore, index, chromeBox.bottom, isTransitioning, reserveFoot]);
 
   /** A tap, Space, Enter or ArrowRight: motion.md 5.1. The first one settles; the next one moves. */
   const forward = useCallback(

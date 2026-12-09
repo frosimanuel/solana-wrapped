@@ -387,6 +387,28 @@ describe("StoryShell v2: chrome", () => {
     }
   });
 
+  // Review 5 (375x667): text a few px under the footer did not scroll until the footer space was reserved; the measure
+  // before that said "at the end" and nothing measured again, so MORE never showed.
+  it("a small overflow under the footer shows MORE once the footer space is reserved", () => {
+    const ch = vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(600);
+    const sh = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(function (this: HTMLElement) {
+      return this.getAttribute("data-reserve-foot") === "true" ? 640 : 600;
+    });
+    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const bottom = this.tagName === "P" ? 620 : 0;
+      return { top: 0, bottom, left: 0, right: 0, width: 0, height: bottom, x: 0, y: 0, toJSON: () => ({}) };
+    });
+    try {
+      render(<StoryShell slides={slides} />);
+      expect(screen.getByTestId("slide-body").getAttribute("data-reserve-foot")).toBe("true");
+      expect(screen.getByTestId("more-cue").getAttribute("data-visible")).toBe("true");
+    } finally {
+      rect.mockRestore();
+      sh.mockRestore();
+      ch.mockRestore();
+    }
+  });
+
   // Layout lane: the measure ran once, when the index changed, while the incoming screen was still under the flood. On the
   // quiz at 1280x800 the body overflowed by 85 px and the More cue never showed. It measures again when the transition ends.
   it("measures the More cue again when the transition ends", () => {

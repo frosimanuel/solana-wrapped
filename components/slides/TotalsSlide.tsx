@@ -35,9 +35,9 @@ function receiptOf(d: Data): { readonly rows: readonly ReceiptRow[]; readonly to
   const tradesRow: ReceiptRow = { label: "Trades", value: d.tradeCount };
   const rows: ReceiptRow[] = [];
   if (d.topToken !== null) rows.push(tradesRow);
-  rows.push({ label: "Tokens", value: d.tokens });
+  if (d.tokens !== null) rows.push({ label: "Tokens", value: d.tokens });
   rows.push({ label: "Days traded", value: d.activeDays });
-  rows.push({ label: "Volume", value: d.volume });
+  if (d.volume !== null) rows.push({ label: "Volume", value: d.volume });
   rows.push({ label: "Fees", value: d.feesText });
   if (d.failedText !== null) rows.push({ label: RECEIPT_FAILED_LABEL, value: d.failedText });
   const total: ReceiptRow = d.topToken === null ? tradesRow : { label: d.topTokenLabel, value: d.topToken.symbol };

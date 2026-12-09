@@ -1,7 +1,7 @@
 /** SOLYEAR: what SOL did, and (when honest) what holding it would have done next to you. Pure; null means skip. */
 import { formatMoney } from "@/lib/content/format";
 import type { ReportExtras } from "@/lib/report/extras-schema";
-import { shortDay, signedMoney, windowNote } from "./shared";
+import { hasSolStakes, shortDay, signedMoney, windowNote } from "./shared";
 
 export interface SolYearComparison {
   readonly plainSol: string;
@@ -37,7 +37,7 @@ export function buildSolYear(extras: ReportExtras | undefined): SolYearBeat | nu
   const story = extras.solStory;
   // solToUsd is the price at bake time: it only matches the story when the window was not cut.
   let comparison: SolYearComparison | null = null;
-  if (story !== undefined && isWhole) {
+  if (story !== undefined && isWhole && hasSolStakes(story)) {
     const plainSol = signedMoney(story.holdSolResultUsd);
     const you = signedMoney(story.yourResultUsd);
     comparison = { plainSol, you, sentence: `If you had just held SOL: ${plainSol}. You: ${you}.` };

@@ -10,6 +10,7 @@ export interface TickerBeat {
 }
 
 const MAX_FACTS = 5;
+const MIN_SHOWN_USD = 0.01;
 
 export function buildTicker(extras: ReportExtras | undefined): TickerBeat | null {
   if (extras === undefined) return null;
@@ -22,8 +23,9 @@ export function buildTicker(extras: ReportExtras | undefined): TickerBeat | null
   const airdrops = extras.airdrops;
   if (airdrops !== undefined && airdrops.count > 0) {
     const noun = airdrops.count === 1 ? "free token landed" : "free tokens landed";
-    // A $0 value is never shown: free tokens are only valued when a price exists.
-    const worth = airdrops.valueUsd > 0 ? `, worth about ${formatMoney(airdrops.valueUsd)}` : "";
+    // A $0 value is never shown: free tokens are only valued when a price exists, and a value under a cent would read
+    // "worth about $0.00" (review 5, 4DaB).
+    const worth = airdrops.valueUsd >= MIN_SHOWN_USD ? `, worth about ${formatMoney(airdrops.valueUsd)}` : "";
     facts.push(`${airdrops.count} ${noun} in your wallet${worth}.`);
   }
 

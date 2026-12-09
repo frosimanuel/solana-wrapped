@@ -46,6 +46,15 @@ export function utcHour(hour: number): string {
 }
 
 /** Named window when the history cap cut the data, else null. */
+/**
+ * False when both sides of "against just holding SOL" round to $0.00: nothing was swapped for a price (review 5: a
+ * Jupiter Perps wallet read "Your result +$0.00, if you had kept the SOL +$0.00, difference $0.00"). Then the comparison
+ * says nothing and is left out.
+ */
+export function hasSolStakes(story: { readonly yourResultUsd: number; readonly holdSolResultUsd: number }): boolean {
+  return Math.abs(story.yourResultUsd) >= 0.005 || Math.abs(story.holdSolResultUsd) >= 0.005;
+}
+
 export function windowNote(extras: ReportExtras): string | null {
   const end = extras.coverage.truncatedAt;
   if (end === undefined) return null;

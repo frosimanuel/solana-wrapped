@@ -63,6 +63,11 @@ function rangeLabel(from: number, toExclusive: number): string {
   return `${formatCount(from)} to ${formatCount(toExclusive - 1)}`;
 }
 
+/** "Under 2" next to a "2" chip reads oddly (review 5, 5wnt): under 2 trades is just 1. */
+function lowestLabel(e0: number): string {
+  return e0 === 2 ? formatCount(1) : `Under ${formatCount(e0)}`;
+}
+
 function buildTrades(input: QuizInput): QuizBeat | null {
   const value = input.tradeCount;
   if (value < 2) return null;
@@ -75,7 +80,7 @@ function buildTrades(input: QuizInput): QuizBeat | null {
   if (e0 === undefined || e1 === undefined || e2 === undefined) return null;
 
   const chips: QuizChip[] = [
-    { label: `Under ${formatCount(e0)}`, isAnswer: answerIndex === 0, min: 0, max: e0 },
+    { label: lowestLabel(e0), isAnswer: answerIndex === 0, min: 0, max: e0 },
     { label: rangeLabel(e0, e1), isAnswer: answerIndex === 1, min: e0, max: e1 },
     { label: rangeLabel(e1, e2), isAnswer: answerIndex === 2, min: e1, max: e2 },
     { label: `${formatCount(e2)} or more`, isAnswer: answerIndex === 3, min: e2 },

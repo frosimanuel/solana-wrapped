@@ -27,6 +27,12 @@ describe("buildQuiz, Q1 trades", () => {
     expect(beat?.answerLabel).toBe("24");
   });
 
+  it("a 2-trade lowest edge reads 1, not Under 2 (review 5, 5wnt)", () => {
+    const labels = ["a", "b", "c", "d", "e"].map((address) => buildQuiz({ address, tradeCount: 3, extras: extrasOf(FKEY) }, ["trades"])?.chips.map((c) => c.label));
+    expect(labels).toContainEqual(["1", "2", "3 to 4", "5 or more"]);
+    expect(labels.flat()).not.toContain("Under 2");
+  });
+
   it("the real value always falls in the answer bucket and in no other (every position)", () => {
     for (const address of ["a", "b", "c", "d", "e", "f", "g", "h", AFKEY, A5FZF, A28K]) {
       for (const value of [2, 3, 7, 14, 35, 99, 100, 640, 1234]) {

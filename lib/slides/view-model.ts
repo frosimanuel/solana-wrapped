@@ -19,7 +19,7 @@ import { buildHeld } from "@/lib/slides/beats/held";
 import { buildLongHold } from "@/lib/slides/beats/longhold";
 import { buildQuiz, type QuizKind } from "@/lib/slides/beats/quiz";
 import { buildRhythm } from "@/lib/slides/beats/rhythm";
-import { labelIn, longDay, shortDay } from "@/lib/slides/beats/shared";
+import { hasSolStakes, labelIn, longDay, shortDay } from "@/lib/slides/beats/shared";
 import { buildSolMoments } from "@/lib/slides/beats/solmoments";
 import { buildSolYear } from "@/lib/slides/beats/solyear";
 import { buildSurvivors } from "@/lib/slides/beats/survivors";
@@ -181,8 +181,9 @@ export type TotalsSlide = Common<"totals"> & {
     readonly tradeCount: string;
     /** Bare figures: "3", "6", "$915". The unit lives in the row label, never in the value. */
     readonly activeDays: string;
-    readonly tokens: string;
-    readonly volume: string;
+    /** Null when zero: a wallet whose one trade priced nothing (review 5, a perps wallet) never reads "Tokens 0, Volume $0.00". */
+    readonly tokens: string | null;
+    readonly volume: string | null;
     readonly topToken: TokenView | null;
     /** The receipt label of `topToken`: "Most swaps" (the Top five's leader), or "Only token" for a one-token year. */
     readonly topTokenLabel: string;
@@ -748,7 +749,8 @@ function dropsRepeatedSale(line: SelectedPunchline, heroToken: string | undefine
  */
 function comparableSolStory(extras: SlideExtras | undefined): SlideExtras["solStory"] {
   if (extras?.coverage?.truncatedAt !== undefined) return undefined;
-  return extras?.solStory;
+  const story = extras?.solStory;
+  return story !== undefined && hasSolStakes(story) ? story : undefined;
 }
 
 function solChangePct(s: NonNullable<SlideExtras["solStory"]>): number {
@@ -1294,8 +1296,8 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
             hero: totalsHero(tradeCount, extras.totals.activeDays),
             tradeCount: formatCount(tradeCount),
             activeDays: formatCount(extras.totals.activeDays),
-            tokens: formatCount(extras.totals.tokenCount),
-            volume: formatMoney(extras.totals.volumeUsd),
+            tokens: extras.totals.tokenCount > 0 ? formatCount(extras.totals.tokenCount) : null,
+            volume: extras.totals.volumeUsd >= 0.005 ? formatMoney(extras.totals.volumeUsd) : null,
             topToken: extras.totals.topToken ? token(extras.totals.topToken) : null,
             topTokenLabel: topTokenLabelFor(extras.totals.tokenCount),
             busiestLine:
@@ -1395,21 +1397,25 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
           sameDayLine: null,
           /** Always empty since lane V6: moved to `provenance.notes`. */
           crossRefs: [],
-          tombstones: deadTokens.slice(0, MAX_TOMBSTONES).map((t, i) => {
-            const details = deadDetails[i];
-            const isDuplicate = (symbolCounts.get(t.symbol) ?? 0) > 1;
-            // Pump.fun mints all end in "pump", so the first four characters tell two same-name tokens apart.
-            const label = isDuplicate ? `${truncateDisplay(displayTicker(t.symbol), TOKEN_CHIP_MAX - 5)} ${t.mint.slice(0, 4)}` : truncateDisplay(displayTicker(t.symbol), TOKEN_CHIP_MAX);
-            const livedDays = details === undefined ? null : Math.round(details.livedDays);
-            const lived = livedDays === null ? null : livedSince(livedDays);
-            return {
-              token: { symbol: label, mint: t.mint, logoUrl: details?.logoUrl },
-              firstTraded: details ? date(details.firstTradedAt) : null,
-              lastActive: date(t.deathDate),
-              lived,
-              livedShort: livedShortFor(livedDays),
-            };
-          }),
+          // The cap keeps the most-traded dead tokens; the ones shown read in death order, earliest first (review 5).
+          tombstones: deadTokens
+            .map((t, i) => ({ t, details: deadDetails[i] }))
+            .slice(0, MAX_TOMBSTONES)
+            .sort((a, b) => a.t.deathDate.localeCompare(b.t.deathDate))
+            .map(({ t, details }) => {
+              const isDuplicate = (symbolCounts.get(t.symbol) ?? 0) > 1;
+              // Pump.fun mints all end in "pump", so the first four characters tell two same-name tokens apart.
+              const label = isDuplicate ? `${truncateDisplay(displayTicker(t.symbol), TOKEN_CHIP_MAX - 5)} ${t.mint.slice(0, 4)}` : truncateDisplay(displayTicker(t.symbol), TOKEN_CHIP_MAX);
+              const livedDays = details === undefined ? null : Math.round(details.livedDays);
+              const lived = livedDays === null ? null : livedSince(livedDays);
+              return {
+                token: { symbol: label, mint: t.mint, logoUrl: details?.logoUrl },
+                firstTraded: details ? date(details.firstTradedAt) : null,
+                lastActive: date(t.deathDate),
+                lived,
+                livedShort: livedShortFor(livedDays),
+              };
+            }),
           moreCount: Math.max(0, deadTokens.length - MAX_TOMBSTONES),
         }
       : null,
