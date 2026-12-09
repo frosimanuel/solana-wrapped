@@ -4,7 +4,7 @@ import type { Counterfactuals, SellCounterfactual } from "@/lib/report/pricing";
 import { dayOfUnix, diffDays } from "@/lib/report/pricing/dates";
 import { closeUsd, solUsd } from "@/lib/report/pricing/lookup";
 import type { DailySeries, Ledger, Mint } from "@/lib/report/pricing/types";
-import { holdSolResultUsd } from "./sol-hold";
+import { dollarMints, holdSolResultUsd } from "./sol-hold";
 import { computeTotals } from "@/lib/report/totals";
 import type { ActivityEvent, Totals } from "@/lib/report/totals/types";
 import { computeWaveFacts, type WaveFacts } from "./wave-extras";
@@ -255,7 +255,7 @@ export function summarize(input: SummarizeInput): PricingSummary {
   const fromLookup = firstEventDay === null ? null : solUsd(sol, firstEventDay);
   const lastPoint = solPoints[solPoints.length - 1];
   const hasSol = fromLookup !== null && fromLookup.kind !== "unpriced" && lastPoint !== undefined;
-  const solInfo = hasSol ? { fromUsd: fromLookup.usd, toUsd: lastPoint.close, holdUsd: holdSolResultUsd(ledger.buys, ledger.sells, sol, asOfDay) } : null;
+  const solInfo = hasSol ? { fromUsd: fromLookup.usd, toUsd: lastPoint.close, holdUsd: holdSolResultUsd(ledger.buys, ledger.sells, sol, asOfDay, dollarMints(input.series)) } : null;
 
   const boughtUsd = ledger.buys.reduce((s, b) => s + b.costUsd, 0);
 

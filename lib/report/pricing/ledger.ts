@@ -266,6 +266,7 @@ export function computeLedger(events: readonly PnlEvent[], inputs: PricingInputs
         qty: incoming.amount,
         unitPriceUsd: value / incoming.amount,
         costUsd: value,
+        paidMint: swap.legOut.mint,
       });
       state.buys += 1;
       state.tradedUsd += value;

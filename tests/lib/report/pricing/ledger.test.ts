@@ -409,3 +409,10 @@ describe("edge cases", () => {
     expect(l.perToken.get("T")).toMatchObject({ valuedAt: "candle", currentPriceUsd: 4 });
   });
 });
+
+describe("a buy records what paid for it (the SOL comparison leaves dollar-to-dollar moves out)", () => {
+  it("paidMint is the leg the wallet gave", () => {
+    const l = computeLedger([buy(WIF, 100, 50, "2026-03-01T12:00:00Z", "b1")], inputs(), ASOF);
+    expect(l.buys[0]?.paidMint).toBe(USDC_MINT);
+  });
+});

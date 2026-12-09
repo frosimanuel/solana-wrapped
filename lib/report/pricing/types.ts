@@ -121,6 +121,8 @@ export interface BuyRecord {
   readonly qty: number;
   readonly unitPriceUsd: number;
   readonly costUsd: number;
+  /** The mint the wallet gave for this buy (SOL, a stablecoin or another token). Absent on hand-built records. */
+  readonly paidMint?: Mint;
 }
 
 export interface TokenPnl {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildSolSeries } from "@/lib/report/pricing/price-series";
-import type { BuyRecord, SellRecord } from "@/lib/report/pricing/types";
-import { holdSolResultUsd } from "@/lib/report/stages/sol-hold";
+import type { BuyRecord, DailySeries, SellRecord } from "@/lib/report/pricing/types";
+import { dollarMints, holdSolResultUsd, isDollarConversion } from "@/lib/report/stages/sol-hold";
 
 // SOL/USD daily points: 100 on Mar 1, 200 on Jun 1, 150 on Dec 1 (the as-of day).
 const MS = (day: string): number => Date.parse(`${day}T00:00:00Z`);
@@ -54,5 +54,42 @@ describe("holdSolResultUsd (D-018 per-buy, D-021)", () => {
     const early = [buy("A", "2026-01-01", 10, 1000)];
     expect(holdSolResultUsd(early, [], sol, "2026-12-01")).toBe(0);
     expect(holdSolResultUsd([buy("A", "2026-03-01", 10, 1000)], [], null, "2026-12-01")).toBe(0);
+  });
+});
+
+describe("holdSolResultUsd leaves stablecoin conversions out (R3: eUSX to USX read as +$2,627 ahead of SOL)", () => {
+  const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  function usdSeries(mint: string, closes: readonly number[]): DailySeries {
+    const candles = new Map(closes.map((close, i) => {
+      const day = new Date(Date.UTC(2026, 2, 1 + i)).toISOString().slice(0, 10);
+      return [day, { day, close, volumeUsd: 1000 }] as const;
+    }));
+    return { mint, denomination: "usd", candles, origin: "onchain/ohlcv/day", endpoint: "test", coingeckoCoinId: null };
+  }
+  const pegged = usdSeries("USX", Array.from({ length: 20 }, (_, i) => (i % 2 === 0 ? 0.99 : 1.01)));
+  const jupLike = usdSeries("JUP", Array.from({ length: 20 }, (_, i) => 0.9 + i * 0.02));
+  const shortPeg = usdSeries("NEW", Array.from({ length: 5 }, () => 1));
+
+  it("dollarMints: USDC and USDT always; a token pegged for 14+ days; never a token that moved or that is too new", () => {
+    const dollars = dollarMints(new Map([["USX", pegged], ["JUP", jupLike], ["NEW", shortPeg]]));
+    expect(dollars.has(USDC)).toBe(true);
+    expect(dollars.has("USX")).toBe(true);
+    expect(dollars.has("JUP")).toBe(false);
+    expect(dollars.has("NEW")).toBe(false);
+  });
+
+  it("a USX buy paid in USDC adds nothing; the same buy paid in SOL still counts", () => {
+    const dollars = dollarMints(new Map([["USX", pegged]]));
+    const paidUsdc: BuyRecord = { ...buy("USX", "2026-03-01", 1000, 1000), paidMint: USDC };
+    expect(isDollarConversion(paidUsdc, dollars)).toBe(true);
+    expect(holdSolResultUsd([paidUsdc], [], sol, "2026-12-01", dollars)).toBe(0);
+    const paidSol: BuyRecord = { ...buy("USX", "2026-03-01", 1000, 1000), paidMint: "So11111111111111111111111111111111111111112" };
+    expect(holdSolResultUsd([paidSol], [], sol, "2026-12-01", dollars)).toBeCloseTo(500, 9);
+  });
+
+  it("a JUP buy paid in USDC is a real choice and still counts", () => {
+    const dollars = dollarMints(new Map([["JUP", jupLike]]));
+    const jup: BuyRecord = { ...buy("JUP", "2026-03-01", 1000, 1000), paidMint: USDC };
+    expect(holdSolResultUsd([jup], [], sol, "2026-12-01", dollars)).toBeCloseTo(500, 9);
   });
 });
