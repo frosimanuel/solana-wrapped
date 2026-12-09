@@ -154,10 +154,12 @@ export function CardFace({ data, model = null }: CardFaceProps): React.JSX.Eleme
           <ol className="card-v3-rows">
             {rows.map((row, i) => {
               const isHero = i === heroIndex;
+              // R3-01: the hero row shows no number, so the others count 01, 02 among themselves (never 01, 03).
+              const shownNum = `0${i + 1 - (heroIndex >= 0 && i > heroIndex ? 1 : 0)}`;
               return (
                 <li key={row.num} className="card-v3-row" data-hero={isHero ? "true" : undefined}>
                   <span aria-hidden="true" className="type-tag card-v3-num">
-                    {row.num}
+                    {shownNum}
                   </span>
                   <span className="card-v3-text">{isHero && hero !== null ? <HeroText hero={hero} /> : row.text}</span>
                 </li>

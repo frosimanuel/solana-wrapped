@@ -160,9 +160,10 @@ function Meta({ model, layout }: { readonly model: CardModel; readonly layout: L
   return <div style={{ display: "flex", fontFamily, fontWeight: fontWeights.extrabold, fontSize: layout.tagPx, lineHeight: 1.2, color: INK_SOFT }}>{text}</div>;
 }
 
-/** The rows that are not the hero (a hand-edited model with an out-of-range index keeps them all), in their order, keeping their numbers. */
-function otherRows(model: CardModel): readonly { readonly num: string; readonly text: string }[] {
-  return model.rows.map((text, i) => ({ num: `0${i + 1}`, text })).filter((_, i) => i !== model.heroIndex);
+/** The rows that are not the hero (a hand-edited model with an out-of-range index keeps them all), in their order, numbered among themselves. */
+export function otherRows(model: CardModel): readonly { readonly num: string; readonly text: string }[] {
+  // R3-01: numbered after the hero is taken out, so the shared image never reads 01, 03.
+  return model.rows.filter((_, i) => i !== model.heroIndex).map((text, i) => ({ num: `0${i + 1}`, text }));
 }
 
 /** The JSX tree handed to ImageResponse. Flexbox only, inline styles, no remote assets. */

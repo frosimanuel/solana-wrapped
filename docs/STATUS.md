@@ -29,6 +29,15 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
   Left alone: R2-10 (clips at 375: hidden bands now collapse; no forced minimum), R2-13 token logos (long-tail tokens
   mostly have none), R2-16 desktop scale (next round). Gate: typecheck 0; vitest 4,684 tests, 5 failed (only
   `frames.test.ts`); lint 0 errors (4 warnings); build 0.
+- **Round 3** (critic: FKey, HfzG, HmGu at 375 + FKey at 1280, 3h65 at 375, landing, share flow; 13 findings: 1
+  blocker, 5 major). Fixed: R3-01 blocker, the card numbered its rows "01 … 03" once the hero took row 02 (slide face
+  and share images now number the rest among themselves; test `tests/lib/card/row-numbers.test.ts`). **Open for the
+  next lead** (briefs in `.claude/handoffs/2026-12-09-seventh-lead-handoff.md`): R3-02/03 the vs-SOL block still
+  fights the What-if hero and reads as a contradiction (FKey "+$0.28 if kept SOL" after "SOL fell 51%"; HfzG holder
+  "-$448"); R3-04 landing opens on "No wallet found"; R3-05 restating lines under heroes and solmoments repeating SOL's
+  high/low; R3-06 desktop column needs a frame; minors R3-07 to R3-13 (Q1 underlined on the card, top-five tie order,
+  rhythm grid faint, zero rows on the tiny receipt, card figure colour differs between deck and images).
+  Before/after shots: `docs/media/review-loop/`.
 
 **Dec 9, ~19:35 UTC (clock-checked): sixth lead, waves S1 (03154fa), S2 (e2dfd51) and S3 live (D-078): 18 motion clips
 now ship (intro plus 17), through one clip band; Jupiter Perps named by transaction count; RALPH's 61x checked (correct).
