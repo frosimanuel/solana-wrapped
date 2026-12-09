@@ -1096,6 +1096,23 @@ in the PNG). The screen face built its rows from the slide view (`chips`, `momen
 **Why.** D-058 (one owner per fact) applied to the card: two builders drifted apart without anyone deciding it. The share
 model's rows are the richer set (dead tokens named, the dated sale with its figure), and they are what leaves the app.
 
+## D-070 · 2026-12-09 · One story per wallet: slides never contradict each other (orchestrator, from reviewer R1)
+**Context.** Reviewer R1 walked the four baked wallets on production. The receipt's "top token" was the top by dollars
+while Top five and the quiz ranked by swaps (FKey: ART vs a Top five without ART; 28K7: quiz answer T*RD EB8y, Top five
+led by SI); graveyard death dates fell before the wallet's own trades (5FZf DOOD died May 3, first traded May 4) and
+"lived N days" counted from the wallet's first trade; the card said "stopped trading" where What if said "fell 78%"; the
+SOL comparison appeared word for word on two screens; HfzG was "The Escape Artist" while still holding the token at a loss.
+**Decision.**
+1. "Most traded" means most swaps. One ranking (`extras.topTokens`); the top token is its outright No. 1, none on a tie
+   (as D-063); labelled "Most swaps" (or "Only token"). The busiest day shows only that day's own leader.
+2. A token's death date is the later of the last day with $100+ volume and the wallet's own last trade of it; a token the
+   wallet traded within 30 days of the report date is not dead. The span reads as what it counts ("dead N days after your
+   first trade"). A dodged sale's wording matches What if ("before it fell" when a drop was measured).
+3. The "against just holding SOL" rows live on What if; SOL's year drops them when What if shows them.
+4. Escape Artist never applies to a token the wallet still holds ($1 or more).
+Stored reports (the baked four included) go through `reconcileReport` (`lib/report/consistency.ts`), which applies the
+same rules from dates the report already holds, so no re-bake is needed.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

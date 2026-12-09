@@ -5,6 +5,25 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 9, ~03:40 UTC: Wave J is live at `171ce60`; Wave K (reviewer fixes) gated, pushing.**
+- Wave J after the push: Vercel Ready; `pnpm smoke:prod` 10/10; `check-prod-honesty.sh` 0 failed; production
+  `stability.mjs` on 28K7 375x812 with a quiz pick PASS (0 flashes, 0 snaps; was 16 and 2).
+- Wave K, data lane (merged from its worktree), D-070: one "most traded" ranking by swaps across receipt, quiz, Top five
+  and card; death dates never before the wallet's own trade and worded as what they count; card and What if say the same
+  thing about a dodged sale; the SOL comparison once; Escape Artist never for a token still held (HfzG is now "The Quiet
+  One"); mint suffixes keep their case; the empty wallet's card no longer repeats its line or offers a share it can't make.
+- Wave K, layout lane: the quiz answer and the receipt edge stay above the footer and pill at 1280 and 375 (the More cue
+  re-measures after a transition; `data-keep-clear`); "-78%" no longer clipped (hero fit counts wide glyphs); Best and
+  toughest cross over instead of going blank for 400 ms; the share page's CoinGecko wordmark and "See a demo" readable;
+  the landing error no longer pushes the button; `/w/0x…` shows the Ethereum message and starts no job; the loading line
+  only moves forward and keeps two lines of space; a step killed at the 60 s platform limit reads as "too busy" (inferred
+  from code; the real fix, a mid-month time check in `fetch-events`, is open); the deck keeps its place in `?at=`.
+- Gate on the merged branch (`/home/manu/orca/workspaces/solana-wrapped/sw-final-push-2`, `frosimanuel/sw-final-push-2`):
+  typecheck exit 0; vitest 261 files, 4384 passed, 2 expected fail, 5 failed (only the ImageMagick-less
+  `frames.test.ts`); lint exit 0 (0 errors, 5 old warnings); build exit 0; `stability.mjs` PASS on 5FZf and FKey at
+  375x812 and 1280x800.
+
+### Earlier (Dec 9)
 **Dec 9, ~01:50 UTC: Wave J (jitter) gated on the VPS; pushing.** Lead runs on cube's VPS (no `.env`: no keys, so real
 wallets are tested on the live site and local builds serve only the four baked ones; `lockf` is `flock` here).
 - What jittered: (1) after every slide transition the previous slide painted back for one frame, opaque and in place
