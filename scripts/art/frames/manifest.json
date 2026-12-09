@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "objects": [
+    {
+      "id": "intro",
+      "generator": "codex-image",
+      "promptHash": "bacd5aa9e5b4ab02",
+      "frameCount": 12,
+      "delivery": "clip",
+      "greenWorstFraction": 0.000034007821799013776,
+      "shape": {
+        "ok": true,
+        "maxJump": 0.5211345939933258,
+        "threshold": 0.6
+      },
+      "files": {
+        "mp4": "motion/intro.mp4",
+        "webm": "motion/intro.webm",
+        "poster": "motion/intro.webp"
+      }
+    }
+  ]
+}

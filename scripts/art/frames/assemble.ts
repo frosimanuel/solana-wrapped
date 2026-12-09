@@ -4,6 +4,8 @@
  * green frame rejects the object outright, never relaxed), then the shape-consistency check. A sequence that wobbles
  * does not ship as a clip: D-068 point 4, a generated still plus CSS motion, and the frames manifest says so.
  * Only a passing clip is added to the motion manifest (the one MotionObject plays through).
+ *   pnpm tsx scripts/art/frames/assemble.ts --object intro --frames-dir <work-dir>/intro
+ * writes public/motion/<id>.{mp4,webm,webp}, scripts/motion/manifest.json and scripts/art/frames/manifest.json.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -14,7 +16,9 @@ import { checkFrames } from "../../motion/lib/hue";
 import { SIZES, TARGET_BYTES, mp4Args, nextCrf, posterFrameArgs, webmArgs, type Size } from "../../motion/lib/ffmpeg-args";
 import { manifestSchema } from "../../motion/lib/manifest";
 import { MAX_SILHOUETTE_JUMP, checkShapeConsistency, frameMask, type ShapeCheck } from "./shape";
-import { CLIP_SECONDS } from "./plans";
+import { flag } from "../../motion/lib/io";
+import { MANIFEST_PATH, PUBLIC_DIR, PUBLIC_REL, REPO } from "../../motion/lib/paths";
+import { CLIP_SECONDS, planFor } from "./plans";
 
 export const GENERATOR = "codex-image";
 
@@ -48,6 +52,7 @@ export interface AssembleOptions {
 
 function run(cmd: string, args: readonly string[]): void {
   const r = spawnSync(cmd, [...args], { stdio: ["ignore", "ignore", "pipe"] });
+  if (r.error !== undefined) throw new Error(`${cmd} could not start: ${r.error.message}`);
   if (r.status !== 0) throw new Error(`${cmd} failed: ${r.stderr.toString().slice(-300)}`);
 }
 
@@ -58,12 +63,15 @@ export function listFrames(dir: string): string[] {
     .map((f) => join(dir, f));
 }
 
+/** The intermediate's size: Codex returns odd, slightly varying sizes (941x1672, then 941x1671), which libx264 refuses. */
+export const RAW_SIZE = { width: 1080, height: 1920 } as const;
+
 /** ffmpeg args that turn the numbered frames into one lossless-ish 24 fps intermediate with blended in-betweens. */
 export function framesToRawArgs(framesDir: string, frameCount: number, out: string): string[] {
   const inputFps = frameCount / CLIP_SECONDS;
   return [
     "-y", "-framerate", String(inputFps), "-start_number", "1", "-i", join(framesDir, "frame-%02d.png"),
-    "-vf", "framerate=fps=24:scene=100,tpad=stop_mode=clone:stop_duration=0.5",
+    "-vf", `scale=${RAW_SIZE.width}:${RAW_SIZE.height}:flags=lanczos,setsar=1,framerate=fps=24:scene=100,tpad=stop_mode=clone:stop_duration=0.5`,
     "-c:v", "libx264", "-crf", "12", "-pix_fmt", "yuv420p", out,
   ];
 }
@@ -89,10 +97,15 @@ function record(path: string, entry: FramesEntry): void {
   writeFileSync(path, `${JSON.stringify({ ...m, objects: [...m.objects.filter((o) => o.id !== entry.id), framesEntrySchema.parse(entry)] }, null, 2)}\n`);
 }
 
+/** PNG to WebP at quality 82 through ffmpeg's libwebp (cwebp is not installed everywhere; ffmpeg already is). */
+export function webpArgs(png: string, out: string): string[] {
+  return ["-y", "-v", "error", "-i", png, "-c:v", "libwebp", "-quality", "82", "-frames:v", "1", out];
+}
+
 function posterFromFrame(frame: string, out: string, size: Size): number {
   const png = `${out}.png`;
   run("ffmpeg", ["-y", "-i", frame, "-vf", `scale=${size.width}:${size.height}:flags=lanczos`, png]);
-  run("cwebp", ["-quiet", "-q", "82", png, "-o", out]);
+  run("ffmpeg", webpArgs(png, out));
   return statSync(out).size;
 }
 
@@ -143,7 +156,7 @@ export function assembleObject(opts: AssembleOptions): FramesEntry {
   const mp4Bytes = encode("mp4", raw, mp4, size);
   const webmBytes = encode("webm", raw, webm, size);
   run("ffmpeg", posterFrameArgs(mp4, join(opts.framesDir, "poster.png"), size));
-  run("cwebp", ["-quiet", "-q", "82", join(opts.framesDir, "poster.png"), "-o", poster]);
+  run("ffmpeg", webpArgs(join(opts.framesDir, "poster.png"), poster));
   const posterBytes = statSync(poster).size;
   const clipGreen = greenCheckFile(mp4, 4);
   const overBudget = mp4Bytes > TARGET_BYTES || webmBytes > TARGET_BYTES;
@@ -167,3 +180,25 @@ export function assembleObject(opts: AssembleOptions): FramesEntry {
   return entry;
 }
 
+
+/** The frames manifest: one entry per object, whatever its delivery (clip, still, rejected). */
+export const FRAMES_MANIFEST_PATH = join(REPO, "scripts/art/frames/manifest.json");
+
+function main(): void {
+  const args = process.argv.slice(2);
+  const id = flag(args, "object");
+  const framesDir = flag(args, "frames-dir");
+  if (id === undefined || framesDir === undefined) throw new Error("usage: assemble.ts --object <id> --frames-dir <dir>");
+  const entry = assembleObject({
+    id,
+    promptHash: planFor(id).promptHash,
+    framesDir,
+    publicDir: PUBLIC_DIR,
+    publicRel: PUBLIC_REL,
+    motionManifestPath: MANIFEST_PATH,
+    framesManifestPath: FRAMES_MANIFEST_PATH,
+  });
+  console.log(JSON.stringify(entry, null, 2));
+}
+
+if (process.argv[1]?.endsWith("assemble.ts")) main();

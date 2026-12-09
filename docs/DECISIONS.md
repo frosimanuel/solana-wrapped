@@ -1202,6 +1202,28 @@ a modest budget, checked on the live site.
    inside the transactions counted).
 **Why.** Reviewer passes R4a/R4b; the cut-report copy was the last place a cut report claimed a year it did not read.
 
+## D-077 · 2026-12-09 · The intro clip ships from Codex frames; review 5 leftovers (fifth lead)
+**Decision.**
+1. Codex 0.160 (ChatGPT login) does generate images: its image tool saves them to
+   `$CODEX_HOME/generated_images/<session>/exec-<id>.png` (default `~/.codex`), never into the working directory, and the
+   sandboxed model cannot copy them out. That was the whole "no-image" failure. `runner.ts` now copies the newest image
+   written there during the call (`newestGeneratedImage`). One frame takes about 1.5 minutes; the 12 intro frames took
+   about 17 minutes on the ChatGPT plan (no per-image bill).
+2. The assembler normalizes every frame to 1080x1920 before interpolating (Codex returns odd, varying sizes such as
+   941x1672 and 941x1671, which libx264 refuses) and encodes WebP posters through ffmpeg's libwebp (no `cwebp` here).
+3. The intro clip (12 frames, gift box to coin, 6 s; mp4 332 KB, webm 491 KB, poster 25 KB; no green, shape jump
+   0.52 against 0.6) plays in the intro's middle band in place of the comet (which never rendered in production: kit art
+   is not generated). It is sized from the band's height and its frame fades out through a radial mask, because the
+   screen blend cannot reach the aura from inside the slide's stacking context (a dark rectangle showed). The band's floor
+   drops from 176 px to 120 px (112 px under 700 px of height) so the hook fits at 1280x800.
+4. Review 5 leftovers: the graveyard's tombstones read in death order (same cap, the most-traded dead tokens); the shell
+   measures the More cue again once it reserves the footer, and on content resize, so 8 to 52 px overflows show MORE;
+   a wallet whose trades priced nothing (a Jupiter Perps wallet) drops the receipt's "Tokens 0" and "Volume $0.00" rows
+   and the "against just holding SOL" comparison when both sides round to $0.00; the small print never says "worth about
+   $0.00"; the quiz's lowest chip reads "1" instead of "Under 2".
+**Why.** cube's D-074 (art via OpenAI) and reviewer 5. Perps are not named in the deck: the report holds no perps data,
+and adding it needs Helius probes this VPS cannot make (no keys).
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

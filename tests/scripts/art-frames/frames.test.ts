@@ -1,14 +1,14 @@
 // D-068 Codex frame path: plans, runner dry run, assembler gates. Synthetic frames come from ImageMagick.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { promptSchema } from "../../../scripts/motion/lib/manifest";
 import { TARGET_BYTES } from "../../../scripts/motion/lib/ffmpeg-args";
-import { assembleObject } from "../../../scripts/art/frames/assemble";
+import { RAW_SIZE, assembleObject, framesToRawArgs } from "../../../scripts/art/frames/assemble";
 import { OBJECTS, allPlans, COIN, planFor } from "../../../scripts/art/frames/plans";
-import { CodexAuthError, authCheck, dryRunLines, isAuthFailure, runPlan, type CodexExec } from "../../../scripts/art/frames/runner";
+import { CodexAuthError, authCheck, dryRunLines, isAuthFailure, newestGeneratedImage, runPlan, type CodexExec } from "../../../scripts/art/frames/runner";
 import { checkShapeConsistency, silhouetteMask } from "../../../scripts/art/frames/shape";
 
 let tmp = "";
@@ -93,6 +93,15 @@ describe("plans", () => {
   });
 });
 
+describe("assembler args", () => {
+  it("scales every frame to one even size first: Codex frames come odd-sized and vary (941x1672, 941x1671)", () => {
+    const args = framesToRawArgs("/f", 12, "/out.mp4");
+    const vf = args[args.indexOf("-vf") + 1] ?? "";
+    expect(vf.startsWith(`scale=${RAW_SIZE.width}:${RAW_SIZE.height}`)).toBe(true);
+    expect(RAW_SIZE.width % 2 + RAW_SIZE.height % 2).toBe(0);
+  });
+});
+
 describe("runner", () => {
   it("dry run makes no call and prints the plan", () => {
     let calls = 0;
@@ -122,7 +131,7 @@ describe("runner", () => {
       makeFrame(join(cwd, file), 100, 300, "#d6336c");
       return { status: 0, output: "" };
     };
-    const r = runPlan({ plan: planFor("intro"), workDir: dir, maxImages: 3, exec });
+    const r = runPlan({ plan: planFor("intro"), workDir: dir, maxImages: 3, exec, generatedImagesDir: join(tmp, "no-codex-home") });
     expect(r).toMatchObject({ generated: 3, stoppedBy: "max-images" });
     expect(seen[0]?.args).not.toContain("-i");
     expect(seen[1]?.args).toContain("-i");
@@ -130,6 +139,36 @@ describe("runner", () => {
     expect(seen.flatMap((s) => s.args)).not.toContain("--dangerously-bypass-approvals-and-sandbox");
     const again = runPlan({ plan: planFor("intro"), workDir: dir, maxImages: 1, exec });
     expect(again.skipped).toBe(3);
+  });
+
+  it("picks up the image Codex saved under generated_images/<session>/ and ignores older ones", () => {
+    const dir = join(tmp, "run-generated");
+    const gen = join(tmp, "codex-home", "generated_images");
+    const old = join(gen, "old-session");
+    mkdirSync(old, { recursive: true });
+    writeFileSync(join(old, "exec-old.png"), "old");
+    const past = new Date(Date.now() - 60_000);
+    utimesSync(join(old, "exec-old.png"), past, past);
+    expect(newestGeneratedImage(gen, Date.now() - 1000)).toBeNull();
+    let n = 0;
+    const exec: CodexExec = () => {
+      n += 1;
+      const session = join(gen, `session-${n}`);
+      mkdirSync(session, { recursive: true });
+      writeFileSync(join(session, `exec-${n}.png`), `image ${n}`);
+      return { status: 0, output: "" };
+    };
+    const r = runPlan({ plan: planFor("intro"), workDir: dir, maxImages: 2, exec, generatedImagesDir: gen });
+    expect(r).toMatchObject({ generated: 2, stoppedBy: "max-images" });
+    expect(readFileSync(join(dir, "frame-01.png"), "utf8")).toBe("image 1");
+    expect(readFileSync(join(dir, "frame-02.png"), "utf8")).toBe("image 2");
+  });
+
+  it("stops with no-image when Codex saved nothing anywhere", () => {
+    const exec: CodexExec = () => ({ status: 0, output: "" });
+    const gen = join(tmp, "codex-empty", "generated_images");
+    const r = runPlan({ plan: planFor("intro"), workDir: join(tmp, "run-none"), maxImages: 2, exec, generatedImagesDir: gen });
+    expect(r).toMatchObject({ generated: 1, stoppedBy: "no-image" });
   });
 
   it("a 401 token refresh failure stops the run with CodexAuthError and the auth check reports it", () => {

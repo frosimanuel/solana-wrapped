@@ -84,5 +84,29 @@
       "note": "HTTP 429 from /models/gemini-3.1-flash-image:generateContent: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* "
     }
   ],
-  "assets": []
+  "assets": [
+    {
+      "id": "intro",
+      "promptId": "frames-intro",
+      "mp4": "motion/intro.mp4",
+      "webm": "motion/intro.webm",
+      "poster": "motion/intro.webp",
+      "width": 540,
+      "height": 960,
+      "seconds": 6.5,
+      "bytes": {
+        "mp4": 332498,
+        "webm": 491224,
+        "poster": 24976
+      },
+      "greenCheck": {
+        "ok": true,
+        "framesChecked": 24,
+        "worstFraction": 0.000034007821799013776
+      },
+      "generator": "codex-image",
+      "promptHash": "bacd5aa9e5b4ab02",
+      "delivery": "clip"
+    }
+  ]
 }

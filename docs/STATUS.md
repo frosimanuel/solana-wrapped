@@ -5,6 +5,19 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+
+**Dec 9, ~16:55 UTC (clock-checked): fifth lead, wave R1 (D-077), local only until the push below is checked. Gate on
+`frosimanuel/sw-final-push-2`: typecheck 0; vitest 4,516 tests, 5 failed (only `frames.test.ts`: ImageMagick 7 is
+missing here, an environment gap); lint 0 (4 warnings); build 0.**
+- Art works (D-077): Codex saves images under `~/.codex/generated_images/<session>/`; the runner now reads them from
+  there. Intro clip made from 12 Codex frames, checked by eye, plays in the intro's middle band (checked under
+  `next start` at 375x812, 375x667, 1280x800: no overlap, no MORE). Frames: `/tmp/claude-1000/s/868922235274/scratchpad/art/intro`.
+- Review 5 leftovers fixed: graveyard date order, MORE on small overflows, perps wallet's $0 rows and $0 SOL comparison,
+  "worth about $0.00", quiz "Under 2".
+- Open: the other 27 motion objects (plans exist: `pnpm tsx scripts/art/frames/runner.ts` dry run); the deck never names
+  perps (no data for it); RALPH's 61x on Gake's cut day unchecked (no API keys).
+
+### Earlier (Dec 9, fourth lead)
 **Dec 9, ~16:05 UTC (clock-checked): fourth lead, waves Q1 to Q3 live at 1a72df6 (D-076): Vercel success, smoke 10/10,
 honesty 0 failed. Gate on `frosimanuel/sw-final-push-2`: typecheck 0; vitest 276 files, 4,505 tests, 5 failed (only
 `frames.test.ts`: ImageMagick 7 is missing here, an environment gap); lint 0 (4 warnings); build 0.**

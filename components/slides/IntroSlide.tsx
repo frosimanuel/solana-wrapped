@@ -6,8 +6,16 @@ import { TapHint } from "@/components/slides/TapHint";
 import { WrappedHero } from "@/components/slides/WrappedHero";
 import { useBeat } from "@/components/stage/use-beat";
 import { ArtLayer } from "@/components/art";
+import { MotionObject } from "@/components/motion/MotionObject";
+import { getMotionAsset } from "@/components/motion/motion-assets";
 import { ART_EDGE_STYLE } from "@/components/slides/art-edge";
 import type { IntroSlide as View } from "@/lib/slides/view-model";
+
+/** The intro's generated clip (D-074, Codex frames), or null until one ships: then the comet band stays. */
+const INTRO_CLIP = getMotionAsset("intro");
+
+const CLIP_FADE = "radial-gradient(ellipse 50% 38% at 50% 50%, black 60%, transparent 100%)";
+const CLIP_MASK: React.CSSProperties = { maskImage: CLIP_FADE, WebkitMaskImage: CLIP_FADE };
 
 /** Height kept free under the last line for the absolutely placed "Tap to continue" (text-meta line plus its offset). */
 export const HINT_RESERVE_CLASS = "pb-8";
@@ -86,6 +94,17 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
       </div>
       {/* The comet band: full width of the frame, so the tail bleeds off both edges, and clipped there so the scroll
           container never gets a sideways scroll. It sits between the words and the hero, so no text crosses the art. */}
+      {/* With the Codex clip (D-074) the band holds the one centred object instead (motion-objects.md rule 1: headline
+          above, body below). The clip is sized from the band's height (the object fills the middle ~60% of its frame, so
+          it stays between the words), and a radial mask fades its near-black frame into the aura: the screen blend
+          cannot reach the aura from inside the slide's stacking context, so without it a dark rectangle showed. */}
+      {INTRO_CLIP !== null ? (
+        <div aria-hidden="true" data-testid="intro-clip" className="pointer-events-none relative z-0 min-h-[120px] flex-1 [@media(max-height:699.98px)]:min-h-[112px]">
+          <div className="absolute left-1/2 top-1/2 aspect-[9/16] h-[150%] max-w-full -translate-x-1/2 -translate-y-1/2" style={CLIP_MASK}>
+            <MotionObject asset={INTRO_CLIP} active={active} />
+          </div>
+        </div>
+      ) : (
       <div aria-hidden="true" className="pointer-events-none relative -mx-6 min-h-[176px] flex-1 [@media(max-height:699.98px)]:min-h-[72px] overflow-hidden">
         {beatShown ? (
           <div className="absolute" style={{ left: "2%", top: "50%", width: "108%", transform: "translateY(-50%) rotate(-14deg)" }}>
@@ -93,6 +112,7 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
           </div>
         ) : null}
       </div>
+      )}
       <div className="relative z-10 flex flex-col gap-6 [@media(max-height:699.98px)]:gap-3">
         {view.hero === null ? null : <WrappedHero hero={view.hero} />}
         <Hook data={d} shown={revealed} instant={settled} />

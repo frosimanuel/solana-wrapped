@@ -9,7 +9,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, statSync, copyFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { flag, has } from "../../motion/lib/io";
 import { allPlans, planFor, type ObjectPlan } from "./plans";
@@ -60,6 +60,8 @@ export interface RunOptions {
   readonly workDir: string;
   readonly maxImages: number;
   readonly exec: CodexExec;
+  /** Where Codex's image tool saves its output (one folder per session). Defaults to `codexGeneratedImagesDir()`. */
+  readonly generatedImagesDir?: string;
 }
 export interface RunResult {
   readonly generated: number;
@@ -74,8 +76,36 @@ function strayPng(dir: string, known: ReadonlySet<string>): string | null {
   return newest === undefined ? null : newest.f;
 }
 
+/**
+ * Codex 0.160's image tool does not write into the working directory: it saves
+ * `$CODEX_HOME/generated_images/<session-id>/exec-<id>.png` (CODEX_HOME defaults to ~/.codex), and the sandboxed
+ * model cannot copy it out. Found 2026-12-09 after the first intro run "stopped: no-image" with the image there.
+ */
+export function codexGeneratedImagesDir(): string {
+  return join(process.env.CODEX_HOME ?? join(homedir(), ".codex"), "generated_images");
+}
+
+/** Newest png under `dir/<session>/` written at or after `sinceMs`, or null. */
+export function newestGeneratedImage(dir: string, sinceMs: number): string | null {
+  if (!existsSync(dir)) return null;
+  const found: { path: string; t: number }[] = [];
+  for (const session of readdirSync(dir)) {
+    const sessionDir = join(dir, session);
+    if (!statSync(sessionDir).isDirectory()) continue;
+    for (const f of readdirSync(sessionDir)) {
+      if (!f.endsWith(".png")) continue;
+      const path = join(sessionDir, f);
+      const t = statSync(path).mtimeMs;
+      if (t >= sinceMs) found.push({ path, t });
+    }
+  }
+  const newest = found.sort((a, b) => b.t - a.t)[0];
+  return newest === undefined ? null : newest.path;
+}
+
 export function runPlan(opts: RunOptions): RunResult {
   mkdirSync(opts.workDir, { recursive: true });
+  const generatedDir = opts.generatedImagesDir ?? codexGeneratedImagesDir();
   let generated = 0;
   let skipped = 0;
   let prev: string | null = null;
@@ -88,12 +118,18 @@ export function runPlan(opts: RunOptions): RunResult {
     }
     if (generated >= opts.maxImages) return { generated, skipped, stoppedBy: "max-images" };
     const known = new Set(opts.plan.frames.map((f) => f.file));
+    // Filesystem mtimes can sit a little behind Date.now(); a second of slack still excludes earlier frames.
+    const callStart = Date.now() - 1000;
     const r = opts.exec(codexArgs(opts.workDir, prev), framePromptForCodex(frame.prompt, frame.file, prev !== null), opts.workDir);
     if (isAuthFailure(r.output)) throw new CodexAuthError();
     generated += 1;
     if (!existsSync(target)) {
       const stray = strayPng(opts.workDir, known);
       if (stray !== null) copyFileSync(join(opts.workDir, stray), target);
+    }
+    if (!existsSync(target)) {
+      const saved = newestGeneratedImage(generatedDir, callStart);
+      if (saved !== null) copyFileSync(saved, target);
     }
     if (!existsSync(target)) return { generated, skipped, stoppedBy: "no-image" };
     prev = target;

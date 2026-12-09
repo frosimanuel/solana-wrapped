@@ -16,6 +16,9 @@ vi.mock("@/lib/art/manifest", async (importOriginal) =>
   (await import("../../helpers/art-all-generated")).allArtGenerated(await importOriginal<typeof import("@/lib/art/manifest")>()),
 );
 
+// These tests pin the comet band, the intro without a generated clip. The clip path is intro-clip.test.tsx.
+vi.mock("@/components/motion/motion-assets", () => ({ getMotionAsset: () => null }));
+
 function intro(json: unknown): IntroView {
   const slide = toSlideViewModel(reportSchema.parse(json)).slides.find((s) => s.key === "intro");
   if (slide === undefined) throw new Error("no intro slide");
