@@ -1164,6 +1164,12 @@ Helius page per wallet), a no-purchase-price flag for airdropped tokens.
 4. Layout: the rhythm calendar caps each week column at 1.25rem; a word hero (no digit) drops the 96 px number floor.
 5. Loading note: "Busy wallets can take up to two minutes" (R2 timed 76 to 111 s).
 
+## D-074 · 2026-12-09 · Art provider is OpenAI through Codex (cube)
+**Decision.** Generated art comes from OpenAI through the Codex path (`scripts/art/frames/runner.ts`), not Gemini; D-064's
+Gemini video plan is set aside. Status at decision time: the VPS Codex auth-check fails (401 token refresh failed); a
+device login was started and its code sent to cube through the coordinator. Next: auth-check, then the art pipeline with
+a modest budget, checked on the live site.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

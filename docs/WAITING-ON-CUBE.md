@@ -10,14 +10,18 @@ How to answer: tick the item, add the date and a one-line answer under it. The o
 ## Do these three first (Dec 4, ~19:20 UTC)
 Every screen today shows its type over an empty middle reserved for generated art (D-068 hides everything not
 generated). Nothing fills it until one of the first two is done.
-1. **`codex logout` then `codex login`** in your own terminal (Tooling group below). Unblocks the Codex frames.
+**Dec 9: cube chose art via OpenAI (Codex). Items 1 and 2 below are superseded by that: the Gemini billing item is no
+longer needed, and the Codex sign-in is now a device login (auth-check on the VPS failed 401 on Dec 9; a device code was
+sent to the coordinator).**
+1. ~~**`codex logout` then `codex login`**~~ (superseded by "art via OpenAI", Dec 9) in your own terminal (Tooling group below). Unblocks the Codex frames.
    Check with `pnpm tsx scripts/art/frames/runner.ts --auth-check`.
-2. **A billed key for `GEMINI_API_KEY`** (first item of the next group). Unblocks the moving 3D objects (D-064).
+2. ~~**A billed key for `GEMINI_API_KEY`**~~ (superseded by "art via OpenAI", Dec 9) (first item of the next group). Unblocks the moving 3D objects (D-064).
 3. **Vercel `DEMO_WALLETS`** (Design and product group). Needed before the Wave C push serves the fourth demo wallet.
 
 ## Accounts, spend and keys
 Ready when: now. Nothing in the repo depends on the order.
-- [ ] **Optional (Dec 9): free Upstash space.** D-071 moved the cached Helius months to `helius:txs:v2`. The old
+- [ ] **Optional (Dec 9): free Upstash space.** Dec 9: cube approved deleting `helius:txs:v1:*` only; the VPS has no
+      Upstash credentials, so it runs from the Mac (count before and after). D-071 moved the cached Helius months to `helius:txs:v2`. The old
       `helius:txs:v1:*` keys are unused, never expire, and busy months there can be up to about 10 MB each against the
       free tier's 256 MB. In the Upstash console (Data Browser), delete keys matching `helius:txs:v1:*`. Nothing breaks if
       you skip it until storage fills.
@@ -25,7 +29,7 @@ Ready when: now. Nothing in the repo depends on the order.
   at tryjuice.ai yourself, add a small credit balance (suggest a US$10 cap, about 5 to 10 pages), and export
   `JUICE_API_KEY` in your shell (never in `.env` committed files, never on Vercel). It does not unblock the art; the three
   items above do.
-- [ ] **Blocks the art (D-064): turn on billing for the Google project behind `GEMINI_API_KEY`.** The key is on the free
+- [x] ~~**Blocks the art (D-064): turn on billing for the Google project behind `GEMINI_API_KEY`.** The key is on the free
       tier: every image or video generation call returns HTTP 429 with a quota of 0 (lane MO, then the orchestrator
       with one call to `gemini-3.1-flash-lite-image`, Dec 4 ~18:12 UTC). In Google AI Studio, open the key's project and
       set up billing (pay as you go). A budget alert of about US$40 is enough. MO's dry run estimates the pilot (two
@@ -36,8 +40,9 @@ Ready when: now. Nothing in the repo depends on the order.
       key exported in this shell is not from BET's billed project. Either (a) turn on billing for the project that owns
       this key (keeps hackathon spend apart from BET), or (b) in AI Studio create a new key inside the billed project and
       export it as `GEMINI_API_KEY` in this shell. To see which key you have, compare `echo ${GEMINI_API_KEY: -4}` in
-      your own terminal with the key list in AI Studio. Never paste the key in chat.
-- [ ] Vercel Hobby terms for a hackathon entry (finish map F.5): fine as is, or say "go Pro", before Dec 9.
+      your own terminal with the key list in AI Studio. Never paste the key in chat.~~ Superseded Dec 9 by "art via OpenAI".
+- [x] Vercel Hobby terms for a hackathon entry (finish map F.5): fine as is, or say "go Pro", before Dec 9. **Dec 9: cube:
+      stays on cube's account as it is, no Pro.**
 - [ ] Spend alerts on the CoinGecko and Helius dashboards. Suggested thresholds (`docs/research/cost-model.md`):
       CoinGecko 4,500 calls per day and 150,000 for Dec 1 to 31; Helius 20,000 credits per day and 500,000 per month;
       Upstash 250,000 commands per month. Also watch Vercel Hobby's 1M invocations and 4 CPU-hours per month.

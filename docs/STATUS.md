@@ -5,6 +5,16 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 9, ~15:30 UTC: dbe3976 live (SOL moments: no "did not trade" before the wallet's first trade, from reviewer R4a):
+Vercel success, smoke 10/10, honesty 0 failed. Gate: typecheck 0; vitest 4461 passed, 2 expected fail, 5 failed
+(`frames.test.ts` only); lint 0 (4 warnings); build 0. Handoff: `.claude/handoffs/2026-12-09-second-lead-handoff.md`.**
+- cube (Dec 9): art via OpenAI (D-074). Codex auth-check failed with 401; a device login was started and its code went to
+  the coordinator. Upstash `helius:txs:v1:*` delete approved; no credentials here, so it runs from the Mac. Vercel stays
+  as is (ticked).
+- Reviewer pass 4: R4a covered 4 wallets (retail, pump.fun dev, DCA multisig, newcomer); its findings are in the handoff.
+  R4b was still running.
+
+### Earlier (Dec 9, Wave O)
 **Dec 9, ~14:30 UTC: Wave O (the 7 open items of the Dec 9 handoff, D-073) live at e18b08b: Vercel success, smoke 10/10,
 honesty 0 failed. Gate on `frosimanuel/sw-final-push-2` (this worktree): typecheck 0; vitest 269 files, 4460 passed,
 2 expected fail, 5 failed (only `frames.test.ts`, no ImageMagick 7 here); lint 0 (4 warnings); build 0.**

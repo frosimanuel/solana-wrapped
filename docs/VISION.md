@@ -442,3 +442,8 @@ failed-only wallets, old dormant wallets, a program address, an invalid address,
 the story arc per wallet type using their notes, within the honesty rules; (4) anything else buildable without cube.
 Read-only on chain, no keys, modest paid API use. The three accounts items (codex login, billed Google key, Juice-1) stay
 with cube.
+
+### 2026-12-09 — Art via OpenAI, old cache keys, Vercel plan (relayed through the Orca coordinator)
+cube: make the art with OpenAI (Codex), not Gemini, even though Gemini billing should be on. Delete the old Upstash cache
+keys `helius:txs:v1:*` (only that pattern) using cube's Vercel account as always. Vercel stays on cube's account as it is,
+no Pro. The Codex sign-in and Gemini billing items are superseded by "art via OpenAI".
