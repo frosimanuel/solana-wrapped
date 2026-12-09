@@ -743,6 +743,15 @@ function dropsRepeatedSale(line: SelectedPunchline, heroToken: string | undefine
 }
 
 /**
+ * The trades hero's tag. The unit already says "trades", and WrappedHero drops a tag that repeats it; for one trade the
+ * unit is "trade", which it does not match, so the tag drops the word itself (review 5: "1 trade / trades this year").
+ */
+function tradesTag(tradeCount: number, isCut: boolean): string {
+  const tag = isCut ? CUT_COPY.totalsTrades : HERO_TAGS.totalsTrades;
+  return tradeCount === 1 ? tag.replace(/^trades /, "") : tag;
+}
+
+/**
  * The SOL story, only for a report that was not cut at the transaction cap. In a cut report the sales after the cut are
  * unseen, so their lots count as still held and both sides of "If you had kept the SOL instead" run them to today (R2,
  * verified in lib/report/stages/sol-hold.ts). The solyear beat gates its own comparison the same way.
@@ -1249,7 +1258,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   if (totals && extras && !isZeroActivity) {
     totalsHeroValue = isVolumeHero
       ? makeHero(formatMoney(extras.totals.volumeUsd), extras.totals.volumeUsd, { kind: "money" }, HERO_TAGS.totalsVolume)
-      : makeHero(formatCount(tradeCount), tradeCount, { kind: "count" }, truncatedAt === null ? HERO_TAGS.totalsTrades : CUT_COPY.totalsTrades, tradeCount === 1 ? "trade" : "trades");
+      : makeHero(formatCount(tradeCount), tradeCount, { kind: "count" }, tradesTag(tradeCount, truncatedAt !== null), tradeCount === 1 ? "trade" : "trades");
   }
   const feesKnown = extras?.fees !== undefined && extras.fees.usd > 0;
   const feesText = feesKnown && extras?.fees ? formatMoney(extras.fees.usd) : FEES_NOT_COUNTED;
