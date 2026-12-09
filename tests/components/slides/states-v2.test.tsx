@@ -54,6 +54,12 @@ describe("loading shows one true stage line, not the list", () => {
     expect(second.style.getPropertyValue("--d")).toBe("0");
   });
 
+  // Layout lane: at 375 the line is one or two lines long, and each switch moved the bar and the note by 22 px.
+  it("reserves two lines for the status line, so the bar and the note never move when it wraps", () => {
+    const { container } = render(<LoadingState counts={{}} activeLine={0} />);
+    expect(currentLine(container).className).toContain("min-h-[2lh]");
+  });
+
   it("stages the first line at the no-flash time, later lines at once", () => {
     const { container } = render(<LoadingState counts={{}} activeLine={0} />);
     expect(currentLine(container).style.getPropertyValue("--d")).toBe(String(BEATS.loading.noFlashMs));

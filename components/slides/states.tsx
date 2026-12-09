@@ -144,7 +144,7 @@ export function LoadingState({ counts, activeLine, slow = false, sampleWallets }
           data-slot="loading-line"
           aria-current="step"
           style={lineStyle}
-          className="type-sentence relative text-center font-semibold"
+          className="type-sentence relative min-h-[2lh] text-center font-semibold"
         >
           {lineText}
         </p>
@@ -173,6 +173,8 @@ export interface ErrorStateProps {
   readonly retryAfterSeconds?: number;
   /** Rate-limit screens keep the example wallet reachable next to the countdown. */
   readonly onExample?: () => void;
+  /** Replaces the case's body: an address the page could already tell was wrong uses the landing form's own sentence. */
+  readonly body?: string;
 }
 
 /** Counts down the server's real Retry-After, one second at a time, and never goes below zero. */
@@ -197,7 +199,7 @@ export function isLongRateLimit(error: ErrorCase, retryAfterSeconds: number | un
   return error === "rate-limit" && retryAfterSeconds !== undefined && retryAfterSeconds > RATE_LIMIT_COUNTDOWN_MAX_SECONDS;
 }
 
-export function ErrorState({ error, period, onAction, onExample, retryAfterSeconds: serverRetryAfter }: ErrorStateProps): React.JSX.Element {
+export function ErrorState({ error, period, onAction, onExample, retryAfterSeconds: serverRetryAfter, body: bodyOverride }: ErrorStateProps): React.JSX.Element {
   const retryAfterSeconds = effectiveRetryAfter(error, serverRetryAfter);
   const isLong = isLongRateLimit(error, retryAfterSeconds);
   const copy = isLong ? RATE_LIMIT_LONG_COPY : ERROR_COPY[error];
@@ -207,7 +209,7 @@ export function ErrorState({ error, period, onAction, onExample, retryAfterSecon
   const firstIsExample = copy.action === RATE_LIMIT_LONG_COPY.action;
   const showExample = onExample !== undefined && !isLong && !firstIsExample;
   const minutes = Math.max(1, Math.ceil((retryAfterSeconds ?? 0) / 60));
-  const body = copy.body.replaceAll("{period}", period).replaceAll("{minutes}", String(minutes));
+  const body = bodyOverride ?? copy.body.replaceAll("{period}", period).replaceAll("{minutes}", String(minutes));
   // Staged once, on mount: title, body, then the actions, one list step apart. A countdown tick restages nothing.
   const step = (index: number): React.CSSProperties => asStyle(listStyle(0, SHARED.listStepMs, index));
   return (

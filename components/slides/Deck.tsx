@@ -53,8 +53,10 @@ export interface DeckProps {
   readonly getJobId?: GetJobId;
   /** The model the share image is drawn from. With it the card slide shows that card (D-042). */
   readonly cardModel?: CardModel | null;
-  /** Open on this screen (a slide key). An unknown key opens on the first screen. Used by /dev/deck. */
+  /** Open on this screen (a slide key). An unknown key opens on the first screen. Used by /dev/deck and the live deck's ?at=. */
   readonly initialKey?: string;
+  /** Called with the key of the screen the deck moved to. */
+  readonly onSlideChange?: (key: string) => void;
 }
 
 /** The "priced the top N tokens" caveat lives in the Method drawer, not on the Totals slide (it overflowed 375x812). */
@@ -65,7 +67,7 @@ function provenanceFor(view: SlideView, banners: Banners): ProvenanceView {
   return { ...view.provenance, notes: [...(view.provenance.notes ?? []), note] };
 }
 
-export function Deck({ model, getJobId, cardModel = null, initialKey }: DeckProps): React.JSX.Element {
+export function Deck({ model, getJobId, cardModel = null, initialKey, onSlideChange }: DeckProps): React.JSX.Element {
   const { banners } = model;
   const slides: StorySlide[] = model.slides.map((view) => {
     return {
@@ -82,7 +84,11 @@ export function Deck({ model, getJobId, cardModel = null, initialKey }: DeckProp
   const archetypeWhy = personaView !== undefined && personaView.key === "persona" ? personaView.data?.why : undefined;
   const keyIndex = initialKey === undefined ? -1 : model.slides.findIndex((view) => view.key === initialKey);
   const initialIndex = Math.max(keyIndex, 0);
-  const shell = <StoryShell slides={slides} initialIndex={initialIndex} archetypeWhy={archetypeWhy} profitLabels={model.profitLabels} />;
+  function onIndexChange(index: number): void {
+    const key = model.slides[index]?.key;
+    if (key !== undefined) onSlideChange?.(key);
+  }
+  const shell = <StoryShell slides={slides} initialIndex={initialIndex} onIndexChange={onIndexChange} archetypeWhy={archetypeWhy} profitLabels={model.profitLabels} />;
   if (getJobId === undefined) return shell;
   return <ShareProvider value={getJobId}>{shell}</ShareProvider>;
 }

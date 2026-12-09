@@ -47,6 +47,42 @@ describe("ReportRunner", () => {
     });
   }
 
+  // Layout lane (2026-12-09): live, the line read "Reading..." then "Checking which tokens survived..." then "Reading...
+  // (found 40 so far)". The line only moves forward within one run.
+  // Layout lane: /w/0x... showed the generic "does not look like a wallet" and still POSTed /api/report/start.
+  it("an Ethereum address in the URL gets the landing's Ethereum message and never starts a job", () => {
+    render(<ReportRunner address={"0x" + "a".repeat(40)} />);
+    expect(runReportJob).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toContain("That looks like an Ethereum address. Paste a Solana address.");
+  });
+
+  it("a syntactically invalid address in the URL never starts a job", () => {
+    render(<ReportRunner address="notanaddress" />);
+    expect(runReportJob).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toContain(ERROR_COPY["invalid-address"].title);
+  });
+
+  it("never moves the status line backwards within a run", async () => {
+    runReportJob.mockImplementation(async ({ onProgress }) => {
+      onProgress?.({ jobId: "j", current: "metrics", done: 4, total: 6, counts: {}, slow: false });
+      onProgress?.({ jobId: "j", current: "fetch-events", done: 1, total: 6, counts: { transactions: 40 }, slow: false });
+      return new Promise<PollOutcome>(() => {});
+    });
+    render(<ReportRunner address={ADDRESS} />);
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("survived"));
+    expect(screen.getByRole("status").textContent).not.toContain("Reading your transactions");
+  });
+
+  it("a wallet the job knows has no tokens never reads 'Checking which tokens survived'", async () => {
+    runReportJob.mockImplementation(async ({ onProgress }) => {
+      onProgress?.({ jobId: "j", current: "metrics", done: 4, total: 6, counts: { transactions: 3, swaps: 0, tokens: 0 }, slow: false });
+      return new Promise<PollOutcome>(() => {});
+    });
+    render(<ReportRunner address={ADDRESS} />);
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Writing your punchlines"));
+    expect(screen.getByRole("status").textContent).not.toContain("survived");
+  });
+
   it("shows the comparison line with the real sample size when the compare stage runs", async () => {
     runUntilMetrics();
     render(<ReportRunner address={ADDRESS} sampleWallets={300} />);
@@ -77,6 +113,34 @@ describe("ReportRunner", () => {
     runReportJob.mockResolvedValue({ kind: "done", report, jobId: "j", cached: false });
     render(<ReportRunner address={ADDRESS} />);
     await waitFor(() => expect(screen.getByText("Your Solana year, wrapped")).toBeTruthy());
+  });
+
+  // Layout lane, item 10: browser Back went to the landing and Forward reopened the deck at slide 1. The screen key rides
+  // in the URL (?at=<key>, history.replaceState, no new history entry), so Forward and a refresh open the same screen.
+  it("keeps the current screen in the URL and reopens on it", async () => {
+    window.history.replaceState(null, "", `/w/${ADDRESS}`);
+    try {
+      runReportJob.mockResolvedValue({ kind: "done", report, jobId: "j", cached: false });
+      const { unmount } = render(<ReportRunner address={ADDRESS} />);
+      await waitFor(() => expect(screen.getByTestId("slide-body")).toBeTruthy());
+      const firstKey = screen.getByTestId("slide-body").textContent;
+      fireEvent.click(screen.getByRole("button", { name: /^Slide 2 of/ }));
+      const at = new URLSearchParams(window.location.search).get("at");
+      expect(at).not.toBeNull();
+      expect(window.location.pathname).toBe(`/w/${ADDRESS}`);
+      const there = screen.getByTestId("slide-body").getAttribute("data-field");
+      unmount();
+      render(<ReportRunner address={ADDRESS} />);
+      await waitFor(() => expect(screen.getByTestId("slide-body")).toBeTruthy());
+      expect(screen.getByRole("button", { name: new RegExp(`^Slide 2 of`) }).getAttribute("aria-current")).toBe("step");
+      expect(screen.getByTestId("slide-body").getAttribute("data-field")).toBe(there);
+      expect(screen.getByTestId("slide-body").textContent).not.toBe(firstKey);
+      // Back on the first screen the parameter goes away.
+      fireEvent.click(screen.getByRole("button", { name: "Previous slide" }));
+      expect(new URLSearchParams(window.location.search).get("at")).toBeNull();
+    } finally {
+      window.history.replaceState(null, "", "/");
+    }
   });
 
   it("drops the fixed wallet chip and offers the motion switch in the Method drawer", async () => {
