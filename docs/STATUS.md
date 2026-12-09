@@ -7,7 +7,7 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 ## Now
 
 **Dec 9, ~17:10 UTC (clock-checked): fifth lead, waves R1 (0ab2e26, D-077) and R2 live: Vercel success, `smoke:prod` 10/10,
-honesty 0 failed (R1; R2 below). Gate on `frosimanuel/sw-final-push-2`: typecheck 0; vitest 4,516 tests, 5 failed (only
+honesty 0 failed for both (R2 checked live on HmGu). Gate on `frosimanuel/sw-final-push-2`: typecheck 0; vitest 4,516 tests, 5 failed (only
 `frames.test.ts`: ImageMagick 7 is missing here, an environment gap); lint 0 (4 warnings); build 0.**
 - Art works (D-077): Codex saves images under `~/.codex/generated_images/<session>/`; the runner now reads them from
   there. Intro clip made from 12 Codex frames, checked by eye, plays in the intro's middle band (checked under
@@ -16,6 +16,7 @@ honesty 0 failed (R1; R2 below). Gate on `frosimanuel/sw-final-push-2`: typechec
   "worth about $0.00", quiz "Under 2". Checked live at 375x667 on HmGu, 3h65 (tombstones Jan 1, 2, 4, 5, Oct 27; MORE on
   its quiz and receipt), 4DaB, 5wnt; the intro clip plays (held at 6 s) on all five decks walked.
 - R2: one trade reads "1 trade / this year", not "1 trade / trades this year" (HmGu, seen in the live walk).
+- Handoff: `.claude/handoffs/2026-12-09-fifth-lead-handoff.md`.
 - Open: the other 27 motion objects (plans exist: `pnpm tsx scripts/art/frames/runner.ts` dry run); the deck never names
   perps (no data for it); RALPH's 61x on Gake's cut day unchecked (no API keys).
 

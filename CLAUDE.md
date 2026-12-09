@@ -18,7 +18,7 @@ Judges read English. cube may write in Spanish; answer in English.
 3. Subagent outputs — `docs/research/*`, code. Trusted only after the orchestrator verified them through
    an independent path.
 
-`.claude/handoffs/` holds the orchestrator handoff between sessions (latest: `2026-12-02-orchestrator-handoff.md`):
+`.claude/handoffs/` holds the orchestrator handoff between sessions (latest: `2026-12-09-fifth-lead-handoff.md`):
 read it first in a new session, then `docs/plans/next-lanes.md` for ready-to-launch briefs and
 `docs/WAITING-ON-CUBE.md` for everything only cube can do (never ask in session; add the item there).
 
