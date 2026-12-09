@@ -45,7 +45,7 @@ describe("pickArchetype: each rule on a minimal input", () => {
     const a = pickArchetype(input({ counterfactuals: [missed(12.2)] }));
     expect(a.id).toBe("got-away");
     expect(a.title).toBe("The One That Got Away");
-    expect(a.why).toBe("Why: you sold WIF 4 days before a 12x.");
+    expect(a.why).toBe("Why: you sold WIF 4 days before it went 12x.");
   });
   it("2 The Sniper", () => {
     const a = pickArchetype(input({ win: win(3.55, 0) }));
@@ -65,7 +65,7 @@ describe("pickArchetype: each rule on a minimal input", () => {
   it("5 The Grinder", () => {
     const a = pickArchetype(input({ tradeCount: 200, activeDays: 10 }));
     expect(a.id).toBe("grinder");
-    expect(a.why).toBe("Why: 200 trades over 10 active days, at least 20 a day.");
+    expect(a.why).toBe("Why: 200 trades over 10 days of trading, at least 20 a day.");
   });
   it("6 The Token Tourist", () => {
     const a = pickArchetype(input({ tradeCount: 30, tokenCount: 10, activeDays: 30 }));

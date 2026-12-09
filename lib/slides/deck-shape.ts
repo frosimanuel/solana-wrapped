@@ -53,9 +53,13 @@ const BASE: Readonly<Record<DeckShape, readonly SlideKey[]>> = {
   heavy: ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "ticker", "narr", "solyear", "when", "trades", "graveyard", "what-if", "percentile", "persona", "card"],
   degen: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "ticker", "narr", "solyear", "when", "trades", "graveyard", "what-if", "percentile", "persona", "card"],
   graveyard: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "ticker", "narr", "solyear", "when", "trades", "graveyard", "doa", "what-if", "percentile", "persona", "card"],
-  holder: ["intro", "quiz", "totals", "day1", "rhythm", "held", "ticker", "narr", "solyear", "when", "trades", "survivors", "percentile", "persona", "card"],
-  thin: ["intro", "quiz", "totals", "day1", "rhythm", "held", "ticker", "solyear", "percentile", "persona", "card"],
+  // Graveyard sits in every shape (narrative lane, Dec 9): the card names the dead tokens, so a screen must show them first.
+  holder: ["intro", "quiz", "totals", "day1", "rhythm", "held", "ticker", "narr", "solyear", "when", "trades", "graveyard", "survivors", "percentile", "persona", "card"],
+  thin: ["intro", "quiz", "totals", "day1", "rhythm", "held", "ticker", "solyear", "graveyard", "percentile", "persona", "card"],
 };
+
+/** The only screens a wallet with no swaps can fill: neither needs a trade. */
+export const NO_SWAP_SCREENS: readonly SlideKey[] = ["held", "solyear"];
 
 /** Added in this order, one at a time, until the deck has DECK_FLOOR screens. */
 export const RESERVE_ORDER: readonly SlideKey[] = ["day1", "rhythm", "solyear", "solmoments", "held", "fees", "busiest", "longhold"];
@@ -88,7 +92,9 @@ export interface DeckPlan {
 /** The deck for a wallet: shape list, absent slots dropped, reserve screens added up to the floor. A shorter deck is never padded. */
 export function planDeck(facts: DeckFacts): DeckPlan {
   const shape = pickShape(facts);
-  if (facts.tradeCount === 0) return { shape, keys: ["intro", "totals", "card"] };
+  // No swaps (R3: a staker, dormant wallets): the opener, what we read, and the two screens that need no trade (what the
+  // wallet holds now, SOL's year) when their data exists, then the card's honest "no card this time".
+  if (facts.tradeCount === 0) return { shape, keys: inMasterOrder(["intro", "totals", ...NO_SWAP_SCREENS.filter((k) => facts.available.has(k)), "card"]) };
   const keys: SlideKey[] = BASE[shape].filter((k) => isPresent(k, facts.available));
   for (const reserve of RESERVE_ORDER) {
     if (countedLength(keys) >= DECK_FLOOR) break;

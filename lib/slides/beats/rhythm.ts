@@ -21,7 +21,7 @@ export function buildRhythm(extras: ReportExtras | undefined): RhythmBeat | null
   const dots = rhythm.activeDays;
   if (dots.length < 2) return null;
 
-  let sentence = `${dots.length} active days.`;
+  let sentence = `You traded on ${dots.length} days.`;
   const busiest = extras.busiest;
   if (busiest !== undefined && busiest.swaps >= BUSIEST_MIN_SWAPS) {
     const moved = busiest.volumeUsd > 0 ? `, about ${formatMoney(busiest.volumeUsd)} moved` : "";
@@ -34,7 +34,7 @@ export function buildRhythm(extras: ReportExtras | undefined): RhythmBeat | null
   const streak = rhythm.longestStreak;
   const quiet = rhythm.longestBreak;
   return {
-    setup: "Here is when you showed up.",
+    setup: "Here is when you traded.",
     hero: String(dots.length),
     sentence,
     dots,

@@ -76,7 +76,7 @@ describe("Deck (demo wallet)", () => {
   it("what-if SOL block names its windows in the row labels", () => {
     renderAt("what-if");
     expect(screen.getByText("Against just holding SOL")).toBeTruthy();
-    expect(screen.getByText("Held SOL, each buy until its sale", { selector: "dt" })).toBeTruthy();
+    expect(screen.getByText("If you had kept the SOL instead", { selector: "dt" })).toBeTruthy();
   });
 
   it("percentile rows never read 'Top N%' for a rank above the threshold", () => {

@@ -1,4 +1,5 @@
-import { heldMintsOf, pickArchetype, type ArchetypeId } from "@/lib/slides/archetype";
+import type { ArchetypeId } from "@/lib/slides/archetype";
+import { toSlideViewModel, type SlideView, type SlideViewModel } from "@/lib/slides/view-model";
 import { reconcileReport } from "@/lib/report/consistency";
 import { sanitizeLabel } from "@/lib/report/sanitize";
 import { topTokenLabelFor } from "@/lib/slides/copy";
@@ -30,6 +31,8 @@ export interface ShareMoments {
   readonly win?: { readonly symbol: string; readonly multiple: number; readonly profitUsd: number; readonly soldAt?: string };
   /** Your result against holding SOL over the same window (extras.solStory). */
   readonly sol?: { readonly yourResultUsd: number; readonly holdSolResultUsd: number };
+  /** The top row of "Still in your wallet" when that screen is in the deck and it is not SOL: what you kept. */
+  readonly held?: { readonly symbol: string; readonly valueUsd: number };
 }
 
 /**
@@ -70,31 +73,50 @@ export interface SharePayload {
 }
 
 const MAX_SYMBOLS = 3;
-/** Same cap as the view model's graveyard denominator (lib/slides/view-model.ts GRAVEYARD_TOKEN_CAP). */
-const GRAVEYARD_TOKEN_CAP = 25;
 
-/** The same inputs the view model hands pickArchetype for the card slide; a parity test pins the two together. */
-function buildArchetype(report: Report, tradeCount: number | undefined): ShareArchetype | undefined {
-  // No totals section is a zero-activity report: the slide has no card data, so there is nothing to name.
-  if (tradeCount === undefined || tradeCount === 0) return undefined;
-  const extras = report.extras;
-  const graveyard = report.sections.find((s) => s.kind === "graveyard");
-  const tokenCount = extras?.totals.tokenCount ?? null;
-  const w = extras?.win;
-  const picked = pickArchetype({
-    tradeCount,
-    activeDays: extras?.totals.activeDays ?? null,
-    tokenCount,
-    deadCount: graveyard === undefined ? null : graveyard.tokens.length,
-    checkedCount: tokenCount === null ? null : Math.min(tokenCount, GRAVEYARD_TOKEN_CAP),
-    win: w ? { token: w.token, realized: w.realized, holdDays: w.holdDays, multiple: w.multiple } : null,
-    counterfactuals: extras?.counterfactuals ?? [],
-    heldMints: heldMintsOf(extras),
-  });
-  return { id: picked.id, title: picked.title };
+function slideOf<K extends SlideView["key"]>(vm: SlideViewModel, key: K): Extract<SlideView, { key: K }> | undefined {
+  return vm.slides.find((s): s is Extract<SlideView, { key: K }> => s.key === key);
 }
 
-function buildMoments(report: Report): ShareMoments | undefined {
+/** The archetype the persona slide shows, read from the same deck (one pick, so the image says what the slide said). */
+function buildArchetype(vm: SlideViewModel, tradeCount: number | undefined): ShareArchetype | undefined {
+  // No totals section is a zero-activity report: the slide has no card data, so there is nothing to name.
+  if (tradeCount === undefined || tradeCount === 0) return undefined;
+  const persona = slideOf(vm, "persona")?.data;
+  if (persona === null || persona === undefined) return undefined;
+  return { id: persona.archetype.id, title: persona.archetype.title };
+}
+
+/**
+ * Which moments a deck screen shows, so the card never leads with a sale, a trade or a SOL figure no earlier screen
+ * put in front of the reader (R3: the farmer's card led with an SKR sale no slide had shown).
+ */
+interface ShownMoments {
+  readonly saleKind: "missed" | "dodged" | null;
+  readonly win: boolean;
+  readonly sol: boolean;
+  readonly held: { readonly symbol: string; readonly valueUsd: number } | null;
+}
+
+const SOL_SYMBOLS: ReadonlySet<string> = new Set(["SOL", "WSOL"]);
+
+function shownMoments(vm: SlideViewModel, report: Report): ShownMoments {
+  const whatIf = slideOf(vm, "what-if")?.data ?? null;
+  const solYear = slideOf(vm, "solyear")?.data ?? null;
+  const tradesData = slideOf(vm, "trades")?.data ?? null;
+  const isHeldShown = slideOf(vm, "held") !== undefined;
+  const topHolding = report.extras?.holdings?.top.slice().sort((a, b) => b.valueUsd - a.valueUsd)[0];
+  const isTokenHolding = topHolding !== undefined && !SOL_SYMBOLS.has(topHolding.token.symbol.toUpperCase());
+  const held = isHeldShown && isTokenHolding && topHolding !== undefined ? { symbol: sanitizeLabel(topHolding.token.symbol), valueUsd: topHolding.valueUsd } : null;
+  return {
+    saleKind: whatIf?.kind ?? null,
+    win: tradesData?.win !== null && tradesData?.win !== undefined,
+    sol: (whatIf !== null && whatIf.sol !== null) || (solYear !== null && solYear.comparison !== null),
+    held,
+  };
+}
+
+function buildMoments(report: Report, shown: ShownMoments): ShareMoments | undefined {
   const extras = report.extras;
   if (extras === undefined) return undefined;
   let missed: ShareMoments["missed"];
@@ -134,7 +156,9 @@ function buildMoments(report: Report): ShareMoments | undefined {
       ...(isSplit ? { split: true } : {}),
     };
   }
-  const win = extras.win?.realized === true ? extras.win : undefined;
+  if (shown.saleKind !== "missed") missed = undefined;
+  if (shown.saleKind !== "dodged") dodged = undefined;
+  const win = extras.win?.realized === true && shown.win ? extras.win : undefined;
   const moments: ShareMoments = {
     ...(missed === undefined ? {} : { missed }),
     ...(dodged === undefined ? {} : { dodged }),
@@ -148,9 +172,10 @@ function buildMoments(report: Report): ShareMoments | undefined {
             ...(win.soldAt === undefined ? {} : { soldAt: win.soldAt }),
           },
         }),
-    ...(extras.solStory === undefined
+    ...(extras.solStory === undefined || !shown.sol
       ? {}
       : { sol: { yourResultUsd: extras.solStory.yourResultUsd, holdSolResultUsd: extras.solStory.holdSolResultUsd } }),
+    ...(shown.held === null ? {} : { held: shown.held }),
   };
   return Object.keys(moments).length === 0 ? undefined : moments;
 }
@@ -193,8 +218,10 @@ export function buildSharePayload(reportArg: Report, now: number): SharePayload 
   const tokenCount = report.extras?.totals.tokenCount ?? 0;
   const topToken = top?.mint === undefined ? null : { symbol: sanitizeLabel(top.symbol), mint: top.mint, label: topTokenLabelFor(tokenCount) };
 
-  const moments = buildMoments(report);
-  const archetype = buildArchetype(report, tradeCount);
+  // The deck the slides show, so the card's lead and title point only at what a screen showed.
+  const vm = toSlideViewModel(report);
+  const moments = buildMoments(report, shownMoments(vm, report));
+  const archetype = buildArchetype(vm, tradeCount);
   // The card slide shows this figure (view-model: `extras.pnlTotalUsd ?? totals.realizedPnlUsd`), so the image does too.
   const resultUsd = report.extras?.pnlTotalUsd ?? realizedPnlUsd;
 

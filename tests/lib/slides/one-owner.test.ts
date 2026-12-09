@@ -1,3 +1,4 @@
+import { INTRO_TEASERS } from "@/lib/slides/copy";
 import { describe, expect, it } from "vitest";
 import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
 import wallet28Json from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
@@ -57,13 +58,14 @@ describe("D-058: the Intro hero and hook carry no number another screen owns", (
       expect(clash).toEqual([]);
       expect(shown).not.toMatch(/\d+(\.\d+)?x\b/);
     });
-    it(`${name}: a ticker hero is uppercase and a year hero names the wallet in its tag`, () => {
+    it(`${name}: a ticker hero is uppercase; a year hero's tag does not repeat the period and address the setup line shows`, () => {
       const vm = toSlideViewModel(report);
       const intro = find(vm.slides, "intro");
       if (intro === undefined || intro.key !== "intro" || intro.hero === null) return;
       const isYear = /^\d{4}$/.test(intro.hero.text);
       if (isYear) {
-        expect(intro.hero.tag).toBe(`so far · ${intro.data?.shortAddress}`);
+        expect(intro.hero.tag).toBe("on Solana");
+        expect(intro.hero.tag).not.toContain(intro.data?.shortAddress ?? "@@");
       } else {
         expect(intro.hero.text).toBe(intro.hero.text.toUpperCase());
       }
@@ -90,13 +92,16 @@ describe("D-058: the Intro hero and hook carry no number another screen owns", (
     const win = extrasRich.degen.win;
     expect(win).toBeDefined();
     expect(intro.hero?.text).toBe(win?.token.symbol.toUpperCase());
-    expect(intro.data?.teaser).toBe("One token carried your year. You'll see which.");
+    expect(intro.data?.teaser).toBe(`One trade this year went right: ${win?.token.symbol}. Tap to see how right.`);
+    expect(intro.hero?.tag).toBe("your best trade");
   });
   it("a thin wallet leads with the year", () => {
     const stripped = { ...mihao, extras: { ...extrasRich.thin, counterfactuals: [], win: undefined } } as Report;
     const intro = find(toSlideViewModel(stripped).slides, "intro");
     if (intro === undefined || intro.key !== "intro") throw new Error("no intro");
     expect(intro.hero?.text).toBe("2026");
-    expect(intro.data?.teaser).toBe("Your year on Solana, in short.");
+    // One line per deck shape, true by the shape's own rule (copy.ts INTRO_TEASERS), never the old generic line.
+    expect(intro.data?.teaser).toBe(INTRO_TEASERS[toSlideViewModel(stripped).shape]);
+    expect(intro.data?.teaser).not.toBe("Your year on Solana, in short.");
   });
 });

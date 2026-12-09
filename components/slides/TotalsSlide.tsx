@@ -14,6 +14,8 @@ interface TotalsSlideProps {
   readonly pricedTopTokens?: number | null;
   /** Set when the history cap cut the report short. */
   readonly truncatedAt?: string | null;
+  /** The same cut with its reason (view-model `banners.truncatedLine`); preferred over `truncatedAt` when set. */
+  readonly truncatedLine?: string | null;
 }
 
 
@@ -25,11 +27,13 @@ const RECEIPT_STYLE = { "--kit-paper": "var(--receipt-paper)" } as React.CSSProp
 
 /** Missing rows are dropped, never zeroed: no failed count, no row. The top token is the total line; without one the trades count is. */
 function receiptOf(d: Data): { readonly rows: readonly ReceiptRow[]; readonly total: ReceiptRow } {
+  // A year with no swaps lists what we did read, and totals "Swaps 0" (view-model `noSwapReceipt`).
+  if (d.noSwapReceipt !== undefined) return { rows: d.noSwapReceipt.rows, total: d.noSwapReceipt.total };
   const tradesRow: ReceiptRow = { label: "Trades", value: d.tradeCount };
   const rows: ReceiptRow[] = [];
   if (d.topToken !== null) rows.push(tradesRow);
   rows.push({ label: "Tokens", value: d.tokens });
-  rows.push({ label: "Active days", value: d.activeDays });
+  rows.push({ label: "Days traded", value: d.activeDays });
   rows.push({ label: "Volume", value: d.volume });
   rows.push({ label: "Fees", value: d.feesText });
   if (d.failedText !== null) rows.push({ label: "Failed", value: d.failedText });
@@ -37,7 +41,9 @@ function receiptOf(d: Data): { readonly rows: readonly ReceiptRow[]; readonly to
   return { rows, total };
 }
 
-export function TotalsSlide({ view, truncatedAt = null }: TotalsSlideProps): React.JSX.Element {
+export function TotalsSlide({ view, truncatedAt = null, truncatedLine = null }: TotalsSlideProps): React.JSX.Element {
+  const fallbackCut = truncatedAt === null ? null : `Covers January 1 to ${truncatedAt} only.`;
+  const cutLine = truncatedLine ?? fallbackCut;
   const { phase, settled, active } = useBeat();
   const d = view.data;
   const inBeat = settled || phase !== "setup";
@@ -76,7 +82,7 @@ export function TotalsSlide({ view, truncatedAt = null }: TotalsSlideProps): Rea
           </div>
         </div>
       )}
-      {truncatedAt === null ? null : <p className="type-body relative">{`Covers January 1 to ${truncatedAt} only.`}</p>}
+      {cutLine === null ? null : <p className="type-body relative">{cutLine}</p>}
     </div>
   );
 }

@@ -18,10 +18,44 @@ export const INTRO_TITLE = "Your year on Solana";
 export const INTRO_CTA = "Tap to see what it cost.";
 
 /** D-058: the Intro hook tells without a number; What if owns the multiple. The lead sale's ticker sits between `before` and `after`. */
-export const INTRO_HOOK = { before: "One sale this year still stings: ", after: ". Hold that thought." } as const;
+export const INTRO_HOOK = { before: "One sale this year still stings: ", after: "" } as const;
+
+/**
+ * A wallet with no swaps in the window (R3: a staker, dormant wallets). Kind and specific: what we read, said plainly,
+ * and that this story is told in swaps. `{period}` is "2026 so far" or "2026".
+ */
+export const NO_SWAP_COPY = {
+  introActive: "No swaps on this wallet in {period}, but it was not idle. Here is what we can see.",
+  introStill: "Nothing moved on this wallet in {period}. Here is what we can see.",
+  stillTotals: "No transactions on this wallet in {period}: no swaps, no transfers, nothing that moved it.",
+  totalsNote:
+    "Transactions are the ones that changed this wallet's balances or that it paid a fee for. Spam dust and transactions that never touched it are not counted. Staking, lending, NFTs and transfers are in that count, but the rest of this story is told in swaps.",
+  heldSetup: "What this wallet holds now.",
+  solyearSetup: "Meanwhile, SOL.",
+  card: "No card this time: the card is made from swaps, and this wallet made none in {period}. Try another wallet, or come back after your first swap.",
+} as const;
+
+/**
+ * The other two hooks, each paid off later in the same deck: the best trade on Best and toughest, the sale that dodged
+ * a fall on What if. Never a token the deck does not come back to, never a number (D-058). The sentence ends on the
+ * token slab: punctuation right after the slab's shadow read as a gap before the period (R1).
+ */
+export const INTRO_HOOKS = {
+  missed: { ...INTRO_HOOK, cta: INTRO_CTA },
+  win: { before: "One trade this year went right: ", after: "", cta: "Tap to see how right." },
+  dodged: { before: "One sale this year came just in time: ", after: "", cta: "Tap to see what it saved." },
+} as const;
+
+/**
+ * The opener when no trade or sale is big enough to lead with: one line per deck shape, each true by the shape's own
+ * rule (lib/slides/deck-shape.ts pickShape), so it says something about this wallet without a number.
+ */
 export const INTRO_TEASERS = {
-  win: "One token carried your year. You'll see which.",
-  year: "Your year on Solana, in short.",
+  heavy: "A lot of trades this year. Here is what they added up to.",
+  degen: "Your trades this year, each priced on its own day. Here is how it went.",
+  graveyard: "Not every token you bought made it. Let's start at the beginning.",
+  holder: "You bought and mostly held on. Here is how that went.",
+  thin: "A short year on Solana, so every trade counts.",
 } as const;
 
 export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
@@ -75,9 +109,9 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
     headline: "Your rhythm",
     subline: "How your year spread across days.",
     drawer:
-      "Active days are UTC days with at least one swap. A streak is days in a row with a swap, and a break is days in a row without one.",
+      "Days traded are UTC days with at least one swap. Transfers, staking and other activity are not counted here. A streak is days in a row with a swap, and a break is days in a row without one.",
     empty: "Not enough active days to show a rhythm.",
-    source: "Active days from Solana. Days in UTC.",
+    source: "Days with a swap, from Solana. Days in UTC.",
   },
   top5: {
     label: "Top five",
@@ -437,10 +471,12 @@ export const SETUP_LINES = {
 /** Small caption under a hero number: says what the number is. */
 export const HERO_TAGS = {
   introLead: "the sale that still stings",
-  introWin: "carried your year",
-  introYear: "so far",
+  introWin: "your best trade",
+  introDodged: "the sale that came just in time",
+  introYear: "on Solana",
   totalsVolume: "moved in trades",
   totalsTrades: "trades this year",
+  totalsNoSwaps: "transactions, none of them a swap",
   winRealized: "on your best trade",
   winOnPaper: "on paper, still holding",
   loss: "lost on your toughest trade",
@@ -449,7 +485,7 @@ export const HERO_TAGS = {
   whatIfDodged: "it fell after you sold",
   day1: "your first trade of the year",
   busiest: "your busiest day",
-  rhythm: "active days",
+  rhythm: "days you traded",
   top5: "your most-traded token",
   held: "still in your wallet",
   feesFailed: "failed attempts",

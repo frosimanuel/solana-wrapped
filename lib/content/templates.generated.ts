@@ -454,7 +454,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "st-steady",
     "pool": "streaks",
     "when": "totals.activeDays >= 100",
-    "text": "You showed up on {activeDays} different days. That is commitment.",
+    "text": "You traded on {activeDays} different days. That is commitment.",
     "priority": 2,
     "tone": "warm"
   },

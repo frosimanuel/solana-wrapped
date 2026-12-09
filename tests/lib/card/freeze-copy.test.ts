@@ -41,11 +41,11 @@ describe("D-037: the share image leads with the what-if slide's sale", () => {
 });
 
 describe("must-fix 5: the card period matches the slides on a truncated wallet", () => {
-  it("mihao: the payload carries the cut-off and the card says January 1 to November 13", () => {
+  it("mihao: the payload carries the cut-off and the card says Jan 1 to Nov 13 (short, so the footer stays on one line)", () => {
     const payload = buildSharePayload(load(MIHAO), NOW);
     expect(payload.truncatedAt).toBe("2026-11-13");
     const m = buildCardModel(payload);
-    expect(m.period).toBe("January 1 to November 13");
+    expect(m.period).toBe("Jan 1 to Nov 13");
   });
   it("a complete report keeps 2026 so far", () => {
     const payload = buildSharePayload(load("FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND"), NOW);

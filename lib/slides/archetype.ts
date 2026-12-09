@@ -3,7 +3,7 @@
  * The first matching rule wins. `why` is the one line Method shows, built from the numbers that triggered the rule.
  * "Night Owl" does not exist on purpose: the busiest hour is UTC only.
  */
-import { formatCount, formatDuration, formatMultiple, withArticle } from "@/lib/content/format";
+import { formatCount, formatDuration, formatMultiple } from "@/lib/content/format";
 import { displayTicker } from "@/lib/content/ticker-guard";
 
 export type ArchetypeId = "got-away" | "sniper" | "escape-artist" | "gravedigger" | "grinder" | "token-tourist" | "quiet-one";
@@ -43,6 +43,11 @@ export interface ArchetypeInput {
    * hold escaped nothing, so it never makes an Escape Artist. Absent: no balance snapshot.
    */
   readonly heldMints?: readonly string[];
+  /**
+   * The one token of a one-token year (the receipt's "Only token" row), so The Quiet One can name it. Absent when the
+   * year had more than one token or the receipt shows none.
+   */
+  readonly onlyToken?: { readonly symbol: string };
 }
 
 /** A holding under this many dollars is dust: it does not count as still holding the token. */
@@ -83,11 +88,12 @@ function gotAway(input: ArchetypeInput): Archetype | null {
     .sort((a, b) => (b.missedUsd ?? 0) - (a.missedUsd ?? 0));
   const best = hits[0];
   if (best === undefined || best.multiple === undefined) return null;
-  const rise = withArticle(formatMultiple(best.multiple));
-  let when = `before ${rise}`;
+  // The What if hero's words for the same sale (lib/slides/view-model.ts missedWhen): "5 days before it went 12x".
+  const went = `it went ${formatMultiple(best.multiple)}`;
+  let when = `before ${went}`;
   if (best.daysBetween !== undefined) {
     const span = plainDays(best.daysBetween);
-    when = span === "less than a day" ? `the same day as ${rise}` : `${span} before ${rise}`;
+    when = span === "less than a day" ? `the same day ${went}` : `${span} before ${went}`;
   }
   return make("got-away", `Why: you sold ${displayTicker(best.token.symbol)} ${when}.`);
 }
@@ -128,7 +134,7 @@ function grinder(input: ArchetypeInput): Archetype | null {
   const perDay = tradeCount / activeDays;
   if (perDay < GRINDER_MIN_TRADES_PER_DAY) return null;
   // Floor, so the line never says more than the data holds.
-  return make("grinder", `Why: ${formatCount(tradeCount)} trades over ${formatCount(activeDays)} active days, at least ${Math.floor(perDay)} a day.`);
+  return make("grinder", `Why: ${formatCount(tradeCount)} trades over ${formatCount(activeDays)} days of trading, at least ${Math.floor(perDay)} a day.`);
 }
 
 function tourist(input: ArchetypeInput): Archetype | null {
@@ -146,6 +152,24 @@ export function heldMintsOf(extras: { readonly holdings?: { readonly top: readon
   return top.flatMap((t) => (t.token.mint !== undefined && t.valueUsd >= HELD_MIN_USD ? [t.token.mint] : []));
 }
 
+/**
+ * The Quiet One still points at a fact the receipt shows: the only token of a one-token year, else the trades and the
+ * days. Only with neither does it fall back to the plain line.
+ */
+function quietOne(input: ArchetypeInput): Archetype {
+  const { tradeCount, activeDays, tokenCount, onlyToken } = input;
+  const isOneToken = tokenCount === 1 && onlyToken !== undefined && tradeCount > 0;
+  if (isOneToken && tradeCount === 1) return make("quiet-one", `Why: your one trade was ${displayTicker(onlyToken.symbol)}.`);
+  if (isOneToken) return make("quiet-one", `Why: all ${formatCount(tradeCount)} of your trades were ${displayTicker(onlyToken.symbol)}.`);
+  const hasDays = activeDays !== null && activeDays > 0 && tradeCount > 0;
+  if (hasDays) {
+    const trades = `${formatCount(tradeCount)} ${tradeCount === 1 ? "trade" : "trades"}`;
+    const days = `${formatCount(activeDays)} ${activeDays === 1 ? "day" : "days"}`;
+    return make("quiet-one", `Why: ${trades} on ${days}, and none of the louder patterns fit.`);
+  }
+  return make("quiet-one", "Why: no other pattern fit this year, so you get the quiet one.");
+}
+
 /** The first matching rule in D-049's order, else The Quiet One. */
 export function pickArchetype(input: ArchetypeInput): Archetype {
   const rules = [gotAway, sniper, escapeArtist, gravedigger, grinder, tourist];
@@ -153,5 +177,5 @@ export function pickArchetype(input: ArchetypeInput): Archetype {
     const match = rule(input);
     if (match !== null) return match;
   }
-  return make("quiet-one", "Why: no other pattern fit this year, so you get the quiet one.");
+  return quietOne(input);
 }

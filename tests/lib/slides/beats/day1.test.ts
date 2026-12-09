@@ -15,7 +15,7 @@ describe("buildDay1", () => {
     const beat = buildDay1(extras);
     expect(beat).not.toBeNull();
     expect(beat?.hero).toBe("OCT 2");
-    expect(beat?.setup).toBe("It started on...");
+    expect(beat?.setup).toBe("Your first trade came on...");
     expect(beat?.sentence).toBe("Your first trade of the year was ART. 1 day later you were still going.");
     expect(beat?.window).toBeNull();
   });

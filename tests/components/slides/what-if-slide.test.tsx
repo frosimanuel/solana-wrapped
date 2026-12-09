@@ -41,7 +41,7 @@ describe("WhatIfSlide hero rule (invariant 2: one hero element)", () => {
     const view = whatIfView(true);
     const { container } = render(<WhatIfSlide view={view} />);
     const labels = Array.from(container.querySelectorAll("dt")).map((dt) => dt.textContent);
-    expect(labels.slice(-3)).toEqual(["Your result", "Held SOL, each buy until its sale", "Difference"]);
+    expect(labels.slice(-3)).toEqual(["Your result", "If you had kept the SOL instead", "Difference"]);
     expect(container.querySelector(".bg-accent")).toBeNull();
     expect(container.textContent).not.toContain("SOL since you started");
     expect(container.textContent).not.toContain("SOL went from");

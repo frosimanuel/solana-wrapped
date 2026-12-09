@@ -26,7 +26,7 @@ describe("buildTop5", () => {
     expect(beat?.rows).toHaveLength(5);
     expect(beat?.hero).toBe("MIHAO");
     expect(beat?.sentence).toBe("Number one: MIHAO, 120 trades.");
-    expect(beat?.setup).toBe("Your five most-traded tokens, from the bottom.");
+    expect(beat?.setup).toBe("The tokens you traded most often.");
     expect(beat?.countdown.map((r) => r.rank)).toEqual([5, 4, 3, 2, 1]);
     expect(beat?.pricedNote).toContain("of the tokens we priced");
     expect(beat?.pricedNote).toContain("60");

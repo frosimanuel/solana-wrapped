@@ -67,9 +67,9 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
     expect(whatIf?.items[0]?.soldOn).toBe("November 10");
     expect(whatIf?.items[0]?.rise).toBe("12x");
     expect(whatIf?.items[0]?.leftOnTable).toBe("$9,672");
-    expect(whatIf?.hero).toBe("The part you sold on November 10 was 5 days before a 12x.");
-    expect(slide(vm, "intro").data?.teaser).toBe("One sale this year still stings: MIHAO. Hold that thought. Tap to see what it cost.");
-    expect(slide(vm, "card").data?.moment).toBe("You sold part of MIHAO 5 days before a 12x. That left $9,672 behind.");
+    expect(whatIf?.hero).toBe("You sold part of MIHAO on November 10, 5 days before it went 12x.");
+    expect(slide(vm, "intro").data?.teaser).toBe("One sale this year still stings: MIHAO. Tap to see what it cost.");
+    expect(slide(vm, "card").data?.moment).toBe("You sold part of MIHAO 5 days before it went 12x. That left $9,672 behind.");
   });
   it("a wallet with no missed sale keeps the D-027 order (teaser and best moment)", () => {
     for (const report of [fkey, wallet28]) {
@@ -91,8 +91,8 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
       },
     } as Report;
     const vm = toSlideViewModel(one);
-    expect(slide(vm, "intro").data?.teaser).toBe("One sale this year still stings: WIF. Hold that thought. Tap to see what it cost.");
-    expect(slide(vm, "card").data?.moment).toBe("You sold WIF 5 days before a 12x. That left $9,671 behind.");
+    expect(slide(vm, "intro").data?.teaser).toBe("One sale this year still stings: WIF. Tap to see what it cost.");
+    expect(slide(vm, "card").data?.moment).toBe("You sold WIF 5 days before it went 12x. That left $9,671 behind.");
     expect(slide(vm, "what-if").data?.hero).toBe("You sold WIF 5 days before it went 12x.");
   });
   it("a missed sale under 2x is not a hero", () => {
@@ -121,9 +121,9 @@ describe("must-fix 8: the method drawer credits CoinGecko wherever dollars are s
 });
 
 describe("must-fix 9: held SOL says what the code computes", () => {
-  it("the row label says each buy until its sale", () => {
+  it("the row label says it plainly: the SOL you would have kept (the method, each buy until its sale, is in the drawer)", () => {
     const sol = slide(toSlideViewModel(fkey), "what-if").data?.sol;
-    expect(sol?.holdLabel).toBe("Held SOL, each buy until its sale");
+    expect(sol?.holdLabel).toBe("If you had kept the SOL instead");
   });
   it("the what-if drawer does not say from the buy day", () => {
     expect(SLIDE_COPY["what-if"].drawer).not.toMatch(/from the buy day/);

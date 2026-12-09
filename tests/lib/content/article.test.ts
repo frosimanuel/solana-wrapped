@@ -37,20 +37,20 @@ describe("templates that print a multiple after an article", () => {
     ...(daysBetween === undefined ? {} : { daysBetween }),
   });
 
-  it("the got-away persona line says an 11x, an 18x, an 80x", () => {
-    for (const [multiple, text] of [[11, "an 11x"], [18, "an 18x"], [80, "an 80x"], [12, "a 12x"]] as const) {
+  it("the got-away persona line names the multiple without an article (\"it went 11x\"), so a/an can not go wrong", () => {
+    for (const multiple of [11, 18, 80, 12] as const) {
+      const text = `it went ${multiple}x`;
       expect(pickArchetype({ ...base, counterfactuals: [missed(multiple, undefined)] }).why).toBe(`Why: you sold WIF before ${text}.`);
       expect(pickArchetype({ ...base, counterfactuals: [missed(multiple, 4)] }).why).toBe(`Why: you sold WIF 4 days before ${text}.`);
-      expect(pickArchetype({ ...base, counterfactuals: [missed(multiple, 0)] }).why).toBe(`Why: you sold WIF the same day as ${text}.`);
+      expect(pickArchetype({ ...base, counterfactuals: [missed(multiple, 0)] }).why).toBe(`Why: you sold WIF the same day ${text}.`);
     }
   });
 
-  it("the What if timing clause does the same", () => {
+  it("the What if timing clause does the same (the same words as the persona line)", () => {
     const item = (rise: string, daysBefore: string | null): Parameters<typeof missedWhen>[0] => ({ rise, daysBefore }) as Parameters<typeof missedWhen>[0];
-    expect(missedWhen(item("8x", null))).toBe("before an 8x");
-    expect(missedWhen(item("11x", "5 days"))).toBe("5 days before an 11x");
-    expect(missedWhen(item("18x", "less than a day"))).toBe("the same day as an 18x");
-    expect(missedWhen(item("80x", null))).toBe("before an 80x");
-    expect(missedWhen(item("12x", null))).toBe("before a 12x");
+    expect(missedWhen(item("8x", null))).toBe("before it went 8x");
+    expect(missedWhen(item("11x", "5 days"))).toBe("5 days before it went 11x");
+    expect(missedWhen(item("18x", "less than a day"))).toBe("the same day it went 18x");
+    expect(missedWhen(item("80x", null))).toBe("before it went 80x");
   });
 });

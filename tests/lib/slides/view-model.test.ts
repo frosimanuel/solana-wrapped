@@ -123,11 +123,14 @@ describe("toSlideViewModel (FKey wallet)", () => {
     expect(late.period).toBe("2026");
   });
 
-  it("intro teaser (D-058): no counts, the year leads when there is no sale or win to name", () => {
+  it("intro (D-058, narrative lane): no counts; FKey has no missed sale or big win, so it opens on the sale What if pays off", () => {
     const intro = vm.slides.find((s) => s.key === "intro");
     if (!intro || intro.key !== "intro" || intro.data === null) throw new Error("intro empty");
-    expect(intro.data.teaser).toBe("Your year on Solana, in short.");
-    expect(intro.hero?.text).toBe("2026");
+    expect(intro.data.teaser).toBe("One sale this year came just in time: ÜBERCAT. Tap to see what it saved.");
+    expect(intro.hero?.text).toBe("ÜBERCAT");
+    expect(intro.hero?.tag).toBe("the sale that came just in time");
+    const whatIf = vm.slides.find((s) => s.key === "what-if");
+    expect(whatIf?.key === "what-if" ? whatIf.data?.items[0]?.token.symbol : null).toBe("ÜBERCAT");
   });
 
   it("totals hero says the whole year happened in 4 days (24 trades, 4 active days)", () => {
@@ -177,7 +180,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
       hero: "Holding SOL instead would have beaten you by $355.14.",
       rangeLabel: "SOL since you started",
       yoursLabel: "Your result",
-      holdLabel: "Held SOL, each buy until its sale",
+      holdLabel: "If you had kept the SOL instead",
       solRange: "$118 to $69",
       solChange: "-42%",
       yours: "-$354.86",
@@ -235,7 +238,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
   it("what-if SOL hero never leans on the SOL move, which covers a longer window than the comparison", () => {
     const sol = whatIfData(vm).sol;
     expect(sol?.hero).not.toMatch(/fell|rose|%/);
-        expect(sol?.holdLabel).toContain("until its sale");
+        expect(sol?.holdLabel).toBe("If you had kept the SOL instead");
   });
 
   it("percentile rows say 'Ahead of N%' unless the rank is a real compliment", () => {
@@ -447,9 +450,11 @@ describe("toSlideViewModel (missing data)", () => {
     expect(g.sameDayLine).toBeNull();
   });
 
-  it("zero-activity wallets get intro, totals and card only", () => {
+  it("a zero-swap report with no coverage and no extras (stored before) keeps intro, totals and card only", () => {
     const zero: Report = {
       ...fkey,
+      extras: undefined,
+      coverage: undefined,
       sections: [{ kind: "totals", provenance: { source: "helius", endpoint: "getTransactionsForAddress" }, tradeCount: 0, realizedPnlUsd: 0 }],
     };
     const vm = toSlideViewModel(zero, undefined);
@@ -460,7 +465,13 @@ describe("toSlideViewModel (missing data)", () => {
 
   it("surfaces coverage flags as banners", () => {
     const vm = toSlideViewModel(fkey, { ...fkey.extras!, coverage: { sharingOff: true, pricedTopTokens: 40, truncatedAt: "2026-09-01" } });
-    expect(vm.banners).toEqual({ sharingOff: true, pricedTopTokens: 40, truncatedAt: "September 1" });
+    expect(vm.banners).toEqual({
+      sharingOff: true,
+      pricedTopTokens: 40,
+      truncatedAt: "September 1",
+      // The reason comes with the cut: the report's own transaction count (coverage.transactions).
+      truncatedLine: "Covers January 1 to September 1: we stop reading a wallet at 72 transactions.",
+    });
   });
 });
 

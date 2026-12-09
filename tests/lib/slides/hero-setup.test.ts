@@ -1,3 +1,4 @@
+import { clipSolYear } from "@/lib/report/consistency";
 import { describe, expect, it } from "vitest";
 import wallet28Json from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
@@ -78,7 +79,8 @@ describe("hero, per slide, on the three baked wallets", () => {
   });
   it("FKey (thin)", () => {
     const m = vm(fkeyJson);
-    expect(slide(m, "intro").hero).toMatchObject({ text: "2026", tag: expect.stringMatching(/^so far \u00b7 FKey/) }); // thin: the year, number-free
+    // No missed sale and no big win: the sale What if pays off leads, number-free (narrative lane).
+    expect(slide(m, "intro").hero).toMatchObject({ text: "ÜBERCAT", tag: "the sale that came just in time" });
     // volume $915 is under $1,000: the hero is the trade count
     expect(slide(m, "totals").hero).toMatchObject({ text: "$1,199" });
     expect(slide(m, "trades").hero).toMatchObject({ text: "-$59" });
@@ -101,7 +103,7 @@ describe("thin variants", () => {
     expect(slide(vm(fkeyJson), "totals").thin).toBe(false);
     expect(slide(vm(wallet28Json), "totals").thin).toBe(false);
     expect(slide(vm(mihaoJson), "intro").thin).toBe(false);
-    expect(slide(vm(fkeyJson), "intro").thin).toBe(true);
+    expect(slide(vm(fkeyJson), "intro").thin).toBe(false);
   });
   it("totals is thin when volume is under the volume hero (derived: FKey with volumeUsd 999)", () => {
     const low = vm(fkeyJson, (r) => withExtras(r, (e) => { e.totals.volumeUsd = 999; }));
@@ -175,8 +177,10 @@ describe("no hero shows a number the report does not hold", () => {
         if (e.holdings) held.push(e.holdings.totalValueUsd);
         for (const t of e.topTokens ?? []) held.push(t.swaps);
         if (e.holds) held.push(e.holds.longest.days);
-        if (e.solYear) {
-          const y = e.solYear;
+        // SOL's year as the slides read it: from January 1 (consistency rule 3, a real close the report carries).
+        const clipped = e.solYear === undefined ? undefined : clipSolYear(e.solYear);
+        if (clipped) {
+          const y = clipped;
           held.push(Math.round((Math.abs(y.last.usd - y.first.usd) / y.first.usd) * 100), y.high.usd, Math.abs(y.worstDay.pct));
         }
         for (const d of e.graveyardDetails) held.push(d.livedDays);
@@ -209,7 +213,7 @@ describe("archetype on the card, from the baked wallets", () => {
   });
   it("5Fz is The One That Got Away (mihao, 5 days before a 12x)", () => {
     const a = slide(vm(mihaoJson), "card").data?.archetype;
-    expect(a).toEqual({ id: "got-away", title: "The One That Got Away", why: "Why: you sold MIHAO 5 days before a 12x." });
+    expect(a).toEqual({ id: "got-away", title: "The One That Got Away", why: "Why: you sold MIHAO 5 days before it went 12x." });
   });
   it("FKey is The Token Tourist (10 different tokens in 24 trades)", () => {
     const a = slide(vm(fkeyJson), "card").data?.archetype;

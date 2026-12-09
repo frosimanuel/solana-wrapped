@@ -24,7 +24,7 @@ describe("buildRhythm", () => {
     });
     const beat = buildRhythm(extras);
     expect(beat?.hero).toBe("6");
-    expect(beat?.sentence).toBe("6 active days. Your busiest was December 1: 11 trades, about $641 moved, at its peak around 22:00 UTC.");
+    expect(beat?.sentence).toBe("You traded on 6 days. Your busiest was December 1: 11 trades, about $641 moved, at its peak around 22:00 UTC.");
     expect(beat?.dots).toHaveLength(6);
     expect(beat?.dots[5]).toEqual({ date: "2026-12-01", swaps: 11 });
   });

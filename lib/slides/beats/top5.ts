@@ -42,7 +42,7 @@ export function buildTop5(extras: ReportExtras | undefined): Top5Beat | null {
   const priced = extras.coverage.pricedTopTokens;
   const pricedNote = priced === undefined ? null : `Trade counts cover every token; dollar volume is of the tokens we priced (the top ${priced}).`;
   return {
-    setup: "Your five most-traded tokens, from the bottom.",
+    setup: "The tokens you traded most often.",
     hero: first.label,
     sentence,
     rows,

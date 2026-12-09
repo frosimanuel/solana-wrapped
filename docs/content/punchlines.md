@@ -155,7 +155,7 @@ Times use UTC, the world clock, so "night" may be a different hour where you liv
 | st-night | 40%+ of trades between 00:00 and 05:00 UTC | `streaks.nightShare >= 0.4` | {nightPct}% of your trades landed between midnight and 5 am UTC. Night owl energy. | 2 | roast |
 | st-few-days | all trading in 5 days or fewer | `totals.activeDays <= 5 && totals.swaps >= 5` | All your trading fit into {activeDays} days. Short bursts, big energy. | 2 | warm |
 | st-comeback | a quiet gap of 60+ days, then back | `streaks.longestGapDays >= 60 && streaks.returnedAfterGap` | You went quiet for {gapDays}, then came back. We respect a comeback. | 2 | warm |
-| st-steady | traded on 100+ different days | `totals.activeDays >= 100` | You showed up on {activeDays} different days. That is commitment. | 2 | warm |
+| st-steady | traded on 100+ different days | `totals.activeDays >= 100` | You traded on {activeDays} different days. That is commitment. | 2 | warm |
 
 ### airdrops
 

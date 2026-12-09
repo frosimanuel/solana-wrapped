@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import wallet28Json from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
 import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
+import hfzgJson from "@/fixtures/report/HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS.json";
 import { IntroSlide } from "@/components/slides/IntroSlide";
 import { SettleProvider } from "@/components/stage/SettleProvider";
 import { fitChars } from "@/components/slides/WrappedHero";
@@ -21,7 +22,8 @@ function intro(json: unknown): IntroView {
   return slide as IntroView;
 }
 const mihao = intro(mihaoJson);
-const thinViews = [wallet28Json, fkeyJson].map(intro).filter((v) => v.thin);
+// HfzG (one token, still held) has no sale or trade to open on, so its intro is the year: the thin variant.
+const thinViews = [wallet28Json, fkeyJson, hfzgJson].map(intro).filter((v) => v.thin);
 
 beforeEach(() => {
   vi.useFakeTimers();

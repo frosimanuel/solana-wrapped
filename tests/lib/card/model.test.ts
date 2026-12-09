@@ -287,7 +287,7 @@ describe("moment picker, each branch", () => {
 });
 
 describe("buildSharePayload moments", () => {
-  it("picks the biggest priced missed sale, the biggest saving, a realized win and the SOL story", () => {
+  it("picks the biggest priced missed sale, a realized win and the SOL story; a dodged sale What if does not show is left out", () => {
     const report = reportSchema.parse({
       ...JSON.parse(readFileSync("fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json", "utf8")),
       extras: {
@@ -303,7 +303,8 @@ describe("buildSharePayload moments", () => {
     });
     const m = buildSharePayload(report, 1).moments;
     expect(m?.missed).toEqual({ symbol: "B", multiple: 4.1, soldAt: "2026-03-02", missedUsd: 30 });
-    expect(m?.dodged).toEqual({ symbol: "E", soldAt: "2026-04-02", savedUsd: 90, died: true, diedAt: "2026-04-10" });
+    // What if leads with the missed sales, so the dodged ones are on no screen: the card may not lead with them (R3).
+    expect(m?.dodged).toBeUndefined();
     expect(m?.win?.symbol).toBe("TARD");
     expect(m?.sol?.holdSolResultUsd).toBeLessThan(0);
   });

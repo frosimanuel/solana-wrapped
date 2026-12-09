@@ -31,7 +31,7 @@ function renderSlide(view: SlideView, sharingOff: boolean, banners: Banners, car
     case "intro":
       return <IntroSlide view={view} />;
     case "totals":
-      return <TotalsSlide view={view} pricedTopTokens={banners.pricedTopTokens} truncatedAt={banners.truncatedAt} />;
+      return <TotalsSlide view={view} pricedTopTokens={banners.pricedTopTokens} truncatedAt={banners.truncatedAt} truncatedLine={banners.truncatedLine} />;
     case "trades":
       return <TradesSlide view={view} />;
     case "graveyard":

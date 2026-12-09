@@ -30,7 +30,7 @@ export function buildDay1(extras: ReportExtras | undefined): Day1Beat | null {
     if (gap > 0) sentence += ` ${plural(gap, "day", "days")} later you were still going.`;
   }
   return {
-    setup: "It started on...",
+    setup: "Your first trade came on...",
     hero: shortDay(first.date).toUpperCase(),
     sentence,
     date: first.date,

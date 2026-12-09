@@ -1,13 +1,13 @@
 import type { SharePayload, ShareMoments } from "@/lib/api/share-card";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures } from "@/lib/content/sol-figures";
-import { formatDate, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
+import { formatDate, formatDateShort, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 import { displayTicker } from "@/lib/content/ticker-guard";
 
 export type LineTone = "gain" | "loss" | "neutral";
 
 /** Which moment the card leads with, in picker order (see pickLead). */
-export type CardMoment = "missed" | "dodged" | "win" | "graveyard" | "sol" | "percentile" | "swaps" | "empty" | "generic";
+export type CardMoment = "missed" | "dodged" | "win" | "graveyard" | "held" | "sol" | "percentile" | "swaps" | "empty" | "generic";
 
 export interface CardLine {
   readonly text: string;
@@ -105,9 +105,10 @@ function yearLabel(generatedAt: string): string {
   return isYearOver ? `${PERIOD_YEAR}` : `${PERIOD_YEAR} so far`;
 }
 
+/** Short month names, so the card's footer ("5FZf…ftiJ · JAN 1 TO NOV 13") stays on one line at 375 (R1: an orphan "13"). */
 function periodLabel(payload: SharePayload): string {
-  const cutoff = payload.truncatedAt === undefined ? null : dateOrNull(payload.truncatedAt);
-  if (cutoff !== null) return `January 1 to ${cutoff}`;
+  const isCut = payload.truncatedAt !== undefined && !Number.isNaN(Date.parse(payload.truncatedAt));
+  if (isCut && payload.truncatedAt !== undefined) return `Jan 1 to ${formatDateShort(payload.truncatedAt, PERIOD_YEAR)}`;
   return yearLabel(payload.generatedAt);
 }
 
@@ -300,6 +301,14 @@ function graveyardLead(count: number): Lead | null {
   return { moment: "graveyard", headline: compactCount(count), label: `dead tokens in your wallet's year` };
 }
 
+/** What the wallet kept: the top row of "Still in your wallet", the same figure that screen shows. */
+function heldLead(h: ShareMoments["held"], hideAmounts: boolean): Lead | null {
+  if (h === undefined || !Number.isFinite(h.valueUsd) || h.valueUsd < 1) return null;
+  const who = symbolOr(h.symbol, "your top token");
+  if (hideAmounts) return { moment: "held", headline: "Still holding", label: who };
+  return { moment: "held", headline: formatMoney(h.valueUsd), label: `of ${who} still in your wallet` };
+}
+
 function solLead(sol: ShareMoments["sol"], hideAmounts: boolean): Lead | null {
   if (sol === undefined || !Number.isFinite(sol.yourResultUsd) || !Number.isFinite(sol.holdSolResultUsd)) return null;
   // Same rounding as the slide rows: the card shows the figure the slide shows, and the tie rule is the slide's.
@@ -327,7 +336,7 @@ function percentileLead(payload: SharePayload, method: string | null): Lead | nu
 
 /**
  * The card leads with the single strongest moment, in this order (docs/design/card.md): a missed sale at 2x or more,
- * a dodged one, the best win at 2x or more, three or more dead tokens, the SOL comparison, and only then the
+ * a dodged one, the best win at 2x or more, three or more dead tokens, the token still held, the SOL comparison, and only then the
  * percentile, and only when its sample is real (`percentileMethod` is not "placeholder") and the wallet is in the top
  * half. Never a weak rank, never a loss figure.
  */
@@ -338,6 +347,7 @@ function pickLead(payload: SharePayload, method: string | null, hideAmounts: boo
     dodgedLead(moments?.dodged, moments?.sol, hideAmounts) ??
     winLead(moments?.win, hideAmounts) ??
     graveyardLead(graveCount) ??
+    heldLead(moments?.held, hideAmounts) ??
     solLead(moments?.sol, hideAmounts) ??
     percentileLead(payload, method)
   );
@@ -427,4 +437,13 @@ export function buildCardModel(payload: SharePayload, options: CardModelOptions 
     attribution: ATTRIBUTION_TEXT,
     alt: altText(handle, headline, label),
   };
+}
+
+/**
+ * The link preview's one line. A missed sale's label already names the multiple the headline holds ("MIHAO rose 12x
+ * after you sold it"), so it is said once (R1: "12x MIHAO ... rose 12x").
+ */
+export function shareDescription(model: Pick<CardModel, "moment" | "headline" | "label">): string {
+  const text = model.moment === "missed" ? model.label : `${model.headline} ${model.label}`;
+  return text.trim();
 }

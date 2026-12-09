@@ -58,7 +58,7 @@ describe("TotalsSlide v3 (direction section 8, screen 2)", () => {
   it("draws the receipt on the receipt paper variable with the six rows in order, top token as the total", () => {
     const v = baseView();
     const { container } = mount(v, true);
-    expect(labels(container).slice(0, 5)).toEqual(["Trades", "Tokens", "Active days", "Volume", "Fees"]);
+    expect(labels(container).slice(0, 5)).toEqual(["Trades", "Tokens", "Days traded", "Volume", "Fees"]);
     const receipt = container.querySelector<HTMLElement>(".kit-receipt");
     expect(receipt?.style.getPropertyValue("--kit-paper")).toBe("var(--receipt-paper)");
     expect(container.querySelector(".kit-receipt-total")?.textContent).toContain(v.data?.topToken?.symbol ?? "never");

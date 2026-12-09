@@ -29,11 +29,12 @@ describe("buildPersona", () => {
   it("is never skipped: the Quiet One is the honest fallback", () => {
     const beat = buildPersona(QUIET_INPUT);
     expect(beat.id).toBe("quiet-one");
-    expect(beat.why).toContain("no other pattern fit");
+    // Still a fact the receipt shows: the trades and the days (narrative lane, Dec 9).
+    expect(beat.why).toBe("Why: 4 trades on 2 days, and none of the louder patterns fit.");
   });
 
   it("builds a pattern from real numbers (a Grinder shows trades over active days)", () => {
-    expect(buildPersona(GRINDER_INPUT).why).toBe("Why: 640 trades over 12 active days, at least 53 a day.");
+    expect(buildPersona(GRINDER_INPUT).why).toBe("Why: 640 trades over 12 days of trading, at least 53 a day.");
   });
 
   it("says nothing about other wallets", () => {

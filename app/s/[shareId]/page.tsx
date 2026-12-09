@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Attribution } from "@/components/landing/Attribution";
 import { Button } from "@/components/ui/button";
 import { loadSharePayload } from "@/lib/card/load";
-import { buildCardModel, type CardModel } from "@/lib/card/model";
+import { buildCardModel, shareDescription, type CardModel } from "@/lib/card/model";
 import { retentionCopy } from "@/lib/card/retention";
 import { ShareTurn } from "@/components/slides/ShareTurn";
 import { BEATS, EASE } from "@/lib/motion/beats";
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
   const model = buildCardModel(payload);
   const title = titleFor(model);
-  const description = `${model.headline} ${model.label}`.trim();
+  const description = shareDescription(model);
   return {
     title,
     description,
