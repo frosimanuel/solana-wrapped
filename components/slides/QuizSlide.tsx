@@ -84,18 +84,33 @@ export function QuizSlide({ view }: { readonly view: View }): React.JSX.Element 
           );
         })}
       </div>
-      <div aria-live="polite" className="flex flex-col gap-3">
-        {revealed ? (
-          <div data-part="answer" className="flex flex-col gap-2" style={landStyle(true, settled || picked !== null, 0)}>
+      {/* The screen is centered, so an answer that appeared out of nothing pushed the question and the options up by
+          40 to 60 px (jitter lane). An invisible copy of the answer and the longer verdict holds that space from the first
+          frame; the live answer lands in the same grid cell, so the reveal moves nothing. */}
+      <div className="grid">
+        <div aria-hidden="true" data-part="answer-space" className="invisible flex flex-col gap-3 [grid-area:1/1]">
+          <div className="flex flex-col gap-2">
             <p className="type-tag">The answer</p>
             <p className="type-display-word quiz-answer">{d.answer}</p>
           </div>
-        ) : null}
-        {verdict === null ? null : (
-          <p data-result={verdict} className="type-sentence">
-            {verdict === "right" ? d.rightLine : d.wrongLine}
-          </p>
-        )}
+          <div className="grid">
+            <p className="type-sentence [grid-area:1/1]">{d.rightLine}</p>
+            <p className="type-sentence [grid-area:1/1]">{d.wrongLine}</p>
+          </div>
+        </div>
+        <div aria-live="polite" className="flex flex-col gap-3 [grid-area:1/1]">
+          {revealed ? (
+            <div data-part="answer" className="flex flex-col gap-2" style={landStyle(true, settled || picked !== null, 0)}>
+              <p className="type-tag">The answer</p>
+              <p className="type-display-word quiz-answer">{d.answer}</p>
+            </div>
+          ) : null}
+          {verdict === null ? null : (
+            <p data-result={verdict} className="type-sentence">
+              {verdict === "right" ? d.rightLine : d.wrongLine}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

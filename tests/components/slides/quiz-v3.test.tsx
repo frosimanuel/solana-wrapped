@@ -176,6 +176,39 @@ describe("reduced motion", () => {
   });
 });
 
+// Jitter lane (2026-12-09): the screen is centered (justify-center-safe), so inserting the answer under the options moved
+// the question and the options up by 43 to 56 px at 375x812 the instant the answer appeared. The space the answer and the
+// longer verdict take is now held from the first frame by an invisible copy, so the reveal moves nothing.
+describe("the reveal does not move the screen", () => {
+  function space(c: HTMLElement): HTMLElement | null {
+    return c.querySelector<HTMLElement>("[data-part='answer-space']");
+  }
+
+  it("holds the answer's space before the reveal, hidden from sight and from screen readers", () => {
+    const c = mount();
+    const held = space(c);
+    expect(held).not.toBeNull();
+    expect(held!.getAttribute("aria-hidden")).toBe("true");
+    expect(held!.className).toContain("invisible");
+    expect(held!.textContent).toContain(data.answer);
+    expect(held!.textContent).toContain(data.rightLine);
+    expect(held!.textContent).toContain(data.wrongLine);
+    expect(held!.closest("[aria-live]")).toBeNull();
+  });
+
+  it("the held space and the live answer share one grid cell, before and after a pick", () => {
+    const c = mount();
+    const before = space(c)!;
+    fireEvent.click(options(c)[0]!);
+    const after = space(c)!;
+    expect(after).toBe(before);
+    const live = c.querySelector<HTMLElement>("[aria-live='polite']")!;
+    expect(live.parentElement).toBe(after.parentElement);
+    expect(after.parentElement!.className).toContain("grid");
+    for (const cell of [after, live]) expect(cell.className).toContain("[grid-area:1/1]");
+  });
+});
+
 describe("house rules", () => {
   it("draws no SVG (D-054) and uses no green or teal", () => {
     const c = mount(VIEW, { settled: true });
