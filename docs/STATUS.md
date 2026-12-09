@@ -18,6 +18,17 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
   R1-11 percentile (sample 59 < 100 minimum, the honesty rule; top-up is in WAITING-ON-CUBE); R1-10 small wallet's one
   trade, R1-14 desktop column, R1-15 landing, R1-16/17/18 (next rounds). Gate: typecheck 0; vitest 4,609 tests, 5 failed
   (only `frames.test.ts`, ImageMagick 7 missing); lint 0 errors (4 warnings); build 0.
+- **Round 2** (critic: 5FZf, 3h65, 4DaB both sizes, DNfu at 375; 18 findings). Fixed and live at 1d1a91a (D-080; Vercel
+  success, `smoke:prod` 10/10, honesty 0 failed): "at least 37 a day" from an average (false) → "about 38 a day on
+  average"; 4DaB's "Your result -$1,119" was right but unexplained → split into sold (-$221) and still held (-$898);
+  "toughest sale" on a cover whose token was the best trade → "the one you let go too early"; more repeats cut (ticker,
+  DOA folded into graveyard, persona callbacks); one-token and tiny-loss wallets; full-width card with figure + label;
+  share link field with Copy, one share id per report, Download = portrait poster; Trades keeps its header; cut
+  disclosure moved up; short-window rhythm row; graveyard 2x2 and kept title; crossfade instead of a black flood;
+  "Tap to continue" on phones. Checked under `next start` on 5FZf and 28K7 at 375x667.
+  Left alone: R2-10 (clips at 375: hidden bands now collapse; no forced minimum), R2-13 token logos (long-tail tokens
+  mostly have none), R2-16 desktop scale (next round). Gate: typecheck 0; vitest 4,684 tests, 5 failed (only
+  `frames.test.ts`); lint 0 errors (4 warnings); build 0.
 
 **Dec 9, ~19:35 UTC (clock-checked): sixth lead, waves S1 (03154fa), S2 (e2dfd51) and S3 live (D-078): 18 motion clips
 now ship (intro plus 17), through one clip band; Jupiter Perps named by transaction count; RALPH's 61x checked (correct).
