@@ -23,6 +23,9 @@ const SWAP_PROGRAMS: readonly (readonly [string, string])[] = [
   ["LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo", "meteora_dlmm"],
   ["CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C", "raydium_cp"],
   ["cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG", "meteora_damm_v2"],
+  // Liquid staking (R4b): SOL to mSOL, JitoSOL and other LSTs and back is a priced token exchange, not native staking.
+  ["MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD", "marinade"],
+  ["SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy", "spl_stake_pool"],
 ];
 
 export interface NormalizeInput {
