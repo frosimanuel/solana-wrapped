@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { getBreakerState, recordCoingeckoCalls, recordHeliusCalls } from "@/lib/api/breaker";
 import { ApiError, ERROR_TABLE } from "@/lib/api/errors";
 import { ensureCacheReady, getCache, getCacheMode, isVercelEnv, type CacheMode } from "@/lib/cache";
+import { CacheValueTooLargeError } from "@/lib/cache/errors";
 import type { Cache } from "@/lib/cache/types";
 import {
   INFLIGHT_TTL_SECONDS,
@@ -183,6 +184,8 @@ function describeFailure(err: unknown): { code: string; message: string } {
   // A per-job call budget overflow means this wallet is too big for one job. It is not the daily
   // breaker (D-016), so it never says "try again tomorrow".
   if (err instanceof BudgetExceededError) return { code: "WALLET_TOO_LARGE", message: ERROR_TABLE.WALLET_TOO_LARGE.message };
+  // So is a stage result too big to keep between steps: the wallet's size, not a busy service or a bug.
+  if (err instanceof CacheValueTooLargeError) return { code: "WALLET_TOO_LARGE", message: ERROR_TABLE.WALLET_TOO_LARGE.message };
   // Raw error text can carry URLs or keys; never store it.
   return { code: "STAGE_FAILED", message: "This step failed. Please try again." };
 }

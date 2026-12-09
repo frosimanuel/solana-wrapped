@@ -1,6 +1,10 @@
 import "server-only";
-import { CacheUnavailableError } from "./errors";
+import { CacheUnavailableError, CacheValueTooLargeError, MAX_CACHE_REQUEST_BYTES } from "./errors";
 import type { Cache } from "./types";
+
+const TOO_LARGE_STATUS = 413;
+/** Upstash's wording for an oversized command ("ERR max request size exceeded"), whatever the HTTP status. */
+const SIZE_REFUSAL = /max request size|too large/i;
 
 export interface RedisCacheOptions {
   readonly url: string;
@@ -25,31 +29,38 @@ interface UpstashReply {
 
 /**
  * Upstash REST adapter over plain fetch: POST {url} with a JSON command array and a bearer token.
- * Any transport or Redis error becomes CacheUnavailableError, whose message carries no URL or token.
+ * Any transport or Redis error becomes CacheUnavailableError, whose message carries no URL or token. A command over
+ * MAX_CACHE_REQUEST_BYTES, or one Upstash refuses for its size, becomes CacheValueTooLargeError instead.
  */
 export function createRedisCache(options: RedisCacheOptions): RedisCache {
   const fetchImpl = options.fetchImpl ?? ((input, init) => fetch(input, init));
 
   async function command(args: Command): Promise<unknown> {
+    const body = JSON.stringify(args);
+    // Refuse before sending: an oversized body is a data-size problem, and Upstash's answer to one is not a clean reply.
+    const bytes = Buffer.byteLength(body);
+    if (bytes > MAX_CACHE_REQUEST_BYTES) throw new CacheValueTooLargeError(bytes);
     let response: Response;
     try {
       response = await fetchImpl(options.url, {
         method: "POST",
         headers: { Authorization: `Bearer ${options.token}`, "Content-Type": "application/json" },
-        body: JSON.stringify(args),
+        body,
         cache: "no-store",
       });
     } catch {
       throw new CacheUnavailableError();
     }
-    if (!response.ok) throw new CacheUnavailableError();
-    let reply: UpstashReply;
+    if (response.status === TOO_LARGE_STATUS) throw new CacheValueTooLargeError(bytes);
+    let reply: UpstashReply | null;
     try {
       reply = (await response.json()) as UpstashReply;
     } catch {
-      throw new CacheUnavailableError();
+      reply = null;
     }
-    if (reply.error !== undefined) throw new CacheUnavailableError();
+    const isSizeRefusal = typeof reply?.error === "string" && SIZE_REFUSAL.test(reply.error);
+    if (isSizeRefusal) throw new CacheValueTooLargeError(bytes);
+    if (!response.ok || reply === null || reply.error !== undefined) throw new CacheUnavailableError();
     return reply.result ?? null;
   }
 

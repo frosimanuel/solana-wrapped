@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/api/errors";
+import { CacheValueTooLargeError } from "@/lib/cache/errors";
 import { createMemoryCache } from "@/lib/cache/memory";
 import type { Cache } from "@/lib/cache/types";
 import { DEFAULT_LIMITS } from "@/lib/report/constants";
@@ -143,6 +144,20 @@ describe("job model", () => {
     expect(s.error?.code).toBe("WALLET_TOO_LARGE");
     expect(s.error?.message).toBe("This wallet has more activity than we can process right now.");
     expect(s.error?.message).not.toContain("helius");
+  });
+
+  it("maps a cache value too large to store to WALLET_TOO_LARGE, never to the 'busy' or generic failure", async () => {
+    const stages = makeStages([], {
+      "fetch-events": async () => {
+        throw new CacheValueTooLargeError(12_000_000);
+      },
+    });
+    const d = deps(cache, { stages });
+    const { jobId } = await startJob(ADDRESS, d);
+    let s = await stepJob(jobId, d);
+    s = await stepJob(jobId, d);
+    expect(s.status).toBe("error");
+    expect(s.error?.code).toBe("WALLET_TOO_LARGE");
   });
 
   it("a step whose lease was taken over does not delete the other holder's lock", async () => {

@@ -1,5 +1,5 @@
 import "server-only";
-import { CacheUnavailableError } from "./errors";
+import { CacheUnavailableError, CacheValueTooLargeError } from "./errors";
 import { createFileCache } from "./file";
 import { createMemoryCache } from "./memory";
 import { createRedisCache, type RedisCache, type RedisCacheOptions } from "./redis";
@@ -89,5 +89,5 @@ export function resetCacheForTesting(): void {
   redisSingleton = undefined;
 }
 
-export { CacheUnavailableError };
+export { CacheUnavailableError, CacheValueTooLargeError };
 export type { Cache } from "./types";

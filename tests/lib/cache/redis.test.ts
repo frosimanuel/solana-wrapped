@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createRedisCache } from "@/lib/cache/redis";
-import { CacheUnavailableError } from "@/lib/cache/errors";
+import { CacheUnavailableError, CacheValueTooLargeError, MAX_CACHE_REQUEST_BYTES } from "@/lib/cache/errors";
 
 interface Call {
   readonly url: string;
@@ -119,5 +119,34 @@ describe("redis cache over Upstash REST", () => {
     const err = await net.get("k").catch((e: unknown) => e);
     expect(err).toBeInstanceOf(CacheUnavailableError);
     expect(String((err as Error).message)).not.toMatch(/tok|redis\.example/);
+  });
+
+  it("refuses a request over the size limit before sending it, with its own error (not 'busy')", async () => {
+    const { fetchImpl, calls } = fakeFetch([{ result: "OK" }]);
+    const cache = createRedisCache({ ...base, fetchImpl });
+    const big = "x".repeat(MAX_CACHE_REQUEST_BYTES);
+    const err = await cache.set("k", big, 60).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(CacheValueTooLargeError);
+    expect(err).not.toBeInstanceOf(CacheUnavailableError);
+    await expect(cache.setIfAbsent("k", big, 60)).rejects.toBeInstanceOf(CacheValueTooLargeError);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("keeps the limit under Upstash's 10 MB max request size", () => {
+    expect(MAX_CACHE_REQUEST_BYTES).toBeLessThan(10_000_000);
+    expect(MAX_CACHE_REQUEST_BYTES).toBeGreaterThanOrEqual(4 * 1024 * 1024);
+  });
+
+  it("maps an Upstash size refusal (HTTP 413) to CacheValueTooLargeError", async () => {
+    const cache = createRedisCache({ ...base, fetchImpl: (async () => new Response("too big", { status: 413 })) as typeof fetch });
+    await expect(cache.set("k", 1)).rejects.toBeInstanceOf(CacheValueTooLargeError);
+  });
+
+  it("maps an Upstash 'max request size exceeded' reply to CacheValueTooLargeError", async () => {
+    const reply = { error: "ERR max request size exceeded. Limit: 10485760 bytes" };
+    const http400 = createRedisCache({ ...base, fetchImpl: (async () => Response.json(reply, { status: 400 })) as typeof fetch });
+    await expect(http400.set("k", 1)).rejects.toBeInstanceOf(CacheValueTooLargeError);
+    const http200 = createRedisCache({ ...base, fetchImpl: fakeFetch([reply]).fetchImpl });
+    await expect(http200.set("k", 1)).rejects.toBeInstanceOf(CacheValueTooLargeError);
   });
 });

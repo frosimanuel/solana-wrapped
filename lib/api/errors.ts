@@ -1,5 +1,5 @@
 import "server-only";
-import { CacheUnavailableError } from "@/lib/cache/errors";
+import { CacheUnavailableError, CacheValueTooLargeError } from "@/lib/cache/errors";
 
 export type ApiErrorCode =
   | "INVALID_ADDRESS"
@@ -79,6 +79,8 @@ export function errorResponse(error: ApiError): Response {
 /** Maps any thrown value to a response. Unknown errors never leak their text. */
 export function toErrorResponse(err: unknown): Response {
   if (err instanceof ApiError) return errorResponse(err);
+  // A value too big for the cache is about the wallet's size, not traffic: never "busy".
+  if (err instanceof CacheValueTooLargeError) return errorResponse(new ApiError("WALLET_TOO_LARGE"));
   if (err instanceof CacheUnavailableError) return errorResponse(new ApiError("CACHE_UNAVAILABLE"));
   return errorResponse(new ApiError("INTERNAL_ERROR"));
 }
