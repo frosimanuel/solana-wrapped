@@ -53,11 +53,15 @@ export function startRun(ctx: RunContext, build: (clockLayer: HTMLElement) => Ru
       ctx.onT0();
     },
     onDone: () => {
+      // Cancelling the exit puts the leaving layer back at opacity 1 in place, and the caller removes it in a later
+      // render: without this, Chrome paints one frame of the old screen between every two slides (jitter lane).
+      ctx.outgoing.style.visibility = "hidden";
       cleanup();
       ctx.onDone();
     },
   });
 
+  ctx.outgoing.style.visibility = "";
   const instant = plan.totalMs <= 0;
   if (!instant) {
     parts = build(layer);

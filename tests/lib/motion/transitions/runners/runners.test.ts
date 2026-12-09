@@ -165,3 +165,50 @@ describe("fade runner", () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 });
+
+// Jitter lane (2026-12-09): done cancelled the exit animation (opacity 0, translateY 16) before React removed the leaving
+// layer, and the removal is a scheduled render, so Chrome painted one frame of the old screen at full opacity in its
+// original place between every two slides. Done must leave the leaving layer hidden until it is unmounted.
+describe("the leaving layer after done", () => {
+  const plans = [
+    ["flood", (): ReturnType<typeof floodPlan> => floodPlan("fwd", "test")],
+    ["fade", (): ReturnType<typeof fadePlan> => fadePlan("fwd", "test")],
+    ["beat cut", (): ReturnType<typeof cutPlan> => cutPlan("fwd", "beat", 80)],
+  ] as const;
+
+  for (const [name, plan] of plans) {
+    it(`${name}: stays hidden once the run ends on its own`, () => {
+      build(name === "flood");
+      const { onDone } = start(plan());
+      expect(outgoing.style.visibility).toBe("");
+      fake.advance(5000);
+      expect(onDone).toHaveBeenCalledTimes(1);
+      expect(outgoing.style.visibility).toBe("hidden");
+    });
+
+    it(`${name}: stays hidden when a tap finishes the run`, () => {
+      build(name === "flood");
+      const { handle } = start(plan());
+      fake.advance(20);
+      handle.finish();
+      expect(outgoing.style.visibility).toBe("hidden");
+    });
+  }
+
+  it("a new run on the same node shows it again", () => {
+    build(true);
+    start();
+    fake.advance(5000);
+    expect(outgoing.style.visibility).toBe("hidden");
+    start();
+    expect(outgoing.style.visibility).toBe("");
+  });
+
+  it("cancel (unmount) does not touch the leaving layer's visibility", () => {
+    build(true);
+    const { handle } = start();
+    fake.advance(100);
+    handle.cancel();
+    expect(outgoing.style.visibility).toBe("");
+  });
+});
