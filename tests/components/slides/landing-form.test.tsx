@@ -50,6 +50,17 @@ describe("LandingForm", () => {
     expect(screen.getByRole("alert").textContent).toContain("Paste a Solana wallet address");
   });
 
+  // Layout lane (2026-12-09): the error line was inserted under the field and pushed the button down 18 to 36 px. The
+  // space for a two-line message is held from the first frame; the message fills it.
+  it("holds the message space before any error, so showing one moves nothing", () => {
+    render(<LandingForm demoWallets={SERVED} />);
+    const space = document.querySelector<HTMLElement>("[data-slot='input-message-space']");
+    expect(space).not.toBeNull();
+    expect(space!.className).toContain("min-h-");
+    submit("hello");
+    expect(screen.getByRole("alert").parentElement).toBe(space);
+  });
+
   it("offers one chip per served wallet (never ?demo=1) and the wallet connect", () => {
     render(<LandingForm demoWallets={SERVED} />);
     const hrefs = screen.getAllByRole("link", { name: /example wallet/i }).map((a) => a.getAttribute("href"));

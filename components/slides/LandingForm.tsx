@@ -54,13 +54,16 @@ export function LandingForm({ demoWallets }: { readonly demoWallets: readonly st
             aria-invalid={hasError}
             aria-describedby={hasError ? errorId : undefined}
           />
-          {hasError ? (
-            <InputMessage id={errorId} role="alert">
-              {error}
-            </InputMessage>
-          ) : null}
+          {/* Room for a two-line message is held from the first frame, so an error moves nothing below it. */}
+          <div data-slot="input-message-space" className="min-h-[calc(0.5rem+2lh)] text-meta">
+            {hasError ? (
+              <InputMessage id={errorId} role="alert">
+                {error}
+              </InputMessage>
+            ) : null}
+          </div>
         </div>
-        <Button type="submit" className="mt-2 self-start">
+        <Button type="submit" className="self-start">
           Show my year
         </Button>
       </form>
