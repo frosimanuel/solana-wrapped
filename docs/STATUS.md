@@ -5,6 +5,19 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 9, ~07:00 UTC: Wave M (narrative, D-072) gated, pushing.**
+- Wave L live at a740576 (Vercel Ready, smoke 10/10, honesty 0 failed). Live check by orchestrator: defi2 5SQkMdG2…j5DCH (was 503 CACHE_UNAVAILABLE x2) now completes: job baeabcb5, 6 steps, status done, 116 CoinGecko + 52 Helius calls.
+- Wave M: one story per deck (D-072). Per baked wallet: 5FZf opens "One sale this year still stings: MIHAO", the cut
+  line says why it stops at Nov 13 (5,000 transactions), What if reads "You sold part of MIHAO on November 10, 5 days
+  before it went 12x", the SOL row reads "If you had kept the SOL instead". FKey opens on the ÜBERCAT sale What if pays
+  off. 28K7 opens "One trade this year went right: T*RD". HfzG opens "You bought and mostly held on", persona "The Quiet
+  One" because all 11 trades were NKT, card row "$115 of NKT still in your wallet". Orchestrator fix on top: the intro's
+  hero tag no longer repeats the sentence under it.
+- Gate on `frosimanuel/sw-final-push-2` (this worktree, rebased on `a740576`): typecheck exit 0; vitest 265 files, 4443
+  passed, 2 expected fail, 5 failed (only `frames.test.ts`, no ImageMagick here); lint exit 0 (0 errors, 4 warnings);
+  build exit 0; `stability.mjs` PASS on 28K7 at 375x812 and at 1280x800 with reduced motion.
+
+### Earlier (Dec 9, Wave L)
 **Dec 9, ~05:00 UTC: Wave K live at `cc5a82f` (Vercel Ready, smoke 10/10, honesty 0 failed, stability PASS on FKey at
 1280 on production). Wave L (busy wallets, D-071) gated, pushing.** Gate on `f881b58` (detached gate worktree of the
 lane's branch, fast-forward of `cc5a82f`): typecheck exit 0; vitest 264 files, 4420 passed, 2 expected fail, 5 failed

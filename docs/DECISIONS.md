@@ -1129,6 +1129,26 @@ the cause: each month was cached whole as raw transactions plus Parsed Events, 2
    open. `WALLET_TOO_LARGE` and `BUDGET_EXHAUSTED` keep the charge. The step limiter and the daily breakers still bound spend.
 5. The not-a-wallet screen's button goes back to the focused address field.
 
+## D-072 · 2026-12-09 · The opener, persona and card point only at what a screen showed (orchestrator, narrative lane)
+**Context.** Reviewers R1 and R3 on production: the intro said "KMNO carried your year" for a 1x trade worth $0.20 that no
+later screen paid off; a farmer was "The Escape Artist" for an airdrop claim-and-dump no screen showed; HfzG's card led with
+a sale no screen showed; staking-only and dormant wallets got "come back after your first trade" and a share pill with no
+card; swap-only counts ("Active days", "when you showed up") read as all activity.
+**Decision.**
+1. The intro opens on a moment the deck pays off: a best trade of at least 2x and $20, a dodged sale that saved $20 or
+   more, or the missed sale What if leads with; otherwise a line for the deck's shape. Its hero tag names the moment
+   ("your toughest sale", "your best trade", "your best-timed sale") and never repeats the sentence under it.
+2. Persona reasons and card rows reference only facts a screen of the same deck shows; a dodged sale What if does not
+   show never makes an Escape Artist or a card lead; a one-token holder's card shows what is still held.
+3. Counts built from swaps say so ("Days traded", "You traded on N days", "Your first trade"); the drawer says transfers
+   and staking are not counted. A wallet with transactions and no swaps gets intro, a transactions receipt, SOL's year and
+   an honest card screen, no share pill; a wallet with nothing in 2026 says so.
+4. The SOL comparison leaves out stablecoin-to-stablecoin conversions (USDC, USDT, or a token whose own price stayed within
+   5% of $1 for 14+ days). SOL's year starts on January 1. Drawers count the amounts that had no purchase price.
+5. Truncated reports say why ("we stop reading a wallet at 5,000 transactions").
+Open, not built: stake detection (normalize would keep program ids), a last-active date for dormant wallets (one extra
+Helius page per wallet), a no-purchase-price flag for airdropped tokens.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
