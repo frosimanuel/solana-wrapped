@@ -11,6 +11,8 @@ import { BEATS, EASE } from "@/lib/motion/beats";
 import { atStyle } from "@/lib/motion/delays";
 import { fontVariables } from "@/lib/slides/fonts";
 import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
+import { FIELDS } from "@/lib/design/fields";
+import "@/components/landing/night-controls.css";
 
 interface PageProps {
   readonly params: Promise<{ shareId: string }>;
@@ -39,6 +41,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+/** The page's field. Its `dark` flag sets the `dark` scope, as the Stage does, so the CoinGecko mark picks its white file. */
+const FIELD = "lime";
+const SCOPE = FIELDS[FIELD].dark ? "dark" : "";
+
 const EXPLAINER = "A year of one Solana wallet's trading: what it sold, what it missed, what died.";
 const OWN_COPY = "Paste any Solana address to see your own. No wallet connection needed.";
 
@@ -53,11 +59,11 @@ export default async function SharePage({ params }: PageProps): Promise<React.JS
   return (
     <main
       id="main"
-      data-field="lime"
-      className={`${fontVariables} field flex min-h-dvh w-full flex-1 flex-col`}
+      data-field={FIELD}
+      className={`${fontVariables} ${SCOPE} field flex min-h-dvh w-full flex-1 flex-col`}
       style={{ background: "var(--field)", color: "var(--ink)" }}
     >
-      <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-10 px-6 py-8 lg:max-w-[960px] md:px-12" style={{ position: "relative", zIndex: 1 }}>
+      <div data-night-controls="" className="mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-10 px-6 py-8 lg:max-w-[960px] md:px-12" style={{ position: "relative", zIndex: 1 }}>
         <Link href="/" className="type-tag w-fit hover:underline hover:underline-offset-4">
           Solana Wrapped
         </Link>

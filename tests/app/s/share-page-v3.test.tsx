@@ -37,6 +37,17 @@ describe("share page on the lime field (B7, direction section 8)", () => {
     expect(screen.getByRole("link", { name: /make yours/i }).getAttribute("href")).toBe("/");
     expect(screen.getByLabelText(ATTRIBUTION_TEXT)).toBeTruthy();
   });
+  // Layout lane (2026-12-09): the field is dark but the page had no `dark` scope, so CoinGeckoMark drew the light-ground
+  // wordmark (dark letters) on the dark footer, and "See a demo" read the light-page foreground: both near invisible.
+  // The attribution is a hard rule (D-015). The page now carries the dark scope and the night controls the Stage uses.
+  it("puts the dark scope and the night controls on the field, so the attribution logo and See a demo read on dark", async () => {
+    loadSharePayload.mockResolvedValue(PAYLOAD);
+    const { container } = render(await SharePage({ params: Promise.resolve({ shareId: "abc" }) }));
+    const field = container.querySelector<HTMLElement>('[data-field="lime"]');
+    expect(field!.classList.contains("dark")).toBe(true);
+    expect(field!.querySelector("[data-night-controls]")).not.toBeNull();
+  });
+
   it("falls back to the wallet title for a payload stored before archetypes", async () => {
     const { archetype: _drop, ...legacy } = PAYLOAD as SharePayload & { archetype?: unknown };
     void _drop;
