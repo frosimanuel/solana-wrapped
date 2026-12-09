@@ -245,6 +245,144 @@
       "generator": "codex-image",
       "promptHash": "b3d7d4f15589c373",
       "delivery": "clip"
+    },
+    {
+      "id": "persona-grinder",
+      "promptId": "frames-persona-grinder",
+      "mp4": "motion/persona-grinder.mp4",
+      "webm": "motion/persona-grinder.webm",
+      "poster": "motion/persona-grinder.webp",
+      "width": 540,
+      "height": 960,
+      "seconds": 6.5,
+      "bytes": {
+        "mp4": 174362,
+        "webm": 160288,
+        "poster": 26836
+      },
+      "greenCheck": {
+        "ok": true,
+        "framesChecked": 21,
+        "worstFraction": 0.0000732694667814555
+      },
+      "generator": "codex-image",
+      "promptHash": "37a062e9af98bd98",
+      "delivery": "clip"
+    },
+    {
+      "id": "persona-token-tourist",
+      "promptId": "frames-persona-token-tourist",
+      "mp4": "motion/persona-token-tourist.mp4",
+      "webm": "motion/persona-token-tourist.webm",
+      "poster": "motion/persona-token-tourist.webp",
+      "width": 540,
+      "height": 960,
+      "seconds": 6.5,
+      "bytes": {
+        "mp4": 237046,
+        "webm": 231641,
+        "poster": 31832
+      },
+      "greenCheck": {
+        "ok": true,
+        "framesChecked": 21,
+        "worstFraction": 0
+      },
+      "generator": "codex-image",
+      "promptHash": "1167cd18716e33ba",
+      "delivery": "clip"
+    },
+    {
+      "id": "persona-quiet-one",
+      "promptId": "frames-persona-quiet-one",
+      "mp4": "motion/persona-quiet-one.mp4",
+      "webm": "motion/persona-quiet-one.webm",
+      "poster": "motion/persona-quiet-one.webp",
+      "width": 540,
+      "height": 960,
+      "seconds": 6.5,
+      "bytes": {
+        "mp4": 185557,
+        "webm": 195954,
+        "poster": 25286
+      },
+      "greenCheck": {
+        "ok": true,
+        "framesChecked": 24,
+        "worstFraction": 0
+      },
+      "generator": "codex-image",
+      "promptHash": "3394a71178301da7",
+      "delivery": "clip"
+    },
+    {
+      "id": "ticker",
+      "promptId": "frames-ticker",
+      "mp4": "motion/ticker.mp4",
+      "webm": "motion/ticker.webm",
+      "poster": "motion/ticker.webp",
+      "width": 540,
+      "height": 960,
+      "seconds": 6.5,
+      "bytes": {
+        "mp4": 237489,
+        "webm": 227243,
+        "poster": 32330
+      },
+      "greenCheck": {
+        "ok": true,
+        "framesChecked": 24,
+        "worstFraction": 0.000014510839597179092
+      },
+      "generator": "codex-image",
+      "promptHash": "3eb1629ea3c48a6f",
+      "delivery": "clip"
+    },
+    {
+      "id": "day1",
+      "promptId": "frames-day1",
+      "mp4": "motion/day1.mp4",
+      "webm": "motion/day1.webm",
+      "poster": "motion/day1.webp",
+      "width": 540,
+      "height": 960,
+      "seconds": 6.5,
+      "bytes": {
+        "mp4": 278672,
+        "webm": 269327,
+        "poster": 38230
+      },
+      "greenCheck": {
+        "ok": true,
+        "framesChecked": 21,
+        "worstFraction": 0
+      },
+      "generator": "codex-image",
+      "promptHash": "fa0a1929f82ef5ed",
+      "delivery": "clip"
+    },
+    {
+      "id": "busiest",
+      "promptId": "frames-busiest",
+      "mp4": "motion/busiest.mp4",
+      "webm": "motion/busiest.webm",
+      "poster": "motion/busiest.webp",
+      "width": 540,
+      "height": 960,
+      "seconds": 6.5,
+      "bytes": {
+        "mp4": 254296,
+        "webm": 229664,
+        "poster": 33964
+      },
+      "greenCheck": {
+        "ok": true,
+        "framesChecked": 24,
+        "worstFraction": 0.0001094331363536879
+      },
+      "generator": "codex-image",
+      "promptHash": "81c7eebe0e4d1872",
+      "delivery": "clip"
     }
   ]
 }

@@ -126,6 +126,129 @@
         "webm": "motion/persona-gravedigger.webm",
         "poster": "motion/persona-gravedigger.webp"
       }
+    },
+    {
+      "id": "persona-grinder",
+      "generator": "codex-image",
+      "promptHash": "37a062e9af98bd98",
+      "frameCount": 8,
+      "delivery": "clip",
+      "greenWorstFraction": 0.0000732694667814555,
+      "shape": {
+        "ok": true,
+        "maxJump": 0.47595561035758327,
+        "threshold": 0.6
+      },
+      "files": {
+        "mp4": "motion/persona-grinder.mp4",
+        "webm": "motion/persona-grinder.webm",
+        "poster": "motion/persona-grinder.webp"
+      }
+    },
+    {
+      "id": "persona-token-tourist",
+      "generator": "codex-image",
+      "promptHash": "1167cd18716e33ba",
+      "frameCount": 8,
+      "delivery": "clip",
+      "greenWorstFraction": 0,
+      "shape": {
+        "ok": true,
+        "maxJump": 0.41815235008103724,
+        "threshold": 0.6
+      },
+      "files": {
+        "mp4": "motion/persona-token-tourist.mp4",
+        "webm": "motion/persona-token-tourist.webm",
+        "poster": "motion/persona-token-tourist.webp"
+      }
+    },
+    {
+      "id": "persona-quiet-one",
+      "generator": "codex-image",
+      "promptHash": "3394a71178301da7",
+      "frameCount": 8,
+      "delivery": "clip",
+      "greenWorstFraction": 0,
+      "shape": {
+        "ok": true,
+        "maxJump": 0.19075937785910335,
+        "threshold": 0.6
+      },
+      "files": {
+        "mp4": "motion/persona-quiet-one.mp4",
+        "webm": "motion/persona-quiet-one.webm",
+        "poster": "motion/persona-quiet-one.webp"
+      }
+    },
+    {
+      "id": "ticker",
+      "generator": "codex-image",
+      "promptHash": "3eb1629ea3c48a6f",
+      "frameCount": 8,
+      "delivery": "clip",
+      "greenWorstFraction": 0.00010205420536221953,
+      "shape": {
+        "ok": true,
+        "maxJump": 0.03770566727605118,
+        "threshold": 0.6
+      },
+      "files": {
+        "mp4": "motion/ticker.mp4",
+        "webm": "motion/ticker.webm",
+        "poster": "motion/ticker.webp"
+      }
+    },
+    {
+      "id": "day1",
+      "generator": "codex-image",
+      "promptHash": "fa0a1929f82ef5ed",
+      "frameCount": 8,
+      "delivery": "clip",
+      "greenWorstFraction": 0,
+      "shape": {
+        "ok": true,
+        "maxJump": 0.131201044386423,
+        "threshold": 0.6
+      },
+      "files": {
+        "mp4": "motion/day1.mp4",
+        "webm": "motion/day1.webm",
+        "poster": "motion/day1.webp"
+      }
+    },
+    {
+      "id": "solyear-down",
+      "generator": "codex-image",
+      "promptHash": "9b646f25fa4f76b4",
+      "frameCount": 8,
+      "delivery": "rejected",
+      "reason": "the encoded clip carries green: regenerate",
+      "greenWorstFraction": 0.0005316085588977983,
+      "shape": {
+        "ok": true,
+        "maxJump": 0.0873474630700064,
+        "threshold": 0.6
+      },
+      "files": {}
+    },
+    {
+      "id": "busiest",
+      "generator": "codex-image",
+      "promptHash": "81c7eebe0e4d1872",
+      "frameCount": 8,
+      "delivery": "clip",
+      "greenWorstFraction": 0.0001094331363536879,
+      "shape": {
+        "ok": true,
+        "maxJump": 0.16105032822757115,
+        "threshold": 0.6
+      },
+      "files": {
+        "mp4": "motion/busiest.mp4",
+        "webm": "motion/busiest.webm",
+        "poster": "motion/busiest.webp"
+      }
     }
   ]
 }
