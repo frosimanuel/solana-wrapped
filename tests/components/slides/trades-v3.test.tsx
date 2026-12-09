@@ -82,21 +82,27 @@ describe("TradesSlide v3 (direction section 8, screen 3)", () => {
     expect(best.textContent).toContain("Profit on this trade: $5,666.");
   });
 
-  it("slides through on a clock: after the beat settles the best exits first, then the toughest enters (exit before enter)", () => {
+  // Layout lane (2026-12-09): the old order (best out, then toughest in, then the best row) left every element at opacity 0
+  // for about 400 ms, a blank screen 4.2 to 4.7 s after arrival. The phases now cross over: the best row fades in as the
+  // best panel leaves, and the toughest enters before that exit has ended. Something is on screen at every instant.
+  it("slides through on a clock and the phases cross over, so the screen is never empty", () => {
     const { container } = mount(BOTH);
     advance(3500);
     expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("best");
+    expect(container.querySelector<HTMLElement>("[data-part='best-row']")?.getAttribute("aria-hidden")).toBe("true");
+    // The best starts to leave: from that same step the best row is on its way in.
     advance(1000);
     expect(panel(container, "best").getAttribute("aria-hidden")).toBe("true");
-    expect(panel(container, "toughest").getAttribute("aria-hidden")).toBe("true");
-    advance(400);
+    const row = container.querySelector<HTMLElement>("[data-part='best-row']");
+    expect(row?.getAttribute("aria-hidden")).toBeNull();
+    expect(row?.style.opacity).toBe("1");
+    // The toughest enters while the best's 300 ms exit still runs.
+    advance(200);
     expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("toughest");
     expect(panel(container, "toughest").getAttribute("aria-hidden")).toBeNull();
+    expect(panel(container, "toughest").style.opacity).toBe("1");
     expect(panel(container, "toughest").style.transitionDelay).toBe("0ms");
     expect(panel(container, "toughest").querySelector<HTMLElement>(".type-hero")?.textContent).toBe("-$1,752");
-    expect(container.querySelector<HTMLElement>("[data-part='best-row']")?.getAttribute("aria-hidden")).toBe("true");
-    advance(400);
-    expect(container.querySelector<HTMLElement>("[data-part='best-row']")?.getAttribute("aria-hidden")).toBeNull();
   });
 
   it("a hold freezes the slide-through (B3 gate note): paused screens do not step, and resume where they stopped", () => {

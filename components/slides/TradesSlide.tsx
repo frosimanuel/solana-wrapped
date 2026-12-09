@@ -13,14 +13,18 @@ import type { Hero, TradeHalf, TradesSlide as View } from "@/lib/slides/view-mod
 /**
  * Screen 3, "Best and toughest", coral (docs/design/wrapped-direction.md section 8).
  * Setup line, then a cream burst grows behind the hero slot (beat), then the best trade lands as the multiple (reveal).
- * With both trades, the toughest slides through after the clock settles: the best exits first, then the toughest
- * enters (exit before enter). The steps are driven by `useSlideSteps`, a clock that stops while the screen is held or the
+ * With both trades, the toughest slides through after the clock settles: as the best exits, its one-line row fades in and
+ * the toughest enters before the exit ends (the phases overlap, never a blank frame). The steps are driven by `useSlideSteps`, a clock that stops while the screen is held or the
  * tab is hidden (a CSS delay would keep running through a hold). A tap or reduced motion jumps to the same end frame, where the best stays as a one-line row above the toughest hero. With the loss only,
  * one reveal and no slide-through. Text is ink only; the accent is the burst and the chip's shadow.
  */
 
-/** Steps after the beat clock settles: 0 best shown, 1 best exits, 2 toughest enters, 3 best row shows. */
-const STEP_AT_MS = [0, 1000, 1300, 1600] as const;
+/**
+ * Steps after the beat clock settles: 0 best shown; 1 the best exits while the best row fades in; 2 the toughest enters,
+ * 150 ms into the best's 300 ms exit. The phases cross over, so the screen is never empty (a strict exit-then-enter left
+ * a blank dark frame for about 400 ms).
+ */
+const STEP_AT_MS = [0, 1000, 1150] as const;
 const SLIDE_MS = 300;
 const BURST_GROW_MS = 900;
 const LAND_MS = 200;
@@ -186,9 +190,9 @@ export function TradesSlide({ view }: { readonly view: View }): React.JSX.Elemen
   const { win, loss } = d;
   const revealed = phase === "reveal" || clockSettled;
   const burstOn = phase !== "setup";
-  // Tap or reduced motion jump to the end frame; otherwise the steps decide (exit before enter).
+  // Tap or reduced motion jump to the end frame; otherwise the steps decide (overlapping, see STEP_AT_MS).
   const slid = hasBoth && (settled || step >= 2);
-  const rowShown = hasBoth && (settled || step >= 3);
+  const rowShown = hasBoth && (settled || step >= 1);
   let stage: Stage = "single";
   if (hasBoth) stage = slid ? "toughest" : "best";
   return (
