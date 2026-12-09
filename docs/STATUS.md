@@ -5,7 +5,20 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Dec 9, ~07:00 UTC: Wave M (narrative, D-072) gated, pushing.**
+**Dec 9, ~13:00 UTC: Wave N (R2 review fixes) gating, then pushing. Handoff: `.claude/handoffs/2026-12-09-final-push-handoff.md`.**
+- Wave M live at 1d122dd (Vercel success, smoke 10/10, honesty 0 failed).
+- Reviewer R2 (whales, memecoin traders, bots; 7 addresses, 6 report starts) finished. Fixed in Wave N, verified in code:
+  - The first tap on a slide did nothing when the slide had played to its end: nothing marked it settled except a tap.
+    `useBeat` now tells the shell 1 s after the clock ends (all staged animations end by ~3.9 s, so nothing snaps).
+  - Counts in sentences now group thousands ("1,115 failed attempts", "1,170 trades").
+- Open from R2, not fixed (next lead): busy wallets past the 5,000-transaction cap get only early January, but the
+  persona, card and share page still say "your year"; every heavy wallet is "The Sniper" (Cented, ~900 trades/day,
+  fits "The Grinder"); the rhythm slide with 3 active days renders huge stacked circles; Top five clips long names at
+  375 px ("SUPERCYC"); the SOL comparison may go negative after the cap (suspected); the two bot/MEV wallets
+  (HWLAW…, 9973h…) failed on the older build and need a re-check; live reports took 76 to 111 s against "up to a minute".
+
+### Earlier (Dec 9, Wave M)
+**Wave M (narrative, D-072) gated and pushed.**
 - Wave L live at a740576 (Vercel Ready, smoke 10/10, honesty 0 failed). Live check by orchestrator: defi2 5SQkMdG2…j5DCH (was 503 CACHE_UNAVAILABLE x2) now completes: job baeabcb5, 6 steps, status done, 116 CoinGecko + 52 Helius calls.
 - Wave M: one story per deck (D-072). Per baked wallet: 5FZf opens "One sale this year still stings: MIHAO", the cut
   line says why it stops at Nov 13 (5,000 transactions), What if reads "You sold part of MIHAO on November 10, 5 days

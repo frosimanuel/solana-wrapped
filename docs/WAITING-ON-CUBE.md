@@ -17,6 +17,10 @@ generated). Nothing fills it until one of the first two is done.
 
 ## Accounts, spend and keys
 Ready when: now. Nothing in the repo depends on the order.
+- [ ] **Optional (Dec 9): free Upstash space.** D-071 moved the cached Helius months to `helius:txs:v2`. The old
+      `helius:txs:v1:*` keys are unused, never expire, and busy months there can be up to about 10 MB each against the
+      free tier's 256 MB. In the Upstash console (Data Browser), delete keys matching `helius:txs:v1:*`. Nothing breaks if
+      you skip it until storage fills.
 - **Optional (Dec 5): Juice-1 trial.** Only if you want a second design opinion on layout and type. Create the account
   at tryjuice.ai yourself, add a small credit balance (suggest a US$10 cap, about 5 to 10 pages), and export
   `JUICE_API_KEY` in your shell (never in `.env` committed files, never on Vercel). It does not unblock the art; the three
