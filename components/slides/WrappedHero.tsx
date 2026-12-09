@@ -63,7 +63,14 @@ export function WrappedHero({ hero, showTag = true, className }: WrappedHeroProp
     transition: settled ? "none" : `opacity ${LAND_MS}ms ease-out, transform ${LAND_MS}ms ease-out`,
     color: "var(--ink)",
   };
-  const numberStyle = { ...lands, "--hero-chars": fitChars(hero.text, hero.chars) } as React.CSSProperties;
+  // The 96 px floor keeps a number big (digits and commas run narrower than the 0.47 em fit); a word has no narrow
+  // glyphs, so the floor would only push it past the edge (R2: "SUPERCYCLE" clipped to "SUPERCYC" at 375).
+  const isWord = !/\d/.test(hero.text);
+  const numberStyle = {
+    ...lands,
+    "--hero-chars": fitChars(hero.text, hero.chars),
+    ...(isWord ? { "--hero-floor": "0px" } : {}),
+  } as React.CSSProperties;
   const tagShown = showTag && !tagRepeatsUnit(hero.unit, hero.tag);
   const spoken = [hero.text, hero.unit, tagShown ? hero.tag : undefined].filter((part) => part !== undefined).join(" ");
   return (

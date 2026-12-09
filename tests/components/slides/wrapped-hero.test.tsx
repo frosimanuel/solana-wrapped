@@ -27,6 +27,18 @@ function mount(hero: Hero, state: Partial<Omit<SettleProviderProps, "children">>
     </SettleProvider>,
   );
 }
+describe("a word hero never takes the number floor (R2: SUPERCYCLE clipped to SUPERCYC at 375)", () => {
+  it("a token symbol hero drops the floor, so the width fit alone sizes it", () => {
+    const word: Hero = { text: "SUPERCYCLE", chars: 10, countTo: null, format: { kind: "fixed" }, tag: "No. 1" };
+    const { container } = mount(word, { settled: true });
+    expect(number(container).style.getPropertyValue("--hero-floor")).toBe("0px");
+  });
+  it("a number hero keeps the floor", () => {
+    const { container } = mount(countHero, { settled: true });
+    expect(number(container).style.getPropertyValue("--hero-floor")).toBe("");
+  });
+});
+
 function number(c: HTMLElement): HTMLElement {
   const el = c.querySelector<HTMLElement>(".type-hero");
   if (el === null) throw new Error("no .type-hero");
