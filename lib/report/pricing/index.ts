@@ -22,11 +22,17 @@ export interface PricedAndMeasured {
   readonly counterfactuals: Counterfactuals;
 }
 
-/** Pure entry point. The caller loads series and current prices through the CoinGecko client. */
-export function priceAndMeasure(events: readonly PnlEvent[], inputs: PricingInputs, requestTime: Date): PricedAndMeasured {
+/**
+ * Pure entry point. The caller loads series and current prices through the CoinGecko client.
+ * `valueAt` (a report cut at the transaction cap): what the wallet still holds is valued at that day's close, not today's
+ * price, because every sale after the cut is unseen. Counterfactuals keep `asOf`: a token's price after a sale is a fact
+ * about the market, not about the window read.
+ */
+export function priceAndMeasure(events: readonly PnlEvent[], inputs: PricingInputs, requestTime: Date, valueAt?: Date): PricedAndMeasured {
   const asOf = effectiveAsOf(requestTime);
   const withRequest: PricingInputs = { ...inputs, requestTime };
-  const ledger = computeLedger(events, withRequest, asOf);
+  const isValuedEarlier = valueAt !== undefined && valueAt.getTime() < asOf.getTime();
+  const ledger = computeLedger(events, withRequest, isValuedEarlier ? valueAt : asOf);
   const counterfactuals = computeCounterfactuals(ledger, withRequest, asOf);
   return { asOf, ledger, counterfactuals };
 }

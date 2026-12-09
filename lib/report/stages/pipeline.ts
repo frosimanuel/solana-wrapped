@@ -108,6 +108,18 @@ function windowEndFor(
   return lastKeptBlockTime ?? monthStart;
 }
 
+/**
+ * The moment a cut report values its holdings: the end (UTC) of the day the transaction cap cut the window, or null for
+ * a report that read the whole window (or a cut on the request day, which is today's price anyway).
+ */
+export function valuationCutoff(fetched: Pick<FetchState, "truncated" | "windowEnd">, nowMs: number): Date | null {
+  if (!fetched.truncated) return null;
+  const cutDay = new Date(fetched.windowEnd * 1000).toISOString().slice(0, 10);
+  const end = new Date(`${cutDay}T23:59:59.000Z`);
+  const isBeforeRequestDay = cutDay < new Date(nowMs).toISOString().slice(0, 10);
+  return isBeforeRequestDay ? end : null;
+}
+
 // ---- classify ----
 
 function classifyStage(deps: StageDeps): Stage {
@@ -444,7 +456,10 @@ function priceStage(deps: StageDeps): Stage {
       for (const mint of state.mints) currentPrices.set(mint, state.current[mint] ?? null);
 
       const asOfRequest = new Date(ctx.now());
-      const priced = priceAndMeasure(toPnlEvents(events), { sol, series, currentPrices }, asOfRequest);
+      // A cut report values what it still holds at the cut day: lots sold after the cut are unseen (handoff item 3).
+      const fetchedState = previous<FetchState>(ctx, "fetch-events");
+      const cutoff = fetchedState === null ? null : valuationCutoff(fetchedState, ctx.now());
+      const priced = priceAndMeasure(toPnlEvents(events), { sol, series, currentPrices }, asOfRequest, cutoff ?? undefined);
 
       const tradedByMint = [...priced.ledger.perToken.values()].map((t) => ({ mint: t.mint, usdTraded: t.tradedUsd }));
       const ranked = rankCandidates(tradedByMint);
