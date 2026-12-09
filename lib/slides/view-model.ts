@@ -1255,10 +1255,17 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   const totalsCommon = common("totals", pricedEntries, totals !== undefined && (!isZeroActivity || isNoSwapButActive));
   let noSwapTotals: TotalsSlide["data"] = null;
   if (isNoSwapButActive && activityCount !== null) {
-    const receiptRows = [{ label: "Transactions", value: formatCount(activityCount) }, { label: "Fees", value: feesText }];
+    // R4a: the deck should say what the wallet did. Free tokens are the one kind we count apart, so they get a row and a
+    // clause, only when they fit inside the transactions we counted.
+    const freeIn = extras?.airdrops?.count ?? 0;
+    const showsFreeTokens = freeIn > 0 && freeIn <= activityCount;
+    const receiptRows = [{ label: "Transactions", value: formatCount(activityCount) }];
+    if (showsFreeTokens) receiptRows.push({ label: NO_SWAP_COPY.freeTokensRow, value: formatCount(freeIn) });
+    receiptRows.push({ label: "Fees", value: feesText });
     if (failedText !== null) receiptRows.push({ label: RECEIPT_FAILED_LABEL, value: failedText });
+    const freeClause = showsFreeTokens ? ` ${formatCount(freeIn)} of them brought in free tokens.` : "";
     noSwapTotals = {
-      hero: `${plural(activityCount, "transaction", "transactions")}, and not one swap.`,
+      hero: `${plural(activityCount, "transaction", "transactions")}, and not one swap.${freeClause}`,
       tradeCount: "0",
       activeDays: "",
       tokens: "",

@@ -31,6 +31,8 @@ export const NO_SWAP_COPY = {
   totalsNote:
     "Transactions are the ones that changed this wallet's balances or that it paid a fee for. Spam dust and transactions that never touched it are not counted. Staking, lending, NFTs and transfers are in that count, but the rest of this story is told in swaps.",
   heldSetup: "What this wallet holds now.",
+  /** Receipt row of a no-swap wallet: tokens it received without trading (R4a). */
+  freeTokensRow: "Free tokens in",
   solyearSetup: "Meanwhile, SOL.",
   card: "No card this time: the card is made from swaps, and this wallet made none in {period}. Try another wallet, or come back after your first swap.",
 } as const;

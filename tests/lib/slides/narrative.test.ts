@@ -248,6 +248,15 @@ describe("a wallet with no swaps gets a short, true deck (R3: staker, dormant)",
     expect(JSON.stringify(vm.slides)).not.toMatch(/clean slate|No trades found/);
   });
 
+  // R4a: the zero-swap deck never said what the wallet did. The free tokens it received are the one kind we count apart.
+  it("a no-swap wallet that received free tokens says so on the receipt and in its sentence", () => {
+    const base = noSwap(36, 0);
+    const withDrops = { ...base, extras: { ...base.extras!, airdrops: { count: 12, valueUsd: 4 } } } as Report;
+    const totals = slide(toSlideViewModel(withDrops), "totals");
+    expect(totals?.data?.noSwapReceipt?.rows).toContainEqual({ label: "Free tokens in", value: "12" });
+    expect(totals?.data?.hero).toBe("36 transactions, and not one swap. 12 of them brought in free tokens.");
+  });
+
   it("dormant (only transactions that never touched it): says nothing moved, no invented activity", () => {
     const vm = toSlideViewModel(noSwap(3, 3));
     expect(slide(vm, "intro")?.data?.teaser).toBe("Nothing moved on this wallet in 2026 so far. Here is what we can see.");
