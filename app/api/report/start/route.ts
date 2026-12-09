@@ -44,7 +44,7 @@ export async function POST(request: Request): Promise<Response> {
     });
     if (!result.allowed) throw new ApiError("RATE_LIMITED", undefined, result.retryAfterSeconds);
 
-    const { jobId } = await startJob(address, defaultDeps());
+    const { jobId } = await startJob(address, defaultDeps(), { startCharge: result.key });
     return Response.json({ jobId }, { status: 202 });
   } catch (err) {
     return toErrorResponse(err);

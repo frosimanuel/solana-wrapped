@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { getBreakerState, recordCoingeckoCalls, recordHeliusCalls } from "@/lib/api/breaker";
+import { refundStart } from "@/lib/api/rate-limit";
 import { ApiError, ERROR_TABLE } from "@/lib/api/errors";
 import { ensureCacheReady, getCache, getCacheMode, isVercelEnv, type CacheMode } from "@/lib/cache";
 import { CacheValueTooLargeError } from "@/lib/cache/errors";
@@ -56,9 +57,34 @@ export function defaultDeps(): JobDeps {
 }
 
 export function toPublicState(state: JobState): PublicJobState {
-  const { outputs: _outputs, ...rest } = state;
+  const { outputs: _outputs, startCharge: _startCharge, ...rest } = state;
   void _outputs;
+  void _startCharge;
   return rest;
+}
+
+/**
+ * Error codes that give the hourly start back: the address was not a wallet (classify, one cheap call), or the job
+ * failed on our side before any report existed. Not WALLET_TOO_LARGE (a retry fails the same way and spends again) and
+ * not BUDGET_EXHAUSTED (no new job can start anyway). Spend per connection stays bounded by the step limiter.
+ */
+const REFUNDABLE_CODES: ReadonlySet<string> = new Set(["NOT_A_WALLET_TOKEN_ACCOUNT", "NOT_A_WALLET_PROGRAM", "STAGE_FAILED", "REPORT_INVALID"]);
+
+function refundKey(jobId: string): string {
+  return `refund:start:${jobId}`;
+}
+
+/** Once per job (an atomic claim), and never able to turn a finished state into an error response. */
+async function refundStartIfEligible(state: JobState, cache: Cache): Promise<void> {
+  const code = state.error?.code;
+  const isEligible = state.status === "error" && code !== undefined && REFUNDABLE_CODES.has(code) && state.startCharge !== undefined;
+  if (!isEligible) return;
+  try {
+    const first = await cache.setIfAbsent(refundKey(state.jobId), 1, JOB_TTL_SECONDS);
+    if (first) await refundStart(cache, state.startCharge as string);
+  } catch {
+    // Best effort: a lost refund costs one start, a thrown one would hide the real error from the user.
+  }
 }
 
 function currentStageName(stages: readonly Stage[], index: number): StageName | null {
@@ -100,8 +126,16 @@ export function progressOf(outputs: JobState["outputs"]): { stage: StageName | n
   return Object.keys(counts).length === 0 ? { stage } : { stage, counts };
 }
 
+type StateBase = Pick<JobState, "jobId" | "address" | "createdAt" | "startCharge">;
+
+/** The fields every later state of a job keeps from its first one. */
+function baseOf(state: JobState): StateBase {
+  const charge = state.startCharge === undefined ? {} : { startCharge: state.startCharge };
+  return { jobId: state.jobId, address: state.address, createdAt: state.createdAt, ...charge };
+}
+
 function buildState(
-  base: Pick<JobState, "jobId" | "address" | "createdAt">,
+  base: StateBase,
   patch: Pick<JobState, "status" | "nextStage" | "outputs" | "diagnostics" | "updatedAt"> & Partial<JobState>,
   stages: readonly Stage[],
 ): JobState {
@@ -116,9 +150,15 @@ export async function getJob(jobId: string, deps: JobDeps = defaultDeps()): Prom
   return deps.cache.get<JobState>(jobKey(jobId));
 }
 
+export interface StartOptions {
+  /** The hourly start counter the start route charged (`checkRateLimit(...).key`). Kept only on a new running job. */
+  readonly startCharge?: string;
+}
+
 export async function startJob(
   address: string,
   deps: JobDeps = defaultDeps(),
+  options: StartOptions = {},
 ): Promise<{ readonly jobId: string; readonly state: JobState }> {
   const needsRedis = isVercelEnv(deps.env) && deps.mode !== "redis";
   if (needsRedis) throw new ApiError("JOBS_UNAVAILABLE");
@@ -154,9 +194,10 @@ export async function startJob(
     await deps.cache.set(inflightKey(address), jobId, INFLIGHT_TTL_SECONDS);
   }
 
+  const charge = options.startCharge === undefined ? {} : { startCharge: options.startCharge };
   const state = buildState(
     base,
-    { status: "running", nextStage: 0, outputs: {}, diagnostics: emptyDiagnostics(), updatedAt: now },
+    { status: "running", nextStage: 0, outputs: {}, diagnostics: emptyDiagnostics(), updatedAt: now, ...charge },
     deps.stages,
   );
   await deps.cache.set(jobKey(jobId), state, JOB_TTL_SECONDS);
@@ -238,7 +279,7 @@ async function runStage(state: JobState, stage: Stage, deps: JobDeps): Promise<J
   await recordCoingeckoCalls(deps.cache, coingeckoSpent, deps.now());
   await recordHeliusCalls(deps.cache, heliusSpent, deps.now());
 
-  const base = { jobId: state.jobId, address: state.address, createdAt: state.createdAt };
+  const base = baseOf(state);
   const updatedAt = deps.now();
   if (failure !== undefined) {
     return buildState(base, { status: "error", nextStage: state.nextStage, outputs: state.outputs, diagnostics: after, updatedAt, error: failure }, deps.stages);
@@ -287,7 +328,7 @@ export async function stepJob(jobId: string, deps: JobDeps = defaultDeps()): Pro
     // the first step landed cannot all run to the end after the budget is spent.
     const breaker = await getBreakerState({ cache: deps.cache, limits: deps.limits, now: deps.now() });
     if (breaker.tripped) {
-      const base = { jobId: current.jobId, address: current.address, createdAt: current.createdAt };
+      const base = baseOf(current);
       const stopped = buildState(
         base,
         {
@@ -312,6 +353,7 @@ export async function stepJob(jobId: string, deps: JobDeps = defaultDeps()): Pro
     } else {
       await releaseInflight(next.address, jobId, deps.cache);
       logJobFinished({ jobId, address: next.address, status: next.status, diagnostics: next.diagnostics });
+      await refundStartIfEligible(next, deps.cache);
     }
     return next;
   } finally {

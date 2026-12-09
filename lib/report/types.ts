@@ -179,10 +179,12 @@ export interface JobState {
   readonly cached?: boolean;
   readonly createdAt: number;
   readonly updatedAt: number;
+  /** The hourly start counter this job was charged to (hashed IP and window); server-only, for a refund. */
+  readonly startCharge?: string;
 }
 
-/** What the API returns: the state without raw stage outputs. */
-export type PublicJobState = Omit<JobState, "outputs">;
+/** What the API returns: the state without raw stage outputs or the start charge. */
+export type PublicJobState = Omit<JobState, "outputs" | "startCharge">;
 
 /**
  * Body of POST /api/report/[id]/step. `retryAfterMs` is set while the job is still running and this step did not

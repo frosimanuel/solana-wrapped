@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createMemoryCache } from "@/lib/cache/memory";
-import { clientIp, checkRateLimit } from "@/lib/api/rate-limit";
+import { clientIp, checkRateLimit, refundStart } from "@/lib/api/rate-limit";
 import { getBreakerState, isDemoWallet, recordCoingeckoCalls } from "@/lib/api/breaker";
 import { BAKED_DEMO_WALLETS, readLimits, DEFAULT_LIMITS, JUDGING_WEEK_START_MS } from "@/lib/report/constants";
 
@@ -61,6 +61,29 @@ describe("checkRateLimit", () => {
     const cache = createMemoryCache();
     await checkRateLimit({ cache, kind: "start", ip: "a", limit: 1, now: 10 * hour });
     expect((await checkRateLimit({ cache, kind: "start", ip: "a", limit: 1, now: 11 * hour })).allowed).toBe(true);
+  });
+  it("names the counter it charged, with a hashed IP only", async () => {
+    const result = await checkRateLimit({ cache: createMemoryCache(), kind: "start", ip: "9.9.9.9", limit: 1, now: 10 * hour });
+    expect(result.key).toMatch(/^rl:start:[0-9a-f]{16}:10$/);
+    expect(result.key).not.toContain("9.9.9.9");
+  });
+  it("refundStart gives one start back to an open start window", async () => {
+    const cache = createMemoryCache();
+    const charged = await checkRateLimit({ cache, kind: "start", ip: "a", limit: 1, now: 10 * hour });
+    await refundStart(cache, charged.key);
+    expect((await checkRateLimit({ cache, kind: "start", ip: "a", limit: 1, now: 10 * hour })).allowed).toBe(true);
+  });
+  it("refundStart never touches another kind, an empty window or a counter at zero", async () => {
+    const cache = createMemoryCache();
+    const step = await checkRateLimit({ cache, kind: "step", ip: "a", limit: 1, now: 10 * hour });
+    await refundStart(cache, step.key);
+    expect(await cache.get(step.key)).toBe(1);
+    await refundStart(cache, "rl:start:0000000000000000:10");
+    expect(await cache.get("rl:start:0000000000000000:10")).toBeNull();
+    const start = await checkRateLimit({ cache, kind: "start", ip: "a", limit: 1, now: 10 * hour });
+    await refundStart(cache, start.key);
+    await refundStart(cache, start.key);
+    expect(await cache.get(start.key)).toBe(0);
   });
 });
 

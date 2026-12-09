@@ -17,6 +17,8 @@ export interface RateLimitResult {
   readonly allowed: boolean;
   readonly count: number;
   readonly retryAfterSeconds: number;
+  /** The counter this call charged (hashed IP and window, never the raw IP), so a job can give its start back. */
+  readonly key: string;
 }
 
 const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
@@ -82,5 +84,17 @@ export async function checkRateLimit(input: RateLimitInput): Promise<RateLimitRe
   const count = await input.cache.increment(key, RATE_WINDOW_SECONDS);
   const windowEnd = (windowIndex + 1) * windowMs;
   const retryAfterSeconds = Math.max(1, Math.ceil((windowEnd - input.now) / 1000));
-  return { allowed: count <= input.limit, count, retryAfterSeconds };
+  return { allowed: count <= input.limit, count, retryAfterSeconds, key };
+}
+
+/**
+ * Gives one start back to the window that was charged. Only a start counter, and only while its window is still open
+ * (an expired window has nothing to give back, and a decrement would recreate it below zero).
+ */
+export async function refundStart(cache: Cache, key: string): Promise<void> {
+  if (!key.startsWith("rl:start:")) return;
+  const current = await cache.get<number>(key);
+  const isOpen = typeof current === "number" && current > 0;
+  if (!isOpen) return;
+  await cache.increment(key, RATE_WINDOW_SECONDS, -1);
 }
