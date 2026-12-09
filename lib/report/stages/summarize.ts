@@ -277,7 +277,7 @@ export function summarize(input: SummarizeInput): PricingSummary {
     topToken: tokens[0]?.mint ?? null,
     busiestVolumeUsd,
     airdrops: { count: totals.airdropsCount, valueUsd: airdropValue, best },
-    fees: { sol: totals.feesSol, usd: feesUsd, failedCount: events.filter((e) => e.failed).length },
+    fees: { sol: totals.feesSol, usd: feesUsd, failedCount: events.filter((e) => e.failed && e.feeLamports > 0).length },
     sol: solInfo,
     wave: computeWaveFacts({
       events,

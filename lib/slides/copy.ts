@@ -303,6 +303,9 @@ export const WHAT_IF_PRICES = "CoinGecko daily prices.";
 export const WHAT_IF_PRICES_WITH_SOL = "Token and SOL/USD daily prices from CoinGecko.";
 
 /** Result label on the card (audit #29): the number must say what it is. */
+/** The receipt row for failed transactions: only the ones that still cost this wallet a network fee (R4b). */
+export const RECEIPT_FAILED_LABEL = "Failed, fee paid";
+
 export const RESULT_LABEL = "Your 2026 result, sold plus still held";
 
 /** Same label for a report cut short by a long history: it names the last day it covers, in the short form so it stays on one line at 375px (freeze review 5). */

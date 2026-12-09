@@ -71,9 +71,9 @@ describe("the opener names only a token the deck pays off, and never a crumb", (
     expect(slide(vm, "trades")?.data?.win?.token.symbol).toBe("T*RD");
   });
 
-  it("5FZf: the missed sale opens, without punctuation glued to the token slab", () => {
+  it("5FZf: the missed sale opens (a cut report says 'in this stretch', R4b), without punctuation glued to the token slab", () => {
     const intro = slide(toSlideViewModel(fixture(F5)), "intro");
-    expect(intro?.data?.hook).toEqual({ before: "One sale this year still stings: ", after: "", cta: "Tap to see what it cost." });
+    expect(intro?.data?.hook).toEqual({ before: "One sale in this stretch still stings: ", after: "", cta: "Tap to see what it cost." });
   });
 
   it("HfzG: nothing to open on, so the year opens with the holder line and the tag does not repeat the address", () => {
@@ -236,7 +236,7 @@ describe("a wallet with no swaps gets a short, true deck (R3: staker, dormant)",
       rows: [
         { label: "Transactions", value: "36" },
         { label: "Fees", value: "$0.01" },
-        { label: "Failed", value: "0" },
+        { label: "Failed, fee paid", value: "0" },
       ],
       total: { label: "Swaps", value: "0" },
     });

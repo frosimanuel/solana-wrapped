@@ -57,7 +57,7 @@ describe("Deck (demo wallet)", () => {
     renderAt("totals", { fees: { usd: 84, sol: 0.42, failedCount: 12, tipsUsd: 75 } });
     expect(screen.queryByText(/tips/i)).toBeNull();
     // The fees line that does exist on this slide is still there, so the absence is not an empty render.
-    expect(screen.getByText("Failed").nextElementSibling?.textContent).toBe("12");
+    expect(screen.getByText("Failed, fee paid").nextElementSibling?.textContent).toBe("12");
   });
 
   it("totals rows show a bare figure, the unit lives only in the label", () => {

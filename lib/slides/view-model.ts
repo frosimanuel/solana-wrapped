@@ -8,7 +8,7 @@ import type { Provenance, Report } from "@/lib/report/types";
 import { reconcileReport } from "@/lib/report/consistency";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
 import { heldMintsOf, pickArchetype, type Archetype } from "@/lib/slides/archetype";
-import { CARD_PRIVACY_NOTE, FEES_NOT_COUNTED, HERO_TAGS, NO_SWAP_COPY, topTokenLabelFor, INTRO_CUT, INTRO_HOOKS, INTRO_TEASERS, LOSS_AMOUNT_LABEL, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
+import { CARD_PRIVACY_NOTE, FEES_NOT_COUNTED, HERO_TAGS, NO_SWAP_COPY, topTokenLabelFor, INTRO_CUT, INTRO_HOOKS, RECEIPT_FAILED_LABEL, INTRO_TEASERS, LOSS_AMOUNT_LABEL, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
 import { pickShape, planDeck, quizKindFor, type DeckShape } from "@/lib/slides/deck-shape";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import { buildBusiest } from "@/lib/slides/beats/busiest";
@@ -1245,7 +1245,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   let noSwapTotals: TotalsSlide["data"] = null;
   if (isNoSwapButActive && activityCount !== null) {
     const receiptRows = [{ label: "Transactions", value: formatCount(activityCount) }, { label: "Fees", value: feesText }];
-    if (failedText !== null) receiptRows.push({ label: "Failed", value: failedText });
+    if (failedText !== null) receiptRows.push({ label: RECEIPT_FAILED_LABEL, value: failedText });
     noSwapTotals = {
       hero: `${plural(activityCount, "transaction", "transactions")}, and not one swap.`,
       tradeCount: "0",
