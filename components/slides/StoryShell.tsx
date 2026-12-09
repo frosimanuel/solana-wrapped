@@ -49,6 +49,8 @@ export interface StoryShellProps {
   readonly archetypeWhy?: string;
   /** The three named profit figures, from the view model; shown in the Method drawer. */
   readonly profitLabels?: ProvenanceDrawerProps["profitLabels"];
+  /** The report was cut at the transaction cap: the Share button names the stretch, not the year. */
+  readonly isCut?: boolean;
 }
 
 const SWIPE_DISTANCE_PX = 48;
@@ -105,7 +107,7 @@ const READABLE = "h1, h2, h3, p, li, dd, dt, td, button, a";
 const navWord =
   "text-label font-semibold tracking-[0.08em] uppercase underline-offset-4 hover:underline disabled:text-text-2 disabled:no-underline disabled:opacity-40";
 
-export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeWhy, profitLabels }: StoryShellProps): React.JSX.Element {
+export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeWhy, profitLabels, isCut = false }: StoryShellProps): React.JSX.Element {
   const [index, setIndex] = useState(Math.min(Math.max(initialIndex, 0), slides.length - 1));
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [outgoing, setOutgoing] = useState<Outgoing | null>(null);
@@ -412,7 +414,9 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
   const onBodyTap = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
       const target = event.target as HTMLElement;
-      if (target.closest("a, button, input, summary, [data-no-advance]")) return;
+      // A spent control (an answered quiz option) marks itself data-advance-tap: its tap turns the slide (R4a).
+      const isSpentControl = target.closest("[data-advance-tap]") !== null;
+      if (!isSpentControl && target.closest("a, button, input, summary, [data-no-advance]")) return;
       const box = event.currentTarget.getBoundingClientRect();
       const inBackZone = event.clientX - box.left < box.width * 0.35;
       if (inBackZone) {
@@ -596,7 +600,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
               </SettleProvider>
             </div>
           ) : null}
-          {showSharePill ? <SharePill onShare={() => goTo(cardIndex)} /> : null}
+          {showSharePill ? <SharePill onShare={() => goTo(cardIndex)} isCut={isCut} /> : null}
           <FooterBand field={chromeField} onMethod={() => setDrawerOpen(true)} />
         </div>
 

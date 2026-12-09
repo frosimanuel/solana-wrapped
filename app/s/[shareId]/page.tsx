@@ -45,7 +45,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 const FIELD = "lime";
 const SCOPE = FIELDS[FIELD].dark ? "dark" : "";
 
-const EXPLAINER = "A year of one Solana wallet's trading: what it sold, what it missed, what died.";
+const EXPLAINER_TAIL = "of one Solana wallet's trading: what it sold, what it missed, what died.";
+
+/** A cut report covers January 1 to the cut day, so its page names that stretch, never "a year" (fourth lead). */
+function explainerFor(isCut: boolean, period: string): string {
+  return isCut ? `${period} ${EXPLAINER_TAIL}` : `A year ${EXPLAINER_TAIL}`;
+}
 const OWN_COPY = "Paste any Solana address to see your own. No wallet connection needed.";
 
 export default async function SharePage({ params }: PageProps): Promise<React.JSX.Element> {
@@ -70,7 +75,7 @@ export default async function SharePage({ params }: PageProps): Promise<React.JS
 
         <div className="flex flex-col gap-4">
           <h1 className="type-display-word">{model.archetype ?? titleFor(model)}</h1>
-          <p className="type-body max-w-[56ch]">{EXPLAINER}</p>
+          <p className="type-body max-w-[56ch]">{explainerFor(payload.truncatedAt !== undefined, model.period)}</p>
         </div>
 
         <ShareTurn src={imageSrc} alt={model.alt}>

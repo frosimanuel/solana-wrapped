@@ -55,4 +55,15 @@ describe("share page on the lime field (B7, direction section 8)", () => {
     render(await SharePage({ params: Promise.resolve({ shareId: "abc" }) }));
     expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/Solana year, wrapped/);
   });
+  it("a cut report's share page names its stretch, never a year (fourth lead)", async () => {
+    loadSharePayload.mockResolvedValue({ ...PAYLOAD, truncatedAt: "2026-11-13" });
+    const { container } = render(await SharePage({ params: Promise.resolve({ shareId: "abc" }) }));
+    expect(container.textContent).toContain("Jan 1 to Nov 13 of one Solana wallet's trading");
+    expect(container.textContent).not.toContain("A year of one Solana wallet");
+  });
+  it("an uncut report's share page keeps 'A year of'", async () => {
+    loadSharePayload.mockResolvedValue(PAYLOAD);
+    const { container } = render(await SharePage({ params: Promise.resolve({ shareId: "abc" }) }));
+    expect(container.textContent).toContain("A year of one Solana wallet's trading");
+  });
 });

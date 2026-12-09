@@ -37,6 +37,14 @@ describe("WhatIfSlide hero rule (invariant 2: one hero element)", () => {
     expect(container.textContent).toContain("Against just holding SOL");
   });
 
+  // R4b: the block's label had the row labels' style, so "Your result / kept the SOL / Difference" read as headless.
+  it("the SOL rows sit under a real heading, styled apart from the row labels", () => {
+    const { container } = render(<WhatIfSlide view={whatIfView(true)} />);
+    const heading = container.querySelector("h3");
+    expect(heading?.textContent).toBe("Against just holding SOL");
+    expect(heading?.className).toContain("font-bold");
+  });
+
   it("with items the SOL section is two rows plus a Difference row, and the accent stays on shapes", () => {
     const view = whatIfView(true);
     const { container } = render(<WhatIfSlide view={view} />);

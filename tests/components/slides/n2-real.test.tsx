@@ -39,7 +39,8 @@ describe("QUIZ on the baked wallets (5FZf, HfzG)", () => {
     const c = mount(<QuizSlide view={view} />);
     const options = [...c.querySelectorAll("[data-option]")].map((o) => o.textContent?.replace("✓", "").trim());
     expect(options.length).toBeGreaterThanOrEqual(3);
-    expect(c.querySelectorAll("[data-option][data-no-advance]").length).toBe(options.length);
+    // Settled shows the answer, so the options are spent: a tap on one turns the slide (R4a).
+    expect(c.querySelectorAll("[data-option][data-advance-tap]").length).toBe(options.length);
     expect(c.querySelector("[data-part='answer']")).not.toBeNull();
   });
 });

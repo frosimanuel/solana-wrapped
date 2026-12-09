@@ -90,6 +90,17 @@ describe("the question and the options", () => {
     });
   });
 
+  // R4a: an answered quiz's options are spent, so a tap on one turns the slide like a tap on the body.
+  it("once answered, the options swap data-no-advance for data-advance-tap", () => {
+    const c = mount(VIEW, { settled: false });
+    advance(1000);
+    fireEvent.click(options(c)[0]!);
+    for (const o of options(c)) {
+      expect(o.hasAttribute("data-no-advance")).toBe(false);
+      expect(o.hasAttribute("data-advance-tap")).toBe(true);
+    }
+  });
+
   it("three options render three buttons", () => {
     const three: View = { ...VIEW, data: { ...data, options: ["A", "B", "C"], correctIndex: 2, answer: "C" } };
     expect(options(mount(three))).toHaveLength(3);

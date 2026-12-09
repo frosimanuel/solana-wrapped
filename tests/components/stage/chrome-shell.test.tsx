@@ -227,6 +227,21 @@ describe("share pill slot", () => {
     );
     expect(screen.getByTestId("share-pill")).toBeTruthy();
   });
+  it("says 'Share your stretch' on a cut report, 'Share your year' otherwise (fourth lead)", () => {
+    const { unmount } = render(
+      <ShareProvider value={async () => "job"}>
+        <StoryShell slides={slides} />
+      </ShareProvider>,
+    );
+    expect(screen.getByTestId("share-pill").textContent).toBe("Share your year");
+    unmount();
+    render(
+      <ShareProvider value={async () => "job"}>
+        <StoryShell slides={slides} isCut />
+      </ShareProvider>,
+    );
+    expect(screen.getByTestId("share-pill").textContent).toBe("Share your stretch");
+  });
   it("is absent without a job id (demo mode)", () => {
     render(<StoryShell slides={slides} />);
     expect(screen.queryByTestId("share-pill")).toBeNull();

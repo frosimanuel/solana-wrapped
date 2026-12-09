@@ -19,7 +19,7 @@ interface RiseProps {
   readonly delayMs?: number;
   readonly className?: string;
   readonly children: React.ReactNode;
-  readonly as?: "p" | "div";
+  readonly as?: "p" | "div" | "h3";
 }
 
 /** A line that rises 12 px and fades in (transform and opacity only). Settled screens show it at once. */
@@ -34,6 +34,13 @@ function Rise({ shown, settled, delayMs = 0, className, children, as = "p" }: Ri
       <div className={className} style={style}>
         {children}
       </div>
+    );
+  }
+  if (as === "h3") {
+    return (
+      <h3 className={className} style={style}>
+        {children}
+      </h3>
     );
   }
   return (
@@ -86,7 +93,8 @@ function SolRows({ sol, shown, settled, withDifference }: SolRowsProps): React.J
   if (withDifference) rows.push({ label: "Difference", value: sol.differenceSigned });
   return (
     <section className="flex flex-col gap-2">
-      <Rise shown={shown} settled={settled} delayMs={ROW_FIRST_DELAY_MS - ROW_STEP_MS} className="type-tag">
+      {/* A real heading, set apart from the row labels: without it the rows read as headless (R4b). */}
+      <Rise as="h3" shown={shown} settled={settled} delayMs={ROW_FIRST_DELAY_MS - ROW_STEP_MS} className="type-tag font-bold border-b pb-1.5">
         {sol.sectionLabel}
       </Rise>
       <dl className="flex flex-col">

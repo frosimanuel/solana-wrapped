@@ -76,6 +76,17 @@ describe("WrappedHero", () => {
     }
   });
 
+  // R4a: a multiple counted up from 0.0x, so a 12x win read "0.9x" next to "Profit $19" for a moment: below 1x reads
+  // as a loss. A multiple lands whole and never shows a value under its final one.
+  it("never shows a multiple below 1x on the way to a win", () => {
+    const win: Hero = { text: "12x", chars: 3, countTo: 12, format: { kind: "multiple" }, tag: "on your best trade" };
+    const { container } = mount(win);
+    for (let ms = 0; ms < REVEAL_MS + 4000; ms += 50) {
+      advance(50);
+      expect(number(container).textContent).toBe("12x");
+    }
+  });
+
   it("counts through other values on the way to the final text", () => {
     const { container } = mount(countHero);
     advance(REVEAL_MS + 600);

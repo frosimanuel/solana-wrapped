@@ -132,6 +132,29 @@ describe("StoryShell tap hook (data-no-advance)", () => {
   });
 });
 
+// R4a: once the quiz is answered its options cover most of the screen, and a tap on one did nothing. A spent control
+// marks itself `data-advance-tap`: the shell then reads the tap like a tap on bare body space.
+describe("StoryShell tap hook (data-advance-tap)", () => {
+  it("a tap on a button marked data-advance-tap settles, then advances, like the body", () => {
+    const spent: readonly StorySlide[] = slides.map((s) => ({
+      ...s,
+      children: (
+        <>
+          <h2>{`heading ${s.id}`}</h2>
+          <button type="button" data-testid={`spent-${s.id}`} data-advance-tap="">
+            spent option
+          </button>
+        </>
+      ),
+    }));
+    render(<StoryShell slides={spent} />);
+    fireEvent.click(screen.getByTestId("spent-intro"), { clientX: 300 });
+    expect(body().getAttribute("data-settled")).toBe("true");
+    fireEvent.click(screen.getByTestId("spent-intro"), { clientX: 300 });
+    expect(body().textContent).toContain("heading totals");
+  });
+});
+
 describe("StoryShell per-slide field", () => {
   it("a slide's own field wins over the id lookup", () => {
     const withField: readonly StorySlide[] = slides.map((s, i) => ({ ...s, field: i === 0 ? "sun" : "night" }));

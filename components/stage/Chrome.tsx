@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ATTRIBUTION_LOGO_ALT, ATTRIBUTION_TEXT, ATTRIBUTION_URL } from "@/lib/content/attribution";
 import { FIELDS, LOGO_SRC, type FieldName } from "@/lib/design/fields";
 import { SHARED } from "@/lib/motion/beats";
+import { CUT_COPY } from "@/lib/slides/copy";
 
 /** The chrome never animates with the screen (wrapped-direction.md section 7): it is static and sits above it. */
 
@@ -74,7 +75,8 @@ export function CloseLink(): React.JSX.Element {
 }
 
 /** The quiet pill above the footer band. It jumps to the card slide, where the share flow lives. */
-export function SharePill({ onShare }: { readonly onShare: () => void }): React.JSX.Element {
+/** A cut report covers a stretch, not the year, so its Share button says so (fourth lead). */
+export function SharePill({ onShare, isCut = false }: { readonly onShare: () => void; readonly isCut?: boolean }): React.JSX.Element {
   return (
     <div className="flex justify-end px-4">
       <button
@@ -88,7 +90,7 @@ export function SharePill({ onShare }: { readonly onShare: () => void }): React.
           className="inline-flex h-7 items-center rounded-full border px-3 text-label font-bold uppercase"
           style={{ borderColor: "color-mix(in srgb, var(--ink) 40%, transparent)" }}
         >
-          Share your year
+          {isCut ? CUT_COPY.sharePill : "Share your year"}
         </span>
       </button>
     </div>

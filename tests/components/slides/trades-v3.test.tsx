@@ -129,11 +129,12 @@ describe("TradesSlide v3 (direction section 8, screen 3)", () => {
     expect(container.querySelector('img[data-art="trades.overlay-1"]')?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("only the best figure counts; the toughest arrives final", () => {
+  // R4a: the best multiple used to count up from 0.0x ("0.9x" next to "Profit $19"); a multiple now lands whole.
+  it("the best multiple lands whole, never below its final value; the toughest arrives final", () => {
     const { container } = mount(BOTH);
     advance(1900);
     const best = panel(container, "best").querySelector<HTMLElement>(".type-hero");
-    expect(best?.textContent).not.toBe("14x");
+    expect(best?.textContent).toBe("14x");
     expect(panel(container, "toughest").querySelector<HTMLElement>(".type-hero")?.textContent).toBe("-$1,752");
   });
 

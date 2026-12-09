@@ -32,7 +32,7 @@ function optionState(revealed: boolean, index: number, correctIndex: number, pic
  * answer is the hero and stays hidden until the viewer commits: a tap on an option picks it (the choice is final) and
  * reveals the real answer with a right or wrong line; a tap anywhere else settles the screen, which reveals the answer
  * without a verdict. The next tap then advances (the shell). Options carry data-no-advance, so the shell never reads a pick
- * as "next". With reduced motion the screen mounts settled but does not spoil the answer: it waits for a pick.
+ * as "next"; once the answer shows they carry data-advance-tap instead, so a tap on a spent option advances too (R4a). With reduced motion the screen mounts settled but does not spoil the answer: it waits for a pick.
  */
 export function QuizSlide({ view }: { readonly view: View }): React.JSX.Element | null {
   const { phase, settled, requestSettle } = useBeat();
@@ -69,7 +69,8 @@ export function QuizSlide({ view }: { readonly view: View }): React.JSX.Element 
               key={`${i}-${option}`}
               type="button"
               data-option=""
-              data-no-advance=""
+              data-no-advance={revealed ? undefined : ""}
+              data-advance-tap={revealed ? "" : undefined}
               data-state={state}
               aria-disabled={revealed ? true : undefined}
               className="quiz-option"

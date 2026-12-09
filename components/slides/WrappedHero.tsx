@@ -48,7 +48,10 @@ export function tagRepeatsUnit(unit: string | undefined, tag: string): boolean {
  */
 export function WrappedHero({ hero, showTag = true, className }: WrappedHeroProps): React.JSX.Element {
   const { phase, settled, active } = useBeat();
-  const counts = hero.countTo !== null;
+  // A multiple lands whole: counted from 0x it passes through values under 1x, which read as a loss (R4a: "0.9x" next
+  // to "Profit $19").
+  const isMultiple = hero.format.kind === "multiple";
+  const counts = hero.countTo !== null && !isMultiple;
   // The clock moves `phase` to "settled" at 3,400 ms on its own; only a tap or reduced motion sets `settled`. A clock
   // settle keeps the hero shown and lets a running count finish (it ends about 3,560 ms).
   const revealed = phase === "reveal" || phase === "settled";

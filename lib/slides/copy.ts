@@ -72,6 +72,25 @@ export const INTRO_CUT = {
  * The opener when no trade or sale is big enough to lead with: one line per deck shape, each true by the shape's own
  * rule (lib/slides/deck-shape.ts pickShape), so it says something about this wallet without a number.
  */
+/**
+ * The rest of a cut report's frame (fourth lead): the Share button, the In numbers headline and hero tag, and the
+ * sublines that said "your year". A cut report covers January 1 to the cut day, so none of them says "year".
+ */
+export const CUT_COPY = {
+  sharePill: "Share your stretch",
+  totalsHeadline: "Your stretch in numbers",
+  totalsTrades: "trades in this stretch",
+  day1Tag: "your first trade of the stretch",
+  sublines: {
+    quiz: "One question about this stretch before the numbers.",
+    day1: "The first token you swapped in this stretch.",
+    rhythm: "How this stretch spread across days.",
+    narr: "This stretch in a few lines.",
+    persona: "The kind of trader this stretch makes you.",
+    card: "This stretch in one line, ready to post.",
+  },
+} as const;
+
 export const INTRO_TEASERS = {
   heavy: "A lot of trades this year. Here is what they added up to.",
   degen: "Your trades this year, each priced on its own day. Here is how it went.",

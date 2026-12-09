@@ -8,7 +8,7 @@ import type { Provenance, Report } from "@/lib/report/types";
 import { reconcileReport } from "@/lib/report/consistency";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
 import { heldMintsOf, pickArchetype, type Archetype } from "@/lib/slides/archetype";
-import { CARD_PRIVACY_NOTE, FEES_NOT_COUNTED, HERO_TAGS, NO_SWAP_COPY, topTokenLabelFor, INTRO_CUT, INTRO_HOOKS, RECEIPT_FAILED_LABEL, INTRO_TEASERS, LOSS_AMOUNT_LABEL, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
+import { CARD_PRIVACY_NOTE, CUT_COPY, FEES_NOT_COUNTED, HERO_TAGS, NO_SWAP_COPY, topTokenLabelFor, INTRO_CUT, INTRO_HOOKS, RECEIPT_FAILED_LABEL, INTRO_TEASERS, LOSS_AMOUNT_LABEL, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
 import { pickShape, planDeck, quizKindFor, type DeckShape } from "@/lib/slides/deck-shape";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import { buildBusiest } from "@/lib/slides/beats/busiest";
@@ -1122,6 +1122,13 @@ function totalsHero(tradeCount: number, activeDays: number | null): string {
  * Report (plus the not-yet-in-Report extras) to everything the deck renders. Pure: no clock, no network.
  * TODO(wiring lane): fold `SlideExtras` into the Report schema and drop the second parameter.
  */
+/** A streak says something only when some active days fall outside it. */
+function streakAddsNews(streak: DayRun | undefined, activeDays: number): boolean {
+  return streak !== undefined && streak.days < activeDays;
+}
+
+const CUT_SUBLINES: Readonly<Partial<Record<SlideKey, string>>> = CUT_COPY.sublines;
+
 export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): SlideViewModel {
   // One report, one story (lib/report/consistency.ts): one "most traded", and no death before the wallet's own trade.
   const report = reconcileReport(extrasArg === undefined ? reportArg : { ...reportArg, extras: extrasArg });
@@ -1195,12 +1202,16 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
 
   function common<K extends SlideKey>(key: K, entries: readonly DrawerEntry[], hasData: boolean, sourceText?: string, windowOverride?: string): Common<K> {
     const copy = SLIDE_COPY[key];
+    // A cut report covers a stretch, never the year (fourth lead): the In numbers headline and a few sublines say so.
+    const isCut = truncatedAt !== null;
+    const cutSubline: string | undefined = isCut ? CUT_SUBLINES[key] : undefined;
+    const headline = isCut && key === "totals" ? CUT_COPY.totalsHeadline : copy.headline;
     const withWindow = key === "card" ? copy.source : `${sourceText ?? copy.source} ${windowOverride ?? windowText}`;
     return {
       key,
       label: copy.label,
-      headline: copy.headline,
-      subline: copy.subline,
+      headline,
+      subline: cutSubline ?? copy.subline,
       source: withWindow,
       provenance: { summary: copy.drawer, entries: entries.length > 0 ? entries : fallbackEntries },
       punchlines: key === "what-if" ? (deck[key] ?? []).filter((line) => !dropsRepeatedSale(line, heroSaleToken, saleFieldsToken)) : (deck[key] ?? []),
@@ -1236,7 +1247,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   if (totals && extras && !isZeroActivity) {
     totalsHeroValue = isVolumeHero
       ? makeHero(formatMoney(extras.totals.volumeUsd), extras.totals.volumeUsd, { kind: "money" }, HERO_TAGS.totalsVolume)
-      : makeHero(formatCount(tradeCount), tradeCount, { kind: "count" }, HERO_TAGS.totalsTrades, "trades");
+      : makeHero(formatCount(tradeCount), tradeCount, { kind: "count" }, truncatedAt === null ? HERO_TAGS.totalsTrades : CUT_COPY.totalsTrades, "trades");
   }
   const feesKnown = extras?.fees !== undefined && extras.fees.usd > 0;
   const feesText = feesKnown && extras?.fees ? formatMoney(extras.fees.usd) : FEES_NOT_COUNTED;
@@ -1532,7 +1543,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     wave.push({
       ...common("day1", baseEntries, true),
       setup: day1Beat.setup,
-      hero: fixedHero(day1Beat.hero, HERO_TAGS.day1),
+      hero: fixedHero(day1Beat.hero, truncatedAt === null ? HERO_TAGS.day1 : CUT_COPY.day1Tag),
       data: { dateLabel: day1Beat.date, token: tok(day1Beat.token), sentence: day1Beat.sentence, windowStartsLate: day1Beat.window !== null },
     });
   }
@@ -1563,7 +1574,8 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
       hero: makeHero(formatCount(rhythmBeat.dots.length), rhythmBeat.dots.length, { kind: "count" }, HERO_TAGS.rhythm, "days"),
       data: {
         activeDays: rhythmBeat.dots.length,
-        streak: rhythmExtras.longestStreak ?? null,
+        // A streak holding every active day only repeats the hero and the calendar (R4b), so it is dropped.
+        streak: streakAddsNews(rhythmExtras.longestStreak, rhythmBeat.dots.length) ? (rhythmExtras.longestStreak ?? null) : null,
         longestBreak: rhythmExtras.longestBreak ?? null,
         months: rhythmExtras.monthly,
         busiestMonth: topMonth === undefined ? null : monthName(topMonth.month),

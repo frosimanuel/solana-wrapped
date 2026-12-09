@@ -90,7 +90,7 @@ export function Deck({ model, getJobId, cardModel = null, initialKey, onSlideCha
     const key = model.slides[index]?.key;
     if (key !== undefined) onSlideChange?.(key);
   }
-  const shell = <StoryShell slides={slides} initialIndex={initialIndex} onIndexChange={onIndexChange} archetypeWhy={archetypeWhy} profitLabels={model.profitLabels} />;
+  const shell = <StoryShell slides={slides} initialIndex={initialIndex} onIndexChange={onIndexChange} archetypeWhy={archetypeWhy} profitLabels={model.profitLabels} isCut={model.banners.truncatedAt !== null} />;
   if (getJobId === undefined) return shell;
   return <ShareProvider value={getJobId}>{shell}</ShareProvider>;
 }
