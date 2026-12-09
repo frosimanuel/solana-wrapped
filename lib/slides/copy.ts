@@ -319,7 +319,7 @@ export const ERROR_COPY: Readonly<Record<ErrorCase, ErrorCopy>> = {
   "not-a-wallet": {
     title: "That is a token or app, not a wallet",
     body: "That address belongs to a token or an app, not a wallet. Paste the wallet that holds it.",
-    action: "Try again",
+    action: "Paste a wallet address",
   },
   "no-activity": {
     title: "Nothing to show yet",

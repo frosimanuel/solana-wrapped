@@ -22,6 +22,9 @@ function lineIndex(pattern: RegExp): number | undefined {
   return found === -1 ? undefined : found;
 }
 
+/** The landing page with the address field focused (LandingForm reads `?focus=address`). */
+const LANDING_ADDRESS_HREF = "/?focus=address";
+
 const LINE_READ = lineIndex(/^Reading your transactions/);
 const LINE_PRICE = lineIndex(/^Pricing/);
 const LINE_SURVIVE = lineIndex(/survived/);
@@ -167,7 +170,12 @@ export function ReportRunner({ address, sampleWallets }: ReportRunnerProps): Rea
       router.push(EXAMPLE_WALLET_HREF);
       return;
     }
-    if (error === "invalid-address" || error === "not-a-wallet") {
+    if (error === "not-a-wallet") {
+      // A retry would read the same token or app again: land on the address field, ready to paste the wallet.
+      router.push(LANDING_ADDRESS_HREF);
+      return;
+    }
+    if (error === "invalid-address") {
       router.push("/");
       return;
     }

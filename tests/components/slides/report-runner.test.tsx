@@ -231,6 +231,16 @@ describe("ReportRunner", () => {
     expect(push).toHaveBeenCalledWith("/");
   });
 
+  it("'not a wallet' offers to paste a wallet and lands on the address field, not 'Try again' on the same address", async () => {
+    runReportJob.mockResolvedValueOnce({ kind: "error", error: "not-a-wallet", code: "NOT_A_WALLET_PROGRAM", jobId: "job-1" });
+    render(<ReportRunner address={ADDRESS} />);
+    const button = await screen.findByRole("button", { name: "Paste a wallet address" });
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    fireEvent.click(button);
+    expect(push).toHaveBeenCalledWith("/?focus=address");
+    expect(runReportJob).toHaveBeenCalledTimes(1);
+  });
+
   it("sends the missing-key state to the example wallet, since a retry cannot succeed", async () => {
     runReportJob.mockResolvedValueOnce({ kind: "error", error: "missing-key", code: "MISSING_KEY", jobId: null });
     render(<ReportRunner address={ADDRESS} />);

@@ -148,7 +148,7 @@ Each error has a title, a body and one action. Exact strings from `ERROR_COPY` i
 | case | title | body | action |
 |---|---|---|---|
 | `invalid-address` | That does not look like a wallet | Solana wallet addresses are 32 to 44 letters and numbers. Check for a missing character. | Try again |
-| `not-a-wallet` | That is a token or app, not a wallet | That address belongs to a token or an app, not a wallet. Paste the wallet that holds it. | Try again |
+| `not-a-wallet` | That is a token or app, not a wallet | That address belongs to a token or an app, not a wallet. Paste the wallet that holds it. | Paste a wallet address (back to the landing, address field focused) |
 | `no-activity` | Nothing to show yet | We found no trades for this wallet in {period}. It may be new, or it may only hold tokens. | Try an example wallet |
 | `rate-limit` | Too many reports from your connection | We limit how many reports one connection can start each hour, to stay inside our data plan. Wait and try again. Reports you already opened still work. | Try again |
 | `missing-key` | A key is missing, so we cannot run this | This copy of the app needs both a CoinGecko key and a Helius key. The Helius key is required: it reads the trades. The README has the setup steps. | Open the setup steps |

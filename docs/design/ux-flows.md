@@ -144,7 +144,7 @@ All error screens are `role="alert"`, show h1 "Your Solana year, wrapped", the a
 |---|---|---|---|---|---|
 | INVALID_ADDRESS | 400 | invalid-address | That does not look like a wallet | Solana wallet addresses are 32 to 44 letters and numbers. Check for a missing character. | Try again (back to `/`) |
 | INVALID_INPUT | 400 | invalid-address | same | same | Try again |
-| NOT_A_WALLET_TOKEN_ACCOUNT | 422 | not-a-wallet | That is a token or app, not a wallet | That address belongs to a token or an app, not a wallet. Paste the wallet that holds it. | Try again |
+| NOT_A_WALLET_TOKEN_ACCOUNT | 422 | not-a-wallet | That is a token or app, not a wallet | That address belongs to a token or an app, not a wallet. Paste the wallet that holds it. | Paste a wallet address |
 | NOT_A_WALLET_PROGRAM | 422 | not-a-wallet | same | same | Try again |
 | JOB_NOT_FOUND | 404 | job-expired | That report has expired | Reports are only kept for a short while. Start it again and it will be ready in about a minute. | Start again |
 | REPORT_NOT_READY | 409 | not-ready | Almost there | That report is not finished yet. Give it a moment and check again. | Check again |
