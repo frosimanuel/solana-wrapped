@@ -1511,16 +1511,7 @@
         "pool": "graveyard"
       }
     ],
-    "what-if": [
-      {
-        "id": "pnl-beat-sol",
-        "text": "You beat plain old SOL by about $9,533. Your trading earned its keep.",
-        "tone": "warm",
-        "priority": 2,
-        "isFallback": false,
-        "pool": "pnl"
-      }
-    ],
+    "what-if": [],
     "persona": [],
     "card": []
   },

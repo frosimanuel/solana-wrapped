@@ -1149,6 +1149,21 @@ card; swap-only counts ("Active days", "when you showed up") read as all activit
 Open, not built: stake detection (normalize would keep program ids), a last-active date for dormant wallets (one extra
 Helius page per wallet), a no-purchase-price flag for airdropped tokens.
 
+## D-073 · 2026-12-09 · Cut reports name their window and drop what the cut makes untrue; Sniper is not a Grinder (second lead, from reviewer R2)
+**Decision.**
+1. A report cut at the 5,000-transaction cap names its real window on the persona setup ("So, who were you from
+   January 1 to January 4?") and on the share card's fallback leads ("trades from Jan 1 to Jan 4", "dead tokens you
+   traded from Jan 1 to Jan 4"). The fetch still reads oldest first; reading newest first would change every busy
+   wallet's numbers six days before submission.
+2. A cut report shows no "If you had kept the SOL instead" comparison (What if row, card lead, share moment, metrics).
+   Verified in code: the pipeline prices at request time and `holdSolResultUsd` runs every lot with no visible sale to
+   the as-of day, so lots sold after the cut ran to today on both sides. `solyear` already gated its comparison this
+   way. Known and left open: the card's "Result through <date>" still includes those lots' unrealized value at today's price.
+3. D-049's order stands, but The Sniper does not fire for a wallet at Grinder pace (20+ trades per active day): one quick
+   2x among hundreds of daily trades is no pattern. Such a wallet falls through to Escape Artist, Gravedigger, Grinder.
+4. Layout: the rhythm calendar caps each week column at 1.25rem; a word hero (no digit) drops the 96 px number floor.
+5. Loading note: "Busy wallets can take up to two minutes" (R2 timed 76 to 111 s).
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is
