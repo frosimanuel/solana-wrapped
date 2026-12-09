@@ -5,6 +5,26 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 9, ~16:05 UTC (clock-checked): fourth lead, waves Q1 to Q3 live at 1a72df6 (D-076): Vercel success, smoke 10/10,
+honesty 0 failed. Gate on `frosimanuel/sw-final-push-2`: typecheck 0; vitest 276 files, 4,505 tests, 5 failed (only
+`frames.test.ts`: ImageMagick 7 is missing here, an environment gap); lint 0 (4 warnings); build 0.**
+- Cut reports never say "year" for their window: "Share your stretch", "Your stretch in numbers", trades and day-one tags,
+  day one's sentence, six sublines, and the share page ("Jan 1 to Jan 5 of one Solana wallet's trading"). Checked live
+  on 3h65… (cut Jan 5) by reviewer 5.
+- R4a/R4b: a multiple hero lands whole (no "0.9x" next to a profit); a tap on an answered quiz option advances (live
+  pass on 4 decks); the rhythm drops a streak that holds every active day; "Against just holding SOL" is a real heading;
+  a no-swap wallet counts its free-token transactions.
+- Review 5 (Kamino lender, JUP staker, Jupiter Perps user, Nov/Dec-only 791-trade wallet, cut 3h65): fixed "10 of 2
+  stopped trading" (the graveyard now judges swapped tokens only; fresh runs only, cached reports keep it for 7 days),
+  "1 trades" and a "busiest" day tied with another, and the holder teaser on a Grinder-pace wallet.
+- Cut-day valuation, fresh live run 3h65… (cut Jan 5, generated 15:02 UTC): realized −$23,843, total −$23,418, so
+  +$425 held value. Most of its tokens died within days, so at today's prices that would be near $0; consistent with
+  cut-day pricing, not an independent price check (no API keys on this VPS).
+- Art (D-074): Codex logged in ("Logged in using ChatGPT"), auth-check ok. Intro frames generation started (12 images,
+  work dir `/tmp/claude-1000/s/970174836335/scratchpad/art`); see the handoff for assembly and wiring.
+- Still open: perps wallet story, 375x667 MORE cue misses, cut graveyard order; full list in `.claude/handoffs/2026-12-09-fourth-lead-handoff.md`.
+
+### Earlier (Dec 9, Wave P)
 **Dec 9, ~16:30 UTC: third lead, Wave P live at b700a3e (D-075): Vercel success, smoke 10/10, honesty 0 failed. Gate on
 `frosimanuel/sw-final-push-2`: typecheck 0; vitest 274 files, 4477 passed, 2 expected fail, 5 failed (only
 `frames.test.ts`, no ImageMagick 7 here); lint 0 (4 warnings); build 0.**
