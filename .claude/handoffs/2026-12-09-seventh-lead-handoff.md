@@ -1,7 +1,7 @@
 # Handoff · 2026-12-09 · Seventh lead (critic and improver loop, D-079, D-080)
 
 cube's ask: "multiple rounds to make it look amazing overall and enter a loop where you have an improver and a critique".
-Three critic rounds ran; two improver waves plus one blocker fix shipped. Stopped at the context budget, not at "only
+Three critic rounds ran; two improver waves plus one blocker fix shipped. **Next rounds run on cube's AWS server, not the VPS** (coordinator, after round 2; this lead read that late and ran critic 3 + the R3-01 fix on the VPS). VPS limits: at most 2 agents and 2 browsers, full gates one at a time under flock. Stopped at the context budget, not at "only
 minor left": round 3 still has 5 majors. The next lead runs improver wave 3 from the briefs below, then critic round 4
 (Opus, the final round per the brief), then stops.
 
