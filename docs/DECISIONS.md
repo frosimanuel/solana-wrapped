@@ -1187,6 +1187,21 @@ a modest budget, checked on the live site.
 5. Totals caps its hero at 17svh and tightens gaps up to 820 px tall: measured with Playwright on HfzG, overflow went from
    0/91/74 px to 0/0/0 at 375x812/375x667/1280x800, and on 5FZf (cut line shown) 0/0/0.
 
+## D-076 · 2026-12-09 · Cut reports never say "year"; multiples land whole; spent quiz options advance (fourth lead, from R4a/R4b)
+**Decision.**
+1. A report cut at the transaction cap names its stretch everywhere a "year" was left: the Share button ("Share your
+   stretch"), the In numbers headline ("Your stretch in numbers") and trades tag, the day-one tag, six sublines (quiz,
+   day one, rhythm, story, persona, card), and the share page explainer ("Jan 1 to <date> of one Solana wallet's
+   trading"). One constant, `CUT_COPY` in `lib/slides/copy.ts`; SOL's own year slides keep "year" (it is SOL's).
+2. A multiple hero (best trade, What if) lands whole and never counts: counted from 0.0x it showed values under 1x next to
+   a profit (R4a: "0.9x" beside "Profit $19").
+3. Once the quiz answer shows, its options carry `data-advance-tap`: the shell reads a tap on one like a tap on the body.
+4. The rhythm slide drops a longest streak that holds every active day (it only repeated the hero on short cut windows).
+5. What if: "Against just holding SOL" is a real `h3`, bold, with a rule, above the result rows.
+6. A no-swap wallet's receipt and sentence count the transactions that brought in free tokens (only when that count fits
+   inside the transactions counted).
+**Why.** Reviewer passes R4a/R4b; the cut-report copy was the last place a cut report claimed a year it did not read.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

@@ -37,9 +37,11 @@ export function pickShape(f: Omit<DeckFacts, "available">): DeckShape {
   }
   if (f.tradeCount < THIN_MAX_TRADES) return "thin";
   const isMostlyUnrealized = f.unrealizedShare !== null && f.unrealizedShare >= HOLDER_MIN_UNREALIZED_SHARE;
-  if (isMostlyUnrealized && !f.hasRealizedWin) return "holder";
   const perDay = f.activeDays !== null && f.activeDays > 0 ? f.tradeCount / f.activeDays : 0;
-  if (f.tradeCount >= HEAVY_MIN_TRADES || perDay >= GRINDER_MIN_TRADES_PER_DAY) return "heavy";
+  const isHeavy = f.tradeCount >= HEAVY_MIN_TRADES || perDay >= GRINDER_MIN_TRADES_PER_DAY;
+  // A wallet trading at heavy volume or Grinder pace did not "mostly hold on" (review 5), whatever it still holds.
+  if (isMostlyUnrealized && !f.hasRealizedWin && !isHeavy) return "holder";
+  if (isHeavy) return "heavy";
   return "degen";
 }
 

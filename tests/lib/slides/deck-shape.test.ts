@@ -72,6 +72,12 @@ describe("pickShape boundaries", () => {
     expect(shapeOf({ tradeCount: 100, activeDays: 5 })).toBe("heavy");
     expect(shapeOf({ tradeCount: 99, activeDays: 5 })).toBe("degen");
   });
+  // Review 5: 791 trades, 115 in one day, persona The Grinder, and the intro said "You bought and mostly held on".
+  it("holder never fires at heavy volume or Grinder pace: that wallet is heavy", () => {
+    expect(shapeOf({ unrealizedShare: 0.9, hasRealizedWin: false, tradeCount: 791, activeDays: 30 })).toBe("heavy");
+    expect(shapeOf({ unrealizedShare: 0.9, hasRealizedWin: false, tradeCount: 120, activeDays: 4 })).toBe("heavy");
+  });
+
   it("holder: unrealized share 0.49 is not holder, 0.5 is, unless there is a realized win", () => {
     expect(shapeOf({ unrealizedShare: 0.49, hasRealizedWin: false })).not.toBe("holder");
     expect(shapeOf({ unrealizedShare: 0.5, hasRealizedWin: false })).toBe("holder");

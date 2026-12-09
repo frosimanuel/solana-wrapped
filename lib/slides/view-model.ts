@@ -1247,7 +1247,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   if (totals && extras && !isZeroActivity) {
     totalsHeroValue = isVolumeHero
       ? makeHero(formatMoney(extras.totals.volumeUsd), extras.totals.volumeUsd, { kind: "money" }, HERO_TAGS.totalsVolume)
-      : makeHero(formatCount(tradeCount), tradeCount, { kind: "count" }, truncatedAt === null ? HERO_TAGS.totalsTrades : CUT_COPY.totalsTrades, "trades");
+      : makeHero(formatCount(tradeCount), tradeCount, { kind: "count" }, truncatedAt === null ? HERO_TAGS.totalsTrades : CUT_COPY.totalsTrades, tradeCount === 1 ? "trade" : "trades");
   }
   const feesKnown = extras?.fees !== undefined && extras.fees.usd > 0;
   const feesText = feesKnown && extras?.fees ? formatMoney(extras.fees.usd) : FEES_NOT_COUNTED;

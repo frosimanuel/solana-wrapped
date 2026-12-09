@@ -1,7 +1,7 @@
 /** RHYTHM: active days over a calendar of real days (docs/design/story-arc.md 3.5). Pure; null means skip. */
 import { formatCount, formatDuration, formatMoney } from "@/lib/content/format";
 import type { ReportExtras } from "@/lib/report/extras-schema";
-import { BUSIEST_MIN_SWAPS, longDay, utcHour, windowNote } from "./shared";
+import { BUSIEST_MIN_SWAPS, longDay, plural, utcHour, windowNote } from "./shared";
 
 export interface RhythmBeat {
   readonly setup: string;
@@ -28,7 +28,9 @@ export function buildRhythm(extras: ReportExtras | undefined): RhythmBeat | null
     sentence += ` Your busiest was ${longDay(busiest.date)}: ${formatCount(busiest.swaps)} trades${moved}, at its peak around ${utcHour(busiest.busiestHourUtc)}.`;
   } else {
     const top = dots.reduce((best, d) => (d.swaps > best.swaps ? d : best), dots[0] ?? { date: "", swaps: 0 });
-    sentence += ` Your busiest was ${longDay(top.date)}: ${formatCount(top.swaps)} trades.`;
+    // A day tied with another is not the busiest (review 5: "Your busiest was January 9: 1 trades" on two 1-trade days).
+    const isUniqueTop = top.swaps > 0 && dots.filter((d) => d.swaps === top.swaps).length === 1;
+    if (isUniqueTop) sentence += ` Your busiest was ${longDay(top.date)}: ${plural(top.swaps, "trade", "trades")}.`;
   }
 
   const streak = rhythm.longestStreak;

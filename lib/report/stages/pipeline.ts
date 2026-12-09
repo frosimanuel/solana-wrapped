@@ -7,7 +7,7 @@ import { createHeliusClient, type HeliusClient } from "@/lib/clients/helius";
 import { SOL_MINT, type AssetAmount, type WalletEvent } from "@/lib/events/types";
 import { swapReferencesByMint } from "./swap-references";
 import { JOB_TTL_SECONDS, STAGE_NAMES } from "@/lib/report/constants";
-import { deadTokenPercent, rankCandidates, tokenStatus, type Candle as GraveCandle, type TokenStatusKind } from "@/lib/report/graveyard";
+import { deadTokenPercent, onlySwapped, rankCandidates, tokenStatus, type Candle as GraveCandle, type TokenStatusKind } from "@/lib/report/graveyard";
 import { loadSample, rankAgainstSample, type LoadSampleResult, type PercentileSample, type SampleMetricKey } from "@/lib/report/percentile/sample";
 import { priceAndMeasure } from "@/lib/report/pricing";
 import { isCashMint } from "@/lib/report/pricing/swap-price";
@@ -461,8 +461,13 @@ function priceStage(deps: StageDeps): Stage {
       const cutoff = fetchedState === null ? null : valuationCutoff(fetchedState, ctx.now());
       const priced = priceAndMeasure(toPnlEvents(events), { sol, series, currentPrices }, asOfRequest, cutoff ?? undefined);
 
+      const swappedMints = new Set<string>();
+      for (const e of events) {
+        if (e.kind !== "swap" || e.failed) continue;
+        for (const a of assetsOf(e)) if (a !== null) swappedMints.add(a.mint);
+      }
       const tradedByMint = [...priced.ledger.perToken.values()].map((t) => ({ mint: t.mint, usdTraded: t.tradedUsd }));
-      const ranked = rankCandidates(tradedByMint);
+      const ranked = rankCandidates(onlySwapped(tradedByMint, swappedMints));
       const firstTouch = new Map<string, number>();
       for (const e of events) {
         for (const a of assetsOf(e)) if (a !== null && !firstTouch.has(a.mint)) firstTouch.set(a.mint, e.blockTime);

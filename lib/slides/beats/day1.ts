@@ -22,7 +22,9 @@ export function buildDay1(extras: ReportExtras | undefined): Day1Beat | null {
   if (windowStart !== undefined && first.date < windowStart) return null;
 
   const token = labelIn(extras, first.token);
-  let sentence = `Your first trade of the year was ${token}.`;
+  // A report cut at the transaction cap covers a stretch, not the year (review 5).
+  const span = extras.coverage.truncatedAt === undefined ? "year" : "stretch";
+  let sentence = `Your first trade of the ${span} was ${token}.`;
   const last = extras.lastSwap;
   if (last !== undefined) {
     const gap = daysBetween(first.date, last.date);
