@@ -5,7 +5,7 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
-**Dec 9, ~13:00 UTC: Wave N (R2 review fixes) gating, then pushing. Handoff: `.claude/handoffs/2026-12-09-final-push-handoff.md`.**
+**Dec 9, ~13:30 UTC: Wave N (R2 review fixes) live at 1ef8997: Vercel success, smoke 10/10, honesty 0 failed. Gate: typecheck 0; vitest 4447 passed, 2 expected fail, 5 failed (frames.test.ts only, no ImageMagick); lint 0 (4 warnings); build 0. Handoff: `.claude/handoffs/2026-12-09-final-push-handoff.md`.**
 - Wave M live at 1d122dd (Vercel success, smoke 10/10, honesty 0 failed).
 - Reviewer R2 (whales, memecoin traders, bots; 7 addresses, 6 report starts) finished. Fixed in Wave N, verified in code:
   - The first tap on a slide did nothing when the slide had played to its end: nothing marked it settled except a tap.
