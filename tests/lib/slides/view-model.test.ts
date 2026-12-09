@@ -128,7 +128,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
     if (!intro || intro.key !== "intro" || intro.data === null) throw new Error("intro empty");
     expect(intro.data.teaser).toBe("One sale this year came just in time: ÜBERCAT. Tap to see what it saved.");
     expect(intro.hero?.text).toBe("ÜBERCAT");
-    expect(intro.hero?.tag).toBe("the sale that came just in time");
+    expect(intro.hero?.tag).toBe("your best-timed sale");
     const whatIf = vm.slides.find((s) => s.key === "what-if");
     expect(whatIf?.key === "what-if" ? whatIf.data?.items[0]?.token.symbol : null).toBe("ÜBERCAT");
   });

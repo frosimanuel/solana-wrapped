@@ -470,9 +470,9 @@ export const SETUP_LINES = {
 
 /** Small caption under a hero number: says what the number is. */
 export const HERO_TAGS = {
-  introLead: "the sale that still stings",
+  introLead: "your toughest sale",
   introWin: "your best trade",
-  introDodged: "the sale that came just in time",
+  introDodged: "your best-timed sale",
   introYear: "on Solana",
   totalsVolume: "moved in trades",
   totalsTrades: "trades this year",

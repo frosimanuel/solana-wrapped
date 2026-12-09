@@ -80,7 +80,7 @@ describe("hero, per slide, on the three baked wallets", () => {
   it("FKey (thin)", () => {
     const m = vm(fkeyJson);
     // No missed sale and no big win: the sale What if pays off leads, number-free (narrative lane).
-    expect(slide(m, "intro").hero).toMatchObject({ text: "ÜBERCAT", tag: "the sale that came just in time" });
+    expect(slide(m, "intro").hero).toMatchObject({ text: "ÜBERCAT", tag: "your best-timed sale" });
     // volume $915 is under $1,000: the hero is the trade count
     expect(slide(m, "totals").hero).toMatchObject({ text: "$1,199" });
     expect(slide(m, "trades").hero).toMatchObject({ text: "-$59" });
