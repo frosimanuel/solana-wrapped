@@ -2,7 +2,7 @@
  * Shared helpers for the Wave C beat builders (docs/plans/wave-c.md 4.2, copy from docs/design/story-arc.md section 3).
  * Pure. Every builder returns its beat, or null when it must be skipped; nothing is padded or zeroed.
  */
-import { formatDate, formatDateShort, formatMoney, truncateDisplay } from "@/lib/content/format";
+import { formatCount, formatDate, formatDateShort, formatMoney, truncateDisplay } from "@/lib/content/format";
 import { displayTicker } from "@/lib/content/ticker-guard";
 import type { ReportExtras, TokenRef } from "@/lib/report/extras-schema";
 
@@ -22,7 +22,7 @@ export function numberWord(n: number): string {
 }
 
 export function plural(n: number, one: string, many: string): string {
-  return n === 1 ? `1 ${one}` : `${n} ${many}`;
+  return n === 1 ? `1 ${one}` : `${formatCount(n)} ${many}`;
 }
 
 /** "November 1". The year is added only when it differs from the report year. */

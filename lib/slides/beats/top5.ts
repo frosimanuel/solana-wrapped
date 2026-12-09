@@ -1,4 +1,5 @@
 /** TOP5: the five most-traded tokens, counted down. Pure; null means skip. */
+import { formatCount } from "@/lib/content/format";
 import type { ReportExtras } from "@/lib/report/extras-schema";
 import { labelIn, nameList, windowNote } from "./shared";
 
@@ -35,7 +36,7 @@ export function buildTop5(extras: ReportExtras | undefined): Top5Beat | null {
   const first = rows[0];
   if (first === undefined) return null;
 
-  let sentence = `Number one: ${first.label}, ${first.swaps} trades.`;
+  let sentence = `Number one: ${first.label}, ${formatCount(first.swaps)} trades.`;
   const tied = rows.slice(1).filter((r) => r.swaps === first.swaps).map((r) => r.label);
   if (tied.length > 0) sentence += ` ${nameList(tied)} matched it.`;
 

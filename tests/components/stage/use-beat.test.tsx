@@ -2,7 +2,8 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SettleProvider } from "@/components/stage/SettleProvider";
-import { useBeat } from "@/components/stage/use-beat";
+import { SETTLE_GRACE_MS, useBeat } from "@/components/stage/use-beat";
+import { PHASE_START_MS } from "@/lib/motion/phases";
 
 function Probe(): React.JSX.Element {
   const { phase, requestSettle } = useBeat();
@@ -95,5 +96,28 @@ describe("useBeat", () => {
     );
     act(() => screen.getByTestId("p").click());
     expect(onSettle).toHaveBeenCalledTimes(1);
+  });
+  // R2 review (Dec 9): a screen that played to its end still needed a tap to settle, so the first tap did nothing.
+  it("tells the shell it is settled once the clock ends and every animation has finished", () => {
+    const onSettle = vi.fn();
+    render(
+      <SettleProvider settled={false} active signal={0} onSettle={onSettle}>
+        <Probe />
+      </SettleProvider>,
+    );
+    act(() => void vi.advanceTimersByTime(PHASE_START_MS.settled));
+    expect(onSettle).not.toHaveBeenCalled();
+    act(() => void vi.advanceTimersByTime(SETTLE_GRACE_MS));
+    expect(onSettle).toHaveBeenCalled();
+  });
+  it("does not settle the shell early while paused", () => {
+    const onSettle = vi.fn();
+    render(
+      <SettleProvider settled={false} active paused signal={0} onSettle={onSettle}>
+        <Probe />
+      </SettleProvider>,
+    );
+    act(() => void vi.advanceTimersByTime(PHASE_START_MS.settled + SETTLE_GRACE_MS + 1000));
+    expect(onSettle).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,5 @@
 /** BUSIEST: the busiest day in full (docs/design/story-arc.md section 5 pool). Pure; null means skip. */
-import { formatMoney } from "@/lib/content/format";
+import { formatCount, formatMoney } from "@/lib/content/format";
 import type { ReportExtras } from "@/lib/report/extras-schema";
 import { BUSIEST_MIN_SWAPS, labelIn, longDay, utcHour, windowNote } from "./shared";
 
@@ -28,8 +28,8 @@ export function buildBusiest(extras: ReportExtras | undefined): BusiestBeat | nu
   const moved = volumeUsd === null ? "" : `, about ${formatMoney(volumeUsd)} moved`;
   return {
     setup: "The busiest day.",
-    hero: `${day.swaps} trades`,
-    sentence: `${longDay(day.date)}: ${day.swaps} trades${moved}, at its peak around ${hourLabel}.`,
+    hero: `${formatCount(day.swaps)} trades`,
+    sentence: `${longDay(day.date)}: ${formatCount(day.swaps)} trades${moved}, at its peak around ${hourLabel}.`,
     date: day.date,
     swaps: day.swaps,
     volumeUsd,

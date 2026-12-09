@@ -1,5 +1,5 @@
 /** TICKER: the small print as short facts. Each fact is computed or left out; fewer than two skips the beat. */
-import { formatMoney } from "@/lib/content/format";
+import { formatCount, formatMoney } from "@/lib/content/format";
 import type { ReportExtras } from "@/lib/report/extras-schema";
 import { BUSIEST_MIN_SWAPS, plural, windowNote } from "./shared";
 
@@ -28,7 +28,7 @@ export function buildTicker(extras: ReportExtras | undefined): TickerBeat | null
   }
 
   const busiest = extras.busiest;
-  if (busiest !== undefined && busiest.swaps >= BUSIEST_MIN_SWAPS) facts.push(`${busiest.swaps} trades in one day.`);
+  if (busiest !== undefined && busiest.swaps >= BUSIEST_MIN_SWAPS) facts.push(`${formatCount(busiest.swaps)} trades in one day.`);
 
   if (facts.length < 2) return null;
   return { setup: "And the small print.", facts: facts.slice(0, MAX_FACTS), window: windowNote(extras) };
