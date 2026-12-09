@@ -1113,6 +1113,22 @@ SOL comparison appeared word for word on two screens; HfzG was "The Escape Artis
 Stored reports (the baked four included) go through `reconcileReport` (`lib/report/consistency.ts`), which applies the
 same rules from dates the report already holds, so no re-bake is needed.
 
+## D-071 · 2026-12-09 · Busy wallets: slim cached months, resumable fetch, honest "too busy", refunded starts (orchestrator)
+**Context.** Reviewer R3 on production: three busy non-trader wallets (about 1,000 transactions a month) failed in
+fetch-events with 503 `CACHE_UNAVAILABLE` ("the service is busy right now"), reproducibly. The busy-wallet lane measured
+the cause: each month was cached whole as raw transactions plus Parsed Events, 28.2 MB for a 1,000-transaction month
+(135.8 MB at the 5,000 cap) against Upstash's 10 MB request limit; a 5,000 month also ran 67 s in one step (limit 60 s).
+**Decision.**
+1. Cached months keep only the fields normalize and the signer check read (`slimTransaction`, `slimParsedEntry`; key
+   `helius:txs:v2`); 1,000 months are 0.94 MB, 5,000 months 5.35 MB. The month cache is best effort.
+2. fetch-events advances one paid call at a time and checks a 40 s step budget before each; a month resumes from a cursor
+   in the job state across steps. Paid calls per wallet are unchanged (same pages, same label batches, same 5,000 cap).
+3. A value over 8 MiB is refused before sending; a size refusal reads as `WALLET_TOO_LARGE` ("too busy for us"), never as
+   "the service is busy".
+4. A start that ends as not-a-wallet, `STAGE_FAILED` or `REPORT_INVALID` is given back, once per job, while its hour is
+   open. `WALLET_TOO_LARGE` and `BUDGET_EXHAUSTED` keep the charge. The step limiter and the daily breakers still bound spend.
+5. The not-a-wallet screen's button goes back to the focused address field.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

@@ -5,6 +5,16 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 9, ~05:00 UTC: Wave K live at `cc5a82f` (Vercel Ready, smoke 10/10, honesty 0 failed, stability PASS on FKey at
+1280 on production). Wave L (busy wallets, D-071) gated, pushing.** Gate on `f881b58` (detached gate worktree of the
+lane's branch, fast-forward of `cc5a82f`): typecheck exit 0; vitest 264 files, 4420 passed, 2 expected fail, 5 failed
+(only `frames.test.ts`, no ImageMagick here); lint exit 0 (0 errors, 5 old warnings); build exit 0. Not provable without
+keys: real slim sizes and step timings; checked after the deploy on one busy wallet (below).
+Reviewers so far: R1 8 wallets/inputs, R3 9 (NFT x2, DeFi/LP x2, staker, farmer, dormant x2, program); R2 (whales,
+memecoin traders, bots) still running. Narrative lane running on R1 and R3's notes (staking and dormant wallets get blank
+decks; "X carried your year" can name a $0.20 trade; swap-only counts read as all activity).
+
+### Earlier (Dec 9, Wave K)
 **Dec 9, ~03:40 UTC: Wave J is live at `171ce60`; Wave K (reviewer fixes) gated, pushing.**
 - Wave J after the push: Vercel Ready; `pnpm smoke:prod` 10/10; `check-prod-honesty.sh` 0 failed; production
   `stability.mjs` on 28K7 375x812 with a quiz pick PASS (0 flashes, 0 snaps; was 16 and 2).
