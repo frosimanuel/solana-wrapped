@@ -5,6 +5,7 @@
  */
 import { formatCount } from "@/lib/content/format";
 import type { ReportExtras, TokenRef } from "@/lib/report/extras-schema";
+import { mostTradedToken } from "@/lib/report/consistency";
 import { hash32, labelIn, tokenPool, windowNote } from "./shared";
 
 export type QuizKind = "trades" | "top-token" | "busiest-month";
@@ -35,6 +36,7 @@ export interface QuizInput {
 }
 
 const SETUP = "Before the receipt: take a guess.";
+export const TOP_TOKEN_QUESTION = "Which token did you trade most often?";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
 
 function finish(kind: QuizKind, question: string, chips: readonly QuizChip[], answerIndex: number): QuizBeat {
@@ -90,9 +92,10 @@ function sameToken(a: TokenRef, b: TokenRef): boolean {
 
 function buildTopToken(input: QuizInput): QuizBeat | null {
   const extras = input.extras;
-  const answer = extras?.totals.topToken;
+  // The answer is the Top five's leader by swaps (lib/report/consistency.ts rule 1), never the top by dollars.
+  const ranked = extras?.topTokens;
+  const answer = ranked === undefined ? extras?.totals.topToken : mostTradedToken(ranked);
   if (extras === undefined || answer === undefined) return null;
-  const ranked = extras.topTokens;
   // D-063: a tie on swap count gives two right answers, so the question is skipped and the quiz moves on to the next kind.
   if (ranked !== undefined && ranked.length >= 2 && ranked[0]?.swaps === ranked[1]?.swaps) return null;
 
@@ -103,7 +106,8 @@ function buildTopToken(input: QuizInput): QuizBeat | null {
   const ordered: TokenRef[] = [...decoys];
   ordered.splice(answerIndex, 0, answer);
   const chips = ordered.map((t, i) => ({ label: labelIn(extras, t), isAnswer: i === answerIndex }));
-  return finish("top-token", "Which token did you trade the most?", chips, answerIndex);
+  // "Most often" is the swap count: the same ranking as the Top five and the receipt (lib/report/consistency.ts).
+  return finish("top-token", TOP_TOKEN_QUESTION, chips, answerIndex);
 }
 
 function monthIndex(month: string): number {

@@ -271,7 +271,13 @@ function dodgedLead(d: ShareMoments["dodged"], sol: ShareMoments["sol"], hideAmo
   const hasSaved = !hideAmounts && d.savedUsd !== undefined && Number.isFinite(d.savedUsd) && d.savedUsd >= 1;
   const hasDrop = d.dropPct !== undefined && Number.isFinite(d.dropPct) && d.dropPct > 0;
   if (hasSaved && d.savedUsd !== undefined) {
-    return { moment: "dodged", headline: momentMoney(d.savedUsd, sol), label: `saved by selling ${who}${when}, before it ${d.died ? "stopped trading" : "fell"}` };
+    // Same words as the What if hero for the same sale: a measured fall is "fell", even when volume then dried up.
+    const isStoppedOnly = d.died && !hasDrop;
+    const isSaleDayDeath = isStoppedOnly && d.diedAt !== undefined && d.diedAt.slice(0, 10) === d.soldAt.slice(0, 10);
+    let after = "before it fell";
+    if (isSaleDayDeath) after = "on its last real trading day";
+    else if (isStoppedOnly) after = "before it stopped trading";
+    return { moment: "dodged", headline: momentMoney(d.savedUsd, sol), label: `saved by selling ${who}${when}, ${after}` };
   }
   if (hasDrop && d.dropPct !== undefined) {
     return { moment: "dodged", headline: `-${Math.round(d.dropPct)}%`, label: `${who} fell after you sold it${when}` };
@@ -364,7 +370,9 @@ function posterRows(payload: SharePayload, lead: Lead, swaps: number | undefined
     const named = cardTokensText({ tokensLabel: `${compactCount(graveCount)} dead ${plural(graveCount, "token", "tokens")}`, tokens, tokensCount: graveCount }, POSTER_TOKENS_MAX_CHARS);
     if (named !== null) rows.push(named);
   } else if (payload.topToken !== null) {
-    rows.push(`Top token ${truncateDisplay(displayTicker(payload.topToken.symbol.trim()), TOKEN_MAX_CHARS)}`);
+    const name = truncateDisplay(displayTicker(payload.topToken.symbol.trim()), TOKEN_MAX_CHARS);
+    const label = payload.topToken.label;
+    rows.push(label === undefined ? `Top token ${name}` : `${label}: ${name}`);
   }
   const isLeadRow = !isSwapsLead && !isGraveyardLead;
   if (isLeadRow) rows.push(lead.moment === "missed" ? lead.label : `${lead.headline} ${lead.label}`);

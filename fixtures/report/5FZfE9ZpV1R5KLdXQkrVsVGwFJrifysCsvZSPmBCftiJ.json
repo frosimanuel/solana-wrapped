@@ -1504,7 +1504,7 @@
     "graveyard": [
       {
         "id": "gy-quick",
-        "text": "One token lasted less than a day from first trade to last. Short, bright, memorable.",
+        "text": "One token stopped trading 1 day after your first trade. Short, bright, memorable.",
         "tone": "roast",
         "priority": 2,
         "isFallback": false,

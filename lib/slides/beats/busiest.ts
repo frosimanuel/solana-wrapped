@@ -34,7 +34,8 @@ export function buildBusiest(extras: ReportExtras | undefined): BusiestBeat | nu
     swaps: day.swaps,
     volumeUsd,
     hourLabel,
-    topToken: day.topToken === undefined ? null : labelIn(extras, day.topToken),
+    // The day's own leader only: `topToken` in older reports is the year's top by dollars (lib/report/consistency.ts).
+    topToken: day.dayTopToken === undefined ? null : labelIn(extras, day.dayTopToken),
     window: windowNote(extras),
   };
 }

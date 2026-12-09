@@ -82,7 +82,8 @@ describe("RHYTHM carries the calendar (N1)", () => {
   it("28K7 DOA hero says it in plain words, not 0 DAYS", () => {
     const file = "fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
     const doa = toSlideViewModel(reportSchema.parse(JSON.parse(readFileSync(file, "utf8")))).slides.find((s) => s.key === "doa");
-    expect(doa?.hero?.text).toBe("UNDER A DAY");
-    expect(doa?.hero?.chars).toBe(11);
+    // Counted from the first trade (lib/report/consistency.ts): all five stopped trading the day 28K7 first traded them.
+    expect(doa?.hero?.text).toBe("SAME DAY");
+    expect(doa?.hero?.chars).toBe(8);
   });
 });

@@ -76,7 +76,8 @@ describe("buildQuiz, Q2 top token", () => {
   it("28K7: the answer is the top token, decoys are the wallet's own tokens, the two TARD are labelled apart", () => {
     const beat = buildQuiz({ address: A28K, tradeCount: 35, extras: extras28 }, ["top-token"]);
     expect(beat?.kind).toBe("top-token");
-    expect(beat?.question).toBe("Which token did you trade the most?");
+    // "Most often" names the ranking: swap count, the same as the Top five.
+    expect(beat?.question).toBe("Which token did you trade most often?");
     expect(beat?.chips).toHaveLength(4);
     const labels = beat?.chips.map((c) => c.label) ?? [];
     expect(new Set(labels).size).toBe(4);
@@ -152,5 +153,12 @@ describe("buildQuiz, kind order", () => {
 
   it("returns null when no kind can be built", () => {
     expect(buildQuiz({ address: AFKEY, tradeCount: 1, extras: undefined }, ["trades", "top-token", "busiest-month"])).toBeNull();
+  });
+});
+
+describe("buildQuiz, Q2 answer is the Top five's leader (data-consistency lane)", () => {
+  it("28K7 real fixture: the answer is SI (9 swaps, Top five No. 1), not TARD (top by dollars)", () => {
+    const beat = buildQuiz({ address: A28K, tradeCount: 35, extras: extrasOf(W28K) }, ["top-token"]);
+    expect(beat?.answerLabel).toBe("SI");
   });
 });

@@ -22,7 +22,10 @@ describe("28K7 never shows the unmasked slur", () => {
 
   it("the quiz chip carries the masked label", () => {
     const beat = buildQuiz({ address: A28K, tradeCount: tradeCountOf(W28K), extras: extrasOf(W28K) }, ["top-token"]);
-    expect(beat?.answerLabel).toBe("T*RD EB8y");
+    // The answer is SI (most swaps, lib/report/consistency.ts); TARD still shows as a decoy chip, masked.
+    const labels = beat?.chips.map((c) => c.label) ?? [];
+    expect(labels).toContain("T*RD EB8y");
+    expect(containsUnmaskedSlur(JSON.stringify(beat))).toBe(false);
   });
 
   it("no slide, hero, chip or punchline of the view model carries it", () => {
@@ -37,7 +40,7 @@ describe("28K7 never shows the unmasked slur", () => {
 
   it("the card model (card text and share image text path) carries no unmasked slur", () => {
     const payload = buildSharePayload(W28K, 1_764_590_400_000);
-    expect(payload.topToken?.symbol).toBe("TARD"); // the data stays whole
+    expect(payload.moments?.dodged?.symbol).toBe("TARD"); // the data stays whole (the top token is SI by swaps now)
     const model = buildCardModel(payload);
     expect(containsUnmaskedSlur(JSON.stringify(model))).toBe(false);
   });

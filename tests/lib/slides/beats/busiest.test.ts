@@ -7,7 +7,8 @@ describe("buildBusiest", () => {
     const beat = buildBusiest(extrasOf(W5FZF));
     expect(beat?.hero).toBe("94 trades");
     expect(beat?.sentence).toBe("November 1: 94 trades, about $10,629 moved, at its peak around 05:00 UTC.");
-    expect(beat?.topToken).toBe("MIHAO");
+    // Baked before Dec 9: its busiest.topToken is the year's top by dollars, not the day's, so it is never shown.
+    expect(beat?.topToken).toBeNull();
     expect(beat?.window).toBe("January 1 to November 13");
   });
 
@@ -43,14 +44,24 @@ describe("buildBusiest", () => {
     expect(beat?.sentence).not.toContain("$");
   });
 
-  it("tells the two TARD tokens of 28K7 apart in the top-token line", () => {
+  it("tells the two TARD tokens of 28K7 apart in the day's top-token line", () => {
+    const base = extrasOf(W28K);
+    if (base?.busiest === undefined) throw new Error("no busiest day");
     const extras = withWaveC(W28K, {
       topTokens: [
         { token: TARD_A, swaps: 20 },
         { token: TARD_B, swaps: 8 },
         { token: { symbol: "PlagueNut", mint: "FDnHSGvksz3VMn6nvT5jFh1JWyiPrAZf4rRLwwKvpump" }, swaps: 3 },
       ],
+      busiest: { ...base.busiest, dayTopToken: TARD_A },
     });
     expect(buildBusiest(extras)?.topToken).toBe("T*RD EB8y");
+  });
+
+  it("reads only the day's own leader (dayTopToken), never the legacy year-wide topToken", () => {
+    const base = extrasOf(FKEY);
+    if (base?.busiest === undefined) throw new Error("no busiest day");
+    const legacy = withWaveC(FKEY, { busiest: { ...base.busiest, topToken: { symbol: "Art", mint: "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM" }, dayTopToken: undefined } });
+    expect(buildBusiest(legacy)?.topToken).toBeNull();
   });
 });

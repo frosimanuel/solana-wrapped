@@ -137,7 +137,8 @@ describe("toSlideViewModel (FKey wallet)", () => {
     expect(t.activeDays).toBe("4");
     expect(t.tokens).toBe("10");
     expect(t.volume).toBe("$1,199");
-    expect(t.topToken?.symbol).toBe("ART");
+    // Four tokens tie at 3 swaps in the Top five, so there is no "most swaps" token (ART led by dollars only).
+    expect(t.topToken).toBeNull();
     expect(t.busiestLine).toBe("Busiest day: December 2, 10 trades");
   });
 
@@ -147,16 +148,16 @@ describe("toSlideViewModel (FKey wallet)", () => {
     expect(g.heroNote).toBe("tokens you touched have stopped trading");
     expect(g.allAlive).toBe(false);
     expect(g.sameDayLine).toBeNull();
-    expect(graveyardNotes(vm)).toContain("2 of them were gone the same day you bought in.");
+    expect(graveyardNotes(vm)).toContain("2 of them stopped trading the day you first traded them.");
     expect(g.moreCount).toBe(0);
   });
 
   it("tombstones carry first traded, death date and lifetime", () => {
     const g = graveyardData(vm);
     expect(g.tombstones).toHaveLength(3);
-    expect(g.tombstones[0]).toMatchObject({ token: { symbol: "ART" }, firstTraded: "October 2", lastActive: "October 3", lived: "lived 1 day" });
-    expect(g.tombstones[1]).toMatchObject({ token: { symbol: "ÜBERCAT" }, firstTraded: "October 3", lastActive: "October 3", lived: "gone the same day you bought in" });
-    expect(g.tombstones[2]).toMatchObject({ token: { symbol: "AI" }, lived: "gone the same day you bought in" });
+    expect(g.tombstones[0]).toMatchObject({ token: { symbol: "ART" }, firstTraded: "October 2", lastActive: "October 3", lived: "dead 1 day after your first trade", livedShort: "Dead after 1 day" });
+    expect(g.tombstones[1]).toMatchObject({ token: { symbol: "ÜBERCAT" }, firstTraded: "October 3", lastActive: "October 3", lived: "dead the day you first traded it", livedShort: "Dead on day one" });
+    expect(g.tombstones[2]).toMatchObject({ token: { symbol: "AI" }, lived: "dead the day you first traded it" });
   });
 
   it("graveyard cross-references the dead loss token", () => {
@@ -257,7 +258,8 @@ describe("toSlideViewModel (FKey wallet)", () => {
     expect(w.items.map((i) => i.token.symbol)).toEqual(["ÜBERCAT", "ART"]);
     expect(w.items[0]).toMatchObject({ kind: "dodged", saved: "$77.53", diedOn: "October 3", drop: null });
     expect(w.items[1]).toMatchObject({ kind: "dodged", saved: "$55.85", drop: "42%" });
-    expect(w.hero).toBe("You sold ÜBERCAT before it stopped trading.");
+    // Sold October 3, the token's last $100+ day: the sale was on its last real trading day, not before it.
+    expect(w.hero).toBe("You sold ÜBERCAT on its last real trading day.");
   });
 
   it("percentile is ranked against the real 300-wallet sample, with N and the date from the report", () => {
@@ -328,10 +330,10 @@ describe("toSlideViewModel (28K wallet)", () => {
     expect(t.busiestLine).toBe("Busiest day: December 1, 11 trades");
   });
 
-  it("graveyard: 5 of 12, all 5 gone the same day, duplicate TARD symbols told apart by mint", () => {
+  it("graveyard: 5 of 12, all 5 stopped trading the day first traded, duplicate TARD symbols told apart by mint", () => {
     const g = graveyardData(vm);
     expect(g.hero).toBe("5 of 12");
-    expect(graveyardNotes(vm)).toContain("All 5 were gone the same day you bought in.");
+    expect(graveyardNotes(vm)).toContain("All 5 stopped trading the day you first traded them.");
     expect(g.tombstones.map((t) => t.token.symbol)).toEqual(["T*RD EB8y", "PLAGUENUT", "T*RD 8GXB", "XMART", "SATOSHI"]);
     expect(g.tombstones[3]).toMatchObject({ firstTraded: "October 15", lastActive: "October 15" });
     expect(graveyardNotes(vm)).toEqual(

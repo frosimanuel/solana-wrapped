@@ -1,11 +1,14 @@
-/** DOA: how long the dead tokens lived after you first traded them. Pure; null means skip. */
+/**
+ * DOA: how soon each dead token stopped trading after your first trade of it (never the token's whole life: the count
+ * starts at your first trade, lib/report/consistency.ts rule 2). Pure; null means skip.
+ */
 import { formatDuration } from "@/lib/content/format";
 import { labelTokens, nameList, plural, windowOf } from "./shared";
 import type { GraveyardInput } from "./survivors";
 
 export interface DoaBeat {
   readonly setup: string;
-  /** The shortest life, in days: "3 DAYS", or "UNDER A DAY" when it was gone the day you first traded it. */
+  /** The shortest span, in days: "3 DAYS", or "SAME DAY" when it stopped trading the day you first traded it. */
   readonly hero: string;
   readonly sentence: string;
   /** "3 of the 6 tokens we checked have stopped trading." or null when the denominator is unknown. */
@@ -13,9 +16,10 @@ export interface DoaBeat {
   readonly window: string | null;
 }
 
-function lifeText(days: number): string {
-  if (days === 0) return "less than a day";
-  return formatDuration(days);
+/** "the day you first traded it" or "3 days after your first trade". */
+export function deadAfterText(days: number): string {
+  if (days === 0) return "the day you first traded it";
+  return `${formatDuration(days)} after your first trade`;
 }
 
 export function buildDoa(input: GraveyardInput): DoaBeat | null {
@@ -37,18 +41,18 @@ export function buildDoa(input: GraveyardInput): DoaBeat | null {
 
   let sentence: string;
   if (min === max) {
-    sentence = `All ${rows.length} were gone the day you first traded them.`;
-    if (min > 0) sentence = `All ${rows.length} lasted ${formatDuration(min)} after you first traded them.`;
+    sentence = `All ${rows.length} stopped trading the day you first traded them.`;
+    if (min > 0) sentence = `All ${rows.length} stopped trading ${formatDuration(min)} after your first trade.`;
   } else {
     const shortest = nameList(rows.filter((r) => r.days === min).map((r) => r.label));
     const longest = nameList(rows.filter((r) => r.days === max).map((r) => r.label));
-    sentence = `Shortest life: ${shortest}, ${lifeText(min)}. Longest: ${longest}, ${lifeText(max)}.`;
+    sentence = `Quickest: ${shortest}, dead ${deadAfterText(min)}. Slowest: ${longest}, dead ${deadAfterText(max)}.`;
   }
 
   const context = checkedCount === null ? null : `${dead.length} of the ${checkedCount} tokens we checked have stopped trading.`;
   return {
-    setup: "Dead on arrival.",
-    hero: Math.round(min) === 0 ? "UNDER A DAY" : plural(min, "DAY", "DAYS"),
+    setup: Math.round(min) === 0 ? "Dead on arrival." : "Gone fast.",
+    hero: Math.round(min) === 0 ? "SAME DAY" : plural(min, "DAY", "DAYS"),
     sentence,
     context,
     window: windowOf(extras),

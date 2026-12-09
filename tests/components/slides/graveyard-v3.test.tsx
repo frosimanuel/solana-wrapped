@@ -102,14 +102,14 @@ describe("reveal", () => {
     expect(c.textContent).toContain(graveyard.hero!.tag);
   });
 
-  it("the top three dead tokens are tombstones with lived days and the death date, 250 ms apart", () => {
+  it("the top three dead tokens are tombstones with the short life line and the death date, 250 ms apart", () => {
     const c = mount(graveyard, { settled: false });
     const stones = tombs(c);
     expect(stones).toHaveLength(Math.min(3, data.tombstones.length));
     stones.forEach((stone, i) => {
       const t = data.tombstones[i]!;
       expect(stone.textContent).toContain(t.lastActive);
-      if (t.lived !== null) expect(stone.textContent?.toLowerCase()).toContain(t.lived.replace(/ you bought in$/, "").toLowerCase());
+      expect(stone.textContent).toContain(t.livedShort);
       expect(stone.style.transition).toContain(`ease-out ${i * 250}ms`);
       expect(stone.style.transform).toBe("translateY(2rem)");
     });

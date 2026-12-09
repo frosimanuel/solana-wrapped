@@ -127,7 +127,8 @@ describe("moment picker, the two baked wallets", () => {
     const m = buildCardModel(WALLET_28K);
     expect(m.moment).toBe("dodged");
     expect(m.headline).toBe("$339");
-    expect(m.label).toBe("saved by selling T*RD on October 6, before it stopped trading");
+    // What if says "You sold T*RD before it fell 78%" for the same sale; the card says the same, without the number (D-058).
+    expect(m.label).toBe("saved by selling T*RD on October 6, before it fell");
     expect(m.bestMoment).toBeNull();
   });
   it("28K7 with hideAmounts shows the fall in percent and no dollar sign anywhere", () => {
@@ -147,7 +148,8 @@ describe("moment picker, the two baked wallets", () => {
     const m = buildCardModel(WALLET_FKEY);
     expect(m.moment).toBe("dodged");
     expect(m.headline).toBe("$77.53");
-    expect(m.label).toBe("saved by selling ÜBERCAT on October 3, before it stopped trading");
+    // Sold October 3, the last day with $100+ volume: the sale was on its last real trading day, not "before" it.
+    expect(m.label).toBe("saved by selling ÜBERCAT on October 3, on its last real trading day");
     expect(m.lines.map((l) => l.text).join("|")).not.toMatch(/-\$|realized/);
     expect(buildCardModel(WALLET_FKEY, { hideAmounts: true }).headline).toBe("Dodged");
   });
@@ -224,7 +226,12 @@ describe("moment picker, each branch", () => {
     expect(m.moment).toBe("dodged");
     expect(m.headline).toBe("$480");
     expect(m.label).toBe("saved by selling RUGGY on August 1, before it fell");
-    expect(buildCardModel(withMoments(base, { dodged: { ...dodged, died: true } })).label).toMatch(/before it stopped trading$/);
+    // A measured fall says "fell" even when volume then dried up: the What if hero says the same for that sale.
+    expect(buildCardModel(withMoments(base, { dodged: { ...dodged, died: true } })).label).toMatch(/before it fell$/);
+    const stoppedOnly = { symbol: dodged.symbol, soldAt: dodged.soldAt, savedUsd: dodged.savedUsd, died: true };
+    expect(buildCardModel(withMoments(base, { dodged: stoppedOnly })).label).toMatch(/before it stopped trading$/);
+    const lastDay = { ...stoppedOnly, diedAt: dodged.soldAt };
+    expect(buildCardModel(withMoments(base, { dodged: lastDay })).label).toMatch(/, on its last real trading day$/);
     const hidden = buildCardModel(withMoments(base, { dodged }), { hideAmounts: true });
     expect(hidden.headline).toBe("-91%");
     expect(hidden.label).toBe("RUGGY fell after you sold it on August 1");
@@ -296,7 +303,7 @@ describe("buildSharePayload moments", () => {
     });
     const m = buildSharePayload(report, 1).moments;
     expect(m?.missed).toEqual({ symbol: "B", multiple: 4.1, soldAt: "2026-03-02", missedUsd: 30 });
-    expect(m?.dodged).toEqual({ symbol: "E", soldAt: "2026-04-02", savedUsd: 90, died: true });
+    expect(m?.dodged).toEqual({ symbol: "E", soldAt: "2026-04-02", savedUsd: 90, died: true, diedAt: "2026-04-10" });
     expect(m?.win?.symbol).toBe("TARD");
     expect(m?.sol?.holdSolResultUsd).toBeLessThan(0);
   });

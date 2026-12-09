@@ -23,7 +23,7 @@ export function DoaSlide({ view }: { readonly view: View }): React.JSX.Element |
       {view.hero === null ? <p className="type-headline">{d.lived}</p> : <WrappedHero hero={view.hero} />}
       <div data-part="token" className="doa-life" style={landStyle(revealed, settled, 150)}>
         <TokenChip symbol={d.token.symbol} mint={d.token.mint} logoUrl={d.token.logoUrl} dead />
-        <span className="type-tag">Lived {d.lived}</span>
+        <span className="type-tag">{d.lived}</span>
       </div>
       <p data-part="sentence" className="type-sentence doa-sentence" style={landStyle(revealed, settled, 300)}>
         {d.sentence}
