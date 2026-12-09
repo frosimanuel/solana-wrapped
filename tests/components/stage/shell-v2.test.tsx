@@ -304,6 +304,22 @@ describe("StoryShell v2: chrome", () => {
     expect(screen.queryByRole("button", { name: "Next slide" })).toBeNull();
   });
 
+  // Jitter lane (2026-12-09): the outside nav is a centered row, so dropping Next on the last slide slid Previous sideways
+  // by 30 px at 1280. An invisible, aria-hidden "Next" keeps the row's width.
+  it("on the last slide an invisible placeholder keeps Next's place, so Previous does not move", () => {
+    render(<StoryShell slides={slides} />);
+    const outside = screen.getByTestId("stage-outside");
+    expect(outside.children).toHaveLength(2);
+    fireEvent.keyDown(window, { key: "End" });
+    finishWipe();
+    expect(outside.children).toHaveLength(2);
+    const placeholder = outside.children[1] as HTMLElement;
+    expect(placeholder.tagName).not.toBe("BUTTON");
+    expect(placeholder.getAttribute("aria-hidden")).toBe("true");
+    expect(placeholder.className).toContain("invisible");
+    expect(placeholder.textContent).toBe("Next");
+  });
+
   // Clause (K0b, handoff item 1): the slide body spans the whole stage, behind the chrome, and pads past it with CSS vars.
   it("the screen layer is absolute edge to edge and pads past the chrome by CSS variables", () => {
     render(<StoryShell slides={slides} />);

@@ -475,8 +475,13 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
       <button type="button" aria-label="Previous slide" disabled={index === 0} onClick={back} className={navWord}>
         Previous
       </button>
-      {/* The last slide's Replay lives in the EndRow; a second one out here read as a duplicate at 1280. */}
-      {isLast ? null : (
+      {/* The last slide's Replay lives in the EndRow; a second one out here read as a duplicate at 1280. The row is centered,
+          so an invisible "Next" holds its place there, or Previous would slide 30 px sideways (jitter lane). */}
+      {isLast ? (
+        <span aria-hidden="true" className={cn(navWord, "invisible")}>
+          Next
+        </span>
+      ) : (
         <button type="button" aria-label="Next slide" onClick={() => forward(false)} className={navWord}>
           Next
         </button>
