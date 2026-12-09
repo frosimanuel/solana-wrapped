@@ -20,6 +20,8 @@ checked against it. A slide without data is skipped, never filled with a placeho
 ### 1. intro
 - Headline: Your year on Solana (`INTRO_TITLE` in `lib/slides/copy.ts`; the landing page and metadata keep "Your Solana year, wrapped")
 - Sub-line: We read your public Solana trades and priced them with CoinGecko. Tap to see how it went.
+- Cut report (transaction cap, R4b): never "year". Label "Your stretch", setup "Part of your 2026" (a cut can land in any month), hooks and teasers say
+  "in this stretch" (`INTRO_CUT`); the tag line names the window ("January 1 to January 21").
 - Fields: short address (`Ab3d...x9Qz`), period label (`{period}`), one teaser line with the graveyard count ("14 trades, 6 tokens, and 3 of them didn't make it."; "all still trading" when none died; no dead clause when the count is 0 on a small wallet)
 - Source line: Trades from Solana, read through Helius. Prices and token history from CoinGecko.
 - Drawer: Your trades come from Solana, which is public for everyone. Prices come from CoinGecko's daily history, so every dollar figure is an estimate.

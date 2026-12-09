@@ -47,6 +47,28 @@ export const INTRO_HOOKS = {
 } as const;
 
 /**
+ * Slide 1 of a report cut at the transaction cap (R4b): it covers January 1 to the cut day, not the year, so the
+ * opener names neither. The tag line above already says the window ("January 1 to January 21").
+ */
+export const INTRO_CUT = {
+  label: "Your stretch",
+  headline: "Part of your 2026 on Solana",
+  setup: "Part of your 2026",
+  hooks: {
+    missed: { before: "One sale in this stretch still stings: ", after: "", cta: INTRO_CTA },
+    win: { before: "One trade in this stretch went right: ", after: "", cta: "Tap to see how right." },
+    dodged: { before: "One sale in this stretch came just in time: ", after: "", cta: "Tap to see what it saved." },
+  },
+  teasers: {
+    heavy: "A lot of trades in this stretch. Here is what they added up to.",
+    degen: "Your trades in this stretch, each priced on its own day. Here is how it went.",
+    graveyard: "Not every token you bought made it. Let's start at the beginning.",
+    holder: "You bought and mostly held on. Here is how that went.",
+    thin: "A short stretch on Solana, so every trade counts.",
+  },
+} as const;
+
+/**
  * The opener when no trade or sale is big enough to lead with: one line per deck shape, each true by the shape's own
  * rule (lib/slides/deck-shape.ts pickShape), so it says something about this wallet without a number.
  */

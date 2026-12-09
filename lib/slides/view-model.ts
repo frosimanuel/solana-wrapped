@@ -8,7 +8,7 @@ import type { Provenance, Report } from "@/lib/report/types";
 import { reconcileReport } from "@/lib/report/consistency";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
 import { heldMintsOf, pickArchetype, type Archetype } from "@/lib/slides/archetype";
-import { CARD_PRIVACY_NOTE, FEES_NOT_COUNTED, HERO_TAGS, NO_SWAP_COPY, topTokenLabelFor, INTRO_HOOKS, INTRO_TEASERS, LOSS_AMOUNT_LABEL, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
+import { CARD_PRIVACY_NOTE, FEES_NOT_COUNTED, HERO_TAGS, NO_SWAP_COPY, topTokenLabelFor, INTRO_CUT, INTRO_HOOKS, INTRO_TEASERS, LOSS_AMOUNT_LABEL, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
 import { pickShape, planDeck, quizKindFor, type DeckShape } from "@/lib/slides/deck-shape";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import { buildBusiest } from "@/lib/slides/beats/busiest";
@@ -1769,6 +1769,9 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   // D-058: one owner per fact. The Intro shows no number another screen owns, so the hero is a word: the lead sale's
   // ticker, else the best trade's (when it is big enough to be a story), else the sale that dodged a fall, else the year.
   // Each token is one a later screen pays off (What if, or Best and toughest), never a crumb.
+  // R4b: a report cut at the transaction cap covers January 1 to the cut day, so slide 1 never says "year".
+  const isCutReport = truncatedAt !== null;
+  const introHooks = isCutReport ? INTRO_CUT.hooks : INTRO_HOOKS;
   let introHero: Hero | null = null;
   let introTeaser = "";
   let introToken: TokenView | null = null;
@@ -1778,15 +1781,15 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   let hookTag = "";
   if (missedHero !== null) {
     hookToken = missedHero.token;
-    hookCopy = INTRO_HOOKS.missed;
+    hookCopy = introHooks.missed;
     hookTag = HERO_TAGS.introLead;
   } else if (isWinBigEnough && shownWin !== undefined) {
     hookToken = token(shownWin.token);
-    hookCopy = INTRO_HOOKS.win;
+    hookCopy = introHooks.win;
     hookTag = HERO_TAGS.introWin;
   } else if (isDodgedBigEnough && dodgedCf !== undefined) {
     hookToken = token(dodgedCf.token);
-    hookCopy = INTRO_HOOKS.dodged;
+    hookCopy = introHooks.dodged;
     hookTag = HERO_TAGS.introDodged;
   }
   if (hasIntroData && hookToken !== null && hookCopy !== null) {
@@ -1797,7 +1800,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   } else if (hasIntroData) {
     // The setup line above already says the period and the address, so the hero tag does not repeat them.
     introHero = makeHero(`${PERIOD_YEAR}`, null, { kind: "fixed" }, HERO_TAGS.introYear);
-    introTeaser = INTRO_TEASERS[plan.shape];
+    introTeaser = isCutReport ? INTRO_CUT.teasers[plan.shape] : INTRO_TEASERS[plan.shape];
   } else if (isNoSwapButActive || isNoSwapAndStill) {
     introHero = makeHero(`${PERIOD_YEAR}`, null, { kind: "fixed" }, HERO_TAGS.introYear);
     introTeaser = (isNoSwapButActive ? NO_SWAP_COPY.introActive : NO_SWAP_COPY.introStill).replaceAll("{period}", period);
@@ -1805,6 +1808,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   const hasIntroView = hasIntroData || isNoSwapButActive || isNoSwapAndStill;
   const intro: IntroSlide = {
     ...common("intro", pricedEntries, hasIntroView),
+    ...(isCutReport ? { label: INTRO_CUT.label, headline: INTRO_CUT.headline, setup: INTRO_CUT.setup } : {}),
     hero: introHero,
     thin: hasIntroView && introToken === null,
     data:
