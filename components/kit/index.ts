@@ -6,4 +6,5 @@ export { RingStack, type RingStackProps } from "./RingStack";
 export { Scribble, type ScribbleProps } from "./Scribble";
 export { TiltSlab, type TiltSlabProps } from "./TiltSlab";
 export { Tombstone, type TombstoneProps } from "./Tombstone";
+export { TokenLabel, splitMintSuffix } from "./TokenLabel";
 export { TradingCardShell, type TradingCardShellProps } from "./TradingCardShell";

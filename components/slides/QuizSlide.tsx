@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useBeat } from "@/components/stage/use-beat";
 import { useMotionPreference } from "@/components/stage/use-motion-preference";
 import type { QuizSlide as View } from "@/lib/slides/view-model";
+import { TokenLabel } from "@/components/kit/TokenLabel";
 
 const OPTIONS_IN_MS = 450;
 const LAND_MS = 200;
@@ -75,7 +76,9 @@ export function QuizSlide({ view }: { readonly view: View }): React.JSX.Element 
               style={{ transitionDelay: `${i * (OPTIONS_IN_MS / d.options.length)}ms` }}
               onClick={() => pick(i)}
             >
-              <span className="min-w-0 break-words">{option}</span>
+              <span className="min-w-0 break-words">
+                <TokenLabel text={option} />
+              </span>
               {state === "correct" ? <span aria-hidden="true" className="quiz-mark">&#10003;</span> : null}
               {state === "correct" ? <span className="sr-only">Correct answer</span> : null}
               {state === "wrong" ? <span aria-hidden="true" className="quiz-mark">&#10005;</span> : null}
@@ -88,7 +91,9 @@ export function QuizSlide({ view }: { readonly view: View }): React.JSX.Element 
         {revealed ? (
           <div data-part="answer" className="flex flex-col gap-2" style={landStyle(true, settled || picked !== null, 0)}>
             <p className="type-tag">The answer</p>
-            <p className="type-display-word quiz-answer">{d.answer}</p>
+            <p className="type-display-word quiz-answer">
+              <TokenLabel text={d.answer} />
+            </p>
           </div>
         ) : null}
         {verdict === null ? null : (
