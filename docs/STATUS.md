@@ -6,6 +6,19 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
+**Dec 9, seventh lead: improver and critic loop (cube: "multiple rounds to make it look amazing").**
+- **Round 1** (critic: 28K7, HmGu, DNfu at 375x667 and 1280x800; 18 findings). Fixed and live at a4d768f (D-079;
+  Vercel success, `smoke:prod` 10/10, honesty 0 failed): dark persona share card (slide, poster, OG) instead of the cream
+  list (R1-01, rated near-blocker); trades end on equal halves with the win on top (R1-04); hero by ~600 ms, settled by
+  ~1.6 s (R1-03); rhythm grid fixed for short windows (R1-09); no fact twice (rhythm vs busiest, small print vs receipt,
+  fees screen; Perps line moves under the receipt) (R1-07); cover no longer promises the next tap (R1-05); quiz answer
+  inside the picked option (R1-08); missed-sale What-if names its method and the $ sold (R1-06); graveyard rows say
+  "Dead on day one" (R1-13); a stored SOL year names its real start (R1-12).
+  Left alone, on purpose: R1-02 (clips hidden under 64 px of band: forcing a minimum height pushes words under MORE);
+  R1-11 percentile (sample 59 < 100 minimum, the honesty rule; top-up is in WAITING-ON-CUBE); R1-10 small wallet's one
+  trade, R1-14 desktop column, R1-15 landing, R1-16/17/18 (next rounds). Gate: typecheck 0; vitest 4,609 tests, 5 failed
+  (only `frames.test.ts`, ImageMagick 7 missing); lint 0 errors (4 warnings); build 0.
+
 **Dec 9, ~19:35 UTC (clock-checked): sixth lead, waves S1 (03154fa), S2 (e2dfd51) and S3 live (D-078): 18 motion clips
 now ship (intro plus 17), through one clip band; Jupiter Perps named by transaction count; RALPH's 61x checked (correct).
 S1 and S2: Vercel success, `smoke:prod` 10/10, honesty 0 failed. Gate on `frosimanuel/sw-final-push-2`: typecheck 0;
