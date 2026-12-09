@@ -11,6 +11,9 @@
  *    date is the later of the two. A token the wallet traded fewer than DEATH_SILENCE_DAYS before the report date is
  *    not dead. The life span is counted from the wallet's first trade, so it is never negative.
  *
+ * 3. SOL's year starts on the window's first day (January 1), never on a lookback candle from the year before: the
+ *    pricing lookback fetches late-December SOL closes, and reports baked before this rule drew SOL from December 24.
+ *
  * The pipeline writes reports that already follow both rules (assemble.ts, pipeline.ts). `reconcileReport` applies them
  * to reports stored before, from the dates the report itself carries, so the baked fixtures read consistently without
  * a re-bake. On a report that already follows them it changes nothing.
@@ -102,5 +105,28 @@ export function reconcileReport(report: Report): Report {
     const graveDeath = c.token.mint === undefined ? undefined : deaths.get(c.token.mint);
     return { ...c, diedAt: later(graveDeath ?? c.diedAt, c.soldAt) };
   });
-  return { ...report, sections, extras: { ...extras, graveyardDetails, counterfactuals } };
+  const solYear = extras.solYear === undefined ? undefined : clipSolYear(extras.solYear);
+  return { ...report, sections, extras: { ...extras, graveyardDetails, counterfactuals, solYear } };
+}
+
+/** The first day SOL's year may show (rule 3). */
+export const SOL_YEAR_START = "2026-01-01";
+
+type SolYearExtras = NonNullable<ReportExtras["solYear"]>;
+
+/**
+ * Rule 3 on a stored report: the start moves to the first drawn point on or after January 1 (a real daily close the
+ * report carries), and a high or low dated before it is taken from the points left. Unchanged when already in window.
+ */
+export function clipSolYear(year: SolYearExtras): SolYearExtras | undefined {
+  if (year.first.date >= SOL_YEAR_START) return year;
+  const points = year.points.filter(([d]) => d >= SOL_YEAR_START);
+  const start = points[0];
+  if (start === undefined || points.length < 2) return undefined;
+  const first = { date: start[0], usd: start[1] };
+  const highest = points.reduce((best, p) => (p[1] > best[1] ? p : best), start);
+  const lowest = points.reduce((best, p) => (p[1] < best[1] ? p : best), start);
+  const high = year.high.date >= SOL_YEAR_START ? year.high : { date: highest[0], usd: highest[1] };
+  const low = year.low.date >= SOL_YEAR_START ? year.low : { date: lowest[0], usd: lowest[1] };
+  return { ...year, first, high, low, points };
 }

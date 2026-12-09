@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { effectiveDeathDate, mostTradedToken, reconcileReport } from "@/lib/report/consistency";
+import { clipSolYear, effectiveDeathDate, mostTradedToken, reconcileReport } from "@/lib/report/consistency";
+import { computeSolYear } from "@/lib/report/stages/wave-extras";
 import { reportSchema, type Report } from "@/lib/report/types";
 
 const FKEY = "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND";
@@ -90,5 +91,24 @@ describe("a death date is never before a day the wallet traded the token", () =>
       const once = reconcileReport(fixture(a));
       expect(reconcileReport(once)).toEqual(once);
     }
+  });
+});
+
+describe("3. SOL's year starts on January 1, never on a lookback candle (R1: the chart began Dec 24, 2025)", () => {
+  it("a stored report's SOL year moves its start to the first drawn point in the window; nothing else moves", () => {
+    const raw = fixture(FKEY).extras?.solYear;
+    expect(raw?.first.date).toBe("2025-12-24");
+    const year = reconcileReport(fixture(FKEY)).extras?.solYear;
+    expect((year?.first.date ?? "") >= "2026-01-01").toBe(true);
+    expect(year?.points.every(([d]) => d >= "2026-01-01")).toBe(true);
+    expect(year?.first).toEqual({ date: year?.points[0]?.[0], usd: year?.points[0]?.[1] });
+    expect(year?.last).toEqual(raw?.last);
+    expect(year?.high).toEqual(raw?.high);
+    expect(clipSolYear(year!)).toBe(year);
+  });
+  it("new reports clip at the source: computeSolYear drops days before January 1", () => {
+    const y = computeSolYear([["2025-12-30", 120], ["2025-12-31", 130], ["2026-01-01", 100], ["2026-01-02", 90]], "2026-12-01");
+    expect(y?.first).toEqual({ date: "2026-01-01", usd: 100 });
+    expect(y?.high).toEqual({ date: "2026-01-01", usd: 100 });
   });
 });

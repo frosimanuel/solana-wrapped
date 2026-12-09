@@ -1,3 +1,4 @@
+import { SOL_YEAR_START } from "@/lib/report/consistency";
 import type { WalletEvent } from "@/lib/events/types";
 import { NON_TOKEN_MINTS } from "@/lib/report/graveyard/constants";
 import { dayOfUnix, diffDays } from "@/lib/report/pricing/dates";
@@ -225,7 +226,8 @@ export interface SolYear {
  */
 export function computeSolYear(daily: readonly (readonly [string, number])[] | undefined, windowEnd: string): SolYear | undefined {
   if (daily === undefined) return undefined;
-  const inWindow = daily.filter(([d, usd]) => d <= windowEnd && usd > 0);
+  // The pricing lookback reaches into late December; SOL's year starts on January 1 (consistency rule 3).
+  const inWindow = daily.filter(([d, usd]) => d >= SOL_YEAR_START && d <= windowEnd && usd > 0);
   if (inWindow.length < 2) return undefined;
   const first = inWindow[0] as readonly [string, number];
   const last = inWindow[inWindow.length - 1] as readonly [string, number];
