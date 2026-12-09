@@ -95,3 +95,43 @@ runs as a way to see sequencing, never as the number to compare against the refe
 - One page, one action per run. Run it several times: this app showed 12 to 24 ms jitter in motion start.
 - The tool never opens a URL by itself that you did not name. Do not point scenarios at `/w/<address>` for a wallet
   that is not baked: it starts a paid live job.
+
+## Stability budget (`stability.mjs`): does anything jump?
+
+`run.mjs` times motion; `stability.mjs` fails when the screen jumps. It opens a baked wallet, walks the deck with the
+keyboard (`--steps` ArrowRight, then `--back` ArrowLeft, `--gap` ms apart) and samples every animation frame:
+
+- **Layout shift**: every `layout-shift` entry (PerformanceObserver, buffered), including those right after an input
+  (Chrome's CLS drops those; a jump after a tap is still a jump). Budget: sum `<= 0.01` (`--cls-budget`).
+- **Snaps**: a visible heading, paragraph, button, link or counting figure in the slide body, or the top or bottom
+  chrome, that moves more than 2 px (`--snap-px`) between two frames while neither it nor an ancestor had an animation
+  or transition in effect in either frame. That is layout moving it, not the motion system. Budget: 0.
+- **Flashes**: a frame where the leaving slide layer is still in the DOM, visible and opaque with its exit animation
+  gone, i.e. the previous screen blinking back between two slides. Budget: 0.
+
+Exit code 1 when a budget is exceeded. `--out <dir>` writes `stability.json` (every shift, snap, flash, the key marks).
+
+```sh
+# app running (pnpm build && pnpm start -p 3973); one Chrome at a time
+W=http://127.0.0.1:3973/w/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K
+node scripts/frame-check/stability.mjs --url $W --viewport 375x812 --mobile --pick "[data-option]" --gap 1800
+node scripts/frame-check/stability.mjs --url $W --viewport 375x812 --mobile --reduced --pick "[data-option]" --gap 1800
+node scripts/frame-check/stability.mjs --url $W --viewport 1280x800 --pick "[data-option]" --gap 1800
+node scripts/frame-check/stability.mjs --url $W --viewport 1280x800 --reduced --pick "[data-option]" --gap 1800
+```
+
+`--pick <selector>` clicks the first match once, 1.2 s after it appears and outside a transition (the quiz options: a
+pick reveals the answer, which used to push the whole screen up). Chrome is found from `--chrome`, `$CHROME`, the macOS
+default, then `/usr/bin/google-chrome` and `/usr/bin/chromium*`. Never point it at a wallet that is not baked.
+
+What it caught on 2026-12-09 (all fixed, each with a vitest guard):
+
+- Flash: the leaving slide was painted for one frame at full opacity in its original place at the end of every flood
+  transition (16 of 16 transitions at 375x812). `startRun` cancelled the exit animation on done and React removed the
+  layer one render later. Guard: `tests/lib/motion/transitions/runners/runners.test.ts` ("the leaving layer after done").
+- Snap: the quiz reveal pushed the question and the options up 43 to 56 px (CLS 0.027 to 0.034 at 375x812) because the
+  answer was inserted into a vertically centered column. Guard: `tests/components/slides/quiz-v3.test.tsx`.
+- Static rule "only transform and opacity animate": `tests/components/motion/no-layout-animation.test.ts` reads every
+  stylesheet, Tailwind class and `element.animate` call for layout properties.
+
+Not covered: frame pacing. Headless Chrome here rasterises in software, so dropped frames mostly measure this machine.
