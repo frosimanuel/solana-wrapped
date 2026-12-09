@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useScreenActive, useSettled, useSettleSignal } from "@/components/stage/use-settle";
@@ -354,6 +356,77 @@ describe("StoryShell v2: chrome", () => {
     const short = screen.getByTestId("slide-body");
     expect(short.getAttribute("data-reserve-foot")).toBe("false");
     expect(short.style.bottom).toBe("");
+  });
+
+  // Layout lane (2026-12-09): the quiz reserves its answer in an invisible, aria-hidden copy, and the receipt's torn edge is
+  // padding under its last row. Both ran under the share pill and the footer at 1280x800 and 375x812 because the measure
+  // skipped aria-hidden text and only read text boxes. `data-keep-clear` marks a box that must never sit under the footer.
+  it("a data-keep-clear box counts as content even when aria-hidden or textless", () => {
+    const ch = vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(600);
+    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const bottom = this.hasAttribute("data-keep-clear") ? 700 : 0;
+      return { top: 0, bottom, left: 0, right: 0, width: 0, height: bottom, x: 0, y: 0, toJSON: () => ({}) };
+    });
+    const reserved: StorySlide = {
+      ...(slides[0] as StorySlide),
+      children: (
+        <>
+          <h2>heading</h2>
+          <div aria-hidden="true" data-keep-clear="" className="invisible">
+            <p>hidden answer</p>
+          </div>
+        </>
+      ),
+    };
+    try {
+      render(<StoryShell slides={[reserved]} />);
+      expect(screen.getByTestId("slide-body").getAttribute("data-reserve-foot")).toBe("true");
+    } finally {
+      rect.mockRestore();
+      ch.mockRestore();
+    }
+  });
+
+  // Layout lane: the measure ran once, when the index changed, while the incoming screen was still under the flood. On the
+  // quiz at 1280x800 the body overflowed by 85 px and the More cue never showed. It measures again when the transition ends.
+  it("measures the More cue again when the transition ends", () => {
+    render(<StoryShell slides={slides} />);
+    fireEvent.keyDown(window, { key: "End" });
+    const body = screen.getByTestId("slide-body");
+    Object.defineProperty(body, "scrollHeight", { value: 1000, configurable: true });
+    Object.defineProperty(body, "clientHeight", { value: 500, configurable: true });
+    Object.defineProperty(body, "scrollTop", { value: 0, configurable: true, writable: true });
+    expect(screen.getByTestId("more-cue").getAttribute("data-visible")).toBe("false");
+    finishWipe();
+    expect(screen.getByTestId("more-cue").getAttribute("data-visible")).toBe("true");
+  });
+
+  // Layout lane (2026-12-09): the More cue was drawn over the What-if footnote at 1280x800. While it shows over a body that
+  // stops above the footer, the body's last strip fades out under it (a static mask, nothing animates), so the word never
+  // sits on readable text. At the end of the scroll the fade goes and pb-12 keeps the last line clear.
+  it("while More shows over a reserved body, the body fades out under the cue; at the end it does not", () => {
+    const ch = vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(600);
+    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const bottom = this.tagName === "P" ? 700 : 0;
+      return { top: 0, bottom, left: 0, right: 0, width: 0, height: bottom, x: 0, y: 0, toJSON: () => ({}) };
+    });
+    try {
+      render(<StoryShell slides={slides} />);
+      const body = screen.getByTestId("slide-body");
+      Object.defineProperty(body, "scrollHeight", { value: 1000, configurable: true });
+      Object.defineProperty(body, "scrollTop", { value: 0, configurable: true, writable: true });
+      fireEvent.scroll(body);
+      expect(screen.getByTestId("more-cue").getAttribute("data-visible")).toBe("true");
+      expect(body.getAttribute("data-fade-foot")).toBe("true");
+      body.scrollTop = 400;
+      fireEvent.scroll(body);
+      expect(body.getAttribute("data-fade-foot")).toBe("false");
+    } finally {
+      rect.mockRestore();
+      ch.mockRestore();
+    }
+    const css = readFileSync(join(process.cwd(), "components/stage/stage.css"), "utf8");
+    expect(css).toMatch(/\[data-fade-foot="true"\]\s*\{[^}]*mask-image:\s*linear-gradient/);
   });
 
   // Clause (K0b): StoryShell passes the next slide's field to Backdrop so its plates are preloaded.

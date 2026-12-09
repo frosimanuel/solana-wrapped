@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 // Lane N2: QUIZ, the interactive screen on the pink field (wave-c.md 2.2, N2 brief).
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -194,6 +196,26 @@ describe("the reveal does not move the screen", () => {
     expect(held!.textContent).toContain(data.rightLine);
     expect(held!.textContent).toContain(data.wrongLine);
     expect(held!.closest("[aria-live]")).toBeNull();
+  });
+
+  // Layout lane: the shell's More measure skips aria-hidden text, so the held space has to say it is content. Without it
+  // the answer landed under the share pill and the footer at 1280x800.
+  // Layout lane: at 1280x800 the stage is phone-wide (414 px) but the headline took its 44 px desktop size, so the
+  // question ran five lines and the revealed answer fell below the fold. The question keeps the phone size, and the
+  // screen has no extra bottom padding of its own (the shell already pads past the footer).
+  it("keeps the question at the phone headline size and adds no bottom padding of its own", () => {
+    const c = mount();
+    const question = c.querySelector("h2");
+    expect(question!.className).toContain("quiz-question");
+    expect((c.firstElementChild as HTMLElement).className).not.toMatch(/\bpb-/);
+    // 16 px between blocks: at 1280x800 the 20 px step left the verdict 9 px past the fold, under the More cue.
+    expect((c.firstElementChild as HTMLElement).className).toContain("gap-4");
+    const css = readFileSync(join(process.cwd(), "components/slides/quiz.css"), "utf8");
+    expect(css).toMatch(/\.type-headline\.quiz-question\s*\{[^}]*font-size:\s*var\(--headline-size\)/);
+  });
+
+  it("marks the held space data-keep-clear so the shell keeps it above the footer", () => {
+    expect(space(mount())!.hasAttribute("data-keep-clear")).toBe(true);
   });
 
   it("the held space and the live answer share one grid cell, before and after a pick", () => {

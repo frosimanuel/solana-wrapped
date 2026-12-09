@@ -51,9 +51,9 @@ export function QuizSlide({ view }: { readonly view: View }): React.JSX.Element 
   }
 
   return (
-    <div className="relative flex min-h-full flex-1 flex-col justify-center-safe gap-5 pb-14">
+    <div className="relative flex min-h-full flex-1 flex-col justify-center-safe gap-4">
       <p className="type-tag">{view.setup}</p>
-      <h2 className="type-headline">{d.question}</h2>
+      <h2 className="type-headline quiz-question">{d.question}</h2>
       <div
         data-part="options"
         role="group"
@@ -88,7 +88,7 @@ export function QuizSlide({ view }: { readonly view: View }): React.JSX.Element 
           40 to 60 px (jitter lane). An invisible copy of the answer and the longer verdict holds that space from the first
           frame; the live answer lands in the same grid cell, so the reveal moves nothing. */}
       <div className="grid">
-        <div aria-hidden="true" data-part="answer-space" className="invisible flex flex-col gap-3 [grid-area:1/1]">
+        <div aria-hidden="true" data-part="answer-space" data-keep-clear="" className="invisible flex flex-col gap-3 [grid-area:1/1]">
           <div className="flex flex-col gap-2">
             <p className="type-tag">The answer</p>
             <p className="type-display-word quiz-answer">{d.answer}</p>

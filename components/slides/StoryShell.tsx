@@ -97,6 +97,9 @@ function themeClass(field: FieldName): "dark" | "paper" {
   return FIELDS[field].dark ? "dark" : "paper";
 }
 
+/** What the More measure reads as the slide's content (art is aria-hidden and may reach under the footer). */
+const READABLE = "h1, h2, h3, p, li, dd, dt, td, button, a";
+
 const navWord =
   "text-label font-semibold tracking-[0.08em] uppercase underline-offset-4 hover:underline disabled:text-text-2 disabled:no-underline disabled:opacity-40";
 
@@ -345,9 +348,12 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
     // Where the readable content really ends, in body coordinates. The slide's own box can end above its text (a child that
     // does not shrink), so scrollHeight alone misses it; art is aria-hidden and may reach under the footer.
     const bodyTop = body.getBoundingClientRect().top;
+    // A `data-keep-clear` box (space a slide reserves for a reveal, a torn paper edge) counts even when it is aria-hidden or
+    // holds no text of its own: it must never sit under the footer either.
     let contentBottom = 0;
-    body.querySelectorAll<HTMLElement>("h1, h2, h3, p, li, dd, dt, td, button, a").forEach((el) => {
-      if (el.closest('[aria-hidden="true"]') !== null) return;
+    body.querySelectorAll<HTMLElement>(`${READABLE}, [data-keep-clear]`).forEach((el) => {
+      const keepsClear = el.closest("[data-keep-clear]") !== null;
+      if (!keepsClear && el.closest('[aria-hidden="true"]') !== null) return;
       contentBottom = Math.max(contentBottom, el.getBoundingClientRect().bottom - bodyTop + body.scrollTop);
     });
     const runsUnderFoot = layerHeight > 0 && contentBottom > layerHeight - foot - 8;
@@ -357,11 +363,13 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
     setReserveFoot(runsUnderFoot);
   }, []);
 
+  // Measured again when a transition ends: during the flood the incoming screen has not reached its final layout.
+  const isTransitioning = outgoing !== null;
   useEffect(() => {
     updateMore();
     window.addEventListener("resize", updateMore);
     return () => window.removeEventListener("resize", updateMore);
-  }, [updateMore, index, chromeBox.bottom]);
+  }, [updateMore, index, chromeBox.bottom, isTransitioning]);
 
   /** A tap, Space, Enter or ArrowRight: motion.md 5.1. The first one settles; the next one moves. */
   const forward = useCallback(
@@ -463,6 +471,8 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
   }
 
   if (slide === undefined) return <></>;
+  /** The More cue sits on the body's last strip only when the body stops above the footer; that strip then fades out. */
+  const fadesFoot = moreVisible && reserveFoot;
   const position = `Slide ${index + 1} of ${slides.length}: ${slide.title}`;
   const isLast = index === last && slides.length > 1;
   const motionState = motion.osReduce ? "device" : motion.userOff ? "off" : "on";
@@ -533,6 +543,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
             onClick={onBodyTap}
             onScroll={updateMore}
             data-reserve-foot={reserveFoot ? "true" : "false"}
+            data-fade-foot={fadesFoot ? "true" : "false"}
             style={reserveFoot ? { ...SCREEN_STYLE, bottom: "var(--chrome-bottom,0px)" } : SCREEN_STYLE}
             className={cn(
               "field inset-0 flex min-h-0 flex-col gap-6 overflow-y-auto px-6 pt-[calc(var(--chrome-top,0px)+1rem)]",

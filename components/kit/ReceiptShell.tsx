@@ -49,6 +49,7 @@ export function ReceiptShell({
 }: ReceiptShellProps): React.JSX.Element {
   return (
     <div
+      data-keep-clear=""
       className={["kit-receipt kit-mono", className].filter(Boolean).join(" ")}
       style={{ width, clipPath: zigzagClip(teeth), paddingTop: `calc(1.25rem + ${TOOTH}px)`, paddingBottom: `calc(1.5rem + ${TOOTH}px)`, ...style }}
     >

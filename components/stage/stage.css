@@ -209,3 +209,9 @@
     text-shadow: 0 0 8px var(--field), 0 0 2px var(--field);
   }
 }
+
+/* The More cue sits on the last strip of a body that stops above the footer. While it shows, that strip fades out under
+   it, so the word never lands on readable text (layout lane, 2026-12-09). A static mask: it is set or not, never animated. */
+[data-testid="slide-body"][data-fade-foot="true"] {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent calc(100% - 12px));
+}

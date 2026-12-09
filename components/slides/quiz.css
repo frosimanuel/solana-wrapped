@@ -58,3 +58,9 @@
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
+
+/* The stage is phone-wide at every width (414 px at 1280x800), so the question keeps the phone headline size instead of
+   the 44 px desktop step: at 44 px it ran five lines and pushed the revealed answer below the fold (layout lane). */
+.type-headline.quiz-question {
+  font-size: var(--headline-size);
+}

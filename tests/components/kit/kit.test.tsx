@@ -64,6 +64,8 @@ describe("content parts", () => {
     );
     for (const t of ["Bought", "12 trades", "Sold", "9 trades", "Net", "+4.1 SOL"]) expect(html).toContain(t);
     expect(html).toContain("clip-path");
+    // The torn edge is padding under the last row: the shell must keep the whole strip above the footer.
+    expect(html).toContain("data-keep-clear");
   });
 
   it("TradingCardShell keeps its slots readable and hides the comet", () => {
