@@ -24,9 +24,12 @@ export function buildSolMoments(extras: ReportExtras | undefined): SolMomentsBea
 
   const activeDays = extras.rhythm?.activeDays;
   const windowStart = extras.coverage.windowStart;
+  // A day before the wallet's first trade says nothing about the wallet: no clause (R4a, a newcomer's three "did not").
+  const firstTradeDay = activeDays === undefined ? undefined : activeDays.map((d) => d.date).sort()[0];
   const tradedOn = (date: string): boolean | null => {
     if (activeDays === undefined) return null;
     if (windowStart !== undefined && date < windowStart) return null;
+    if (firstTradeDay !== undefined && date < firstTradeDay) return null;
     return activeDays.some((d) => d.date === date);
   };
   const suffix = (traded: boolean | null): string => {
