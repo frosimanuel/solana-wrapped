@@ -5,6 +5,25 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 9, ~14:30 UTC: Wave O (the 7 open items of the Dec 9 handoff, D-073) live at e18b08b: Vercel success, smoke 10/10,
+honesty 0 failed. Gate on `frosimanuel/sw-final-push-2` (this worktree): typecheck 0; vitest 269 files, 4460 passed,
+2 expected fail, 5 failed (only `frames.test.ts`, no ImageMagick 7 here); lint 0 (4 warnings); build 0.**
+- Cut wallets (5,000-transaction cap): the persona asks "So, who were you from January 1 to <date>?"; the share card's
+  fallback leads say "trades from Jan 1 to <date>" / "dead tokens you traded from ...". The fetch still reads oldest first.
+- Persona: The Sniper no longer fires at Grinder pace (20+ trades per active day); D-049 order otherwise unchanged.
+- Rhythm: week columns capped at 1.25rem (was `1fr` of 28rem: 3 active days drew 330 px circles). Top five: a word hero
+  (no digit) drops the 96 px number floor, so "SUPERCYCLE" fits at 375.
+- SOL comparison after the cap, verified in code: lots with no visible sale ran to today on both sides (pipeline asOf =
+  request time). A cut report now shows no "If you had kept the SOL instead" (What if row, card lead, share moment,
+  metrics, and the baked 5FZf punchline "You beat plain old SOL by about $9,533", rerendered).
+  **Still open:** the card's "Result through <date>" on a cut report includes those lots' unrealized value at today's
+  price. Honest fix: price cut reports at the cut day (`priceAndMeasure` asOf), which also moves counterfactuals and
+  graveyard dates; too broad for now.
+- Bot/MEV re-check on production: HWLAW… done in 7 steps, 81 s, share OK; 9973h… done in 6 steps, 4.8 s: 1,746
+  transactions in 2026, no priced swaps (1,683 never touch its balances), so the honest "active, no swaps" deck.
+- Loading note: "Busy wallets can take up to two minutes" (R2 measured 76 to 111 s); live.
+
+### Earlier (Dec 9, Wave N)
 **Dec 9, ~13:30 UTC: Wave N (R2 review fixes) live at 1ef8997: Vercel success, smoke 10/10, honesty 0 failed. Gate: typecheck 0; vitest 4447 passed, 2 expected fail, 5 failed (frames.test.ts only, no ImageMagick); lint 0 (4 warnings); build 0. Handoff: `.claude/handoffs/2026-12-09-final-push-handoff.md`.**
 - Wave M live at 1d122dd (Vercel success, smoke 10/10, honesty 0 failed).
 - Reviewer R2 (whales, memecoin traders, bots; 7 addresses, 6 report starts) finished. Fixed in Wave N, verified in code:
