@@ -69,6 +69,32 @@ describe("runReportJob", () => {
     expect(seen.some((p) => p.counts.transactions === 120)).toBe(true);
   });
 
+  // Layout lane, item 9 (GhPiJ7..., a bot with ~99% failed transactions): one step pages a whole month of full
+  // transactions and labels every signed one, so on a high-frequency wallet the step runs past the route's 60 s
+  // maxDuration. The platform then answers 504 with a non-JSON body, which read as INTERNAL_ERROR, the generic "try again
+  // in a minute". A retry repeats the same over-long step, so a step timeout is the honest "too much activity" case.
+  it("maps a step that times out at the platform (504, non-JSON) to the too-much-activity case, not a retry", async () => {
+    const { fetchImpl } = fakeFetch([
+      noCache,
+      start,
+      (url, init) =>
+        init?.method === "POST" && url === `/api/report/${JOB}/step`
+          ? new Response("An error occurred with your deployment\n\nFUNCTION_INVOCATION_TIMEOUT", { status: 504, headers: { "content-type": "text/plain" } })
+          : undefined,
+    ]);
+    const out = await runReportJob({ address: ADDRESS, fetchImpl, sleep });
+    expect(out.kind).toBe("error");
+    expect(out.kind === "error" && out.error).toBe("wallet-too-large");
+    expect(out.kind === "error" && out.code).toBe("STEP_TIMEOUT");
+  });
+
+  it("maps the timeout and step-limit codes to the too-much-activity case", () => {
+    expect(mapErrorCode("STEP_TIMEOUT")).toBe("wallet-too-large");
+    expect(mapErrorCode("FUNCTION_INVOCATION_TIMEOUT")).toBe("wallet-too-large");
+    expect(mapErrorCode("WALLET_TOO_LARGE")).toBe("wallet-too-large");
+    expect(mapErrorCode("INTERNAL_ERROR")).toBe("unknown");
+  });
+
   it("reads the progress counts with the keys the server really emits", async () => {
     const counts = progressOf({
       "fetch-events": { kept: 321, monthIndex: 4 },

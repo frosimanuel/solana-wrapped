@@ -57,6 +57,9 @@ const ERROR_CASES: Readonly<Record<string, ErrorCase>> = {
   RATE_LIMITED: "rate-limit",
   BUDGET_EXHAUSTED: "budget-exhausted",
   WALLET_TOO_LARGE: "wallet-too-large",
+  // A step the platform killed at the route's maxDuration (60 s). It would only repeat: too much activity, not a retry.
+  STEP_TIMEOUT: "wallet-too-large",
+  FUNCTION_INVOCATION_TIMEOUT: "wallet-too-large",
   CACHE_UNAVAILABLE: "busy",
   JOBS_UNAVAILABLE: "jobs-off",
   MISSING_KEY: "missing-key",
@@ -82,6 +85,16 @@ async function readJson(response: Response): Promise<unknown> {
   } catch {
     return null;
   }
+}
+
+/** HTTP statuses a platform timeout answers with (Vercel: 504 FUNCTION_INVOCATION_TIMEOUT), with no JSON body of ours. */
+const TIMEOUT_STATUSES: ReadonlySet<number> = new Set([504, 408]);
+
+/** The error code of a failed step: our own JSON code, else a timeout when the platform cut the step off. */
+function stepErrorCodeOf(response: Response, body: unknown): string {
+  const code = errorCodeOf(body);
+  const isPlatformTimeout = code === "INTERNAL_ERROR" && TIMEOUT_STATUSES.has(response.status);
+  return isPlatformTimeout ? "STEP_TIMEOUT" : code;
 }
 
 function errorCodeOf(body: unknown): string {
@@ -180,7 +193,7 @@ export async function runReportJob(options: PollOptions): Promise<PollOutcome> {
 
       const stepResponse = await fetchImpl(`/api/report/${encodeURIComponent(id)}/step`, { method: "POST", ...(signal ? { signal } : {}) });
       const stepBody = await readJson(stepResponse);
-      if (!stepResponse.ok) return fail(errorCodeOf(stepBody), retryAfterOf(stepResponse));
+      if (!stepResponse.ok) return fail(stepErrorCodeOf(stepResponse, stepBody), retryAfterOf(stepResponse));
       if (!isRecord(stepBody)) return fail("INTERNAL_ERROR");
 
       const progress = isRecord(stepBody.progress) ? stepBody.progress : {};
