@@ -177,8 +177,9 @@
   margin-top: auto;
 }
 
+/* R2-04: the face now spans the column (327 to 382 px), so the longest title ("The One That Got Away") fits one line. */
 .card-v4 .kit-card-title {
-  font-size: clamp(1.5rem, 12.5cqi, 2.8rem);
+  font-size: clamp(1.5rem, 10.5cqi, 2.6rem);
   line-height: 0.95;
 }
 
@@ -259,7 +260,7 @@
   }
 
   .card-v4 .kit-card-title {
-    font-size: clamp(1.3rem, 11cqi, 2.2rem);
+    font-size: clamp(1.3rem, 10cqi, 2.2rem);
   }
 
   .card-v4-figure {

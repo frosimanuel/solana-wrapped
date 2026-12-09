@@ -44,6 +44,13 @@ export interface CardModel {
    * headline). -1 when there is none (the generic card). Never a new sentence: always an index into `rows`.
    */
   readonly heroIndex: number;
+  /**
+   * R2-04: the hero row as it is set big: a short figure ("12x", "$339", "40") and the words under it. Same facts as the
+   * row (D-072): for a missed sale the label re-orders the row's own words around the multiple; for every other row it
+   * is the row after its leading figure. `figure` is null when the row has no figure (it is set whole). Null when
+   * there is no hero row.
+   */
+  readonly hero: HeroParts | null;
   /** The archetype the persona screen showed, for the persona still; null wherever `archetype` is null. */
   readonly archetypeId: ArchetypeId | null;
   readonly attribution: string;
@@ -187,6 +194,7 @@ export function genericCardModel(): CardModel {
     archetype: null,
     rows: [],
     heroIndex: -1,
+    hero: null,
     archetypeId: null,
     attribution: ATTRIBUTION_TEXT,
     alt: altText("", headline, label),
@@ -242,6 +250,11 @@ interface Lead {
   readonly moment: CardMoment;
   readonly headline: string;
   readonly label: string;
+  /**
+   * The words under the big figure when they differ from `label` (a missed sale: its row names the multiple mid-sentence,
+   * so the hero re-orders the same facts around it). Absent: `label`.
+   */
+  readonly heroLabel?: string;
 }
 
 const MISSED_MIN_RATIO = 2;
@@ -268,11 +281,15 @@ function missedLead(m: ShareMoments["missed"], sol: ShareMoments["sol"], hideAmo
     m.split === true
       ? `${who}: the part you sold${onDate(m.soldAt)} rose ${formatMultiple(m.multiple)} afterwards`
       : `${who} rose ${formatMultiple(m.multiple)} after you sold it${onDate(m.soldAt)}`;
+  // R2-04: the same facts set under the big multiple: "12x" over "after you sold MIHAO on November 10, about $9,672 more".
+  const sold = m.split === true ? `part of your ${symbolOr(m.symbol, "token")}` : symbolOr(m.symbol, "the token");
+  const heroLabel = `after you sold ${sold}${onDate(m.soldAt)}`;
   const hasMoney = !hideAmounts && m.missedUsd !== undefined && Number.isFinite(m.missedUsd) && m.missedUsd >= 1;
   if (hasMoney && m.missedUsd !== undefined) {
-    return { moment: "missed", headline: formatMultiple(m.multiple), label: `${label}, about ${momentMoney(m.missedUsd, sol)} more` };
+    const more = `about ${momentMoney(m.missedUsd, sol)} more`;
+    return { moment: "missed", headline: formatMultiple(m.multiple), label: `${label}, ${more}`, heroLabel: `${heroLabel}, ${more}` };
   }
-  return { moment: "missed", headline: formatMultiple(m.multiple), label };
+  return { moment: "missed", headline: formatMultiple(m.multiple), label, heroLabel };
 }
 
 function dodgedLead(d: ShareMoments["dodged"], sol: ShareMoments["sol"], hideAmounts: boolean): Lead | null {
@@ -388,31 +405,38 @@ function fallbackLead(payload: SharePayload, swaps: number | undefined, graveCou
   return { moment: "empty", headline: "No trades yet", label: `in ${yearLabel(payload.generatedAt)}` };
 }
 
+/** Where each kind of row landed in the poster's rows (-1: not there). */
+interface PosterRows {
+  readonly rows: string[];
+  readonly leadIndex: number;
+  readonly tradesIndex: number;
+  readonly deadIndex: number;
+}
+
 /**
  * The poster's rows. The lead line is the label for a missed sale (it already names the multiple) and
  * "headline label" for every other moment, so each row reads as one sentence.
  */
-function posterRows(
-  payload: SharePayload,
-  lead: Lead,
-  swaps: number | undefined,
-  graveCount: number,
-  tokens: readonly string[],
-): { readonly rows: string[]; readonly heroIndex: number } {
+function posterRows(payload: SharePayload, lead: Lead, swaps: number | undefined, graveCount: number, tokens: readonly string[]): PosterRows {
   const rows: string[] = [];
-  let heroIndex = -1;
+  let leadIndex = -1;
+  let tradesIndex = -1;
+  let deadIndex = -1;
   const isSwapsLead = lead.moment === "swaps";
   const isGraveyardLead = lead.moment === "graveyard";
   if (isSwapsLead) {
-    heroIndex = rows.length;
+    leadIndex = rows.length;
+    tradesIndex = rows.length;
     rows.push(`${lead.headline} ${lead.label}`);
   } else if (swaps !== undefined && swaps > 0) {
+    tradesIndex = rows.length;
     rows.push(`${compactCount(swaps)} ${plural(swaps, "trade", "trades")}`);
   }
   if (graveCount > 0) {
     const named = cardTokensText({ tokensLabel: `${compactCount(graveCount)} dead ${plural(graveCount, "token", "tokens")}`, tokens, tokensCount: graveCount }, POSTER_TOKENS_MAX_CHARS);
     if (named !== null) {
-      if (isGraveyardLead) heroIndex = rows.length;
+      if (isGraveyardLead) leadIndex = rows.length;
+      deadIndex = rows.length;
       rows.push(named);
     }
   } else if (payload.topToken !== null) {
@@ -422,14 +446,46 @@ function posterRows(
   }
   const isLeadRow = !isSwapsLead && !isGraveyardLead;
   if (isLeadRow) {
-    heroIndex = rows.length;
+    leadIndex = rows.length;
     rows.push(lead.moment === "missed" ? lead.label : `${lead.headline} ${lead.label}`);
   }
+  // At most three rows are pushed today, so nothing is cut; the slice keeps the cap honest if a row is ever added.
   const kept = rows.slice(0, MAX_LINES);
-  // A lead with no row of its own (cannot happen today: at most three rows are pushed) falls back to the first row.
-  const isHeroKept = heroIndex >= 0 && heroIndex < kept.length;
-  const fallbackHero = kept.length > 0 ? 0 : -1;
-  return { rows: kept, heroIndex: isHeroKept ? heroIndex : fallbackHero };
+  const inKept = (i: number): number => (i >= 0 && i < kept.length ? i : -1);
+  return { rows: kept, leadIndex: inKept(leadIndex), tradesIndex: inKept(tradesIndex), deadIndex: inKept(deadIndex) };
+}
+
+/** Which lead moment is the fact behind each persona's "why" (lib/slides/archetype.ts). */
+const PERSONA_LEAD: Readonly<Partial<Record<ArchetypeId, CardMoment>>> = {
+  "got-away": "missed",
+  sniper: "win",
+  "escape-artist": "dodged",
+};
+
+/**
+ * R2-04: the hero is the persona's own reason when the card has a row for it (the sale for The One That Got Away and
+ * The Escape Artist, the trade for The Sniper, the dead tokens for The Gravedigger, the trade count for The Grinder),
+ * else the lead row, else the first row. -1 only with no rows.
+ */
+function pickHeroIndex(poster: PosterRows, lead: Lead, archetypeId: ArchetypeId | null): number {
+  const personaMoment = archetypeId === null ? undefined : PERSONA_LEAD[archetypeId];
+  const isPersonaLead = personaMoment !== undefined && personaMoment === lead.moment && poster.leadIndex >= 0;
+  if (isPersonaLead) return poster.leadIndex;
+  const isGravedigger = archetypeId === "gravedigger" && poster.deadIndex >= 0;
+  if (isGravedigger) return poster.deadIndex;
+  const isTradesPersona = archetypeId === "grinder" && poster.tradesIndex >= 0;
+  if (isTradesPersona) return poster.tradesIndex;
+  if (poster.leadIndex >= 0) return poster.leadIndex;
+  return poster.rows.length > 0 ? 0 : -1;
+}
+
+/** The hero row as it is set big: the lead's own figure and label when the lead has a hero label, else the row split. */
+function heroOf(rows: readonly string[], heroIndex: number, leadIndex: number, lead: Lead): HeroParts | null {
+  const row = heroIndex >= 0 ? rows[heroIndex] : undefined;
+  if (row === undefined) return null;
+  const isLeadWithLabel = heroIndex === leadIndex && lead.heroLabel !== undefined;
+  if (isLeadWithLabel && lead.heroLabel !== undefined) return { figure: lead.headline, rest: lead.heroLabel };
+  return heroParts(row);
 }
 
 export interface HeroParts {
@@ -456,6 +512,16 @@ export function heroParts(row: string): HeroParts {
 export function heroRow(model: Pick<CardModel, "rows" | "heroIndex">): string | null {
   const isInRange = model.heroIndex >= 0 && model.heroIndex < model.rows.length;
   return isInRange ? (model.rows[model.heroIndex] ?? null) : null;
+}
+
+/**
+ * The hero as it is set big (R2-04): the model's figure and label, or the hero row split for a model without them.
+ * Null with no hero row.
+ */
+export function heroDisplay(model: Pick<CardModel, "rows" | "heroIndex"> & { readonly hero?: HeroParts | null }): HeroParts | null {
+  const row = heroRow(model);
+  if (row === null) return null;
+  return model.hero ?? heroParts(row);
 }
 
 export function buildCardModel(payload: SharePayload, options: CardModelOptions = {}): CardModel {
@@ -488,6 +554,8 @@ export function buildCardModel(payload: SharePayload, options: CardModelOptions 
   const isLeadAMoment = lead.moment === "missed" || lead.moment === "dodged" || lead.moment === "win";
   const isMomentTextOk = !hideAmounts && !isLeadAMoment;
   const poster = posterRows(payload, lead, swaps, graveCount, tokens);
+  const archetypeId = payload.archetype?.id ?? null;
+  const heroIndex = pickHeroIndex(poster, lead, archetypeId);
 
   return {
     kind: "report",
@@ -504,8 +572,9 @@ export function buildCardModel(payload: SharePayload, options: CardModelOptions 
     bestMoment: isMomentTextOk ? bestMomentText(payload.bestMoment) : null,
     archetype: payload.archetype?.title ?? null,
     rows: poster.rows,
-    heroIndex: poster.heroIndex,
-    archetypeId: payload.archetype?.id ?? null,
+    heroIndex,
+    hero: heroOf(poster.rows, heroIndex, poster.leadIndex, lead),
+    archetypeId,
     attribution: ATTRIBUTION_TEXT,
     alt: altText(handle, headline, label),
   };

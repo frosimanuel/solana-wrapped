@@ -1267,6 +1267,26 @@ critique". Round 1's critic (fresh agent, 28K7 / HmGu / DNfu at 375x667 and 1280
 7. Percentile stays hidden: the sample has 59 wallets after the bot filter, under the 100 minimum (honesty rule).
 **Why.** Round 1 findings R1-01, 03, 04, 05, 06, 07, 08, 09, 12, 13.
 
+## D-080 · 2026-12-09 · Critic loop round 2: honest averages, an explained SOL result, a full-width card, a portrait download (seventh lead)
+**Decision.**
+1. Averages say "about N a day on average", never "at least". The What-if SOL block explains "Your result" as realized
+   plus paper gain on held tokens (two parts that add to the row); figures were correct (4DaB: -$221 + -$898 = -$1,119).
+2. The missed-sale cover tag is "the one you let go too early" ("toughest" belongs to Trades only); when it is also the
+   best trade, What-if says "Even your best trade: …".
+3. No fact twice, wider: the small print drops the busiest-day count when busiest or rhythm shows it; DOA folds into the
+   graveyard's Method when its token is already a tombstone (deck keeps ≥ 10 screens); persona reasons call back
+   instead of restating the screen before. Top-1 > 80% of trades: top five shows No. 1 only. No win and a loss under
+   $50: no Trades screen (≥ 10 screens kept). The Perps line adds "We count swaps, so perps aren't in these numbers."
+4. Card face fills the column; a hero with a figure shows figure + label (missed sale reordered, same facts, D-072);
+   the persona's own reason wins the hero where the card has it. Share: one id per report (session and server index,
+   90 days, same rate limit); a contained link field with Copy; Download saves the 1080x1350 poster; the share page
+   shows the poster under 768 px.
+5. Layout: Trades keeps its header; the cut disclosure sits under the receipt's setup (on 5FZf the receipt's last row
+   now sits under MORE: the honesty line wins over "Most swaps"); rhythm under 14 days is one dated row; cuts of ≤ 31
+   days say "N days of your 2026"; graveyard keeps its title, shows 4 graves as a 2x2; slides crossfade (no black
+   flood); the What-if doors are frosted; a hidden clip band leaves no gap; "Tap to continue" unless a mouse and ≥ 768 px.
+**Why.** Round 2 findings R2-01 to R2-12, R2-14, R2-15, R2-17, R2-18.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

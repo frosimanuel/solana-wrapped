@@ -25,8 +25,13 @@ export const INTRO_CTA = "We'll get to what it cost.";
 const INTRO_CTA_WIN = "We'll get to how well it paid.";
 const INTRO_CTA_DODGED = "We'll get to what it saved.";
 
-/** D-058: the Intro hook tells without a number; What if owns the multiple. The lead sale's ticker sits between `before` and `after`. */
-export const INTRO_HOOK = { before: "One sale this year still stings: ", after: "" } as const;
+/**
+ * D-058: the Intro hook tells without a number; What if owns the multiple. The lead sale's ticker sits between `before` and
+ * `after`. R2-03: never "toughest" or "stings" (the trades screen owns "toughest", and the sale can be the best trade too:
+ * 5FZf's MIHAO). It says only what What if shows: you sold it, and it rose afterwards. The hero tag says "the one you
+ * let go too early", so the sentence uses other words (D-072: the tag never repeats the sentence).
+ */
+export const INTRO_HOOK = { before: "One token this year ran after you sold: ", after: "" } as const;
 
 /**
  * A wallet with no swaps in the window (R3: a staker, dormant wallets). Kind and specific: what we read, said plainly,
@@ -65,7 +70,7 @@ export const INTRO_CUT = {
   headline: "Part of your 2026 on Solana",
   setup: "Part of your 2026",
   hooks: {
-    missed: { before: "One sale in this stretch still stings: ", after: "", cta: INTRO_CTA },
+    missed: { before: "One token in this stretch ran after you sold: ", after: "", cta: INTRO_CTA },
     win: { before: "One trade in this stretch went right: ", after: "", cta: INTRO_CTA_WIN },
     dodged: { before: "One sale in this stretch came just in time: ", after: "", cta: INTRO_CTA_DODGED },
   },
@@ -363,9 +368,13 @@ export const TOP_PHRASE_MAX = 25;
  * Jupiter Perps, said once: on the ticker, or under the receipt when the ticker is not in the deck. Counted in transactions
  * the wallet made, never positions (an open and a close request look alike). Only for a count above zero.
  */
+/**
+ * R2-08: the one non-swap activity the report can name. Said once (small print, else under the receipt), and it says the
+ * numbers leave it out: the deck counts swaps only.
+ */
 export function perpsLine(count: number): string {
   const noun = count === 1 ? "transaction" : "transactions";
-  return `You also traded perps on Jupiter: ${formatCount(count)} ${noun}.`;
+  return `You also traded perps on Jupiter: ${formatCount(count)} ${noun}. We count swaps, so perps aren't in these numbers.`;
 }
 
 /** One plain phrasing for a rank, short enough for one line at 375px. "Top X%" only where X is a real compliment, otherwise the share of wallets you are ahead of. */
@@ -542,7 +551,8 @@ export const SETUP_LINES = {
 
 /** Small caption under a hero number: says what the number is. */
 export const HERO_TAGS = {
-  introLead: "your toughest sale",
+  /** R2-03: "toughest" belongs to the trades screen only. */
+  introLead: "the one you let go too early",
   introWin: "your best trade",
   introDodged: "your best-timed sale",
   introYear: "on Solana",
@@ -610,3 +620,12 @@ export const PROFIT_LABELS = {
 } as const;
 
 export const LOSS_AMOUNT_LABEL = "Loss on this trade";
+
+/**
+ * The cover of a cut report whose window is a month or less (R2-12): "5 days of your 2026" says how much of the year this
+ * is, where "Part of your 2026" left a 5-day stretch sounding like most of it. One day reads "1 day of your 2026".
+ */
+export const INTRO_SHORT_WINDOW_MAX_DAYS = 31;
+export function introShortWindowSetup(days: number): string {
+  return `${days} ${days === 1 ? "day" : "days"} of your 2026`;
+}

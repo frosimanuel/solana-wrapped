@@ -26,10 +26,34 @@ function moodFor(view: SlideView): Mood {
   return "neutral";
 }
 
-function renderSlide(view: SlideView, sharingOff: boolean, banners: Banners, cardModel: CardModel | null): React.ReactNode {
+const DAY_MS = 86_400_000;
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** The report year; the cut label ("January 5") carries no year. */
+const CUT_YEAR = 2026;
+
+/**
+ * How many days a cut report covers, or null for a full report or when it cannot be told. The rhythm screen's window is
+ * exact (it knows a late start); without it the cut day ("January 5") counts from January 1. Pure.
+ */
+export function cutWindowDays(model: Pick<SlideViewModel, "slides" | "banners">): number | null {
+  const cutAt = model.banners.truncatedAt;
+  if (cutAt === null) return null;
+  const rhythm = model.slides.find((view) => view.key === "rhythm");
+  if (rhythm !== undefined && rhythm.key === "rhythm" && rhythm.data !== null) {
+    const span = (Date.parse(rhythm.data.windowEnd) - Date.parse(rhythm.data.windowStart)) / DAY_MS + 1;
+    if (Number.isFinite(span) && span >= 1) return Math.round(span);
+  }
+  const match = /^([A-Z][a-z]+) (\d{1,2})$/.exec(cutAt);
+  if (match === null) return null;
+  const month = MONTHS.indexOf(match[1] ?? "");
+  if (month < 0) return null;
+  return Math.round((Date.UTC(CUT_YEAR, month, Number(match[2])) - Date.UTC(CUT_YEAR, 0, 1)) / DAY_MS) + 1;
+}
+
+function renderSlide(view: SlideView, sharingOff: boolean, banners: Banners, cardModel: CardModel | null, windowDays: number | null): React.ReactNode {
   switch (view.key) {
     case "intro":
-      return <IntroSlide view={view} />;
+      return <IntroSlide view={view} windowDays={windowDays} />;
     case "totals":
       return <TotalsSlide view={view} pricedTopTokens={banners.pricedTopTokens} truncatedAt={banners.truncatedAt} truncatedLine={banners.truncatedLine} />;
     case "trades":
@@ -69,6 +93,7 @@ function provenanceFor(view: SlideView, banners: Banners): ProvenanceView {
 
 export function Deck({ model, getJobId, cardModel = null, initialKey, onSlideChange }: DeckProps): React.JSX.Element {
   const { banners } = model;
+  const windowDays = cutWindowDays(model);
   const slides: StorySlide[] = model.slides.map((view) => {
     return {
       id: view.key,
@@ -79,7 +104,7 @@ export function Deck({ model, getJobId, cardModel = null, initialKey, onSlideCha
       provenance: provenanceFor(view, banners),
       // The card shows Share only when it has a face to share; the pill must not lead to a card without one.
       shareable: view.key !== "card" || view.data !== null,
-      children: renderSlide(view, banners.sharingOff, banners, cardModel),
+      children: renderSlide(view, banners.sharingOff, banners, cardModel, windowDays),
     };
   });
   const personaView = model.slides.find((view) => view.key === "persona");

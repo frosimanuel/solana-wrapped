@@ -12,10 +12,22 @@ export interface HalvesProps {
 
 const COVER_MS = 240;
 
+/**
+ * R2-17: two flat pale-blue slabs over the figure read as a broken image mid-transition. The panels are frosted glass
+ * instead: a see-through accent tint over a blur of the figure, with a fine edge, so they read as doors over the number.
+ * Static; only transform and opacity move.
+ */
+export const PANEL_GLASS: React.CSSProperties = {
+  background: "linear-gradient(160deg, color-mix(in srgb, var(--accent) 48%, transparent), color-mix(in srgb, var(--accent) 22%, transparent))",
+  backdropFilter: "blur(16px) saturate(1.2)",
+  WebkitBackdropFilter: "blur(16px) saturate(1.2)",
+  boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent)",
+};
+
 type Stage = "waiting" | "closed" | "opening" | "gone";
 
 /**
- * Open in halves (direction section 8, screen 5). Two flat violet panels cover the hero slot. They are drawn in at the
+ * Open in halves (direction section 8, screen 5). Two frosted-glass panels cover the hero slot. They are drawn in at the
  * beat (opacity), shut through it with a seam between them, and slide out one to each side at the reveal while the figure
  * underneath, already final, lands. Staged off the beat clock (no timers of its own for the beats); the only timer is
  * the one that removes the panels after their slide, and it stops while the screen is paused. Settled screens (tap,
@@ -51,13 +63,13 @@ export function Halves({ children }: HalvesProps): React.JSX.Element {
         aria-hidden="true"
         data-halves-panel="left"
         className="absolute inset-y-0 left-0 w-1/2"
-        style={{ background: "var(--accent)", opacity: panelOpacity, transform: leftTransform, transition: slide }}
+        style={{ ...PANEL_GLASS, opacity: panelOpacity, transform: leftTransform, transition: slide }}
       />
       <span
         aria-hidden="true"
         data-halves-panel="right"
         className="absolute inset-y-0 right-0 w-1/2"
-        style={{ background: "var(--accent)", opacity: panelOpacity, transform: rightTransform, transition: slide }}
+        style={{ ...PANEL_GLASS, opacity: panelOpacity, transform: rightTransform, transition: slide }}
       />
       {stage === "closed" ? (
         <span

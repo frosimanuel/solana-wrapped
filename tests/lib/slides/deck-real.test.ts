@@ -24,7 +24,8 @@ const [HEAVY, FKEY, DEGEN, THIN] = ["5FZf", "FKey", "28K7", "HfzG"].map((prefix)
 const KEYS: Readonly<Record<string, readonly string[]>> = {
   heavy: ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "solyear", "trades", "graveyard", "what-if", "persona", "card"],
   degen: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "solyear", "trades", "graveyard", "what-if", "persona", "card"],
-  graveyard: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "solyear", "trades", "graveyard", "doa", "what-if", "persona", "card"],
+  // R2-07: 28K7's dead-on-arrival tokens are the graveyard's own stones ("Dead on day one"), so DOA folds into the graveyard.
+  graveyard: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "solyear", "trades", "graveyard", "what-if", "persona", "card"],
 };
 
 describe("the real deck, from the baked reports", () => {
@@ -41,7 +42,9 @@ describe("the real deck, from the baked reports", () => {
   it("HfzG (holder, 10 screens) reaches the floor without padding", () => {
     const model = bakedModel(THIN);
     expect(model.shape).toBe("holder");
-    expect(model.slides.map((s) => s.key)).toEqual(["intro", "quiz", "totals", "day1", "rhythm", "held", "ticker", "solyear", "persona", "card"]);
+    // R2-07: the rhythm screen names the busiest day, so the small print loses "N trades in one day", falls under two
+    // facts and gives its slot to a reserve.
+    expect(model.slides.map((s) => s.key)).toEqual(["intro", "quiz", "totals", "day1", "rhythm", "held", "solyear", "solmoments", "persona", "card"]);
     expect(model.slides.filter((s) => s.key !== "percentile").length).toBeGreaterThanOrEqual(DECK_FLOOR);
   });
 
@@ -81,11 +84,13 @@ describe("RHYTHM carries the calendar (N1)", () => {
     expect(rhythm.data.windowEnd).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it("28K7 DOA hero says it in plain words, not 0 DAYS", () => {
+  it("28K7: DOA folds into the graveyard (R2-07), its fact said once, in the graveyard's Method notes", () => {
     const file = "fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
-    const doa = toSlideViewModel(reportSchema.parse(JSON.parse(readFileSync(file, "utf8")))).slides.find((s) => s.key === "doa");
+    const model = toSlideViewModel(reportSchema.parse(JSON.parse(readFileSync(file, "utf8"))));
+    expect(model.slides.find((s) => s.key === "doa")).toBeUndefined();
+    const graveyard = model.slides.find((s) => s.key === "graveyard");
     // Counted from the first trade (lib/report/consistency.ts): all five stopped trading the day 28K7 first traded them.
-    expect(doa?.hero?.text).toBe("SAME DAY");
-    expect(doa?.hero?.chars).toBe(8);
+    const notes = graveyard?.provenance.notes ?? [];
+    expect(notes.filter((n) => n === "All 5 stopped trading the day you first traded them.")).toHaveLength(1);
   });
 });

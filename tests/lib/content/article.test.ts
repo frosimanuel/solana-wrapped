@@ -37,12 +37,13 @@ describe("templates that print a multiple after an article", () => {
     ...(daysBetween === undefined ? {} : { daysBetween }),
   });
 
-  it("the got-away persona line names the multiple without an article (\"it went 11x\"), so a/an can not go wrong", () => {
+  it("the got-away persona line carries no multiple at all (R2-07: a callback, What if owns the number), so a/an can not go wrong", () => {
     for (const multiple of [11, 18, 80, 12] as const) {
-      const text = `it went ${multiple}x`;
-      expect(pickArchetype({ ...base, counterfactuals: [missed(multiple, undefined)] }).why).toBe(`Why: you sold WIF before ${text}.`);
-      expect(pickArchetype({ ...base, counterfactuals: [missed(multiple, 4)] }).why).toBe(`Why: you sold WIF 4 days before ${text}.`);
-      expect(pickArchetype({ ...base, counterfactuals: [missed(multiple, 0)] }).why).toBe(`Why: you sold WIF the same day ${text}.`);
+      for (const days of [undefined, 4, 0]) {
+        const why = pickArchetype({ ...base, counterfactuals: [missed(multiple, days)] }).why;
+        expect(why).toBe("Why: WIF, the one you let go too early.");
+        expect(why).not.toMatch(/\ban? \d/);
+      }
     }
   });
 

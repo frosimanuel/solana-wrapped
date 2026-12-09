@@ -115,7 +115,7 @@ export function CardSlide({
       <div className="relative z-10 flex flex-col gap-6 pt-3">
         <SetupLine text={view.setup} />
         <div
-          className={`relative self-start ${CARD_FACE_FIT_CLASS}`}
+          className={`relative w-full ${CARD_FACE_FIT_CLASS}`}
           style={CARD_FACE_BOX}
         >
           <TurnReveal

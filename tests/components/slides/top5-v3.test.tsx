@@ -23,6 +23,7 @@ function viewOf(count: 3 | 5): View {
     hero: { text: "BONK", chars: 4, countTo: null, format: { kind: "fixed" }, tag: "Number one" },
     data: {
       basis: count === 5 ? "Top five" : "Top five we could see",
+      oneTokenLine: null,
       rows: NAMES.slice(0, count).map((symbol, i) => ({
         rank: i + 1,
         token: { symbol, mint: `mint-${symbol}` },
@@ -64,6 +65,21 @@ function rank(c: HTMLElement, n: number): HTMLElement {
 function ranks(c: HTMLElement): HTMLElement[] {
   return Array.from(c.querySelectorAll<HTMLElement>("[data-rank]"));
 }
+
+describe("one-token year (R2-08)", () => {
+  it("shows number one and the one line, no list, and the chip carries only the dollars", () => {
+    const base = viewOf(5);
+    const one: View = {
+      ...base,
+      data: { basis: "Most traded", oneTokenLine: "775 of your 791 trades were GRAND.", rows: [{ rank: 1, token: { symbol: "GRAND", mint: "m" }, swaps: 775, volume: "$2,541" }] },
+    };
+    const { c } = mount(one, { settled: true });
+    expect(ranks(c)).toHaveLength(1);
+    expect(c.querySelector('[data-testid="top5-one-token"]')?.textContent).toBe("775 of your 791 trades were GRAND.");
+    expect(rank(c, 1).textContent).toContain("$2,541");
+    expect(rank(c, 1).textContent).not.toContain("775 swaps");
+  });
+});
 
 describe("rows equal the view", () => {
   it("five tokens render five ranks, with the token, its swaps and its volume when priced", () => {

@@ -6,7 +6,6 @@ import holderJson from "@/fixtures/report/HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPS
 import graveJson from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
 import { PersonaSlide } from "@/components/slides/PersonaSlide";
 import { SolYearSlide } from "@/components/slides/SolYearSlide";
-import { TickerSlide } from "@/components/slides/TickerSlide";
 import { SettleProvider } from "@/components/stage/SettleProvider";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type SlideView } from "@/lib/slides/view-model";
@@ -63,19 +62,12 @@ describe("N3 screens on baked reports", () => {
       expect(c.querySelector("canvas")!.getAttribute("data-points")).toBe(String(view.data!.points.length));
     });
 
-    // R1-07: the small print shows only facts no earlier screen showed; on 5FZf and 28K7 under two remain, so no ticker.
-    const hasTicker = name === "HfzG";
-    it.runIf(!hasTicker)(`ticker (${name}): skipped, under two facts no earlier screen showed`, () => {
+    // R1-07: the small print shows only facts no earlier screen showed. R2-07: the rhythm screen names the busiest day too,
+    // so HfzG joins 5FZf and 28K7 under two facts: no baked deck has a ticker (tests/components/slides/ticker-v3.test.tsx
+    // covers the screen itself).
+    it(`ticker (${name}): skipped, under two facts no earlier screen showed`, () => {
       const report = reportSchema.parse(json);
       expect(toSlideViewModel(report, report.extras!).slides.some((s) => s.key === "ticker")).toBe(false);
-    });
-    it.runIf(hasTicker)(`ticker (${name}): two to five of the view's facts`, () => {
-      const view = slideOf(json, "ticker");
-      const c = settled(<TickerSlide view={view} />);
-      const n = c.querySelectorAll("li").length;
-      expect(n).toBeGreaterThanOrEqual(2);
-      expect(n).toBeLessThanOrEqual(5);
-      expect(c.querySelector(".type-hero")).toBeNull();
     });
   }
 });

@@ -204,7 +204,7 @@ function Pair({ win, loss, shown, settled }: { readonly win: TradeHalf; readonly
       data-part="pair"
       aria-hidden={shown ? undefined : true}
       inert={shown ? undefined : true}
-      className="relative z-10 flex flex-col gap-5 self-center [grid-area:1/1]"
+      className="relative z-10 flex flex-col gap-5 self-start [grid-area:1/1]"
       style={{
         opacity: shown ? 1 : 0,
         transform: shown ? "translateY(0)" : "translateY(0.75rem)",
@@ -234,19 +234,16 @@ export function TradesSlide({ view }: { readonly view: View }): React.JSX.Elemen
   let stage: Stage = "single";
   if (hasBoth) stage = paired ? "pair" : "best";
   return (
-    <div data-stage={stage} className="relative -mx-6 flex min-h-full flex-1 flex-col justify-center gap-6 overflow-clip px-6">
+    <div data-stage={stage} className="relative -mx-6 flex min-h-full flex-1 flex-col justify-start gap-6 overflow-clip px-6">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden" style={ART_EDGE_STYLE}>
         <ArtLayer id="trades.hero" />
       </div>
-      <div className="relative z-10 min-h-[4.5rem]">
-        <p
-          data-part="setup"
-          className="type-sentence absolute inset-x-0 top-0"
-          style={{ opacity: revealed ? 0 : 1, ...transitionFor(settled, "opacity", LAND_MS, 0, "ease-out") }}
-        >
-          {view.setup}
-        </p>
-      </div>
+      {/* R2-09: the header stays through every stage and in the end frame, at the top like every other screen's setup
+          line; the panels and the two halves hang right under it (it used to fade at the reveal and the centred end frame
+          left the top third empty). */}
+      <p data-part="setup" className="type-sentence relative z-10">
+        {view.setup}
+      </p>
       <div className="relative z-10 grid">
         <div aria-hidden="true" className="pointer-events-none absolute -top-6 right-0 z-0 w-20 -rotate-6">
           <ArtLayer id="trades.overlay-1" className="w-full" />

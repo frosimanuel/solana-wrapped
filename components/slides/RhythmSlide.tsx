@@ -41,17 +41,32 @@ export function calendarCells(days: readonly DaySwaps[], windowStart?: string, w
   return cells;
 }
 
+/** Windows shorter than this many days draw one row of day cells with short dates, no calendar weeks (R2-12). */
+export const RHYTHM_STRIP_UNDER_DAYS = 14;
 /** Above this many grid slots (padding included) the calendar turns: weeks become columns instead of rows. */
 export const RHYTHM_ROWS_MAX_SLOTS = 42;
 /** The largest a dot ever gets, in px. rhythm.css caps every track at this (0.875rem). */
 export const RHYTHM_CELL_MAX_PX = 14;
 
 export interface RhythmLayout {
-  /** "rows": a wall calendar, one row per week, Monday first. "columns": one column per week, Monday on top. */
-  readonly flow: "rows" | "columns";
+  /**
+   * "strip": one row of day cells, each with its short date, no weekday padding. "rows": a wall calendar, one row per
+   * week, Monday first. "columns": one column per week, Monday on top.
+   */
+  readonly flow: "strip" | "rows" | "columns";
   readonly cols: number;
   readonly rows: number;
   readonly gapPx: number;
+}
+
+/**
+ * The label under a strip cell: the short date ("Jan 1") on the first day and on the first of a month, the day number
+ * alone on the others, so 13 labels fit a 375 px screen. Pure.
+ */
+export function stripLabel(date: string, isFirst: boolean): string {
+  const day = Number(date.slice(8, 10));
+  if (isFirst || day === 1) return shortDate(date);
+  return String(day);
 }
 
 /**
@@ -61,6 +76,9 @@ export interface RhythmLayout {
  * wider than its box (R1-09: a 21-day window drew 20 px dots in a staircase that pushed the sentence off screen).
  */
 export function rhythmLayout(cellCount: number, pad: number): RhythmLayout {
+  // R2-12: a 5-day window drew as a calendar week that wrapped (four dots, then one alone on the next row). Under two
+  // weeks there is no week to show: the days sit in one row, in order, each with its date under it.
+  if (cellCount < RHYTHM_STRIP_UNDER_DAYS) return { flow: "strip", cols: Math.max(1, cellCount), rows: 1, gapPx: 4 };
   const slots = Math.max(0, pad) + Math.max(0, cellCount);
   if (slots <= RHYTHM_ROWS_MAX_SLOTS) {
     return { flow: "rows", cols: 7, rows: Math.max(1, Math.ceil(slots / 7)), gapPx: 4 };
@@ -90,8 +108,10 @@ export function RhythmSlide({ view }: { readonly view: View }): React.JSX.Elemen
     );
   }
   const cells = calendarCells(d.days, d.windowStart, d.windowEnd);
-  const pad = cells[0]?.weekday ?? 0;
-  const layout = rhythmLayout(cells.length, pad);
+  const weekPad = cells[0]?.weekday ?? 0;
+  const layout = rhythmLayout(cells.length, weekPad);
+  const isStrip = layout.flow === "strip";
+  const pad = isStrip ? 0 : weekPad;
   const gridStyle = {
     "--rhythm-cols": layout.cols,
     "--rhythm-gap": `${layout.gapPx}px`,
@@ -112,15 +132,24 @@ export function RhythmSlide({ view }: { readonly view: View }): React.JSX.Elemen
           {Array.from({ length: pad }, (_, i) => (
             <span key={`pad-${i}`} />
           ))}
-          {cells.map((c) => (
-            <span
-              key={c.date}
-              data-day={c.date}
-              data-lit={c.lit && revealed ? "true" : "false"}
-              className="rhythm-dot"
-              style={{ transition: settled ? "none" : "background 300ms ease-out" }}
-            />
-          ))}
+          {cells.map((c, i) => {
+            const dot = (
+              <span
+                key={c.date}
+                data-day={c.date}
+                data-lit={c.lit && revealed ? "true" : "false"}
+                className="rhythm-dot"
+                style={{ transition: settled ? "none" : "background 300ms ease-out" }}
+              />
+            );
+            if (!isStrip) return dot;
+            return (
+              <span key={c.date} className="rhythm-cell">
+                {dot}
+                <span className="rhythm-day-label">{stripLabel(c.date, i === 0)}</span>
+              </span>
+            );
+          })}
         </div>
       )}
       <Rise shown={revealed} settled={settled} delayMs={200} className="type-sentence">

@@ -68,7 +68,16 @@ export function TotalsSlide({ view, truncatedAt = null, truncatedLine = null }: 
       <div aria-hidden="true" className="pointer-events-none absolute -inset-x-6 inset-y-0 z-0 overflow-hidden" style={ART_EDGE_STYLE}>
         <ArtLayer id="totals.hero" />
       </div>
-      <p className="type-sentence totals-setup kit-anim relative">{view.setup}</p>
+      {/* R2-11: the cut's disclosure sits right under the setup line in small meta type, so it is on screen at every size
+          (at the bottom it hid under the More fade at 375x667). */}
+      <div className="relative flex flex-col gap-1">
+        <p className="type-sentence totals-setup kit-anim">{view.setup}</p>
+        {cutLine === null ? null : (
+          <p data-testid="totals-cut" className="text-meta text-text-2">
+            {cutLine}
+          </p>
+        )}
+      </div>
       {d === null || view.hero === null ? (
         <p className="type-sentence relative">{view.emptyText ?? ""}</p>
       ) : (
@@ -97,7 +106,6 @@ export function TotalsSlide({ view, truncatedAt = null, truncatedLine = null }: 
           {d.perpsLine}
         </p>
       )}
-      {cutLine === null ? null : <p className="type-body relative">{cutLine}</p>}
     </div>
   );
 }

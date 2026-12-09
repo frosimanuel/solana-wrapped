@@ -3,7 +3,7 @@
  * The first matching rule wins. `why` is the one line Method shows, built from the numbers that triggered the rule.
  * "Night Owl" does not exist on purpose: the busiest hour is UTC only.
  */
-import { formatCount, formatDuration, formatMultiple } from "@/lib/content/format";
+import { formatCount, formatMultiple } from "@/lib/content/format";
 import { displayTicker } from "@/lib/content/ticker-guard";
 
 export type ArchetypeId = "got-away" | "sniper" | "escape-artist" | "gravedigger" | "grinder" | "token-tourist" | "quiet-one";
@@ -48,6 +48,11 @@ export interface ArchetypeInput {
    * year had more than one token or the receipt shows none.
    */
   readonly onlyToken?: { readonly symbol: string };
+  /**
+   * The dead tokens the graveyard screen names, in its order (R2-07: the persona reason names them instead of repeating
+   * the graveyard's "N of M" count). Absent or empty: the reason falls back to the count.
+   */
+  readonly deadNames?: readonly string[];
 }
 
 /** A holding under this many dollars is dust: it does not count as still holding the token. */
@@ -61,6 +66,8 @@ export const GRAVEDIGGER_MIN_DEAD = 3;
 export const GRAVEDIGGER_MIN_SHARE = 0.4;
 export const GRINDER_MIN_TRADES_PER_DAY = 20;
 export const TOURIST_MIN_TOKENS = 10;
+/** The gravedigger reason names this many of the graveyard's stones (R2-07). */
+export const GRAVEDIGGER_NAMED = 3;
 export const TOURIST_MIN_TOKEN_SHARE = 0.3;
 
 export const ARCHETYPE_TITLES: Readonly<Record<ArchetypeId, string>> = {
@@ -77,10 +84,6 @@ function make(id: ArchetypeId, why: string): Archetype {
   return { id, title: ARCHETYPE_TITLES[id], why };
 }
 
-function plainDays(days: number): string {
-  return formatDuration(days);
-}
-
 function gotAway(input: ArchetypeInput): Archetype | null {
   const hits = input.counterfactuals
     .filter((c) => c.kind === "missed" && c.priced && c.multiple !== undefined && c.multiple >= GOT_AWAY_MIN_MULTIPLE)
@@ -88,14 +91,9 @@ function gotAway(input: ArchetypeInput): Archetype | null {
     .sort((a, b) => (b.missedUsd ?? 0) - (a.missedUsd ?? 0));
   const best = hits[0];
   if (best === undefined || best.multiple === undefined) return null;
-  // The What if hero's words for the same sale (lib/slides/view-model.ts missedWhen): "5 days before it went 12x".
-  const went = `it went ${formatMultiple(best.multiple)}`;
-  let when = `before ${went}`;
-  if (best.daysBetween !== undefined) {
-    const span = plainDays(best.daysBetween);
-    when = span === "less than a day" ? `the same day ${went}` : `${span} before ${went}`;
-  }
-  return make("got-away", `Why: you sold ${displayTicker(best.token.symbol)} ${when}.`);
+  // R2-07: What if, a screen earlier, already said when it was sold and how far it went. The reason calls back to that
+  // sale with the cover's own words (HERO_TAGS.introLead) and restates no number.
+  return make("got-away", `Why: ${displayTicker(best.token.symbol)}, the one you let go too early.`);
 }
 
 function isGrinderPace(input: ArchetypeInput): boolean {
@@ -125,7 +123,8 @@ function escapeArtist(input: ArchetypeInput): Archetype | null {
     .sort((a, b) => (b.savedUsd ?? 0) - (a.savedUsd ?? 0));
   const best = hits[0];
   if (best === undefined || best.dropPct === undefined) return null;
-  return make("escape-artist", `Why: you sold ${displayTicker(best.token.symbol)} before it fell ${Math.round(best.dropPct)}%.`);
+  // R2-07: What if already says "You sold X before it fell N%"; the reason calls back to the sale without restating it.
+  return make("escape-artist", `Why: ${displayTicker(best.token.symbol)}, the sale that came just in time.`);
 }
 
 function gravedigger(input: ArchetypeInput): Archetype | null {
@@ -134,6 +133,11 @@ function gravedigger(input: ArchetypeInput): Archetype | null {
   const isMany = deadCount >= GRAVEDIGGER_MIN_DEAD;
   const isShare = deadCount / checkedCount >= GRAVEDIGGER_MIN_SHARE;
   if (!isMany || !isShare) return null;
+  // R2-07: the graveyard's hero is already "N of M stopped trading"; the reason names the stones it showed instead.
+  const names = (input.deadNames ?? []).slice(0, GRAVEDIGGER_NAMED).map((n) => displayTicker(n));
+  const others = deadCount - names.length;
+  if (names.length === GRAVEDIGGER_NAMED && others > 0) return make("gravedigger", `Why: ${names.join(", ")} and ${formatCount(others)} more of your tokens stopped trading.`);
+  if (names.length === GRAVEDIGGER_NAMED && others === 0) return make("gravedigger", `Why: ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} all stopped trading.`);
   return make("gravedigger", `Why: ${formatCount(deadCount)} of the ${formatCount(checkedCount)} tokens we checked have stopped trading.`);
 }
 
@@ -142,8 +146,9 @@ function grinder(input: ArchetypeInput): Archetype | null {
   if (activeDays === null || activeDays <= 0) return null;
   const perDay = tradeCount / activeDays;
   if (perDay < GRINDER_MIN_TRADES_PER_DAY) return null;
-  // Floor, so the line never says more than the data holds.
-  return make("grinder", `Why: ${formatCount(tradeCount)} trades over ${formatCount(activeDays)} days of trading, at least ${Math.floor(perDay)} a day.`);
+  // R2-01: trades / days is an average, not a minimum (4DaB: 791 over 21 days, a busiest day of 115, quieter days far
+  // under 37). "About N a day on average" is what the division literally says.
+  return make("grinder", `Why: ${formatCount(tradeCount)} trades over ${formatCount(activeDays)} days of trading, about ${formatCount(Math.round(perDay))} a day on average.`);
 }
 
 function tourist(input: ArchetypeInput): Archetype | null {

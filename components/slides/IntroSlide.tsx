@@ -9,6 +9,7 @@ import { ArtLayer } from "@/components/art";
 import { ClipBand } from "@/components/motion/ClipBand";
 import { getMotionAsset } from "@/components/motion/motion-assets";
 import { ART_EDGE_STYLE } from "@/components/slides/art-edge";
+import { INTRO_CUT, INTRO_SHORT_WINDOW_MAX_DAYS, introShortWindowSetup } from "@/lib/slides/copy";
 import type { IntroSlide as View } from "@/lib/slides/view-model";
 
 /** The intro's generated clip (D-074, Codex frames), or null until one ships: then the comet band stays. */
@@ -55,12 +56,23 @@ function Hook({ data, shown, instant }: { readonly data: IntroData; readonly sho
 }
 
 /**
+ * The cover's display word. A cut report says "Part of your 2026"; when its window is a month or less it says how much
+ * instead ("5 days of your 2026", R2-12). Any other setup is shown as the view gives it. Pure.
+ */
+export function introSetupText(setup: string, windowDays: number | null): string {
+  const isCutSetup = setup === INTRO_CUT.setup;
+  const isShortWindow = windowDays !== null && windowDays >= 1 && windowDays <= INTRO_SHORT_WINDOW_MAX_DAYS;
+  if (isCutSetup && isShortWindow) return introShortWindowSetup(windowDays);
+  return setup;
+}
+
+/**
  * Screen 1, "Your year", on the ultraviolet field (wrapped-direction.md section 8).
  * Setup: the tag line and the display word. Beat: the comet sweeps from lower left to top right, no data in it.
  * Reveal: the hero lands (WrappedHero), then the hook sentence with the token on an accent slab, then the call to action.
  * Everything is driven by the beat clock; the container stays transparent so the backdrop shows through.
  */
-export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element {
+export function IntroSlide({ view, windowDays = null }: { readonly view: View; readonly windowDays?: number | null }): React.JSX.Element {
   const { phase, settled, active } = useBeat();
   const d = view.data;
   if (d === null) {
@@ -88,7 +100,7 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
           {/* The tag style uppercases; a base58 address is case-sensitive, so it keeps its own case. */}
           {d.period} · <span className="normal-case">{d.shortAddress}</span>
         </p>
-        <p className="type-display-word">{view.setup}</p>
+        <p className="type-display-word">{introSetupText(view.setup, windowDays)}</p>
       </div>
       {/* The comet band: full width of the frame, so the tail bleeds off both edges, and clipped there so the scroll
           container never gets a sideways scroll. It sits between the words and the hero, so no text crosses the art. */}

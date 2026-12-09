@@ -112,6 +112,12 @@ function SolRows({ sol, shown, settled, withDifference }: SolRowsProps): React.J
           </Rise>
         ))}
       </dl>
+      {/* R2-02: what "Your result" counts, so a big result next to a small toughest trade does not read as a contradiction. */}
+      {sol.resultNote === null ? null : (
+        <Rise shown={shown} settled={settled} delayMs={ROW_FIRST_DELAY_MS + ROW_STEP_MS * rows.length} className="type-footer">
+          {sol.resultNote}
+        </Rise>
+      )}
     </section>
   );
 }

@@ -251,6 +251,27 @@ describe("share", () => {
     expect(payload.graveyard.symbols).toEqual(["evil"]);
   });
 
+  it("R2-05: sharing the same report twice returns the same id, still served; another report gets its own", async () => {
+    const jobId = await finishedJob();
+    const first = ((await (await share(post("/api/share", { jobId }))).json()) as { shareId: string }).shareId;
+    const second = ((await (await share(post("/api/share", { jobId }))).json()) as { shareId: string }).shareId;
+    expect(second).toBe(first);
+    expect((await getShare(new Request("http://localhost"), { params: Promise.resolve({ shareId: first }) })).status).toBe(200);
+    // A newer report for the same wallet (a fresh generatedAt) is a different card and gets a different link.
+    await cache.set(`report:${ADDRESS}:2026`, { ...report, generatedAt: "2026-12-02T00:00:00.000Z" });
+    const third = ((await (await share(post("/api/share", { jobId }))).json()) as { shareId: string }).shareId;
+    expect(third).not.toBe(first);
+  });
+
+  it("R2-05: an expired share behind the index gets a new id instead of a dead link", async () => {
+    const jobId = await finishedJob();
+    const first = ((await (await share(post("/api/share", { jobId }))).json()) as { shareId: string }).shareId;
+    await cache.delete(`share:${first}`);
+    const second = ((await (await share(post("/api/share", { jobId }))).json()) as { shareId: string }).shareId;
+    expect(second).not.toBe(first);
+    expect((await getShare(new Request("http://localhost"), { params: Promise.resolve({ shareId: second }) })).status).toBe(200);
+  });
+
   it("ignores client-supplied numbers", async () => {
     const jobId = await finishedJob();
     const { shareId } = (await (await share(post("/api/share", { jobId, tradeCount: 999999 }))).json()) as { shareId: string };

@@ -45,7 +45,8 @@ describe("pickArchetype: each rule on a minimal input", () => {
     const a = pickArchetype(input({ counterfactuals: [missed(12.2)] }));
     expect(a.id).toBe("got-away");
     expect(a.title).toBe("The One That Got Away");
-    expect(a.why).toBe("Why: you sold WIF 4 days before it went 12x.");
+    // R2-07: What if just said when and how far; the reason calls back without restating it.
+    expect(a.why).toBe("Why: WIF, the one you let go too early.");
   });
   it("2 The Sniper", () => {
     const a = pickArchetype(input({ win: win(3.55, 0) }));
@@ -55,7 +56,7 @@ describe("pickArchetype: each rule on a minimal input", () => {
   it("3 The Escape Artist", () => {
     const a = pickArchetype(input({ counterfactuals: [dodged(78)] }));
     expect(a.id).toBe("escape-artist");
-    expect(a.why).toBe("Why: you sold BONK before it fell 78%.");
+    expect(a.why).toBe("Why: BONK, the sale that came just in time.");
   });
   it("4 The Gravedigger", () => {
     const a = pickArchetype(input({ deadCount: 3, checkedCount: 6, tokenCount: 6 }));
@@ -65,7 +66,7 @@ describe("pickArchetype: each rule on a minimal input", () => {
   it("5 The Grinder", () => {
     const a = pickArchetype(input({ tradeCount: 200, activeDays: 10 }));
     expect(a.id).toBe("grinder");
-    expect(a.why).toBe("Why: 200 trades over 10 days of trading, at least 20 a day.");
+    expect(a.why).toBe("Why: 200 trades over 10 days of trading, about 20 a day on average.");
   });
   it("6 The Token Tourist", () => {
     const a = pickArchetype(input({ tradeCount: 30, tokenCount: 10, activeDays: 30 }));
@@ -118,7 +119,20 @@ describe("pickArchetype: boundaries", () => {
     expect(pickArchetype(input({ tradeCount: 5, activeDays: 0 })).id).toBe("quiet-one");
   });
   it("grinder why never says more than the data holds", () => {
-    expect(pickArchetype(input({ tradeCount: 205, activeDays: 10 })).why).toContain("at least 20 a day");
+    expect(pickArchetype(input({ tradeCount: 205, activeDays: 10 })).why).toContain("about 21 a day on average");
+  });
+  it("R2-01: an average is never worded as a floor (4DaB: 791 trades over 21 days, busiest day 115)", () => {
+    const why = pickArchetype(input({ tradeCount: 791, activeDays: 21 })).why;
+    expect(why).toBe("Why: 791 trades over 21 days of trading, about 38 a day on average.");
+    expect(why).not.toContain("at least");
+  });
+  it("R2-07: the gravedigger names the graveyard's stones instead of repeating its N of M count", () => {
+    const named = pickArchetype(input({ deadCount: 24, checkedCount: 25, tokenCount: 826, deadNames: ["Q1", "XXX", "K8O5", "BOMP(P)"] }));
+    expect(named.why).toBe("Why: Q1, XXX, K8O5 and 21 more of your tokens stopped trading.");
+    const exact = pickArchetype(input({ deadCount: 3, checkedCount: 6, tokenCount: 6, deadNames: ["A", "B", "C"] }));
+    expect(exact.why).toBe("Why: A, B and C all stopped trading.");
+    const unnamed = pickArchetype(input({ deadCount: 3, checkedCount: 6, tokenCount: 6, deadNames: ["A"] }));
+    expect(unnamed.why).toBe("Why: 3 of the 6 tokens we checked have stopped trading.");
   });
   it("tourist: tokens >= 10 and tokens/trades >= 0.3", () => {
     expect(pickArchetype(input({ tradeCount: 33, tokenCount: 10, activeDays: 33 })).id).toBe("token-tourist"); // 0.303

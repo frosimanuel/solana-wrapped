@@ -40,9 +40,12 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 }
 
-/** Hours are UTC only (D-049): never the wallet's local time. */
-export function utcHour(hour: number): string {
-  return `${String(hour).padStart(2, "0")}:00 UTC`;
+/** R2-14: hours are UTC only (D-049), never the wallet's local time, and said as people say them: "5 am UTC", "3 pm UTC", "midnight UTC", "noon UTC". */
+export function friendlyUtcHour(hour: number): string {
+  if (hour === 0) return "midnight UTC";
+  if (hour === 12) return "noon UTC";
+  if (hour < 12) return `${hour} am UTC`;
+  return `${hour - 12} pm UTC`;
 }
 
 /** Named window when the history cap cut the data, else null. */

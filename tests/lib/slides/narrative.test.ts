@@ -73,7 +73,7 @@ describe("the opener names only a token the deck pays off, and never a crumb", (
 
   it("5FZf: the missed sale opens (a cut report says 'in this stretch', R4b), without punctuation glued to the token slab", () => {
     const intro = slide(toSlideViewModel(fixture(F5)), "intro");
-    expect(intro?.data?.hook).toEqual({ before: "One sale in this stretch still stings: ", after: "", cta: "We'll get to what it cost." });
+    expect(intro?.data?.hook).toEqual({ before: "One token in this stretch ran after you sold: ", after: "", cta: "We'll get to what it cost." });
   });
 
   it("HfzG: nothing to open on, so the year opens with the holder line and the tag does not repeat the address", () => {
@@ -175,10 +175,26 @@ describe("R1 copy items, on the baked decks", () => {
 
   it("the split sale reads as a sentence with the token, and the link preview says the multiple once", () => {
     const report = fixture(F5);
-    expect(slide(toSlideViewModel(report), "what-if")?.data?.hero).toBe("You sold $864 of MIHAO on November 10, 5 days before it went 12x.");
+    // R2-03: MIHAO is also the best trade the trades screen showed (14x), so What if acknowledges it.
+    expect(slide(toSlideViewModel(report), "what-if")?.data?.hero).toBe("Even your best trade: you sold $864 of MIHAO on November 10, 5 days before it went 12x.");
     const model = cardModelForReport(report);
     expect(shareDescription(model).match(/12x/g)).toHaveLength(1);
     expect(model.period).toBe("Jan 1 to Nov 13");
+  });
+
+  it("R2-03: 'toughest' belongs to the trades screen only; the cover's missed-sale label never says it", () => {
+    for (const address of ALL) {
+      const intro = slide(toSlideViewModel(fixture(address)), "intro");
+      expect(`${intro?.hero?.tag ?? ""} ${intro?.data?.teaser ?? ""}`, address).not.toMatch(/toughest|stings/i);
+    }
+    const intro = slide(toSlideViewModel(fixture(F5)), "intro");
+    expect(intro?.hero?.tag).toBe("the one you let go too early");
+  });
+
+  it("R2-03: a missed sale of a token that is not the shown best trade keeps the plain sentence", () => {
+    const report = fixture(F5);
+    const other: Report = { ...report, extras: { ...report.extras!, win: undefined } };
+    expect(slide(toSlideViewModel(other), "what-if")?.data?.hero).toBe("You sold $864 of MIHAO on November 10, 5 days before it went 12x.");
   });
 
   it("SOL's year never starts before January 1 on any baked deck", () => {
@@ -193,7 +209,8 @@ describe("R1 copy items, on the baked decks", () => {
   it("28K7: Dead on arrival does not repeat the graveyard's count one screen later", () => {
     const vm = toSlideViewModel(fixture(K28));
     expect(slide(vm, "graveyard")?.hero?.text).toBe("5 of 12");
-    expect(slide(vm, "doa")?.data?.sentence).toBe("All 5 stopped trading the day you first traded them.");
+    // R2-07: DOA's tokens are the graveyard's stones, so the screen folds into the graveyard and its fact is not said again.
+    expect(slide(vm, "doa")).toBeUndefined();
   });
 
   it("the held-SOL row is plain words", () => {

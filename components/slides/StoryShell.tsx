@@ -11,6 +11,7 @@ import { SettleProvider } from "@/components/stage/SettleProvider";
 import { Stage } from "@/components/stage/Stage";
 import { useMotionPreference } from "@/components/stage/use-motion-preference";
 import { TransitionLayer } from "@/components/stage/TransitionLayer";
+import { overlapPlan } from "@/components/stage/crossfade";
 import { wipeSupported, type WipeDirection } from "@/components/stage/wipe";
 import { useArtPreload } from "@/components/art";
 import { SLIDE_KEYS, type SlideKey } from "@/lib/content/types";
@@ -204,7 +205,8 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
     if (out === null || incoming === null || layer === null) return;
     const stage = incoming.closest<HTMLElement>('[data-testid="stage"]');
     const stageBox = stage === null ? incoming.getBoundingClientRect() : stage.getBoundingClientRect();
-    const resolved = resolveTransition({
+    // R2-17: the flood left a blank near-black frame between slides; it is swapped for the overlapping crossfade.
+    const resolved = overlapPlan(resolveTransition({
       from: outgoing.slide.id as SlideKey,
       to: slideId as SlideKey,
       dir: outgoing.dir,
@@ -213,7 +215,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
       reduced: motion.reduced,
       canAnimate: wipeSupported(),
       viewport: { x: 0, y: 0, w: stageBox.width, h: stageBox.height },
-    });
+    }));
     setPlan(resolved);
     const handle = runTransition({
       plan: resolved,
@@ -496,7 +498,9 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
   const motionState = motion.osReduce ? "device" : motion.userOff ? "off" : "on";
   /** Each layer carries the theme of its own field, so the leaving screen keeps its tokens through the flood (F3, m7). */
   const outgoingTheme = outgoing === null ? "paper" : themeClass(outgoing.field);
-  const flood = outgoing === null ? null : { dir: outgoing.dir, from: outgoing.field, id: outgoing.id };
+  // Only a flood plan paints the Backdrop flood; the crossfade (R2-17) leaves the field change to the Aura's own crossfade.
+  const isFlood = outgoing !== null && plan !== null && plan.kind === "flood";
+  const flood = outgoing === null || !isFlood ? null : { dir: outgoing.dir, from: outgoing.field, id: outgoing.id };
 
   const outside = (
     <>

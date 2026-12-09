@@ -91,6 +91,11 @@ function countedLength(keys: readonly SlideKey[]): number {
   return keys.filter((k) => !NOT_COUNTED.has(k)).length;
 }
 
+/** The screens that count toward DECK_FLOOR (percentile does not). A screen is only ever dropped while this stays at the floor. */
+export function countedScreens(keys: readonly SlideKey[]): number {
+  return countedLength(keys);
+}
+
 export interface DeckPlan {
   readonly shape: DeckShape;
   readonly keys: readonly SlideKey[];

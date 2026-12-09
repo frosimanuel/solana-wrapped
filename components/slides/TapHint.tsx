@@ -48,6 +48,15 @@ export function resetTapHintMemory(): void {
 }
 
 /**
+ * R2-18: the desktop line needs a mouse (hover and a fine pointer) and a desktop-width screen. Any touch device (coarse
+ * pointer or no hover) and any phone-width screen read "Tap to continue", so a 375 px viewport never says "Click or
+ * press" even when its browser reports a fine pointer (an emulated phone, a desktop browser shrunk to phone size).
+ */
+// Written out whole: Tailwind finds classes by scanning the source, so a class built from parts would never be generated.
+export const TOUCH_HINT_CLASS = "inline [@media(hover:hover)_and_(pointer:fine)_and_(min-width:768px)]:hidden";
+export const DESKTOP_HINT_CLASS = "hidden [@media(hover:hover)_and_(pointer:fine)_and_(min-width:768px)]:inline";
+
+/**
  * The first slide's "Tap to continue" line (motion.md 3.2). Absolutely positioned in the body's bottom padding, so it
  * adds no layout height and cannot turn on the More cue. It hides itself if the body overflows (375x667), where the
  * cue owns that strip. The Intro "has advanced" when its screen goes inactive after being active, when it mounts
@@ -101,8 +110,12 @@ export function TapHint(): React.JSX.Element | null {
       className={`pointer-events-none absolute inset-x-6 bottom-2 text-center text-meta text-text-2 ${fits ? "" : "invisible"}`}
       {...staged}
     >
-      <span className="inline [@media(hover:hover)_and_(pointer:fine)]:hidden">Tap to continue</span>
-      <span className="hidden [@media(hover:hover)_and_(pointer:fine)]:inline">Click or press → to continue</span>
+      <span data-hint="touch" className={TOUCH_HINT_CLASS}>
+        Tap to continue
+      </span>
+      <span data-hint="desktop" className={DESKTOP_HINT_CLASS}>
+        Click or press → to continue
+      </span>
     </p>
   );
 }

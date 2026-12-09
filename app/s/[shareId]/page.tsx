@@ -5,6 +5,7 @@ import { Attribution } from "@/components/landing/Attribution";
 import { Button } from "@/components/ui/button";
 import { loadSharePayload } from "@/lib/card/load";
 import { buildCardModel, shareDescription, type CardModel } from "@/lib/card/model";
+import { shareOgImagePath, sharePosterPath } from "@/lib/card/paths";
 import { retentionCopy } from "@/lib/card/retention";
 import { ShareTurn } from "@/components/slides/ShareTurn";
 import { BEATS, EASE } from "@/lib/motion/beats";
@@ -59,7 +60,8 @@ export default async function SharePage({ params }: PageProps): Promise<React.JS
   // Unknown or expired: the segment not-found.tsx renders the gone state with HTTP 404.
   if (payload === null) notFound();
   const model = buildCardModel(payload);
-  const imageSrc = `/s/${encodeURIComponent(shareId)}/opengraph-image`;
+  const imageSrc = shareOgImagePath(shareId);
+  const posterSrc = sharePosterPath(shareId);
 
   return (
     <main
@@ -78,7 +80,7 @@ export default async function SharePage({ params }: PageProps): Promise<React.JS
           <p className="type-body max-w-[56ch]">{explainerFor(payload.truncatedAt !== undefined, model.period)}</p>
         </div>
 
-        <ShareTurn src={imageSrc} alt={model.alt}>
+        <ShareTurn src={imageSrc} portraitSrc={posterSrc} alt={model.alt}>
           <div className="flex flex-col gap-6">
             <p className="type-body">{OWN_COPY}</p>
             <div className="card-stage w-fit" style={{ ...atStyle(BEATS.share.makeYoursStartMs, BEATS.share.fadeMs), "--card-ease": EASE.out } as React.CSSProperties}>

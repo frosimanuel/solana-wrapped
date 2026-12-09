@@ -40,6 +40,8 @@ export function Top5Slide({ view }: { readonly view: View }): React.JSX.Element 
   if (d === null || first === undefined) return null;
 
   const heroShown = settled || phase === "reveal" || phase === "settled";
+  const isOneToken = d.oneTokenLine !== null;
+  const chipFigures = isOneToken ? first.volume : figures(first);
   return (
     <div className="relative flex min-h-full flex-1 flex-col justify-center-safe gap-5 pb-14 [@media(max-height:820px)]:gap-3">
       <div className="flex flex-col gap-1">
@@ -57,11 +59,17 @@ export function Top5Slide({ view }: { readonly view: View }): React.JSX.Element 
         )}
         <div className="flex flex-wrap items-center gap-3">
           <TokenChip symbol={first.token.symbol} mint={first.token.mint} logoUrl={first.token.logoUrl} />
-          <span className="type-tag">{figures(first)}</span>
+          {/* One token (R2-08): the line below says the count, so the chip carries only the dollars. */}
+          {chipFigures === null ? null : <span className="type-tag">{chipFigures}</span>}
         </div>
       </div>
       {/* Five plinths rise, the coin crowns the tallest (motion-objects.md screen 7). */}
       <ClipBand asset={TOP5_CLIP} active={active} testId="top5-clip" className="min-h-0 -mt-5 [@media(max-height:820px)]:-mt-3" />
+      {isOneToken ? (
+        <p data-testid="top5-one-token" className="type-sentence" style={landStyle(heroShown, settled, 0)}>
+          {d.oneTokenLine}
+        </p>
+      ) : null}
       <ol className="m-0 flex list-none flex-col p-0">
         {rest.map((row, i) => (
           <li

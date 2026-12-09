@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PHASE_START_MS } from "@/lib/motion/phases";
 import demoExtras from "@/fixtures/report/demo-extras.json";
 import demoReport from "@/fixtures/report/demo-report.json";
-import { GraveyardSlide } from "@/components/slides/GraveyardSlide";
+import { GraveyardSlide, noOrphan, stoneCount } from "@/components/slides/GraveyardSlide";
 import { SettleProvider } from "@/components/stage/SettleProvider";
 import { reportSchema } from "@/lib/report/types";
 import { slideExtrasSchema } from "@/lib/slides/extras";
@@ -61,7 +61,9 @@ describe("setup and beat", () => {
     const c = mount(graveyard);
     const word = c.querySelector(".type-display-word");
     expect(word?.textContent).toBe(graveyard.setup);
-    expect(word?.tagName).toBe("H2");
+    // R2-15: the heading is the small title that stays; the big word is its decorative setup copy.
+    expect(word?.getAttribute("aria-hidden")).toBe("true");
+    expect(c.querySelector("h2")?.textContent).toBe(graveyard.setup);
   });
 
   it("the display word exits when the beat starts, before the hero lands (exit before enter)", () => {
@@ -106,11 +108,11 @@ describe("reveal", () => {
   it("the top three dead tokens are tombstones with the short life line and the death date, 120 ms apart (R1-03)", () => {
     const c = mount(graveyard, { settled: false });
     const stones = tombs(c);
-    expect(stones).toHaveLength(Math.min(3, data.tombstones.length));
+    expect(stones).toHaveLength(stoneCount(data.tombstones.length));
     stones.forEach((stone, i) => {
       const t = data.tombstones[i]!;
-      expect(stone.textContent).toContain(t.lastActive);
-      expect(stone.textContent).toContain(t.livedShort);
+      expect(stone.textContent).toContain(noOrphan(t.lastActive));
+      expect(stone.textContent).toContain(noOrphan(t.livedShort));
       expect(stone.style.transition).toContain(`ease-out ${i * 120}ms`);
       expect(stone.style.transform).toBe("translateY(2rem)");
     });
@@ -142,7 +144,7 @@ describe("reveal", () => {
     const c = mount(view, { settled: true });
     const list = rows(c);
     expect(list).toHaveLength(2);
-    expect(list[0]!.textContent).toContain(`Dead on day one, ${tombstones[3]!.lastActive}`);
+    expect(list[0]!.textContent).toContain(`Day one, ${tombstones[3]!.lastActive}`);
     expect(list[1]!.textContent).not.toContain("Dead on day one");
     expect(list[1]!.textContent).not.toContain("Dead after");
     expect(list[1]!.textContent).toContain(tombstones[4]!.lastActive);
@@ -179,6 +181,71 @@ describe("reveal", () => {
     expect(c.querySelector(".type-sentence")?.textContent).toBe("Every token you held is still trading.");
     expect(tombs(c)).toHaveLength(0);
     expect(rows(c)).toHaveLength(0);
+  });
+});
+
+describe("critic round 2 (R2-15)", () => {
+  it("keeps the title in the settled frame, as the heading above the hero", () => {
+    const c = mount(withTombstones(4, 0), { settled: true });
+    const title = c.querySelector<HTMLElement>("[data-part='title']");
+    expect(title?.tagName).toBe("H2");
+    expect(title?.textContent).toBe(graveyard.setup);
+    expect(title?.style.opacity).toBe("1");
+    expect(title!.compareDocumentPosition(c.querySelector(".type-hero")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("the title fades in as the big word leaves, and is hidden while the big word shows", () => {
+    const c = mount(graveyard);
+    const title = c.querySelector<HTMLElement>("[data-part='title']")!;
+    expect(title.style.opacity).toBe("0");
+    advance(PHASE_START_MS.beat + 50);
+    expect(title.style.opacity).toBe("1");
+    expect(c.querySelector<HTMLElement>(".type-display-word")!.style.opacity).toBe("0");
+  });
+
+  it("four dead tokens: four stones in a 2x2, no list row", () => {
+    const c = mount(withTombstones(4, 0), { settled: true });
+    expect(tombs(c)).toHaveLength(4);
+    expect(rows(c)).toHaveLength(0);
+    const ul = c.querySelector<HTMLElement>("ul[data-layout]")!;
+    expect(ul.getAttribute("data-layout")).toBe("grid");
+    expect(ul.className).toContain("grid-cols-2");
+    // The 2x2 stones are shorter than the 190 px row stones, so two rows fit under the hero at 375x667.
+    for (const fig of Array.from(c.querySelectorAll<HTMLElement>("figure"))) expect(fig.style.minHeight).toBe("128px");
+  });
+
+  it("three or fewer stay one row; five or more are three stones and list rows numbered from 4", () => {
+    expect(stoneCount(1)).toBe(1);
+    expect(stoneCount(3)).toBe(3);
+    expect(stoneCount(4)).toBe(4);
+    expect(stoneCount(5)).toBe(3);
+    expect(stoneCount(12)).toBe(3);
+    const three = mount(withTombstones(3, 0), { settled: true });
+    expect(three.querySelector("ul[data-layout]")?.getAttribute("data-layout")).toBe("row");
+    cleanup();
+    const six = mount(withTombstones(6, 0), { settled: true });
+    expect(tombs(six)).toHaveLength(3);
+    expect(rows(six).map((r) => r.querySelector(".type-row-num")?.textContent)).toEqual(["4", "5", "6"]);
+  });
+
+  it("stone labels never wrap to an orphan: a number keeps its word, the last two words stay together", () => {
+    const nb = "\u00a0";
+    expect(noOrphan("Dead after 1 day")).toBe(`Dead after 1${nb}day`);
+    expect(noOrphan("Dead after 190 days")).toBe(`Dead after 190${nb}days`);
+    expect(noOrphan("Dead on day one")).toBe(`Dead on day${nb}one`);
+    expect(noOrphan("September 10")).toBe(`September${nb}10`);
+    expect(noOrphan("May 5")).toBe(`May${nb}5`);
+    expect(noOrphan("Gone")).toBe("Gone");
+  });
+
+  it("the stones render the bound labels", () => {
+    const base = withTombstones(3, 0);
+    const tombstones = base.data!.tombstones.map((t) => ({ ...t, livedShort: "Dead on day one", lastActive: "May 5" }));
+    const c = mount({ ...base, data: { ...base.data!, tombstones } }, { settled: true });
+    for (const stone of tombs(c)) {
+      expect(stone.textContent).toContain("Dead on day\u00a0one");
+      expect(stone.textContent).toContain("May\u00a05");
+    }
   });
 });
 

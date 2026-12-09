@@ -1,21 +1,23 @@
 import "@/components/kit/kit.css";
-import { heroParts, type CardModel } from "@/lib/card/model";
+import { heroDisplay, heroParts, type CardModel, type HeroParts } from "@/lib/card/model";
 import { isPersonaArtId, personaStillSrc } from "@/lib/card/persona-art";
 import type { ArchetypeId } from "@/lib/slides/archetype";
 import type { CardSlide as CardView } from "@/lib/slides/view-model";
 
 /**
- * The face is 4:5 and as tall as the screen allows: direction section 8, screen 7. 310 is measured in the browser
- * (frame check, lane V4): the slide body ends 106 px above the bottom on a phone and 138 px on desktop, and the face
- * needs the setup line, the 24 px gaps and the 48 px Share button above that line. At 812 tall it is 409 (327 wide),
- * at 667 it is 357. Share stays above the fold.
+ * The face takes the column's full width (R2-04: a 4:5 box at 375x667 was 253 px wide, left-aligned, with a dead band
+ * beside it) and is as tall as the screen allows: direction section 8, screen 7. 310 is measured in the browser (frame
+ * check, lane V4): the slide body ends 106 px above the bottom on a phone and 138 px on desktop, and the face needs the
+ * setup line, the 24 px gaps and the 48 px Share button above that line. At 812 tall it is 409, at 667 it is 317 (the
+ * fit class below). Share stays above the fold. The face is a flex column: the persona object takes what the text
+ * leaves, so a wide, short face keeps every line and shrinks the object.
  */
 const FACE_MAX_PX = 409;
 const FACE_CHROME_PX = 310;
 const FACE_HEIGHT = `min(${FACE_MAX_PX}px, calc(100dvh - ${FACE_CHROME_PX}px))`;
 
 /** The box the face lives in. The turn wrapper takes it, the face fills it, so the turn rotates a box of the final size. */
-export const CARD_FACE_BOX = { aspectRatio: "4 / 5", height: FACE_HEIGHT, maxWidth: "100%" } as const satisfies React.CSSProperties;
+export const CARD_FACE_BOX = { width: "100%", height: FACE_HEIGHT } as const satisfies React.CSSProperties;
 
 /**
  * Fit classes for the turn box, measured by lane F2 (docs/design/v2-exit.md M1, m8). Under 720 tall (375x667) the face
@@ -53,6 +55,8 @@ export interface CardFaceContent {
   readonly rows: readonly CardRow[];
   /** R1-01: the row set as the card's one big line (an index into `rows`), or -1 when there are no rows. */
   readonly heroIndex: number;
+  /** R2-04: the hero as it is set big (a figure and a short label), or null when there are no rows. */
+  readonly hero: HeroParts | null;
   /** The persona whose still the face shows, or null for an id with no shipped still. */
   readonly personaId: ArchetypeId | null;
   readonly handle: string;
@@ -80,10 +84,13 @@ export function cardFaceContent(data: CardData, model: CardModel | null | undefi
   const isReportModel = model !== null && model !== undefined && model.kind === "report" && model.rows.length > 0;
   if (!isReportModel) {
     const rows = cardRows(data);
+    const heroIndex = fallbackHeroIndex(data, rows);
+    const heroText = rows[heroIndex]?.text;
     return {
       title: data.archetype.title,
       rows,
-      heroIndex: fallbackHeroIndex(data, rows),
+      heroIndex,
+      hero: heroText === undefined ? null : heroParts(heroText),
       personaId: personaOf(data.archetype.id),
       handle: data.shortAddress,
       period: data.period,
@@ -91,20 +98,24 @@ export function cardFaceContent(data: CardData, model: CardModel | null | undefi
   }
   const rows = model.rows.slice(0, MAX_ROWS).map((text, i) => ({ num: `0${i + 1}`, text }));
   const isHeroInRange = model.heroIndex >= 0 && model.heroIndex < rows.length;
+  const heroIndex = isHeroInRange ? model.heroIndex : 0;
+  const heroText = rows[heroIndex]?.text;
+  const modelHero = isHeroInRange ? heroDisplay(model) : null;
   return {
     title: model.archetype ?? data.archetype.title,
     rows,
-    heroIndex: isHeroInRange ? model.heroIndex : 0,
+    heroIndex,
+    hero: modelHero ?? (heroText === undefined ? null : heroParts(heroText)),
     personaId: personaOf(model.archetypeId ?? data.archetype.id),
     handle: model.handle === "" ? data.shortAddress : model.handle,
     period: model.period,
   };
 }
 
-/** The hero row's text: the leading figure in the display face and accent, then the words after it. */
-function HeroText({ text }: { readonly text: string }): React.JSX.Element {
-  const { figure, rest } = heroParts(text);
-  if (figure === null) return <span className="card-v4-sentence">{text}</span>;
+/** The hero: the figure in the display face and accent, the short label under it; a figure-less hero set whole. */
+function HeroText({ hero }: { readonly hero: HeroParts }): React.JSX.Element {
+  const { figure, rest } = hero;
+  if (figure === null) return <span className="card-v4-sentence">{rest}</span>;
   return (
     <>
       <span className="card-v4-figure">{figure}</span> <span className="card-v4-rest">{rest}</span>
@@ -127,7 +138,7 @@ export interface CardFaceProps {
  * Attribution is the footer band's job on screen; the share PNGs carry their own.
  */
 export function CardFace({ data, model = null }: CardFaceProps): React.JSX.Element {
-  const { title, rows, heroIndex, personaId, handle, period } = cardFaceContent(data, model);
+  const { title, rows, heroIndex, hero, personaId, handle, period } = cardFaceContent(data, model);
   return (
     <section aria-label="Your card" className="h-full w-full">
       <div className="card-v4" data-persona={personaId ?? undefined}>
@@ -148,7 +159,7 @@ export function CardFace({ data, model = null }: CardFaceProps): React.JSX.Eleme
                   <span aria-hidden="true" className="type-tag card-v3-num">
                     {row.num}
                   </span>
-                  <span className="card-v3-text">{isHero ? <HeroText text={row.text} /> : row.text}</span>
+                  <span className="card-v3-text">{isHero && hero !== null ? <HeroText hero={hero} /> : row.text}</span>
                 </li>
               );
             })}

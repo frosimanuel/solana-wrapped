@@ -34,7 +34,7 @@ describe("buildPersona", () => {
   });
 
   it("builds a pattern from real numbers (a Grinder shows trades over active days)", () => {
-    expect(buildPersona(GRINDER_INPUT).why).toBe("Why: 640 trades over 12 days of trading, at least 53 a day.");
+    expect(buildPersona(GRINDER_INPUT).why).toBe("Why: 640 trades over 12 days of trading, about 53 a day on average.");
   });
 
   it("says nothing about other wallets", () => {

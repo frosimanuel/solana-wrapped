@@ -22,7 +22,7 @@ checked against it. A slide without data is skipped, never filled with a placeho
 - Sub-line: We read your public Solana trades and priced them with CoinGecko. Tap to see how it went.
 - Hook (the teaser when a later screen pays it off; `INTRO_HOOKS`, D-058: a ticker, never a number), then its closing line on its own
   line. The closing line promises a later screen, never the next tap (R1-05: the payoff comes after the quiz, so "Tap to see..." read like a bug):
-  - Missed sale: "One sale this year still stings: {TOKEN}" / "We'll get to what it cost." (`INTRO_CTA`)
+  - Missed sale: "One token this year ran after you sold: {TOKEN}" / "We'll get to what it cost." (`INTRO_CTA`); hero tag "the one you let go too early". Never "toughest" or "stings" (R2-03: "toughest" belongs to the trades screen, and the sold token can be the best trade too)
   - Best trade: "One trade this year went right: {TOKEN}" / "We'll get to how well it paid."
   - Dodged fall: "One sale this year came just in time: {TOKEN}" / "We'll get to what it saved."
 - Cut report (transaction cap, R4b): never "year". Label "Your stretch", setup "Part of your 2026" (a cut can land in any month), hooks and teasers say
@@ -94,9 +94,9 @@ so it is present on every slide, and the zero-activity deck of 3 slides carries 
 | 2 | `quiz` | Quick guess | one question about the wallet, three or four choices from its own tokens, the answer | yes |
 | 3 | `totals` | In numbers | trades, active days, tokens, volume, top token, busiest day, optional free-token and failed-transaction lines | yes |
 | 4 | `day1` | Day one | date and token of the first swap in the window | yes |
-| 5 | `busiest` | Busiest day | date, swaps that day, busiest hour in UTC | yes |
+| 5 | `busiest` | Busiest day | date and peak hour on one line ("NOV 1 · PEAK AROUND 5 AM UTC"), swaps that day as the hero, one sentence with only the dollars ("About $10,629 moved that day."; none when unpriced). R2-14 | yes |
 | 6 | `rhythm` | Your rhythm | active days, longest streak, longest break, swaps by month | yes |
-| 7 | `top5` | Top five | up to five tokens by swaps, volume where priced | yes |
+| 7 | `top5` | Top five | up to five tokens by swaps, volume where priced. When No. 1 holds more than 80% of all trades: setup "One token, almost every trade.", tag "Most traded", No. 1 only and one line "775 of your 791 trades were GRAND." (R2-08) | yes |
 | 8 | `held` | Still holding | top holdings now, total, count, snapshot note | yes |
 | 9 | `ticker` | Quick facts | two or more short facts from trades and token data | yes |
 | 10 | `fees` | Fees | fees paid, failed transactions | yes |
@@ -107,17 +107,17 @@ so it is present on every slide, and the zero-activity deck of 3 slides carries 
 | 15 | `trades` | Best and toughest | best trade (token, dates, hold, profit, multiple), toughest trade (token, dates, loss), realized or still holding | yes |
 | 16 | `longhold` | Longest hold | token, days held, dates, median hold | yes |
 | 17 | `graveyard` | Graveyard | dead count of tokens touched, up to 5 tombstones (first traded, last active), "and N more" | yes |
-| 18 | `doa` | Dead on arrival | tokens that stopped trading within a day of the first buy | yes |
+| 18 | `doa` | Dead on arrival | tokens that stopped trading within a day of the first buy. Dropped when its token is already a graveyard stone and the deck keeps 10 screens; its sentence then joins the graveyard's Method notes (R2-07) | yes |
 | 19 | `survivors` | Survivors | tokens traded that are all still trading | yes |
 | 20 | `what-if` | What if | sell-then-climb cards (sold on, peak on, days between, rise), SOL comparison with provenance line "SOL/USD daily prices from CoinGecko" | yes |
 | 21 | `percentile` | How you compare | headline rank, metric label, four bars, sample size, collected date | yes |
-| 22 | `persona` | Your type | archetype title and the rule that matched | yes |
+| 22 | `persona` | Your type | archetype title and the rule that matched. Reasons never restate a sentence a screen just said (R2-07): "Why: MIHAO, the one you let go too early.", "Why: ANSEM, the sale that came just in time.", "Why: Q1, XXX, K8O5 and 21 more of your tokens stopped trading." (names the graveyard's stones; the count line only when fewer than three are named), "Why: 791 trades over 21 days of trading, about 38 a day on average." (R2-01: an average, never "at least") | yes |
 | 23 | `card` | Your card | best moment, up to three chips, short address, period | yes (inside the image) |
 
 Skipped when empty: trades, graveyard, what-if, percentile. Always shown: intro, totals, card. The zero-activity deck is intro, totals and card.
 
 Jupiter Perps line (`perpsLine` in `lib/slides/copy.ts`), only when the wallet made at least one successful Perps
-transaction: "You also traded perps on Jupiter: N transactions." ("1 transaction" for one). Shown once: a ticker fact
+transaction: "You also traded perps on Jupiter: N transactions. We count swaps, so perps aren't in these numbers." ("1 transaction" for one; R2-08: the second sentence says the numbers leave perps out. Perps is the only non-swap activity the report counts, so no lending or staking line exists). Shown once: a ticker fact
 on decks with swaps, a second sentence on the totals hero of a deck with no swaps. Counted in transactions the wallet
 signed, never positions.
 
@@ -183,6 +183,13 @@ Each change and why. The task named `docs/design/slides-copy.md`; the copy doc l
 - **Trades.** The lead sentence ("Your best trade made $313. Your toughest cost $102.") repeated the two hero figures and the punchline. The field is removed from the view model and the hidden paragraph from the component; each hero figure keeps its own full accessible label.
 
 - **Freeze review (lane 23).** Slide 1 and the card lead with the what-if slide's missed sale when it rose 2x or more (D-037): "You sold WIF 5 days before a 12x." (its closing line is now "We'll get to what it cost.", R1-05) A split sale reads "The part of mihao you sold on November 10 was 5 days before a 12x." A report cut short by the history cap says "January 1 to November 13" on slide 1 and in the what-if window line ("Sales from January 1 to November 13. Prices up to 30 days after each sale."), and "Jan 1 to Nov 13" on the card Wallet row; the card result label becomes "Result to Nov 13, sold plus still held" (one line at 375px). Fold fix (375x812): on the card the missed sale drops its date and reads "You sold part of mihao 5 days before a 12x. That left $9,672 behind." (whole sale: "You sold WIF 5 days before a 12x. ..."); the date stays on slides 1 and 5 and on the share image. Slide 2 loses the "Active days" row (the hero says it) and the "Busiest day" line when the slide's punchline already states the busiest day. Slides 1, 2 and 7 list the CoinGecko OHLCV entry in the method drawer. One dead token that died the same day reads "1 of them was gone the same day you bought in."
+
+- **Critic round 2 (seventh lead).**
+  - R2-02, What if SOL block: a line under the rows says what "Your result" counts, its two parts adding up to the row: "Your result: -$221 on what you sold, -$898 on what you still hold, at today's prices against what you paid." (`solResultNote`; "Your result is what you made or lost on what you sold." when nothing is held). 4DaB read -$1,119 next to an $18 toughest trade: the result is the ledger's realized -$221 plus -$898 unrealized on GRAND still held ($662 now).
+  - R2-03, What if when its sale is the best trade's token (5FZf MIHAO): "Even your best trade: you sold $864 of MIHAO on November 10, 5 days before it went 12x."
+  - R2-07, small print: "N trades in one day" also drops when the rhythm screen is in the deck (its sentence names the busiest day when the busiest screen is out).
+  - R2-08, Best and toughest: no screen when there is no win and the loss is under $50 (`TRADES_LONE_LOSS_MIN_USD`), as long as the deck keeps 10 screens.
+  - R2-14, rhythm: "Your busiest was January 2: 1,332 trades, about $109.7K moved, at its peak around 2 am UTC." Hours read "5 am UTC", "noon UTC", "midnight UTC" (`friendlyUtcHour`).
 
 ## Money format (lane V6, v2 build)
 

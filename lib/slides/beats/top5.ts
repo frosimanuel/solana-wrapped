@@ -19,12 +19,21 @@ export interface Top5Beat {
   readonly rows: readonly Top5Row[];
   /** The same rows, from the last place up to number one: the order the beat reveals them. */
   readonly countdown: readonly Top5Row[];
+  /**
+   * R2-08: when number one holds more than TOP5_ONE_TOKEN_SHARE of all trades the list is one token and some crumbs, so
+   * the screen says that in one line ("775 of your 791 trades were GRAND.") and `rows` keeps number one only. Null otherwise.
+   */
+  readonly oneTokenLine: string | null;
   /** Says the dollars are of the tokens we priced, when pricing was cut. Null otherwise. */
   readonly pricedNote: string | null;
   readonly window: string | null;
 }
 
-export function buildTop5(extras: ReportExtras | undefined): Top5Beat | null {
+/** Number one above this share of every trade makes the top five one line (R2-08: 4DaB, GRAND 775 of 791). */
+export const TOP5_ONE_TOKEN_SHARE = 0.8;
+
+/** `tradeCount`: the receipt's trade count, the denominator of the one-token line. Without it the list is never folded. */
+export function buildTop5(extras: ReportExtras | undefined, tradeCount?: number): Top5Beat | null {
   const list = extras?.topTokens;
   if (extras === undefined || list === undefined || list.length < 3) return null;
 
@@ -40,6 +49,21 @@ export function buildTop5(extras: ReportExtras | undefined): Top5Beat | null {
   const tied = rows.slice(1).filter((r) => r.swaps === first.swaps).map((r) => r.label);
   if (tied.length > 0) sentence += ` ${nameList(tied)} matched it.`;
 
+  const isOneToken = tradeCount !== undefined && tradeCount > 0 && first.swaps / tradeCount > TOP5_ONE_TOKEN_SHARE;
+  if (isOneToken) {
+    const oneTokenLine = `${formatCount(first.swaps)} of your ${formatCount(tradeCount)} trades were ${first.label}.`;
+    return {
+      setup: "One token, almost every trade.",
+      hero: first.label,
+      sentence: oneTokenLine,
+      rows: [first],
+      countdown: [first],
+      oneTokenLine,
+      pricedNote: null,
+      window: windowNote(extras),
+    };
+  }
+
   const priced = extras.coverage.pricedTopTokens;
   const pricedNote = priced === undefined ? null : `Trade counts cover every token; dollar volume is of the tokens we priced (the top ${priced}).`;
   return {
@@ -48,6 +72,7 @@ export function buildTop5(extras: ReportExtras | undefined): Top5Beat | null {
     sentence,
     rows,
     countdown: [...rows].reverse(),
+    oneTokenLine: null,
     pricedNote,
     window: windowNote(extras),
   };

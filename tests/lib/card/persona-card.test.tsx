@@ -4,7 +4,7 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { buildSharePayload, type SharePayload } from "@/lib/api/share-card";
 import { loadCardFonts, loadCardLogo, loadPersonaArt } from "@/lib/card/fonts";
-import { buildCardModel, genericCardModel, heroParts, heroRow } from "@/lib/card/model";
+import { buildCardModel, genericCardModel, heroDisplay, heroParts, heroRow } from "@/lib/card/model";
 import { CARD_ART_BYTES_CAP, PERSONA_ART_IDS, isPersonaArtId, personaShareArtFile, personaStillSrc } from "@/lib/card/persona-art";
 import { CARD_HEIGHT, CARD_WIDTH, CardTree, POSTER_HEIGHT, POSTER_WIDTH } from "@/lib/card/render";
 import { FALLBACK_CACHE_CONTROL, KNOWN_CACHE_CONTROL, respondWithCard } from "@/lib/card/respond";
@@ -171,6 +171,55 @@ describe("the hero line is one of the existing rows", () => {
     expect(heroRow(model)).toContain("WIF rose 12x after you sold it");
   });
 
+  it("R2-04: a missed-sale hero is the big multiple over a short label made of the row's own facts", () => {
+    const base = { ...buildSharePayload(demo, NOW), tradeCount: 40, graveyard: { count: 0, symbols: [] } };
+    const whole = buildCardModel({ ...base, moments: { missed: { symbol: "WIF", multiple: 12, soldAt: "2026-10-03T00:00:00Z", missedUsd: 9672 } } });
+    expect(whole.hero).toEqual({ figure: "12x", rest: "after you sold WIF on October 3, about $9,672 more" });
+    expect(heroRow(whole)).toBe("WIF rose 12x after you sold it on October 3, about $9,672 more");
+    const part = buildCardModel({ ...base, moments: { missed: { symbol: "WIF", multiple: 12, soldAt: "2026-10-03T00:00:00Z", missedUsd: 9672, split: true } } });
+    expect(part.hero).toEqual({ figure: "12x", rest: "after you sold part of your WIF on October 3, about $9,672 more" });
+    const hidden = buildCardModel({ ...base, moments: { missed: { symbol: "WIF", multiple: 12, soldAt: "2026-10-03T00:00:00Z", missedUsd: 9672 } } }, { hideAmounts: true });
+    expect(hidden.hero).toEqual({ figure: "12x", rest: "after you sold WIF on October 3" });
+    // Every word of the label is in the row, or is the row's own date or sale (D-072): no new figure appears.
+    const figuresOf = (text: string): string[] => text.match(/\$?\d+(?:,\d{3})*(?:\.\d+)?x?/g) ?? [];
+    for (const m of [whole, part]) {
+      const row = heroRow(m) ?? "";
+      for (const fig of figuresOf(`${m.hero?.figure ?? ""} ${m.hero?.rest ?? ""}`)) expect(row).toContain(fig);
+    }
+  });
+
+  it("R2-04: every other hero row with a leading figure splits it off; a figure-less one is set whole", () => {
+    const base = buildSharePayload(demo, NOW);
+    const won = buildCardModel({ ...base, moments: { win: { symbol: "BONK", multiple: 3, profitUsd: 339 } } });
+    expect(won.hero).toEqual(heroParts(heroRow(won) ?? ""));
+    expect(won.hero?.figure).toBe("$339");
+    const behind = buildCardModel({ ...base, graveyard: { count: 0, symbols: [] }, moments: { sol: { yourResultUsd: -50, holdSolResultUsd: 100 } } });
+    expect(behind.hero?.figure).toBeNull();
+    expect(behind.hero?.rest).toBe(heroRow(behind));
+    expect(genericCardModel().hero).toBeNull();
+  });
+
+  it("R2-04: the persona's own reason is the hero when the card has its row", () => {
+    const base = {
+      ...buildSharePayload(demo, NOW),
+      tradeCount: 640,
+      graveyard: { count: 4, symbols: ["CHIMP", "DOOD"] },
+      moments: { win: { symbol: "BONK", multiple: 3, profitUsd: 339 } },
+    };
+    const digger = buildCardModel({ ...base, archetype: { id: "gravedigger", title: ARCHETYPE_TITLES.gravedigger } });
+    expect(heroRow(digger)).toContain("4 dead tokens");
+    expect(digger.hero?.figure).toBe("4");
+    const grinder = buildCardModel({ ...base, archetype: { id: "grinder", title: ARCHETYPE_TITLES.grinder } });
+    expect(heroRow(grinder)).toBe("640 trades");
+    const sniper = buildCardModel({ ...base, archetype: { id: "sniper", title: ARCHETYPE_TITLES.sniper } });
+    expect(heroRow(sniper)).toContain("profit on BONK");
+    // A persona whose fact has no row (or The Quiet One) keeps the lead as the hero.
+    const tourist = buildCardModel({ ...base, archetype: { id: "token-tourist", title: ARCHETYPE_TITLES["token-tourist"] } });
+    expect(heroRow(tourist)).toContain("profit on BONK");
+    const quiet = buildCardModel({ ...base, archetype: { id: "quiet-one", title: ARCHETYPE_TITLES["quiet-one"] } });
+    expect(heroRow(quiet)).toContain("profit on BONK");
+  });
+
   it("the generic card and a hand-edited out-of-range index have no hero", () => {
     expect(genericCardModel().heroIndex).toBe(-1);
     expect(heroRow(genericCardModel())).toBeNull();
@@ -212,8 +261,7 @@ describe("CardTree with the persona art", () => {
   it("shows the hero figure once, in the accent, and every other row once", () => {
     const tree = <CardTree model={model} logoSrc={LOGO} artSrc={ART} variant="poster" />;
     const t = texts(tree);
-    const hero = heroRow(model) ?? "";
-    const { figure, rest } = heroParts(hero);
+    const { figure, rest } = heroDisplay(model) ?? { figure: null, rest: "" };
     expect(t.filter((s) => s === rest)).toHaveLength(1);
     if (figure !== null) expect(t.filter((s) => s === figure)).toHaveLength(1);
     for (const row of model.rows.filter((_, i) => i !== model.heroIndex)) expect(t.filter((s) => s === row)).toHaveLength(1);

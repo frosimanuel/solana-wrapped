@@ -214,7 +214,7 @@ describe("archetype on the card, from the baked wallets", () => {
   });
   it("5Fz is The One That Got Away (mihao, 5 days before a 12x)", () => {
     const a = slide(vm(mihaoJson), "card").data?.archetype;
-    expect(a).toEqual({ id: "got-away", title: "The One That Got Away", why: "Why: you sold MIHAO 5 days before it went 12x." });
+    expect(a).toEqual({ id: "got-away", title: "The One That Got Away", why: "Why: MIHAO, the one you let go too early." });
   });
   it("FKey is The Token Tourist (10 different tokens in 24 trades)", () => {
     const a = slide(vm(fkeyJson), "card").data?.archetype;
@@ -230,7 +230,11 @@ describe("archetype on the card, from the baked wallets", () => {
       return copy;
     });
     const a = slide(derived, "card").data?.archetype;
-    expect(a).toEqual({ id: "gravedigger", title: "The Gravedigger", why: "Why: 4 of the 10 tokens we checked have stopped trading." });
+    expect(a?.id).toBe("gravedigger");
+    // R2-07: the graveyard's hero already says "4 of 10"; the reason names three of its stones and the rest.
+    expect(a?.why).toMatch(/^Why: [^,]+, [^,]+, [^,]+ and 1 more of your tokens stopped trading\.$/);
+    const stones = slide(derived, "graveyard").data?.tombstones.map((t) => t.token.symbol) ?? [];
+    for (const name of stones.slice(0, 3)) expect(a?.why).toContain(name);
   });
 });
 

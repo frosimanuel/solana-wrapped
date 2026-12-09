@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ShareActions } from "@/components/slides/ShareActions";
+import { ShareActions, clearSessionShareIds, rememberedShareId } from "@/components/slides/ShareActions";
 import { SHARING_OFF_NOTICE } from "@/lib/slides/copy";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  clearSessionShareIds();
+});
 
 function response(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -22,7 +25,9 @@ describe("ShareActions", () => {
     expect(call[0]).toBe("/api/share");
     expect(JSON.parse(String(call[1].body))).toEqual({ jobId: "job-1" });
     expect(writeText).toHaveBeenCalledWith("https://wrapped.test/s/abc123");
-    expect(screen.getByRole("link", { name: "Download" }).getAttribute("href")).toBe("/s/abc123/opengraph-image");
+    // R2-06: Download saves the 4:5 poster, not the 1200x630 link preview.
+    expect(screen.getByRole("link", { name: "Download" }).getAttribute("href")).toBe("/s/abc123/poster-image");
+    expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
   });
 
   it("shows the URL when the clipboard API is missing", async () => {
@@ -98,14 +103,14 @@ describe("the answer to a tap on Share is brought into view", () => {
     await screen.findByText("Link copied.");
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
-    expect(scrollIntoView.mock.results[0]?.value).toBe("Link copied.");
+    expect(scrollIntoView.mock.results[0]?.value).toContain("Link copied.");
   });
 
   it("scrolls to the link field when the clipboard is missing", async () => {
     renderAndShare(vi.fn(async () => response({ shareId: "abc123" })) as unknown as typeof fetch, null);
     await screen.findByLabelText("Share link");
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
-    expect(scrollIntoView.mock.results[0]?.value).toContain("Copy this link");
+    expect(scrollIntoView.mock.results[0]?.value).toContain("Copy");
   });
 
   it("scrolls to the error line", async () => {
@@ -113,6 +118,77 @@ describe("the answer to a tap on Share is brought into view", () => {
     await screen.findByText(/could not make a link/);
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
     expect(scrollIntoView.mock.results[0]?.value).toContain("could not make a link");
+  });
+});
+
+describe("R2-05: the link field, one id per report, Web Share", () => {
+  it("shows the link in a contained, truncated field with a Copy button that copies and says Copied", async () => {
+    const fetchImpl = vi.fn(async () => response({ shareId: "abc123" })) as unknown as typeof fetch;
+    const refuse = async (text: string): Promise<void> => {
+      throw new Error(`denied: ${text}`);
+    };
+    const writeText = vi.fn(refuse);
+    const clipboard = { writeText };
+    render(<ShareActions getJobId={getJobId} fetchImpl={fetchImpl} clipboard={clipboard} webShare={null} origin="https://wrapped.test" />);
+    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    const input = (await screen.findByLabelText("Share link")) as HTMLInputElement;
+    expect(input.className).toContain("truncate");
+    expect(input.className).toContain("min-w-0");
+    expect(input.parentElement?.className).toContain("min-w-0");
+    // The Share button gives its place to the field, so the row does not grow under the card.
+    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+    writeText.mockImplementation(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    expect(await screen.findByRole("button", { name: "Copied" })).toBeTruthy();
+    expect(writeText).toHaveBeenLastCalledWith("https://wrapped.test/s/abc123");
+    expect(screen.getByText("Link copied.")).toBeTruthy();
+  });
+
+  it("reuses the share id for the same report within the session: one POST for two taps across a replay", async () => {
+    const fetchImpl = vi.fn(async () => response({ shareId: "abc123" })) as unknown as typeof fetch;
+    const first = render(<ShareActions getJobId={getJobId} fetchImpl={fetchImpl} clipboard={null} webShare={null} origin="https://wrapped.test" />);
+    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    await screen.findByLabelText("Share link");
+    expect(rememberedShareId("job-1")).toBe("abc123");
+    first.unmount();
+    render(<ShareActions getJobId={getJobId} fetchImpl={fetchImpl} clipboard={null} webShare={null} origin="https://wrapped.test" />);
+    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    const input = (await screen.findByLabelText("Share link")) as HTMLInputElement;
+    expect(input.value).toBe("https://wrapped.test/s/abc123");
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("a different report gets its own id", async () => {
+    const fetchImpl = vi.fn(async () => response({ shareId: `id${fetchCount()}xyz` })) as unknown as typeof fetch;
+    let n = 0;
+    function fetchCount(): number {
+      n += 1;
+      return n;
+    }
+    render(<ShareActions getJobId={async () => "job-a"} fetchImpl={fetchImpl} clipboard={null} webShare={null} origin="https://wrapped.test" />);
+    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    await screen.findByLabelText("Share link");
+    cleanup();
+    render(<ShareActions getJobId={async () => "job-b"} fetchImpl={fetchImpl} clipboard={null} webShare={null} origin="https://wrapped.test" />);
+    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    await screen.findByLabelText("Share link");
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(rememberedShareId("job-a")).not.toBe(rememberedShareId("job-b"));
+  });
+
+  it("opens the Web Share sheet where it exists, and keeps the link field even when the sheet is dismissed", async () => {
+    const fetchImpl = vi.fn(async () => response({ shareId: "abc123" })) as unknown as typeof fetch;
+    const webShare = vi.fn(async () => {
+      throw new DOMException("dismissed", "AbortError");
+    });
+    const writeText = vi.fn(async () => {});
+    render(<ShareActions getJobId={getJobId} fetchImpl={fetchImpl} clipboard={{ writeText }} webShare={webShare} origin="https://wrapped.test" />);
+    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    expect(await screen.findByLabelText("Share link")).toBeTruthy();
+    expect(webShare).toHaveBeenCalledWith(expect.objectContaining({ url: "https://wrapped.test/s/abc123" }));
+    expect(writeText).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Copy" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Download" }).getAttribute("href")).toBe("/s/abc123/poster-image");
   });
 });
 

@@ -1,7 +1,7 @@
 /** RHYTHM: active days over a calendar of real days (docs/design/story-arc.md 3.5). Pure; null means skip. */
 import { formatCount, formatDuration, formatMoney } from "@/lib/content/format";
 import type { ReportExtras } from "@/lib/report/extras-schema";
-import { BUSIEST_MIN_SWAPS, longDay, plural, utcHour, windowNote } from "./shared";
+import { BUSIEST_MIN_SWAPS, friendlyUtcHour, longDay, plural, windowNote } from "./shared";
 
 export interface RhythmBeat {
   readonly setup: string;
@@ -50,7 +50,7 @@ export function buildRhythm(extras: ReportExtras | undefined, options: RhythmOpt
     sentence = rhythmOnlySentence(dots.length, options.windowDays, rhythm.longestBreak?.days);
   } else if (busiest !== undefined && busiest.swaps >= BUSIEST_MIN_SWAPS) {
     const moved = busiest.volumeUsd > 0 ? `, about ${formatMoney(busiest.volumeUsd)} moved` : "";
-    sentence += ` Your busiest was ${longDay(busiest.date)}: ${formatCount(busiest.swaps)} trades${moved}, at its peak around ${utcHour(busiest.busiestHourUtc)}.`;
+    sentence += ` Your busiest was ${longDay(busiest.date)}: ${formatCount(busiest.swaps)} trades${moved}, at its peak around ${friendlyUtcHour(busiest.busiestHourUtc)}.`;
   } else {
     const top = dots.reduce((best, d) => (d.swaps > best.swaps ? d : best), dots[0] ?? { date: "", swaps: 0 });
     // A day tied with another is not the busiest (review 5: "Your busiest was January 9: 1 trades" on two 1-trade days).

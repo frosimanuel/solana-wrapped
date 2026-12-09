@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ShareTurn } from "@/components/slides/ShareTurn";
+import { PORTRAIT_MEDIA, ShareTurn } from "@/components/slides/ShareTurn";
 import { BEATS } from "@/lib/motion/beats";
 
 afterEach(() => {
@@ -47,7 +47,8 @@ describe("ShareTurn (share page, CSS only)", () => {
   it("reserves 1200:630, shows the back and does not start until the image has decoded", async () => {
     renderTurn();
     const turn = screen.getByTestId("turn-reveal");
-    expect(turn.style.aspectRatio.replace(/\s/g, "")).toBe("1200/630");
+    // The ratio is a class now (R2-06: 4:5 under 768 px when a poster is given), still reserved before the image loads.
+    expect(turn.className).toContain("aspect-[1200/630]");
     expect(screen.getByTestId("share-stage").getAttribute("data-state")).toBe("wait");
     expect(turn.getAttribute("data-run")).toBe("false");
     expect(decoder.calls).toBe(1);
@@ -87,5 +88,25 @@ describe("ShareTurn (share page, CSS only)", () => {
     renderTurn();
     expect(screen.getByAltText("Solana Wrapped card").getAttribute("src")).toBe("/s/abc/opengraph-image");
     expect(screen.getByTestId("share-stage").textContent).toContain("actions");
+  });
+});
+
+describe("R2-06: the portrait poster under 768 px", () => {
+  it("offers the 4:5 poster as the narrow-screen source and keeps the landscape image as the img", () => {
+    const { container } = render(<ShareTurn src="/s/abc/opengraph-image" portraitSrc="/s/abc/poster-image" alt="Solana Wrapped card" />);
+    const source = container.querySelector("picture source");
+    expect(source?.getAttribute("srcset")).toBe("/s/abc/poster-image");
+    expect(source?.getAttribute("media")).toBe(PORTRAIT_MEDIA);
+    expect(PORTRAIT_MEDIA).toBe("(max-width: 767px)");
+    expect(screen.getByAltText("Solana Wrapped card").getAttribute("src")).toBe("/s/abc/opengraph-image");
+    const box = container.querySelector(".turn-reveal");
+    expect(box?.className).toContain("aspect-[1200/630]");
+    expect(box?.className).toContain("max-md:aspect-[4/5]");
+  });
+
+  it("without a poster, renders the landscape image alone", () => {
+    const { container } = render(<ShareTurn src="/s/abc/opengraph-image" alt="Solana Wrapped card" />);
+    expect(container.querySelector("picture source")).toBeNull();
+    expect(container.querySelector(".turn-reveal")?.className).not.toContain("max-md:");
   });
 });

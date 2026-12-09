@@ -7,6 +7,7 @@ import { useScreenActive, useSettled, useSettleSignal } from "@/components/stage
 import { StoryShell, type StorySlide } from "@/components/slides/StoryShell";
 import type { RunContext } from "@/lib/motion/transitions/types";
 import { SHARED } from "@/lib/motion/beats";
+import { CROSSFADE_MS } from "@/components/stage/crossfade";
 import { FIELDS, type FieldName } from "@/lib/design/fields";
 
 /** A started transition, as the mocked `runTransition` saw it. `options` keeps the old wipe vocabulary the assertions use. */
@@ -110,8 +111,8 @@ describe("StoryShell v2: wipe", () => {
     expect(screen.getByTestId("slide-body").textContent).toContain("heading card");
   });
 
-  // Section 6: exit 250 to 300 ms first, then a 600 to 700 ms flood; the next screen's T0 is the end of both.
-  it("runs exit then flood: 250 to 300 ms plus 600 to 700 ms", () => {
+  // Section 6 kept the exit-then-flood constants; R2-17 replaced the flood in the shell with an overlapping crossfade.
+  it("keeps the section 6 constants, and the shell runs the crossfade instead of the flood (R2-17)", () => {
     expect(SHARED.exitMs).toBeGreaterThanOrEqual(250);
     expect(SHARED.exitMs).toBeLessThanOrEqual(300);
     expect(SHARED.floodMs).toBeGreaterThanOrEqual(600);
@@ -119,7 +120,8 @@ describe("StoryShell v2: wipe", () => {
     expect(SHARED.floodTotalMs).toBe(SHARED.exitMs + SHARED.floodMs);
     render(<StoryShell slides={slides} />);
     fireEvent.keyDown(window, { key: "End" });
-    expect(wipes[0]?.options.durationMs).toBe(SHARED.floodTotalMs);
+    expect(wipes[0]?.options.durationMs).toBe(CROSSFADE_MS);
+    expect(CROSSFADE_MS).toBeLessThan(SHARED.floodTotalMs);
   });
 });
 

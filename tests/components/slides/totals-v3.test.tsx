@@ -126,6 +126,34 @@ describe("TotalsSlide v3 (direction section 8, screen 2)", () => {
     expect(container.textContent).not.toContain(v.source);
   });
 
+  // R2-11: at 375x667 the disclosure sat under the receipt, under the MORE fade. It now sits under the setup line.
+  it("puts the cut disclosure right under the setup line, in small meta type, above the receipt", () => {
+    const v = baseView();
+    const line = "Covers January 1 to January 5: we stop reading a wallet at 5,000 transactions.";
+    const { container } = render(
+      <SettleProvider settled>
+        <TotalsSlide view={v} truncatedAt="January 5" truncatedLine={line} />
+      </SettleProvider>,
+    );
+    const cut = container.querySelector<HTMLElement>("[data-testid='totals-cut']");
+    expect(cut?.textContent).toBe(line);
+    expect(cut?.className).toContain("text-meta");
+    const setup = container.querySelector<HTMLElement>(".totals-setup");
+    expect(cut?.previousElementSibling).toBe(setup);
+    const receipt = container.querySelector<HTMLElement>(".totals-receipt");
+    expect(cut!.compareDocumentPosition(receipt!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.textContent?.split(line)).toHaveLength(2);
+  });
+
+  it("a full-year report has no cut line", () => {
+    const { container } = render(
+      <SettleProvider settled>
+        <TotalsSlide view={baseView()} />
+      </SettleProvider>,
+    );
+    expect(container.querySelector("[data-testid='totals-cut']")).toBeNull();
+  });
+
   it("uses no hex literals, no old HeroNumber and no banned word in the component or its stylesheet", () => {
     const files = ["components/slides/TotalsSlide.tsx", "components/slides/totals-receipt.css"].map((f) => readFileSync(f, "utf8"));
     for (const src of files) {

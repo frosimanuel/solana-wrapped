@@ -46,9 +46,12 @@ export function BusiestSlide({ view }: { readonly view: View }): React.JSX.Eleme
           <TokenChip symbol={d.token.symbol} mint={d.token.mint} logoUrl={d.token.logoUrl} />
         </Rise>
       )}
-      <Rise shown={revealed} settled={settled} delayMs={400} className="type-sentence">
-        {d.sentence}
-      </Rise>
+      {/* R2-14: the sentence carries only the dollars; a day with no priced volume has none, so nothing renders. */}
+      {d.sentence === "" ? null : (
+        <Rise shown={revealed} settled={settled} delayMs={400} className="type-sentence">
+          {d.sentence}
+        </Rise>
+      )}
     </div>
   );
 }

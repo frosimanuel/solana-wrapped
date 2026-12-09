@@ -5,7 +5,7 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CardSlide } from "@/components/slides/CardSlide";
 import { cardModelForReport } from "@/lib/card/slide-model";
-import { heroParts, heroRow } from "@/lib/card/model";
+import { heroDisplay, heroRow } from "@/lib/card/model";
 import { CardTree } from "@/lib/card/render";
 import { reportSchema, type Report } from "@/lib/report/types";
 import { toSlideViewModel, type CardSlide as CardView } from "@/lib/slides/view-model";
@@ -58,7 +58,10 @@ describe("the card on screen shows exactly what Share renders", () => {
       const model = cardModelForReport(report);
       const { container } = render(<CardSlide view={cardViewOf(report)} model={model} />);
       const shown = Array.from(container.querySelectorAll(".card-v3-row")).map((li) => li.textContent);
-      expect(shown).toEqual(model.rows.map((text, i) => `0${i + 1}${text}`));
+      // R2-04: the hero row reads as its big figure and short label (the model's split); the others are the rows verbatim.
+      const hero = heroDisplay(model);
+      const heroText = hero === null ? "" : `${hero.figure === null ? "" : `${hero.figure} `}${hero.rest}`;
+      expect(shown).toEqual(model.rows.map((text, i) => `0${i + 1}${i === model.heroIndex ? heroText : text}`));
       expect(container.querySelector(".kit-card-title")?.textContent).toBe(model.archetype);
       expect(container.querySelector(".card-v3-meta")?.textContent).toBe(`${model.handle} · ${model.period}`);
       const heroes = Array.from(container.querySelectorAll(".card-v3-row")).map((li) => li.getAttribute("data-hero"));
@@ -72,7 +75,7 @@ describe("the card on screen shows exactly what Share renders", () => {
       const all = texts(<CardTree model={model} variant="poster" />);
       // R1-01: the hero row is the big line (its figure, then its words); the other rows keep their order under it.
       const hero = heroRow(model);
-      const heroAt = hero === null ? -1 : all.indexOf(heroParts(hero).rest);
+      const heroAt = hero === null ? -1 : all.indexOf(heroDisplay(model)?.rest ?? "");
       if (hero !== null) expect(heroAt).toBeGreaterThanOrEqual(0);
       const others = model.rows.filter((_, i) => i !== model.heroIndex);
       const positions = others.map((row) => all.indexOf(row));

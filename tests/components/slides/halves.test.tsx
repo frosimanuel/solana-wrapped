@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Halves } from "@/components/slides/Halves";
+import { Halves, PANEL_GLASS } from "@/components/slides/Halves";
 import { SettleProvider } from "@/components/stage/SettleProvider";
 import { BEATS } from "@/lib/motion/beats";
 import { PHASE_START_MS } from "@/lib/motion/phases";
@@ -38,7 +38,13 @@ describe("Halves (phase driven, direction section 8 screen 5)", () => {
     expect(left!.style.opacity).toBe("1");
     expect(left!.style.transform).toBe("translateX(0%)");
     expect(right!.style.transform).toBe("translateX(0%)");
-    expect(left!.style.background).toBe("var(--accent)");
+    // R2-17: frosted glass over the figure (accent tint plus a backdrop blur), never a flat opaque slab.
+    // (jsdom drops color-mix and backdrop-filter, so the style object itself is checked.)
+    expect(String(PANEL_GLASS.background)).toContain("var(--accent)");
+    expect(String(PANEL_GLASS.background)).toContain("transparent");
+    expect(String(PANEL_GLASS.backdropFilter)).toContain("blur(");
+    expect(String(PANEL_GLASS.WebkitBackdropFilter)).toContain("blur(");
+    expect(JSON.stringify(PANEL_GLASS)).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(container.querySelector<HTMLElement>("[data-halves-seam]")!.style.background).toBe("var(--field)");
   });
 

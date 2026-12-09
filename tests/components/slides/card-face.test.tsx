@@ -31,9 +31,10 @@ describe("CardFace is the trading card of the view model", () => {
     expect(shown).toEqual(rows.map((r) => `${r.num}${r.text}`));
   });
 
-  it("is a 4:5 box whose height follows the fold rule", () => {
+  it("spans the column's full width (R2-04) and its height follows the fold rule", () => {
     render(<CardFace data={data} />);
-    expect(CARD_FACE_BOX.aspectRatio.replace(/\s/g, "")).toBe("4/5");
+    expect(CARD_FACE_BOX.width).toBe("100%");
+    expect("aspectRatio" in CARD_FACE_BOX).toBe(false);
     expect(CARD_FACE_BOX.height).toBe("min(409px, calc(100dvh - 310px))");
     expect(screen.getByLabelText("Your card").className).toContain("h-full");
   });

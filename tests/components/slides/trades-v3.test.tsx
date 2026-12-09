@@ -53,7 +53,7 @@ describe("TradesSlide v3 (direction section 8, screen 3)", () => {
     const { container } = mount(BOTH);
     const setup = container.querySelector<HTMLElement>("[data-part='setup']");
     expect(setup?.textContent).toBe(BOTH.setup);
-    expect(setup?.style.opacity).toBe("1");
+    expect(setup?.style.opacity).not.toBe("0");
     const heroes = container.querySelectorAll<HTMLElement>(".type-hero");
     for (const h of Array.from(heroes)) expect(h.style.opacity).toBe("0");
     expect(container.querySelector<HTMLElement>("[data-part='burst']")?.style.transform).toBe("scale(0)");
@@ -156,7 +156,26 @@ describe("TradesSlide v3 (direction section 8, screen 3)", () => {
     expect(container.querySelector("[data-panel='toughest']")).toBeNull();
     expect(container.querySelector("[data-part='best-row']")).toBeNull();
     expect(panel(container, "best").getAttribute("aria-hidden")).toBe("true");
-    expect(container.querySelector<HTMLElement>("[data-part='setup']")?.style.opacity).toBe("0");
+    // R2-09: the header stays in the end frame, and the halves hang right under it (no centred block, no empty top).
+    const setup = container.querySelector<HTMLElement>("[data-part='setup']");
+    expect(setup?.textContent).toBe(BOTH.setup);
+    expect(setup?.style.opacity).not.toBe("0");
+    const root = container.querySelector<HTMLElement>("[data-stage]");
+    expect(root?.className).toContain("justify-start");
+    expect(root?.className).not.toContain("justify-center");
+    expect(pair?.className).toContain("self-start");
+    expect(setup?.compareDocumentPosition(pair!) ?? 0).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("R2-09: the header never fades through the live run, from setup to the end frame", () => {
+    const { container } = mount(BOTH);
+    const setup = (): HTMLElement | null => container.querySelector<HTMLElement>("[data-part='setup']");
+    for (const ms of [0, 1000, 2000, 3500, 1000]) {
+      advance(ms);
+      expect(setup()?.textContent).toBe(BOTH.setup);
+      expect(setup()?.style.opacity).not.toBe("0");
+    }
+    expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("pair");
   });
 
   it("pair lines: the win leads with its profit in dollars, the loss says only when, neither repeats the hold length", () => {

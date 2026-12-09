@@ -30,16 +30,19 @@ function mentions(vm: SlideViewModel): number {
 }
 
 describe("perpsLine copy", () => {
+  it("R2-08: says the numbers leave perps out (the deck counts swaps), in the same line, once", () => {
+    expect(perpsLine(4)).toContain("We count swaps, so perps aren't in these numbers.");
+  });
   it("says 1 transaction, and N transactions above one", () => {
-    expect(perpsLine(1)).toBe("You also traded perps on Jupiter: 1 transaction.");
-    expect(perpsLine(3)).toBe("You also traded perps on Jupiter: 3 transactions.");
-    expect(perpsLine(1200)).toBe("You also traded perps on Jupiter: 1,200 transactions.");
+    expect(perpsLine(1)).toBe("You also traded perps on Jupiter: 1 transaction. We count swaps, so perps aren't in these numbers.");
+    expect(perpsLine(3)).toBe("You also traded perps on Jupiter: 3 transactions. We count swaps, so perps aren't in these numbers.");
+    expect(perpsLine(1200)).toBe("You also traded perps on Jupiter: 1,200 transactions. We count swaps, so perps aren't in these numbers.");
   });
 });
 
 describe("buildTicker with a Perps count", () => {
   it("adds the line only for a count above zero", () => {
-    expect(buildTicker(extrasOf(FKEY_EXTRAS), 3)?.facts).toContain("You also traded perps on Jupiter: 3 transactions.");
+    expect(buildTicker(extrasOf(FKEY_EXTRAS), 3)?.facts).toContain("You also traded perps on Jupiter: 3 transactions. We count swaps, so perps aren't in these numbers.");
     expect(buildTicker(extrasOf(FKEY_EXTRAS), 0)?.facts.join(" ")).not.toContain("perps");
     expect(buildTicker(extrasOf(FKEY_EXTRAS))?.facts.join(" ")).not.toContain("perps");
   });
@@ -47,17 +50,18 @@ describe("buildTicker with a Perps count", () => {
   it("counts toward the two facts the ticker needs", () => {
     const one = withWaveC(FKEY_EXTRAS, { fees: { usd: 0.11, sol: 0.001, failedCount: 0, tipsUsd: 0 }, airdrops: undefined, busiest: undefined });
     expect(buildTicker(one, 0)).toBeNull();
-    expect(buildTicker(one, 2)?.facts).toEqual(["$0.11 in network fees.", "You also traded perps on Jupiter: 2 transactions."]);
+    expect(buildTicker(one, 2)?.facts).toEqual(["$0.11 in network fees.", "You also traded perps on Jupiter: 2 transactions. We count swaps, so perps aren't in these numbers."]);
   });
 });
 
 describe("the deck shows the Perps line once", () => {
-  it.each([
-    [1, "You also traded perps on Jupiter: 1 transaction."],
-    [3, "You also traded perps on Jupiter: 3 transactions."],
-  ])("N=%i on the ticker", (count, line) => {
+  // R2-07: FKey's rhythm screen names the busiest day, so the small print drops "N trades in one day"; left with the Perps
+  // line alone it is skipped and the line sits under the receipt. Either way it is said exactly once.
+  it.each([[1], [3]])("N=%i is said once, on the small print or under the receipt", (count) => {
     const vm = toSlideViewModel(withPerps(fixture(), count));
-    expect(slide(vm, "ticker")?.data?.facts).toContain(line);
+    const onTicker = slide(vm, "ticker")?.data?.facts.includes(perpsLine(count)) === true;
+    const onReceipt = slide(vm, "totals")?.data?.perpsLine === perpsLine(count);
+    expect(onTicker !== onReceipt).toBe(true);
     expect(mentions(vm)).toBe(1);
   });
 
@@ -93,7 +97,7 @@ describe("the deck shows the Perps line once", () => {
     const vm = toSlideViewModel(noSwap);
     // The totals sentence is not drawn on screen; the line sits under the receipt (TotalsSlide renders perpsLine).
     expect(slide(vm, "totals")?.data?.hero).toBe("20 transactions, and not one swap.");
-    expect(slide(vm, "totals")?.data?.perpsLine).toBe("You also traded perps on Jupiter: 12 transactions.");
+    expect(slide(vm, "totals")?.data?.perpsLine).toBe("You also traded perps on Jupiter: 12 transactions. We count swaps, so perps aren't in these numbers.");
     expect(mentions(vm)).toBe(1);
   });
 
@@ -105,13 +109,16 @@ describe("the deck shows the Perps line once", () => {
     const vm = toSlideViewModel(noTicker);
     expect(slide(vm, "ticker")).toBeUndefined();
     expect(slide(vm, "totals")?.data?.noSwapReceipt).toBeUndefined();
-    expect(slide(vm, "totals")?.data?.perpsLine).toBe("You also traded perps on Jupiter: 7 transactions.");
+    expect(slide(vm, "totals")?.data?.perpsLine).toBe("You also traded perps on Jupiter: 7 transactions. We count swaps, so perps aren't in these numbers.");
     expect(mentions(vm)).toBe(1);
   });
 
   it("with the ticker in the deck the receipt carries no Perps line", () => {
-    const vm = toSlideViewModel(withPerps(fixture(), 3));
-    expect(slide(vm, "ticker")).toBeDefined();
+    // A second new fact (free tokens worth $50) keeps the small print in the deck.
+    const base = withPerps(fixture(), 3);
+    const withTicker: Report = { ...base, extras: { ...base.extras!, airdrops: { count: 2, valueUsd: 50 } } };
+    const vm = toSlideViewModel(withTicker);
+    expect(slide(vm, "ticker")?.data?.facts).toContain(perpsLine(3));
     expect(slide(vm, "totals")?.data?.perpsLine).toBeUndefined();
     expect(mentions(vm)).toBe(1);
   });

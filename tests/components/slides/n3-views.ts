@@ -50,6 +50,7 @@ export const SOL_CARD: SolCard = {
   tie: false,
   provenanceLine: "SOL/USD daily prices from CoinGecko",
   resultLabel: "Realized profit",
+  resultNote: null,
 };
 
 export function solYearView(comparison: SolCard | null = null): SolYearSlide {

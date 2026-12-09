@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { TAP_HINT_KEY, TapHint, resetTapHintMemory } from "@/components/slides/TapHint";
+import { DESKTOP_HINT_CLASS, TAP_HINT_KEY, TOUCH_HINT_CLASS, TapHint, resetTapHintMemory } from "@/components/slides/TapHint";
 import { SettleProvider } from "@/components/stage/SettleProvider";
 import { BEATS } from "@/lib/motion";
 
@@ -33,6 +33,24 @@ describe("TapHint (lane F8, motion.md 3.2)", () => {
     expect(container.textContent).toContain("Tap to continue");
     expect(container.textContent).toContain("Click or press → to continue");
     expect(container.textContent).not.toMatch(/spotify/i);
+  });
+
+  // R2-18: a 375 px screen said "Click or press" because its browser reported a fine pointer. The desktop line now also
+  // needs a desktop-width screen; a coarse pointer, no hover or a phone width all read "Tap to continue".
+  it("says Tap on touch and on phone widths; Click only with hover, a fine pointer and 768 px or more", () => {
+    const query = "[@media(hover:hover)_and_(pointer:fine)_and_(min-width:768px)]";
+    expect(TOUCH_HINT_CLASS).toBe(`inline ${query}:hidden`);
+    expect(DESKTOP_HINT_CLASS).toBe(`hidden ${query}:inline`);
+    const { container } = render(<TapHint />);
+    const touch = container.querySelector('[data-hint="touch"]');
+    const desktop = container.querySelector('[data-hint="desktop"]');
+    expect(touch?.textContent).toBe("Tap to continue");
+    expect(touch?.className).toBe(TOUCH_HINT_CLASS);
+    expect(desktop?.textContent).toBe("Click or press → to continue");
+    expect(desktop?.className).toBe(DESKTOP_HINT_CLASS);
+    // Shown by default (touch first): the desktop line is hidden unless the whole desktop query matches.
+    expect(touch?.className.startsWith("inline ")).toBe(true);
+    expect(desktop?.className.startsWith("hidden ")).toBe(true);
   });
 
   it("renders nothing when the flag is already set", () => {

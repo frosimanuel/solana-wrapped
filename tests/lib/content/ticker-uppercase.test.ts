@@ -82,7 +82,8 @@ describe("no shown token label has a lowercase letter (per baked wallet)", () =>
 
   it("the scan covers the Wave C screens, not only the old eight (they carry token labels too)", () => {
     const keys = new Set(BAKED_DEMO_WALLETS.flatMap((address) => toSlideViewModel(load(address)).slides.map((s) => s.key)));
-    for (const key of ["quiz", "day1", "rhythm", "top5", "held", "doa", "busiest"]) expect(keys.has(key as never), key).toBe(true);
+    // DOA left the baked decks in R2-07 (it folds into the graveyard); its labels are the graveyard's, scanned there.
+    for (const key of ["quiz", "day1", "rhythm", "top5", "held", "graveyard", "busiest"]) expect(keys.has(key as never), key).toBe(true);
   });
 
   it("the data stays whole: raw symbols in the stored report keep their source casing", () => {

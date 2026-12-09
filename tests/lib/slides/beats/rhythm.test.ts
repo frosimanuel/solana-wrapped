@@ -24,7 +24,7 @@ describe("buildRhythm", () => {
     });
     const beat = buildRhythm(extras);
     expect(beat?.hero).toBe("6");
-    expect(beat?.sentence).toBe("You traded on 6 days. Your busiest was December 1: 11 trades, about $641 moved, at its peak around 22:00 UTC.");
+    expect(beat?.sentence).toBe("You traded on 6 days. Your busiest was December 1: 11 trades, about $641 moved, at its peak around 10 pm UTC.");
     expect(beat?.dots).toHaveLength(6);
     expect(beat?.dots[5]).toEqual({ date: "2026-12-01", swaps: 11 });
   });
@@ -35,7 +35,7 @@ describe("buildRhythm", () => {
     expect(beat?.hero).toBe("62");
     expect(beat?.dots).toHaveLength(62);
     expect(beat?.window).toBe("January 1 to November 13");
-    expect(beat?.sentence).toContain("05:00 UTC");
+    expect(beat?.sentence).toContain("around 5 am UTC");
   });
 
   it("adds the streak and quiet-stretch lines only when the extras carry them", () => {
@@ -98,7 +98,7 @@ describe("buildRhythm", () => {
   it("states every hour in UTC, never as local time", () => {
     const extras = withWaveC(W28K, { rhythm: { activeDays: consecutiveDays("2026-10-06", 3, 2), monthly: [] } });
     const text = buildRhythm(extras)?.sentence ?? "";
-    expect(text).toMatch(/\d\d:00 UTC/);
+    expect(text).toMatch(/\d{1,2} (am|pm) UTC|midnight UTC|noon UTC/);
     expect(text).not.toMatch(/local|your time/i);
   });
 });

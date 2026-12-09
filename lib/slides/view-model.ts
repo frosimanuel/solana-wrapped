@@ -9,7 +9,7 @@ import { reconcileReport, SOL_YEAR_START } from "@/lib/report/consistency";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
 import { heldMintsOf, pickArchetype, type Archetype } from "@/lib/slides/archetype";
 import { CARD_PRIVACY_NOTE, CUT_COPY, FEES_NOT_COUNTED, HERO_TAGS, NO_SWAP_COPY, topTokenLabelFor, INTRO_CUT, INTRO_HOOKS, RECEIPT_FAILED_LABEL, INTRO_TEASERS, LOSS_AMOUNT_LABEL, perpsLine, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfMissedSource, whatIfWindowTruncated } from "@/lib/slides/copy";
-import { pickShape, planDeck, quizKindFor, type DeckFacts, type DeckShape } from "@/lib/slides/deck-shape";
+import { countedScreens, DECK_FLOOR, pickShape, planDeck, quizKindFor, type DeckFacts, type DeckShape } from "@/lib/slides/deck-shape";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import { buildBusiest } from "@/lib/slides/beats/busiest";
 import { buildDay1 } from "@/lib/slides/beats/day1";
@@ -50,6 +50,8 @@ const INTRO_WIN_MIN_MULTIPLE = 2;
 const INTRO_WIN_MIN_USD = 20;
 /** A dodged sale leads slide 1 only when it saved at least this much. */
 const INTRO_DODGED_MIN_USD = 20;
+/** R2-08: a toughest trade alone (no win) smaller than this drops the trades screen when the deck floor holds. */
+export const TRADES_LONE_LOSS_MIN_USD = 50;
 /** The receipt leads with the volume from here; under it the trade count leads (section 8). */
 const TOTALS_VOLUME_HERO_MIN_USD = 1000;
 
@@ -312,6 +314,12 @@ export interface SolCard {
   readonly provenanceLine: string;
   /** Names which profit figure `yours` is. */
   readonly resultLabel: string;
+  /**
+   * R2-02: what "Your result" counts, in one plain sentence with its two parts ("-$221 on what you sold, -$898 on what you
+   * still hold at today's prices"). Without it a -$1,119 result read as a contradiction of a -$18 toughest trade. The two
+   * parts add up to `yours` exactly. Null on an old report with no realized figure.
+   */
+  readonly resultNote: string | null;
 }
 
 export type WhatIfSlide = Common<"what-if"> & {
@@ -438,6 +446,8 @@ export interface Top5Data {
   readonly rows: readonly Top5Row[];
   /** "Top five" or "Top five we could see" when the list was cut. */
   readonly basis: string;
+  /** R2-08: one token held most trades; the screen shows number one and this line instead of the list. Null otherwise. */
+  readonly oneTokenLine: string | null;
 }
 export type Top5Slide = Common<"top5"> & { readonly data: Top5Data | null };
 
@@ -614,6 +624,13 @@ function token(ref: TokenRef): TokenView {
   return { symbol: truncateDisplay(displayTicker(ref.symbol), TOKEN_CHIP_MAX), mint: ref.mint, logoUrl: ref.logoUrl };
 }
 
+/** The Top five tag line. One token's screen (R2-08) is no "top five"; a cut window names its end. */
+function top5Basis(isOneToken: boolean, truncatedAtShort: string | null): string {
+  if (isOneToken && truncatedAtShort !== null) return `Most traded to ${truncatedAtShort}`;
+  if (isOneToken) return "Most traded";
+  return truncatedAtShort === null ? "Top five" : `Top five to ${truncatedAtShort}`;
+}
+
 function tradesSetup(hasWin: boolean, hasLoss: boolean): string {
   if (hasWin && hasLoss) return SETUP_LINES.tradesBoth;
   if (hasWin) return SETUP_LINES.tradesWinOnly;
@@ -787,7 +804,28 @@ function solSigned(value: number, display: SolDisplay): string {
   return `${sign}${solMoney(value, display)}`;
 }
 
-function solCard(s: NonNullable<SlideExtras["solStory"]>): SolCard {
+/**
+ * R2-02: "Your result" is the pricing ledger's total (lib/report/stages/summarize.ts `pnl.totalUsd`): realized profit on
+ * every sale plus what the tokens still held are up or down at today's price against what was paid. The note splits it
+ * into those two parts, rounded like `yours` (whole dollars, or cents for small figures), the second taken as the
+ * difference so the two always add up to the row above.
+ */
+export function solResultNote(yoursShown: number, realizedUsd: number | undefined, display: SolDisplay): string | null {
+  if (realizedUsd === undefined || !Number.isFinite(realizedUsd)) return null;
+  const noteDisplay: SolDisplay = display === "cents" ? "cents" : "full";
+  const step = noteDisplay === "cents" ? 100 : 1;
+  const realized = Math.round(realizedUsd * step) / step;
+  const held = Math.round((yoursShown - realized) * step) / step;
+  const isHeldZero = held === 0;
+  const isSoldZero = realized === 0;
+  if (isHeldZero && isSoldZero) return null;
+  if (isHeldZero) return "Your result is what you made or lost on what you sold.";
+  const heldPart = `${solSigned(held, noteDisplay)} on what you still hold, at today's prices against what you paid`;
+  if (isSoldZero) return `Your result: ${heldPart}.`;
+  return `Your result: ${solSigned(realized, noteDisplay)} on what you sold, ${heldPart}.`;
+}
+
+function solCard(s: NonNullable<SlideExtras["solStory"]>, realizedUsd?: number): SolCard {
   const figures = roundSolFigures(s.yourResultUsd, s.holdSolResultUsd);
   const diff = figures.diff;
   const gap = Math.abs(diff);
@@ -826,6 +864,7 @@ function solCard(s: NonNullable<SlideExtras["solStory"]>): SolCard {
     tie,
     provenanceLine: SOL_PROVENANCE_LINE,
     resultLabel: PROFIT_LABELS.solComparison.label,
+    resultNote: solResultNote(figures.yours, realizedUsd, figures.display),
   };
 }
 
@@ -927,6 +966,12 @@ export function personaWhy(why: string): string {
     .replace(/you made \d[\d.,]*x on (\S+) and/, "you caught $1 and")
     .replace(/\b(?:an? )?\d[\d.,]*x\b/g, "a big jump")
     .replace(/before it fell \d+%/, "before it fell");
+}
+
+/** R2-03: the What if sentence when its sale is the best trade's token: "Even your best trade: you sold $864 of MIHAO ...". */
+export function bestTradeWhatIfHero(hero: string): string {
+  const lowered = hero.startsWith("You ") ? `you ${hero.slice(4)}` : hero;
+  return `Even your best trade: ${lowered}`;
 }
 
 function whatIfHero(first: WhatIfItem, kind: "missed" | "dodged"): string {
@@ -1497,7 +1542,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   }
   const itemKind: "missed" | "dodged" | null = items[0]?.kind ?? null;
   const comparable = comparableSolStory(extras);
-  const sol = comparable ? solCard(comparable) : null;
+  const sol = comparable ? solCard(comparable, totals?.realizedPnlUsd) : null;
   const first = items[0];
   let whatIfHeroText = "";
   if (first && itemKind) whatIfHeroText = whatIfHero(first, itemKind);
@@ -1656,7 +1701,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     });
   }
 
-  const top5Beat = hasWallet ? buildTop5(extras) : null;
+  const top5Beat = hasWallet ? buildTop5(extras, tradeCount) : null;
   if (top5Beat !== null) {
     wave.push({
       ...common("top5", pricedEntries, true),
@@ -1665,7 +1710,8 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
       data: {
         rows: top5Beat.rows.map((r) => ({ rank: r.rank, token: tok(r.label), swaps: r.swaps, volume: r.volumeUsd === undefined ? null : formatMoney(r.volumeUsd) })),
         // Swap counts cover every token in the window; only a cut window changes what "top five" covers.
-        basis: truncatedAtShort === null ? "Top five" : `Top five to ${truncatedAtShort}`,
+        basis: top5Basis(top5Beat.oneTokenLine !== null, truncatedAtShort),
+        oneTokenLine: top5Beat.oneTokenLine,
       },
     });
   }
@@ -1783,6 +1829,9 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   }
 
   const doaBeat = hasWallet ? buildDoa(gInput) : null;
+  /** The DOA hero's token and its sentence, for the graveyard repeat check after the plan (R2-07). */
+  let doaMint: string | null = null;
+  let doaSentence: string | null = null;
   if (doaBeat !== null && extras !== undefined) {
     const lived = extras.graveyardDetails.flatMap((d) => {
       const t = deadTokens.find((dead) => dead.mint === d.mint);
@@ -1791,6 +1840,8 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     const shortest = lived.reduce((best, row) => (row.days < best.days ? row : best), lived[0] ?? { token: deadTokens[0], days: 0 });
     const shortestToken = shortest.token;
     if (shortestToken !== undefined) {
+      doaMint = shortestToken.mint;
+      doaSentence = doaBeat.sentence;
       wave.push({
         ...common("doa", baseEntries, true),
         setup: doaBeat.setup,
@@ -1842,10 +1893,37 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     receiptShowsFees: isReceiptShown,
   };
   let plan = planDeck({ ...deckFacts, available });
-  // R1-07 (D-070): with the busiest-day screen in the deck, the small print drops its "N trades in one day". Left with
-  // fewer than two facts it is skipped (the builder's own rule) and the deck is planned again without it. Dropping a
-  // screen only adds reserves, so the busiest screen stays in the second plan.
-  if (plan.keys.includes("busiest") && plan.keys.includes("ticker")) {
+  /** Drops a planned screen when the deck still holds DECK_FLOOR counted screens without it; false (kept) otherwise. */
+  function dropIfFloorHolds(key: SlideKey): boolean {
+    const without = new Set(available);
+    without.delete(key);
+    const alt = planDeck({ ...deckFacts, available: without });
+    if (countedScreens(alt.keys) < DECK_FLOOR) return false;
+    available.delete(key);
+    built.delete(key);
+    plan = alt;
+    return true;
+  }
+  // R2-08: a toughest trade with no win beside it and a loss under TRADES_LONE_LOSS_MIN_USD is not a story worth a
+  // screen (4DaB: "-$18 lost on your toughest trade" as the full hero).
+  const isTinyLoneLoss = trades.data !== null && trades.data.win === null && l !== undefined && Math.abs(l.lossUsd) < TRADES_LONE_LOSS_MIN_USD;
+  if (isTinyLoneLoss && plan.keys.includes("trades")) dropIfFloorHolds("trades");
+  // R2-07: dead on arrival right after the graveyard named the same token as "Dead on day one" on its stone. Its one fact
+  // (quickest and slowest) moves to the graveyard's Method notes and the screen drops, when the floor holds.
+  const graveStoneMints = new Set((graveyardSlide.data?.tombstones ?? []).flatMap((t) => (t.token.mint === undefined ? [] : [t.token.mint])));
+  const isDoaRepeat = doaMint !== null && graveStoneMints.has(doaMint) && plan.keys.includes("graveyard") && plan.keys.includes("doa");
+  if (isDoaRepeat && doaSentence !== null && dropIfFloorHolds("doa")) {
+    const oldNotes = graveyardSlide.provenance.notes ?? [];
+    // The same-day note can already say it word for word (28K7: "All 5 stopped trading the day you first traded them.").
+    const notes = oldNotes.includes(doaSentence) ? oldNotes : [...oldNotes, doaSentence];
+    built.set("graveyard", { ...graveyardSlide, provenance: { ...graveyardSlide.provenance, notes } });
+  }
+  // R1-07 (D-070), R2-07: the small print drops "N trades in one day" when the busiest-day screen shows it, or when the
+  // rhythm screen does (without the busiest screen, the rhythm sentence names the busiest day). Left with fewer than two
+  // facts it is skipped (the builder's own rule) and the deck is planned again without it. Dropping a screen only adds
+  // reserves, so the screen that owns the busiest day stays in the second plan.
+  const isBusiestDayShown = plan.keys.includes("busiest") || plan.keys.includes("rhythm");
+  if (isBusiestDayShown && plan.keys.includes("ticker")) {
     const slimTicker = buildTicker(extras, perpsTxCount, { receipt: isReceiptShown, busiest: true });
     if (slimTicker === null) {
       available.delete("ticker");
@@ -1877,6 +1955,20 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   const shownSales: readonly BestCf[] = isWhatIfShown ? heroPick.list.slice(0, MAX_WHAT_IF_ITEMS) : [];
   const shownWin = planHas("trades") && trades.data?.win !== null && trades.data?.win !== undefined ? w : undefined;
   const isGraveyardShown = planHas("graveyard") && graveyardSlide.data !== null;
+  // R2-03: the missed sale What if leads with is the same token as the best trade the trades screen showed (5FZf: MIHAO
+  // 14x, then sold part of it before a 12x). What if says so instead of reading like a different story.
+  const whatIfFirst = whatIf.data?.items[0];
+  const isMissedBestTrade =
+    shownWin !== undefined &&
+    whatIf.data !== null &&
+    whatIf.data.kind === "missed" &&
+    whatIfFirst !== undefined &&
+    whatIfFirst.token.mint !== undefined &&
+    whatIfFirst.token.mint === shownWin.token.mint &&
+    planHas("what-if");
+  if (isMissedBestTrade && whatIf.data !== null) {
+    built.set("what-if", { ...whatIf, data: { ...whatIf.data, hero: bestTradeWhatIfHero(whatIf.data.hero) } });
+  }
   // D-037: slide 1 and the card lead with the sale the what-if slide leads with, when it is a real miss.
   const heroCf = heroPick.kind === "missed" ? shownSales[0] : undefined;
   let missedHero: WhatIfItem | null = null;
@@ -1970,6 +2062,8 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     win: shownWin ? { token: shownWin.token, realized: shownWin.realized, holdDays: shownWin.holdDays, multiple: shownWin.multiple } : null,
     counterfactuals: shownSales,
     heldMints: heldMintsOf(extras),
+    // R2-07: the stones the graveyard showed, so the Gravedigger reason names them instead of repeating its count.
+    deadNames: isGraveyardShown ? (graveyardSlide.data?.tombstones ?? []).map((t) => t.token.symbol) : [],
     ...(tokenCount === 1 && topRef !== undefined ? { onlyToken: { symbol: topRef.symbol } } : {}),
   });
   const cardBase = common("card", pricedEntries, !isZeroActivity);

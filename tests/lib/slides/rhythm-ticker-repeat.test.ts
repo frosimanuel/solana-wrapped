@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BAKED_DEMO_WALLETS } from "@/lib/report/constants";
 import { reportSchema, type Report } from "@/lib/report/types";
+import { perpsLine } from "@/lib/slides/copy";
 import { toSlideViewModel, type SlideView, type SlideViewModel } from "@/lib/slides/view-model";
 
 // R1-07 (D-070): on DNfu's cut deck the busiest screen said "January 16: 45 trades, about $101K moved, at its peak around
@@ -50,12 +51,25 @@ describe("the small print says only what no earlier screen said", () => {
     const facts = slide(vm, "ticker")?.data?.facts ?? [];
     expect(facts.join(" ")).not.toMatch(/network fees|failed attempt/);
     if (slide(vm, "busiest") !== undefined) expect(facts.join(" ")).not.toMatch(/trades in one day/);
+    // R2-07: the rhythm screen names the busiest day when the busiest screen is out, so the small print never does.
+    if (slide(vm, "rhythm") !== undefined) expect(facts.join(" ")).not.toMatch(/trades in one day/);
+  });
+
+  it("R2-07 (3h65 shape): rhythm names the busiest day, no busiest screen, and the small print does not say it again", () => {
+    const base = withPerps(load("FKey"), 4);
+    const rich: Report = { ...base, extras: { ...base.extras!, airdrops: { count: 20, valueUsd: 714 } } };
+    const vm = toSlideViewModel(rich);
+    expect(slide(vm, "busiest")).toBeUndefined();
+    expect(slide(vm, "rhythm")?.data?.sentence).toContain("Your busiest was");
+    const facts = slide(vm, "ticker")?.data?.facts ?? [];
+    expect(facts.length).toBeGreaterThanOrEqual(2);
+    expect(facts.join(" ")).not.toMatch(/trades in one day/);
   });
 
   it("5FZf with Perps: two new facts remain, so the ticker stays without the busiest day", () => {
     const vm = toSlideViewModel(withPerps(load("5FZf"), 4));
     expect(slide(vm, "busiest")).toBeDefined();
-    expect(slide(vm, "ticker")?.data?.facts).toEqual(["216 free tokens landed in your wallet.", "You also traded perps on Jupiter: 4 transactions."]);
+    expect(slide(vm, "ticker")?.data?.facts).toEqual(["216 free tokens landed in your wallet.", perpsLine(4)]);
   });
 
   it("5FZf without Perps: one new fact left, the ticker is skipped and the deck stays at the floor", () => {

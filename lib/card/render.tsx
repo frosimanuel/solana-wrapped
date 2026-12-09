@@ -3,7 +3,7 @@ import { ATTRIBUTION_LOGO_RATIO, ATTRIBUTION_PREFIX, ATTRIBUTION_TEXT } from "@/
 import { FIELDS } from "@/lib/design/fields";
 import { fontFamily, fontWeights } from "@/lib/design/tokens";
 import { displayFamily } from "./fonts";
-import { heroParts, heroRow, type CardModel } from "./model";
+import { heroDisplay, type CardModel, type HeroParts } from "./model";
 
 /** The OG / Twitter size. */
 export const CARD_WIDTH = 1200;
@@ -95,9 +95,12 @@ export function titleSize(title: string, variant: CardVariant): number {
   return title.length <= SINGLE_LINE_MAX_CHARS ? layout.titleSingle : layout.titleWrapped;
 }
 
-/** The one big line: the leading figure huge in the accent, the words after it under it; or the whole row in Anton. */
-function Hero({ row, layout }: { readonly row: string; readonly layout: Layout }): ReactElement {
-  const { figure, rest } = heroParts(row);
+/**
+ * The one big line (R2-04): the figure huge in the accent and the short label under it; a hero with no figure is set
+ * whole in Anton.
+ */
+function Hero({ hero, layout }: { readonly hero: HeroParts; readonly layout: Layout }): ReactElement {
+  const { figure, rest } = hero;
   if (figure === null) {
     return (
       <div style={{ display: "flex", width: layout.column, fontFamily: displayFamily, fontWeight: 400, fontSize: layout.heroSentencePx, lineHeight: 1.02, color: INK }}>
@@ -178,7 +181,7 @@ export function CardTree({
   const layout = LAYOUTS[variant];
   const title = model.archetype ?? model.headline;
   const isGeneric = model.kind === "generic";
-  const hero = isGeneric ? model.label : heroRow(model);
+  const hero: HeroParts | null = isGeneric ? { figure: null, rest: model.label } : heroDisplay(model);
   const rest = isGeneric ? [] : otherRows(model);
   const isPoster = variant === "poster";
   return (
@@ -222,7 +225,7 @@ export function CardTree({
 
           {hero === null ? null : (
             <div style={{ display: "flex", marginBottom: layout.rowPadY * 2 }}>
-              <Hero row={hero} layout={layout} />
+              <Hero hero={hero} layout={layout} />
             </div>
           )}
 

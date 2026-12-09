@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
-import { ClipBand } from "@/components/motion/ClipBand";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { CLIP_MIN_PX, COLLAPSED_ORDER, ClipBand } from "@/components/motion/ClipBand";
 import type { MotionAsset } from "@/components/motion/motion-assets";
 import manifest from "@/scripts/motion/manifest.json";
 
@@ -20,7 +20,33 @@ const ASSET: MotionAsset = {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
+
+/** A ResizeObserver stub that lets a test fire the callback, with the band height read from getBoundingClientRect. */
+function stubBandHeight(initial: number): { set: (px: number) => void } {
+  let height = initial;
+  const callbacks: (() => void)[] = [];
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(cb: () => void) {
+        callbacks.push(cb);
+      }
+      observe(): void {}
+      disconnect(): void {}
+      unobserve(): void {}
+    },
+  );
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(() => ({ height, width: 300, top: 0, left: 0, bottom: height, right: 300, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect);
+  return {
+    set(px: number): void {
+      height = px;
+      act(() => callbacks.forEach((cb) => cb()));
+    },
+  };
+}
 
 describe("ClipBand (one centred object per screen)", () => {
   it("renders nothing without a shipped clip, so the screen's layout is unchanged", () => {
@@ -45,6 +71,38 @@ describe("ClipBand (one centred object per screen)", () => {
     const band = container.querySelector("[data-clip]");
     expect(band?.className).toContain("min-h-[120px]");
     expect(band?.className).not.toContain("min-h-0");
+  });
+
+  // R2-10: a hidden object left its band's empty space between the hero and the next line (busiest at 375x667).
+  it("a band under 64 px collapses: it moves to the end of its column, so no gap is left where it was", () => {
+    expect(CLIP_MIN_PX).toBe(64);
+    const band = stubBandHeight(40);
+    const { container } = render(
+      <div>
+        <p>hero</p>
+        <ClipBand asset={ASSET} active testId="x-clip" className="min-h-0 -mt-6" />
+        <p>next line</p>
+      </div>,
+    );
+    const el = container.querySelector<HTMLElement>('[data-testid="x-clip"]')!;
+    expect(el.getAttribute("data-collapsed")).toBe("true");
+    expect(el.style.order).toBe(String(COLLAPSED_ORDER));
+    // It keeps flex-1 and its negative margin, so the free space it measures is the same at the end: no flip-flop.
+    expect(el.className).toContain("flex-1");
+    expect(el.className).toContain("-mt-6");
+    band.set(CLIP_MIN_PX);
+    expect(el.getAttribute("data-collapsed")).toBe("false");
+    expect(el.style.order).toBe("");
+    band.set(63);
+    expect(el.getAttribute("data-collapsed")).toBe("true");
+  });
+
+  it("a band with room stays in place, in the column order its screen gave it", () => {
+    stubBandHeight(180);
+    const { container } = render(<ClipBand asset={ASSET} active testId="x-clip" />);
+    const el = container.querySelector<HTMLElement>('[data-testid="x-clip"]')!;
+    expect(el.getAttribute("data-collapsed")).toBe("false");
+    expect(el.style.order).toBe("");
   });
 
   it("every clip in the motion manifest exists on disk, 540x960, each file under the 700 KB budget", () => {

@@ -11,7 +11,7 @@ import { Top5Slide } from "@/components/slides/Top5Slide";
 import { SettleProvider } from "@/components/stage/SettleProvider";
 import { BAKED_DEMO_WALLETS } from "@/lib/report/constants";
 import { reportSchema } from "@/lib/report/types";
-import type { DoaSlide as DoaView, HeldSlide as HeldView, QuizSlide as QuizView, Top5Slide as Top5View } from "@/lib/slides/view-model";
+import type { DoaSlide as DoaView, GraveyardSlide as GraveyardView, HeldSlide as HeldView, QuizSlide as QuizView, Top5Slide as Top5View } from "@/lib/slides/view-model";
 import { toSlideViewModel, type SlideViewModel } from "@/lib/slides/view-model";
 
 function bakedModel(prefix: string): SlideViewModel {
@@ -64,9 +64,23 @@ describe("HELD on HfzG", () => {
   });
 });
 
+// R2-07: on 28K7 every DOA token is one of the graveyard's stones, so the deck folds DOA into the graveyard. The screen
+// still ships for decks where it adds news; these tests build its view from 28K7's real graveyard data.
+function doa28K7(): DoaView {
+  const g = bakedModel("28K7").slides.find((s) => s.key === "graveyard") as GraveyardView;
+  const stone = g.data!.tombstones[0]!;
+  return {
+    ...g,
+    key: "doa",
+    setup: "Dead on arrival.",
+    hero: { text: "SAME DAY", chars: 8, countTo: null, format: { kind: "fixed" }, tag: "the shortest life" },
+    data: { token: stone.token, lived: "Dead the day you first traded it", sentence: "All 5 stopped trading the day you first traded them." },
+  };
+}
+
 describe("DOA on 28K7", () => {
   it("shows the view's token, hero and sentence, in plain words", () => {
-    const view = bakedModel("28K7").slides.find((s) => s.key === "doa") as DoaView;
+    const view = doa28K7();
     const c = mount(<DoaSlide view={view} />);
     expect(c.querySelector(".type-hero")?.textContent).toBe(view.hero?.text);
     expect(c.querySelector("[data-part='token']")?.textContent).toContain(view.data!.token.symbol);
@@ -74,7 +88,7 @@ describe("DOA on 28K7", () => {
   });
 
   it("a long plain-words hero (UNDER A DAY) renders whole, nothing cut", () => {
-    const real = bakedModel("28K7").slides.find((s) => s.key === "doa") as DoaView;
+    const real = doa28K7();
     const long: DoaView = { ...real, hero: { ...real.hero!, text: "UNDER A DAY", chars: 11, format: { kind: "fixed" } } };
     const c = mount(<DoaSlide view={long} />);
     expect(c.querySelector(".type-hero")?.textContent).toBe("UNDER A DAY");

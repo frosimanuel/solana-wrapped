@@ -7,6 +7,7 @@ import type { RunContext } from "@/lib/motion/transitions/types";
 import { ATTRIBUTION_TEXT, ATTRIBUTION_URL } from "@/lib/content/attribution";
 import { LOGO_SRC } from "@/lib/design/fields";
 import { SHARED } from "@/lib/motion/beats";
+import { CROSSFADE_MS } from "@/components/stage/crossfade";
 
 /** A started transition, as the mocked `runTransition` saw it. `options` keeps the old wipe vocabulary the assertions use. */
 const wipes: { options: { dir: "fwd" | "back"; durationMs: number; onDone: () => void }; finish: ReturnType<typeof vi.fn>; cancel: ReturnType<typeof vi.fn> }[] = [];
@@ -69,12 +70,14 @@ describe("field follows the slide (section 3)", () => {
     expect(body.className).toContain("field");
     expect(body.style.containerType).toBe("inline-size");
   });
-  it("keeps the old field behind the flood and the new one on the root while it runs", () => {
+  // R2-17: no flood, so the backdrop takes the new field at once and its Aura crossfades the plates.
+  it("moves the root and the backdrop to the new field at the start of the crossfade", () => {
     render(<StoryShell slides={slides} />);
     fireEvent.click(screen.getByRole("button", { name: "Slide 2 of 7: totals" }));
     expect(root().getAttribute("data-field")).toBe("sun");
-    expect(screen.getByTestId("backdrop").getAttribute("data-field")).toBe("ultraviolet");
+    expect(screen.getByTestId("backdrop").getAttribute("data-field")).toBe("sun");
     expect(screen.getByTestId("backdrop").getAttribute("data-target-field")).toBe("sun");
+    expect(screen.getByTestId("backdrop").getAttribute("data-flood")).toBe("none");
   });
   it("lands on the destination field when the flood ends", () => {
     render(<StoryShell slides={slides} />);
@@ -85,26 +88,25 @@ describe("field follows the slide (section 3)", () => {
   });
 });
 
-describe("flood direction (D-042)", () => {
-  it("runs up on forward and down on back", () => {
+describe("transition direction (D-042) and no flood (R2-17)", () => {
+  it("passes forward and back to the plan, as a crossfade with no flood node", () => {
     render(<StoryShell slides={slides} initialIndex={2} />);
     fireEvent.keyDown(window, { key: "ArrowRight" });
     // trades is not settled yet: the first press settles, a second moves on.
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    const fwd = screen.queryByTestId("flood");
-    if (fwd !== null) expect(fwd.getAttribute("data-dir")).toBe("fwd");
+    expect(wipes[wipes.length - 1]?.options.dir).toBe("fwd");
+    expect(screen.queryByTestId("flood")).toBeNull();
     act(() => wipes[wipes.length - 1]?.options.onDone());
     fireEvent.click(screen.getByRole("button", { name: "Slide 3 of 7: trades" }));
-    expect(screen.getByTestId("flood").getAttribute("data-dir")).toBe("back");
+    expect(screen.queryByTestId("flood")).toBeNull();
     expect(wipes[wipes.length - 1]?.options.dir).toBe("back");
-    expect(wipes[wipes.length - 1]?.options.durationMs).toBe(SHARED.floodTotalMs);
+    expect(wipes[wipes.length - 1]?.options.durationMs).toBe(CROSSFADE_MS);
+    expect(CROSSFADE_MS).toBeLessThan(SHARED.floodTotalMs);
   });
-  it("renders an aria-hidden aura bloom and no candles (D-059)", () => {
+  it("keeps the backdrop aria-hidden through a transition", () => {
     render(<StoryShell slides={slides} />);
     fireEvent.click(screen.getByRole("button", { name: "Slide 2 of 7: totals" }));
     expect(screen.getByTestId("backdrop").getAttribute("aria-hidden")).toBe("true");
-    expect(screen.getByTestId("flood").querySelector('[data-testid="bloom"]')).not.toBeNull();
-    expect(screen.getByTestId("flood").querySelectorAll("[data-candle]").length).toBe(0);
   });
 });
 
