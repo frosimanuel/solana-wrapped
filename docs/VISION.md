@@ -447,3 +447,7 @@ with cube.
 cube: make the art with OpenAI (Codex), not Gemini, even though Gemini billing should be on. Delete the old Upstash cache
 keys `helius:txs:v1:*` (only that pattern) using cube's Vercel account as always. Vercel stays on cube's account as it is,
 no Pro. The Codex sign-in and Gemini billing items are superseded by "art via OpenAI".
+
+### 2026-12-09 — Critic and improver loop (relayed through the Orca coordinator)
+cube, verbatim: "multiple rounds to make it look amazing overall and enter a loop where you have an improver and a
+critique to make the best product possible."
