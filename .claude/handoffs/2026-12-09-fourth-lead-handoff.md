@@ -16,7 +16,8 @@
 ## Open
 1. **Art (D-074).** Codex is logged in ("Logged in using ChatGPT"); `--auth-check` ok. Intro frames started:
    `pnpm tsx scripts/art/frames/runner.ts --object intro --run --max-images 12 --work-dir /tmp/claude-1000/s/970174836335/scratchpad/art`
-   (log `run.log` there). `assemble.ts` has no CLI: call `assembleObject({...})` from a small script (ffmpeg is
+   (log `run.log` there). **Result: the first call answered but saved no image ("stopped: no-image", 0 frames); check
+   whether this Codex CLI exposes image generation before retrying.** `assemble.ts` has no CLI: call `assembleObject({...})` from a small script (ffmpeg is
    installed; ImageMagick is not needed for the real assembler). Then the id joins the motion manifest / `GENERATED_IDS`
    (`lib/art/manifest.ts`), gates, push, and check `/` and slide 1 live. Not done in this session.
 2. Review 5 open items (full report in this session's transcript; screenshots under

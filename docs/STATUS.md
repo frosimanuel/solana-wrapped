@@ -20,7 +20,7 @@ honesty 0 failed. Gate on `frosimanuel/sw-final-push-2`: typecheck 0; vitest 276
 - Cut-day valuation, fresh live run 3h65… (cut Jan 5, generated 15:02 UTC): realized −$23,843, total −$23,418, so
   +$425 held value. Most of its tokens died within days, so at today's prices that would be near $0; consistent with
   cut-day pricing, not an independent price check (no API keys on this VPS).
-- Art (D-074): Codex logged in ("Logged in using ChatGPT"), auth-check ok. Intro frames generation started (12 images,
+- Art (D-074): Codex logged in ("Logged in using ChatGPT"), auth-check ok. Intro run made 0 frames: Codex answered but saved no image ("no-image"; 
   work dir `/tmp/claude-1000/s/970174836335/scratchpad/art`); see the handoff for assembly and wiring.
 - Still open: perps wallet story, 375x667 MORE cue misses, cut graveyard order; full list in `.claude/handoffs/2026-12-09-fourth-lead-handoff.md`.
 
