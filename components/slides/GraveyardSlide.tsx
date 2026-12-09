@@ -19,16 +19,6 @@ function symbolSize(symbol: string, isThin: boolean): "s" | "m" | "l" {
   return "l";
 }
 
-/** "Gone the same day you bought in" is five lines on a 100 px slab; the tail is the same fact the date line carries. */
-function stoneLived(lived: string | null): string {
-  if (lived === null) return "Stopped trading";
-  return capitalize(lived.replace(/ you bought in$/, ""));
-}
-
-function capitalize(text: string): string {
-  return text.length === 0 ? text : `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
-}
-
 /** Transform and opacity only; a settled screen has no transition at all. */
 function riseStyle(shown: boolean, settled: boolean, delayMs: number): React.CSSProperties {
   return {
@@ -94,7 +84,8 @@ export function GraveyardSlide({ view }: { readonly view: View }): React.JSX.Ele
       {stones.length > 0 ? (
         <ul className="relative m-0 flex list-none items-end justify-center gap-2 p-0" style={isThin ? { minHeight: 190 * THIN_SCALE } : undefined}>
           {stones.map((t, i) => {
-            const lived = stoneLived(t.lived);
+            // The view's short form: the full sentence is five lines on a 100 px slab.
+            const lived = t.livedShort;
             return (
               <li
                 key={t.token.mint ?? t.token.symbol}

@@ -467,6 +467,15 @@ export const SOL_NOT_YOURS = "This is SOL's price, not your chart.";
 
 /** Shown in the receipt when the fee total is not known. Never $0. */
 export const FEES_NOT_COUNTED = "not counted";
+/** The top token's label everywhere it shows (receipt, card): it is the Top five's leader by swap count. */
+export const TOP_TOKEN_LABEL = "Most swaps";
+/** A one-token year: there is nothing to rank, so the label says so. */
+export const ONLY_TOKEN_LABEL = "Only token";
+
+/** "Most swaps" names the one ranking (lib/report/consistency.ts); a one-token year has nothing to rank. */
+export function topTokenLabelFor(tokenCount: number): string {
+  return tokenCount === 1 ? ONLY_TOKEN_LABEL : TOP_TOKEN_LABEL;
+}
 
 /**
  * Three different profit figures exist, so each place that shows one names which it is. `method` is the sentence Method shows for it.

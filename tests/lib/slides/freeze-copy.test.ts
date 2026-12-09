@@ -132,20 +132,21 @@ describe("must-fix 9: held SOL says what the code computes", () => {
 });
 
 describe("must-fix 10: grammar", () => {
-  it("one token gone the same day uses 'was'", () => {
+  it("mihao has no same-day token once DOOD's death is moved to its sale (May 5, 1 day after the first trade)", () => {
     const notes = slide(toSlideViewModel(mihao), "graveyard").provenance.notes ?? [];
-    expect(notes.join(" ")).not.toMatch(/1 of them were/);
-    expect(notes.some((n) => /^(1 of them was|\d+ of them were|All|It was)/.test(n))).toBe(true);
+    expect(notes.join(" ")).not.toMatch(/1 of them were|the day you first traded/);
   });
-  it("a single same-day token among several reads '1 of them was gone'", () => {
+  it("a single same-day token among several reads '1 of them stopped trading ... it'", () => {
     const base = slide(toSlideViewModel(mihao), "graveyard").data;
     expect(base).not.toBeNull();
     const dead = mihao.sections.find((s) => s.kind === "graveyard");
     if (dead === undefined || dead.kind !== "graveyard") throw new Error("no graveyard");
-    const details = mihao.extras!.graveyardDetails.map((d, i) => (i === 0 ? { ...d, livedDays: 0 } : { ...d, livedDays: 9 }));
+    // Lives are recomputed from dates (lib/report/consistency.ts), so the first token's first trade moves to its death day.
+    const deathOf = new Map(dead.tokens.map((t) => [t.mint, t.deathDate]));
+    const details = mihao.extras!.graveyardDetails.map((d, i) => (i === 0 ? { ...d, firstTradedAt: deathOf.get(d.mint) ?? d.firstTradedAt } : d));
     const r: Report = { ...mihao, extras: { ...mihao.extras!, graveyardDetails: details } } as Report;
     const notes = slide(toSlideViewModel(r), "graveyard").provenance.notes ?? [];
-    expect(notes).toContain("1 of them was gone the same day you bought in.");
+    expect(notes).toContain("1 of them stopped trading the day you first traded it.");
   });
 });
 

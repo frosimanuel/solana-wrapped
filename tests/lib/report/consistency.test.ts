@@ -1,0 +1,94 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { effectiveDeathDate, mostTradedToken, reconcileReport } from "@/lib/report/consistency";
+import { reportSchema, type Report } from "@/lib/report/types";
+
+const FKEY = "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND";
+const F5 = "5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ";
+const K28 = "28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K";
+const HFZG = "HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS";
+
+function fixture(address: string): Report {
+  return reportSchema.parse(JSON.parse(readFileSync(`fixtures/report/${address}.json`, "utf8")) as unknown);
+}
+
+function graveyardOf(r: Report): readonly { readonly mint: string; readonly symbol: string; readonly deathDate: string }[] {
+  const g = r.sections.find((s) => s.kind === "graveyard");
+  return g?.kind === "graveyard" ? g.tokens : [];
+}
+
+describe("most traded means most swaps (one ranking)", () => {
+  it("is the strict leader of topTokens, none on a tie", () => {
+    const a = { symbol: "A", mint: "a" };
+    const b = { symbol: "B", mint: "b" };
+    expect(mostTradedToken([{ token: a, swaps: 5 }, { token: b, swaps: 3 }])).toEqual(a);
+    expect(mostTradedToken([{ token: a, swaps: 3 }, { token: b, swaps: 3 }])).toBeUndefined();
+    expect(mostTradedToken([{ token: a, swaps: 1 }])).toEqual(a);
+    expect(mostTradedToken(undefined)).toBeUndefined();
+  });
+
+  it("28K7: the top token is SI (9 swaps), the Top five leader, not TARD (top by dollars)", () => {
+    const r = reconcileReport(fixture(K28));
+    expect(r.extras?.totals.topToken?.symbol).toBe("SI");
+    expect(r.extras?.totals.topToken?.mint).toBe(r.extras?.topTokens?.[0]?.token.mint);
+  });
+
+  it("FKey: four tokens tie at 3 swaps, so there is no top token (ART is not in the Top five)", () => {
+    const r = reconcileReport(fixture(FKEY));
+    expect(r.extras?.totals.topToken).toBeUndefined();
+  });
+
+  it("the legacy busiest.topToken (the year's top by dollars) is never carried on", () => {
+    for (const a of [FKEY, F5, K28, HFZG]) {
+      const r = reconcileReport(fixture(a));
+      expect(r.extras?.busiest?.topToken).toBeUndefined();
+    }
+  });
+});
+
+describe("a death date is never before a day the wallet traded the token", () => {
+  it("5FZf DOOD: candle death May 3, but the wallet bought May 4 and sold May 5, so it died May 5", () => {
+    const raw = fixture(F5);
+    const dood = "4pzuXZwn4N2oGzrjnTv57FkD31eSqwnhx4w96uH1pump";
+    if (raw.extras === undefined) throw new Error("no extras");
+    expect(effectiveDeathDate(raw.extras, dood, "2026-05-03")).toBe("2026-05-05");
+    const r = reconcileReport(raw);
+    expect(graveyardOf(r).find((t) => t.mint === dood)?.deathDate).toBe("2026-05-05");
+    expect(r.extras?.graveyardDetails.find((d) => d.mint === dood)?.livedDays).toBe(1);
+    const dodged = r.extras?.counterfactuals.find((c) => c.token.mint === dood);
+    expect(dodged?.diedAt).toBe("2026-05-05");
+  });
+
+  it("every death date is on or after every trade day the report proves, on all four wallets", () => {
+    for (const a of [FKEY, F5, K28, HFZG]) {
+      const r = reconcileReport(fixture(a));
+      const extras = r.extras;
+      if (extras === undefined) continue;
+      for (const t of graveyardOf(r)) {
+        expect(effectiveDeathDate(extras, t.mint, t.deathDate)).toBe(t.deathDate);
+        const d = extras.graveyardDetails.find((g) => g.mint === t.mint);
+        expect(d === undefined || d.firstTradedAt <= t.deathDate).toBe(true);
+      }
+      for (const c of extras.counterfactuals) {
+        if (c.diedAt !== undefined) expect(c.diedAt >= c.soldAt).toBe(true);
+      }
+    }
+  });
+
+  it("a token the wallet traded within 30 days of the report date leaves the graveyard", () => {
+    const raw = fixture(FKEY);
+    if (raw.extras === undefined) throw new Error("no extras");
+    const art = "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM";
+    const lastSwap = { date: raw.generatedAt.slice(0, 10), token: { symbol: "Art", mint: art } };
+    const r = reconcileReport({ ...raw, extras: { ...raw.extras, lastSwap } });
+    expect(graveyardOf(r).some((t) => t.mint === art)).toBe(false);
+    expect(r.extras?.graveyardDetails.some((d) => d.mint === art)).toBe(false);
+  });
+
+  it("is idempotent", () => {
+    for (const a of [FKEY, F5, K28, HFZG]) {
+      const once = reconcileReport(fixture(a));
+      expect(reconcileReport(once)).toEqual(once);
+    }
+  });
+});

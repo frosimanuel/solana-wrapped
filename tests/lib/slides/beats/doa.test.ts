@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { reconcileReport } from "@/lib/report/consistency";
 import { buildDoa } from "@/lib/slides/beats/doa";
 import { FKEY, W28K, W5FZF, TARD_A, TARD_B, PLAGUE, XMART, SATOSHI, deadTokensOf, extrasOf, withWaveC } from "./beat-fixtures";
 
@@ -7,15 +8,16 @@ import { FKEY, W28K, W5FZF, TARD_A, TARD_B, PLAGUE, XMART, SATOSHI, deadTokensOf
 describe("buildDoa", () => {
   it("FKey: shortest life is the same day, longest is Art at 1 day", () => {
     const beat = buildDoa({ dead: deadTokensOf(FKEY), checkedCount: 6, extras: extrasOf(FKEY) });
-    expect(beat?.hero).toBe("UNDER A DAY");
-    expect(beat?.sentence).toBe("Shortest life: ÜBERCAT and AI, less than a day. Longest: ART, 1 day.");
+    expect(beat?.hero).toBe("SAME DAY");
+    expect(beat?.setup).toBe("Dead on arrival.");
+    expect(beat?.sentence).toBe("Quickest: ÜBERCAT and AI, dead the day you first traded it. Slowest: ART, dead 1 day after your first trade.");
     expect(beat?.context).toBe("3 of the 6 tokens we checked have stopped trading.");
   });
 
-  it("28K7: all five were gone the day they were first traded", () => {
+  it("28K7: all five stopped trading the day they were first traded", () => {
     const beat = buildDoa({ dead: deadTokensOf(W28K), checkedCount: 12, extras: extrasOf(W28K) });
-    expect(beat?.hero).toBe("UNDER A DAY");
-    expect(beat?.sentence).toBe("All 5 were gone the day you first traded them.");
+    expect(beat?.hero).toBe("SAME DAY");
+    expect(beat?.sentence).toBe("All 5 stopped trading the day you first traded them.");
     expect(beat?.context).toBe("5 of the 12 tokens we checked have stopped trading.");
   });
 
@@ -30,7 +32,7 @@ describe("buildDoa", () => {
       ],
     });
     const beat = buildDoa({ dead: deadTokensOf(W28K), checkedCount: 12, extras });
-    expect(beat?.sentence).toBe("Shortest life: T*RD EB8y, less than a day. Longest: T*RD 8GXB, 3 days.");
+    expect(beat?.sentence).toBe("Quickest: T*RD EB8y, dead the day you first traded it. Slowest: T*RD 8GXB, dead 3 days after your first trade.");
   });
 
   it("names at most two tied tokens and counts the rest", () => {
@@ -44,7 +46,7 @@ describe("buildDoa", () => {
       ],
     });
     const beat = buildDoa({ dead: deadTokensOf(W28K), checkedCount: 12, extras });
-    expect(beat?.sentence).toBe("Shortest life: T*RD EB8y, T*RD 8GXB and 1 more, less than a day. Longest: XMART, 5 days.");
+    expect(beat?.sentence).toBe("Quickest: T*RD EB8y, T*RD 8GXB and 1 more, dead the day you first traded it. Slowest: XMART, dead 5 days after your first trade.");
   });
 
   it("skips with fewer than 2 dead tokens whose life is known, or no graveyard", () => {
@@ -59,7 +61,16 @@ describe("buildDoa", () => {
     const beat = buildDoa({ dead: deadTokensOf(W5FZF), checkedCount: 25, extras: extrasOf(W5FZF) });
     expect(beat?.window).toBe("January 1 to November 13");
     expect(beat?.context).toBe("4 of the 25 tokens we checked have stopped trading.");
-    expect(beat?.sentence).toBe("Shortest life: DOOD, less than a day. Longest: PLTR, 6 months.");
+    // Raw baked lives: DOOD's 0 is a negative span clamped (candle death May 3, first trade May 4).
+    expect(beat?.sentence).toBe("Quickest: DOOD, dead the day you first traded it. Slowest: PLTR, dead 6 months after your first trade.");
+  });
+
+  it("5FZf reconciled (what the deck shows): DOOD died the day after the first trade, the day 5FZf sold it", () => {
+    const r = reconcileReport(W5FZF);
+    const beat = buildDoa({ dead: deadTokensOf(r), checkedCount: 25, extras: extrasOf(r) });
+    expect(beat?.hero).toBe("1 DAY");
+    expect(beat?.setup).toBe("Gone fast.");
+    expect(beat?.sentence).toBe("Quickest: DOOD, dead 1 day after your first trade. Slowest: PLTR, dead 6 months after your first trade.");
   });
 
   it("leaves the context out when the checked count is unknown", () => {

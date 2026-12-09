@@ -114,8 +114,8 @@ Sell-before-the-pump (you sold, it climbed) and the mirror (you bought, it fell)
 | gy-one | exactly one dead token | `graveyard.deadCount == 1` | One token in the graveyard: {token}, last active on {deathDate}. A moment of silence. | 2 | warm |
 | gy-many | 5+ dead tokens | `graveyard.deadCount >= 5` | {deadCount} tokens you held have stopped trading. Small tokens are hard on everyone. | 2 | warm |
 | gy-all-dead | every token touched is dead, 3+ | `graveyard.deadShare == 1 && graveyard.touched >= 3` | Every token you held has since gone quiet. Most meme coins fade. That is the game. | 3 | roast |
-| gy-quick | one lasted under a week from first to last trade | `graveyard.shortestLifeDays <= 7` | One token lasted {shortLife} from first trade to last. Short, bright, memorable. | 2 | roast |
-| gy-longest | a dead token lived 6+ months | `graveyard.longestLifeDays >= 180` | Your longest-lived dead token traded for {longLife}. Gone, but not forgotten. | 1 | neutral |
+| gy-quick | one stopped trading under a week after your first trade of it | `graveyard.shortestLifeDays <= 7` | One token stopped trading {shortLife} after your first trade. Short, bright, memorable. | 2 | roast |
+| gy-longest | a dead token kept trading 6+ months after your first trade of it | `graveyard.longestLifeDays >= 180` | One dead token kept trading {longLife} after your first trade. Gone, but not forgotten. | 1 | neutral |
 
 ### percentile
 

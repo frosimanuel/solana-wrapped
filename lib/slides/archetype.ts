@@ -18,7 +18,7 @@ export interface ArchetypeCounterfactual {
   readonly kind: "missed" | "dodged";
   /** Unpriced rows prove nothing about timing and never trigger a rule. */
   readonly priced: boolean;
-  readonly token: { readonly symbol: string };
+  readonly token: { readonly symbol: string; readonly mint?: string };
   readonly multiple?: number;
   readonly missedUsd?: number;
   readonly daysBetween?: number;
@@ -38,7 +38,15 @@ export interface ArchetypeInput {
   readonly checkedCount: number | null;
   readonly win: { readonly token: { readonly symbol: string }; readonly realized: boolean; readonly holdDays: number; readonly multiple: number } | null;
   readonly counterfactuals: readonly ArchetypeCounterfactual[];
+  /**
+   * Mints the wallet still holds today (`extras.holdings.top`, worth a dollar or more). A sale of a token you still
+   * hold escaped nothing, so it never makes an Escape Artist. Absent: no balance snapshot.
+   */
+  readonly heldMints?: readonly string[];
 }
+
+/** A holding under this many dollars is dust: it does not count as still holding the token. */
+export const HELD_MIN_USD = 1;
 
 export const GOT_AWAY_MIN_MULTIPLE = 10;
 export const SNIPER_MAX_HOLD_DAYS = 1;
@@ -95,8 +103,10 @@ function sniper(input: ArchetypeInput): Archetype | null {
 }
 
 function escapeArtist(input: ArchetypeInput): Archetype | null {
+  const held = new Set(input.heldMints ?? []);
+  const isStillHeld = (c: ArchetypeCounterfactual): boolean => c.token.mint !== undefined && held.has(c.token.mint);
   const hits = input.counterfactuals
-    .filter((c) => c.kind === "dodged" && c.priced && c.dropPct !== undefined && c.dropPct >= ESCAPE_MIN_DROP_PCT)
+    .filter((c) => c.kind === "dodged" && c.priced && c.dropPct !== undefined && c.dropPct >= ESCAPE_MIN_DROP_PCT && !isStillHeld(c))
     .sort((a, b) => (b.savedUsd ?? 0) - (a.savedUsd ?? 0));
   const best = hits[0];
   if (best === undefined || best.dropPct === undefined) return null;
@@ -128,6 +138,12 @@ function tourist(input: ArchetypeInput): Archetype | null {
   const isSpread = tokenCount / tradeCount >= TOURIST_MIN_TOKEN_SHARE;
   if (!isWide || !isSpread) return null;
   return make("token-tourist", `Why: ${formatCount(tokenCount)} different tokens in ${formatCount(tradeCount)} trades.`);
+}
+
+/** The mints of `extras.holdings.top` worth at least HELD_MIN_USD: the one place both callers read "still held". */
+export function heldMintsOf(extras: { readonly holdings?: { readonly top: readonly { readonly token: { readonly mint?: string }; readonly valueUsd: number }[] } } | undefined): string[] {
+  const top = extras?.holdings?.top ?? [];
+  return top.flatMap((t) => (t.token.mint !== undefined && t.valueUsd >= HELD_MIN_USD ? [t.token.mint] : []));
 }
 
 /** The first matching rule in D-049's order, else The Quiet One. */

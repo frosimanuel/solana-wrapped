@@ -5,14 +5,15 @@ import { TEMPLATES } from "@/lib/content/templates.generated";
 import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures, type SolDisplay } from "@/lib/content/sol-figures";
 import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
 import type { Provenance, Report } from "@/lib/report/types";
+import { reconcileReport } from "@/lib/report/consistency";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
-import { pickArchetype, type Archetype } from "@/lib/slides/archetype";
-import { CARD_PRIVACY_NOTE, FEES_NOT_COUNTED, HERO_TAGS, INTRO_CTA, INTRO_HOOK, INTRO_TEASERS, LOSS_AMOUNT_LABEL, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
+import { heldMintsOf, pickArchetype, type Archetype } from "@/lib/slides/archetype";
+import { CARD_PRIVACY_NOTE, FEES_NOT_COUNTED, HERO_TAGS, topTokenLabelFor, INTRO_CTA, INTRO_HOOK, INTRO_TEASERS, LOSS_AMOUNT_LABEL, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
 import { pickShape, planDeck, quizKindFor, type DeckShape } from "@/lib/slides/deck-shape";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import { buildBusiest } from "@/lib/slides/beats/busiest";
 import { buildDay1 } from "@/lib/slides/beats/day1";
-import { buildDoa } from "@/lib/slides/beats/doa";
+import { buildDoa, deadAfterText } from "@/lib/slides/beats/doa";
 import { buildFees } from "@/lib/slides/beats/fees";
 import { buildHeld } from "@/lib/slides/beats/held";
 import { buildLongHold } from "@/lib/slides/beats/longhold";
@@ -178,6 +179,8 @@ export type TotalsSlide = Common<"totals"> & {
     readonly tokens: string;
     readonly volume: string;
     readonly topToken: TokenView | null;
+    /** The receipt label of `topToken`: "Most swaps" (the Top five's leader), or "Only token" for a one-token year. */
+    readonly topTokenLabel: string;
     /** "Busiest day: December 1, 11 trades", only when a day stood out. */
     readonly busiestLine: string | null;
     /** Optional single lines: free tokens worth $10 or more, 10 or more failed transactions. */
@@ -213,9 +216,12 @@ export interface Tombstone {
   readonly token: TokenView;
   readonly firstTraded: string | null;
   readonly lastActive: string;
-  /** "gone the same day you bought in" or "lived 4 days". */
+  /**
+   * "dead the day you first traded it" or "dead 4 days after your first trade": counted from the wallet's first trade
+   * to the death date, never the token's whole life (lib/report/consistency.ts rule 2).
+   */
   readonly lived: string | null;
-  /** The short form for a stone ("Gone the same day", "Lived 4 days"): the screen never edits `lived`. */
+  /** The short form for a stone ("Dead on day one", "Dead after 4 days"): the screen never edits `lived`. */
   readonly livedShort: string;
 }
 
@@ -456,7 +462,10 @@ export interface SolYearData {
   readonly points: readonly (readonly [string, number])[];
   /** Always "This is SOL's price, not your chart." */
   readonly honestyLine: string;
-  /** The same comparison the What if slide has, when the wallet paid in SOL. */
+  /**
+   * The held-SOL comparison, only when the deck has no What if slide that shows it: What if (the counterfactual
+   * screen) owns it, so the same three rows are never said twice.
+   */
   readonly comparison: SolCard | null;
 }
 export type SolYearSlide = Common<"solyear"> & { readonly data: SolYearData | null };
@@ -819,11 +828,17 @@ export function missedWhen(item: WhatIfItem): string {
  * The missed sale in one sentence, for slide 1 and the card slide (D-037). A split sale says "the part ... you sold";
  * `withDate` adds the sale date where no what-if row sits beside it (the card).
  */
-/** "gone the same day you bought in" becomes "Gone the same day"; null is "Stopped trading". */
-function livedShortFor(lived: string | null): string {
-  if (lived === null) return "Stopped trading";
-  const trimmed = lived.replace(/ you bought in$/, "");
-  return `${trimmed.charAt(0).toUpperCase()}${trimmed.slice(1)}`;
+/** Days from the wallet's first trade to the death date (never the token's whole life), for the graveyard rows. */
+function livedSince(days: number): string {
+  if (days === 0) return "dead the day you first traded it";
+  return `dead ${plural(days, "day", "days")} after your first trade`;
+}
+
+/** The stone's short form of `livedSince`; null (no first-trade date) is "Stopped trading". */
+function livedShortFor(days: number | null): string {
+  if (days === null) return "Stopped trading";
+  if (days === 0) return "Dead on day one";
+  return `Dead after ${plural(days, "day", "days")}`;
 }
 
 function missedSentence(item: WhatIfItem, withDate: boolean): string {
@@ -859,6 +874,8 @@ function whatIfHero(first: WhatIfItem, kind: "missed" | "dodged"): string {
     return `You sold ${sym} ${first.daysBefore} before it went ${rise}.`;
   }
   if (first.drop !== null) return `You sold ${sym} before it fell ${first.drop}.`;
+  // The sale itself proves the token traded that day, so a death on the sale day is "its last day", not "after".
+  if (first.diedOn !== null && first.diedOn === first.soldOn) return `You sold ${sym} on its last real trading day.`;
   return `You sold ${sym} before it stopped trading.`;
 }
 
@@ -1002,7 +1019,7 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct 
     const busiest = {
       busiestDate: extras.busiest.date,
       busiestSwaps: extras.busiest.swaps,
-      ...(extras.busiest.topToken ? { topToken: extras.busiest.topToken.symbol } : {}),
+      ...(extras.busiest.dayTopToken ? { topToken: extras.busiest.dayTopToken.symbol } : {}),
     };
     slideFields["busiest-day"] = busiest;
     slideFields.totals = busiest;
@@ -1073,8 +1090,10 @@ function totalsHero(tradeCount: number, activeDays: number | null): string {
  * Report (plus the not-yet-in-Report extras) to everything the deck renders. Pure: no clock, no network.
  * TODO(wiring lane): fold `SlideExtras` into the Report schema and drop the second parameter.
  */
-export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): SlideViewModel {
-  const extras: SlideExtras | undefined = extrasArg ?? report.extras;
+export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): SlideViewModel {
+  // One report, one story (lib/report/consistency.ts): one "most traded", and no death before the wallet's own trade.
+  const report = reconcileReport(extrasArg === undefined ? reportArg : { ...reportArg, extras: extrasArg });
+  const extras: SlideExtras | undefined = report.extras;
   const period = periodLabel(report.generatedAt);
   const short = shortAddress(report.address);
   const totals = sectionOf(report, "totals");
@@ -1232,6 +1251,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
             tokens: formatCount(extras.totals.tokenCount),
             volume: formatMoney(extras.totals.volumeUsd),
             topToken: extras.totals.topToken ? token(extras.totals.topToken) : null,
+            topTokenLabel: topTokenLabelFor(extras.totals.tokenCount),
             busiestLine:
               busiest && busiest.swaps >= BUSIEST_MIN_SWAPS && !busiestInPunchline ? `Busiest day: ${date(busiest.date)}, ${plural(busiest.swaps, "trade", "trades")}` : null,
             extraLines,
@@ -1271,9 +1291,9 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   const deadDetails = deadTokens.map((t) => extras?.graveyardDetails.find((d) => d.mint === t.mint));
   const sameDayCount = deadDetails.filter((d) => d !== undefined && Math.round(d.livedDays) === 0).length;
   let sameDayLine: string | null = null;
-  if (sameDayCount > 0 && sameDayCount === deadTokens.length && deadTokens.length === 1) sameDayLine = "It was gone the same day you bought in.";
-  else if (sameDayCount > 0 && sameDayCount === deadTokens.length) sameDayLine = `All ${sameDayCount} were gone the same day you bought in.`;
-  else if (sameDayCount > 0) sameDayLine = sameDayCount === 1 ? "1 of them was gone the same day you bought in." : `${sameDayCount} of them were gone the same day you bought in.`;
+  if (sameDayCount > 0 && sameDayCount === deadTokens.length && deadTokens.length === 1) sameDayLine = "It stopped trading the day you first traded it.";
+  else if (sameDayCount > 0 && sameDayCount === deadTokens.length) sameDayLine = `All ${sameDayCount} stopped trading the day you first traded them.`;
+  else if (sameDayCount > 0) sameDayLine = sameDayCount === 1 ? "1 of them stopped trading the day you first traded it." : `${sameDayCount} of them stopped trading the day you first traded them.`;
   const crossRefs: string[] = [];
   const winDeath = w?.token.mint ? deadTokens.find((t) => t.mint === w.token.mint) : undefined;
   const lossDeath = l?.token.mint ? deadTokens.find((t) => t.mint === l.token.mint) : undefined;
@@ -1328,14 +1348,14 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
             const isDuplicate = (symbolCounts.get(t.symbol) ?? 0) > 1;
             // Pump.fun mints all end in "pump", so the first four characters tell two same-name tokens apart.
             const label = isDuplicate ? `${truncateDisplay(displayTicker(t.symbol), TOKEN_CHIP_MAX - 5)} ${t.mint.slice(0, 4)}` : truncateDisplay(displayTicker(t.symbol), TOKEN_CHIP_MAX);
-            let lived: string | null = null;
-            if (details) lived = Math.round(details.livedDays) === 0 ? "gone the same day you bought in" : `lived ${plural(Math.round(details.livedDays), "day", "days")}`;
+            const livedDays = details === undefined ? null : Math.round(details.livedDays);
+            const lived = livedDays === null ? null : livedSince(livedDays);
             return {
               token: { symbol: label, mint: t.mint, logoUrl: details?.logoUrl },
               firstTraded: details ? date(details.firstTradedAt) : null,
               lastActive: date(t.deathDate),
               lived,
-              livedShort: livedShortFor(lived),
+              livedShort: livedShortFor(livedDays),
             };
           }),
           moreCount: Math.max(0, deadTokens.length - MAX_TOMBSTONES),
@@ -1444,7 +1464,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
   const chips: CardChip[] = [];
   if (totals) chips.push({ key: "trades", text: plural(tradeCount, "trade", "trades") });
   if (deadTokens.length > 0) chips.push({ key: "dead", text: `${plural(deadTokens.length, "dead token", "dead tokens")}` });
-  else if (extras?.totals.topToken) chips.push({ key: "topToken", text: `Top token ${truncateDisplay(displayTicker(extras.totals.topToken.symbol), TOKEN_CHIP_MAX)}` });
+  else if (extras?.totals.topToken) chips.push({ key: "topToken", text: `${topTokenLabelFor(extras.totals.tokenCount)}: ${truncateDisplay(displayTicker(extras.totals.topToken.symbol), TOKEN_CHIP_MAX)}` });
   if (topPctInfo && topPctInfo.value <= TOP_PHRASE_MAX) chips.push({ key: "rank", text: `Top ${topPctInfo.value}% of ${formatCount(pctSection?.sampleSize ?? 0)} sampled wallets` });
   const archetype = pickArchetype({
     tradeCount,
@@ -1454,12 +1474,14 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
     checkedCount: tokenCount === null ? null : Math.min(tokenCount, GRAVEYARD_TOKEN_CAP),
     win: w ? { token: w.token, realized: w.realized, holdDays: w.holdDays, multiple: w.multiple } : null,
     counterfactuals: extras?.counterfactuals ?? [],
+    heldMints: heldMintsOf(extras),
   });
   const cardCommon = common("card", pricedEntries, !isZeroActivity);
   const card: CardSlide = {
     ...cardCommon,
     provenance: { ...cardCommon.provenance, notes: [CARD_PRIVACY_NOTE] },
-    punchlines: isZeroActivity ? (deck.card ?? []) : [],
+    // An empty year: the empty line is said once (a punchline with the same words is dropped).
+    punchlines: isZeroActivity ? (deck.card ?? []).filter((p) => p.text !== cardCommon.emptyText) : [],
     thin: !isZeroActivity && archetype.id === "quiet-one",
     data:
       totals && !isZeroActivity
@@ -1702,7 +1724,7 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
         hero: fixedHero(doaBeat.hero, HERO_TAGS.doa),
         data: {
           token: tok(truncateDisplay(displayTicker(shortestToken.symbol), TOKEN_CHIP_MAX), shortestToken.mint),
-          lived: shortest.days === 0 ? "less than a day" : formatDuration(shortest.days),
+          lived: `Dead ${deadAfterText(Math.round(shortest.days))}`,
           sentence: doaBeat.context === null ? doaBeat.sentence : `${doaBeat.sentence} ${doaBeat.context}`,
         },
       });
@@ -1742,10 +1764,15 @@ export function toSlideViewModel(report: Report, extrasArg?: SlideExtras): Slide
     hasRealizedWin: w?.realized === true,
     available,
   });
+  // One owner per fact (D-058): when What if shows the held-SOL rows, SOL's year keeps SOL's own story only.
+  const whatIfShowsSol = plan.keys.includes("what-if") && whatIf.data !== null && whatIf.data.sol !== null;
   const slides: SlideView[] = [];
   for (const key of plan.keys) {
     const view = built.get(key);
-    if (view !== undefined) slides.push(view);
+    if (view === undefined) continue;
+    const isSolYearRepeat = view.key === "solyear" && view.data !== null && view.data.comparison !== null && whatIfShowsSol;
+    if (isSolYearRepeat && view.key === "solyear" && view.data !== null) slides.push({ ...view, data: { ...view.data, comparison: null } });
+    else slides.push(view);
   }
   const fields = assignFields(slides.map((v) => v.key));
 

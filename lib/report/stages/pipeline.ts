@@ -428,12 +428,24 @@ function priceStage(deps: StageDeps): Stage {
       for (const e of events) {
         for (const a of assetsOf(e)) if (a !== null && !firstTouch.has(a.mint)) firstTouch.set(a.mint, e.blockTime);
       }
+      // The wallet's own last swap of a token proves it traded that day: the death date is never before it.
+      const lastTrade = new Map<string, number>();
+      for (const e of events) {
+        if (e.kind !== "swap" || e.failed) continue;
+        for (const a of assetsOf(e)) if (a !== null && e.blockTime >= (lastTrade.get(a.mint) ?? 0)) lastTrade.set(a.mint, e.blockTime);
+      }
       const graveyard: GraveyardRow[] = [];
       for (const t of ranked.inCap) {
         const history = histories.get(t.mint);
         if (history === undefined) continue;
         const touch = firstTouch.get(t.mint) ?? nowSeconds;
-        const status = tokenStatus({ candles: tupleCandles(history.candles), asOf: priced.asOf, firstInteraction: new Date(touch * 1000) });
+        const last = lastTrade.get(t.mint);
+        const status = tokenStatus({
+          candles: tupleCandles(history.candles),
+          asOf: priced.asOf,
+          firstInteraction: new Date(touch * 1000),
+          ...(last === undefined ? {} : { lastInteraction: new Date(last * 1000) }),
+        });
         graveyard.push({ mint: t.mint, status: status.status, diedOn: status.diedOn, firstTradedAt: new Date(touch * 1000).toISOString().slice(0, 10) });
       }
 

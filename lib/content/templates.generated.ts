@@ -286,7 +286,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "gy-quick",
     "pool": "graveyard",
     "when": "graveyard.shortestLifeDays <= 7",
-    "text": "One token lasted {shortLife} from first trade to last. Short, bright, memorable.",
+    "text": "One token stopped trading {shortLife} after your first trade. Short, bright, memorable.",
     "priority": 2,
     "tone": "roast"
   },
@@ -294,7 +294,7 @@ export const TEMPLATES: readonly Template[] = [
     "id": "gy-longest",
     "pool": "graveyard",
     "when": "graveyard.longestLifeDays >= 180",
-    "text": "Your longest-lived dead token traded for {longLife}. Gone, but not forgotten.",
+    "text": "One dead token kept trading {longLife} after your first trade. Gone, but not forgotten.",
     "priority": 1,
     "tone": "neutral"
   },

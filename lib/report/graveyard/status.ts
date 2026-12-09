@@ -1,5 +1,5 @@
 import { DEATH_SILENCE_DAYS, DEATH_VOLUME_USD } from "./constants";
-import { dayIndexOfDate, dayIndexOfSeconds, deathDate, deathProvenance, prepareCandles } from "./death";
+import { dayIndexOfDate, dayIndexOfSeconds, dayIndexToIso, deathDate, deathProvenance, prepareCandles } from "./death";
 import type { QuietGap, TokenStatus, TokenStatusInput } from "./types";
 
 function emptyStatus(status: TokenStatus["status"], provenance: string): TokenStatus {
@@ -37,12 +37,18 @@ export function tokenStatus(input: TokenStatusInput): TokenStatus {
     const onlyCandleDay = onlyQualifyingDay(input, thresholdUsd);
     const isGraduationDayOnly =
       death.qualifyingCount === 1 && completedDay !== null && onlyCandleDay === completedDay;
+    const candleDeathDay = dayIndexOfDate(input.asOf) - (death.daysSilent ?? 0);
+    const ownLastDay = input.lastInteraction === undefined ? null : dayIndexOfDate(input.lastInteraction);
+    const isTradedAfterDeath = ownLastDay !== null && ownLastDay > candleDeathDay;
+    const deathDay = isTradedAfterDeath && ownLastDay !== null ? ownLastDay : candleDeathDay;
+    const daysDead = dayIndexOfDate(input.asOf) - deathDay;
+    if (daysDead < DEATH_SILENCE_DAYS) return emptyStatus("alive", provenance);
     return {
       status: "dead",
-      diedOn: death.deathDate,
+      diedOn: dayIndexToIso(deathDay),
       revivedOn: null,
       silentDays: null,
-      daysDead: death.daysSilent,
+      daysDead,
       previousDeaths,
       diedOnGraduationDay: isGraduationDayOnly,
       deathDayVolumeUsd: death.lastQualifyingVolumeUsd,

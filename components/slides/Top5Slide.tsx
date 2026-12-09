@@ -5,6 +5,7 @@ import { WrappedHero } from "@/components/slides/WrappedHero";
 import { landStyle, useStepCount } from "@/components/slides/n2-land";
 import { useBeat } from "@/components/stage/use-beat";
 import type { Top5Row, Top5Slide as View } from "@/lib/slides/view-model";
+import { TokenLabel } from "@/components/kit/TokenLabel";
 
 const STEP_MS = 250;
 
@@ -39,7 +40,7 @@ export function Top5Slide({ view }: { readonly view: View }): React.JSX.Element 
         <p className="type-tag">No. 1</p>
         {view.hero === null ? (
           <p className="type-display-word" style={{ overflowWrap: "anywhere" }}>
-            {first.token.symbol}
+            <TokenLabel text={first.token.symbol} />
           </p>
         ) : (
           <WrappedHero hero={view.hero} showTag={false} />

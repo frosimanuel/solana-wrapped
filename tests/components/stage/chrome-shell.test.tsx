@@ -231,4 +231,13 @@ describe("share pill slot", () => {
     render(<StoryShell slides={slides} />);
     expect(screen.queryByTestId("share-pill")).toBeNull();
   });
+  it("is absent when the card has nothing to share (an empty year's card has no Share button)", () => {
+    const emptyCard = slides.map((s) => (s.id === "card" ? { ...s, shareable: false } : s));
+    render(
+      <ShareProvider value={async () => "job"}>
+        <StoryShell slides={emptyCard} />
+      </ShareProvider>,
+    );
+    expect(screen.queryByTestId("share-pill")).toBeNull();
+  });
 });

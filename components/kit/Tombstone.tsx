@@ -1,6 +1,7 @@
 import "./kit.css";
 import { KIT_ART, artUrl, artVisible } from "@/lib/art/manifest";
 import { mulberry32, r2 } from "./prng";
+import { TokenLabel } from "./TokenLabel";
 
 export interface TombstoneProps {
   /** Token symbol. Shown in Anton when there is no logo; used as the logo's alt text. */
@@ -49,7 +50,9 @@ export function Tombstone({
         // eslint-disable-next-line @next/next/no-img-element -- remote token logo, size unknown ahead of time
         <img className="kit-tomb-logo" src={logoUrl} alt={symbol} width={56} height={56} />
       ) : (
-        <span className="kit-tomb-sym">{symbol}</span>
+        <span className="kit-tomb-sym">
+          <TokenLabel text={symbol} />
+        </span>
       )}
       <figcaption className="kit-mono kit-tomb-line">
         <strong>{livedLabel}</strong>

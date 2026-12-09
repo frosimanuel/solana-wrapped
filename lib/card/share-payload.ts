@@ -1,5 +1,7 @@
-import { pickArchetype, type ArchetypeId } from "@/lib/slides/archetype";
+import { heldMintsOf, pickArchetype, type ArchetypeId } from "@/lib/slides/archetype";
+import { reconcileReport } from "@/lib/report/consistency";
 import { sanitizeLabel } from "@/lib/report/sanitize";
+import { topTokenLabelFor } from "@/lib/slides/copy";
 import type { Report } from "@/lib/report/types";
 
 /** The moments the share card can lead with (lib/card/model.ts picks one). All optional: a thin report has few. */
@@ -22,6 +24,8 @@ export interface ShareMoments {
     readonly dropPct?: number;
     readonly savedUsd?: number;
     readonly died: boolean;
+    /** The death date (never before the sale, lib/report/consistency.ts). Absent on shares stored before Dec 9. */
+    readonly diedAt?: string;
   };
   readonly win?: { readonly symbol: string; readonly multiple: number; readonly profitUsd: number; readonly soldAt?: string };
   /** Your result against holding SOL over the same window (extras.solStory). */
@@ -55,7 +59,11 @@ export interface SharePayload {
   readonly bestMoment: string | null;
   /** The percentile sample's method ("placeholder" or the real one). Null when no percentile is shared. */
   readonly percentileMethod: string | null;
-  readonly topToken: { readonly symbol: string; readonly mint: string } | null;
+  /**
+   * The swap-count leader (lib/report/consistency.ts) and its label ("Most swaps", or "Only token" for a one-token
+   * year). Shares stored before Dec 9 have no label: theirs was the top by dollars, shown as "Top token".
+   */
+  readonly topToken: { readonly symbol: string; readonly mint: string; readonly label?: string } | null;
   readonly archetype?: ShareArchetype;
   readonly moments?: ShareMoments;
   readonly createdAt: number;
@@ -81,6 +89,7 @@ function buildArchetype(report: Report, tradeCount: number | undefined): ShareAr
     checkedCount: tokenCount === null ? null : Math.min(tokenCount, GRAVEYARD_TOKEN_CAP),
     win: w ? { token: w.token, realized: w.realized, holdDays: w.holdDays, multiple: w.multiple } : null,
     counterfactuals: extras?.counterfactuals ?? [],
+    heldMints: heldMintsOf(extras),
   });
   return { id: picked.id, title: picked.title };
 }
@@ -109,6 +118,7 @@ function buildMoments(report: Report): ShareMoments | undefined {
         ...(cf.dropPct === undefined ? {} : { dropPct: cf.dropPct }),
         ...(cf.savedUsd === undefined ? {} : { savedUsd: cf.savedUsd }),
         died: cf.diedAt !== undefined,
+        ...(cf.diedAt === undefined ? {} : { diedAt: cf.diedAt }),
       };
     }
   }
@@ -150,7 +160,9 @@ function buildMoments(report: Report): ShareMoments | undefined {
  * secrets and no I/O, so it is not `server-only`: the card slide builds the same model from the report it already
  * holds, which is what keeps the slide and the image saying one thing (D-042).
  */
-export function buildSharePayload(report: Report, now: number): SharePayload {
+export function buildSharePayload(reportArg: Report, now: number): SharePayload {
+  // The same reconciled report the slides read, so the card and the deck name one top token and one death date.
+  const report = reconcileReport(reportArg);
   let tradeCount: number | undefined;
   let realizedPnlUsd: number | undefined;
   let graveyardCount = 0;
@@ -178,7 +190,8 @@ export function buildSharePayload(report: Report, now: number): SharePayload {
   }
 
   const top = report.extras?.totals.topToken;
-  const topToken = top?.mint === undefined ? null : { symbol: sanitizeLabel(top.symbol), mint: top.mint };
+  const tokenCount = report.extras?.totals.tokenCount ?? 0;
+  const topToken = top?.mint === undefined ? null : { symbol: sanitizeLabel(top.symbol), mint: top.mint, label: topTokenLabelFor(tokenCount) };
 
   const moments = buildMoments(report);
   const archetype = buildArchetype(report, tradeCount);
