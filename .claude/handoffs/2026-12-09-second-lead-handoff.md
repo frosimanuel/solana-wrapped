@@ -32,8 +32,20 @@
    - Back after End + ArrowLeft x3 lands on `?at=card`. Unverified.
    - The zero-swap deck never says what the wallet did.
    - A dev wallet's own token launch is never mentioned.
-5. **R4b** (busy past the cap, stablecoin, NFT, liquid staking) was still running at handoff. Its report goes to
-   `/tmp/claude-1000/s/501021053046/scratchpad/review/R4b/`, or to the final message if it can't write files.
+5. **R4b** finished; its report is in its final message, and screenshots are in
+   `/tmp/claude-1000/s/501021053046/scratchpad/review/R4b/`. Wallets: Gake DNfuF1L62WWyW3pNakVkyGGFzVVhj4Yr52jSmdTyeBHm (cut
+   at Jan 21), stable GMTDBpK3Nq9xN13SLELH82MQkwVQQdPA1wESrcG1LxEM, NFT EcZvo9CkAE66QXqutRepGnLsJDbTR8burUHw5xyjCfYn, LST
+   B3wWqwtFZyU1xZM7rWEYan5oJsegs6Z4tkt2fnfBGG7i. All Wave O checks pass on the cut wallet. Not yet verified by a lead:
+   - A cut wallet's slide 1 still says "YOUR YEAR" / "One sale this year still stings" (`INTRO_TITLE`, `INTRO_HOOK` in
+     `lib/slides/copy.ts`). The cheapest fix is a window-aware intro title. Reading the newest 5,000 is the real fix.
+   - The "Your result / kept the SOL / Difference" block at the bottom of What if has no heading or definition (3 wallets).
+   - SOL to/from mSOL conversions through Marinade `MR2Lqx…` are not counted as swaps (39 of them on the LST wallet).
+   - "Failed" disagrees with the chain (1 vs 28, 0 vs 8, 334 vs 335). Define it, or count the wallet as fee payer only.
+   - RALPH's 61x peak falls on the cut day (Jan 21): check whether the price series is clipped at the window end.
+   - The share page says "A year of..." for a cut card. The streak repeats the whole window. MORE covers the last
+     receipt row at 375.
+   - The lead's verdict on "kept the SOL +\$1.25 while SOL fell 52%": plausible. The comparison runs each buy from its own
+     day to its sale, not across the year.
 
 ## Environment notes
 - No `.env`. Real wallets run only on production: 10 starts per hour per IP. This session used about 11 over two hours.
