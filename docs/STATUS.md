@@ -6,6 +6,16 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
+**Dec 9, eighth lead (AWS): improver wave 3 live at c8dff22 (D-081).** Round 3's majors fixed: What-if hero is the
+saved/missed $ and the vs-SOL rows move to SOL's year with their window named (R3-02/03); no line restates its hero,
+SOL moments keeps only the worst day (R3-05); landing shows "Connect wallet" beside "Show my year" above the fold at
+375x667, one persona still, chips named by persona (R3-04); desktop frames the phone column, Previous/Next beside it,
+type 1.15x (R3-06); minors R3-08 to R3-13. Not done: R3-07 (Q1 underlined on a card hero; not reproduced on FKey).
+Gate (pwd marakihau worktree, branch `frosimanuel/marakihau`): typecheck 0; vitest 4,700 tests, 5 failed (only
+`frames.test.ts`, ImageMagick 7 missing: environment gap); lint 0 errors (4 warnings); build 0. Vercel success,
+`smoke:prod` 10/10, honesty 0 failed. Before/after: `docs/media/review-loop/{landing,whatif,desktop}-*`.
+`secret-scan.sh` exits 2 on AWS too (no env file; self-test passes). Critic round 4 (final, Opus): see below.
+
 **Dec 9, seventh lead: improver and critic loop (cube: "multiple rounds to make it look amazing").**
 - **Round 1** (critic: 28K7, HmGu, DNfu at 375x667 and 1280x800; 18 findings). Fixed and live at a4d768f (D-079;
   Vercel success, `smoke:prod` 10/10, honesty 0 failed): dark persona share card (slide, poster, OG) instead of the cream
