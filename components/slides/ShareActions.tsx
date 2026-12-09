@@ -222,7 +222,7 @@ export function ShareActions({ getJobId, fetchImpl, clipboard, webShare, origin,
         {phase.kind === "ready" ? (
           <LinkField url={phase.url} copied={phase.copied} onCopy={() => void onCopy(phase.url, phase.shareId)} />
         ) : (
-          <button type="button" onClick={() => void onShare()} disabled={isWorking} className={BUTTON_CLASS}>
+          <button type="button" onClick={() => void onShare()} disabled={isWorking} className={`${BUTTON_CLASS} w-full`}>
             {isWorking ? "Making your link..." : "Share"}
           </button>
         )}

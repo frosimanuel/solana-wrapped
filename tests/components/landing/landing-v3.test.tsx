@@ -63,7 +63,8 @@ describe("Landing on the night field (direction section 8, Landing)", () => {
   it("keeps both Solana paths: the paste form and the wallet connect area (no wallet in this test browser)", () => {
     render(<Landing />);
     expect(screen.getByLabelText(/^solana wallet$/i)).toBeTruthy();
-    expect(screen.getByText(/no wallet found/i)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Connect wallet" })).toBeTruthy();
+    expect(screen.queryByText(/no wallet found/i)).toBeNull();
   });
 
   it("links exactly the four baked wallets as chips, no other address", () => {

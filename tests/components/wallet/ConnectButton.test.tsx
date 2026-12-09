@@ -26,18 +26,22 @@ describe("routeForAddress", () => {
 describe("ConnectButtonView", () => {
   const noop = vi.fn();
 
-  it("shows No wallet found with a Phantom link when nothing is installed", () => {
+  // R3-04: with no wallet detected the headline is "Connect wallet" (it opens the Phantom page); the install link is a small hint.
+  it("headlines Connect wallet with a small Phantom hint when nothing is installed", () => {
     render(<ConnectButtonView wallets={[]} address={null} onConnect={noop} onDisconnect={noop} />);
-    expect(screen.getByText("No wallet found")).toBeTruthy();
-    const link = screen.getByRole("link", { name: /phantom/i });
-    expect(link.getAttribute("href")).toBe("https://phantom.app");
+    expect(screen.queryByText("No wallet found")).toBeNull();
+    const connect = screen.getByRole("link", { name: "Connect wallet" });
+    expect(connect.getAttribute("href")).toBe("https://phantom.app");
+    expect(screen.getByText(/works with phantom/i)).toBeTruthy();
+    // One link: the hint is plain text, not a second "Get Phantom" call to action.
+    expect(screen.getAllByRole("link")).toHaveLength(1);
   });
 
-  it("sets the no-wallet status and the Phantom link on one line, not stacked", () => {
+  it("keeps the no-wallet status compact so it sits beside the submit button, not on a full-width row", () => {
     const { container } = render(<ConnectButtonView wallets={[]} address={null} onConnect={noop} onDisconnect={noop} />);
-    const row = container.querySelector("[data-slot='wallet-status']");
-    expect(row?.className).toContain("flex-wrap");
-    expect(row?.className).not.toContain("flex-col");
+    const status = container.querySelector("[data-slot='wallet-status']");
+    expect(status?.className).toContain("inline-flex");
+    expect(status?.className).not.toContain("w-full");
   });
 
   it("lists installed wallets and connects the one clicked", () => {

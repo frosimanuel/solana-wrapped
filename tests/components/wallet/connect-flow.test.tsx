@@ -161,14 +161,14 @@ describe("ConnectButton without a wallet", () => {
     expect(screen.queryByText("Get Phantom")).toBeNull();
   });
 
-  it("on a desktop: keeps the Get Phantom link and no deep links", async () => {
+  it("on a desktop: keeps the Connect wallet link to Phantom and no deep links", async () => {
     setUserAgent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130 Safari/537.36");
     render(
       <WalletProvider>
         <ConnectButton />
       </WalletProvider>,
     );
-    const link = await screen.findByRole("link", { name: /get phantom/i });
+    const link = await screen.findByRole("link", { name: "Connect wallet" });
     expect(link.getAttribute("href")).toBe("https://phantom.app");
     expect(screen.queryByRole("link", { name: "Solflare" })).toBeNull();
   });

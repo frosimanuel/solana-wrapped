@@ -7,7 +7,7 @@ import demoReport from "@/fixtures/report/demo-report.json";
 import { reportSchema } from "@/lib/report/types";
 import { slideExtrasSchema } from "@/lib/slides/extras";
 import { toSlideViewModel } from "@/lib/slides/view-model";
-import { SOL_PROVENANCE_LINE } from "@/lib/slides/copy";
+import { SOL_COMPARISON_LABEL, SOL_PROVENANCE_LINE } from "@/lib/slides/copy";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 
 // The shell's first key press on a screen with beats settles it instead of moving on (motion.md 5.1). These tests
@@ -42,7 +42,7 @@ describe("Deck (demo wallet)", () => {
   }
 
   it("shows the SOL provenance line on the What if slide, visibly (D-018, sol-story merged into what-if by D-023)", () => {
-    renderAt("what-if");
+    renderAt("what-if", { counterfactuals: [] }); // R3-03: with a sale the SOL comparison moves to SOL's year
     // The line is now one sentence of the slide's source text, so match it as a substring of that text.
     const lines = screen.getAllByText(/SOL\/USD daily prices from CoinGecko/).map((el) => el.textContent ?? "");
     // The compact SOL section no longer repeats it, so it is said once, inside the slide's source line.
@@ -74,8 +74,8 @@ describe("Deck (demo wallet)", () => {
   });
 
   it("what-if SOL block names its windows in the row labels", () => {
-    renderAt("what-if");
-    expect(screen.getByText("Against just holding SOL")).toBeTruthy();
+    renderAt("what-if", { counterfactuals: [] });
+    expect(screen.getByText(SOL_COMPARISON_LABEL)).toBeTruthy();
     expect(screen.getByText("If you had kept the SOL instead", { selector: "dt" })).toBeTruthy();
   });
 

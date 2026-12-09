@@ -126,7 +126,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
   it("intro (D-058, narrative lane): no counts; FKey has no missed sale or big win, so it opens on the sale What if pays off", () => {
     const intro = vm.slides.find((s) => s.key === "intro");
     if (!intro || intro.key !== "intro" || intro.data === null) throw new Error("intro empty");
-    expect(intro.data.teaser).toBe("One sale this year came just in time: ÜBERCAT. We'll get to what it saved.");
+    expect(intro.data.teaser).toBe("That sale came just in time. We'll get to what it saved.");
     expect(intro.hero?.text).toBe("ÜBERCAT");
     expect(intro.hero?.tag).toBe("your best-timed sale");
     const whatIf = vm.slides.find((s) => s.key === "what-if");

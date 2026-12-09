@@ -93,7 +93,9 @@ export default async function SharePage({ params }: PageProps): Promise<React.JS
                 <Link href={EXAMPLE_WALLET_HREF}>See a demo</Link>
               </Button>
             </div>
-            <p className="type-body max-w-[56ch]">{retentionCopy()}</p>
+            <p data-slot="share-privacy" className="type-footer max-w-[56ch] opacity-80">
+              {retentionCopy()}
+            </p>
           </div>
         </ShareTurn>
 

@@ -1,5 +1,6 @@
+import Image from "next/image";
 import { asStyle } from "@/components/landing/beat-style";
-import { servedDemoWallets } from "@/components/landing/demo-wallets";
+import { servedDemoPersonas, servedDemoWallets } from "@/components/landing/demo-wallets";
 import { SampleLine } from "@/components/landing/SampleLine";
 import { LandingForm } from "@/components/slides/LandingForm";
 import { Comet, RingStack, Scribble } from "@/components/kit";
@@ -21,6 +22,9 @@ const B = BEATS.landing;
  * first frame and is never staged.
  */
 export function Landing(): React.JSX.Element {
+  const demoWallets = servedDemoWallets();
+  const personas = servedDemoPersonas(process.env, demoWallets);
+  const demoLabels = Object.fromEntries(Object.entries(personas).map(([address, persona]) => [address, persona.title]));
   return (
     <Stage field="night">
       <div
@@ -66,11 +70,24 @@ export function Landing(): React.JSX.Element {
               </span>
             </span>
           </h1>
-          <p data-m="rise" style={asStyle(atStyle(B.subStartMs))} className="type-sentence max-w-[28ch] text-balance">
-            The sale you made too early, the tokens that died, and what it all came to.
-          </p>
+          <div data-m="rise" style={asStyle(atStyle(B.subStartMs))} className="flex items-start justify-between gap-4">
+            <p className="type-sentence max-w-[28ch] text-balance">
+              The sale you made too early, the tokens that died, and what it all came to.
+            </p>
+            {/* One persona still above the fold (410x656 source). Width and height are fixed, so nothing shifts. */}
+            <Image
+              src="/card-art/persona/got-away.webp"
+              alt=""
+              width={410}
+              height={656}
+              sizes="80px"
+              priority
+              data-slot="landing-poster"
+              className="relative z-10 -mt-1 h-auto w-20 shrink-0"
+            />
+          </div>
           <div data-slot="landing-form" data-m="rise" style={asStyle(atStyle(B.formStartMs))} className="w-full max-w-[480px]">
-            <LandingForm demoWallets={servedDemoWallets()} />
+            <LandingForm demoWallets={demoWallets} demoLabels={demoLabels} />
           </div>
           <SampleLine />
         </main>

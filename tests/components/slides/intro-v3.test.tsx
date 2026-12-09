@@ -90,16 +90,15 @@ describe("Intro v3: the missed-sale wallet", () => {
     expect(heroEl(container).className).toContain("type-hero");
   });
 
-  it("puts the token on an accent tilt slab from data.token and keeps the hook sentence whole, no parsing", () => {
+  it("names the token once, in the hero (R3-05): the hook sentence is whole, with no slab and no second mention", () => {
     const d = mihao.data;
     expect(d?.token).not.toBeNull();
     expect(d?.hook).not.toBeNull();
     const { container } = render(<IntroSlide view={mihao} />);
-    const slab = container.querySelector(".kit-slab");
-    expect(slab?.textContent).toBe(d?.token?.symbol);
+    expect(container.querySelector(".kit-slab")).toBeNull();
     const sentence = container.querySelector(".type-sentence");
-    expect(sentence?.textContent).toBe(`${d?.hook?.before}${d?.token?.symbol}${d?.hook?.after}`);
-    expect((slab as HTMLElement).style.background).toBe("var(--accent)");
+    expect(sentence?.textContent).toBe(`${d?.hook?.before}${d?.hook?.after}`);
+    expect(sentence?.textContent).not.toContain(d?.token?.symbol ?? "?");
   });
 
   it("draws the intro hero art layer behind the text (placeholder until the art pick)", () => {

@@ -83,7 +83,7 @@ describe("D-058: the Intro hero and hook carry no number another screen owns", (
     if (intro === undefined || intro.key !== "intro") throw new Error("no intro");
     expect(intro.hero?.text).toBe("MIHAO");
     expect(intro.data?.hook?.after).not.toMatch(/\d/);
-    expect(intro.data?.teaser).toContain("One token in this stretch ran after you sold");
+    expect(intro.data?.teaser).toContain("That one ran after you sold it.");
   });
   it("a wallet with no lead sale but a best win leads with that ticker", () => {
     const stripped = { ...mihao, extras: { ...extrasRich.degen, counterfactuals: [] } } as Report;
@@ -92,7 +92,7 @@ describe("D-058: the Intro hero and hook carry no number another screen owns", (
     const win = extrasRich.degen.win;
     expect(win).toBeDefined();
     expect(intro.hero?.text).toBe(win?.token.symbol.toUpperCase());
-    expect(intro.data?.teaser).toBe(`One trade this year went right: ${win?.token.symbol}. We'll get to how well it paid.`);
+    expect(intro.data?.teaser).toBe("That trade went right. We'll get to how well it paid.");
     expect(intro.hero?.tag).toBe("your best trade");
   });
   it("a thin wallet leads with the year", () => {

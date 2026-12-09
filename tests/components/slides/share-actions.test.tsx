@@ -15,6 +15,12 @@ function response(body: unknown, status = 200): Response {
 const getJobId = async (): Promise<string> => "job-1";
 
 describe("ShareActions", () => {
+  // R3 minor: the Share button spans the column at 375.
+  it("makes the Share button full width", () => {
+    render(<ShareActions getJobId={getJobId} />);
+    expect(screen.getByRole("button", { name: "Share" }).className).toContain("w-full");
+  });
+
   it("posts the job id, copies the share URL and offers the download link", async () => {
     const fetchImpl = vi.fn(async () => response({ shareId: "abc123" })) as unknown as typeof fetch;
     const writeText = vi.fn(async () => {});

@@ -73,11 +73,12 @@ export function ConnectButtonView({
       );
     }
     return (
-      <div data-slot="wallet-status" className="flex w-full flex-wrap items-baseline gap-x-3 text-meta text-ink-2">
-        <span>No wallet found</span>
-        <a href="https://phantom.app" target="_blank" rel="noreferrer" className={WORD}>
-          Get Phantom
+      // A quiet second action beside "Show my year": one primary button on the landing, the wallet route one tap away.
+      <div data-slot="wallet-status" className="inline-flex flex-col text-meta text-ink-2">
+        <a href="https://phantom.app" target="_blank" rel="noreferrer" data-slot="connect-wallet" className={WORD}>
+          Connect wallet
         </a>
+        <span className="-mt-2">Works with Phantom</span>
       </div>
     );
   }

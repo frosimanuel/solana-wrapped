@@ -38,7 +38,9 @@ export function buildTop5(extras: ReportExtras | undefined, tradeCount?: number)
   if (extras === undefined || list === undefined || list.length < 3) return null;
 
   const count = list.length >= 5 ? 5 : 3;
-  const rows: Top5Row[] = list.slice(0, count).map((t, i) => {
+  // Ties on the count go to the token that moved more dollars, then to the report's own order (Array.sort is stable).
+  const ranked = [...list].sort((a, b) => b.swaps - a.swaps || (b.volumeUsd ?? -1) - (a.volumeUsd ?? -1));
+  const rows: Top5Row[] = ranked.slice(0, count).map((t, i) => {
     const row = { rank: i + 1, label: labelIn(extras, t.token), swaps: t.swaps };
     return t.volumeUsd === undefined ? row : { ...row, volumeUsd: t.volumeUsd };
   });

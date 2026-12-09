@@ -108,7 +108,7 @@ describe("WhatIfSlide v3 (direction section 8, screen 5)", () => {
   });
 
   it("keeps the SOL provenance line visible when the slide shows the SOL comparison (D-018)", () => {
-    const { container } = render(<WhatIfSlide view={fkey} />);
+    const { container } = render(<WhatIfSlide view={fkeySolOnly} />);
     expect(container.textContent).toContain("SOL/USD daily prices from CoinGecko");
   });
 
@@ -128,10 +128,10 @@ describe("WhatIfSlide v3 (direction section 8, screen 5)", () => {
     expect(line?.textContent).toBe(noSol.source);
   });
 
-  it("a sale with no fall to count has no hero but still shows the sentence and the sale line", () => {
+  it("a sale with no fall to count still has the dollars as its hero (R3-02), the sentence and the sale line", () => {
     const { container } = render(<WhatIfSlide view={fkey} />);
-    expect(container.querySelectorAll(".type-hero")).toHaveLength(0);
-    expect(container.querySelectorAll("[data-halves]")).toHaveLength(0);
+    expect(container.querySelectorAll(".type-hero")).toHaveLength(1);
+    expect(container.querySelector(".type-hero")!.textContent).toBe(fkey.hero!.text);
     expect(container.textContent).toContain(fkey.data!.hero);
   });
 

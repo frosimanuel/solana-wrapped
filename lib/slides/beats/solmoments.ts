@@ -1,10 +1,9 @@
-/** SOLMOMENTS: SOL's high, low and worst day, each next to whether you traded that day. Pure; null means skip. */
-import { formatMoney } from "@/lib/content/format";
+/** SOLMOMENTS: SOL's worst day next to whether you traded that day. High and low live on SolYear. Pure; null means skip. */
 import type { ReportExtras } from "@/lib/report/extras-schema";
 import { longDay, windowNote } from "./shared";
 
 export interface SolMoment {
-  readonly kind: "high" | "low" | "worst";
+  readonly kind: "worst";
   readonly line: string;
   /** Null when we cannot say: no day list, or the day is before the data window. */
   readonly traded: boolean | null;
@@ -37,19 +36,12 @@ export function buildSolMoments(extras: ReportExtras | undefined): SolMomentsBea
     return traded ? " You traded that day." : " You did not trade that day.";
   };
 
-  const highTraded = tradedOn(year.high.date);
-  const lowTraded = tradedOn(year.low.date);
-  const moments: SolMoment[] = [
-    { kind: "high", line: `SOL's high: ${formatMoney(year.high.usd)} on ${longDay(year.high.date)}.${suffix(highTraded)}`, traded: highTraded },
-    { kind: "low", line: `SOL's low: ${formatMoney(year.low.usd)} on ${longDay(year.low.date)}.${suffix(lowTraded)}`, traded: lowTraded },
-  ];
-
-  let hero = formatMoney(year.high.usd);
-  if (year.worstDay.pct < 0) {
-    const worstTraded = tradedOn(year.worstDay.date);
-    const pct = Math.round(Math.abs(year.worstDay.pct));
-    moments.push({ kind: "worst", line: `SOL's worst day: ${longDay(year.worstDay.date)}, down ${pct}%.${suffix(worstTraded)}`, traded: worstTraded });
-    hero = `-${pct}%`;
-  }
+  // SolYear already shows the high and the low: this screen keeps only what is new, the worst day and whether you traded.
+  if (!(year.worstDay.pct < 0)) return null;
+  const worstTraded = tradedOn(year.worstDay.date);
+  const pct = Math.round(Math.abs(year.worstDay.pct));
+  // The hero carries the percent, so the line says only the day.
+  const moments: SolMoment[] = [{ kind: "worst", line: `SOL's worst day: ${longDay(year.worstDay.date)}.${suffix(worstTraded)}`, traded: worstTraded }];
+  const hero = `-${pct}%`;
   return { setup: "SOL had some days.", hero, moments, window: windowNote(extras) };
 }

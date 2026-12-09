@@ -76,8 +76,6 @@ export function solMomentsView(traded: boolean | null | undefined = undefined): 
     ...common("solmoments", "SOL had some days.", fixed("-17%", "SOL's worst day")),
     data: {
       worstDay: { dateLabel: "Apr 7, 2026", pct: "-17%", ...flag },
-      high: { dateLabel: "Jan 5, 2026", usd: "$140", ...flag },
-      low: { dateLabel: "Jul 6, 2026", usd: "$84", ...flag },
       honestyLine: "This is the market, not your trades.",
     },
   } as SolMomentsSlide;

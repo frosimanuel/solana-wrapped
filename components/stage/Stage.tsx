@@ -24,8 +24,9 @@ export interface StageProps {
 }
 
 /**
- * The phone-ratio frame that hosts a Screen, over one persistent Backdrop. At 1280 the Backdrop fills the viewport
- * and the frame sits centered with no border and no side bands (invariant 1). Below 768 px the frame is the viewport.
+ * The phone-ratio frame that hosts a Screen, over one persistent Backdrop. From 768 px the frame sits centered over the
+ * Backdrop. From 1024 px it is drawn as a frame (rounded border, soft shadow), the type is 1.15x and Previous/Next sit
+ * beside it (stage.css, R3-06). Below 768 px the frame is the viewport.
  */
 export function Stage({
   field = LANDING_FIELD,
@@ -46,18 +47,18 @@ export function Stage({
       data-paused={paused ? "true" : "false"}
       data-transitioning={transitioning ? "true" : "false"}
       data-reduced-motion={reducedMotion ? "true" : "false"}
-      className={cn("relative flex min-h-dvh items-center justify-center overflow-hidden text-[color:var(--ink)]", isDark ? "dark" : "")}
+      className={cn("sw-stage-root relative flex min-h-dvh items-center justify-center overflow-hidden text-[color:var(--ink)]", isDark ? "dark" : "")}
     >
       <Backdrop field={field} flood={flood} nextField={nextField} />
       <div
         data-testid="stage"
         data-inverted={isDark ? "true" : "false"}
-        className="relative z-10 flex h-dvh w-full flex-col overflow-hidden md:h-[min(calc(100dvh-64px),900px)] md:w-[calc(min(calc(100dvh-64px),900px)*9/16)]"
+        className="sw-stage relative z-10 flex h-dvh w-full flex-col overflow-hidden md:h-[min(calc(100dvh-64px),900px)] md:w-[calc(min(calc(100dvh-64px),900px)*9/16)]"
       >
         {children}
       </div>
       {outside === undefined || outside === null ? null : (
-        <div data-testid="stage-outside" className="absolute inset-x-0 bottom-4 z-20 hidden items-center justify-center gap-6 text-[color:var(--ink)] [text-shadow:0_0_8px_var(--field)] md:flex">
+        <div data-testid="stage-outside" className="sw-stage-outside absolute inset-x-0 bottom-4 z-20 hidden items-center justify-center gap-6 text-[color:var(--ink)] [text-shadow:0_0_8px_var(--field)] md:flex">
           {outside}
         </div>
       )}

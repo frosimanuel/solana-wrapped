@@ -121,10 +121,6 @@ function Comparison({ sol, shown, settled }: { readonly sol: SolCard; readonly s
   );
 }
 
-/**
- * SOL's year: the hero is the view's own ("DOWN 33%"), the line is SOL's daily price drawn on a canvas, and the view's
- * honesty line says it is not the wallet's chart. The held-SOL comparison shows only when the view carries it.
- */
 /** SOL moved less than this (either way) over the window: the level clip. */
 const FLAT_MOVE = 0.02;
 
@@ -137,6 +133,11 @@ export function solYearClipId(points: readonly (readonly [string, number])[], is
   return isUp ? "solyear-up" : "solyear-down";
 }
 
+/**
+ * SOL's year: the hero is the view's own ("DOWN 33%"), the line is SOL's daily price drawn on a canvas, and the view's
+ * honesty line says it is not the wallet's chart. The held-SOL comparison shows only when the view carries it, with its
+ * own window in words (the days you held each token, not the calendar year the hero covers).
+ */
 export function SolYearSlide({ view }: { readonly view: View }): React.JSX.Element | null {
   const { phase, settled, active } = useBeat();
   const d = view.data;
@@ -161,9 +162,7 @@ export function SolYearSlide({ view }: { readonly view: View }): React.JSX.Eleme
           </div>
         </div>
       ) : null}
-      <Rise shown={revealed} settled={settled} delayMs={250} className="type-sentence relative font-semibold">
-        {d.changeLine}
-      </Rise>
+      {/* No "SOL fell 51%" line: the hero already says it (R3-05). */}
       <Rise shown={revealed} settled={settled} delayMs={450} className="type-footer relative">
         {`High ${d.high} · Low ${d.low}`}
       </Rise>

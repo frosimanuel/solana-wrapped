@@ -66,7 +66,8 @@ describe("hero, per slide, on the three baked wallets", () => {
     expect(slide(m, "trades").hero).toMatchObject({ text: "3.6x", countTo: 3.5513898153801677 });
     expect(slide(m, "trades").data?.loss?.hero).toMatchObject({ text: "-$102" });
     expect(slide(m, "graveyard").hero).toMatchObject({ text: "5 of 12", chars: 7, countTo: 5 });
-    expect(slide(m, "what-if").hero).toMatchObject({ text: "-78%", countTo: 77.95418932754585 });
+    // R3-02: the dollars are the hero; the fall (78%) is said in the sentence under it.
+    expect(slide(m, "what-if").hero).toMatchObject({ text: "$339", countTo: null });
     expect(slide(m, "card").hero).toBeNull();
   });
   it("5Fz", () => {
@@ -76,7 +77,7 @@ describe("hero, per slide, on the three baked wallets", () => {
     expect(slide(m, "trades").hero).toMatchObject({ text: "14x" });
     expect(slide(m, "trades").data?.loss?.hero).toMatchObject({ text: "-$1,752" });
     expect(slide(m, "graveyard").hero).toMatchObject({ text: "4 of 25", countTo: 4 });
-    expect(slide(m, "what-if").hero).toMatchObject({ text: "12x" });
+    expect(slide(m, "what-if").hero).toMatchObject({ text: "$9,672", countTo: null });
   });
   it("FKey (thin)", () => {
     const m = vm(fkeyJson);
@@ -86,8 +87,8 @@ describe("hero, per slide, on the three baked wallets", () => {
     expect(slide(m, "totals").hero).toMatchObject({ text: "$1,199" });
     expect(slide(m, "trades").hero).toMatchObject({ text: "-$59" });
     expect(slide(m, "graveyard").hero).toMatchObject({ text: "3 of 10", countTo: 3 });
-    // the first what-if row stopped trading: no drop number exists, so no hero
-    expect(slide(m, "what-if").hero).toBeNull();
+    // R3-02: the first what-if row stopped trading (no drop number), but the dollars it saved are the hero
+    expect(slide(m, "what-if").hero).toMatchObject({ text: "$77.53", tag: "saved by selling before the fall" });
   });
   it("totals hero flips to volume at exactly $1,000", () => {
     const at = (usd: number) => slide(vm(fkeyJson, (r) => withExtras(r, (e) => { e.totals.volumeUsd = usd; })), "totals").hero;
@@ -169,7 +170,7 @@ describe("no hero shows a number the report does not hold", () => {
         held.push(e.totals.tokenCount, e.totals.volumeUsd, e.totals.activeDays, Math.min(e.totals.tokenCount, 25));
         if (e.win) held.push(e.win.multiple, e.win.profitUsd);
         if (e.loss) held.push(e.loss.lossUsd);
-        for (const c of e.counterfactuals) held.push(c.multiple ?? 0, c.dropPct ?? 0);
+        for (const c of e.counterfactuals) held.push(c.multiple ?? 0, c.dropPct ?? 0, c.missedUsd ?? 0, c.savedUsd ?? 0);
         // Wave C heroes: each number below is a field of the report, or the percent move between two of its prices.
         if (e.firstSwap) held.push(Number(e.firstSwap.date.slice(8, 10)));
         if (e.busiest) held.push(e.busiest.swaps, e.busiest.volumeUsd);

@@ -48,11 +48,12 @@ describe("SolYearSlide v3", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows the view's hero, change line and the canvas label that says it is SOL's price (the footer does not repeat it)", () => {
+  it("shows the view's hero (no restating change line) and the canvas label that says it is SOL's price (the footer does not repeat it)", () => {
     const view = solYearView();
     const { container } = settledRender(view);
     expect(container.querySelector(".type-hero")!.textContent).toBe(view.hero!.text);
-    expect(container.textContent).toContain(view.data!.changeLine);
+    // R3-05: the hero says the move, so the "SOL fell N%" line is gone.
+    expect(container.textContent).not.toContain(view.data!.changeLine);
     expect(container.textContent).not.toContain("This is SOL's price, not your chart.");
     expect(container.querySelector("canvas")!.getAttribute("aria-label")).toBe(view.data!.honestyLine);
   });

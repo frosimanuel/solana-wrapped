@@ -71,16 +71,25 @@ describe("LandingForm", () => {
     expect(screen.getByRole("button", { name: "Phantom" })).toBeTruthy();
   });
 
-  it("puts the demo chips right after the submit and before the wallet connect", () => {
-    render(<LandingForm demoWallets={SERVED} />);
+  // R3-04: the wallet connect shares the submit row (above the fold at 375x667); the demo chips follow.
+  it("puts the wallet connect in the submit row and the demo chips after it", () => {
+    const { container } = render(<LandingForm demoWallets={SERVED} />);
     const chip = screen.getAllByRole("link", { name: /example wallet/i })[0] as HTMLElement;
     expect(chip.getAttribute("data-slot")).toBe("demo-chip");
     expect(chip.getAttribute("class")).toMatch(/min-h-11/);
     const submitBtn = screen.getByRole("button", { name: /show my year/i });
     const connect = screen.getByText("or connect a wallet");
+    const row = container.querySelector("[data-slot='landing-actions']");
+    expect(row?.contains(submitBtn)).toBe(true);
+    expect(row?.contains(connect)).toBe(true);
     const after = Node.DOCUMENT_POSITION_FOLLOWING;
-    expect(submitBtn.compareDocumentPosition(chip) & after).toBeTruthy();
-    expect(chip.compareDocumentPosition(connect) & after).toBeTruthy();
+    expect(submitBtn.compareDocumentPosition(connect) & after).toBeTruthy();
+    expect(connect.compareDocumentPosition(chip) & after).toBeTruthy();
+  });
+
+  it("never lets a wallet button submit the address form", () => {
+    render(<LandingForm demoWallets={SERVED} />);
+    expect(screen.getByRole("button", { name: "Phantom" }).getAttribute("type")).toBe("button");
   });
 
   it("is built on Input and Button: hairline input, ink submit, no box, radius, mono or red", () => {

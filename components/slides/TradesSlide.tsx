@@ -88,6 +88,9 @@ function capitalize(text: string): string {
 export function tradeSentence(half: TradeHalf): string {
   const lead = half.multiple === null ? "" : `${half.multiple}, `;
   const when = half.detail.startsWith(lead) ? half.detail.slice(lead.length) : half.detail;
+  // A loss's hero is the dollar loss itself ("-$59", tagged "lost on your toughest trade"): the sentence never says it again.
+  const heroIsAmount = half.hero !== null && half.hero.format.kind === "loss";
+  if (heroIsAmount) return `${capitalize(when)}.`;
   const paper = half.realized ? "" : " on paper";
   return `${half.amountLabel}: ${half.amount}${paper}. ${capitalize(when)}.`;
 }

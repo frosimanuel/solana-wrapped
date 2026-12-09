@@ -1,7 +1,6 @@
 "use client";
 
 import { ClipBand, clipFor } from "@/components/motion/ClipBand";
-import { TokenChip } from "@/components/slides/TokenChip";
 import { WrappedHero } from "@/components/slides/WrappedHero";
 import { landStyle, useStepCount } from "@/components/slides/n2-land";
 import { useBeat } from "@/components/stage/use-beat";
@@ -17,8 +16,8 @@ const MAX_STEPPED_ROWS = 4;
 const STEP_MS = (PHASE_START_MS.reveal - PHASE_START_MS.beat) / MAX_STEPPED_ROWS;
 
 function figures(row: Top5Row): string {
-  const swaps = `${row.swaps} swaps`;
-  return row.volume === null ? swaps : `${swaps} · ${row.volume}`;
+  const trades = `${row.swaps} ${row.swaps === 1 ? "trade" : "trades"}`;
+  return row.volume === null ? trades : `${trades} · ${row.volume}`;
 }
 
 /**
@@ -58,8 +57,7 @@ export function Top5Slide({ view }: { readonly view: View }): React.JSX.Element 
           <WrappedHero hero={view.hero} showTag={false} />
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <TokenChip symbol={first.token.symbol} mint={first.token.mint} logoUrl={first.token.logoUrl} />
-          {/* One token (R2-08): the line below says the count, so the chip carries only the dollars. */}
+          {/* The hero already names the token (R3-05), so no chip repeats it. One token (R2-08): the line below says the count, so this carries only the dollars. */}
           {chipFigures === null ? null : <span className="type-tag">{chipFigures}</span>}
         </div>
       </div>

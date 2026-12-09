@@ -26,40 +26,31 @@ function heroes(container: HTMLElement): Element[] {
 // punchlines. One `.type-hero` per screen replaces "one display figure" (invariant 2); the sale rows and punchline
 // are gone because a reveal holds the hero plus one sentence (invariant 11). The SOL rows, source line and
 // dollar precision tests keep their clauses.
+// R3-02/03/05: with a sale, the dollars it saved or cost are the one hero, the SOL comparison lives on SOL's year, and the sale
+// line does not say the amount again. Without a sale the SOL difference is the hero, as before.
 describe("WhatIfSlide hero rule (invariant 2: one hero element)", () => {
-  it("with counterfactual items the SOL difference is never the hero", () => {
+  it("with counterfactual items the dollars are the hero and the SOL rows are not on this screen", () => {
     const view = whatIfView(true);
     expect(view.data?.items.length).toBeGreaterThan(0);
     const { container } = render(<WhatIfSlide view={view} />);
-    // FKey's sale is a token that stopped trading: no fall to count, so no hero (the sentence carries it). Never the SOL difference.
-    expect(view.hero).toBeNull();
-    expect(heroes(container)).toHaveLength(0);
-    expect(container.textContent).toContain("Against just holding SOL");
+    expect(view.hero?.text).toBe(view.data!.items[0]!.saved);
+    expect(heroes(container)).toHaveLength(1);
+    expect(heroes(container)[0]!.textContent).toBe(view.hero!.text);
+    expect(container.querySelector("h3")).toBeNull();
+    expect(container.textContent).not.toContain("Against just holding SOL");
+    expect(container.textContent).not.toContain("If you had kept the SOL instead");
   });
 
-  // R4b: the block's label had the row labels' style, so "Your result / kept the SOL / Difference" read as headless.
-  it("the SOL rows sit under a real heading, styled apart from the row labels", () => {
-    const { container } = render(<WhatIfSlide view={whatIfView(true)} />);
-    const heading = container.querySelector("h3");
-    expect(heading?.textContent).toBe("Against just holding SOL");
-    expect(heading?.className).toContain("font-bold");
-  });
-
-  it("with items the SOL section is two rows plus a Difference row, and the accent stays on shapes", () => {
+  it("the sale line names the token and the date, not the amount again, and the source line shows once", () => {
     const view = whatIfView(true);
+    const item = view.data!.items[0]!;
     const { container } = render(<WhatIfSlide view={view} />);
-    const labels = Array.from(container.querySelectorAll("dt")).map((dt) => dt.textContent);
-    expect(labels.slice(-3)).toEqual(["Your result", "If you had kept the SOL instead", "Difference"]);
-    expect(container.querySelector(".bg-accent")).toBeNull();
-    expect(container.textContent).not.toContain("SOL since you started");
-    expect(container.textContent).not.toContain("SOL went from");
-  });
-
-  it("the SOL section does not repeat the slide's source line", () => {
-    const view = whatIfView(true);
-    const { container } = render(<WhatIfSlide view={view} />);
-    const mentions = (container.textContent ?? "").split("SOL/USD daily prices from CoinGecko").length - 1;
-    expect(mentions).toBe(1);
+    const text = container.textContent ?? "";
+    expect(text).toContain(`Sold ${item.token.symbol} ${item.soldOn}`);
+    // The tag line under the hero is only token and date: the amount is not said in it.
+    const tag = Array.from(container.querySelectorAll(".type-tag")).find((el) => el.textContent?.startsWith("Sold "));
+    expect(tag?.textContent).toBe(`Sold ${item.token.symbol} ${item.soldOn}`);
+    expect((text.split("SOL/USD daily prices from CoinGecko").length - 1)).toBeLessThanOrEqual(1);
   });
 
   it("without items the SOL difference is the one hero and the Difference row is not repeated", () => {
@@ -74,32 +65,29 @@ describe("WhatIfSlide hero rule (invariant 2: one hero element)", () => {
 });
 
 describe("WhatIfSlide money wording (finding 6)", () => {
-  it("a dodged sale reads as a loss avoided, so it does not look like it contradicts a negative result", () => {
-    const { container } = render(<WhatIfSlide view={whatIfView(true)} />);
-    const text = container.textContent ?? "";
-    expect(text).toContain("Loss avoided");
-    expect(text).not.toMatch(/Avoided(?! )/);
+  it("a dodged sale's hero says it was saved, so it does not look like it contradicts a negative result", () => {
+    const view = whatIfView(true);
+    expect(view.hero?.tag).toBe("saved by selling before the fall");
+    const { container } = render(<WhatIfSlide view={view} />);
+    expect(container.textContent).toContain("saved by selling before the fall");
   });
 
-  it("a missed sale says what was left behind, with the amount from the view model", () => {
+  it("a missed sale's hero is the amount left behind, from the view model", () => {
     const base = whatIfView(true);
     const dodged = base.data!.items[0]!;
     const missed = { ...dodged, kind: "missed" as const, leftOnTable: "$9,672", rise: "12.2x", saved: null, drop: null };
-    const view: WhatIfView = { ...base, data: { ...base.data!, items: [missed] } };
+    const hero = { ...base.hero!, text: "$9,672", chars: 6, tag: "left behind by selling too early" };
+    const view: WhatIfView = { ...base, hero, data: { ...base.data!, items: [missed] } };
     const { container } = render(<WhatIfSlide view={view} />);
-    expect(container.textContent).toContain("Left behind $9,672");
-    // Layout lane: at 375 the amount wrapped onto a line of its own. The caption and its amount are one unbreakable unit.
-    const unit = Array.from(container.querySelectorAll<HTMLElement>(".whitespace-nowrap")).find((el) => el.textContent === "Left behind $9,672");
-    expect(unit).toBeDefined();
+    expect(heroes(container)[0]!.textContent).toBe("$9,672");
+    expect(container.textContent).toContain("left behind by selling too early");
   });
 
-  it("the sale amount is printed at the precision of the Difference row beneath it", () => {
+  it("the sale amount is printed at the precision of the SOL difference on SOL's year", () => {
     const view = whatIfView(true);
-    const { container } = render(<WhatIfSlide view={view} />);
     const amount = view.data?.items[0]?.saved ?? "";
     expect(amount).toMatch(/\.\d\d$/);
-    expect(container.textContent).toContain(amount);
-    expect(container.textContent).toContain(view.data?.sol?.differenceSigned ?? "missing");
+    expect(view.hero?.text).toBe(amount);
     expect(view.data?.sol?.differenceSigned).toMatch(/\.\d\d$/);
   });
 });

@@ -57,21 +57,21 @@ function rows(c: HTMLElement): HTMLElement[] {
 }
 
 describe("setup and beat", () => {
-  it("shows the setup line as the Anton display word", () => {
+  it("shows the setup line as one small title, never as a big display word", () => {
     const c = mount(graveyard);
-    const word = c.querySelector(".type-display-word");
-    expect(word?.textContent).toBe(graveyard.setup);
-    // R2-15: the heading is the small title that stays; the big word is its decorative setup copy.
-    expect(word?.getAttribute("aria-hidden")).toBe("true");
-    expect(c.querySelector("h2")?.textContent).toBe(graveyard.setup);
+    expect(c.querySelector(".type-display-word")).toBeNull();
+    const title = c.querySelector<HTMLElement>("h2[data-part='title']");
+    expect(title?.textContent).toBe(graveyard.setup);
+    expect(title?.className).toContain("type-tag");
   });
 
-  it("the display word exits when the beat starts, before the hero lands (exit before enter)", () => {
+  it("the title keeps one size and stays visible from setup to the beat, and the hero lands after it", () => {
     const c = mount(graveyard);
-    const word = c.querySelector<HTMLElement>(".type-display-word")!;
-    expect(word.style.opacity).toBe("1");
+    const title = c.querySelector<HTMLElement>("h2[data-part='title']")!;
+    expect(title.style.opacity).toBe("");
     advance(PHASE_START_MS.beat + 50);
-    expect(word.style.opacity).toBe("0");
+    expect(title.className).toContain("type-tag");
+    expect(title.style.opacity).toBe("");
     expect(c.querySelector<HTMLElement>(".type-hero")!.style.opacity).toBe("0");
   });
 
@@ -190,17 +190,7 @@ describe("critic round 2 (R2-15)", () => {
     const title = c.querySelector<HTMLElement>("[data-part='title']");
     expect(title?.tagName).toBe("H2");
     expect(title?.textContent).toBe(graveyard.setup);
-    expect(title?.style.opacity).toBe("1");
     expect(title!.compareDocumentPosition(c.querySelector(".type-hero")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
-  it("the title fades in as the big word leaves, and is hidden while the big word shows", () => {
-    const c = mount(graveyard);
-    const title = c.querySelector<HTMLElement>("[data-part='title']")!;
-    expect(title.style.opacity).toBe("0");
-    advance(PHASE_START_MS.beat + 50);
-    expect(title.style.opacity).toBe("1");
-    expect(c.querySelector<HTMLElement>(".type-display-word")!.style.opacity).toBe("0");
   });
 
   it("four dead tokens: four stones in a 2x2, no list row", () => {
@@ -258,7 +248,6 @@ describe("settle and reduced motion", () => {
       expect(el.style.opacity).toBe("1");
       expect(el.style.transition.startsWith("none")).toBe(true);
     });
-    expect(c.querySelector<HTMLElement>(".type-display-word")!.style.opacity).toBe("0");
   });
 
   it("only transform and opacity animate", () => {

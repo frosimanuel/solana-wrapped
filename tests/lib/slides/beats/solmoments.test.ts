@@ -14,14 +14,12 @@ const YEAR = {
 };
 
 describe("buildSolMoments", () => {
-  it("lists the high, the low and the worst day, and whether you traded that day", () => {
+  it("lists only the worst day (SolYear owns high and low), and whether you traded that day", () => {
     const extras = withWaveC(FKEY, { solYear: YEAR, rhythm: { activeDays: consecutiveDays("2026-10-02", 2, 3), monthly: [{ month: "2026-10", swaps: 6 }] } });
     const beat = buildSolMoments(extras);
     expect(beat?.setup).toBe("SOL had some days.");
-    expect(beat?.moments.map((m) => m.kind)).toEqual(["high", "low", "worst"]);
-    expect(beat?.moments[0]).toMatchObject({ kind: "high", line: "SOL's high: $150 on October 2. You traded that day.", traded: true });
-    expect(beat?.moments[1]).toMatchObject({ kind: "low", line: "SOL's low: $60 on October 10. You did not trade that day.", traded: false });
-    expect(beat?.moments[2]).toMatchObject({ kind: "worst", line: "SOL's worst day: October 3, down 12%. You traded that day.", traded: true });
+    expect(beat?.moments.map((m) => m.kind)).toEqual(["worst"]);
+    expect(beat?.moments[0]).toMatchObject({ kind: "worst", line: "SOL's worst day: October 3. You traded that day.", traded: true });
     expect(beat?.hero).toBe("-12%");
   });
 
@@ -31,16 +29,14 @@ describe("buildSolMoments", () => {
     delete extras.rhythm;
     const beat = buildSolMoments(extras);
     expect(beat?.moments.every((m) => m.traded === null)).toBe(true);
-    expect(beat?.moments[0]?.line).toBe("SOL's high: $150 on October 2.");
+    expect(beat?.moments[0]?.line).toBe("SOL's worst day: October 3.");
   });
 
   it("says nothing about trading on a day before the wallet's first trade (R4a: a newcomer got 'You did not trade that day' three times)", () => {
     const extras = withWaveC(FKEY, { solYear: YEAR, rhythm: { activeDays: consecutiveDays("2026-10-08", 2, 3), monthly: [] } });
     const beat = buildSolMoments(extras);
-    // High Oct 2 and worst day Oct 3 come before the first trade (Oct 8): no clause. Low Oct 10 is after it.
-    expect(beat?.moments[0]).toMatchObject({ line: "SOL's high: $150 on October 2.", traded: null });
-    expect(beat?.moments[1]).toMatchObject({ line: "SOL's low: $60 on October 10. You did not trade that day.", traded: false });
-    expect(beat?.moments[2]).toMatchObject({ line: "SOL's worst day: October 3, down 12%.", traded: null });
+    // The worst day Oct 3 comes before the first trade (Oct 8): no clause.
+    expect(beat?.moments[0]).toMatchObject({ line: "SOL's worst day: October 3.", traded: null });
   });
 
   it("does not claim 'you did not trade' for a day before the data window", () => {
@@ -53,11 +49,9 @@ describe("buildSolMoments", () => {
     expect(beat?.moments[0]?.traded).toBeNull();
   });
 
-  it("drops the worst-day row when SOL never fell in a day", () => {
+  it("skips when SOL never fell in a day: only the high and low would be left, and SolYear shows them", () => {
     const extras = withWaveC(FKEY, { solYear: { ...YEAR, worstDay: { date: "2026-10-03", pct: 0 } } });
-    const beat = buildSolMoments(extras);
-    expect(beat?.moments.map((m) => m.kind)).toEqual(["high", "low"]);
-    expect(beat?.hero).toBe(`$150`);
+    expect(buildSolMoments(extras)).toBeNull();
   });
 
   it("skips when the high and low are the same price, or there is no solYear", () => {

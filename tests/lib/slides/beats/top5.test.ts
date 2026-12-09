@@ -75,3 +75,18 @@ describe("buildTop5", () => {
     expect((buildTop5(extras)?.hero ?? "").length).toBeLessThanOrEqual(12);
   });
 });
+
+describe("buildTop5 ties", () => {
+  it("a tie on the trade count goes to the token that moved more dollars, then to the report's order", () => {
+    const extras = withWaveC(FKEY, {
+      topTokens: [
+        { token: ART, swaps: 5, volumeUsd: 100 },
+        { token: UBER, swaps: 5, volumeUsd: 900 },
+        { token: AI, swaps: 5 },
+        { token: MIHAO, swaps: 9 },
+        { token: PLTR, swaps: 1 },
+      ],
+    });
+    expect(buildTop5(extras)?.rows.map((r) => r.label)).toEqual(["MIHAO", "ÜBERCAT", "ART", "AI", "PLTR"]);
+  });
+});

@@ -16,13 +16,15 @@ function shown(view = solMomentsView()): HTMLElement {
 }
 
 describe("SolMomentsSlide v3", () => {
-  it("shows the worst day, high and low exactly as the view has them, with dates marked UTC", () => {
+  it("shows only the worst day (high and low live on SOL's year), with the date marked UTC and no repeat of the hero percent", () => {
     const view = solMomentsView();
     const c = shown(view);
     expect(c.querySelector(".type-hero")!.textContent).toBe(view.hero!.text);
-    for (const text of [view.data!.worstDay.dateLabel, view.data!.worstDay.pct, view.data!.high.usd, view.data!.low.usd]) {
-      expect(c.textContent).toContain(text);
-    }
+    expect(c.textContent).toContain(view.data!.worstDay.dateLabel);
+    expect(c.textContent).not.toContain("Low");
+    expect(c.textContent).not.toMatch(/High/);
+    expect(c.querySelectorAll(".type-hero")).toHaveLength(1);
+    expect(c.querySelector("ol")).toBeNull();
     expect(c.textContent).toContain("Apr 7, 2026 (UTC)");
     expect(c.textContent).toContain(view.data!.honestyLine);
   });

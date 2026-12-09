@@ -53,8 +53,6 @@ export const SOLMOMENTS_SAMPLE: SolMomentsSlide = {
   ...base("solmoments", "SOL's big days", "SOL had some days.", fixed("-17%", "SOL's worst day, not your chart"), "CoinGecko market chart, Jan 1 to Dec 1"),
   data: {
     worstDay: { dateLabel: "Apr 7, 2026", pct: "-17%", traded: true },
-    high: { dateLabel: "Jan 15, 2026", usd: "$147", traded: false },
-    low: { dateLabel: "Jun 7, 2026", usd: "$62", traded: null },
     honestyLine: "This is SOL's price, not your chart.",
   },
 };

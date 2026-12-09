@@ -1287,6 +1287,25 @@ critique". Round 1's critic (fresh agent, 28K7 / HmGu / DNfu at 375x667 and 1280
    flood); the What-if doors are frosted; a hidden clip band leaves no gap; "Tap to continue" unless a mouse and ≥ 768 px.
 **Why.** Round 2 findings R2-01 to R2-12, R2-14, R2-15, R2-17, R2-18.
 
+## D-081 · 2026-12-09 · Critic loop round 3 fixes: What-if hero is the saved/missed $, a real landing, a framed desktop (eighth lead, AWS)
+**Decision.**
+1. What-if: when a sale exists, the saved or missed dollars are the hero ("saved by selling before the fall" / "left
+   behind by selling too early"); the vs-SOL rows no longer render there. SOL's year carries the comparison with its
+   window named: "Against just holding SOL, over the days you held each token". SolYear drops the "SOL fell N%" line
+   that restated its hero.
+2. No line restates its hero: the Trades loss sentence drops the $; Top five drops the token chip; the intro hook names
+   no token (the token appears once, in the hero). SOL moments shows the worst day only, and only when it is negative
+   and high and low differ (SolYear already shows both).
+3. Landing: no "No wallet found" headline. "Connect wallet" (opens Phantom when no wallet is detected; "Works with
+   Phantom") sits beside "Show my year" so both are above the fold at 375x667; one primary button. One persona still
+   (`got-away.webp`, existing art) beside the subline; sample chips carry the persona title from each baked report.
+4. Desktop ≥ 1024 px: the phone column is framed (radius, border, soft shadow), Previous/Next beside it, type 1.15x when
+   the window is ≥ 760 px tall. Phone layout unchanged (all rules inside the media query).
+5. Minors: top-five ties by trade count then $, copy says "trades"; zero receipt rows hidden; one graveyard kicker
+   size; rhythm dots tinted by trade count, unlit dot 28% ink; card figure is the share images' lavender in the deck
+   too; Share full width; share-page privacy line is small print.
+**Why.** Round 3 findings R3-02 to R3-12 (R3-01 shipped in a3a0829). cube: "multiple rounds to make it look amazing".
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

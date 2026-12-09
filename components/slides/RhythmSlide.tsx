@@ -17,6 +17,8 @@ interface DaySwaps {
 interface Cell {
   readonly date: string;
   readonly lit: boolean;
+  /** Trades that day (0 for a quiet day). */
+  readonly swaps: number;
   /** Monday-first weekday, 0..6: pads the first column so a column is a real week. */
   readonly weekday: number;
 }
@@ -31,14 +33,23 @@ export function calendarCells(days: readonly DaySwaps[], windowStart?: string, w
   const sorted = days.map((d) => d.date).sort();
   const first = windowStart ?? sorted[0] ?? "";
   const last = windowEnd ?? sorted[sorted.length - 1] ?? "";
-  const active = new Set(sorted);
+  const active = new Map(days.map((d) => [d.date, d.swaps] as const));
   const cells: Cell[] = [];
   for (let ms = Date.parse(first); ms <= Date.parse(last); ms += DAY_MS) {
     const date = isoOf(ms);
     const weekday = (new Date(ms).getUTCDay() + 6) % 7;
-    cells.push({ date, lit: active.has(date), weekday });
+    cells.push({ date, lit: active.has(date), swaps: active.get(date) ?? 0, weekday });
   }
   return cells;
+}
+
+/** How strong a lit dot is, 1 to 3, by that day's trades against the busiest day (R3: the dots read faint and all alike). Pure. */
+export function dotLevel(swaps: number, maxSwaps: number): 1 | 2 | 3 {
+  if (maxSwaps <= 0) return 1;
+  const share = swaps / maxSwaps;
+  if (share > 2 / 3) return 3;
+  if (share > 1 / 3) return 2;
+  return 1;
 }
 
 /** Windows shorter than this many days draw one row of day cells with short dates, no calendar weeks (R2-12). */
@@ -112,6 +123,7 @@ export function RhythmSlide({ view }: { readonly view: View }): React.JSX.Elemen
   const layout = rhythmLayout(cells.length, weekPad);
   const isStrip = layout.flow === "strip";
   const pad = isStrip ? 0 : weekPad;
+  const maxSwaps = cells.reduce((best, c) => Math.max(best, c.swaps), 0);
   const gridStyle = {
     "--rhythm-cols": layout.cols,
     "--rhythm-gap": `${layout.gapPx}px`,
@@ -138,6 +150,7 @@ export function RhythmSlide({ view }: { readonly view: View }): React.JSX.Elemen
                 key={c.date}
                 data-day={c.date}
                 data-lit={c.lit && revealed ? "true" : "false"}
+                data-level={c.lit ? dotLevel(c.swaps, maxSwaps) : undefined}
                 className="rhythm-dot"
                 style={{ transition: settled ? "none" : "background 300ms ease-out" }}
               />

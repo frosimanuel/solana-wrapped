@@ -8,7 +8,7 @@ import type { Provenance, Report } from "@/lib/report/types";
 import { reconcileReport, SOL_YEAR_START } from "@/lib/report/consistency";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
 import { heldMintsOf, pickArchetype, type Archetype } from "@/lib/slides/archetype";
-import { CARD_PRIVACY_NOTE, CUT_COPY, FEES_NOT_COUNTED, HERO_TAGS, NO_SWAP_COPY, topTokenLabelFor, INTRO_CUT, INTRO_HOOKS, RECEIPT_FAILED_LABEL, INTRO_TEASERS, LOSS_AMOUNT_LABEL, perpsLine, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfMissedSource, whatIfWindowTruncated } from "@/lib/slides/copy";
+import { CARD_PRIVACY_NOTE, CUT_COPY, FEES_NOT_COUNTED, HERO_TAGS, NO_SWAP_COPY, topTokenLabelFor, INTRO_CUT, INTRO_HOOKS, RECEIPT_FAILED_LABEL, INTRO_TEASERS, LOSS_AMOUNT_LABEL, perpsLine, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, SOL_COMPARISON_LABEL, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfMissedSource, whatIfWindowTruncated } from "@/lib/slides/copy";
 import { countedScreens, DECK_FLOOR, pickShape, planDeck, quizKindFor, type DeckFacts, type DeckShape } from "@/lib/slides/deck-shape";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import { buildBusiest } from "@/lib/slides/beats/busiest";
@@ -195,7 +195,7 @@ export type TotalsSlide = Common<"totals"> & {
     readonly extraLines: readonly string[];
     /** Receipt fees row: `$0.35`, or "not counted" when unknown. Never `$0`. */
     readonly feesText: string;
-    /** Receipt failed-transactions row; null when unknown. */
+    /** Receipt failed-transactions row; null when unknown or zero. */
     readonly failedText: string | null;
     /**
      * A year with no swaps: the receipt lists what we did read (transactions, fees, failed) and totals "Swaps 0", instead
@@ -327,6 +327,7 @@ export type WhatIfSlide = Common<"what-if"> & {
     readonly hero: string;
     readonly kind: "missed" | "dodged" | null;
     readonly items: readonly WhatIfItem[];
+    /** The held-SOL numbers. The slide draws them only when there is no sale (`items` empty); otherwise SOL's year does. */
     readonly sol: SolCard | null;
   } | null;
 };
@@ -515,8 +516,6 @@ export type WhenSlide = Common<"when"> & { readonly data: WhenData | null };
 
 export interface SolMomentsData {
   readonly worstDay: { readonly dateLabel: string; readonly pct: string; readonly traded: boolean | null };
-  readonly high: { readonly dateLabel: string; readonly usd: string; readonly traded: boolean | null };
-  readonly low: { readonly dateLabel: string; readonly usd: string; readonly traded: boolean | null };
   readonly honestyLine: string;
 }
 export type SolMomentsSlide = Common<"solmoments"> & { readonly data: SolMomentsData | null };
@@ -856,7 +855,7 @@ function solCard(s: NonNullable<SlideExtras["solStory"]>, realizedUsd?: number):
     ifSol: solSigned(figures.held, figures.display),
     difference: `${gapText} ${directionWords} holding SOL`,
     differenceSigned: diff === 0 ? solMoney(0, figures.display) : solSigned(diff, figures.display),
-    sectionLabel: "Against just holding SOL",
+    sectionLabel: SOL_COMPARISON_LABEL,
     priceLine: `SOL went from ${formatMoney(s.solFromUsd)} to ${formatMoney(s.solToUsd)} (${changeText}) since you started.`,
     differenceAmount: gapText,
     differenceCaption: `${directionWords} holding SOL`,
@@ -1346,7 +1345,8 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   }
   const feesKnown = extras?.fees !== undefined && extras.fees.usd > 0;
   const feesText = feesKnown && extras?.fees ? formatMoney(extras.fees.usd) : FEES_NOT_COUNTED;
-  const failedText = extras?.fees ? formatCount(extras.fees.failedCount) : null;
+  // A zero is no row: "Failed, fee paid 0" says nothing (R3).
+  const failedText = extras?.fees && extras.fees.failedCount > 0 ? formatCount(extras.fees.failedCount) : null;
   const totalsCommon = common("totals", pricedEntries, totals !== undefined && (!isZeroActivity || isNoSwapButActive));
   let noSwapTotals: TotalsSlide["data"] = null;
   if (isNoSwapButActive && activityCount !== null) {
@@ -1543,23 +1543,31 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   const itemKind: "missed" | "dodged" | null = items[0]?.kind ?? null;
   const comparable = comparableSolStory(extras);
   const sol = comparable ? solCard(comparable, totals?.realizedPnlUsd) : null;
+  // R3-02: with a sale to look at, the saved or missed dollars are the slide and the held-SOL comparison lives on SOL's year
+  // (its window is the days you held each token, not the calendar year). Without a sale the comparison is the whole slide.
+  const whatIfSol = items.length === 0 ? sol : null;
   const first = items[0];
   let whatIfHeroText = "";
   if (first && itemKind) whatIfHeroText = whatIfHero(first, itemKind);
   else if (sol) whatIfHeroText = sol.hero;
   let whatIfSource: string | undefined;
-  const pricesSentence = sol ? WHAT_IF_PRICES_WITH_SOL : WHAT_IF_PRICES;
+  const pricesSentence = whatIfSol ? WHAT_IF_PRICES_WITH_SOL : WHAT_IF_PRICES;
   if (itemKind === "missed") whatIfSource = `${whatIfMissedSource(first?.peakOn ?? null)} ${pricesSentence}`;
   else if (itemKind === "dodged") whatIfSource = `${WHAT_IF_SOURCE.dodged} ${pricesSentence}`;
   else whatIfSource = `${SOL_PROVENANCE_LINE}. Your result is what you sold plus what you still hold.`;
-  const solEntries: readonly DrawerEntry[] = sol
+  const solEntries: readonly DrawerEntry[] = whatIfSol
     ? [{ source: "coingecko", endpoint: "coins/solana/market_chart/range", method: SOL_PROVENANCE_LINE, window: entryWindow }, ...baseEntries]
     : baseEntries;
-  const whatIfEntries = [...entriesFrom(cfSection?.provenance), ...(sol ? solEntries : [])];
+  const whatIfEntries = [...entriesFrom(cfSection?.provenance), ...(whatIfSol ? solEntries : [])];
   const hasWhatIf = items.length > 0 || sol !== null;
   const firstCf = picked.list[0];
   let whatIfHeroValue: Hero | null = null;
-  if (firstCf !== undefined && itemKind === "missed" && firstCf.multiple !== undefined) {
+  // R3-02: the dollars are the hero when the report has them; the multiple or the fall stays in the sentence under it.
+  if (first !== undefined && itemKind === "missed" && first.leftOnTable !== null) {
+    whatIfHeroValue = makeHero(first.leftOnTable, null, { kind: "fixed" }, HERO_TAGS.whatIfMissedUsd);
+  } else if (first !== undefined && itemKind === "dodged" && first.saved !== null) {
+    whatIfHeroValue = makeHero(first.saved, null, { kind: "fixed" }, HERO_TAGS.whatIfDodgedUsd);
+  } else if (firstCf !== undefined && itemKind === "missed" && firstCf.multiple !== undefined) {
     whatIfHeroValue = makeHero(formatMultiple(firstCf.multiple), firstCf.multiple, { kind: "multiple" }, HERO_TAGS.whatIfMissed);
   } else if (firstCf !== undefined && itemKind === "dodged" && firstCf.dropPct !== undefined) {
     // A sale whose token simply stopped trading has no fall to count: no hero, the sentence carries it.
@@ -1794,17 +1802,13 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
 
   const solMomentsBeat = hasWallet ? buildSolMoments(extras) : null;
   if (solMomentsBeat !== null && solYearExtras !== undefined) {
-    const tradedOf = (kind: "high" | "low" | "worst"): boolean | null => solMomentsBeat.moments.find((m) => m.kind === kind)?.traded ?? null;
-    const hasWorst = solMomentsBeat.moments.some((m) => m.kind === "worst");
-    const heroTag = hasWorst ? HERO_TAGS.solmomentsWorst : HERO_TAGS.solmomentsHigh;
+    const worstTraded = solMomentsBeat.moments.find((m) => m.kind === "worst")?.traded ?? null;
     wave.push({
       ...common("solmoments", solEntryList, true),
       setup: solMomentsBeat.setup,
-      hero: fixedHero(solMomentsBeat.hero, heroTag),
+      hero: fixedHero(solMomentsBeat.hero, HERO_TAGS.solmomentsWorst),
       data: {
-        worstDay: { dateLabel: longDay(solYearExtras.worstDay.date), pct: `${Math.round(solYearExtras.worstDay.pct)}%`, traded: tradedOf("worst") },
-        high: { dateLabel: longDay(solYearExtras.high.date), usd: formatMoney(solYearExtras.high.usd), traded: tradedOf("high") },
-        low: { dateLabel: longDay(solYearExtras.low.date), usd: formatMoney(solYearExtras.low.usd), traded: tradedOf("low") },
+        worstDay: { dateLabel: longDay(solYearExtras.worstDay.date), pct: `${Math.round(solYearExtras.worstDay.pct)}%`, traded: worstTraded },
         honestyLine: SOL_NOT_YOURS,
       },
     });
@@ -2008,7 +2012,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     introHero = makeHero(hookToken.symbol.toUpperCase(), null, { kind: "fixed" }, hookTag);
     introHook = { before: hookCopy.before, after: hookCopy.after, cta: hookCopy.cta };
     introToken = hookToken;
-    introTeaser = `${hookCopy.before}${hookToken.symbol}${hookCopy.after}. ${hookCopy.cta}`;
+    introTeaser = `${hookCopy.before}${hookCopy.after} ${hookCopy.cta}`;
   } else if (hasIntroData) {
     // The setup line above already says the period and the address, so the hero tag does not repeat them.
     introHero = makeHero(`${PERIOD_YEAR}`, null, { kind: "fixed" }, HERO_TAGS.introYear);
@@ -2101,7 +2105,8 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   built.set(card.key, card);
 
   // One owner per fact (D-058): when What if shows the held-SOL rows, SOL's year keeps SOL's own story only.
-  const whatIfShowsSol = plan.keys.includes("what-if") && whatIf.data !== null && whatIf.data.sol !== null;
+  // R3-02: with a sale to look at the slide leaves the rows out (the dollars are its hero), so SOL's year carries them.
+  const whatIfShowsSol = plan.keys.includes("what-if") && whatIf.data !== null && whatIf.data.sol !== null && whatIf.data.items.length === 0;
   const slides: SlideView[] = [];
   for (const key of plan.keys) {
     const view = built.get(key);

@@ -141,7 +141,8 @@ export function CardFace({ data, model = null }: CardFaceProps): React.JSX.Eleme
   const { title, rows, heroIndex, hero, personaId, handle, period } = cardFaceContent(data, model);
   return (
     <section aria-label="Your card" className="h-full w-full">
-      <div className="card-v4" data-persona={personaId ?? undefined}>
+      {/* The share images draw the card on the night field and its accent; the face scopes the same field, so the figure is one colour on screen and in the PNG. */}
+      <div className="card-v4" data-field="night" data-persona={personaId ?? undefined}>
         <p className="type-tag card-v4-kicker">Solana Wrapped</p>
         {personaId === null ? null : (
           <div aria-hidden="true" className="card-v4-art" data-testid="card-persona-art">

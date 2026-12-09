@@ -1,6 +1,6 @@
 "use client";
 
-import { Comet, TiltSlab } from "@/components/kit";
+import { Comet } from "@/components/kit";
 import { EmptyState } from "@/components/slides/states";
 import { TapHint } from "@/components/slides/TapHint";
 import { WrappedHero } from "@/components/slides/WrappedHero";
@@ -39,11 +39,11 @@ function lands(shown: boolean, instant: boolean, delayMs = 0): React.CSSProperti
 
 function Hook({ data, shown, instant }: { readonly data: IntroData; readonly shown: boolean; readonly instant: boolean }): React.JSX.Element {
   const { token, hook } = data;
+  // The hero already names the token, so the sentence under it does not (R3-05: it said the name three times).
   if (token !== null && hook !== null) {
     return (
       <p className="type-sentence font-semibold" style={lands(shown, instant, 300)}>
         {hook.before}
-        <TiltSlab seed={seedOf(token.symbol)}>{token.symbol}</TiltSlab>
         {hook.after}
       </p>
     );

@@ -56,7 +56,7 @@ describe("R2-03: the cover's missed sale is never 'toughest'", () => {
     const vm = toSlideViewModel(baked("5FZf"));
     const intro = slide(vm, "intro");
     expect(intro?.hero?.tag).toBe("the one you let go too early");
-    expect(intro?.data?.teaser).toBe("One token in this stretch ran after you sold: MIHAO. We'll get to what it cost.");
+    expect(intro?.data?.teaser).toBe("That one ran after you sold it. We'll get to what it cost.");
     expect(slide(vm, "trades")?.data?.win?.token.symbol).toBe("MIHAO");
     expect(slide(vm, "what-if")?.data?.hero).toMatch(/^Even your best trade: you sold \$864 of MIHAO/);
   });

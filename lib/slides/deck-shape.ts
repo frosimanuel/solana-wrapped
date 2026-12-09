@@ -161,7 +161,8 @@ export function availableFrom(extras: ReportExtras | undefined, input: Availabil
   if (extras.fees !== undefined) out.add("fees");
   if (extras.solYear !== undefined) {
     out.add("solyear");
-    out.add("solmoments");
+    // SolYear shows the high and low; this screen is only the worst day, so it needs a day SOL fell.
+    if (extras.solYear.worstDay.pct < 0 && extras.solYear.high.usd !== extras.solYear.low.usd) out.add("solmoments");
   }
   if (extras.holds?.longest !== undefined) out.add("longhold");
   const diedFast = extras.graveyardDetails.some((d) => Math.round(d.livedDays) === 0);

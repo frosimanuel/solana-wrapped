@@ -60,8 +60,8 @@ function riseStyle(shown: boolean, settled: boolean, delayMs: number): React.CSS
 }
 
 /**
- * Screen 4, "The graveyard" (direction section 8), on the night field. Setup: the Anton display word, which exits before the beat so it never overlaps the hero. Beat: dot-grid
- * soil rises at the bottom edge; the small title stays above the hero from then on. Reveal: the hero ("N of M"), then the
+ * Screen 4, "The graveyard" (direction section 8), on the night field. Setup: the small title, one size in every state. Beat: dot-grid
+ * soil rises at the bottom edge; Reveal: the hero ("N of M"), then the
  * dead tokens rise as tombstones 120 ms apart (up to four, four as a 2x2; past four the top three) and the rest become a ruled list (a row that died on day one says so, like its stone would); "+N more" points to Method. One dead token: one centered tombstone at 1.4x.
  * Every value comes from the view model. The container stays transparent so the backdrop shows through.
  */
@@ -83,17 +83,6 @@ export function GraveyardSlide({ view }: { readonly view: View }): React.JSX.Ele
   let stoneStyle: React.CSSProperties = { padding: "1.5rem 0.5rem 1rem" };
   if (isThin) stoneStyle = { marginInline: "auto" };
   if (isGrid) stoneStyle = { padding: "1rem 0.5rem 0.75rem", minHeight: GRID_STONE_MIN_PX };
-  const wordGone = settled || phase !== "setup";
-  // The title stays as a small heading once the big word has gone (R2-15: the settled frame had no title at all).
-  const titleStyle: React.CSSProperties = {
-    opacity: wordGone ? 1 : 0,
-    transition: noTransition ?? "opacity 280ms ease-out 120ms",
-  };
-  const wordStyle: React.CSSProperties = {
-    opacity: wordGone ? 0 : 1,
-    transform: wordGone ? "translateY(-1rem)" : "translateY(0)",
-    transition: noTransition ?? "transform 280ms ease-out, opacity 280ms ease-out",
-  };
   const soilStyle: React.CSSProperties = {
     opacity: soilShown ? 1 : 0,
     transform: soilShown ? "translateY(0)" : "translateY(100%)",
@@ -109,12 +98,10 @@ export function GraveyardSlide({ view }: { readonly view: View }): React.JSX.Ele
       </div>
 
       <div className="relative flex flex-col gap-2">
-        <h2 data-part="title" className="type-tag" style={titleStyle}>
+        {/* One size in every state (R3: the kicker used to jump from the big word to the small tag). */}
+        <h2 data-part="title" className="type-tag">
           {view.setup}
         </h2>
-        <p aria-hidden="true" className="type-display-word absolute inset-x-0 top-0" style={wordStyle}>
-          {view.setup}
-        </p>
         {view.hero === null ? null : <WrappedHero hero={view.hero} />}
       </div>
 

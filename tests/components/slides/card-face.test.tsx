@@ -15,6 +15,13 @@ const data: CardData = view.data;
 // Rewritten for direction section 8 (screen 7): the face is the trading card built from the view model, not the share
 // image model (the old "CardFace equals the card model" block pinned bg-bg, border-line and text-label classes).
 describe("CardFace is the trading card of the view model", () => {
+  // R3 minor: the figure was peach in the deck and lavender on the share images; the face now sets the night accent the images use.
+  it("scopes the night field, whose accent the share images draw", () => {
+    const { container } = render(<CardFace data={data} />);
+    const face = container.querySelector<HTMLElement>(".card-v4");
+    expect(face?.getAttribute("data-field")).toBe("night");
+  });
+
   it("titles the card with the archetype in the title slot and shows the short address and period", () => {
     const { container } = render(<CardFace data={data} />);
     expect(container.querySelector(".kit-card-title")?.textContent).toBe(data.archetype.title);

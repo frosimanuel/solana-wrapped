@@ -22,7 +22,7 @@ describe("Intro fits 375x812 (lane F1)", () => {
     expect(view.data?.hook?.cta).toBe(INTRO_CTA);
     const { container } = render(<IntroSlide view={view} />);
     const paragraphs = Array.from(container.querySelectorAll("p"));
-    const hook = paragraphs.find((p) => p.textContent === `${view.data?.hook?.before}${view.data?.token?.symbol}${view.data?.hook?.after}`);
+    const hook = paragraphs.find((p) => p.textContent === `${view.data?.hook?.before}${view.data?.hook?.after}`);
     expect(hook?.className).toContain("type-sentence");
     const cta = paragraphs.find((p) => p.textContent === INTRO_CTA);
     expect(cta?.className).toContain("type-body");

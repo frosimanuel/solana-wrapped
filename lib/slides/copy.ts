@@ -26,12 +26,12 @@ const INTRO_CTA_WIN = "We'll get to how well it paid.";
 const INTRO_CTA_DODGED = "We'll get to what it saved.";
 
 /**
- * D-058: the Intro hook tells without a number; What if owns the multiple. The lead sale's ticker sits between `before` and
- * `after`. R2-03: never "toughest" or "stings" (the trades screen owns "toughest", and the sale can be the best trade too:
+ * D-058: the Intro hook tells without a number; What if owns the multiple. The hero names the token (R3-05: one mention in the
+ * intro), so `before` and `after` never repeat it. R2-03: never "toughest" or "stings" (the trades screen owns "toughest", and the sale can be the best trade too:
  * 5FZf's MIHAO). It says only what What if shows: you sold it, and it rose afterwards. The hero tag says "the one you
  * let go too early", so the sentence uses other words (D-072: the tag never repeats the sentence).
  */
-export const INTRO_HOOK = { before: "One token this year ran after you sold: ", after: "" } as const;
+export const INTRO_HOOK = { before: "That one ran after you sold it.", after: "" } as const;
 
 /**
  * A wallet with no swaps in the window (R3: a staker, dormant wallets). Kind and specific: what we read, said plainly,
@@ -57,8 +57,8 @@ export const NO_SWAP_COPY = {
  */
 export const INTRO_HOOKS = {
   missed: { ...INTRO_HOOK, cta: INTRO_CTA },
-  win: { before: "One trade this year went right: ", after: "", cta: INTRO_CTA_WIN },
-  dodged: { before: "One sale this year came just in time: ", after: "", cta: INTRO_CTA_DODGED },
+  win: { before: "That trade went right.", after: "", cta: INTRO_CTA_WIN },
+  dodged: { before: "That sale came just in time.", after: "", cta: INTRO_CTA_DODGED },
 } as const;
 
 /**
@@ -70,9 +70,9 @@ export const INTRO_CUT = {
   headline: "Part of your 2026 on Solana",
   setup: "Part of your 2026",
   hooks: {
-    missed: { before: "One token in this stretch ran after you sold: ", after: "", cta: INTRO_CTA },
-    win: { before: "One trade in this stretch went right: ", after: "", cta: INTRO_CTA_WIN },
-    dodged: { before: "One sale in this stretch came just in time: ", after: "", cta: INTRO_CTA_DODGED },
+    missed: { before: "That one ran after you sold it.", after: "", cta: INTRO_CTA },
+    win: { before: "That trade went right.", after: "", cta: INTRO_CTA_WIN },
+    dodged: { before: "That sale came just in time.", after: "", cta: INTRO_CTA_DODGED },
   },
   teasers: {
     heavy: "A lot of trades in this stretch. Here is what they added up to.",
@@ -172,9 +172,9 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
   top5: {
     label: "Top five",
     headline: "Your top five",
-    subline: "The tokens you swapped most.",
+    subline: "The tokens you traded most.",
     drawer:
-      "Ranked by number of swaps, each counted once. Volume is shown only for tokens CoinGecko could price. When we could not see every token, this says top five we could see.",
+      "Ranked by number of trades, each counted once, with ties going to the token that moved more dollars. Volume is shown only for tokens CoinGecko could price. When we could not see every token, this says top five we could see.",
     empty: "Not enough tokens for a top list.",
     source: "Swap counts from Solana. Volume priced by CoinGecko.",
   },
@@ -234,10 +234,10 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
   },
   solmoments: {
     label: "SOL moments",
-    headline: "SOL's big moments",
-    subline: "The best and worst days SOL had.",
+    headline: "SOL's worst day",
+    subline: "The worst single day SOL had.",
     drawer:
-      "The highest price, the lowest price and the worst single day of SOL in the window. This is the market, not your trades.",
+      "The worst single day of SOL in the window, and whether you traded that day. This is the market, not your trades.",
     empty: "No SOL moments to show.",
     source: "SOL price, not your result. CoinGecko daily prices.",
   },
@@ -340,8 +340,6 @@ export function whatIfMissedSource(peakOn: string | null): string {
 }
 
 /** Price source sentence closing the what-if source line: said once, naming the SOL series only when the SOL comparison is on the slide. */
-/** Captions over the slide 5 amount. "Loss avoided" names the figure as the drop it dodged, not as a result. */
-export const WHAT_IF_CAPTION = { missed: "Left behind", dodged: "Loss avoided" } as const;
 export const WHAT_IF_PRICES = "CoinGecko daily prices.";
 export const WHAT_IF_PRICES_WITH_SOL = "Token and SOL/USD daily prices from CoinGecko.";
 
@@ -386,6 +384,8 @@ export function rankText(topPct: number): string {
 }
 
 /** D-018: provenance line shown with the "if you had held SOL" comparison. */
+/** The SOL comparison's heading: names its window in plain words, because it is not the calendar year the SOL hero covers. */
+export const SOL_COMPARISON_LABEL = "Against just holding SOL, over the days you held each token";
 export const SOL_PROVENANCE_LINE = "SOL/USD daily prices from CoinGecko";
 
 export const LOADING_LINES: readonly string[] = [
@@ -565,6 +565,9 @@ export const HERO_TAGS = {
   graveyard: "stopped trading",
   whatIfMissed: "it climbed after you sold",
   whatIfDodged: "it fell after you sold",
+  /** R3-02: the dollars are the hero. */
+  whatIfMissedUsd: "left behind by selling too early",
+  whatIfDodgedUsd: "saved by selling before the fall",
   day1: "your first trade of the year",
   busiest: "your busiest day",
   rhythm: "days you traded",
@@ -573,7 +576,6 @@ export const HERO_TAGS = {
   feesFailed: "failed attempts",
   feesPaid: "paid in network fees",
   solyear: "SOL's move, not your chart",
-  solmomentsHigh: "SOL's high, not your chart",
   solmomentsWorst: "SOL's worst day, not your chart",
   longhold: "your longest hold",
   doa: "the shortest life",

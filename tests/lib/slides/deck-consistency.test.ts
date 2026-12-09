@@ -84,7 +84,9 @@ describe("3. 'Against just holding SOL' is stated once", () => {
   for (const address of ALL) {
     it(`${address.slice(0, 4)}: SOL's year carries no comparison when What if shows it`, () => {
       const vm = toSlideViewModel(fixture(address));
-      const whatIfSol = slide(vm.slides, "what-if")?.data?.sol ?? null;
+      // What if shows the SOL rows only when it has no sale to look at (R3-03); the view keeps the card either way.
+      const whatIfData = slide(vm.slides, "what-if")?.data ?? null;
+      const whatIfSol = whatIfData !== null && whatIfData.items.length === 0 ? whatIfData.sol : null;
       const solYearComparison = slide(vm.slides, "solyear")?.data?.comparison ?? null;
       expect(whatIfSol !== null && solYearComparison !== null).toBe(false);
     });

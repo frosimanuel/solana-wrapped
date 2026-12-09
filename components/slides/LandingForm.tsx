@@ -9,7 +9,14 @@ import { ConnectButton } from "@/components/wallet/ConnectButton";
 import { routeForAddress } from "@/components/wallet/address-display";
 import { describeAddressError, parseWalletAddress } from "@/lib/solana/address";
 
-export function LandingForm({ demoWallets }: { readonly demoWallets: readonly string[] }): React.JSX.Element {
+export function LandingForm({
+  demoWallets,
+  demoLabels,
+}: {
+  readonly demoWallets: readonly string[];
+  /** Persona title per sample address (server side). Optional: no entry, no label. */
+  readonly demoLabels?: Readonly<Record<string, string>>;
+}): React.JSX.Element {
   const router = useRouter();
   const inputId = useId();
   const errorId = useId();
@@ -63,12 +70,13 @@ export function LandingForm({ demoWallets }: { readonly demoWallets: readonly st
             ) : null}
           </div>
         </div>
-        <Button type="submit" className="self-start">
-          Show my year
-        </Button>
+        {/* The connect control sits in the submit row so it stays above the fold at 375x667. Its buttons are type="button". */}
+        <div data-slot="landing-actions" className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Button type="submit">Show my year</Button>
+          <ConnectButton />
+        </div>
       </form>
-      <DemoChips wallets={demoWallets} />
-      <ConnectButton />
+      <DemoChips wallets={demoWallets} labels={demoLabels} />
     </div>
   );
 }
