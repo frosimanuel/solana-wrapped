@@ -741,6 +741,16 @@ function dropsRepeatedSale(line: SelectedPunchline, heroToken: string | undefine
   return template !== undefined && template.text.includes("{token}");
 }
 
+/**
+ * The SOL story, only for a report that was not cut at the transaction cap. In a cut report the sales after the cut are
+ * unseen, so their lots count as still held and both sides of "If you had kept the SOL instead" run them to today (R2,
+ * verified in lib/report/stages/sol-hold.ts). The solyear beat gates its own comparison the same way.
+ */
+function comparableSolStory(extras: SlideExtras | undefined): SlideExtras["solStory"] {
+  if (extras?.coverage?.truncatedAt !== undefined) return undefined;
+  return extras?.solStory;
+}
+
 function solChangePct(s: NonNullable<SlideExtras["solStory"]>): number {
   return Math.round(((s.solToUsd - s.solFromUsd) / s.solFromUsd) * 100);
 }
@@ -969,7 +979,8 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct 
     const pnl = extras.pnlTotalUsd ?? totals?.realizedPnlUsd;
     if (pnl !== undefined) m["pnl.totalUsd"] = pnl;
     if (extras.pnlUnrealizedShare !== undefined) m["pnl.unrealizedShare"] = extras.pnlUnrealizedShare;
-    if (extras.solStory) m["pnl.vsSolUsd"] = roundSolFigures(extras.solStory.yourResultUsd, extras.solStory.holdSolResultUsd).diff;
+    const vsSol = comparableSolStory(extras);
+    if (vsSol) m["pnl.vsSolUsd"] = roundSolFigures(vsSol.yourResultUsd, vsSol.holdSolResultUsd).diff;
     if (extras.win) {
       m["win.usd"] = extras.win.profitUsd;
       m["win.multiple"] = extras.win.multiple;
@@ -1089,8 +1100,9 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct 
       ...(extras.fees ? { fees: extras.fees.usd, feesSol: extras.fees.sol, failed: extras.fees.failedCount, ...(extras.fees.tipsUsd > 0 ? { tips: extras.fees.tipsUsd } : {}) } : {}),
     };
   }
-  if (extras?.solStory) {
-    slideFields["sol-story"] = { vsSol: formatSolGap(extras.solStory.yourResultUsd, extras.solStory.holdSolResultUsd) };
+  const fieldSol = comparableSolStory(extras);
+  if (fieldSol) {
+    slideFields["sol-story"] = { vsSol: formatSolGap(fieldSol.yourResultUsd, fieldSol.holdSolResultUsd) };
   }
   if (extras?.win) slideFields.card = { profit: extras.win.profitUsd };
   const pnlTotal = extras?.pnlTotalUsd ?? totals?.realizedPnlUsd;
@@ -1408,7 +1420,8 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     });
   }
   const itemKind: "missed" | "dodged" | null = items[0]?.kind ?? null;
-  const sol = extras?.solStory ? solCard(extras.solStory) : null;
+  const comparable = comparableSolStory(extras);
+  const sol = comparable ? solCard(comparable) : null;
   const first = items[0];
   let whatIfHeroText = "";
   if (first && itemKind) whatIfHeroText = whatIfHero(first, itemKind);

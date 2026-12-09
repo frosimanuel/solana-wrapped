@@ -122,7 +122,9 @@ describe("one money precision: whole dollars under $100K, compact from $100K", (
     const card = slides.find((s) => s.key === "card");
     const whatIf = slides.find((s) => s.key === "what-if");
     if (card?.key !== "card" || whatIf?.key !== "what-if") throw new Error("slides missing");
-    expect(card.data?.result?.value).toBe(whatIf.data?.sol?.yours);
+    // mihao is cut at Nov 13, so What if shows no SOL row (tests/lib/slides/sol-cut.test.ts); the card keeps whole dollars.
+    expect(whatIf.data?.sol).toBeNull();
+    expect(card.data?.result?.value).toBe("+$4,552");
   });
 
   it("mihao: totals volume and best trade are whole dollars", () => {

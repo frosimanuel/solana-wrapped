@@ -316,7 +316,7 @@ export const LOADING_LINES: readonly string[] = [
 ];
 /** Retention is real: REPORT_TTL_SECONDS (7 days) and SHARE_TTL_SECONDS (90 days) in lib/report/constants.ts. */
 export const LOADING_NOTE =
-  "Busy wallets can take up to a minute. Your report is kept 7 days, a share link 90 days. No wallet connection is stored.";
+  "Busy wallets can take up to two minutes. Your report is kept 7 days, a share link 90 days. No wallet connection is stored.";
 export const PARTIAL_NOTICE = "We priced the top {N} tokens. Smaller ones are left out of the dollar numbers.";
 export const SHARING_OFF_NOTICE =
   "Sharing is off right now, so there is no link to copy. Take a screenshot of this slide to keep it.";
