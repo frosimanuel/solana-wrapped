@@ -14,6 +14,16 @@ export interface WrappedHeroProps {
 
 const LAND_MS = 200;
 
+/** The fit assumes 0.47 em a character. Anton's widest glyphs, measured at 100 px: "%" 1.06 em, "M" 0.75 em. */
+const WIDE_GLYPH_CHARS: Readonly<Record<string, number>> = { "%": 2.25, M: 1.6 };
+
+/** The character count the CSS fit divides by: the view model's count, raised by the extra width of any wide glyph. */
+export function fitChars(text: string, chars: number): number {
+  let extra = 0;
+  for (const glyph of text) extra += (WIDE_GLYPH_CHARS[glyph] ?? 1) - 1;
+  return Math.round((chars + extra) * 100) / 100;
+}
+
 function wordsOf(text: string): string[] {
   return text
     .toLowerCase()
@@ -53,7 +63,7 @@ export function WrappedHero({ hero, showTag = true, className }: WrappedHeroProp
     transition: settled ? "none" : `opacity ${LAND_MS}ms ease-out, transform ${LAND_MS}ms ease-out`,
     color: "var(--ink)",
   };
-  const numberStyle = { ...lands, "--hero-chars": hero.chars } as React.CSSProperties;
+  const numberStyle = { ...lands, "--hero-chars": fitChars(hero.text, hero.chars) } as React.CSSProperties;
   const tagShown = showTag && !tagRepeatsUnit(hero.unit, hero.tag);
   const spoken = [hero.text, hero.unit, tagShown ? hero.tag : undefined].filter((part) => part !== undefined).join(" ");
   return (

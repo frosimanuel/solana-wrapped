@@ -43,12 +43,26 @@ function Rise({ shown, settled, delayMs = 0, className, children, as = "p" }: Ri
   );
 }
 
-/** The sale in one tag line: token, sale date and the amount, each straight from the view model. */
-function saleLine(item: WhatIfItem): string {
+/**
+ * The sale in one tag line: token, sale date and the amount, each straight from the view model. A caption and its amount
+ * ("Left behind $9,672") never split across lines: at 375 the amount used to wrap onto a line of its own.
+ */
+function saleLine(item: WhatIfItem): React.ReactNode {
   const parts = [`Sold ${item.token.symbol} ${item.soldOn}`];
   if (item.kind === "missed" && item.leftOnTable) parts.push(`${WHAT_IF_CAPTION.missed} ${item.leftOnTable}`);
   if (item.kind === "dodged" && item.saved) parts.push(`${WHAT_IF_CAPTION.dodged} ${item.saved}`);
-  return parts.join(" · ");
+  const [sale, ...amounts] = parts;
+  return (
+    <>
+      {sale}
+      {amounts.map((amount) => (
+        <span key={amount}>
+          {" · "}
+          <span className="whitespace-nowrap">{amount}</span>
+        </span>
+      ))}
+    </>
+  );
 }
 
 /** With no sale to look at again the SOL difference is the hero. It is the view model's own string, never parsed. */

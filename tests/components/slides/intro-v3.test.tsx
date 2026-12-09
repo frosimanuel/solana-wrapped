@@ -7,6 +7,7 @@ import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmB
 import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
 import { IntroSlide } from "@/components/slides/IntroSlide";
 import { SettleProvider } from "@/components/stage/SettleProvider";
+import { fitChars } from "@/components/slides/WrappedHero";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type IntroSlide as IntroView } from "@/lib/slides/view-model";
 
@@ -149,7 +150,9 @@ describe("Intro v3: a word hero (D-058) takes the same hero slot", () => {
     );
     const el = heroEl(container);
     expect(el.textContent).toBe(word);
-    expect(el.style.getPropertyValue("--hero-chars")).toBe(String(word.length));
+    // The count feeds the fit, raised for Anton's wide glyphs ("M" in MIHAO) so the word never runs past the edge.
+    expect(el.style.getPropertyValue("--hero-chars")).toBe(String(fitChars(word, word.length)));
+    expect(Number(el.style.getPropertyValue("--hero-chars"))).toBeGreaterThanOrEqual(word.length);
   });
 });
 

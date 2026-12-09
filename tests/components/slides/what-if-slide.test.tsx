@@ -80,6 +80,9 @@ describe("WhatIfSlide money wording (finding 6)", () => {
     const view: WhatIfView = { ...base, data: { ...base.data!, items: [missed] } };
     const { container } = render(<WhatIfSlide view={view} />);
     expect(container.textContent).toContain("Left behind $9,672");
+    // Layout lane: at 375 the amount wrapped onto a line of its own. The caption and its amount are one unbreakable unit.
+    const unit = Array.from(container.querySelectorAll<HTMLElement>(".whitespace-nowrap")).find((el) => el.textContent === "Left behind $9,672");
+    expect(unit).toBeDefined();
   });
 
   it("the sale amount is printed at the precision of the Difference row beneath it", () => {

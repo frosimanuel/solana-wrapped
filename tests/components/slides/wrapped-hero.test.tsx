@@ -134,6 +134,17 @@ describe("WrappedHero", () => {
     expect((container.firstElementChild as HTMLElement).style.containerType).toBe("inline-size");
   });
 
+  // Layout lane: "-78%" ran 24 px past the right edge at 375x812. The fit assumes about 0.47 em a character, but Anton's
+  // "%" is 1.06 em and "M" 0.75 em, so those count for more than one character in --hero-chars.
+  it("counts a wide glyph (%, M) as more than one character, so the figure fits the width", () => {
+    const pct: Hero = { text: "-78%", chars: 4, countTo: null, format: { kind: "fixed" }, tag: "fell" };
+    const fit = Number(number(mount(pct).container).style.getPropertyValue("--hero-chars"));
+    expect(fit).toBeGreaterThanOrEqual(5);
+    cleanup();
+    const plain: Hero = { text: "12x", chars: 3, countTo: null, format: { kind: "fixed" }, tag: "rose" };
+    expect(number(mount(plain).container).style.getPropertyValue("--hero-chars")).toBe("3");
+  });
+
   it("exposes hero.text, unit and tag once to screen readers and hides the animated span", () => {
     const { container } = mount(countHero, { settled: true });
     const sr = container.querySelector(".sr-only");
