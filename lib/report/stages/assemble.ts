@@ -1,4 +1,5 @@
 import { diffDays } from "@/lib/report/pricing/dates";
+import { GRAVEYARD_METHOD, mostTradedToken } from "@/lib/report/consistency";
 import { reportExtrasSchema, type ReportExtras, type TokenRef } from "@/lib/report/extras-schema";
 import type { Report, ReportCoverage, Slide } from "@/lib/report/types";
 import type { FetchState, MetricsState } from "./pipeline";
@@ -74,7 +75,7 @@ function buildSections(input: AssembleInput): Slide[] {
   if (dead.length > 0) {
     sections.push({
       kind: "graveyard",
-      provenance: { source: "coingecko", endpoint: "onchain/networks/solana/tokens/{mint}/ohlcv/day", method: "last day with volume", window: windowText },
+      provenance: { source: "coingecko", endpoint: "onchain/networks/solana/tokens/{mint}/ohlcv/day", method: GRAVEYARD_METHOD, window: windowText },
       tokens: dead.map((g) => ({ mint: g.mint, symbol: ref(g.mint, metrics).symbol, deathDate: g.diedOn as string })),
     });
   }
@@ -167,7 +168,12 @@ function buildExtras(input: AssembleInput, coverage: ReportCoverage): ReportExtr
   const loss = summary.loss;
   const busiestDay = summary.totals.busiestDay;
   const busiestHour = summary.totals.busiestHour;
-  const top = summary.topToken === null ? undefined : ref(summary.topToken, metrics);
+  // One ranking (lib/report/consistency.ts rule 1): the top token is the swap-count leader of topTokens, none on a tie.
+  // Summaries persisted before Wave C have no swap ranking and keep the old top token.
+  const swapRanking = summary.wave?.topTokens?.map((t) => ({ token: ref(t.mint, metrics), swaps: t.swaps }));
+  const legacyTop = summary.topToken === null ? undefined : ref(summary.topToken, metrics);
+  const top = summary.wave === undefined ? legacyTop : mostTradedToken(swapRanking);
+  const dayTopMint = summary.wave?.busiestDayTop;
   const graveyardDetails = summary.graveyard
     .filter((g) => g.status === "dead" && g.diedOn !== null)
     .map((g) => ({ mint: g.mint, firstTradedAt: g.firstTradedAt, livedDays: Math.max(0, diffDays(g.firstTradedAt, g.diedOn as string)) }));
@@ -186,7 +192,7 @@ function buildExtras(input: AssembleInput, coverage: ReportCoverage): ReportExtr
             swaps: busiestDay.count,
             volumeUsd: summary.busiestVolumeUsd,
             busiestHourUtc: busiestHour?.hour ?? 0,
-            topToken: top,
+            dayTopToken: dayTopMint === undefined ? undefined : ref(dayTopMint, metrics),
           },
     win:
       win === null

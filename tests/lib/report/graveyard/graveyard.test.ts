@@ -161,3 +161,25 @@ describe("rankCandidates and dead-token percent", () => {
     expect(deadTokenPercent(["unknown", "unpriced"])).toBeNull();
   });
 });
+
+describe("tokenStatus: the wallet's own last trade proves the token traded that day (data-consistency lane)", () => {
+  const c = [candle("2026-05-01", 500), candle("2026-05-03", 500)];
+
+  it("a death before the wallet's last trade moves to that trade's day", () => {
+    const s = tokenStatus({ candles: c, asOf: AS_OF, firstInteraction: new Date("2026-05-04T10:00:00Z"), lastInteraction: new Date("2026-05-05T09:00:00Z") });
+    expect(s.status).toBe("dead");
+    expect(s.diedOn).toBe("2026-05-05");
+    expect(s.daysDead).toBe(210);
+  });
+
+  it("a wallet trade fewer than 30 days before asOf means the token is not dead", () => {
+    const s = tokenStatus({ candles: c, asOf: AS_OF, firstInteraction: new Date("2026-05-04T10:00:00Z"), lastInteraction: new Date("2026-11-20T09:00:00Z") });
+    expect(s.status).toBe("alive");
+    expect(s.diedOn).toBeNull();
+  });
+
+  it("a last trade on or before the candle death changes nothing", () => {
+    const s = tokenStatus({ candles: c, asOf: AS_OF, firstInteraction: new Date("2026-05-01T10:00:00Z"), lastInteraction: new Date("2026-05-02T09:00:00Z") });
+    expect(s.diedOn).toBe("2026-05-03");
+  });
+});

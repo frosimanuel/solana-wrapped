@@ -24,6 +24,8 @@ export interface WaveFacts {
     readonly monthly: readonly { readonly month: string; readonly swaps: number }[];
   };
   readonly topTokens?: readonly { readonly mint: Mint; readonly swaps: number; readonly volumeUsd?: number }[];
+  /** The token with the most swaps on the busiest day, when one leads outright (same count as topTokens). */
+  readonly busiestDayTop?: Mint;
   readonly holds?: {
     readonly longest: { readonly mint: Mint; readonly days: number; readonly from: string; readonly to: string };
     readonly medianDays?: number;
@@ -121,6 +123,21 @@ export function computeWaveFacts(input: WaveInput): WaveFacts {
         const traded = ledger.perToken.get(mint)?.tradedUsd ?? 0;
         return traded > 0 ? { mint, swaps: n, volumeUsd: traded } : { mint, swaps: n };
       });
+  }
+
+  // busiestDayTop: the busiest day's own leader by swap count, never the year's (lib/report/consistency.ts rule 1).
+  const busiestDate = totals.busiestDay?.date;
+  if (busiestDate !== undefined) {
+    const dayCounts = new Map<Mint, number>();
+    for (const s of swaps) {
+      if (s.kind !== "swap" || isoDay(s.blockTime) !== busiestDate) continue;
+      const m = aboutMint(s.tokenIn?.mint ?? null, s.tokenOut?.mint ?? null);
+      if (m !== null) dayCounts.set(m, (dayCounts.get(m) ?? 0) + 1);
+    }
+    const ranked = [...dayCounts.entries()].sort((a, b) => b[1] - a[1]);
+    const lead = ranked[0];
+    const isOutright = lead !== undefined && (ranked[1] === undefined || ranked[1][1] < lead[1]);
+    if (isOutright) out.busiestDayTop = lead[0];
   }
 
   // holds: first buy to last sell per token (moving-average basis: a token bought twice has no single hold, S1 Z10).

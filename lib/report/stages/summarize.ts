@@ -144,7 +144,21 @@ function dropPctOf(s: SellCounterfactual): number | null {
   return Math.min(100, Math.max(0, (1 - s.lowUsd / s.sellPriceUsd) * 100));
 }
 
-function dodgedRow(s: SellCounterfactual): CounterfactualRow {
+function laterDay(a: string, b: string): string {
+  return a >= b ? a : b;
+}
+
+/**
+ * A dodged sale's death date is the graveyard's for the same token, and never before the sale itself: the wallet's own
+ * sale proves the token traded that day (lib/report/consistency.ts rule 2).
+ */
+function diedAtOf(s: SellCounterfactual, graveDiedOn: string | undefined): string | null {
+  if (!s.deadAtEnd) return null;
+  const candleDeath = graveDiedOn ?? s.deathDay;
+  return candleDeath === null ? s.day : laterDay(candleDeath, s.day);
+}
+
+function dodgedRow(s: SellCounterfactual, graveDiedOn: string | undefined): CounterfactualRow {
   return {
     kind: "dodged",
     mint: s.mint,
@@ -156,7 +170,7 @@ function dodgedRow(s: SellCounterfactual): CounterfactualRow {
     priced: true,
     salePriceUsd: s.sellPriceUsd,
     lowAt: s.lowDay,
-    diedAt: s.deadAtEnd ? s.deathDay : null,
+    diedAt: diedAtOf(s, graveDiedOn),
     dropPct: dropPctOf(s),
     savedUsd: s.savedUsd,
   };
@@ -181,10 +195,12 @@ export function summarize(input: SummarizeInput): PricingSummary {
   }
   tokens.sort((a, b) => b.usdTraded - a.usdTraded || (a.mint < b.mint ? -1 : 1));
 
+  const graveDeaths = new Map<string, string>();
+  for (const g of input.graveyard) if (g.status === "dead" && g.diedOn !== null) graveDeaths.set(g.mint, g.diedOn);
   const cfRows: CounterfactualRow[] = [];
   for (const s of counterfactuals.sells) {
     if (s.outcome === "dodged") {
-      cfRows.push(dodgedRow(s));
+      cfRows.push(dodgedRow(s, graveDeaths.get(s.mint)));
       continue;
     }
     if (s.outcome !== "missed" || s.minor) continue;

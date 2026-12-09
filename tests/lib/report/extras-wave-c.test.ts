@@ -213,3 +213,25 @@ describe("computeSolYear", () => {
     expect(reportExtrasSchema.shape.solYear.safeParse(y).success).toBe(true);
   });
 });
+
+describe("assembly: one 'most traded' (data-consistency lane)", () => {
+  // TOK_B has the most dollars (one big buy); TOK_A has the most swaps. Feb 4 is the busiest day and TOK_A leads it.
+  const events = [
+    swapEv("c1", "2026-02-03T10:00:00Z", TOK_B, "buy", 1000, 900),
+    swapEv("c2", "2026-02-04T10:00:00Z", TOK_A, "buy", 10, 10),
+    swapEv("c3", "2026-02-04T11:00:00Z", TOK_A, "buy", 10, 10),
+    swapEv("c4", "2026-02-04T12:00:00Z", TOK_B, "sell", 10, 9),
+    swapEv("c5", "2026-02-10T12:00:00Z", TOK_A, "sell", 20, 20),
+  ];
+  const x = extrasFor(events);
+
+  it("the top token is the swap-count leader (the Top five's No. 1), not the token with the most dollars", () => {
+    expect(x.topTokens?.[0]?.token.mint).toBe(TOK_A);
+    expect(x.totals.topToken?.mint).toBe(TOK_A);
+  });
+  it("the busiest day names its own leader, never the year's", () => {
+    expect(x.busiest?.date).toBe("2026-02-04");
+    expect(x.busiest?.dayTopToken?.mint).toBe(TOK_A);
+    expect(x.busiest?.topToken).toBeUndefined();
+  });
+});

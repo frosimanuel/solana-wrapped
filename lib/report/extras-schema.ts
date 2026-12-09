@@ -71,7 +71,13 @@ export const reportExtrasSchema = z.object({
       volumeUsd: z.number().nonnegative(),
       /** Hour of day in UTC, 0 to 23. */
       busiestHourUtc: z.number().int().min(0).max(23),
+      /**
+       * Legacy, never read: reports baked before Dec 9 stored the year's top token by dollars here, not the busiest
+       * day's (lib/report/consistency.ts). Kept so those reports still parse.
+       */
       topToken: tokenRef.optional(),
+      /** The token with the most swaps on that day, when one leads outright. */
+      dayTopToken: tokenRef.optional(),
     })
     .optional(),
   win: z

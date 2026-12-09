@@ -36,6 +36,11 @@ export interface TokenStatusInput {
   readonly candles: readonly Candle[];
   readonly asOf: Date;
   readonly firstInteraction: Date;
+  /**
+   * The wallet's last swap of this token. Its own trade proves the token traded that day, so a candle death date
+   * before it moves to it, and a token traded inside the silence window is not dead. Absent: candles alone decide.
+   */
+  readonly lastInteraction?: Date;
   readonly thresholdUsd?: number;
   readonly launchpadCompletedAt?: Date;
   /** False when the token fell outside GRAVEYARD_TOKEN_CAP. Default true. */

@@ -1,0 +1,106 @@
+/**
+ * One report, one story (data-consistency lane, Dec 9). Pure: no clock, no I/O, safe on the client.
+ *
+ * Two rules every screen and the share card read the same way:
+ *
+ * 1. "Most traded" means most swaps. The one ranking is `extras.topTokens` (swap count, the Top five screen). The top
+ *    token is its strict leader, or none on a tie. `busiest.topToken` in reports baked before this lane was the year's
+ *    top token by dollars, not the busiest day's, so it is never read; `busiest.dayTopToken` replaces it.
+ * 2. A token's death date is never before a day this wallet traded it. The rule stays "last day candle with $100+
+ *    volume" (lib/report/graveyard/death.ts), but the wallet's own swap proves the token traded that day, so the death
+ *    date is the later of the two. A token the wallet traded fewer than DEATH_SILENCE_DAYS before the report date is
+ *    not dead. The life span is counted from the wallet's first trade, so it is never negative.
+ *
+ * The pipeline writes reports that already follow both rules (assemble.ts, pipeline.ts). `reconcileReport` applies them
+ * to reports stored before, from the dates the report itself carries, so the baked fixtures read consistently without
+ * a re-bake. On a report that already follows them it changes nothing.
+ */
+import type { ReportExtras, TokenRef } from "./extras-schema";
+import { DEATH_SILENCE_DAYS } from "./graveyard/constants";
+import { diffDays } from "./pricing/dates";
+import type { Report, Slide } from "./types";
+
+type TopTokenRow = NonNullable<ReportExtras["topTokens"]>[number];
+
+/** The death rule as the Method drawer states it (lib/report/graveyard/status.ts, rule 2 above). */
+export const GRAVEYARD_METHOD = "last day with $100+ volume, or your own last trade if later";
+
+/** The strict leader by swap count; undefined on a tie for first or an empty list. */
+export function mostTradedToken(topTokens: readonly TopTokenRow[] | undefined): TokenRef | undefined {
+  const first = topTokens?.[0];
+  if (first === undefined) return undefined;
+  const second = topTokens?.[1];
+  const isTie = second !== undefined && second.swaps === first.swaps;
+  return isTie ? undefined : first.token;
+}
+
+function later(a: string, b: string): string {
+  return a.slice(0, 10) >= b.slice(0, 10) ? a.slice(0, 10) : b.slice(0, 10);
+}
+
+/** Every day the report proves this wallet swapped `mint`, from the fields that carry a date and a token. */
+export function walletTradeDays(extras: ReportExtras, mint: string): string[] {
+  const days: string[] = [];
+  const add = (token: TokenRef | undefined, ...dates: readonly (string | undefined)[]): void => {
+    if (token?.mint !== mint) return;
+    for (const d of dates) if (d !== undefined && d !== "") days.push(d.slice(0, 10));
+  };
+  for (const g of extras.graveyardDetails) if (g.mint === mint) days.push(g.firstTradedAt.slice(0, 10));
+  for (const c of extras.counterfactuals) add(c.token, c.soldAt);
+  add(extras.win?.token, extras.win?.boughtAt, extras.win?.soldAt);
+  add(extras.loss?.token, extras.loss?.boughtAt, extras.loss?.soldAt);
+  add(extras.firstSwap?.token, extras.firstSwap?.date);
+  add(extras.lastSwap?.token, extras.lastSwap?.date);
+  add(extras.holds?.longest.token, extras.holds?.longest.from, extras.holds?.longest.to);
+  add(extras.busiest?.dayTopToken, extras.busiest?.date);
+  return days;
+}
+
+/** The later of the candle death date and the last day the report proves the wallet traded the token. */
+export function effectiveDeathDate(extras: ReportExtras, mint: string, candleDeath: string): string {
+  return walletTradeDays(extras, mint).reduce((acc, d) => later(acc, d), candleDeath.slice(0, 10));
+}
+
+function reconcileTopToken(extras: ReportExtras): ReportExtras {
+  // Reports from before Wave C have no swap ranking: their one top token contradicts nothing, so it stays.
+  if (extras.topTokens === undefined) return extras;
+  const top = mostTradedToken(extras.topTokens);
+  const totals = { ...extras.totals, topToken: top };
+  const busiest = extras.busiest === undefined ? undefined : { ...extras.busiest, topToken: undefined };
+  return { ...extras, totals, busiest };
+}
+
+/**
+ * Applies both rules (see the file comment). Idempotent. The graveyard section, `graveyardDetails` and the dodged
+ * rows' `diedAt` move together, so every screen that names a death date names the same one.
+ */
+export function reconcileReport(report: Report): Report {
+  const raw = report.extras;
+  if (raw === undefined) return report;
+  const extras = reconcileTopToken(raw);
+  const asOf = report.generatedAt.slice(0, 10);
+  const deaths = new Map<string, string>();
+  const sections = report.sections.map((s): Slide => {
+    if (s.kind !== "graveyard") return s;
+    const tokens = s.tokens.flatMap((t) => {
+      const death = effectiveDeathDate(extras, t.mint, t.deathDate);
+      const isStillDead = diffDays(death, asOf) >= DEATH_SILENCE_DAYS;
+      if (!isStillDead) return [];
+      deaths.set(t.mint, death);
+      return [{ ...t, deathDate: death }];
+    });
+    // An empty list stays: a judged graveyard with nothing dead is the "all still trading" screen, not a missing one.
+    return { ...s, provenance: { ...s.provenance, method: GRAVEYARD_METHOD }, tokens };
+  });
+  const graveyardDetails = extras.graveyardDetails.flatMap((g) => {
+    const death = deaths.get(g.mint);
+    if (death === undefined) return [];
+    return [{ ...g, livedDays: Math.max(0, diffDays(g.firstTradedAt, death)) }];
+  });
+  const counterfactuals = extras.counterfactuals.map((c) => {
+    if (c.diedAt === undefined) return c;
+    const graveDeath = c.token.mint === undefined ? undefined : deaths.get(c.token.mint);
+    return { ...c, diedAt: later(graveDeath ?? c.diedAt, c.soldAt) };
+  });
+  return { ...report, sections, extras: { ...extras, graveyardDetails, counterfactuals } };
+}

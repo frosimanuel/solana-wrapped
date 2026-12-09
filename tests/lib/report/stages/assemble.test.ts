@@ -75,4 +75,30 @@ describe("assembleReport", () => {
     const pct = report.sections.find((s) => s.kind === "percentile");
     expect(pct?.kind === "percentile" && pct.hidden).toBe(false);
   });
+
+  it("the top token is the swap-count leader of topTokens, not the top by dollars (one ranking)", () => {
+    const A = "AAAA1111111111111111111111111111111111111pump";
+    const B = "BBBB1111111111111111111111111111111111111pump";
+    const wave = { topTokens: [{ mint: A, swaps: 9 }, { mint: B, swaps: 4 }], busiestDayTop: B };
+    const withWave = { ...summary, topToken: MINT, wave } as unknown as PricingSummary;
+    const named: MetricsState = { ...metrics, symbols: { ...metrics.symbols, [A]: "SI", [B]: "TARD" } };
+    const report = reportSchema.parse(assembleReport(input({ summary: withWave, metrics: named })));
+    expect(report.extras?.totals.topToken).toEqual({ symbol: "SI", mint: A });
+    expect(report.extras?.busiest?.dayTopToken).toEqual({ symbol: "TARD", mint: B });
+    expect(report.extras?.busiest?.topToken).toBeUndefined();
+  });
+
+  it("a tie for most swaps names no top token", () => {
+    const A = "AAAA1111111111111111111111111111111111111pump";
+    const B = "BBBB1111111111111111111111111111111111111pump";
+    const wave = { topTokens: [{ mint: A, swaps: 3 }, { mint: B, swaps: 3 }] };
+    const report = reportSchema.parse(assembleReport(input({ summary: { ...summary, wave } as unknown as PricingSummary })));
+    expect(report.extras?.totals.topToken).toBeUndefined();
+  });
+
+  it("states the death rule, own trades included, in the graveyard's Method line", () => {
+    const report = reportSchema.parse(assembleReport(input()));
+    const g = report.sections.find((s) => s.kind === "graveyard");
+    expect(g?.provenance.method).toBe("last day with $100+ volume, or your own last trade if later");
+  });
 });

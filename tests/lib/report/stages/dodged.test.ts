@@ -117,3 +117,24 @@ describe("extras schema backward compatibility", () => {
     expect(parsed.counterfactuals[0]?.kind).toBe("missed");
   });
 });
+
+describe("a dodged sale's death date matches the graveyard and is never before the sale (data-consistency lane)", () => {
+  const events = [
+    swap("b", "2026-10-03T08:00:00Z", UBERCAT, "buy", 20_000_000, 20_000_000 * (UBER_CLOSE / 3.6)),
+    swap("s", "2026-10-03T14:00:00Z", UBERCAT, "sell", 20_000_000, 20_000_000 * UBER_CLOSE),
+  ];
+  function summaryWithGrave(diedOn: string) {
+    const p = priced(events, [ubercat]);
+    const graveyard = [{ mint: UBERCAT, status: "dead", diedOn, firstTradedAt: "2026-10-03" }];
+    return summarize({ events: [], ledger: p.ledger, counterfactuals: p.counterfactuals, sol: null, series: new Map([[UBERCAT, ubercat]]), graveyard, asOf: p.asOf });
+  }
+
+  it("takes the graveyard's date for the same token", () => {
+    const row = summaryWithGrave("2026-10-05").counterfactuals.find((c) => c.kind === "dodged");
+    expect(row?.diedAt).toBe("2026-10-05");
+  });
+  it("a death date before the sale moves to the sale day: the sale proves the token traded", () => {
+    const row = summaryWithGrave("2026-10-01").counterfactuals.find((c) => c.kind === "dodged");
+    expect(row?.diedAt).toBe("2026-10-03");
+  });
+});
