@@ -6,7 +6,7 @@ import type { FetchImpl } from "@/lib/clients/fetch-with-budget";
 import { HeliusError, createHeliusClient } from "@/lib/clients/helius";
 import { DEFAULT_LIMITS } from "@/lib/report/constants";
 import { getJob, startJob, stepJob, type JobDeps } from "@/lib/report/job";
-import { fetchWalletTransactions } from "@/lib/report/stages/helius-fetch";
+import { fetchWalletTransactions, monthCacheKey } from "@/lib/report/stages/helius-fetch";
 import { createStages, defaultStageDeps } from "@/lib/report/stages/pipeline";
 import type { JobState } from "@/lib/report/types";
 
@@ -58,7 +58,7 @@ function client(fake: Fake): ReturnType<typeof createHeliusClient> {
 }
 
 function monthKey(month: string): string {
-  return `helius:txs:v1:${WALLET}:${month}`;
+  return monthCacheKey(WALLET, month);
 }
 
 async function cachedMonths(cache: ReturnType<typeof createMemoryCache>): Promise<string[]> {

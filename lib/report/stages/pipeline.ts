@@ -17,7 +17,7 @@ import { sanitizeLabel } from "@/lib/report/sanitize";
 import type { Stage, StageContext, StageName, StageOutput } from "@/lib/report/types";
 import { toSlideViewModel } from "@/lib/slides/view-model";
 import { classifyAddress } from "./classify";
-import { HISTORY_FROM_SECONDS, HISTORY_TX_CAP, fetchWalletTransactions, monthBuckets } from "./helius-fetch";
+import { HISTORY_FROM_SECONDS, HISTORY_TX_CAP, advanceMonth, monthBuckets, type BlobStore, type MonthCursor } from "./helius-fetch";
 import { normalizeTransactions } from "./normalize";
 import { toPnlEvents } from "./pnl-adapter";
 import { assembleReport, type AssembleInput } from "./assemble";
@@ -141,6 +141,8 @@ export interface FetchState {
   readonly droppedDust: number;
   readonly droppedUntouched: number;
   readonly complete: boolean;
+  /** A month split across steps (busy wallets). Absent on jobs started before resumable months. */
+  readonly cursor?: MonthCursor | null;
 }
 
 function fetchStage(deps: StageDeps): Stage {
@@ -168,30 +170,53 @@ function fetchStage(deps: StageDeps): Stage {
           droppedDust: 0,
           droppedUntouched: 0,
           complete: false,
+          cursor: null,
         };
       const buckets = monthBuckets(st.from, st.to);
       const deadline = ctx.now() + deps.stepBudgetMs;
       let credits = 0;
-      let doneThisStep = 0;
+      // Paid calls this step. The time budget is checked before every call, inside a month too, so a step never runs
+      // more than one call past the budget; at least one call always runs, so every step moves forward.
+      let unitsThisStep = 0;
+      const outOfTime = (): boolean => ctx.now() >= deadline && unitsThisStep > 0;
+      const blobs: BlobStore = {
+        get: (name) => ctx.cache.get(blobKey(ctx.jobId, name)),
+        set: (name, value) => writeBlob(ctx, name, value),
+        delete: (name) => ctx.cache.delete(blobKey(ctx.jobId, name)),
+      };
 
       await counted(ctx, "fetch-events", [helius.budget], async () => {
         while (st.monthIndex < buckets.length && !st.truncated) {
-          const outOfTime = ctx.now() >= deadline && doneThisStep > 0;
-          if (outOfTime) return;
+          if (outOfTime()) return;
           const bucket = buckets[st.monthIndex] as (typeof buckets)[number];
-          const result = await fetchWalletTransactions(
-            ctx.address,
-            { client: helius, cache: ctx.cache, now: ctx.now },
-            { from: bucket.start, to: bucket.end, maxTransactions: HISTORY_TX_CAP - st.kept },
-          );
+          const step = await advanceMonth({
+            client: helius,
+            cache: ctx.cache,
+            blobs,
+            address: ctx.address,
+            bucket,
+            remaining: HISTORY_TX_CAP - st.kept,
+            now: ctx.now,
+            cursor: st.cursor ?? null,
+            shouldYield: outOfTime,
+            onUnit: () => {
+              unitsThisStep += 1;
+            },
+          });
+          credits += step.stepCredits;
+          if (!step.done) {
+            st = { ...st, cursor: step.cursor };
+            return;
+          }
+          const result = step.result;
           const normalized = normalizeTransactions(result.inputs, ctx.address);
           await writeBlob(ctx, `events:${bucket.key}`, normalized.events);
           const cov = result.coverage;
           const lastInput = result.inputs[result.inputs.length - 1];
           const lastBlockTime = lastInput === undefined ? st.lastBlockTime : lastInput.tx.blockTime;
-          credits += cov.credits;
           st = {
             ...st,
+            cursor: null,
             monthIndex: st.monthIndex + 1,
             kept: st.kept + cov.transactions,
             truncated: cov.truncated,
@@ -207,7 +232,6 @@ function fetchStage(deps: StageDeps): Stage {
             droppedDust: st.droppedDust + normalized.dropped.dust,
             droppedUntouched: st.droppedUntouched + normalized.dropped.untouched,
           };
-          doneThisStep += 1;
         }
       });
 
