@@ -1,6 +1,7 @@
 /** TICKER: the small print as short facts. Each fact is computed or left out; fewer than two skips the beat. */
 import { formatCount, formatMoney } from "@/lib/content/format";
 import type { ReportExtras } from "@/lib/report/extras-schema";
+import { perpsLine } from "@/lib/slides/copy";
 import { BUSIEST_MIN_SWAPS, plural, windowNote } from "./shared";
 
 export interface TickerBeat {
@@ -12,7 +13,8 @@ export interface TickerBeat {
 const MAX_FACTS = 5;
 const MIN_SHOWN_USD = 0.01;
 
-export function buildTicker(extras: ReportExtras | undefined): TickerBeat | null {
+/** `perpsTxCount`: the wallet's Jupiter Perps transactions (report coverage); a line only above zero. */
+export function buildTicker(extras: ReportExtras | undefined, perpsTxCount = 0): TickerBeat | null {
   if (extras === undefined) return null;
   const facts: string[] = [];
 
@@ -31,6 +33,8 @@ export function buildTicker(extras: ReportExtras | undefined): TickerBeat | null
 
   const busiest = extras.busiest;
   if (busiest !== undefined && busiest.swaps >= BUSIEST_MIN_SWAPS) facts.push(`${formatCount(busiest.swaps)} trades in one day.`);
+
+  if (perpsTxCount > 0) facts.push(perpsLine(perpsTxCount));
 
   if (facts.length < 2) return null;
   return { setup: "And the small print.", facts: facts.slice(0, MAX_FACTS), window: windowNote(extras) };

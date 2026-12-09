@@ -58,6 +58,7 @@ function buildCoverage(input: AssembleInput): ReportCoverage {
     pricingBudgetHit: pricing.budgetHit,
     droppedDust: fetch.droppedDust,
     droppedUntouched: fetch.droppedUntouched,
+    ...(fetch.perpsTxCount === undefined ? {} : { perpsTxCount: fetch.perpsTxCount }),
   };
 }
 

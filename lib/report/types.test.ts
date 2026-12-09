@@ -24,6 +24,18 @@ describe("reportSchema", () => {
     const bad = { ...fixture, sections: [{ kind: "totals", tradeCount: 1, realizedPnlUsd: 1 }] };
     expect(reportSchema.safeParse(bad).success).toBe(false);
   });
+  it("coverage parses with and without perpsTxCount (older cached reports omit it)", () => {
+    const coverage = {
+      from: 0, to: 1, truncated: false, windowEnd: 1, transactions: 3, monthsFromCache: 0, monthsFetched: 1, parsedEventsCalls: 0,
+      unlabeledMonths: 0, parserOutage: false, malformed: 0, unpricedSwaps: 0, noBasis: 0, unpricedHoldings: 0, noPriceHistory: 0,
+      feesUnknown: false, tokensRequested: 0, tokensPriced: 0, pricingBudgetHit: false, droppedDust: 0, droppedUntouched: 0,
+    };
+    const without = reportSchema.safeParse({ ...fixture, coverage });
+    expect(without.success).toBe(true);
+    expect(without.data?.coverage?.perpsTxCount).toBeUndefined();
+    expect(reportSchema.parse({ ...fixture, coverage: { ...coverage, perpsTxCount: 4 } }).coverage?.perpsTxCount).toBe(4);
+    expect(reportSchema.safeParse({ ...fixture, coverage: { ...coverage, perpsTxCount: -1 } }).success).toBe(false);
+  });
   it("rejects a year other than 2026 and unknown slide kinds", () => {
     expect(reportSchema.safeParse({ ...fixture, year: 2025 }).success).toBe(false);
     expect(reportSchema.safeParse({ ...fixture, sections: [{ kind: "nope", provenance }] }).success).toBe(false);

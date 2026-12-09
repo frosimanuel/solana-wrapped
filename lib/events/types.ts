@@ -94,6 +94,8 @@ export interface DroppedCounts {
 export interface NormalizeResult {
   readonly events: readonly WalletEvent[];
   readonly dropped: DroppedCounts;
+  /** Successful transactions the wallet signed or paid for that invoked Jupiter Perpetuals (not positions). */
+  readonly perpsTxCount: number;
 }
 
 export function formatUnits(raw: bigint, decimals: number): string {

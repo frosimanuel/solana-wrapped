@@ -111,6 +111,11 @@ so it is present on every slide, and the zero-activity deck of 3 slides carries 
 
 Skipped when empty: trades, graveyard, what-if, percentile. Always shown: intro, totals, card. The zero-activity deck is intro, totals and card.
 
+Jupiter Perps line (`perpsLine` in `lib/slides/copy.ts`), only when the wallet made at least one successful Perps
+transaction: "You also traded perps on Jupiter: N transactions." ("1 transaction" for one). Shown once: a ticker fact
+on decks with swaps, a second sentence on the totals hero of a deck with no swaps. Counted in transactions the wallet
+signed, never positions.
+
 ## Landing page
 
 Layout and look: `docs/design/landing.md`.

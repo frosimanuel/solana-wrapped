@@ -93,6 +93,11 @@ export const coverageSchema = z.object({
   pricingBudgetHit: z.boolean(),
   droppedDust: z.number().int().nonnegative(),
   droppedUntouched: z.number().int().nonnegative(),
+  /**
+   * The wallet's own successful transactions that invoked Jupiter Perpetuals (transactions, not positions: an open and a
+   * close request look alike). Older reports omit it.
+   */
+  perpsTxCount: z.number().int().nonnegative().optional(),
 });
 export type ReportCoverage = z.infer<typeof coverageSchema>;
 

@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { WrappedHero } from "@/components/slides/WrappedHero";
 import { Rise } from "@/components/slides/n3-rise";
 import { useBeat } from "@/components/stage/use-beat";
+import { ClipBand, clipFor } from "@/components/motion/ClipBand";
 import type { SolCard, SolYearSlide as View } from "@/lib/slides/view-model";
 
 const DRAW_MS = 900;
@@ -124,18 +125,33 @@ function Comparison({ sol, shown, settled }: { readonly sol: SolCard; readonly s
  * SOL's year: the hero is the view's own ("DOWN 33%"), the line is SOL's daily price drawn on a canvas, and the view's
  * honesty line says it is not the wallet's chart. The held-SOL comparison shows only when the view carries it.
  */
+/** SOL moved less than this (either way) over the window: the level clip. */
+const FLAT_MOVE = 0.02;
+
+/** Which SOL clip fits the window's move: first to last point, level under 2%; `isUp` decides when points are missing. */
+export function solYearClipId(points: readonly (readonly [string, number])[], isUp: boolean): "solyear-up" | "solyear-down" | "solyear-flat" {
+  const first = points[0]?.[1];
+  const last = points[points.length - 1]?.[1];
+  const hasMove = first !== undefined && last !== undefined && first > 0;
+  if (hasMove && Math.abs(last / first - 1) < FLAT_MOVE) return "solyear-flat";
+  return isUp ? "solyear-up" : "solyear-down";
+}
+
 export function SolYearSlide({ view }: { readonly view: View }): React.JSX.Element | null {
   const { phase, settled, active } = useBeat();
   const d = view.data;
   if (d === null) return null;
   const revealed = phase === "reveal" || phase === "settled" || settled;
   const beatOn = phase === "beat" || revealed;
+  const clip = clipFor(solYearClipId(d.points, d.isUp));
   return (
-    <div data-testid="solyear" className="relative flex flex-col gap-4 [@media(max-height:820px)]:gap-2">
+    <div data-testid="solyear" className={`relative flex flex-col gap-4 [@media(max-height:820px)]:gap-2 ${clip === null ? "" : "min-h-full flex-1"}`}>
       <Rise shown={active || settled} settled={settled} className="type-sentence relative">
         {view.setup}
       </Rise>
       {view.hero === null ? null : <WrappedHero hero={view.hero} />}
+      {/* The ball on a ribbon track that ends up, down or level with SOL's move (motion-objects.md, P1). */}
+      <ClipBand asset={clip} active={active} testId="solyear-clip" className="min-h-0 -mt-4 [@media(max-height:820px)]:-mt-2" />
       {d.points.length > 1 ? (
         <div className="relative flex flex-col gap-1">
           <SolLine points={d.points} drawing={beatOn} settled={settled} label={d.honestyLine} />

@@ -1,0 +1,11 @@
+/* The band measures its own height (size containment: its children are absolutely placed, so they never size it). */
+.clip-band {
+  container-type: size;
+}
+
+/* Under 64 px of free space the object would be a speck between the words: show nothing. */
+@container (max-height: 63.98px) {
+  .clip-band-object {
+    display: none;
+  }
+}

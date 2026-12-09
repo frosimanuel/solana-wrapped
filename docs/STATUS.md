@@ -6,6 +6,19 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
+**Dec 9, ~18:25 UTC (clock-checked): sixth lead, wave S1 (D-078): six more motion clips (quiz, totals, personas got-away,
+sniper, escape-artist, gravedigger) through one clip band; Jupiter Perps named by transaction count; RALPH's 61x checked
+(correct). Gate on `frosimanuel/sw-final-push-2`: typecheck 0; vitest 4,537 tests, 5 failed (only `frames.test.ts`:
+ImageMagick 7 is missing here, an environment gap); lint 0 (4 warnings); build 0. Live check pending (see the next entry).**
+- Clip band (`components/motion/ClipBand.tsx`): fills only free space, hides under 64 px, cancels its parent's gap (a screen
+  with no room lays out as before). Checked under `next start` on 5FZf, 28K7, FKey at 375x812, 375x667, 1280x800.
+- Free space per screen (measured): persona, ticker, day1, SolYear have room; busiest, top5, held, totals only at 812;
+  quiz and rhythm rarely. Card and graveyard get no clip (their real card and tombstones are the object).
+- Perps: `coverage.perpsTxCount` from programs already fetched; "You also traded perps on Jupiter: N transactions." on the
+  ticker (or the no-swap totals sentence). Cached reports show it only after a rebuild.
+- Still generating (Codex, serial): personas grinder, token-tourist, quiet-one; ticker, day1, solyear x3, busiest, top5, held.
+
+### Earlier (Dec 9, fifth lead)
 **Dec 9, ~17:10 UTC (clock-checked): fifth lead, waves R1 (0ab2e26, D-077) and R2 live: Vercel success, `smoke:prod` 10/10,
 honesty 0 failed for both (R2 checked live on HmGu). Gate on `frosimanuel/sw-final-push-2`: typecheck 0; vitest 4,516 tests, 5 failed (only
 `frames.test.ts`: ImageMagick 7 is missing here, an environment gap); lint 0 (4 warnings); build 0.**

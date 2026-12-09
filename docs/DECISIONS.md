@@ -1224,6 +1224,29 @@ a modest budget, checked on the live site.
 **Why.** cube's D-074 (art via OpenAI) and reviewer 5. Perps are not named in the deck: the report holds no perps data,
 and adding it needs Helius probes this VPS cannot make (no keys).
 
+## D-078 · 2026-12-09 · Motion objects ship through one clip band; Jupiter Perps named by transaction count; RALPH's 61x holds (sixth lead)
+**Decision.**
+1. Every screen's generated clip renders through `components/motion/ClipBand.tsx`: a `flex-1` band between the words
+   above and below, so it fills only the space they leave; under 64 px of band the object is hidden (container query);
+   the band cancels its parent's gap, so a screen with no room lays out exactly as before. The intro keeps its 120 px floor.
+2. Measured free space on the four baked decks (a temporary manifest pointed every wired screen at a real clip): persona
+   185 to 431 px, ticker 153 to 377, day1 96 to 263, SolYear 0 to 217 have room at 375x667 or 375x812; busiest, top5,
+   held and totals only at 812 tall; quiz (63 px at most) and rhythm almost never. Codex time goes to the screens with
+   room first. Card and graveyard get no clip: the real card and the real tombstones are those screens' objects.
+3. Codex runs are serialized by a private lock, not the machine-wide heavy lock (they are network calls, and holding the
+   heavy lock for 6 minutes per object starved tests and builds). Two Codex runs must never overlap: the runner takes the
+   newest image across all Codex sessions, so parallel runs would swap frames.
+4. Jupiter Perps: `coverage.perpsTxCount` counts the wallet's own successful transactions (signer or fee payer) that call
+   `PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQJu`, from the program list the Helius fetch already keeps (no new calls).
+   Transactions, never positions: an open and a close request look alike without instruction data. Shown once: a ticker
+   fact, or a second sentence on a no-swap deck's totals. A token the Perps program pays out is a transfer in, never
+   "free tokens". Cached reports lack the field and show nothing until rebuilt.
+5. RALPH's 61x on DNfuF1L6… (cut Jan 21) is correct: highest daily close with volume in the 30 days after a launch-day
+   sale (Jan 5), divided by that sale's own USD price; counterfactuals price to the request time, not the cut day, and the
+   same report has other tokens' lows after Jan 21. Jan 21 being the cut day is a coincidence. Not independently priced:
+   GeckoTerminal's free API refuses data older than 180 days and RALPH has no CoinGecko coin id.
+**Why.** The brief for the sixth lead (rest of the motion art, RALPH, perps) and cube's D-074.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

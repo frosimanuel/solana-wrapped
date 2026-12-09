@@ -1,5 +1,6 @@
 "use client";
 
+import { ClipBand, clipFor } from "@/components/motion/ClipBand";
 import { WrappedHero } from "@/components/slides/WrappedHero";
 import { landStyle } from "@/components/slides/n2-land";
 import { useBeat } from "@/components/stage/use-beat";
@@ -12,8 +13,11 @@ const ROW_STEP_MS = 120;
  * holdings rise one after another. The basis line comes from the view ("Top five we could see" when the snapshot was
  * truncated) with the full token count beside it. Settled shows everything at once.
  */
+/** This screen's generated clip (motion-objects.md), or null until it ships. */
+const HELD_CLIP = clipFor("held");
+
 export function HeldSlide({ view }: { readonly view: View }): React.JSX.Element | null {
-  const { phase, settled } = useBeat();
+  const { phase, settled, active } = useBeat();
   const d = view.data;
   if (d === null) return null;
   const revealed = settled || phase === "reveal" || phase === "settled";
@@ -25,6 +29,8 @@ export function HeldSlide({ view }: { readonly view: View }): React.JSX.Element 
       ) : (
         <WrappedHero hero={view.hero} />
       )}
+      {/* The coin sealed in a jar (motion-objects.md screen 8). */}
+      <ClipBand asset={HELD_CLIP} active={active} testId="held-clip" className="min-h-0 -mt-5" />
       <p className="type-tag" style={landStyle(revealed, settled, 0)}>
         {d.basis} · {d.count} {d.count === 1 ? "token" : "tokens"} in the wallet
       </p>

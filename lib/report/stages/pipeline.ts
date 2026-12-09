@@ -152,6 +152,8 @@ export interface FetchState {
   readonly malformed: number;
   readonly droppedDust: number;
   readonly droppedUntouched: number;
+  /** Jupiter Perps transactions the wallet made (normalize). Absent on jobs started before the count existed. */
+  readonly perpsTxCount?: number;
   readonly complete: boolean;
   /** A month split across steps (busy wallets). Absent on jobs started before resumable months. */
   readonly cursor?: MonthCursor | null;
@@ -181,6 +183,7 @@ function fetchStage(deps: StageDeps): Stage {
           malformed: 0,
           droppedDust: 0,
           droppedUntouched: 0,
+          perpsTxCount: 0,
           complete: false,
           cursor: null,
         };
@@ -243,6 +246,7 @@ function fetchStage(deps: StageDeps): Stage {
             malformed: st.malformed + cov.malformed,
             droppedDust: st.droppedDust + normalized.dropped.dust,
             droppedUntouched: st.droppedUntouched + normalized.dropped.untouched,
+            perpsTxCount: (st.perpsTxCount ?? 0) + normalized.perpsTxCount,
           };
         }
       });

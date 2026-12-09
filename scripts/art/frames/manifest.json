@@ -18,6 +18,114 @@
         "webm": "motion/intro.webm",
         "poster": "motion/intro.webp"
       }
+    },
+    {
+      "id": "quiz",
+      "generator": "codex-image",
+      "promptHash": "11882d100c46e3db",
+      "frameCount": 8,
+      "delivery": "clip",
+      "greenWorstFraction": 0,
+      "shape": {
+        "ok": true,
+        "maxJump": 0.50465914664051,
+        "threshold": 0.6
+      },
+      "files": {
+        "mp4": "motion/quiz.mp4",
+        "webm": "motion/quiz.webm",
+        "poster": "motion/quiz.webp"
+      }
+    },
+    {
+      "id": "totals",
+      "generator": "codex-image",
+      "promptHash": "cac27e8a01afd508",
+      "frameCount": 8,
+      "delivery": "clip",
+      "greenWorstFraction": 0.000012836640907807246,
+      "shape": {
+        "ok": true,
+        "maxJump": 0.15369141017903842,
+        "threshold": 0.6
+      },
+      "files": {
+        "mp4": "motion/totals.mp4",
+        "webm": "motion/totals.webm",
+        "poster": "motion/totals.webp"
+      }
+    },
+    {
+      "id": "persona-got-away",
+      "generator": "codex-image",
+      "promptHash": "f667b98e85ebbf88",
+      "frameCount": 8,
+      "delivery": "clip",
+      "greenWorstFraction": 0.000016605227325562086,
+      "shape": {
+        "ok": true,
+        "maxJump": 0.4022964065490112,
+        "threshold": 0.6
+      },
+      "files": {
+        "mp4": "motion/persona-got-away.mp4",
+        "webm": "motion/persona-got-away.webm",
+        "poster": "motion/persona-got-away.webp"
+      }
+    },
+    {
+      "id": "persona-sniper",
+      "generator": "codex-image",
+      "promptHash": "458b202d6c78d95e",
+      "frameCount": 8,
+      "delivery": "clip",
+      "greenWorstFraction": 0.000012862067191439009,
+      "shape": {
+        "ok": true,
+        "maxJump": 0.372940314902966,
+        "threshold": 0.6
+      },
+      "files": {
+        "mp4": "motion/persona-sniper.mp4",
+        "webm": "motion/persona-sniper.webm",
+        "poster": "motion/persona-sniper.webp"
+      }
+    },
+    {
+      "id": "persona-escape-artist",
+      "generator": "codex-image",
+      "promptHash": "efd3283fa7b75ba4",
+      "frameCount": 8,
+      "delivery": "clip",
+      "greenWorstFraction": 0.0000119876766683849,
+      "shape": {
+        "ok": true,
+        "maxJump": 0.4973968017850502,
+        "threshold": 0.6
+      },
+      "files": {
+        "mp4": "motion/persona-escape-artist.mp4",
+        "webm": "motion/persona-escape-artist.webm",
+        "poster": "motion/persona-escape-artist.webp"
+      }
+    },
+    {
+      "id": "persona-gravedigger",
+      "generator": "codex-image",
+      "promptHash": "b3d7d4f15589c373",
+      "frameCount": 8,
+      "delivery": "clip",
+      "greenWorstFraction": 0.00001310976808820252,
+      "shape": {
+        "ok": true,
+        "maxJump": 0.553940665268205,
+        "threshold": 0.6
+      },
+      "files": {
+        "mp4": "motion/persona-gravedigger.mp4",
+        "webm": "motion/persona-gravedigger.webm",
+        "poster": "motion/persona-gravedigger.webp"
+      }
     }
   ]
 }

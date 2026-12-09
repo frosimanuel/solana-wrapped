@@ -1,5 +1,6 @@
 "use client";
 
+import { ClipBand, clipFor } from "@/components/motion/ClipBand";
 import "./totals-receipt.css";
 import { ArtLayer } from "@/components/art";
 import { ART_EDGE_STYLE } from "@/components/slides/art-edge";
@@ -44,6 +45,9 @@ function receiptOf(d: Data): { readonly rows: readonly ReceiptRow[]; readonly to
   return { rows, total };
 }
 
+/** The totals screen's generated clip, or null until it ships. */
+const TOTALS_CLIP = clipFor("totals");
+
 export function TotalsSlide({ view, truncatedAt = null, truncatedLine = null }: TotalsSlideProps): React.JSX.Element {
   const fallbackCut = truncatedAt === null ? null : `Covers January 1 to ${truncatedAt} only.`;
   const cutLine = truncatedLine ?? fallbackCut;
@@ -70,6 +74,8 @@ export function TotalsSlide({ view, truncatedAt = null, truncatedLine = null }: 
       ) : (
         <WrappedHero hero={view.hero} className="totals-hero relative" />
       )}
+      {/* The receipt slot's clip (motion-objects.md screen 3), only where the receipt leaves 64 px or more free. */}
+      {receipt === null ? null : <ClipBand asset={TOTALS_CLIP} active={active} testId="totals-clip" className="min-h-0 -mt-6 [@media(max-height:820px)]:-mt-4" />}
       {receipt === null ? null : (
         <div className="relative">
           <div aria-hidden="true" className="totals-ring-layer">

@@ -6,7 +6,7 @@ import { TapHint } from "@/components/slides/TapHint";
 import { WrappedHero } from "@/components/slides/WrappedHero";
 import { useBeat } from "@/components/stage/use-beat";
 import { ArtLayer } from "@/components/art";
-import { MotionObject } from "@/components/motion/MotionObject";
+import { ClipBand } from "@/components/motion/ClipBand";
 import { getMotionAsset } from "@/components/motion/motion-assets";
 import { ART_EDGE_STYLE } from "@/components/slides/art-edge";
 import type { IntroSlide as View } from "@/lib/slides/view-model";
@@ -14,8 +14,6 @@ import type { IntroSlide as View } from "@/lib/slides/view-model";
 /** The intro's generated clip (D-074, Codex frames), or null until one ships: then the comet band stays. */
 const INTRO_CLIP = getMotionAsset("intro");
 
-const CLIP_FADE = "radial-gradient(ellipse 50% 38% at 50% 50%, black 60%, transparent 100%)";
-const CLIP_MASK: React.CSSProperties = { maskImage: CLIP_FADE, WebkitMaskImage: CLIP_FADE };
 
 /** Height kept free under the last line for the absolutely placed "Tap to continue" (text-meta line plus its offset). */
 export const HINT_RESERVE_CLASS = "pb-8";
@@ -99,11 +97,7 @@ export function IntroSlide({ view }: { readonly view: View }): React.JSX.Element
           it stays between the words), and a radial mask fades its near-black frame into the aura: the screen blend
           cannot reach the aura from inside the slide's stacking context, so without it a dark rectangle showed. */}
       {INTRO_CLIP !== null ? (
-        <div aria-hidden="true" data-testid="intro-clip" className="pointer-events-none relative z-0 min-h-[120px] flex-1 [@media(max-height:699.98px)]:min-h-[112px]">
-          <div className="absolute left-1/2 top-1/2 aspect-[9/16] h-[150%] max-w-full -translate-x-1/2 -translate-y-1/2" style={CLIP_MASK}>
-            <MotionObject asset={INTRO_CLIP} active={active} />
-          </div>
-        </div>
+        <ClipBand asset={INTRO_CLIP} active={active} testId="intro-clip" className="min-h-[120px] [@media(max-height:699.98px)]:min-h-[112px]" />
       ) : (
       <div aria-hidden="true" className="pointer-events-none relative -mx-6 min-h-[176px] flex-1 [@media(max-height:699.98px)]:min-h-[72px] overflow-hidden">
         {beatShown ? (

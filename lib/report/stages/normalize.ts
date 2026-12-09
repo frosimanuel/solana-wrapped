@@ -12,6 +12,9 @@ import {
 
 const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
 
+/** Jupiter Perpetuals. Its transactions are counted apart; they are not swaps and never free tokens. */
+export const JUPITER_PERPS_PROGRAM = "PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQJu";
+
 /** Program id to protocol label, in priority order (an aggregator route wins over the venues inside it). */
 const SWAP_PROGRAMS: readonly (readonly [string, string])[] = [
   ["JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4", "jupiter"],
@@ -51,6 +54,7 @@ interface Analysis {
   readonly tokens: readonly Delta[];
   readonly programs: readonly string[];
   readonly isSwapLike: boolean;
+  readonly invokesPerps: boolean;
 }
 
 function pubkeyOf(key: string | { readonly pubkey: string }): string {
@@ -113,6 +117,7 @@ function analyze(input: NormalizeInput, wallet: string): Analysis {
     tokens: all.filter((d) => d.mint !== SOL_MINT && d.raw !== BigInt(0)),
     programs,
     isSwapLike: summaryType === "swap" || hasKnownProgram,
+    invokesPerps: programs.includes(JUPITER_PERPS_PROGRAM),
   };
 }
 
@@ -226,7 +231,8 @@ function nonSwap(a: Analysis, wallet: string, knownMints: ReadonlySet<string>, c
   }
   const isToken2022 = token.programId === TOKEN_2022_PROGRAM;
   const isUnknownMint = !knownMints.has(token.mint);
-  const looksUnsolicited = !a.isSigner && !solLeft && (isToken2022 || isUnknownMint);
+  // A Perps payout (the keeper closes the wallet's position and pays it) is the wallet's own money coming back.
+  const looksUnsolicited = !a.isSigner && !solLeft && !a.invokesPerps && (isToken2022 || isUnknownMint);
   if (looksUnsolicited) return { ...common, kind: "airdrop", asset: asset(token, token.raw), heuristic: true };
   return { ...common, kind: "transfer_in", asset: asset(token, token.raw) };
 }
@@ -240,6 +246,8 @@ export function normalizeTransactions(inputs: readonly NormalizeInput[], wallet:
   }
   const counts = { dust: 0, untouched: 0 };
   const events: WalletEvent[] = [];
+  // The wallet's own requests only: a keeper's execution of them is not signed by the wallet and would double count.
+  const perpsTxCount = analyses.filter((a) => a.invokesPerps && !a.failed && (a.isSigner || a.isFeePayer)).length;
 
   for (const a of analyses) {
     const common = base(a, wallet);
@@ -277,7 +285,7 @@ export function normalizeTransactions(inputs: readonly NormalizeInput[], wallet:
     const event = nonSwap(a, wallet, knownMints, counts);
     if (event !== null) events.push(event);
   }
-  return { events, dropped: counts };
+  return { events, dropped: counts, perpsTxCount };
 }
 
 export function normalizeEvents(inputs: readonly NormalizeInput[], wallet: string): readonly WalletEvent[] {

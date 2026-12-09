@@ -38,11 +38,15 @@ const WALLETS = [
 
 describe("N3 screens on baked reports", () => {
   for (const [name, json] of WALLETS) {
-    it(`persona (${name}): title and why are the view's, nothing drawn (no burst, no svg)`, () => {
+    it(`persona (${name}): title and why are the view's, nothing drawn but the persona's own clip (no burst, no svg)`, () => {
       const view = slideOf(json, "persona");
       const c = settled(<PersonaSlide view={view} />);
       expect(c.querySelector(".type-display-word")!.textContent).toBe(view.data!.archetype.title);
       expect(c.textContent).toContain(view.data!.why);
+      // The one decorative element allowed is the archetype's generated clip band (motion-objects.md), when it ships.
+      const band = c.querySelector("[data-clip]");
+      if (band !== null) expect(band.getAttribute("data-clip")).toBe(`persona-${view.data!.archetype.id}`);
+      band?.remove();
       expect(c.querySelector("[data-kit], .kit-burst, svg, img")).toBeNull();
       expect(c.querySelector("[aria-hidden=true]:not(canvas)")).toBeNull();
     });

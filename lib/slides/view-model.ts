@@ -8,7 +8,7 @@ import type { Provenance, Report } from "@/lib/report/types";
 import { reconcileReport } from "@/lib/report/consistency";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
 import { heldMintsOf, pickArchetype, type Archetype } from "@/lib/slides/archetype";
-import { CARD_PRIVACY_NOTE, CUT_COPY, FEES_NOT_COUNTED, HERO_TAGS, NO_SWAP_COPY, topTokenLabelFor, INTRO_CUT, INTRO_HOOKS, RECEIPT_FAILED_LABEL, INTRO_TEASERS, LOSS_AMOUNT_LABEL, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
+import { CARD_PRIVACY_NOTE, CUT_COPY, FEES_NOT_COUNTED, HERO_TAGS, NO_SWAP_COPY, topTokenLabelFor, INTRO_CUT, INTRO_HOOKS, RECEIPT_FAILED_LABEL, INTRO_TEASERS, LOSS_AMOUNT_LABEL, perpsLine, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
 import { pickShape, planDeck, quizKindFor, type DeckShape } from "@/lib/slides/deck-shape";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import { buildBusiest } from "@/lib/slides/beats/busiest";
@@ -1168,6 +1168,8 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   const activityCount = report.coverage === undefined ? null : Math.max(0, report.coverage.transactions - report.coverage.droppedUntouched - report.coverage.droppedDust);
   const isNoSwapButActive = isZeroActivity && activityCount !== null && activityCount > 0;
   const isNoSwapAndStill = isZeroActivity && activityCount === 0;
+  // Jupiter Perps transactions the wallet made; said once (ticker, or the no-swap totals sentence). 0 on older reports.
+  const perpsTxCount = report.coverage?.perpsTxCount ?? 0;
   const isRankHidden =
     pctRaw === undefined || pctRaw.hidden === true || isPlaceholderBlocked(pctRaw.placeholder === true) || tradeCount < MIN_SWAPS_FOR_RANK;
   const pctSection = isRankHidden ? undefined : pctRaw;
@@ -1275,8 +1277,10 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     receiptRows.push({ label: "Fees", value: feesText });
     if (failedText !== null) receiptRows.push({ label: RECEIPT_FAILED_LABEL, value: failedText });
     const freeClause = showsFreeTokens ? ` ${formatCount(freeIn)} of them brought in free tokens.` : "";
+    // The no-swap deck has no ticker, so the Perps line rides on this sentence instead.
+    const perpsClause = perpsTxCount > 0 ? ` ${perpsLine(perpsTxCount)}` : "";
     noSwapTotals = {
-      hero: `${plural(activityCount, "transaction", "transactions")}, and not one swap.${freeClause}`,
+      hero: `${plural(activityCount, "transaction", "transactions")}, and not one swap.${freeClause}${perpsClause}`,
       tradeCount: "0",
       activeDays: "",
       tokens: "",
@@ -1642,7 +1646,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     });
   }
 
-  const tickerBeat = hasWallet ? buildTicker(extras) : null;
+  const tickerBeat = hasWallet ? buildTicker(extras, perpsTxCount) : null;
   if (tickerBeat !== null) {
     wave.push({ ...common("ticker", baseEntries, true), setup: tickerBeat.setup, data: { facts: tickerBeat.facts } });
   }

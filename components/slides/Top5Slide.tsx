@@ -1,5 +1,6 @@
 "use client";
 
+import { ClipBand, clipFor } from "@/components/motion/ClipBand";
 import { TokenChip } from "@/components/slides/TokenChip";
 import { WrappedHero } from "@/components/slides/WrappedHero";
 import { landStyle, useStepCount } from "@/components/slides/n2-land";
@@ -19,8 +20,11 @@ function figures(row: Top5Row): string {
  * that stops while the screen is held. Reveal: number one lands as the hero. Settled (tap, seen, reduced motion): every
  * row is there at once. Rows are exactly the view's (three to five); the stage Chrome carries the CoinGecko attribution.
  */
+/** This screen's generated clip (motion-objects.md), or null until it ships. */
+const TOP5_CLIP = clipFor("top5");
+
 export function Top5Slide({ view }: { readonly view: View }): React.JSX.Element | null {
-  const { phase, settled, paused } = useBeat();
+  const { phase, settled, paused, active } = useBeat();
   const d = view.data;
   const rows = d?.rows ?? [];
   const first = rows.find((r) => r.rank === 1);
@@ -50,6 +54,8 @@ export function Top5Slide({ view }: { readonly view: View }): React.JSX.Element 
           <span className="type-tag">{figures(first)}</span>
         </div>
       </div>
+      {/* Five plinths rise, the coin crowns the tallest (motion-objects.md screen 7). */}
+      <ClipBand asset={TOP5_CLIP} active={active} testId="top5-clip" className="min-h-0 -mt-5 [@media(max-height:820px)]:-mt-3" />
       <ol className="m-0 flex list-none flex-col p-0">
         {rest.map((row, i) => (
           <li

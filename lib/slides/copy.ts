@@ -1,4 +1,5 @@
 // Copy from docs/content/slides-copy.md. The doc is the source of truth; edit it there first.
+import { formatCount } from "@/lib/content/format";
 import type { SlideKey } from "@/lib/content/types";
 
 export interface SlideCopy {
@@ -341,6 +342,15 @@ export function whatIfWindowTruncated(date: string): string {
 
 /** Rank is phrased "Top X%" only up to this X; above it a "top" would read as praise for a low rank. */
 export const TOP_PHRASE_MAX = 25;
+
+/**
+ * Jupiter Perps, said once: on the ticker, or on the totals sentence of a deck with no swaps. Counted in transactions
+ * the wallet made, never positions (an open and a close request look alike). Only for a count above zero.
+ */
+export function perpsLine(count: number): string {
+  const noun = count === 1 ? "transaction" : "transactions";
+  return `You also traded perps on Jupiter: ${formatCount(count)} ${noun}.`;
+}
 
 /** One plain phrasing for a rank, short enough for one line at 375px. "Top X%" only where X is a real compliment, otherwise the share of wallets you are ahead of. */
 export function rankText(topPct: number): string {
