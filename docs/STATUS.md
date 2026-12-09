@@ -6,17 +6,24 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
-**Dec 9, ~18:25 UTC (clock-checked): sixth lead, wave S1 (D-078): six more motion clips (quiz, totals, personas got-away,
-sniper, escape-artist, gravedigger) through one clip band; Jupiter Perps named by transaction count; RALPH's 61x checked
-(correct). Gate on `frosimanuel/sw-final-push-2`: typecheck 0; vitest 4,537 tests, 5 failed (only `frames.test.ts`:
-ImageMagick 7 is missing here, an environment gap); lint 0 (4 warnings); build 0. Live check pending (see the next entry).**
-- Clip band (`components/motion/ClipBand.tsx`): fills only free space, hides under 64 px, cancels its parent's gap (a screen
-  with no room lays out as before). Checked under `next start` on 5FZf, 28K7, FKey at 375x812, 375x667, 1280x800.
-- Free space per screen (measured): persona, ticker, day1, SolYear have room; busiest, top5, held, totals only at 812;
-  quiz and rhythm rarely. Card and graveyard get no clip (their real card and tombstones are the object).
+**Dec 9, ~19:35 UTC (clock-checked): sixth lead, waves S1 (03154fa), S2 (e2dfd51) and S3 live (D-078): 18 motion clips
+now ship (intro plus 17), through one clip band; Jupiter Perps named by transaction count; RALPH's 61x checked (correct).
+S1 and S2: Vercel success, `smoke:prod` 10/10, honesty 0 failed. Gate on `frosimanuel/sw-final-push-2`: typecheck 0;
+vitest 4,537 tests, 5 failed (only `frames.test.ts`: ImageMagick 7 is missing here, an environment gap); lint 0
+(4 warnings); build 0.**
+- Clips live: intro, quiz, totals, day1, busiest, top5, held, ticker, solyear up/down/flat, and all seven personas. Each
+  was checked by eye from its frames (contact sheets), passed the green and shape checks (jumps 0.04 to 0.55 of 0.6), and
+  was walked under `next start` on the baked decks at 375x812, 375x667, 1280x800 (no overlap; MORE cues unchanged).
+- Rejected and redone: solyear-down's first run (green in the encoded clip). quiet-one's 8th frame jumped to another
+  shape, so frame 7 holds as its last frame.
+- Clip band (`components/motion/ClipBand.tsx`): fills only free space, hides under 64 px, cancels its parent's gap. Room
+  measured per screen: persona, ticker, day1, SolYear show on most phones; busiest, top5, held, totals at 812 tall;
+  quiz and rhythm rarely (rhythm's clip is not made). Card and graveyard get no clip (their real card and tombstones are
+  the object).
 - Perps: `coverage.perpsTxCount` from programs already fetched; "You also traded perps on Jupiter: N transactions." on the
-  ticker (or the no-swap totals sentence). Cached reports show it only after a rebuild.
-- Still generating (Codex, serial): personas grinder, token-tourist, quiet-one; ticker, day1, solyear x3, busiest, top5, held.
+  ticker (or the no-swap totals sentence). Cached reports show it only after a rebuild (7-day cache).
+- Not made (no screen wired or no room): rhythm, percentile (SlideFrame has no flexible slot), trades, what-if, fees,
+  solmoments, longhold, doa, survivors, graveyard, card.
 
 ### Earlier (Dec 9, fifth lead)
 **Dec 9, ~17:10 UTC (clock-checked): fifth lead, waves R1 (0ab2e26, D-077) and R2 live: Vercel success, `smoke:prod` 10/10,

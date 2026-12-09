@@ -383,6 +383,121 @@
       "generator": "codex-image",
       "promptHash": "81c7eebe0e4d1872",
       "delivery": "clip"
+    },
+    {
+      "id": "top5",
+      "promptId": "frames-top5",
+      "mp4": "motion/top5.mp4",
+      "webm": "motion/top5.webm",
+      "poster": "motion/top5.webp",
+      "width": 540,
+      "height": 960,
+      "seconds": 6.5,
+      "bytes": {
+        "mp4": 136438,
+        "webm": 122256,
+        "poster": 14048
+      },
+      "greenCheck": {
+        "ok": true,
+        "framesChecked": 24,
+        "worstFraction": 0.00004378092027494418
+      },
+      "generator": "codex-image",
+      "promptHash": "191c02654b5fde47",
+      "delivery": "clip"
+    },
+    {
+      "id": "solyear-down",
+      "promptId": "frames-solyear-down",
+      "mp4": "motion/solyear-down.mp4",
+      "webm": "motion/solyear-down.webm",
+      "poster": "motion/solyear-down.webp",
+      "width": 540,
+      "height": 960,
+      "seconds": 6.5,
+      "bytes": {
+        "mp4": 117134,
+        "webm": 104716,
+        "poster": 16618
+      },
+      "greenCheck": {
+        "ok": true,
+        "framesChecked": 24,
+        "worstFraction": 0
+      },
+      "generator": "codex-image",
+      "promptHash": "9b646f25fa4f76b4",
+      "delivery": "clip"
+    },
+    {
+      "id": "held",
+      "promptId": "frames-held",
+      "mp4": "motion/held.mp4",
+      "webm": "motion/held.webm",
+      "poster": "motion/held.webp",
+      "width": 540,
+      "height": 960,
+      "seconds": 6.5,
+      "bytes": {
+        "mp4": 202043,
+        "webm": 181598,
+        "poster": 22408
+      },
+      "greenCheck": {
+        "ok": true,
+        "framesChecked": 24,
+        "worstFraction": 0.000012363384600168141
+      },
+      "generator": "codex-image",
+      "promptHash": "821a3e1f87411827",
+      "delivery": "clip"
+    },
+    {
+      "id": "solyear-up",
+      "promptId": "frames-solyear-up",
+      "mp4": "motion/solyear-up.mp4",
+      "webm": "motion/solyear-up.webm",
+      "poster": "motion/solyear-up.webp",
+      "width": 540,
+      "height": 960,
+      "seconds": 6.5,
+      "bytes": {
+        "mp4": 147015,
+        "webm": 126454,
+        "poster": 15774
+      },
+      "greenCheck": {
+        "ok": true,
+        "framesChecked": 24,
+        "worstFraction": 0.00007497938067031566
+      },
+      "generator": "codex-image",
+      "promptHash": "c89ba20ae6d04cbf",
+      "delivery": "clip"
+    },
+    {
+      "id": "solyear-flat",
+      "promptId": "frames-solyear-flat",
+      "mp4": "motion/solyear-flat.mp4",
+      "webm": "motion/solyear-flat.webm",
+      "poster": "motion/solyear-flat.webp",
+      "width": 540,
+      "height": 960,
+      "seconds": 6.5,
+      "bytes": {
+        "mp4": 139300,
+        "webm": 110870,
+        "poster": 14144
+      },
+      "greenCheck": {
+        "ok": true,
+        "framesChecked": 24,
+        "worstFraction": 0.00003800836183960471
+      },
+      "generator": "codex-image",
+      "promptHash": "4e63124282b649fe",
+      "delivery": "clip"
     }
   ]
 }
