@@ -328,7 +328,7 @@
   line-height: 0.85;
   /* Width fit inside the 24px margins, capped at 30svh so a short number does not eat a 667px screen (B2). The
      bottom padding keeps the tag clear of a comma or a $ descender that line-height 0.85 would let overlap (B2). */
-  font-size: min(240px, 30svh, max(var(--hero-floor), (100cqi - 48px) / (var(--hero-chars, 7) * 0.47)));
+  font-size: min(var(--hero-max, 240px), 30svh, max(var(--hero-floor), (100cqi - 48px) / (var(--hero-chars, 7) * 0.47)));
   padding-bottom: 0.14em;
 }
 .type-headline {

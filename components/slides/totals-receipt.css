@@ -67,3 +67,9 @@
 [data-reduced-motion="true"] .totals-ring { transition: none; }
 [data-reduced-motion="true"] .totals-receipt .kit-receipt-rows li,
 [data-reduced-motion="true"] .totals-receipt .kit-receipt-total { animation: none !important; opacity: 1 !important; }
+
+/* R4a: a count hero ("11 trades") filled the 240px cap and pushed the receipt total below a 1280x800 fold. The receipt
+   is the point of this screen, so its hero is capped lower. */
+.totals-hero {
+  --hero-max: 17svh;
+}

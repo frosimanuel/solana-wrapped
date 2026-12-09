@@ -7,6 +7,7 @@ import { ReceiptShell, RingStack, type ReceiptRow } from "@/components/kit";
 import { WrappedHero } from "@/components/slides/WrappedHero";
 import { useBeat } from "@/components/stage/use-beat";
 import type { TotalsSlide as View } from "@/lib/slides/view-model";
+import { RECEIPT_FAILED_LABEL } from "@/lib/slides/copy";
 
 interface TotalsSlideProps {
   readonly view: View;
@@ -23,6 +24,8 @@ type Data = NonNullable<View["data"]>;
 
 const RING_SEED = 2;
 const RECEIPT_TITLE = "Your year, itemized";
+/** A report cut at the transaction cap covers a stretch, not the year (R4b). */
+const RECEIPT_TITLE_CUT = "Your stretch, itemized";
 const RECEIPT_STYLE = { "--kit-paper": "var(--receipt-paper)" } as React.CSSProperties;
 
 /** Missing rows are dropped, never zeroed: no failed count, no row. The top token is the total line; without one the trades count is. */
@@ -36,7 +39,7 @@ function receiptOf(d: Data): { readonly rows: readonly ReceiptRow[]; readonly to
   rows.push({ label: "Days traded", value: d.activeDays });
   rows.push({ label: "Volume", value: d.volume });
   rows.push({ label: "Fees", value: d.feesText });
-  if (d.failedText !== null) rows.push({ label: "Failed", value: d.failedText });
+  if (d.failedText !== null) rows.push({ label: RECEIPT_FAILED_LABEL, value: d.failedText });
   const total: ReceiptRow = d.topToken === null ? tradesRow : { label: d.topTokenLabel, value: d.topToken.symbol };
   return { rows, total };
 }
@@ -56,7 +59,7 @@ export function TotalsSlide({ view, truncatedAt = null, truncatedLine = null }: 
   }
   const receipt = d === null ? null : receiptOf(d);
   return (
-    <div className="relative flex min-h-full flex-col gap-6">
+    <div className="relative flex min-h-full flex-col gap-6 [@media(max-height:820px)]:gap-4">
       {/* The screen's generated hero (labeled placeholder until the art pick), full bleed behind the text. */}
       <div aria-hidden="true" className="pointer-events-none absolute -inset-x-6 inset-y-0 z-0 overflow-hidden" style={ART_EDGE_STYLE}>
         <ArtLayer id="totals.hero" />
@@ -65,7 +68,7 @@ export function TotalsSlide({ view, truncatedAt = null, truncatedLine = null }: 
       {d === null || view.hero === null ? (
         <p className="type-sentence relative">{view.emptyText ?? ""}</p>
       ) : (
-        <WrappedHero hero={view.hero} className="relative" />
+        <WrappedHero hero={view.hero} className="totals-hero relative" />
       )}
       {receipt === null ? null : (
         <div className="relative">
@@ -78,7 +81,7 @@ export function TotalsSlide({ view, truncatedAt = null, truncatedLine = null }: 
             <ArtLayer id="totals.overlay-1" className="w-full" />
           </div>
           <div className="totals-receipt relative" data-print={print} style={{ "--rows": receipt.rows.length } as React.CSSProperties}>
-            <ReceiptShell rows={receipt.rows} total={receipt.total} title={RECEIPT_TITLE} width="min(100%, 16.5rem)" style={RECEIPT_STYLE} />
+            <ReceiptShell rows={receipt.rows} total={receipt.total} title={truncatedAt === null ? RECEIPT_TITLE : RECEIPT_TITLE_CUT} width="min(100%, 16.5rem)" style={RECEIPT_STYLE} />
           </div>
         </div>
       )}

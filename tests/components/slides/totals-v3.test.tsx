@@ -73,7 +73,7 @@ describe("TotalsSlide v3 (direction section 8, screen 2)", () => {
 
   it("drops the failed row when unknown instead of zeroing it, and the receipt still stands (thin)", () => {
     const { container } = mount(withData({ failedText: null }), true);
-    expect(labels(container)).not.toContain("Failed");
+    expect(labels(container)).not.toContain("Failed, fee paid");
     expect(labels(container).length).toBeGreaterThanOrEqual(4);
   });
 
@@ -119,6 +119,9 @@ describe("TotalsSlide v3 (direction section 8, screen 2)", () => {
       </SettleProvider>,
     );
     expect(container.textContent).toContain("Covers January 1 to November 13 only.");
+    // R4b: a cut report covers a stretch, not the year, so the receipt title says so.
+    expect(container.textContent).not.toContain("Your year, itemized");
+    expect(container.textContent).toContain("Your stretch, itemized");
     expect(container.textContent).not.toContain(v.source);
   });
 
