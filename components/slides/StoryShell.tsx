@@ -36,6 +36,8 @@ export interface StorySlide {
   readonly provenance: ProvenanceView;
   /** The slide's source line; it leads the Method drawer instead of sitting in the body. */
   readonly source?: string;
+  /** False when the screen has nothing to share (an empty year's card has no Share button): no pill points at it. */
+  readonly shareable?: boolean;
   readonly children: React.ReactNode;
 }
 
@@ -185,7 +187,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
   /** Chrome stays in the leaving field until the flood has covered it, then switches once. It never animates. */
   const chromeField = outgoing === null ? slideField : outgoing.field;
   const paused = held || hidden;
-  const cardIndex = slides.findIndex((s) => s.id === "card");
+  const cardIndex = slides.findIndex((s) => s.id === "card" && s.shareable !== false);
   const showSharePill = getJobId !== null && cardIndex >= 0 && index !== cardIndex;
   const isSettled = motion.reduced || settledIds.has(slideId);
 

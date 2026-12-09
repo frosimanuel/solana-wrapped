@@ -75,6 +75,8 @@ export function Deck({ model, getJobId, cardModel = null, initialKey }: DeckProp
       inverted: view.key === "graveyard" || view.key === "card",
       source: view.source,
       provenance: provenanceFor(view, banners),
+      // The card shows Share only when it has a face to share; the pill must not lead to a card without one.
+      shareable: view.key !== "card" || view.data !== null,
       children: renderSlide(view, banners.sharingOff, banners, cardModel),
     };
   });
