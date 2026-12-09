@@ -56,6 +56,25 @@ describe("buildTicker", () => {
     expect(buildTicker(extrasOf(FKEY))?.window).toBeNull();
   });
 
+  describe("only facts no earlier screen showed (R1-07, D-070)", () => {
+    it("drops the fees and the failed count when the receipt shows them", () => {
+      const facts = buildTicker(extrasOf(W5FZF), 0, { receipt: true })?.facts ?? [];
+      expect(facts.join(" ")).not.toMatch(/network fees|failed attempt/);
+    });
+    it("drops 'N trades in one day' when the busiest-day screen is in the deck", () => {
+      const facts = buildTicker(extrasOf(W5FZF), 0, { busiest: true })?.facts ?? [];
+      expect(facts).toEqual(["$4.16 in network fees.", "13 failed attempts.", "216 free tokens landed in your wallet."]);
+    });
+    it("skips the screen when fewer than two new facts remain (DNfu: only the free tokens are left)", () => {
+      expect(buildTicker(extrasOf(W5FZF), 0, { receipt: true, busiest: true })).toBeNull();
+    });
+    it("keeps two new facts: free tokens and the Jupiter Perps line", () => {
+      const facts = buildTicker(extrasOf(W5FZF), 3, { receipt: true, busiest: true })?.facts ?? [];
+      expect(facts).toHaveLength(2);
+      expect(facts[0]).toBe("216 free tokens landed in your wallet.");
+    });
+  });
+
   it("never carries more than five facts", () => {
     expect((buildTicker(extrasOf(W5FZF))?.facts.length ?? 0)).toBeLessThanOrEqual(5);
   });

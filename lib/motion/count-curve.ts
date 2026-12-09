@@ -2,16 +2,19 @@
  * The count-to-value curve, mimicking clip g-1 of docs/research/wrapped-motion-study.md (section 2.2, 5.3).
  * Pure: no React, no clock. Times are ms since the count was started.
  *
- *   0 to 240 ms      hold at zero
- *   240 to 1460 ms   linear
- *   1460 to 1760 ms  quadratic ease-out, same speed where it starts, speed zero where it lands
+ *   0 to 80 ms       hold at zero
+ *   80 to 700 ms     linear
+ *   700 to 1000 ms   quadratic ease-out, same speed where it starts, speed zero where it lands
+ *
+ * R1-03: the g-1 timing (hold 240, land 1,760) started at the reveal kept the screen moving until ~3.6 s. Same shape
+ * (hold, linear, 300 ms ease-out), compressed so a count that starts at the reveal (400 ms) lands at ~1,400 ms.
  *
  * It replaced the v1 count (ease-out-cubic over 400 to 700 ms); only the parser in `count-format.ts` remains.
  */
 import { parseCountText } from "./count-format";
 
-export const COUNT_HOLD_MS = 240;
-export const COUNT_DURATION_MS = 1760;
+export const COUNT_HOLD_MS = 80;
+export const COUNT_DURATION_MS = 1000;
 export const COUNT_EASE_MS = 300;
 export const COUNT_EASE_START_MS = COUNT_DURATION_MS - COUNT_EASE_MS;
 
@@ -19,7 +22,7 @@ const LINEAR_MS = COUNT_EASE_START_MS - COUNT_HOLD_MS;
 /** Fraction per ms on the linear segment: the ease-out then covers the rest with speed going to zero. */
 const SPEED = 1 / (LINEAR_MS + COUNT_EASE_MS / 2);
 
-/** Fraction of the final value reached at `elapsedMs`: 0 through the hold, exactly 1 from 1,760 ms, monotonic, never above 1. */
+/** Fraction of the final value reached at `elapsedMs`: 0 through the hold, exactly 1 from COUNT_DURATION_MS, monotonic, never above 1. */
 export function countFraction(elapsedMs: number): number {
   if (elapsedMs <= COUNT_HOLD_MS) return 0;
   if (elapsedMs >= COUNT_DURATION_MS) return 1;
@@ -82,7 +85,7 @@ function textForSteps(plan: CountPlan, steps: number): string {
   return `${plan.prefix}${number}${plan.suffix}`;
 }
 
-/** The string to show at `elapsedMs`. At or after 1,760 ms it is `plan.finalText` verbatim. */
+/** The string to show at `elapsedMs`. At or after COUNT_DURATION_MS it is `plan.finalText` verbatim. */
 export function countTextAt(plan: CountPlan, elapsedMs: number): string {
   if (!plan.countable || elapsedMs >= COUNT_DURATION_MS) return plan.finalText;
   return textForSteps(plan, countSteps(elapsedMs, plan.totalSteps));

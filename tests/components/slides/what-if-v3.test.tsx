@@ -112,6 +112,22 @@ describe("WhatIfSlide v3 (direction section 8, screen 5)", () => {
     expect(container.textContent).toContain("SOL/USD daily prices from CoinGecko");
   });
 
+  // R1-06: the missed sale without the SOL comparison had no method line at all, while the SOL variant had one.
+  it("a missed sale without the SOL comparison still shows its method line: the peak day and what Left behind means", () => {
+    const report = reportSchema.parse(mihaoJson);
+    const noSol = toSlideViewModel(report, { ...report.extras!, solStory: undefined }).slides.find((s) => s.key === "what-if");
+    if (!noSol || noSol.key !== "what-if") throw new Error("what-if missing");
+    expect(noSol.data?.sol).toBeNull();
+    expect(noSol.data?.kind).toBe("missed");
+    const peakOn = noSol.data!.items[0]!.peakOn!;
+    expect(noSol.source).toContain(`the highest daily close in the 30 days after you sold, on ${peakOn}.`);
+    expect(noSol.source).toContain("Left behind: what you sold, valued at that peak, minus what you got for it.");
+    expect(noSol.source).toContain("CoinGecko daily prices.");
+    const { container } = render(<WhatIfSlide view={noSol} />);
+    const line = container.querySelector<HTMLElement>("p.type-footer");
+    expect(line?.textContent).toBe(noSol.source);
+  });
+
   it("a sale with no fall to count has no hero but still shows the sentence and the sale line", () => {
     const { container } = render(<WhatIfSlide view={fkey} />);
     expect(container.querySelectorAll(".type-hero")).toHaveLength(0);

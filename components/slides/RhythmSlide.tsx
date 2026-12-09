@@ -41,6 +41,35 @@ export function calendarCells(days: readonly DaySwaps[], windowStart?: string, w
   return cells;
 }
 
+/** Above this many grid slots (padding included) the calendar turns: weeks become columns instead of rows. */
+export const RHYTHM_ROWS_MAX_SLOTS = 42;
+/** The largest a dot ever gets, in px. rhythm.css caps every track at this (0.875rem). */
+export const RHYTHM_CELL_MAX_PX = 14;
+
+export interface RhythmLayout {
+  /** "rows": a wall calendar, one row per week, Monday first. "columns": one column per week, Monday on top. */
+  readonly flow: "rows" | "columns";
+  readonly cols: number;
+  readonly rows: number;
+  readonly gapPx: number;
+}
+
+/**
+ * The calendar's shape for `cellCount` real days after `pad` empty weekday slots. Pure. A window of up to six weeks reads
+ * as a wall calendar (seven columns, a row per week); a longer one turns, so a year is 53 short columns of seven. The
+ * tracks are capped (RHYTHM_CELL_MAX_PX) and shrink with the box, so no window ever draws dots bigger than that or
+ * wider than its box (R1-09: a 21-day window drew 20 px dots in a staircase that pushed the sentence off screen).
+ */
+export function rhythmLayout(cellCount: number, pad: number): RhythmLayout {
+  const slots = Math.max(0, pad) + Math.max(0, cellCount);
+  if (slots <= RHYTHM_ROWS_MAX_SLOTS) {
+    return { flow: "rows", cols: 7, rows: Math.max(1, Math.ceil(slots / 7)), gapPx: 4 };
+  }
+  const cols = Math.ceil(slots / 7);
+  const gapPx = cols > 26 ? 2 : 3;
+  return { flow: "columns", cols, rows: 7, gapPx };
+}
+
 /**
  * RHYTHM, "Your rhythm" (pink field). The active-day count is the hero over a calendar of real days: one DOM dot per
  * day of the window, lit on the days with a swap. Lit dots switch on at the reveal (all at once when settled).
@@ -62,7 +91,13 @@ export function RhythmSlide({ view }: { readonly view: View }): React.JSX.Elemen
   }
   const cells = calendarCells(d.days, d.windowStart, d.windowEnd);
   const pad = cells[0]?.weekday ?? 0;
-  const cols = Math.ceil((pad + cells.length) / 7);
+  const layout = rhythmLayout(cells.length, pad);
+  const gridStyle = {
+    "--rhythm-cols": layout.cols,
+    "--rhythm-gap": `${layout.gapPx}px`,
+    opacity: beatOn ? 1 : 0,
+    transition: settled ? "none" : "opacity 400ms ease-out",
+  } as React.CSSProperties;
   return (
     <div data-testid="rhythm" className="relative flex min-h-full flex-col gap-6">
       <h2 className="sr-only">{view.label}</h2>
@@ -73,7 +108,7 @@ export function RhythmSlide({ view }: { readonly view: View }): React.JSX.Elemen
       {/* The strand of beads (motion-objects.md screen 6): the feeling; the day strip below stays the exact record. */}
       <ClipBand asset={RHYTHM_CLIP} active={active} testId="rhythm-clip" className="min-h-0 -mt-6" />
       {cells.length === 0 ? null : (
-        <div aria-hidden="true" className="rhythm-grid" style={{ "--rhythm-cols": cols, opacity: beatOn ? 1 : 0, transition: settled ? "none" : "opacity 400ms ease-out" } as React.CSSProperties}>
+        <div aria-hidden="true" className="rhythm-grid" data-flow={layout.flow} style={gridStyle}>
           {Array.from({ length: pad }, (_, i) => (
             <span key={`pad-${i}`} />
           ))}

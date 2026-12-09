@@ -30,11 +30,11 @@ describe("useBeat", () => {
       </SettleProvider>,
     );
     expect(phase()).toBe("setup");
-    act(() => void vi.advanceTimersByTime(950));
+    act(() => void vi.advanceTimersByTime(PHASE_START_MS.beat + 50));
     expect(phase()).toBe("beat");
-    act(() => void vi.advanceTimersByTime(900));
+    act(() => void vi.advanceTimersByTime(PHASE_START_MS.reveal - PHASE_START_MS.beat));
     expect(phase()).toBe("reveal");
-    act(() => void vi.advanceTimersByTime(1600));
+    act(() => void vi.advanceTimersByTime(PHASE_START_MS.settled - PHASE_START_MS.reveal));
     expect(phase()).toBe("settled");
   });
   it("does not start before the screen is active", () => {
@@ -52,8 +52,8 @@ describe("useBeat", () => {
         <Probe />
       </SettleProvider>,
     );
-    act(() => void vi.advanceTimersByTime(950));
-    act(() => void vi.advanceTimersByTime(900));
+    act(() => void vi.advanceTimersByTime(PHASE_START_MS.beat + 50));
+    act(() => void vi.advanceTimersByTime(PHASE_START_MS.reveal - PHASE_START_MS.beat));
     expect(phase()).toBe("reveal");
     view.rerender(
       <SettleProvider settled={false} active={false} signal={0}>
@@ -67,7 +67,7 @@ describe("useBeat", () => {
       </SettleProvider>,
     );
     expect(phase()).toBe("setup");
-    act(() => void vi.advanceTimersByTime(950));
+    act(() => void vi.advanceTimersByTime(PHASE_START_MS.beat + 50));
     expect(phase()).toBe("beat");
   });
   it("stops the clock while paused", () => {

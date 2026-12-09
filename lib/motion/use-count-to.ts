@@ -43,7 +43,7 @@ function osPrefersReducedMotion(): boolean {
 }
 
 /**
- * Count to value (g-1): hold 240 ms, near-linear steps, ease over the last 300 ms, landing at 1,760 ms.
+ * Count to value (g-1): hold 80 ms, near-linear steps, ease over the last 300 ms, landing at 1,000 ms (count-curve.ts).
  * Driven by requestAnimationFrame, not motion's `animate()`: the count is text steps, not a tween of a style,
  * and a plain clock keeps the curve exact and the tests deterministic. It also keeps `motion` out of this hook.
  * Phase and text are derived from `active`, a tap flag and the elapsed time the frame loop reports.

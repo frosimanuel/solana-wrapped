@@ -19,10 +19,12 @@ const [HEAVY, FKEY, DEGEN, THIN] = ["5FZf", "FKey", "28K7", "HfzG"].map((prefix)
   return address;
 }) as [string, string, string, string];
 
+// R1-07 (D-070): the small print shows only facts no earlier screen showed. The receipt owns the fees and the failed
+// count, and on 5FZf the busiest screen owns its day: 5FZf, FKey and 28K7 keep under two new facts, so no ticker.
 const KEYS: Readonly<Record<string, readonly string[]>> = {
-  heavy: ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "ticker", "solyear", "trades", "graveyard", "what-if", "persona", "card"],
-  degen: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "ticker", "solyear", "trades", "graveyard", "what-if", "persona", "card"],
-  graveyard: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "ticker", "solyear", "trades", "graveyard", "doa", "what-if", "persona", "card"],
+  heavy: ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "solyear", "trades", "graveyard", "what-if", "persona", "card"],
+  degen: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "solyear", "trades", "graveyard", "what-if", "persona", "card"],
+  graveyard: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "solyear", "trades", "graveyard", "doa", "what-if", "persona", "card"],
 };
 
 describe("the real deck, from the baked reports", () => {
@@ -30,7 +32,7 @@ describe("the real deck, from the baked reports", () => {
     ["5FZf (heavy)", HEAVY, "heavy"],
     ["FKey (degen)", FKEY, "degen"],
     ["28K7 (graveyard)", DEGEN, "graveyard"],
-  ] as const)("%s: 13 or 14 screens in the planned order", (_name, address, shape) => {
+  ] as const)("%s: 12 or 13 screens in the planned order", (_name, address, shape) => {
     const model = bakedModel(address);
     expect(model.shape).toBe(shape);
     expect(model.slides.map((s) => s.key)).toEqual(KEYS[shape]);

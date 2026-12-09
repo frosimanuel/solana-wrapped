@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { LOGO_SRC, type LogoVariant } from "@/lib/design/fields";
 import { fontFamily, fontWeights } from "@/lib/design/tokens";
+import { CARD_ART_BYTES_CAP, isPersonaArtId, personaShareArtFile, type ShareArtVariant } from "./persona-art";
 
 /** Satori resolves the family by name; the card loads Anton under this name. */
 export const displayFamily = "Anton";
@@ -58,6 +59,36 @@ export function loadCardFonts(): Promise<readonly CardFont[]> {
 
 export function totalFontBytes(fonts: readonly CardFont[]): number {
   return fonts.reduce((sum, f) => sum + f.data.byteLength, 0);
+}
+
+const artCached = new Map<string, Promise<string>>();
+
+/**
+ * The persona's share background (R1-01) as a JPEG data URI, read from public/card-art/persona, never fetched. Rejects for an
+ * unknown archetype id or a file over CARD_ART_BYTES_CAP; respondWithCard then renders without art on a short cache.
+ */
+export function loadPersonaArt(id: string, variant: ShareArtVariant): Promise<string> {
+  if (!isPersonaArtId(id)) return Promise.reject(new Error(`no persona art for ${id}`));
+  const key = `${id}:${variant}`;
+  const hit = artCached.get(key);
+  if (hit !== undefined) return hit;
+  const file = join(process.cwd(), "public", personaShareArtFile(id, variant));
+  const pending = readFile(file)
+    .then((buf) => {
+      if (buf.byteLength > CARD_ART_BYTES_CAP) throw new Error(`${file} is over the card art cap`);
+      return `data:image/jpeg;base64,${buf.toString("base64")}`;
+    })
+    .catch((err: unknown) => {
+      artCached.delete(key);
+      throw err;
+    });
+  artCached.set(key, pending);
+  return pending;
+}
+
+/** The logo for the dark share card (R1-01): the white lockup, the brand kit's file for dark grounds, unmodified. */
+export function loadCardLogo(): Promise<string> {
+  return loadAttributionLogo("white");
 }
 
 const logoCached = new Map<LogoVariant, Promise<string>>();

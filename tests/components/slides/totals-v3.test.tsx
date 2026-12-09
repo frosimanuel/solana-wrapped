@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PHASE_START_MS } from "@/lib/motion/phases";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
 import { TotalsSlide } from "@/components/slides/TotalsSlide";
 import { SettleProvider } from "@/components/stage/SettleProvider";
@@ -88,9 +89,9 @@ describe("TotalsSlide v3 (direction section 8, screen 2)", () => {
     const { container } = mount(baseView());
     const print = (): string | null => container.querySelector(".totals-receipt")?.getAttribute("data-print") ?? null;
     expect(print()).toBe("wait");
-    advance(1000);
+    advance(PHASE_START_MS.beat + 50);
     expect(print()).toBe("wait");
-    advance(900);
+    advance(PHASE_START_MS.reveal - PHASE_START_MS.beat);
     expect(print()).toBe("run");
     cleanup();
     const settled = mount(baseView(), true);
@@ -142,5 +143,19 @@ describe("Totals v3 (RS1): art layers, a screen's own placeholders", () => {
     const overlay = container.querySelector('img[data-art="totals.overlay-1"]');
     expect(hero?.getAttribute("aria-hidden")).toBe("true");
     expect(overlay?.getAttribute("aria-hidden")).toBe("true");
+  });
+});
+
+describe("Totals: the Perps line when the small print is not in the deck", () => {
+  it("renders the view's perpsLine once under the receipt, and nothing without one", () => {
+    const line = "You also traded perps on Jupiter: 7 transactions.";
+    const { container } = mount(withData({ perpsLine: line }), true);
+    const shown = container.querySelectorAll('[data-testid="totals-perps"]');
+    expect(shown).toHaveLength(1);
+    expect(shown[0]?.textContent).toBe(line);
+    expect(container.textContent?.split("traded perps").length).toBe(2);
+    cleanup();
+    const plain = mount(baseView(), true).container;
+    expect(plain.querySelector('[data-testid="totals-perps"]')).toBeNull();
   });
 });

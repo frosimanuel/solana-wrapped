@@ -62,6 +62,39 @@ describe("buildRhythm", () => {
     expect(buildRhythm(undefined)).toBeNull();
   });
 
+  describe("with the busiest-day screen in the deck (R1-07)", () => {
+    // DNfu's cut report: 21 active days, January 1 to 21, busiest January 16 with 45 trades.
+    const dnfu = withWaveC(W28K, {
+      rhythm: { activeDays: consecutiveDays("2026-01-01", 21, 3), monthly: [{ month: "2026-01", swaps: 63 }] },
+      busiest: { date: "2026-01-16", swaps: 45, volumeUsd: 101_000, busiestHourUtc: 2 },
+    });
+
+    it("never repeats the busiest day's facts", () => {
+      const text = buildRhythm(dnfu, { busiestShown: true, windowDays: 21 })?.sentence ?? "";
+      expect(text).not.toMatch(/busiest|January 16|45 trades|\$101K|02:00/);
+    });
+    it("says every day was a trading day when the window has no day off", () => {
+      expect(buildRhythm(dnfu, { busiestShown: true, windowDays: 21 })?.sentence).toBe("You traded on all 21 days, not one day off.");
+    });
+    it("says N of M days, and the longest break when it is two days or more", () => {
+      const gappy = withWaveC(W28K, {
+        rhythm: {
+          activeDays: consecutiveDays("2026-10-06", 3, 2),
+          longestBreak: { days: 9, from: "2026-10-09", to: "2026-10-17" },
+          monthly: [{ month: "2026-10", swaps: 6 }],
+        },
+      });
+      expect(buildRhythm(gappy, { busiestShown: true, windowDays: 30 })?.sentence).toBe("You traded on 3 of 30 days. Your longest break was 9 days.");
+    });
+    it("falls back to the plain count when the window is unknown or smaller than the active days", () => {
+      expect(buildRhythm(dnfu, { busiestShown: true })?.sentence).toBe("You traded on 21 days.");
+      expect(buildRhythm(dnfu, { busiestShown: true, windowDays: 5 })?.sentence).toBe("You traded on 21 days.");
+    });
+    it("keeps the busiest day when no busiest screen is shown", () => {
+      expect(buildRhythm(dnfu)?.sentence).toContain("Your busiest was January 16: 45 trades");
+    });
+  });
+
   it("states every hour in UTC, never as local time", () => {
     const extras = withWaveC(W28K, { rhythm: { activeDays: consecutiveDays("2026-10-06", 3, 2), monthly: [] } });
     const text = buildRhythm(extras)?.sentence ?? "";

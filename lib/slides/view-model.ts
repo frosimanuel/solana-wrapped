@@ -5,11 +5,11 @@ import { TEMPLATES } from "@/lib/content/templates.generated";
 import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures, type SolDisplay } from "@/lib/content/sol-figures";
 import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
 import type { Provenance, Report } from "@/lib/report/types";
-import { reconcileReport } from "@/lib/report/consistency";
+import { reconcileReport, SOL_YEAR_START } from "@/lib/report/consistency";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
 import { heldMintsOf, pickArchetype, type Archetype } from "@/lib/slides/archetype";
-import { CARD_PRIVACY_NOTE, CUT_COPY, FEES_NOT_COUNTED, HERO_TAGS, NO_SWAP_COPY, topTokenLabelFor, INTRO_CUT, INTRO_HOOKS, RECEIPT_FAILED_LABEL, INTRO_TEASERS, LOSS_AMOUNT_LABEL, perpsLine, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfWindowTruncated } from "@/lib/slides/copy";
-import { pickShape, planDeck, quizKindFor, type DeckShape } from "@/lib/slides/deck-shape";
+import { CARD_PRIVACY_NOTE, CUT_COPY, FEES_NOT_COUNTED, HERO_TAGS, NO_SWAP_COPY, topTokenLabelFor, INTRO_CUT, INTRO_HOOKS, RECEIPT_FAILED_LABEL, INTRO_TEASERS, LOSS_AMOUNT_LABEL, perpsLine, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfMissedSource, whatIfWindowTruncated } from "@/lib/slides/copy";
+import { pickShape, planDeck, quizKindFor, type DeckFacts, type DeckShape } from "@/lib/slides/deck-shape";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import { buildBusiest } from "@/lib/slides/beats/busiest";
 import { buildDay1 } from "@/lib/slides/beats/day1";
@@ -200,6 +200,11 @@ export type TotalsSlide = Common<"totals"> & {
      * of the trade rows. Absent on every wallet that swapped.
      */
     readonly noSwapReceipt?: { readonly rows: readonly { readonly label: string; readonly value: string }[]; readonly total: { readonly label: string; readonly value: string } };
+    /**
+     * "You also traded perps on Jupiter: N transactions.", shown under the receipt when the small print is not in the
+     * deck to carry it (a no-swap deck never has one). Said once per deck: absent whenever the ticker says it.
+     */
+    readonly perpsLine?: string;
   } | null;
 };
 
@@ -209,6 +214,8 @@ export interface TradeHalf {
   readonly amount: string;
   /** "3.6x, bought and sold October 6". */
   readonly detail: string;
+  /** The short buy and sell line of the end frame, no multiple and no hold length: "bought January 5, sold January 13". */
+  readonly when: string;
   readonly multiple: string | null;
   readonly realized: boolean;
   /** The token is in the graveyard: the tombstone mark. */
@@ -234,6 +241,8 @@ export interface Tombstone {
   readonly lived: string | null;
   /** The short form for a stone ("Dead on day one", "Dead after 4 days"): the screen never edits `lived`. */
   readonly livedShort: string;
+  /** Stopped trading the day the wallet first traded it: list rows (past the stones) say `livedShort` too, so the screen agrees with the dead-on-arrival screen. */
+  readonly diedOnDayOne: boolean;
 }
 
 export type GraveyardSlide = Common<"graveyard"> & {
@@ -263,6 +272,11 @@ export interface WhatIfItem {
   readonly peakOn: string | null;
   readonly rise: string | null;
   readonly leftOnTable: string | null;
+  /**
+   * Missed: what the sale brought in, `$1,224`. Not stored in the report; it follows exactly from two stored fields, since
+   * `missedUsd` = qty x (peak - sale price) and `multiple` = peak / sale price, so qty x sale price = missedUsd / (multiple - 1).
+   */
+  readonly soldFor: string | null;
   /** Dodged: "71%" fall after the sale, or the date it stopped trading. */
   readonly drop: string | null;
   readonly diedOn: string | null;
@@ -835,16 +849,25 @@ function moneyDisplayFor(extras: SlideExtras | undefined): SolDisplay {
   return roundSolFigures(s.yourResultUsd, s.holdSolResultUsd).display;
 }
 
+/** What a missed sale brought in: missedUsd / (multiple - 1), see `WhatIfItem.soldFor`. Null when either field is missing. */
+function soldUsdOf(c: BestCf): number | null {
+  if (c.missedUsd === undefined || c.multiple === undefined || c.multiple <= 1) return null;
+  const usd = c.missedUsd / (c.multiple - 1);
+  return Number.isFinite(usd) && usd > 0 ? usd : null;
+}
+
 function whatIfItem(c: BestCf, kind: "missed" | "dodged", all: readonly BestCf[], display: SolDisplay): WhatIfItem {
   const money = (value: number): string => formatSolMoney(value, display);
   const base = { kind, token: token(c.token), priced: c.priced, soldOn: date(c.soldAt), isPartOfSplit: kind === "missed" && isSplitSale(c, all) };
   if (kind === "missed") {
+    const soldUsd = soldUsdOf(c);
     return {
       ...base,
       daysBefore: c.daysBetween !== undefined ? formatDuration(c.daysBetween) : null,
       peakOn: c.peakAt ? date(c.peakAt) : null,
       rise: c.multiple !== undefined ? formatMultiple(c.multiple) : null,
       leftOnTable: c.missedUsd !== undefined ? money(c.missedUsd) : null,
+      soldFor: soldUsd === null ? null : money(soldUsd),
       drop: null,
       diedOn: null,
       saved: null,
@@ -856,6 +879,7 @@ function whatIfItem(c: BestCf, kind: "missed" | "dodged", all: readonly BestCf[]
     peakOn: null,
     rise: null,
     leftOnTable: null,
+    soldFor: null,
     drop: c.dropPct !== undefined ? `${Math.round(c.dropPct)}%` : null,
     diedOn: c.diedAt ? date(c.diedAt) : null,
     saved: c.savedUsd !== undefined ? money(c.savedUsd) : null,
@@ -909,10 +933,15 @@ function whatIfHero(first: WhatIfItem, kind: "missed" | "dodged"): string {
   const sym = first.token.symbol;
   if (kind === "missed") {
     const rise = first.rise ?? "more";
-    if (first.isPartOfSplit) return `You sold part of ${sym} on ${first.soldOn}, ${missedWhen(first)}.`;
-    if (first.daysBefore === null) return `You sold ${sym} before it rose ${rise}.`;
-    if (first.daysBefore === "less than a day") return `You sold ${sym} the same day it went ${rise}.`;
-    return `You sold ${sym} ${first.daysBefore} before it went ${rise}.`;
+    // R1-06: the amount sold, when the report lets us say it ("You sold $1,224 of RALPH ..."); a split sale says which day.
+    const what = first.soldFor === null ? sym : `${first.soldFor} of ${sym}`;
+    if (first.isPartOfSplit) {
+      const part = first.soldFor === null ? `part of ${sym}` : what;
+      return `You sold ${part} on ${first.soldOn}, ${missedWhen(first)}.`;
+    }
+    if (first.daysBefore === null) return `You sold ${what} before it rose ${rise}.`;
+    if (first.daysBefore === "less than a day") return `You sold ${what} the same day it went ${rise}.`;
+    return `You sold ${what} ${first.daysBefore} before it went ${rise}.`;
   }
   if (first.drop !== null) return `You sold ${sym} before it fell ${first.drop}.`;
   // The sale itself proves the token traded that day, so a death on the sale day is "its last day", not "after".
@@ -930,9 +959,17 @@ function tradeHalf(
   const bought = date(half.boughtAt);
   const sold = half.soldAt ? date(half.soldAt) : null;
   let when: string;
-  if (sold === null) when = `bought ${bought}, still holding`;
-  else if (sold === bought) when = `bought and sold ${bought}`;
-  else when = `bought ${bought}, sold ${sold}, held ${formatDuration(half.holdDays)}`;
+  let short: string;
+  if (sold === null) {
+    when = `bought ${bought}, still holding`;
+    short = when;
+  } else if (sold === bought) {
+    when = `bought and sold ${bought}`;
+    short = when;
+  } else {
+    short = `bought ${bought}, sold ${sold}`;
+    when = `${short}, held ${formatDuration(half.holdDays)}`;
+  }
   const detail = multiple === null ? when : `${multiple}, ${when}`;
   const isDead = half.token.mint !== undefined && deadMints.has(half.token.mint);
   void kind;
@@ -944,7 +981,7 @@ function tradeHalf(
   } else {
     hero = makeHero(`-${formatMoney(amountUsd)}`, amountUsd, { kind: "loss" }, HERO_TAGS.loss);
   }
-  return { token: token(half.token), amount: formatMoney(amountUsd), detail, multiple, realized: half.realized, dead: isDead, amountLabel, hero };
+  return { token: token(half.token), amount: formatMoney(amountUsd), detail, when: short, multiple, realized: half.realized, dead: isDead, amountLabel, hero };
 }
 
 function crossRefLine(
@@ -1168,7 +1205,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   const activityCount = report.coverage === undefined ? null : Math.max(0, report.coverage.transactions - report.coverage.droppedUntouched - report.coverage.droppedDust);
   const isNoSwapButActive = isZeroActivity && activityCount !== null && activityCount > 0;
   const isNoSwapAndStill = isZeroActivity && activityCount === 0;
-  // Jupiter Perps transactions the wallet made; said once (ticker, or the no-swap totals sentence). 0 on older reports.
+  // Jupiter Perps transactions the wallet made; said once (ticker, else the line under the receipt). 0 on older reports.
   const perpsTxCount = report.coverage?.perpsTxCount ?? 0;
   const isRankHidden =
     pctRaw === undefined || pctRaw.hidden === true || isPlaceholderBlocked(pctRaw.placeholder === true) || tradeCount < MIN_SWAPS_FOR_RANK;
@@ -1277,10 +1314,10 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     receiptRows.push({ label: "Fees", value: feesText });
     if (failedText !== null) receiptRows.push({ label: RECEIPT_FAILED_LABEL, value: failedText });
     const freeClause = showsFreeTokens ? ` ${formatCount(freeIn)} of them brought in free tokens.` : "";
-    // The no-swap deck has no ticker, so the Perps line rides on this sentence instead.
-    const perpsClause = perpsTxCount > 0 ? ` ${perpsLine(perpsTxCount)}` : "";
+    // The no-swap deck has no ticker, so the Perps line sits under the receipt instead (data.perpsLine, rendered).
     noSwapTotals = {
-      hero: `${plural(activityCount, "transaction", "transactions")}, and not one swap.${freeClause}${perpsClause}`,
+      hero: `${plural(activityCount, "transaction", "transactions")}, and not one swap.${freeClause}`,
+      ...(perpsTxCount > 0 ? { perpsLine: perpsLine(perpsTxCount) } : {}),
       tradeCount: "0",
       activeDays: "",
       tokens: "",
@@ -1427,6 +1464,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
                 lastActive: date(t.deathDate),
                 lived,
                 livedShort: livedShortFor(livedDays),
+                diedOnDayOne: livedDays === 0,
               };
             }),
           moreCount: Math.max(0, deadTokens.length - MAX_TOMBSTONES),
@@ -1451,6 +1489,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
       peakOn: null,
       rise: formatMultiple(cfSection.peakMultiple),
       leftOnTable: null,
+      soldFor: null,
       drop: null,
       diedOn: null,
       saved: null,
@@ -1465,7 +1504,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   else if (sol) whatIfHeroText = sol.hero;
   let whatIfSource: string | undefined;
   const pricesSentence = sol ? WHAT_IF_PRICES_WITH_SOL : WHAT_IF_PRICES;
-  if (itemKind === "missed") whatIfSource = `${WHAT_IF_SOURCE.missed} ${pricesSentence}`;
+  if (itemKind === "missed") whatIfSource = `${whatIfMissedSource(first?.peakOn ?? null)} ${pricesSentence}`;
   else if (itemKind === "dodged") whatIfSource = `${WHAT_IF_SOURCE.dodged} ${pricesSentence}`;
   else whatIfSource = `${SOL_PROVENANCE_LINE}. Your result is what you sold plus what you still hold.`;
   const solEntries: readonly DrawerEntry[] = sol
@@ -1592,6 +1631,10 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
 
   const rhythmBeat = hasWallet ? buildRhythm(extras) : null;
   const rhythmExtras = extras?.rhythm;
+  const rhythmWindowStart = (extras?.coverage.windowStart ?? `${endIso.slice(0, 4)}-01-01`).slice(0, 10);
+  const rhythmWindowDays = Math.round((Date.parse(endIso.slice(0, 10)) - Date.parse(rhythmWindowStart)) / 86_400_000) + 1;
+  // R1-07: the sentence used when the busiest-day screen is in the deck (picked after the plan, below).
+  const rhythmOnlyBeat = hasWallet ? buildRhythm(extras, { busiestShown: true, windowDays: rhythmWindowDays }) : null;
   if (rhythmBeat !== null && rhythmExtras !== undefined) {
     const topMonth = [...rhythmExtras.monthly].sort((a, b) => b.swaps - a.swaps)[0];
     wave.push({
@@ -1607,7 +1650,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
         busiestMonth: topMonth === undefined ? null : monthName(topMonth.month),
         sentence: rhythmBeat.sentence,
         days: rhythmBeat.dots,
-        windowStart: extras?.coverage.windowStart ?? `${endIso.slice(0, 4)}-01-01`,
+        windowStart: rhythmWindowStart,
         windowEnd: endIso.slice(0, 10),
       },
     });
@@ -1646,7 +1689,9 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     });
   }
 
-  const tickerBeat = hasWallet ? buildTicker(extras, perpsTxCount) : null;
+  // R1-07 (D-070): the receipt already shows the fees and the failed count, so the small print never repeats them.
+  const isReceiptShown = totalsSlide.data !== null && totalsSlide.data.noSwapReceipt === undefined;
+  const tickerBeat = hasWallet ? buildTicker(extras, perpsTxCount, { receipt: isReceiptShown }) : null;
   if (tickerBeat !== null) {
     wave.push({ ...common("ticker", baseEntries, true), setup: tickerBeat.setup, data: { facts: tickerBeat.facts } });
   }
@@ -1671,11 +1716,19 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   if (solYearBeat !== null && solYearBeat.line !== null && solYearExtras !== undefined) {
     const isUp = solYearExtras.last.usd > solYearExtras.first.usd;
     const movePct = Math.round((Math.abs(solYearExtras.last.usd - solYearExtras.first.usd) / solYearExtras.first.usd) * 100);
+    // An old stored report has no January 1 SOL point: reconcileReport starts the year on the first drawn point (Jan 7,
+    // say). The footnote and the Method window then name that day, the one the hero, the from line and the % move use.
+    const solStartIso = dayOf(solYearExtras.first.date);
+    const isSolStartLate = solStartIso > dayOf(extras?.coverage.windowStart ?? SOL_YEAR_START);
+    const solWindowText = isSolStartLate ? `Window: ${date(solStartIso)} to ${date(endIso)}.` : undefined;
+    const solYearEntries: readonly DrawerEntry[] = isSolStartLate
+      ? solEntryList.map((e) => (e.endpoint === "coins/solana/market_chart/range" ? { ...e, window: `${dateShort(solStartIso)} to ${dateShort(endIso)}, UTC` } : e))
+      : solEntryList;
     let changeLine = "SOL barely moved";
     if (solYearBeat.hero !== "FLAT" && isUp) changeLine = `SOL rose ${movePct}%`;
     else if (solYearBeat.hero !== "FLAT") changeLine = `SOL fell ${movePct}%`;
     wave.push({
-      ...common("solyear", solEntryList, true),
+      ...common("solyear", solYearEntries, true, undefined, solWindowText),
       setup: isZeroActivity ? NO_SWAP_COPY.solyearSetup : solYearBeat.setup,
       hero: fixedHero(solYearBeat.hero, HERO_TAGS.solyear),
       data: {
@@ -1777,7 +1830,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   for (const view of builtViews) {
     if (view.data !== null) available.add(view.key);
   }
-  const plan = planDeck({
+  const deckFacts: Omit<DeckFacts, "available"> = {
     tradeCount,
     activeDays: extras?.totals.activeDays ?? null,
     tokenCount,
@@ -1785,8 +1838,37 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     checkedCount: tokenCount === null ? null : Math.min(tokenCount, GRAVEYARD_TOKEN_CAP),
     unrealizedShare: extras?.pnlUnrealizedShare ?? null,
     hasRealizedWin: w?.realized === true,
-    available,
-  });
+    // The receipt's Fees and Failed rows are the fees screen's only figures: no fees reserve next to them.
+    receiptShowsFees: isReceiptShown,
+  };
+  let plan = planDeck({ ...deckFacts, available });
+  // R1-07 (D-070): with the busiest-day screen in the deck, the small print drops its "N trades in one day". Left with
+  // fewer than two facts it is skipped (the builder's own rule) and the deck is planned again without it. Dropping a
+  // screen only adds reserves, so the busiest screen stays in the second plan.
+  if (plan.keys.includes("busiest") && plan.keys.includes("ticker")) {
+    const slimTicker = buildTicker(extras, perpsTxCount, { receipt: isReceiptShown, busiest: true });
+    if (slimTicker === null) {
+      available.delete("ticker");
+      built.delete("ticker");
+      plan = planDeck({ ...deckFacts, available });
+    } else {
+      built.set("ticker", { ...common("ticker", baseEntries, true), setup: slimTicker.setup, data: { facts: slimTicker.facts } });
+    }
+  }
+  // The Perps line lives on the small print. When the small print is not in the final plan (it drops whenever the
+  // receipt owns fees and failed and too few facts are left), the line moves under the receipt so it is still said once.
+  const totalsView = built.get("totals");
+  const isPerpsOrphaned = perpsTxCount > 0 && !plan.keys.includes("ticker");
+  const isSwapReceipt = totalsView?.key === "totals" && totalsView.data !== null && totalsView.data.noSwapReceipt === undefined;
+  if (isPerpsOrphaned && isSwapReceipt && totalsView.key === "totals" && totalsView.data !== null) {
+    built.set("totals", { ...totalsView, data: { ...totalsView.data, perpsLine: perpsLine(perpsTxCount) } });
+  }
+  // R1-07: the busiest screen owns the busiest day, so the rhythm sentence says only what the rhythm shows.
+  const rhythmView = built.get("rhythm");
+  const isRhythmBusiestRepeat = plan.keys.includes("busiest") && plan.keys.includes("rhythm");
+  if (isRhythmBusiestRepeat && rhythmOnlyBeat !== null && rhythmView?.key === "rhythm" && rhythmView.data !== null) {
+    built.set("rhythm", { ...rhythmView, data: { ...rhythmView.data, sentence: rhythmOnlyBeat.sentence } });
+  }
   // One story (narrative lane, Dec 9): the opener, the persona and the card point only at facts a planned screen shows.
   const planHas = (key: SlideKey): boolean => plan.keys.includes(key);
   const heroPick = pickCounterfactuals(extras);

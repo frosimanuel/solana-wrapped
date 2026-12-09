@@ -6,10 +6,13 @@ import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmB
 import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
 import { SettleProvider, type SettleProviderProps } from "@/components/stage/SettleProvider";
 import { WrappedHero, tagRepeatsUnit } from "@/components/slides/WrappedHero";
+import { PHASE_START_MS } from "@/lib/motion/phases";
+import { COUNT_DURATION_MS } from "@/lib/motion/count-curve";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type Hero } from "@/lib/slides/view-model";
 
-const REVEAL_MS = 1800;
+const REVEAL_MS = PHASE_START_MS.reveal;
+const SETTLED_MS = PHASE_START_MS.settled;
 
 function heroesOf(json: unknown): Hero[] {
   return toSlideViewModel(reportSchema.parse(json)).slides.flatMap((s) => ("hero" in s && s.hero ? [s.hero as Hero] : []));
@@ -95,12 +98,12 @@ describe("WrappedHero", () => {
     expect(number(container).textContent).toBe(countHero.text);
   });
 
-  // Regression: the clock reaching the settled phase (3,400 ms, no tap) must not hide the hero. Only a tap or reduced
+  // Regression: the clock reaching the settled phase (PHASE_START_MS.settled, no tap) must not hide the hero. Only a tap or reduced
   // motion sets the context's `settled`; the clock only moves `phase`.
   it("stays visible and final after the clock passes the settled phase without a tap", () => {
     for (const hero of [countHero, fixedHero]) {
       const { container, unmount } = mount(hero);
-      advance(3400 + 50);
+      advance(SETTLED_MS + 50);
       expect(number(container).style.opacity).toBe("1");
       advance(5000);
       expect(number(container).style.opacity).toBe("1");
@@ -109,13 +112,15 @@ describe("WrappedHero", () => {
     }
   });
 
-  it("does not cut the count short when the clock reaches the settled phase mid-count", () => {
+  // R1-03: the count starts at the reveal and lands before the clock settles, so the settled phase never cuts it.
+  it("lands the count before the clock reaches the settled phase", () => {
+    expect(REVEAL_MS + COUNT_DURATION_MS).toBeLessThanOrEqual(SETTLED_MS);
     const { container } = mount(countHero);
     // Step into reveal first: one act() over the whole span would only flush React (and start the count) at its end.
     advance(REVEAL_MS + 10);
-    advance(3400 + 20 - (REVEAL_MS + 10));
+    advance(COUNT_DURATION_MS / 2);
     expect(number(container).textContent).not.toBe(countHero.text);
-    advance(1000);
+    advance(SETTLED_MS + 20 - (REVEAL_MS + 10 + COUNT_DURATION_MS / 2));
     expect(number(container).textContent).toBe(countHero.text);
   });
 
@@ -138,7 +143,7 @@ describe("WrappedHero", () => {
     const { container } = mount(countHero);
     expect(number(container).textContent).toBe(countHero.text);
     expect(number(container).style.opacity).toBe("0");
-    advance(1000);
+    advance(REVEAL_MS - 1);
     expect(number(container).textContent).toBe(countHero.text);
     expect(number(container).style.opacity).toBe("0");
   });

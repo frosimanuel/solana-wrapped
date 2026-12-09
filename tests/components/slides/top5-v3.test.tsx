@@ -2,6 +2,7 @@
 // Lane N2: TOP5, coral field (wave-c.md 2.2): the number-one token is the hero, ranks step up from the bottom.
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PHASE_START_MS } from "@/lib/motion/phases";
 import { Top5Slide } from "@/components/slides/Top5Slide";
 import { SettleProvider } from "@/components/stage/SettleProvider";
 import type { Top5Slide as View } from "@/lib/slides/view-model";
@@ -98,10 +99,10 @@ describe("stepping up", () => {
   it("shows nothing in setup, then steps from last place up: 5 first, 4 next, number one at the reveal", () => {
     const { c } = mount(FIVE);
     expect(ranks(c).every((r) => r.style.opacity === "0")).toBe(true);
-    advance(950);
+    advance(PHASE_START_MS.beat + 10);
     expect(rank(c, 5).style.opacity).toBe("1");
     expect(rank(c, 4).style.opacity).toBe("0");
-    advance(300);
+    advance(50);
     expect(rank(c, 4).style.opacity).toBe("1");
     expect(rank(c, 3).style.opacity).toBe("0");
     expect(rank(c, 1).style.opacity).toBe("0");
@@ -111,14 +112,14 @@ describe("stepping up", () => {
 
   it("three rows step from 3", () => {
     const { c } = mount(THREE);
-    advance(950);
+    advance(PHASE_START_MS.beat + 10);
     expect(rank(c, 3).style.opacity).toBe("1");
     expect(rank(c, 2).style.opacity).toBe("0");
   });
 
   it("a hold pauses the stepping", () => {
     const { c, setPaused } = mount(FIVE);
-    advance(950);
+    advance(PHASE_START_MS.beat + 10);
     setPaused(true);
     advance(3000);
     expect(rank(c, 5).style.opacity).toBe("1");

@@ -50,7 +50,7 @@ export function SolMomentsSlide({ view }: { readonly view: View }): React.JSX.El
         {moments.map((m, i) => {
           const traded = tradedText(m.traded);
           return (
-            <Rise key={m.label} as="div" shown={revealed} settled={settled} delayMs={250 + 250 * i} className="type-row flex flex-col gap-1 py-2 [@media(max-height:820px)]:py-1">
+            <Rise key={m.label} as="div" shown={revealed} settled={settled} delayMs={150 + 120 * i} className="type-row flex flex-col gap-1 py-2 [@media(max-height:820px)]:py-1">
               <div className="flex items-baseline justify-between gap-4">
                 <span className="type-tag">{m.label}</span>
                 <span className="type-row-num tabular-nums">{m.value}</span>
@@ -61,7 +61,7 @@ export function SolMomentsSlide({ view }: { readonly view: View }): React.JSX.El
           );
         })}
       </ol>
-      <Rise shown={revealed} settled={settled} delayMs={1000} className="type-footer relative">
+      <Rise shown={revealed} settled={settled} delayMs={600} className="type-footer relative">
         {d.honestyLine}
       </Rise>
     </div>

@@ -25,6 +25,11 @@ export interface DeckFacts {
   readonly checkedCount: number | null;
   readonly unrealizedShare: number | null;
   readonly hasRealizedWin: boolean;
+  /**
+   * The In numbers receipt shows the Fees and Failed rows (every wallet that swapped and has fee data). The fees screen
+   * shows the same two figures and nothing else from the data, so it is no reserve next to it.
+   */
+  readonly receiptShowsFees?: boolean;
   /** Keys whose data exists. A slot not listed here is dropped, never padded. intro, totals, persona and card are implied. */
   readonly available: ReadonlySet<SlideKey>;
 }
@@ -102,8 +107,9 @@ export function planDeck(facts: DeckFacts): DeckPlan {
     if (countedLength(keys) >= DECK_FLOOR) break;
     if (keys.includes(reserve)) continue;
     if (!isPresent(reserve, facts.available)) continue;
-    // D-058: TICKER already says the fees dollars and the failed count, so FEES is no reserve next to it.
-    if (reserve === "fees" && keys.includes("ticker")) continue;
+    // D-058: TICKER or the receipt already says the fees dollars and the failed count, so FEES is no reserve next to them.
+    const isFeesRepeat = keys.includes("ticker") || facts.receiptShowsFees === true;
+    if (reserve === "fees" && isFeesRepeat) continue;
     keys.push(reserve);
   }
   return { shape, keys: inMasterOrder(keys) };

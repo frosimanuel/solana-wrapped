@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { BEATS, EASE, SHARED, beatsFor } from "@/lib/motion/beats";
 import { COUNT_DURATION_MS, COUNT_HOLD_MS } from "@/lib/motion/count-curve";
+import { PHASE_START_MS } from "@/lib/motion/phases";
 
 // Every value below is copied from docs/design/motion.md sections 4, 5 and 6, not from beats.ts.
 describe("beats.ts pins motion.md", () => {
   it("shares the count constants with count-curve.ts", () => {
     expect(SHARED.countHoldMs).toBe(COUNT_HOLD_MS);
-    expect(SHARED.countHoldMs).toBe(240);
+    expect(SHARED.countHoldMs).toBe(80);
     expect(SHARED.countLandMs).toBe(COUNT_DURATION_MS);
-    expect(SHARED.countLandMs).toBe(1760);
+    expect(SHARED.countLandMs).toBe(1000);
   });
 
   it("pins the shared beats (sections 2, 3, 4, 5)", () => {
@@ -18,12 +19,12 @@ describe("beats.ts pins motion.md", () => {
       headerLabelFadeMs: 200,
       headerRuleStartMs: 60,
       headerRuleMs: 240,
-      captionStartMs: 2140,
+      captionStartMs: 900,
       captionFadeMs: 400,
       riseMs: 320,
       risePx: 12,
       captionPx: 0,
-      listStepMs: 250,
+      listStepMs: 150,
       headlineFadeMs: 200,
       rimBreatheMs: 4000,
       rimScaleTo: 1.03,
@@ -95,36 +96,45 @@ describe("beats.ts pins motion.md", () => {
 
   it("pins totals", () => {
     expect(BEATS.totals).toEqual({
-      countStartMs: 240,
-      countEndMs: 1760,
-      captionStartMs: 2140,
+      countStartMs: 80,
+      countEndMs: 1000,
+      captionStartMs: 900,
       captionFadeMs: 400,
-      rowsStartMs: 2540,
-      rowStepMs: 250,
-      extraLinesStartMs: 3290,
+      rowsStartMs: 1100,
+      rowStepMs: 120,
+      extraLinesStartMs: 1460,
     });
   });
 
   it("pins trades", () => {
     expect(BEATS.trades).toEqual({
       bestCaptionStartMs: 0,
-      countStartMs: 240,
-      countEndMs: 1760,
-      toughestLabelStartMs: 2260,
+      countStartMs: 80,
+      countEndMs: 1000,
+      toughestLabelStartMs: 1600,
       toughestLabelFadeMs: 240,
-      toughestFigureStartMs: 2260,
-      detailStartMs: 2900,
+      toughestFigureStartMs: 1600,
+      detailStartMs: 1750,
     });
+  });
+
+  it("trades: the best lands before it exits, the order holds, and the end frame is still by about 2 s", () => {
+    expect(BEATS.trades.countEndMs).toBeLessThan(BEATS.trades.toughestLabelStartMs);
+    expect(BEATS.trades.toughestLabelStartMs).toBeGreaterThanOrEqual(PHASE_START_MS.settled);
+    expect(BEATS.trades.toughestFigureStartMs).toBe(BEATS.trades.toughestLabelStartMs);
+    expect(BEATS.trades.detailStartMs).toBeGreaterThan(BEATS.trades.toughestFigureStartMs);
+    // The halves enter 150 ms into the best's 300 ms exit, then slide for 300 ms.
+    expect(BEATS.trades.detailStartMs + 300).toBeLessThanOrEqual(2100);
   });
 
   it("pins graveyard", () => {
     expect(BEATS.graveyard).toEqual({
-      countStartMs: 240,
-      countEndMs: 1760,
-      sentenceStartMs: 2140,
+      countStartMs: 80,
+      countEndMs: 1000,
+      sentenceStartMs: 900,
       sentenceFadeMs: 400,
-      rowsStartMs: 2540,
-      rowStepMs: 250,
+      rowsStartMs: 1100,
+      rowStepMs: 120,
       maxRows: 6,
       focusAfterLastMs: 600,
     });
@@ -147,10 +157,10 @@ describe("beats.ts pins motion.md", () => {
       barsStartMs: 300,
       barStepMs: 60,
       barMs: 320,
-      countStartMs: 240,
-      countEndMs: 1760,
-      markerStartMs: 1800,
-      captionStartMs: 2140,
+      countStartMs: 80,
+      countEndMs: 1000,
+      markerStartMs: 900,
+      captionStartMs: 700,
       captionFadeMs: 400,
     });
   });

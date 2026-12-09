@@ -17,24 +17,24 @@ function signedMoney(value: number): string {
 }
 
 describe("count curve constants", () => {
-  it("matches the g-1 measurements", () => {
-    expect(COUNT_HOLD_MS).toBe(240);
-    expect(COUNT_DURATION_MS).toBe(1760);
+  it("keeps the g-1 shape, compressed by R1-03 (hold 80, land 1,000)", () => {
+    expect(COUNT_HOLD_MS).toBe(80);
+    expect(COUNT_DURATION_MS).toBe(1000);
     expect(COUNT_EASE_MS).toBe(300);
     expect(COUNT_EASE_START_MS).toBe(COUNT_DURATION_MS - COUNT_EASE_MS);
   });
 });
 
 describe("countFraction", () => {
-  it("is 0 at the start and exactly 1 at 1760 ms and after", () => {
+  it("is 0 at the start and exactly 1 at COUNT_DURATION_MS and after", () => {
     expect(countFraction(0)).toBe(0);
     expect(countFraction(COUNT_DURATION_MS)).toBe(1);
     expect(countFraction(5000)).toBe(1);
     expect(countFraction(-50)).toBe(0);
   });
 
-  it("holds zero for the first 240 ms", () => {
-    expect(countFraction(239)).toBe(0);
+  it("holds zero for the first COUNT_HOLD_MS", () => {
+    expect(countFraction(COUNT_HOLD_MS - 1)).toBe(0);
     expect(countFraction(COUNT_HOLD_MS)).toBe(0);
     expect(countFraction(COUNT_HOLD_MS + 40)).toBeGreaterThan(0);
   });
@@ -50,8 +50,8 @@ describe("countFraction", () => {
   });
 
   it("is near-linear before the ease segment and decelerates inside it", () => {
-    const early = countFraction(COUNT_HOLD_MS + 400) - countFraction(COUNT_HOLD_MS + 200);
-    const mid = countFraction(COUNT_HOLD_MS + 1000) - countFraction(COUNT_HOLD_MS + 800);
+    const early = countFraction(COUNT_HOLD_MS + 200) - countFraction(COUNT_HOLD_MS + 100);
+    const mid = countFraction(COUNT_HOLD_MS + 500) - countFraction(COUNT_HOLD_MS + 400);
     expect(mid / early).toBeCloseTo(1, 5);
     const slowStart = countFraction(COUNT_EASE_START_MS + 100) - countFraction(COUNT_EASE_START_MS);
     const slowEnd = countFraction(COUNT_DURATION_MS) - countFraction(COUNT_DURATION_MS - 100);

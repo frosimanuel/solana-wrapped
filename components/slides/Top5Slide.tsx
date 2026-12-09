@@ -5,10 +5,16 @@ import { TokenChip } from "@/components/slides/TokenChip";
 import { WrappedHero } from "@/components/slides/WrappedHero";
 import { landStyle, useStepCount } from "@/components/slides/n2-land";
 import { useBeat } from "@/components/stage/use-beat";
+import { PHASE_START_MS } from "@/lib/motion/phases";
 import type { Top5Row, Top5Slide as View } from "@/lib/slides/view-model";
 import { TokenLabel } from "@/components/kit/TokenLabel";
 
-const STEP_MS = 250;
+/**
+ * Rows 5 to 2 step in across the beat, so number one still lands last, at the reveal. R1-03 compressed the beat from
+ * 900 ms to 200 ms (phases.ts), so the step is a quarter of it (50 ms; was 250 ms over a 900 ms beat).
+ */
+const MAX_STEPPED_ROWS = 4;
+const STEP_MS = (PHASE_START_MS.reveal - PHASE_START_MS.beat) / MAX_STEPPED_ROWS;
 
 function figures(row: Top5Row): string {
   const swaps = `${row.swaps} swaps`;

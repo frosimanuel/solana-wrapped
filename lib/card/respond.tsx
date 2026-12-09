@@ -20,6 +20,8 @@ export interface RespondDeps {
   readonly loadFonts: () => Promise<readonly CardFont[]>;
   /** Data URI of the attribution logo; omitted in tests that do not need it. */
   readonly loadLogo?: () => Promise<string>;
+  /** Data URI of the persona's share background for the variant (R1-01); omitted in tests that do not need it. */
+  readonly loadArt?: (archetypeId: string, variant: CardVariant) => Promise<string>;
   /** Swap dollar figures for ratios and percentages on the card. Default false. */
   readonly hideAmounts?: boolean;
   /** "og" (1200x630, the default) or "poster" (1080x1350, 4:5). */
@@ -37,8 +39,9 @@ export function renderCardResponse(
   cacheControl: string,
   logoSrc?: string,
   variant: CardVariant = "og",
+  artSrc?: string,
 ): ImageResponse {
-  return new ImageResponse(<CardTree model={model} logoSrc={logoSrc} variant={variant} />, {
+  return new ImageResponse(<CardTree model={model} logoSrc={logoSrc} artSrc={artSrc} variant={variant} />, {
     ...SIZES[variant],
     // An empty array makes Satori throw; undefined selects next/og's bundled default face.
     ...(fonts.length === 0 ? {} : { fonts: fonts.map((f) => ({ name: f.name, data: f.data, weight: f.weight, style: f.style })) }),
@@ -71,7 +74,12 @@ export async function respondWithCard(shareId: string, deps: RespondDeps): Promi
   const { model, known } = safeModel(payload, deps.hideAmounts ?? false);
   const fonts = await deps.loadFonts().catch(() => null);
   const logoSrc = deps.loadLogo === undefined ? undefined : await deps.loadLogo().catch(() => null);
-  const isDegraded = fonts === null || logoSrc === null;
+  const variant = deps.variant ?? "og";
+  // A card with no archetype (generic, or stored before archetypes) has no art by design: that is not a degraded render.
+  const { loadArt } = deps;
+  const { archetypeId } = model;
+  const artSrc = loadArt === undefined || archetypeId === null ? undefined : await loadArt(archetypeId, variant).catch(() => null);
+  const isDegraded = fonts === null || logoSrc === null || artSrc === null;
   const isLongCacheOk = known && !isDegraded;
   const isUnknownId = payload === null && !loadFailed && !isDegraded;
   let cacheControl = FALLBACK_CACHE_CONTROL;
@@ -82,6 +90,7 @@ export async function respondWithCard(shareId: string, deps: RespondDeps): Promi
     fonts ?? [],
     cacheControl,
     logoSrc ?? undefined,
-    deps.variant ?? "og",
+    variant,
+    artSrc ?? undefined,
   );
 }

@@ -92,7 +92,7 @@ describe("D-058: the Intro hero and hook carry no number another screen owns", (
     const win = extrasRich.degen.win;
     expect(win).toBeDefined();
     expect(intro.hero?.text).toBe(win?.token.symbol.toUpperCase());
-    expect(intro.data?.teaser).toBe(`One trade this year went right: ${win?.token.symbol}. Tap to see how right.`);
+    expect(intro.data?.teaser).toBe(`One trade this year went right: ${win?.token.symbol}. We'll get to how well it paid.`);
     expect(intro.hero?.tag).toBe("your best trade");
   });
   it("a thin wallet leads with the year", () => {

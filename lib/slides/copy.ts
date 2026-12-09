@@ -15,8 +15,15 @@ export interface SlideCopy {
 /** The intro slide title (motion.md section 6, Intro). Lane V2 imports this; the slide headline is the same string. */
 export const INTRO_TITLE = "Your year on Solana";
 
-/** The call to action that closes the Intro teaser when the hook is the missed sale. The Intro shows it on its own line. */
-export const INTRO_CTA = "Tap to see what it cost.";
+/**
+ * The line that closes the Intro teaser when the hook is the missed sale. The Intro shows it on its own line. It never
+ * promises the next tap (R1-05): the payoff is several screens later, after the quiz, so "Tap to see" read like a bug.
+ */
+export const INTRO_CTA = "We'll get to what it cost.";
+
+/** The closing lines of the other two hooks, worded like `INTRO_CTA`: a promise for later, never for the next tap. */
+const INTRO_CTA_WIN = "We'll get to how well it paid.";
+const INTRO_CTA_DODGED = "We'll get to what it saved.";
 
 /** D-058: the Intro hook tells without a number; What if owns the multiple. The lead sale's ticker sits between `before` and `after`. */
 export const INTRO_HOOK = { before: "One sale this year still stings: ", after: "" } as const;
@@ -45,8 +52,8 @@ export const NO_SWAP_COPY = {
  */
 export const INTRO_HOOKS = {
   missed: { ...INTRO_HOOK, cta: INTRO_CTA },
-  win: { before: "One trade this year went right: ", after: "", cta: "Tap to see how right." },
-  dodged: { before: "One sale this year came just in time: ", after: "", cta: "Tap to see what it saved." },
+  win: { before: "One trade this year went right: ", after: "", cta: INTRO_CTA_WIN },
+  dodged: { before: "One sale this year came just in time: ", after: "", cta: INTRO_CTA_DODGED },
 } as const;
 
 /**
@@ -59,8 +66,8 @@ export const INTRO_CUT = {
   setup: "Part of your 2026",
   hooks: {
     missed: { before: "One sale in this stretch still stings: ", after: "", cta: INTRO_CTA },
-    win: { before: "One trade in this stretch went right: ", after: "", cta: "Tap to see how right." },
-    dodged: { before: "One sale in this stretch came just in time: ", after: "", cta: "Tap to see what it saved." },
+    win: { before: "One trade in this stretch went right: ", after: "", cta: INTRO_CTA_WIN },
+    dodged: { before: "One sale in this stretch came just in time: ", after: "", cta: INTRO_CTA_DODGED },
   },
   teasers: {
     heavy: "A lot of trades in this stretch. Here is what they added up to.",
@@ -318,6 +325,15 @@ export const WHAT_IF_SOURCE = {
   dodged: "Lowest daily close in the 30 days after you sold.",
 } as const;
 
+/**
+ * The missed sale's method line (R1-06): which price the multiple uses, on which day, and what "Left behind" means.
+ * `peakOn` is the formatted peak day ("January 21"), null when the report has none.
+ */
+export function whatIfMissedSource(peakOn: string | null): string {
+  const peak = peakOn === null ? WHAT_IF_SOURCE.missed : `Peak: the highest daily close in the 30 days after you sold, on ${peakOn}.`;
+  return `${peak} Left behind: what you sold, valued at that peak, minus what you got for it.`;
+}
+
 /** Price source sentence closing the what-if source line: said once, naming the SOL series only when the SOL comparison is on the slide. */
 /** Captions over the slide 5 amount. "Loss avoided" names the figure as the drop it dodged, not as a result. */
 export const WHAT_IF_CAPTION = { missed: "Left behind", dodged: "Loss avoided" } as const;
@@ -344,7 +360,7 @@ export function whatIfWindowTruncated(date: string): string {
 export const TOP_PHRASE_MAX = 25;
 
 /**
- * Jupiter Perps, said once: on the ticker, or on the totals sentence of a deck with no swaps. Counted in transactions
+ * Jupiter Perps, said once: on the ticker, or under the receipt when the ticker is not in the deck. Counted in transactions
  * the wallet made, never positions (an open and a close request look alike). Only for a count above zero.
  */
 export function perpsLine(count: number): string {
@@ -553,6 +569,12 @@ export const HERO_TAGS = {
   doa: "the shortest life",
   survivors: "still trading",
 } as const;
+
+/**
+ * Best and toughest, end frame (R1-04): two equal halves, the win on top. Each half carries its own tag, and the win's line
+ * names its profit in dollars (its big figure is the multiple).
+ */
+export const TRADES_PAIR = { best: "Best trade", toughest: "Toughest trade", profit: "Profit" } as const;
 
 /** The honesty line on the SOL market screens. */
 export const SOL_NOT_YOURS = "This is SOL's price, not your chart.";

@@ -63,7 +63,13 @@ describe("N3 screens on baked reports", () => {
       expect(c.querySelector("canvas")!.getAttribute("data-points")).toBe(String(view.data!.points.length));
     });
 
-    it(`ticker (${name}): two to five of the view's facts`, () => {
+    // R1-07: the small print shows only facts no earlier screen showed; on 5FZf and 28K7 under two remain, so no ticker.
+    const hasTicker = name === "HfzG";
+    it.runIf(!hasTicker)(`ticker (${name}): skipped, under two facts no earlier screen showed`, () => {
+      const report = reportSchema.parse(json);
+      expect(toSlideViewModel(report, report.extras!).slides.some((s) => s.key === "ticker")).toBe(false);
+    });
+    it.runIf(hasTicker)(`ticker (${name}): two to five of the view's facts`, () => {
       const view = slideOf(json, "ticker");
       const c = settled(<TickerSlide view={view} />);
       const n = c.querySelectorAll("li").length;

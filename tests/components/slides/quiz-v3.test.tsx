@@ -4,6 +4,7 @@ import { join } from "node:path";
 // Lane N2: QUIZ, the interactive screen on the pink field (wave-c.md 2.2, N2 brief).
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PHASE_START_MS } from "@/lib/motion/phases";
 import { QuizSlide } from "@/components/slides/QuizSlide";
 import { SettleProvider } from "@/components/stage/SettleProvider";
 import type { QuizSlide as View } from "@/lib/slides/view-model";
@@ -106,11 +107,11 @@ describe("the question and the options", () => {
     expect(options(mount(three))).toHaveLength(3);
   });
 
-  it("the options come in during the beat, 900 ms, not before", () => {
+  it("the options come in during the beat, not before", () => {
     const c = mount();
     const group = c.querySelector<HTMLElement>("[data-part='options']")!;
     expect(group.style.opacity).toBe("0");
-    advance(950);
+    advance(PHASE_START_MS.beat + 50);
     expect(group.style.opacity).toBe("1");
   });
 });
@@ -197,13 +198,12 @@ describe("the reveal does not move the screen", () => {
     return c.querySelector<HTMLElement>("[data-part='answer-space']");
   }
 
-  it("holds the answer's space before the reveal, hidden from sight and from screen readers", () => {
+  it("holds the verdict's space before the reveal, hidden from sight and from screen readers", () => {
     const c = mount();
     const held = space(c);
     expect(held).not.toBeNull();
     expect(held!.getAttribute("aria-hidden")).toBe("true");
     expect(held!.className).toContain("invisible");
-    expect(held!.textContent).toContain(data.answer);
     expect(held!.textContent).toContain(data.rightLine);
     expect(held!.textContent).toContain(data.wrongLine);
     expect(held!.closest("[aria-live]")).toBeNull();
@@ -252,5 +252,50 @@ describe("house rules", () => {
 
   it("does not repeat the CoinGecko attribution: the stage Chrome carries it on every slide", () => {
     expect(mount().textContent).not.toContain("Powered by");
+  });
+});
+
+// R1-08 (critic round 1): at 375x667 the answer block under the options ("THE ANSWER 471") sat below the More cue. The
+// answer now lands inside the right option, which is on screen by construction, and nothing is added below the options.
+describe("the answer lands inside the right option (R1-08)", () => {
+  const RANGE: View = {
+    ...VIEW,
+    data: {
+      kind: "q1",
+      topic: "trades",
+      question: "How many trades did you make?",
+      options: ["Under 300", "300 to 499", "500 to 999", "1,000 or more"],
+      correctIndex: 1,
+      answer: "471",
+      rightLine: "Right on.",
+      wrongLine: "Not quite. It was 471.",
+    },
+  };
+
+  it("a range chip shows the exact figure inside it, after a pick", () => {
+    const c = mount(RANGE);
+    fireEvent.click(options(c)[0]!);
+    const right = options(c)[1]!;
+    const exact = right.querySelector<HTMLElement>("[data-part='answer']");
+    expect(exact?.textContent).toBe("471");
+    expect(right.textContent).toContain("300 to 499");
+    expect(c.querySelectorAll("[data-part='answer']")).toHaveLength(1);
+  });
+
+  it("a chip that already is the answer is not repeated", () => {
+    const c = mount();
+    fireEvent.click(options(c)[0]!);
+    const right = options(c)[data.correctIndex]!;
+    expect(right.querySelector("[data-part='answer']")?.textContent).toBe(data.answer);
+    expect(right.textContent!.split(data.answer)).toHaveLength(2);
+  });
+
+  it("adds nothing visible below the options: only the held verdict line and the live verdict", () => {
+    const c = mount(RANGE);
+    fireEvent.click(options(c)[2]!);
+    const group = c.querySelector<HTMLElement>("[data-part='options']")!;
+    expect(group.contains(c.querySelector("[data-part='answer']"))).toBe(true);
+    expect(c.querySelector(".type-display-word")).toBeNull();
+    expect(c.textContent).not.toMatch(/The answer(?!:)/);
   });
 });

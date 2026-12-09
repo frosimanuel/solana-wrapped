@@ -1,22 +1,32 @@
-/* RHYTHM calendar: one DOM dot per real day, weeks as columns (Monday on top). The columns share the width, so the
-   whole window fits at any screen size, and no column grows past 1.25rem. No SVG; opacity and background only. */
+/* RHYTHM calendar: one DOM dot per real day. The layout (RhythmSlide.tsx rhythmLayout) picks the flow: up to six weeks
+   read as a wall calendar (seven columns, a row per week, Monday first); a longer window turns, weeks as columns with
+   Monday on top. Every track is capped at 0.875rem (RHYTHM_CELL_MAX_PX) and may shrink to fit the box, so a 1-day or a
+   365-day window never draws a dot bigger than the cap or a grid wider than its box (R1-09). No SVG; opacity and
+   background only. */
 .rhythm-grid {
   display: grid;
-  grid-template-columns: repeat(var(--rhythm-cols, 53), minmax(0, 1.25rem));
-  /* Capped tracks: a window of one or two weeks keeps small dots instead of stretching them to the full width (R2). */
-  grid-template-rows: repeat(7, auto);
-  grid-auto-flow: column;
-  gap: 2px;
+  grid-template-columns: repeat(var(--rhythm-cols, 53), minmax(0, 0.875rem));
+  gap: var(--rhythm-gap, 2px);
+  justify-content: start;
   width: 100%;
   max-width: 28rem;
+}
+.rhythm-grid[data-flow="columns"] {
+  grid-template-rows: repeat(7, auto);
+  grid-auto-flow: column;
+}
+.rhythm-grid[data-flow="rows"] {
+  grid-auto-flow: row;
 }
 .rhythm-dot {
   aspect-ratio: 1;
   width: 100%;
+  min-width: 0;
   border-radius: 9999px;
   background: color-mix(in srgb, var(--ink) 18%, transparent);
 }
+/* The ring is drawn inside the dot: an outer ring made neighbours touch at small gaps. */
 .rhythm-dot[data-lit="true"] {
   background: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent-2);
+  box-shadow: inset 0 0 0 1px var(--accent-2);
 }

@@ -3,6 +3,7 @@ import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures } from "@/lib/content/sol-figures";
 import { formatDate, formatDateShort, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 import { displayTicker } from "@/lib/content/ticker-guard";
+import type { ArchetypeId } from "@/lib/slides/archetype";
 
 export type LineTone = "gain" | "loss" | "neutral";
 
@@ -38,6 +39,13 @@ export interface CardModel {
    * with nothing real behind it is dropped, never zeroed, so a thin wallet gets fewer rows and the same poster.
    */
   readonly rows: readonly string[];
+  /**
+   * R1-01: which of `rows` is the card's one big line, the row that carries the lead moment (the same pick as the
+   * headline). -1 when there is none (the generic card). Never a new sentence: always an index into `rows`.
+   */
+  readonly heroIndex: number;
+  /** The archetype the persona screen showed, for the persona still; null wherever `archetype` is null. */
+  readonly archetypeId: ArchetypeId | null;
   readonly attribution: string;
   readonly alt: string;
 }
@@ -178,6 +186,8 @@ export function genericCardModel(): CardModel {
     bestMoment: null,
     archetype: null,
     rows: [],
+    heroIndex: -1,
+    archetypeId: null,
     attribution: ATTRIBUTION_TEXT,
     alt: altText("", headline, label),
   };
@@ -382,26 +392,70 @@ function fallbackLead(payload: SharePayload, swaps: number | undefined, graveCou
  * The poster's rows. The lead line is the label for a missed sale (it already names the multiple) and
  * "headline label" for every other moment, so each row reads as one sentence.
  */
-function posterRows(payload: SharePayload, lead: Lead, swaps: number | undefined, graveCount: number, tokens: readonly string[]): string[] {
+function posterRows(
+  payload: SharePayload,
+  lead: Lead,
+  swaps: number | undefined,
+  graveCount: number,
+  tokens: readonly string[],
+): { readonly rows: string[]; readonly heroIndex: number } {
   const rows: string[] = [];
+  let heroIndex = -1;
   const isSwapsLead = lead.moment === "swaps";
   const isGraveyardLead = lead.moment === "graveyard";
   if (isSwapsLead) {
+    heroIndex = rows.length;
     rows.push(`${lead.headline} ${lead.label}`);
   } else if (swaps !== undefined && swaps > 0) {
     rows.push(`${compactCount(swaps)} ${plural(swaps, "trade", "trades")}`);
   }
   if (graveCount > 0) {
     const named = cardTokensText({ tokensLabel: `${compactCount(graveCount)} dead ${plural(graveCount, "token", "tokens")}`, tokens, tokensCount: graveCount }, POSTER_TOKENS_MAX_CHARS);
-    if (named !== null) rows.push(named);
+    if (named !== null) {
+      if (isGraveyardLead) heroIndex = rows.length;
+      rows.push(named);
+    }
   } else if (payload.topToken !== null) {
     const name = truncateDisplay(displayTicker(payload.topToken.symbol.trim()), TOKEN_MAX_CHARS);
     const label = payload.topToken.label;
     rows.push(label === undefined ? `Top token ${name}` : `${label}: ${name}`);
   }
   const isLeadRow = !isSwapsLead && !isGraveyardLead;
-  if (isLeadRow) rows.push(lead.moment === "missed" ? lead.label : `${lead.headline} ${lead.label}`);
-  return rows.slice(0, MAX_LINES);
+  if (isLeadRow) {
+    heroIndex = rows.length;
+    rows.push(lead.moment === "missed" ? lead.label : `${lead.headline} ${lead.label}`);
+  }
+  const kept = rows.slice(0, MAX_LINES);
+  // A lead with no row of its own (cannot happen today: at most three rows are pushed) falls back to the first row.
+  const isHeroKept = heroIndex >= 0 && heroIndex < kept.length;
+  const fallbackHero = kept.length > 0 ? 0 : -1;
+  return { rows: kept, heroIndex: isHeroKept ? heroIndex : fallbackHero };
+}
+
+export interface HeroParts {
+  /** The leading figure ("$339", "40", "12.4K", "3.5x"), set huge; null when the row does not start with one. */
+  readonly figure: string | null;
+  /** The rest of the row after the figure, or the whole row when there is no figure. */
+  readonly rest: string;
+}
+
+/** A leading figure: optional sign, optional $, digits, an optional K/M/B, % or x suffix, then a space. */
+const LEADING_FIGURE = /^([+-]?\$?\d[\d.,]*[KMB%x]?)\s+(\S.*)$/;
+
+/**
+ * The hero row split for display: the figure it opens with and the words after it. `${figure} ${rest}` is the row,
+ * character for character, so the big line never says anything the row did not (D-072).
+ */
+export function heroParts(row: string): HeroParts {
+  const match = LEADING_FIGURE.exec(row);
+  if (match === null || match[1] === undefined || match[2] === undefined) return { figure: null, rest: row };
+  return { figure: match[1], rest: match[2] };
+}
+
+/** The hero row, or null for a model with none. Out-of-range indices (a hand-edited model) count as none. */
+export function heroRow(model: Pick<CardModel, "rows" | "heroIndex">): string | null {
+  const isInRange = model.heroIndex >= 0 && model.heroIndex < model.rows.length;
+  return isInRange ? (model.rows[model.heroIndex] ?? null) : null;
 }
 
 export function buildCardModel(payload: SharePayload, options: CardModelOptions = {}): CardModel {
@@ -433,6 +487,7 @@ export function buildCardModel(payload: SharePayload, options: CardModelOptions 
   // (missed, dodged, win) needs no second sentence competing with it.
   const isLeadAMoment = lead.moment === "missed" || lead.moment === "dodged" || lead.moment === "win";
   const isMomentTextOk = !hideAmounts && !isLeadAMoment;
+  const poster = posterRows(payload, lead, swaps, graveCount, tokens);
 
   return {
     kind: "report",
@@ -448,7 +503,9 @@ export function buildCardModel(payload: SharePayload, options: CardModelOptions 
     tokensCount: graveCount,
     bestMoment: isMomentTextOk ? bestMomentText(payload.bestMoment) : null,
     archetype: payload.archetype?.title ?? null,
-    rows: posterRows(payload, lead, swaps, graveCount, tokens),
+    rows: poster.rows,
+    heroIndex: poster.heroIndex,
+    archetypeId: payload.archetype?.id ?? null,
     attribution: ATTRIBUTION_TEXT,
     alt: altText(handle, headline, label),
   };

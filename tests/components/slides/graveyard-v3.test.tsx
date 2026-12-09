@@ -3,6 +3,7 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PHASE_START_MS } from "@/lib/motion/phases";
 import demoExtras from "@/fixtures/report/demo-extras.json";
 import demoReport from "@/fixtures/report/demo-report.json";
 import { GraveyardSlide } from "@/components/slides/GraveyardSlide";
@@ -67,27 +68,27 @@ describe("setup and beat", () => {
     const c = mount(graveyard);
     const word = c.querySelector<HTMLElement>(".type-display-word")!;
     expect(word.style.opacity).toBe("1");
-    advance(950);
+    advance(PHASE_START_MS.beat + 50);
     expect(word.style.opacity).toBe("0");
     expect(c.querySelector<HTMLElement>(".type-hero")!.style.opacity).toBe("0");
   });
 
-  it("raises the dot-grid soil in the beat (hidden in setup, shown from 900 ms), as a transform", () => {
+  it("raises the dot-grid soil in the beat (hidden in setup, shown from the beat), as a transform", () => {
     const c = mount(graveyard);
     const soil = c.querySelector<HTMLElement>("[data-soil]")!;
     expect(soil.style.opacity).toBe("0");
     expect(soil.style.transform).toBe("translateY(100%)");
-    advance(950);
+    advance(PHASE_START_MS.beat + 50);
     expect(soil.style.opacity).toBe("1");
     expect(soil.style.transform).toMatch(/^translateY\(0(px)?\)$/);
   });
 
   it("keeps the hero slot and the tombstones hidden until the reveal", () => {
     const c = mount(graveyard);
-    advance(1000);
+    advance(PHASE_START_MS.beat + 50);
     expect(c.querySelector<HTMLElement>(".type-hero")!.style.opacity).toBe("0");
     expect(tombs(c).every((t) => t.style.opacity === "0")).toBe(true);
-    advance(900);
+    advance(PHASE_START_MS.reveal - PHASE_START_MS.beat);
     expect(c.querySelector<HTMLElement>(".type-hero")!.style.opacity).toBe("1");
     expect(tombs(c).every((t) => t.style.opacity === "1")).toBe(true);
   });
@@ -102,7 +103,7 @@ describe("reveal", () => {
     expect(c.textContent).toContain(graveyard.hero!.tag);
   });
 
-  it("the top three dead tokens are tombstones with the short life line and the death date, 250 ms apart", () => {
+  it("the top three dead tokens are tombstones with the short life line and the death date, 120 ms apart (R1-03)", () => {
     const c = mount(graveyard, { settled: false });
     const stones = tombs(c);
     expect(stones).toHaveLength(Math.min(3, data.tombstones.length));
@@ -110,7 +111,7 @@ describe("reveal", () => {
       const t = data.tombstones[i]!;
       expect(stone.textContent).toContain(t.lastActive);
       expect(stone.textContent).toContain(t.livedShort);
-      expect(stone.style.transition).toContain(`ease-out ${i * 250}ms`);
+      expect(stone.style.transition).toContain(`ease-out ${i * 120}ms`);
       expect(stone.style.transform).toBe("translateY(2rem)");
     });
     advance(1900);
@@ -129,6 +130,22 @@ describe("reveal", () => {
     expect(list.length + tombs(c).length).toBeLessThanOrEqual(5);
     expect(c.textContent).toContain("+4 more");
     expect(c.textContent).toContain("Method");
+  });
+
+  it("a list row that died on day one says so next to its date, like the stones; other rows show the date only", () => {
+    const base = withTombstones(5, 0);
+    const tombstones = base.data!.tombstones.map((t, i) => {
+      if (i === 3) return { ...t, livedShort: "Dead on day one", diedOnDayOne: true };
+      return { ...t, livedShort: "Dead after 4 days", diedOnDayOne: false };
+    });
+    const view: View = { ...base, data: { ...base.data!, tombstones } };
+    const c = mount(view, { settled: true });
+    const list = rows(c);
+    expect(list).toHaveLength(2);
+    expect(list[0]!.textContent).toContain(`Dead on day one, ${tombstones[3]!.lastActive}`);
+    expect(list[1]!.textContent).not.toContain("Dead on day one");
+    expect(list[1]!.textContent).not.toContain("Dead after");
+    expect(list[1]!.textContent).toContain(tombstones[4]!.lastActive);
   });
 
   it("drops the list and the more line when there is nothing left", () => {

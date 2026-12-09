@@ -343,6 +343,14 @@
     font-size: 44px;
   }
 }
+/* R1-04: the Trades end frame sets both figures (win and loss) at one shared size, between headline and hero. */
+.type-pair-figure {
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(56px, 16vw, 72px);
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
 .type-display-word {
   font-family: var(--font-anton), Impact, sans-serif;
   font-weight: 400;

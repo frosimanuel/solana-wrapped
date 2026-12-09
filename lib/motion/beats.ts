@@ -4,6 +4,7 @@
  * number from section 6: components read these constants. `tests/lib/motion/beats.test.ts` pins each to the spec.
  */
 import { COUNT_DURATION_MS, COUNT_HOLD_MS } from "./count-curve";
+import { PHASE_START_MS } from "./phases";
 
 /** Curves from section 4. All are inferred (I), not read from the clips. */
 export const EASE = {
@@ -38,14 +39,14 @@ export const SHARED = {
   headerRuleMs: 240,
   countHoldMs: COUNT_HOLD_MS,
   countLandMs: COUNT_DURATION_MS,
-  /** Hero caption after a count (4.1). */
-  captionStartMs: 2140,
+  /** Hero caption after a count (4.1). R1-03: 2,140 left the screen half-empty for 2 s; it now follows the hero (reveal 400). */
+  captionStartMs: 900,
   captionFadeMs: 400,
   /** Staged text (4.6): opacity plus translateY(12px). Captions use opacity only. */
   riseMs: 320,
   risePx: 12,
   captionPx: 0,
-  listStepMs: 250,
+  listStepMs: 150,
   headlineFadeMs: 200,
   /** Rim hold (4.2). */
   rimBreatheMs: 4000,
@@ -107,28 +108,33 @@ export const BEATS = {
   totals: {
     countStartMs: COUNT_HOLD_MS,
     countEndMs: COUNT_DURATION_MS,
-    captionStartMs: 2140,
+    captionStartMs: 900,
     captionFadeMs: 400,
-    rowsStartMs: 2540,
-    rowStepMs: 250,
-    extraLinesStartMs: 3290,
+    rowsStartMs: 1100,
+    rowStepMs: 120,
+    extraLinesStartMs: 1460,
   },
   trades: {
     bestCaptionStartMs: 0,
     countStartMs: COUNT_HOLD_MS,
     countEndMs: COUNT_DURATION_MS,
-    toughestLabelStartMs: 2260,
+    /**
+     * R1-03 brought these forward with the clock (were 2,260 and 2,900, past a 1,500 ms settle): the best exits and the
+     * toughest starts at 1,600, the two halves land at 1,750, and with the 300 ms slide the screen is still by ~2,050.
+     * TradesSlide's slide-through steps read them.
+     */
+    toughestLabelStartMs: 1600,
     toughestLabelFadeMs: 240,
-    toughestFigureStartMs: 2260,
-    detailStartMs: 2900,
+    toughestFigureStartMs: 1600,
+    detailStartMs: 1750,
   },
   graveyard: {
     countStartMs: COUNT_HOLD_MS,
     countEndMs: COUNT_DURATION_MS,
-    sentenceStartMs: 2140,
+    sentenceStartMs: 900,
     sentenceFadeMs: 400,
-    rowsStartMs: 2540,
-    rowStepMs: 250,
+    rowsStartMs: 1100,
+    rowStepMs: 120,
     maxRows: 6,
     focusAfterLastMs: 600,
   },
@@ -147,8 +153,8 @@ export const BEATS = {
     barMs: 320,
     countStartMs: COUNT_HOLD_MS,
     countEndMs: COUNT_DURATION_MS,
-    markerStartMs: 1800,
-    captionStartMs: 2140,
+    markerStartMs: 900,
+    captionStartMs: 700,
     captionFadeMs: 400,
   },
   card: {
@@ -179,20 +185,20 @@ export const BEATS = {
     actionStartMs: 440,
   },
   /**
-   * The Wave C screens share one four-step shape (docs/plans/wave-c.md 4.2: setup, beat, reveal, settled), built on the
-   * same clock as the old screens: setup line first, the loud beat at the count hold, the reveal when a count caption
-   * lands (SHARED.captionStartMs), everything settled when the first row of detail lands. A screen whose reveal is a tap
-   * (QUIZ) uses the same table so a tap settles it before it advances.
+   * The Wave C screens share one four-step shape (docs/plans/wave-c.md 4.2: setup, beat, reveal, settled), read from
+   * the beat clock in phases.ts: setup line first, the loud beat, the hero at the reveal, everything settled by the
+   * clock's settled phase. A screen whose reveal is a tap (QUIZ) uses the same table so a tap settles it before it
+   * advances. R1-03 compressed it (was 2,140 reveal, 2,540 settled).
    */
   story: {
-    setupStartMs: 120,
+    setupStartMs: PHASE_START_MS.setup,
     setupFadeMs: 200,
-    beatStartMs: COUNT_HOLD_MS,
-    beatEndMs: COUNT_DURATION_MS,
-    revealStartMs: 2140,
-    revealFadeMs: 400,
-    settledStartMs: 2540,
-    rowStepMs: 250,
+    beatStartMs: PHASE_START_MS.beat,
+    beatEndMs: PHASE_START_MS.reveal,
+    revealStartMs: PHASE_START_MS.reveal,
+    revealFadeMs: 200,
+    settledStartMs: PHASE_START_MS.settled,
+    rowStepMs: 120,
   },
 } as const;
 

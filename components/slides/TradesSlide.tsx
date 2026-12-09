@@ -7,24 +7,30 @@ import { Burst } from "@/components/kit";
 import { EmptyState } from "@/components/slides/states";
 import { TokenChip, fallbackHue } from "@/components/slides/TokenChip";
 import { WrappedHero } from "@/components/slides/WrappedHero";
+import { TRADES_PAIR } from "@/lib/slides/copy";
 import { useBeat } from "@/components/stage/use-beat";
+import { BEATS } from "@/lib/motion/beats";
+import { PHASE_START_MS } from "@/lib/motion/phases";
 import type { Hero, TradeHalf, TradesSlide as View } from "@/lib/slides/view-model";
 
 /**
  * Screen 3, "Best and toughest", coral (docs/design/wrapped-direction.md section 8).
  * Setup line, then a cream burst grows behind the hero slot (beat), then the best trade lands as the multiple (reveal).
- * With both trades, the toughest slides through after the clock settles: as the best exits, its one-line row fades in and
- * the toughest enters before the exit ends (the phases overlap, never a blank frame). The steps are driven by `useSlideSteps`, a clock that stops while the screen is held or the
- * tab is hidden (a CSS delay would keep running through a hold). A tap or reduced motion jumps to the same end frame, where the best stays as a one-line row above the toughest hero. With the loss only,
- * one reveal and no slide-through. Text is ink only; the accent is the burst and the chip's shadow.
+ * With both trades, after the clock settles the best hero slides out and the end frame comes in before that exit ends
+ * (the phases overlap, never a blank frame): two equal halves, the win on top and the loss below, each with its token,
+ * its figure and a short buy and sell line (R1-04: the old end frame made the loss the hero and shrank a 4.6x, $10,207
+ * win to a row with no dollar figure). The steps are driven by `useSlideSteps`, a clock that stops while the screen is
+ * held or the tab is hidden (a CSS delay would keep running through a hold). A tap or reduced motion jumps to the same end
+ * frame. With the loss only, one reveal and no slide-through. Text is ink only; the accent is the burst and the chip's shadow.
  */
 
 /**
- * Steps after the beat clock settles: 0 best shown; 1 the best exits while the best row fades in; 2 the toughest enters,
- * 150 ms into the best's 300 ms exit. The phases cross over, so the screen is never empty (a strict exit-then-enter left
- * a blank dark frame for about 400 ms).
+ * Steps after the beat clock settles (BEATS.trades, ms from T0, minus the clock's settled start): 0 best shown; 1 the
+ * best exits; 2 the two halves enter, 150 ms into the best's 300 ms exit. The phases cross over, so the screen is never
+ * empty (a strict exit-then-enter left a blank dark frame for about 400 ms). With the compressed clock (R1-03) the best
+ * lands by 1,000, exits at 1,600 and the end frame is still by about 2,050 ms.
  */
-const STEP_AT_MS = [0, 1000, 1150] as const;
+const STEP_AT_MS = [0, BEATS.trades.toughestLabelStartMs - PHASE_START_MS.settled, BEATS.trades.detailStartMs - PHASE_START_MS.settled] as const;
 const SLIDE_MS = 300;
 const BURST_GROW_MS = 900;
 const LAND_MS = 200;
@@ -68,7 +74,7 @@ function useSlideSteps(armed: boolean, paused: boolean): number {
 const BURST_OPACITY = 0.22;
 
 type PanelRole = "best" | "toughest";
-type Stage = "best" | "toughest" | "single";
+type Stage = "best" | "pair" | "single";
 
 function capitalize(text: string): string {
   if (text === "") return text;
@@ -84,6 +90,17 @@ export function tradeSentence(half: TradeHalf): string {
   const when = half.detail.startsWith(lead) ? half.detail.slice(lead.length) : half.detail;
   const paper = half.realized ? "" : " on paper";
   return `${half.amountLabel}: ${half.amount}${paper}. ${capitalize(when)}.`;
+}
+
+/**
+ * The short line under a half's figure in the end frame. The win's figure is the multiple, so its line leads with the
+ * profit in dollars; the loss's figure is already the dollars, so its line is only when it was bought and sold.
+ */
+export function pairLine(half: TradeHalf, role: PanelRole): string {
+  const when = `${capitalize(half.when)}.`;
+  if (role === "toughest") return when;
+  const paper = half.realized ? "" : " on paper";
+  return `${TRADES_PAIR.profit} ${half.amount}${paper}. ${when}`;
 }
 
 function transitionFor(settled: boolean, props: string, durationMs: number, delayMs: number, easing: string): React.CSSProperties {
@@ -162,20 +179,41 @@ function Panel({ half, role, current, single, settled, revealed, burstOn }: Pane
   );
 }
 
-function BestRow({ half, shown, settled }: { readonly half: TradeHalf; readonly shown: boolean; readonly settled: boolean }): React.JSX.Element {
+/** One half of the end frame: tag, token chip and figure on one row, then the short line. Both halves are the same size. */
+function PairHalf({ half, role }: { readonly half: TradeHalf; readonly role: PanelRole }): React.JSX.Element {
   const figure = half.hero === null ? half.amount : half.hero.text;
+  const tag = role === "best" ? TRADES_PAIR.best : TRADES_PAIR.toughest;
+  return (
+    <section data-half={role} className="flex flex-col gap-2">
+      <p className="type-tag">{tag}</p>
+      <div className="flex items-center justify-between gap-3">
+        <TokenChip symbol={half.token.symbol} mint={half.token.mint} logoUrl={half.token.logoUrl} dead={half.dead} />
+        <p data-part="pair-figure" className="type-pair-figure">
+          {figure}
+        </p>
+      </div>
+      <p className="type-sentence">{pairLine(half, role)}</p>
+    </section>
+  );
+}
+
+/** The end frame with both trades: the win on top, a rule, the loss below. It rises in as the best hero leaves. */
+function Pair({ win, loss, shown, settled }: { readonly win: TradeHalf; readonly loss: TradeHalf; readonly shown: boolean; readonly settled: boolean }): React.JSX.Element {
   return (
     <div
-      data-part="best-row"
+      data-part="pair"
       aria-hidden={shown ? undefined : true}
-      className="absolute inset-x-0 top-0 z-20 flex flex-col gap-1"
-      style={{ opacity: shown ? 1 : 0, ...transitionFor(settled, "opacity", LAND_MS, 0, "ease-out") }}
+      inert={shown ? undefined : true}
+      className="relative z-10 flex flex-col gap-5 self-center [grid-area:1/1]"
+      style={{
+        opacity: shown ? 1 : 0,
+        transform: shown ? "translateY(0)" : "translateY(0.75rem)",
+        ...transitionFor(settled, "opacity, transform", SLIDE_MS, 0, "ease-out"),
+      }}
     >
-      <p className="type-tag">Best trade</p>
-      <div className="type-row flex items-center justify-between gap-3 pb-2">
-        <TokenChip symbol={half.token.symbol} mint={half.token.mint} logoUrl={half.token.logoUrl} dead={half.dead} />
-        <span className="type-row-num tabular-nums">{figure}</span>
-      </div>
+      <PairHalf half={win} role="best" />
+      <hr aria-hidden="true" className="border-t-2 border-[color-mix(in_srgb,var(--ink)_20%,transparent)]" />
+      <PairHalf half={loss} role="toughest" />
     </div>
   );
 }
@@ -191,10 +229,10 @@ export function TradesSlide({ view }: { readonly view: View }): React.JSX.Elemen
   const revealed = phase === "reveal" || clockSettled;
   const burstOn = phase !== "setup";
   // Tap or reduced motion jump to the end frame; otherwise the steps decide (overlapping, see STEP_AT_MS).
-  const slid = hasBoth && (settled || step >= 2);
-  const rowShown = hasBoth && (settled || step >= 1);
+  const paired = hasBoth && (settled || step >= 2);
+  const bestLeaving = hasBoth && (settled || step >= 1);
   let stage: Stage = "single";
-  if (hasBoth) stage = slid ? "toughest" : "best";
+  if (hasBoth) stage = paired ? "pair" : "best";
   return (
     <div data-stage={stage} className="relative -mx-6 flex min-h-full flex-1 flex-col justify-center gap-6 overflow-clip px-6">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden" style={ART_EDGE_STYLE}>
@@ -208,18 +246,18 @@ export function TradesSlide({ view }: { readonly view: View }): React.JSX.Elemen
         >
           {view.setup}
         </p>
-        {hasBoth && win !== null ? <BestRow half={win} shown={rowShown} settled={settled} /> : null}
       </div>
       <div className="relative z-10 grid">
         <div aria-hidden="true" className="pointer-events-none absolute -top-6 right-0 z-0 w-20 -rotate-6">
           <ArtLayer id="trades.overlay-1" className="w-full" />
         </div>
         {win === null ? null : (
-          <Panel half={win} role="best" current={stage === "best" && step < 1} single={stage === "single"} settled={settled} revealed={revealed} burstOn={burstOn} />
+          <Panel half={win} role="best" current={!bestLeaving} single={stage === "single"} settled={settled} revealed={revealed} burstOn={burstOn} />
         )}
-        {loss === null ? null : (
-          <Panel half={loss} role="toughest" current={slid} single={stage === "single"} settled={settled} revealed={revealed} burstOn={burstOn} />
-        )}
+        {hasBoth && win !== null && loss !== null ? <Pair win={win} loss={loss} shown={paired} settled={settled} /> : null}
+        {loss !== null && !hasBoth ? (
+          <Panel half={loss} role="toughest" current single settled={settled} revealed={revealed} burstOn={burstOn} />
+        ) : null}
       </div>
     </div>
   );

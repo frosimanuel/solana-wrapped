@@ -1,7 +1,7 @@
-import { Burst } from "@/components/kit/Burst";
-import { TradingCardShell } from "@/components/kit/TradingCardShell";
-import { KIT_ART, artVisible } from "@/lib/art/manifest";
-import type { CardModel } from "@/lib/card/model";
+import "@/components/kit/kit.css";
+import { heroParts, type CardModel } from "@/lib/card/model";
+import { isPersonaArtId, personaStillSrc } from "@/lib/card/persona-art";
+import type { ArchetypeId } from "@/lib/slides/archetype";
 import type { CardSlide as CardView } from "@/lib/slides/view-model";
 
 /**
@@ -51,33 +51,65 @@ export function cardRows(data: CardData): readonly CardRow[] {
 export interface CardFaceContent {
   readonly title: string;
   readonly rows: readonly CardRow[];
+  /** R1-01: the row set as the card's one big line (an index into `rows`), or -1 when there are no rows. */
+  readonly heroIndex: number;
+  /** The persona whose still the face shows, or null for an id with no shipped still. */
+  readonly personaId: ArchetypeId | null;
   readonly handle: string;
   readonly period: string;
 }
 
+/** The fallback hero: the moment (the lead line, last) when the view has one on the card, else the first row. */
+function fallbackHeroIndex(data: CardData, rows: readonly CardRow[]): number {
+  const momentAt = rows.findIndex((row) => row.text === data.moment);
+  const hasMomentRow = data.moment !== "" && momentAt >= 0;
+  if (hasMomentRow) return momentAt;
+  return rows.length > 0 ? 0 : -1;
+}
+
+function personaOf(id: string | null | undefined): ArchetypeId | null {
+  return isPersonaArtId(id) ? id : null;
+}
+
 /**
  * D-058, one owner per fact: when the share model is a real report card with rows, it owns the title, the rows, the
- * short address and the period, so the screen shows exactly what the share PNG renders. The view's chips and moment are
- * only the fallback, for a deck with no share model (`/dev/deck` before this lane, the generic or row-less model).
+ * hero pick, the short address and the period, so the screen shows exactly what the share PNG renders. The view's chips
+ * and moment are only the fallback, for a deck with no share model (`/dev/deck`, the generic or row-less model).
  */
 export function cardFaceContent(data: CardData, model: CardModel | null | undefined): CardFaceContent {
   const isReportModel = model !== null && model !== undefined && model.kind === "report" && model.rows.length > 0;
   if (!isReportModel) {
-    return { title: data.archetype.title, rows: cardRows(data), handle: data.shortAddress, period: data.period };
+    const rows = cardRows(data);
+    return {
+      title: data.archetype.title,
+      rows,
+      heroIndex: fallbackHeroIndex(data, rows),
+      personaId: personaOf(data.archetype.id),
+      handle: data.shortAddress,
+      period: data.period,
+    };
   }
+  const rows = model.rows.slice(0, MAX_ROWS).map((text, i) => ({ num: `0${i + 1}`, text }));
+  const isHeroInRange = model.heroIndex >= 0 && model.heroIndex < rows.length;
   return {
     title: model.archetype ?? data.archetype.title,
-    rows: model.rows.slice(0, MAX_ROWS).map((text, i) => ({ num: `0${i + 1}`, text })),
+    rows,
+    heroIndex: isHeroInRange ? model.heroIndex : 0,
+    personaId: personaOf(model.archetypeId ?? data.archetype.id),
     handle: model.handle === "" ? data.shortAddress : model.handle,
     period: model.period,
   };
 }
 
-/** A small seeded number from the title, so each archetype keeps its own emblem rotation. */
-function seedOf(text: string): number {
-  let h = 7;
-  for (let i = 0; i < text.length; i += 1) h = (h * 31 + text.charCodeAt(i)) % 9973;
-  return h + 1;
+/** The hero row's text: the leading figure in the display face and accent, then the words after it. */
+function HeroText({ text }: { readonly text: string }): React.JSX.Element {
+  const { figure, rest } = heroParts(text);
+  if (figure === null) return <span className="card-v4-sentence">{text}</span>;
+  return (
+    <>
+      <span className="card-v4-figure">{figure}</span> <span className="card-v4-rest">{rest}</span>
+    </>
+  );
 }
 
 export interface CardFaceProps {
@@ -88,45 +120,45 @@ export interface CardFaceProps {
 }
 
 /**
- * The trading card (direction section 8, screen 7): the archetype in Anton, a Burst emblem, up to three numbered rows,
- * the short address and the comet tail crossing the corner. Ink card on the sun field (the card's preferred field, U1); the text is the field color.
- * Attribution is the footer band's job, not the face's.
+ * The card (R1-01: the story's climax, in the deck's look): the night face with the persona's chrome object filling the
+ * top (the settled frame of the persona clip, blended into the face), the archetype in Anton, ONE hero line (the lead
+ * row, moved first by CSS order, its leading figure in the accent at display scale), the other rows small, and the
+ * short address with the window. DOM order of the rows is the model's, so the screen reads the rows the PNG renders.
+ * Attribution is the footer band's job on screen; the share PNGs carry their own.
  */
-export function CardFace({ data, settled = false, model = null }: CardFaceProps): React.JSX.Element {
-  const { title, rows, handle, period } = cardFaceContent(data, model);
-  const seed = seedOf(title);
-  // D-068: with no generated art the emblem slot would be an empty cream block, so the face goes type-led instead.
-  const hasArt = artVisible("card.hero") || artVisible(KIT_ART.burst);
+export function CardFace({ data, model = null }: CardFaceProps): React.JSX.Element {
+  const { title, rows, heroIndex, personaId, handle, period } = cardFaceContent(data, model);
   return (
     <section aria-label="Your card" className="h-full w-full">
-      <TradingCardShell
-        className="card-v3"
-        layout={hasArt ? "art" : "type"}
-        width="100%"
-        style={{ height: "100%" }}
-        title={title}
-        seed={seed}
-        settled={settled}
-        emblem={hasArt ? <Burst className="card-v3-burst" size={120} seed={seed} points={14} settled={settled} /> : null}
-        stats={
-          <div className="card-v3-foot">
-            <ol className="card-v3-rows">
-              {rows.map((row) => (
-                <li key={row.num} className="card-v3-row">
+      <div className="card-v4" data-persona={personaId ?? undefined}>
+        <p className="type-tag card-v4-kicker">Solana Wrapped</p>
+        {personaId === null ? null : (
+          <div aria-hidden="true" className="card-v4-art" data-testid="card-persona-art">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={personaStillSrc(personaId)} alt="" width={410} height={656} decoding="async" />
+          </div>
+        )}
+        <div className="card-v4-body">
+          <h3 className="kit-card-title">{title}</h3>
+          <ol className="card-v3-rows">
+            {rows.map((row, i) => {
+              const isHero = i === heroIndex;
+              return (
+                <li key={row.num} className="card-v3-row" data-hero={isHero ? "true" : undefined}>
                   <span aria-hidden="true" className="type-tag card-v3-num">
                     {row.num}
                   </span>
-                  <span className="card-v3-text">{row.text}</span>
+                  <span className="card-v3-text">{isHero ? <HeroText text={row.text} /> : row.text}</span>
                 </li>
-              ))}
-            </ol>
-            <p className="type-tag card-v3-meta">
-              {/* The tag style uppercases; a base58 address is case-sensitive, so it keeps its own case. */}
-              <span className="normal-case">{handle}</span> · {period}
-            </p>
-          </div>
-        }
-      />
+              );
+            })}
+          </ol>
+          <p className="type-tag card-v3-meta">
+            {/* The tag style uppercases; a base58 address is case-sensitive, so it keeps its own case. */}
+            <span className="normal-case">{handle}</span> · {period}
+          </p>
+        </div>
+      </div>
     </section>
   );
 }

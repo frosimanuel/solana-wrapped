@@ -2,6 +2,7 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PHASE_START_MS } from "@/lib/motion/phases";
 import wallet28Json from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
 import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
@@ -57,12 +58,12 @@ describe("Intro v3: setup, beat, reveal (direction section 8, screen 1)", () => 
     expect(heroEl(container).style.opacity).toBe("0");
   });
 
-  it("the comet mounts in the beat (900 ms), animated, and the hero lands at reveal (1,800 ms)", () => {
+  it("the comet mounts in the beat, animated, and the hero lands at reveal (PHASE_START_MS)", () => {
     const { container } = render(<IntroSlide view={mihao} />);
-    advance(950);
+    advance(PHASE_START_MS.beat + 50);
     expect(container.querySelector('img[src^="/art/kit/"].kit-anim')).not.toBeNull();
     expect(heroEl(container).style.opacity).toBe("0");
-    advance(900);
+    advance(PHASE_START_MS.reveal - PHASE_START_MS.beat);
     expect(heroEl(container).style.opacity).toBe("1");
   });
 

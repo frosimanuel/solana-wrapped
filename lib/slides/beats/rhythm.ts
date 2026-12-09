@@ -15,7 +15,30 @@ export interface RhythmBeat {
   readonly window: string | null;
 }
 
-export function buildRhythm(extras: ReportExtras | undefined): RhythmBeat | null {
+export interface RhythmOptions {
+  /** True when the same deck shows the busiest-day screen: the busiest day is its fact, so this sentence leaves it out. */
+  readonly busiestShown?: boolean;
+  /** Real UTC days in the calendar window (first day to last, both counted); lets the sentence say "N of M days". */
+  readonly windowDays?: number;
+}
+
+/** Under this many days a quiet stretch is not news. */
+const BREAK_MIN_DAYS = 2;
+
+/**
+ * The rhythm sentence when the busiest day has its own screen (R1-07): only what the rhythm itself shows, from the
+ * report's day list and quiet stretch. "N of M days" only when the window is known and holds every active day.
+ */
+function rhythmOnlySentence(activeDays: number, windowDays: number | undefined, quietDays: number | undefined): string {
+  const hasWindow = windowDays !== undefined && windowDays >= activeDays;
+  const isEveryDay = hasWindow && windowDays === activeDays;
+  if (isEveryDay) return `You traded on all ${activeDays} days, not one day off.`;
+  const base = hasWindow ? `You traded on ${activeDays} of ${windowDays} days.` : `You traded on ${activeDays} days.`;
+  const hasQuiet = quietDays !== undefined && quietDays >= BREAK_MIN_DAYS;
+  return hasQuiet ? `${base} Your longest break was ${formatDuration(quietDays)}.` : base;
+}
+
+export function buildRhythm(extras: ReportExtras | undefined, options: RhythmOptions = {}): RhythmBeat | null {
   const rhythm = extras?.rhythm;
   if (extras === undefined || rhythm === undefined) return null;
   const dots = rhythm.activeDays;
@@ -23,7 +46,9 @@ export function buildRhythm(extras: ReportExtras | undefined): RhythmBeat | null
 
   let sentence = `You traded on ${dots.length} days.`;
   const busiest = extras.busiest;
-  if (busiest !== undefined && busiest.swaps >= BUSIEST_MIN_SWAPS) {
+  if (options.busiestShown === true) {
+    sentence = rhythmOnlySentence(dots.length, options.windowDays, rhythm.longestBreak?.days);
+  } else if (busiest !== undefined && busiest.swaps >= BUSIEST_MIN_SWAPS) {
     const moved = busiest.volumeUsd > 0 ? `, about ${formatMoney(busiest.volumeUsd)} moved` : "";
     sentence += ` Your busiest was ${longDay(busiest.date)}: ${formatCount(busiest.swaps)} trades${moved}, at its peak around ${utcHour(busiest.busiestHourUtc)}.`;
   } else {

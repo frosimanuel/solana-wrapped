@@ -84,7 +84,7 @@ export interface HeroNumberProps {
 }
 
 /**
- * The count of the figure. `useCountTo` holds 240 ms, then lands at 1,760 ms, byte-equal on `shown`, with sign and unit
+ * The count of the figure. `useCountTo` holds 80 ms, then lands at 1,000 ms, byte-equal on `shown`, with sign and unit
  * from frame 1. A settled screen, or a settle tap (the signal changes), jumps to the end. While the screen is not
  * active (the wipe) the slot is empty: `hidden` is true and the caller paints it at opacity 0, keeping its width.
  * The target is a placeholder: `format` returns the already formatted string, which is the final frame.

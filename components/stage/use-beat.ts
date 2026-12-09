@@ -17,7 +17,7 @@ export interface BeatState {
 
 /**
  * After the clock reaches settled, how long until the shell is told the screen is settled, so the next tap moves on.
- * The longest staged animation ends about 3,900 ms after T0 (beats.ts), so settling at 4,400 ms snaps nothing.
+ * The clock settles at 1,500 ms (phases.ts); the longest staged animation (graveyard stones) ends by about 2,400 ms, so settling at 2,500 ms snaps nothing.
  */
 export const SETTLE_GRACE_MS = 1000;
 

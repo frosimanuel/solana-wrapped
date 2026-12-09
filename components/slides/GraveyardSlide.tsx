@@ -7,8 +7,9 @@ import { useBeat } from "@/components/stage/use-beat";
 import type { GraveyardSlide as View } from "@/lib/slides/view-model";
 
 const TOMBSTONES_SHOWN = 3;
-const STONE_STEP_MS = 250;
-const RISE_MS = 450;
+/** R1-03: 250 ms a stone put the last graveyard row past 3 s; 120 keeps the cascade and settles by ~1.9 s. */
+const STONE_STEP_MS = 120;
+const RISE_MS = 360;
 const SOIL_MS = 600;
 const THIN_SCALE = 1.4;
 
@@ -31,7 +32,7 @@ function riseStyle(shown: boolean, settled: boolean, delayMs: number): React.CSS
 /**
  * Screen 4, "The graveyard" (direction section 8), on the night field. Setup: the Anton display word, which exits before the beat so it never overlaps the hero. Beat: dot-grid
  * soil rises at the bottom edge. Reveal: the hero ("N of M"), then the top three dead tokens rise as tombstones 250 ms
- * apart and the rest become a ruled list; "+N more" points to Method. One dead token: one centered tombstone at 1.4x.
+ * apart and the rest become a ruled list (a row that died on day one says so, like its stone would); "+N more" points to Method. One dead token: one centered tombstone at 1.4x.
  * Every value comes from the view model. The container stays transparent so the backdrop shows through.
  */
 export function GraveyardSlide({ view }: { readonly view: View }): React.JSX.Element {
@@ -123,7 +124,7 @@ export function GraveyardSlide({ view }: { readonly view: View }): React.JSX.Ele
               >
                 <span className="type-row-num w-8 shrink-0">{TOMBSTONES_SHOWN + i + 1}</span>
                 <span className="min-w-0 flex-1 truncate">{t.token.symbol}</span>
-                <span className="type-tag shrink-0 text-right">{t.lastActive}</span>
+                <span className="type-tag shrink-0 text-right">{t.diedOnDayOne ? `${t.livedShort}, ${t.lastActive}` : t.lastActive}</span>
               </li>
             ))}
           </ol>

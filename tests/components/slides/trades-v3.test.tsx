@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
 import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
 import { SettleProvider } from "@/components/stage/SettleProvider";
-import { TradesSlide, tradeSentence } from "@/components/slides/TradesSlide";
+import { pairLine, TradesSlide, tradeSentence } from "@/components/slides/TradesSlide";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type TradeHalf, type TradesSlide as View } from "@/lib/slides/view-model";
 
@@ -75,34 +75,32 @@ describe("TradesSlide v3 (direction section 8, screen 3)", () => {
     advance(2000);
     const best = panel(container, "best");
     expect(best.getAttribute("aria-hidden")).toBeNull();
-    expect(panel(container, "toughest").getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelector("[data-part='pair']")?.getAttribute("aria-hidden")).toBe("true");
     expect(best.querySelector<HTMLElement>(".type-hero")?.textContent).not.toBe("-$1,752");
     expect(best.querySelector<HTMLElement>(".type-hero")?.style.opacity).toBe("1");
     expect(best.textContent).toContain("MIHAO");
     expect(best.textContent).toContain("Profit on this trade: $5,666.");
   });
 
-  // Layout lane (2026-12-09): the old order (best out, then toughest in, then the best row) left every element at opacity 0
-  // for about 400 ms, a blank screen 4.2 to 4.7 s after arrival. The phases now cross over: the best row fades in as the
-  // best panel leaves, and the toughest enters before that exit has ended. Something is on screen at every instant.
+  // Layout lane (2026-12-09): the old order (best out, then the next frame in) left every element at opacity 0 for about
+  // 400 ms. The phases still cross over: the two halves enter before the best's exit has ended. R1-04: the end frame is
+  // the two halves, the win on top, never the loss as the only hero.
   it("slides through on a clock and the phases cross over, so the screen is never empty", () => {
     const { container } = mount(BOTH);
     advance(3500);
     expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("best");
-    expect(container.querySelector<HTMLElement>("[data-part='best-row']")?.getAttribute("aria-hidden")).toBe("true");
-    // The best starts to leave: from that same step the best row is on its way in.
-    advance(1000);
+    expect(container.querySelector<HTMLElement>("[data-part='pair']")?.getAttribute("aria-hidden")).toBe("true");
+    // The best starts to leave (BEATS.trades.toughestLabelStartMs, 100 ms after the clock settles); the halves not yet.
+    advance(120);
     expect(panel(container, "best").getAttribute("aria-hidden")).toBe("true");
-    const row = container.querySelector<HTMLElement>("[data-part='best-row']");
-    expect(row?.getAttribute("aria-hidden")).toBeNull();
-    expect(row?.style.opacity).toBe("1");
-    // The toughest enters while the best's 300 ms exit still runs.
-    advance(200);
-    expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("toughest");
-    expect(panel(container, "toughest").getAttribute("aria-hidden")).toBeNull();
-    expect(panel(container, "toughest").style.opacity).toBe("1");
-    expect(panel(container, "toughest").style.transitionDelay).toBe("0ms");
-    expect(panel(container, "toughest").querySelector<HTMLElement>(".type-hero")?.textContent).toBe("-$1,752");
+    expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("best");
+    // The halves enter while the best's 300 ms exit still runs (detailStartMs, 150 ms later).
+    advance(150);
+    expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("pair");
+    const pair = container.querySelector<HTMLElement>("[data-part='pair']");
+    expect(pair?.getAttribute("aria-hidden")).toBeNull();
+    expect(pair?.style.opacity).toBe("1");
+    expect(pair?.style.transitionDelay).toBe("0ms");
   });
 
   it("a hold freezes the slide-through (B3 gate note): paused screens do not step, and resume where they stopped", () => {
@@ -113,14 +111,14 @@ describe("TradesSlide v3 (direction section 8, screen 3)", () => {
     );
     const { container, rerender } = render(view(false));
     advance(3500);
-    advance(600);
+    advance(50);
     rerender(view(true));
     advance(5000);
     expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("best");
     expect(panel(container, "best").getAttribute("aria-hidden")).toBeNull();
     rerender(view(false));
-    advance(700);
-    expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("toughest");
+    advance(300);
+    expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("pair");
   });
 
   it("draws the trades hero art and the medal overlay as aria-hidden ArtLayers", () => {
@@ -135,19 +133,41 @@ describe("TradesSlide v3 (direction section 8, screen 3)", () => {
     advance(1900);
     const best = panel(container, "best").querySelector<HTMLElement>(".type-hero");
     expect(best?.textContent).toBe("14x");
-    expect(panel(container, "toughest").querySelector<HTMLElement>(".type-hero")?.textContent).toBe("-$1,752");
   });
 
-  it("settled frame (tap or reduced motion): no transitions, toughest hero shown, the best stays as a one-line row", () => {
+  // R1-04: the end frame used to keep the loss as the hero and shrink the best trade to a row with no dollar figure.
+  it("settled frame (tap or reduced motion): two equal halves, the win on top with its multiple and profit, the loss below", () => {
     const { container } = mount(BOTH, true);
-    expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("toughest");
-    expect(panel(container, "toughest").style.transitionProperty).toBe("none");
-    expect(panel(container, "toughest").querySelector<HTMLElement>(".type-hero")?.textContent).toBe("-$1,752");
-    const row = container.querySelector<HTMLElement>("[data-part='best-row']");
-    expect(row?.getAttribute("aria-hidden")).toBeNull();
-    expect(row?.textContent).toContain("MIHAO");
-    expect(row?.textContent).toContain("14x");
+    expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("pair");
+    const pair = container.querySelector<HTMLElement>("[data-part='pair']");
+    expect(pair?.getAttribute("aria-hidden")).toBeNull();
+    expect(pair?.style.transitionProperty).toBe("none");
+    const halves = Array.from(pair?.querySelectorAll<HTMLElement>("[data-half]") ?? []);
+    expect(halves.map((h) => h.getAttribute("data-half"))).toEqual(["best", "toughest"]);
+    const [win, loss] = halves;
+    expect(win?.textContent).toContain("Best trade");
+    expect(win?.textContent).toContain("MIHAO");
+    expect(win?.querySelector("[data-part='pair-figure']")?.textContent).toBe("14x");
+    expect(win?.textContent).toContain("Profit $5,666.");
+    expect(loss?.textContent).toContain("Toughest trade");
+    expect(loss?.querySelector("[data-part='pair-figure']")?.textContent).toBe("-$1,752");
+    // Same weight: both figures share one class list, and the old hero-sized loss and best row are gone.
+    expect(win?.querySelector("[data-part='pair-figure']")?.className).toBe(loss?.querySelector("[data-part='pair-figure']")?.className);
+    expect(container.querySelector("[data-panel='toughest']")).toBeNull();
+    expect(container.querySelector("[data-part='best-row']")).toBeNull();
+    expect(panel(container, "best").getAttribute("aria-hidden")).toBe("true");
     expect(container.querySelector<HTMLElement>("[data-part='setup']")?.style.opacity).toBe("0");
+  });
+
+  it("pair lines: the win leads with its profit in dollars, the loss says only when, neither repeats the hold length", () => {
+    const win = BOTH.data?.win as TradeHalf;
+    const loss = BOTH.data?.loss as TradeHalf;
+    expect(pairLine(win, "best")).toBe("Profit $5,666. Bought November 2, sold November 11.");
+    expect(pairLine({ ...win, realized: false, when: "bought November 2, still holding" }, "best")).toBe(
+      "Profit $5,666 on paper. Bought November 2, still holding.",
+    );
+    expect(pairLine(loss, "toughest")).not.toMatch(/held|\$/);
+    expect(pairLine(loss, "toughest")).toMatch(/^Bought /);
   });
 
   it("loss only (thin): one panel, one reveal, no slide-through and no best row", () => {
@@ -155,7 +175,7 @@ describe("TradesSlide v3 (direction section 8, screen 3)", () => {
     advance(5000);
     expect(container.querySelector("[data-stage]")?.getAttribute("data-stage")).toBe("single");
     expect(container.querySelector("[data-panel='best']")).toBeNull();
-    expect(container.querySelector("[data-part='best-row']")).toBeNull();
+    expect(container.querySelector("[data-part='pair']")).toBeNull();
     const only = panel(container, "toughest");
     expect(only.getAttribute("aria-hidden")).toBeNull();
     expect(only.querySelector<HTMLElement>(".type-hero")?.textContent).toBe("-$59");

@@ -36,7 +36,7 @@ describe("screen 7 card (direction section 8)", () => {
       </SettleContext.Provider>,
     );
     expect(container.querySelector(".card-outline")).toBeNull();
-    expect(container.querySelectorAll("[data-testid='card-setup'] ~ * svg path.kit-scribble-path, .card-v3 .kit-scribble").length).toBe(0);
+    expect(container.querySelectorAll("[data-testid='card-setup'] ~ * svg path.kit-scribble-path, .card-v4 .kit-scribble").length).toBe(0);
   });
 
   it("keeps the screen container free of any background (the backdrop shows through, D-051)", () => {
@@ -52,15 +52,16 @@ describe("screen 7 card (direction section 8)", () => {
 });
 
 describe("screen 7 card art (Wave C, A1 manifest ids)", () => {
-  it("draws card.hero full bleed behind the screen and card.overlay-1 on the card face (it turns and fades in with it), both decorative", () => {
+  it("draws card.hero full bleed behind the screen, decorative, outside the face; the face carries the persona still, not the overlay (R1-01)", () => {
     const { container } = render(<CardSlide view={view} />);
     const hero = container.querySelector('img[data-art="card.hero"]');
-    const overlay = container.querySelector('img[data-art="card.overlay-1"]');
     expect(hero?.getAttribute("aria-hidden")).toBe("true");
     expect(hero?.getAttribute("alt")).toBe("");
-    expect(overlay?.getAttribute("aria-hidden")).toBe("true");
-    expect(container.querySelector(".card-v3")?.contains(hero ?? null)).toBe(false);
-    expect(container.querySelector(".turn-face")?.contains(overlay ?? null)).toBe(true);
+    expect(container.querySelector(".card-v4")?.contains(hero ?? null)).toBe(false);
+    expect(container.querySelector('img[data-art="card.overlay-1"]')).toBeNull();
+    const still = container.querySelector('.turn-face [data-testid="card-persona-art"]');
+    expect(still?.getAttribute("aria-hidden")).toBe("true");
+    expect(still?.querySelector("img")?.getAttribute("src")).toBe(`/card-art/persona/${data.archetype.id}.webp`);
   });
 
   it("keeps the placeholder hero to a faint edge ring on the aura base: masked clear in the middle, low opacity (no olive wash, D-059)", () => {

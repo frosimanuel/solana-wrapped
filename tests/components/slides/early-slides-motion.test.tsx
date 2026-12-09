@@ -69,15 +69,17 @@ describe("early slides staging", () => {
   });
   // Rewritten for wrapped-direction.md section 6 and 8 screen 3: the data-m staging by BEATS.trades is replaced by the
   // beat clock and the slide-through (exit before enter); see trades-v3.test.tsx for the phase checks.
-  it("counts only the best figure on Trades; the toughest arrives final and slides in after the best exits", () => {
+  it("counts only the best figure on Trades; the two halves arrive final after the best exits (R1-04)", () => {
     const { container } = render(<TradesSlide view={view("trades")} />);
     const heroes = Array.from(container.querySelectorAll<HTMLElement>("p.type-hero"));
-    expect(heroes).toHaveLength(2);
+    expect(heroes).toHaveLength(1);
     expect(heroes[0]!.style.opacity).toBe("0");
-    expect(heroes[1]!.textContent).not.toMatch(/^-\$0$/);
-    const toughest = container.querySelector<HTMLElement>("[data-panel='toughest']")!;
-    expect(toughest.style.transform).toBe("translateX(120%)");
-    expect(toughest.getAttribute("aria-hidden")).toBe("true");
+    const pair = container.querySelector<HTMLElement>("[data-part='pair']")!;
+    expect(pair.style.opacity).toBe("0");
+    expect(pair.getAttribute("aria-hidden")).toBe("true");
+    const figures = Array.from(pair.querySelectorAll("[data-part='pair-figure']")).map((el) => el.textContent);
+    expect(figures).toHaveLength(2);
+    expect(figures[1]).not.toMatch(/^-\$0$/);
   });
   // Rewritten for wrapped-direction.md section 6 and 8 screen 1: the data-m staging by BEATS.intro (rim title, rows, teaser)
   // is replaced by the beat clock; see intro-v3.test.tsx for the phase checks.

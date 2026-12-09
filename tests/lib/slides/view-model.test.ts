@@ -126,7 +126,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
   it("intro (D-058, narrative lane): no counts; FKey has no missed sale or big win, so it opens on the sale What if pays off", () => {
     const intro = vm.slides.find((s) => s.key === "intro");
     if (!intro || intro.key !== "intro" || intro.data === null) throw new Error("intro empty");
-    expect(intro.data.teaser).toBe("One sale this year came just in time: ÜBERCAT. Tap to see what it saved.");
+    expect(intro.data.teaser).toBe("One sale this year came just in time: ÜBERCAT. We'll get to what it saved.");
     expect(intro.hero?.text).toBe("ÜBERCAT");
     expect(intro.hero?.tag).toBe("your best-timed sale");
     const whatIf = vm.slides.find((s) => s.key === "what-if");
@@ -158,8 +158,8 @@ describe("toSlideViewModel (FKey wallet)", () => {
   it("tombstones carry first traded, death date and lifetime", () => {
     const g = graveyardData(vm);
     expect(g.tombstones).toHaveLength(3);
-    expect(g.tombstones[0]).toMatchObject({ token: { symbol: "ART" }, firstTraded: "October 2", lastActive: "October 3", lived: "dead 1 day after your first trade", livedShort: "Dead after 1 day" });
-    expect(g.tombstones[1]).toMatchObject({ token: { symbol: "ÜBERCAT" }, firstTraded: "October 3", lastActive: "October 3", lived: "dead the day you first traded it", livedShort: "Dead on day one" });
+    expect(g.tombstones[0]).toMatchObject({ token: { symbol: "ART" }, firstTraded: "October 2", lastActive: "October 3", lived: "dead 1 day after your first trade", livedShort: "Dead after 1 day", diedOnDayOne: false });
+    expect(g.tombstones[1]).toMatchObject({ token: { symbol: "ÜBERCAT" }, firstTraded: "October 3", lastActive: "October 3", lived: "dead the day you first traded it", livedShort: "Dead on day one", diedOnDayOne: true });
     expect(g.tombstones[2]).toMatchObject({ token: { symbol: "AI" }, lived: "dead the day you first traded it" });
   });
 

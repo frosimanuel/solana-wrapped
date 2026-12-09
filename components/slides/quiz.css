@@ -54,9 +54,12 @@
   font-family: var(--font-space-mono), ui-monospace, monospace;
   font-size: 18px;
 }
-.quiz-answer {
-  overflow-wrap: anywhere;
-  text-wrap: balance;
+/* R1-08: the exact figure inside the right option ("471" at the end of a "300 to 499" chip), so the answer shows where
+   the options already are instead of in a block below them that fell under the More cue at 375x667. */
+.quiz-exact {
+  flex-shrink: 0;
+  font-size: 24px;
+  letter-spacing: -0.03em;
 }
 
 /* The stage is phone-wide at every width (414 px at 1280x800), so the question keeps the phone headline size instead of

@@ -3,7 +3,7 @@ import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tg
 import wallet28Json from "@/fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
 import { reportSchema, type Report } from "@/lib/report/types";
-import { SLIDE_COPY, TRUNCATED_NOTICE } from "@/lib/slides/copy";
+import { INTRO_CUT, INTRO_HOOKS, SLIDE_COPY, TRUNCATED_NOTICE } from "@/lib/slides/copy";
 import { toSlideViewModel, type SlideViewModel } from "@/lib/slides/view-model";
 
 // Lane 23 (freeze-copy): freeze-review must-fix 3, 5, 7, 8, 9, 10 plus D-037 and the hidden percentile (D-036).
@@ -67,14 +67,16 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
     expect(whatIf?.items[0]?.soldOn).toBe("November 10");
     expect(whatIf?.items[0]?.rise).toBe("12x");
     expect(whatIf?.items[0]?.leftOnTable).toBe("$9,672");
-    expect(whatIf?.hero).toBe("You sold part of MIHAO on November 10, 5 days before it went 12x.");
-    expect(slide(vm, "intro").data?.teaser).toBe("One sale in this stretch still stings: MIHAO. Tap to see what it cost.");
+    expect(whatIf?.items[0]?.soldFor).toBe("$864");
+    // R1-06: the sentence says how much was sold (missedUsd / (multiple - 1)), which also says it was only part of the position.
+    expect(whatIf?.hero).toBe("You sold $864 of MIHAO on November 10, 5 days before it went 12x.");
+    expect(slide(vm, "intro").data?.teaser).toBe("One sale in this stretch still stings: MIHAO. We'll get to what it cost.");
     expect(slide(vm, "card").data?.moment).toBe("You sold part of MIHAO 5 days before it went 12x. That left $9,672 behind.");
   });
   it("a wallet with no missed sale keeps the D-027 order (teaser and best moment)", () => {
     for (const report of [fkey, wallet28]) {
       const vm = toSlideViewModel(report);
-      expect(slide(vm, "intro").data?.teaser).not.toMatch(/Tap to see what it cost/);
+      expect(slide(vm, "intro").data?.teaser).not.toMatch(/what it cost/);
       expect(slide(vm, "card").data?.moment).not.toMatch(/That left/);
     }
     expect(slide(toSlideViewModel(wallet28), "card").data?.moment.length).toBeGreaterThan(0);
@@ -91,9 +93,25 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
       },
     } as Report;
     const vm = toSlideViewModel(one);
-    expect(slide(vm, "intro").data?.teaser).toBe("One sale in this stretch still stings: WIF. Tap to see what it cost.");
+    expect(slide(vm, "intro").data?.teaser).toBe("One sale in this stretch still stings: WIF. We'll get to what it cost.");
     expect(slide(vm, "card").data?.moment).toBe("You sold WIF 5 days before it went 12x. That left $9,671 behind.");
-    expect(slide(vm, "what-if").data?.hero).toBe("You sold WIF 5 days before it went 12x.");
+    expect(slide(vm, "what-if").data?.hero).toBe("You sold $863 of WIF 5 days before it went 12x.");
+  });
+  // R1-05: the next tap opens the quiz, and the payoff is screens later, so no hook line promises the next tap.
+  it("no Intro hook line promises the next tap, for every hook variant, full year or cut", () => {
+    const ctas = [...Object.values(INTRO_HOOKS), ...Object.values(INTRO_CUT.hooks)].map((hook) => hook.cta);
+    expect(ctas).toHaveLength(6);
+    for (const cta of ctas) {
+      expect(cta).not.toMatch(/\btap\b/i);
+      expect(cta).toMatch(/^We'll get to /);
+    }
+  });
+  it("a split sale with no multiple (so no sold amount) still says it was part of the position (R1-06 keeps the old wording there)", () => {
+    const cfs = mihao.extras!.counterfactuals.map((c) => (c.kind === "missed" ? { ...c, multiple: undefined } : c));
+    const vm = toSlideViewModel({ ...mihao, extras: { ...mihao.extras!, counterfactuals: cfs } } as Report);
+    const item = slide(vm, "what-if").data?.items[0];
+    expect(item?.soldFor ?? null).toBeNull();
+    expect(slide(vm, "what-if").data?.hero).toMatch(/^You sold part of /);
   });
   it("a missed sale under 2x is not a hero", () => {
     const weak: Report = {
@@ -103,7 +121,7 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
         counterfactuals: [{ kind: "missed", token: { symbol: "WIF", mint: "WIFmint" }, soldAt: "2026-11-10", daysBetween: 5, multiple: 1.4, missedUsd: 900, priced: true }],
       },
     } as Report;
-    expect(slide(toSlideViewModel(weak), "intro").data?.teaser).not.toMatch(/Tap to see what it cost/);
+    expect(slide(toSlideViewModel(weak), "intro").data?.teaser).not.toMatch(/what it cost/);
   });
 });
 

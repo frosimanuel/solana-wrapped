@@ -5,6 +5,7 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CardSlide } from "@/components/slides/CardSlide";
 import { cardModelForReport } from "@/lib/card/slide-model";
+import { heroParts, heroRow } from "@/lib/card/model";
 import { CardTree } from "@/lib/card/render";
 import { reportSchema, type Report } from "@/lib/report/types";
 import { toSlideViewModel, type CardSlide as CardView } from "@/lib/slides/view-model";
@@ -60,12 +61,22 @@ describe("the card on screen shows exactly what Share renders", () => {
       expect(shown).toEqual(model.rows.map((text, i) => `0${i + 1}${text}`));
       expect(container.querySelector(".kit-card-title")?.textContent).toBe(model.archetype);
       expect(container.querySelector(".card-v3-meta")?.textContent).toBe(`${model.handle} · ${model.period}`);
+      const heroes = Array.from(container.querySelectorAll(".card-v3-row")).map((li) => li.getAttribute("data-hero"));
+      expect(heroes.indexOf("true")).toBe(model.heroIndex);
+      expect(heroes.filter((h) => h === "true")).toHaveLength(1);
+      expect(container.querySelector('[data-testid="card-persona-art"] img')?.getAttribute("src")).toBe(`/card-art/persona/${model.archetypeId}.webp`);
     });
 
-    it(`${address.slice(0, 4)}: the share PNG's element tree carries the same rows in the same order`, () => {
+    it(`${address.slice(0, 4)}: the share PNG's element tree carries the same rows, the hero first and the rest in order`, () => {
       const model = cardModelForReport(reportOf(address));
       const all = texts(<CardTree model={model} variant="poster" />);
-      const positions = model.rows.map((row) => all.indexOf(row));
+      // R1-01: the hero row is the big line (its figure, then its words); the other rows keep their order under it.
+      const hero = heroRow(model);
+      const heroAt = hero === null ? -1 : all.indexOf(heroParts(hero).rest);
+      if (hero !== null) expect(heroAt).toBeGreaterThanOrEqual(0);
+      const others = model.rows.filter((_, i) => i !== model.heroIndex);
+      const positions = others.map((row) => all.indexOf(row));
+      expect(positions.every((p) => p > heroAt)).toBe(true);
       expect(positions.every((p) => p >= 0)).toBe(true);
       expect([...positions].sort((a, b) => a - b)).toEqual(positions);
       expect(all).toContain(model.archetype ?? "");

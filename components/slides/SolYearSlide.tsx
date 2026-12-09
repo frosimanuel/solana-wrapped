@@ -106,12 +106,12 @@ function Comparison({ sol, shown, settled }: { readonly sol: SolCard; readonly s
   ];
   return (
     <section data-testid="solyear-comparison" className="relative flex flex-col gap-1">
-      <Rise shown={shown} settled={settled} delayMs={700} className="type-tag">
+      <Rise shown={shown} settled={settled} delayMs={300} className="type-tag">
         {sol.sectionLabel}
       </Rise>
       <dl className="flex flex-col">
         {rows.map((row, i) => (
-          <Rise key={row.label} as="div" shown={shown} settled={settled} delayMs={900 + 200 * i} className="flex items-baseline justify-between gap-4 py-1.5 [@media(max-height:820px)]:py-0.5">
+          <Rise key={row.label} as="div" shown={shown} settled={settled} delayMs={400 + 120 * i} className="flex items-baseline justify-between gap-4 py-1.5 [@media(max-height:820px)]:py-0.5">
             <dt className="type-tag">{row.label}</dt>
             <dd className="type-row-num text-right tabular-nums">{row.value}</dd>
           </Rise>

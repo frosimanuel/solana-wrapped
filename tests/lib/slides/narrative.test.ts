@@ -67,13 +67,13 @@ describe("the opener names only a token the deck pays off, and never a crumb", (
     const vm = toSlideViewModel(fixture(K28));
     const intro = slide(vm, "intro");
     expect(intro?.hero).toMatchObject({ text: "T*RD", tag: "your best trade" });
-    expect(intro?.data?.teaser).toBe("One trade this year went right: T*RD. Tap to see how right.");
+    expect(intro?.data?.teaser).toBe("One trade this year went right: T*RD. We'll get to how well it paid.");
     expect(slide(vm, "trades")?.data?.win?.token.symbol).toBe("T*RD");
   });
 
   it("5FZf: the missed sale opens (a cut report says 'in this stretch', R4b), without punctuation glued to the token slab", () => {
     const intro = slide(toSlideViewModel(fixture(F5)), "intro");
-    expect(intro?.data?.hook).toEqual({ before: "One sale in this stretch still stings: ", after: "", cta: "Tap to see what it cost." });
+    expect(intro?.data?.hook).toEqual({ before: "One sale in this stretch still stings: ", after: "", cta: "We'll get to what it cost." });
   });
 
   it("HfzG: nothing to open on, so the year opens with the holder line and the tag does not repeat the address", () => {
@@ -175,7 +175,7 @@ describe("R1 copy items, on the baked decks", () => {
 
   it("the split sale reads as a sentence with the token, and the link preview says the multiple once", () => {
     const report = fixture(F5);
-    expect(slide(toSlideViewModel(report), "what-if")?.data?.hero).toBe("You sold part of MIHAO on November 10, 5 days before it went 12x.");
+    expect(slide(toSlideViewModel(report), "what-if")?.data?.hero).toBe("You sold $864 of MIHAO on November 10, 5 days before it went 12x.");
     const model = cardModelForReport(report);
     expect(shareDescription(model).match(/12x/g)).toHaveLength(1);
     expect(model.period).toBe("Jan 1 to Nov 13");

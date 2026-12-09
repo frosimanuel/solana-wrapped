@@ -1247,6 +1247,26 @@ and adding it needs Helius probes this VPS cannot make (no keys).
    GeckoTerminal's free API refuses data older than 180 days and RALPH has no CoinGecko coin id.
 **Why.** The brief for the sixth lead (rest of the motion art, RALPH, perps) and cube's D-074.
 
+## D-079 · 2026-12-09 · Critic loop round 1: a dark persona card, the win leads, no repeated facts, faster reveals (seventh lead)
+**Context.** cube: "multiple rounds to make it look amazing overall and enter a loop where you have an improver and a
+critique". Round 1's critic (fresh agent, 28K7 / HmGu / DNfu at 375x667 and 1280x800) ranked 18 findings.
+**Decision.**
+1. The card (slide face, 1080x1350 poster, 1200x630 OG) is dark with the persona's chrome object (settled frame 8 of its
+   clip, `public/card-art/persona/`, each file under 120 KB) and one hero line taken verbatim from an existing row (D-072
+   holds). Supersedes D-068's cream, type-led face; the flip's cream back stays.
+2. Trades ends on two equal halves, win on top (chip, multiple, profit in $), loss below; the end frame settles by ~2 s.
+3. One shared reveal clock: hero visible by ~600 ms, screen settled by ~1.6 s (phases 200/400/1500 ms, count-up 1 s).
+4. No fact twice in one deck: rhythm leaves out the busiest day when the busiest screen shows; the small print drops
+   facts the receipt or busiest screen showed and leaves the deck under 2 facts; the fees screen stays out when the
+   receipt shows fees; the Perps line then moves under the receipt (shown exactly once).
+5. Rhythm grid: a 7-column calendar up to 6 weeks, week columns beyond, dots capped at 14 px.
+6. The cover no longer promises the next tap ("We'll get to what it cost."). The quiz answer shows inside the picked
+   option. The missed-sale What-if names its method (highest daily close in 30 days, left behind = sold × rise) and the
+   $ sold (left behind ÷ (multiple − 1), exact from stored fields). Graveyard list rows say "Dead on day one" too. An old
+   stored SOL year that starts after Jan 1 names its real start date.
+7. Percentile stays hidden: the sample has 59 wallets after the bot filter, under the 100 minimum (honesty rule).
+**Why.** Round 1 findings R1-01, 03, 04, 05, 06, 07, 08, 09, 12, 13.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

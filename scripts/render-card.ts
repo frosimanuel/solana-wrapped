@@ -1,13 +1,14 @@
 /**
- * Renders the share card to PNG, offline: the two baked wallets to docs/media/cards/<first4>-<last4>.png, plus the
- * demo report and the unknown-share fallback to data/cards/ (gitignored).
- * Usage: pnpm tsx scripts/render-card.ts [--hide-amounts] [--out <dir for the baked wallets>]
+ * Renders the share card to PNG, offline: the two baked wallets to docs/media/cards/<first4>-<last4>.png (the OG card)
+ * and <first4>-<last4>-poster.png (the 1080x1350 poster), plus the demo report and the unknown-share fallback to
+ * data/cards/ (gitignored).
+ * Usage: pnpm tsx scripts/render-card.ts [--hide-amounts] [--out <dir for the baked wallets>] [--scratch <dir for demo and fallback>]
  * Run from the repo root (fonts are read from ./public/fonts).
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { buildSharePayload, type SharePayload } from "@/lib/api/share-card";
-import { loadAttributionLogo, loadCardFonts, totalFontBytes } from "@/lib/card/fonts";
+import { loadCardFonts, loadCardLogo, loadPersonaArt, totalFontBytes } from "@/lib/card/fonts";
 import { respondWithCard } from "@/lib/card/respond";
 import { reportSchema } from "@/lib/report/types";
 
@@ -31,25 +32,31 @@ function flagValue(name: string): string | undefined {
 async function main(): Promise<void> {
   const hideAmounts = process.argv.includes("--hide-amounts");
   const outDir = flagValue("--out") ?? CARDS_DIR;
+  const scratchDir = flagValue("--scratch") ?? SCRATCH_DIR;
   const jobs: { path: string; loadPayload: () => Promise<SharePayload | null> }[] = [];
   for (const address of BAKED) {
     const payload = await payloadFor(join("fixtures/report", `${address}.json`));
     jobs.push({ path: join(outDir, `${address.slice(0, 4)}-${address.slice(-4)}.png`), loadPayload: async () => payload });
   }
   const demo = await payloadFor("fixtures/report/demo-report.json");
-  jobs.push({ path: join(SCRATCH_DIR, "demo.png"), loadPayload: async () => demo });
-  jobs.push({ path: join(SCRATCH_DIR, "fallback.png"), loadPayload: async () => null });
+  jobs.push({ path: join(scratchDir, "demo.png"), loadPayload: async () => demo });
+  jobs.push({ path: join(scratchDir, "fallback.png"), loadPayload: async () => null });
 
   for (const job of jobs) {
-    const res = await respondWithCard("demoshare01", {
-      loadPayload: job.loadPayload,
-      loadFonts: loadCardFonts,
-      loadLogo: loadAttributionLogo,
-      hideAmounts,
-    });
-    await mkdir(dirname(job.path), { recursive: true });
-    await writeFile(job.path, Buffer.from(await res.arrayBuffer()));
-    console.log(`${res.status} ${res.headers.get("content-type")} ${res.headers.get("cache-control")} -> ${job.path}`);
+    for (const variant of ["og", "poster"] as const) {
+      const res = await respondWithCard("demoshare01", {
+        loadPayload: job.loadPayload,
+        loadFonts: loadCardFonts,
+        loadLogo: loadCardLogo,
+        loadArt: loadPersonaArt,
+        hideAmounts,
+        variant,
+      });
+      const path = variant === "og" ? job.path : job.path.replace(/\.png$/, "-poster.png");
+      await mkdir(dirname(path), { recursive: true });
+      await writeFile(path, Buffer.from(await res.arrayBuffer()));
+      console.log(`${res.status} ${res.headers.get("content-type")} ${res.headers.get("cache-control")} -> ${path}`);
+    }
   }
   console.log(`font bytes loaded: ${totalFontBytes(await loadCardFonts())}`);
 }

@@ -13,14 +13,25 @@ export interface TickerBeat {
 const MAX_FACTS = 5;
 const MIN_SHOWN_USD = 0.01;
 
+/**
+ * Facts an earlier screen of the same deck already shows (D-070, R1-07): the small print leaves them out, so it only
+ * says what no other screen said. `receipt`: the receipt's Fees and Failed rows are on screen. `busiest`: the
+ * busiest-day screen is in the deck.
+ */
+export interface TickerShownElsewhere {
+  readonly receipt?: boolean;
+  readonly busiest?: boolean;
+}
+
 /** `perpsTxCount`: the wallet's Jupiter Perps transactions (report coverage); a line only above zero. */
-export function buildTicker(extras: ReportExtras | undefined, perpsTxCount = 0): TickerBeat | null {
+export function buildTicker(extras: ReportExtras | undefined, perpsTxCount = 0, shown: TickerShownElsewhere = {}): TickerBeat | null {
   if (extras === undefined) return null;
   const facts: string[] = [];
 
   const fees = extras.fees;
-  if (fees !== undefined && fees.usd > 0) facts.push(`${formatMoney(fees.usd)} in network fees.`);
-  if (fees !== undefined && fees.failedCount > 0) facts.push(`${plural(fees.failedCount, "failed attempt", "failed attempts")}.`);
+  const isReceiptShown = shown.receipt === true;
+  if (!isReceiptShown && fees !== undefined && fees.usd > 0) facts.push(`${formatMoney(fees.usd)} in network fees.`);
+  if (!isReceiptShown && fees !== undefined && fees.failedCount > 0) facts.push(`${plural(fees.failedCount, "failed attempt", "failed attempts")}.`);
 
   const airdrops = extras.airdrops;
   if (airdrops !== undefined && airdrops.count > 0) {
@@ -32,7 +43,7 @@ export function buildTicker(extras: ReportExtras | undefined, perpsTxCount = 0):
   }
 
   const busiest = extras.busiest;
-  if (busiest !== undefined && busiest.swaps >= BUSIEST_MIN_SWAPS) facts.push(`${formatCount(busiest.swaps)} trades in one day.`);
+  if (shown.busiest !== true && busiest !== undefined && busiest.swaps >= BUSIEST_MIN_SWAPS) facts.push(`${formatCount(busiest.swaps)} trades in one day.`);
 
   if (perpsTxCount > 0) facts.push(perpsLine(perpsTxCount));
 

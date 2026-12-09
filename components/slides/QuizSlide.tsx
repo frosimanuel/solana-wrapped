@@ -37,6 +37,9 @@ const QUIZ_CLIP = clipFor("quiz");
  * reveals the real answer with a right or wrong line; a tap anywhere else settles the screen, which reveals the answer
  * without a verdict. The next tap then advances (the shell). Options carry data-no-advance, so the shell never reads a pick
  * as "next"; once the answer shows they carry data-advance-tap instead, so a tap on a spent option advances too (R4a). With reduced motion the screen mounts settled but does not spoil the answer: it waits for a pick.
+ * R1-08 (critic round 1): the answer used to land in its own block under the options, below the More cue at 375x667.
+ * It now lands inside the right option (that option fills with ink, and an exact figure such as "471" for a "300 to
+ * 499" chip sits at its end), so the answer is where the eye already is, with nothing to scroll to.
  */
 export function QuizSlide({ view }: { readonly view: View }): React.JSX.Element | null {
   const { phase, settled, active, requestSettle } = useBeat();
@@ -48,6 +51,8 @@ export function QuizSlide({ view }: { readonly view: View }): React.JSX.Element 
   const revealed = picked !== null || (settled && !reduced);
   const optionsShown = settled || phase !== "setup";
   const verdict = picked === null ? null : picked === d.correctIndex ? "right" : "wrong";
+  // A range chip ("300 to 499") gets the exact figure beside it; a chip that already is the answer ("WIF") is enough.
+  const answerIsLabel = d.options[d.correctIndex] === d.answer;
 
   function pick(index: number): void {
     if (picked !== null || revealed) return;
@@ -70,6 +75,8 @@ export function QuizSlide({ view }: { readonly view: View }): React.JSX.Element 
       >
         {d.options.map((option, i) => {
           const state = optionState(revealed, i, d.correctIndex, picked);
+          const isAnswer = state === "correct";
+          const showsExact = isAnswer && !answerIsLabel;
           return (
             <button
               key={`${i}-${option}`}
@@ -83,9 +90,14 @@ export function QuizSlide({ view }: { readonly view: View }): React.JSX.Element 
               style={{ transitionDelay: `${i * (OPTIONS_IN_MS / d.options.length)}ms` }}
               onClick={() => pick(i)}
             >
-              <span className="min-w-0 break-words">
+              <span className="min-w-0 break-words" data-part={isAnswer && answerIsLabel ? "answer" : undefined}>
                 <TokenLabel text={option} />
               </span>
+              {showsExact ? (
+                <span data-part="answer" className="quiz-exact ml-auto tabular-nums">
+                  {d.answer}
+                </span>
+              ) : null}
               {state === "correct" ? <span aria-hidden="true" className="quiz-mark">&#10003;</span> : null}
               {state === "correct" ? <span className="sr-only">Correct answer</span> : null}
               {state === "wrong" ? <span aria-hidden="true" className="quiz-mark">&#10005;</span> : null}
@@ -94,29 +106,16 @@ export function QuizSlide({ view }: { readonly view: View }): React.JSX.Element 
           );
         })}
       </div>
-      {/* The screen is centered, so an answer that appeared out of nothing pushed the question and the options up by
-          40 to 60 px (jitter lane). An invisible copy of the answer and the longer verdict holds that space from the first
-          frame; the live answer lands in the same grid cell, so the reveal moves nothing. */}
+      {/* The screen is centered, so a line that appeared out of nothing pushed the question and the options up (jitter
+          lane). An invisible copy of the longer verdict holds that space from the first frame; the live verdict lands in
+          the same grid cell, so the reveal moves nothing. The answer itself is in the right option (R1-08). */}
       <div className="grid">
-        <div aria-hidden="true" data-part="answer-space" data-keep-clear="" className="invisible flex flex-col gap-3 [grid-area:1/1]">
-          <div className="flex flex-col gap-2">
-            <p className="type-tag">The answer</p>
-            <p className="type-display-word quiz-answer">
-              <TokenLabel text={d.answer} />
-            </p>
-          </div>
-          <div className="grid">
-            <p className="type-sentence [grid-area:1/1]">{d.rightLine}</p>
-            <p className="type-sentence [grid-area:1/1]">{d.wrongLine}</p>
-          </div>
+        <div aria-hidden="true" data-part="answer-space" data-keep-clear="" className="invisible grid [grid-area:1/1]">
+          <p className="type-sentence [grid-area:1/1]">{d.rightLine}</p>
+          <p className="type-sentence [grid-area:1/1]">{d.wrongLine}</p>
         </div>
         <div aria-live="polite" className="flex flex-col gap-3 [grid-area:1/1]">
-          {revealed ? (
-            <div data-part="answer" className="flex flex-col gap-2" style={landStyle(true, settled || picked !== null, 0)}>
-              <p className="type-tag">The answer</p>
-              <p className="type-display-word quiz-answer">{d.answer}</p>
-            </div>
-          ) : null}
+          {revealed ? <p className="sr-only">{`The answer: ${d.answer}`}</p> : null}
           {verdict === null ? null : (
             <p data-result={verdict} className="type-sentence">
               {verdict === "right" ? d.rightLine : d.wrongLine}

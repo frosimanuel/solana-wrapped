@@ -73,7 +73,7 @@ function SetupLine({ text }: { readonly text: string }): React.JSX.Element {
 
 /**
  * Screen 7, on the sun field (U1; direction section 8). Setup line, the card turns in from the
- * beat on, then Share. The comet tail lives in the card face. Replay and Try another wallet are the End row in the
+ * beat on, then Share. The face carries the persona's object (R1-01, CardFace). Replay and Try another wallet are the End row in the
  * shell footer. The container stays transparent: the backdrop shows through (D-051).
  */
 export function CardSlide({
@@ -123,7 +123,6 @@ export function CardSlide({
             className="h-full w-full [--turn-radius:14px]"
           >
             <CardFace data={d} settled={settled} model={model} />
-            <ArtLayer id="card.overlay-1" className="card-v3-overlay" />
           </TurnReveal>
         </div>
         <ShareReveal>

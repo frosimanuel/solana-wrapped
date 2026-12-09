@@ -17,12 +17,14 @@ function tradesView(): TradesView {
 }
 
 describe("TradesSlide type scale", () => {
-  it("sets both heroes in the hero class (Anton, sized by character count), one sentence per trade, nothing on the old scale", () => {
+  // R1-04: with both trades only the best is set as the hero; the end frame shows both at one shared, smaller size.
+  it("sets the best in the hero class, both trades as equal end-frame figures, one sentence per trade, nothing on the old scale", () => {
     const view = tradesView();
     expect(view.data?.win).not.toBeNull();
     expect(view.data?.loss).not.toBeNull();
     const { container } = render(<TradesSlide view={view} />);
-    expect(container.querySelectorAll("p.type-hero")).toHaveLength(2);
+    expect(container.querySelectorAll("p.type-hero")).toHaveLength(1);
+    expect(container.querySelectorAll("[data-part='pair-figure']")).toHaveLength(2);
     expect(container.querySelectorAll("p.type-sentence").length).toBeGreaterThanOrEqual(2);
     expect(container.innerHTML).not.toContain("text-display");
     expect(container.innerHTML).not.toContain("text-headline");

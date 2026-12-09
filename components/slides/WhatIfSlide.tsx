@@ -119,7 +119,7 @@ function SolRows({ sol, shown, settled, withDifference }: SolRowsProps): React.J
 /**
  * Screen 5, What if (direction section 8). Mint field, violet accent. Setup line, then a violet ring stack in the beat
  * and two halves over the hero slot; the halves open at the reveal and the multiple (or the fall) lands, then the
- * sentence, then the SOL rows when the SOL comparison is complete. Every figure comes from the view model. The
+ * sentence, then the SOL rows when the SOL comparison is complete, then the method line. Every figure comes from the view model. The
  * container is transparent so the backdrop shows through; chrome and attribution belong to the shell.
  */
 export function WhatIfSlide({ view }: { readonly view: View }): React.JSX.Element | null {
@@ -133,7 +133,9 @@ export function WhatIfSlide({ view }: { readonly view: View }): React.JSX.Elemen
   const solOnly = !hasItems && d.sol !== null;
   let hero: Hero | null = view.hero;
   if (solOnly && d.sol) hero = solHero(d.sol);
-  const keepsSourceLine = (view.source ?? "").includes(SOL_PROVENANCE_LINE);
+  // The method line stays on screen whenever a sale or the SOL comparison is shown: which price, which day, and what the
+  // amount means (R1-06: the missed sale without SOL had no line at all, while the SOL variant had one).
+  const keepsSourceLine = hasItems || (view.source ?? "").includes(SOL_PROVENANCE_LINE);
   const sentence = solOnly && d.sol ? d.sol.hero : d.hero;
   const ringsStatic = !revealed || settled;
   return (

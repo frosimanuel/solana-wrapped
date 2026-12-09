@@ -13,6 +13,9 @@
  *
  * 3. SOL's year starts on the window's first day (January 1), never on a lookback candle from the year before: the
  *    pricing lookback fetches late-December SOL closes, and reports baked before this rule drew SOL from December 24.
+ *    Such a report has weekly points only, so its year starts on the first one on or after January 1 (January 7, say);
+ *    the SOL's year screen then names that day in its footnote and Method window (lib/slides/view-model.ts), so the
+ *    from line, the % move and the window all read from the same date.
  *
  * The pipeline writes reports that already follow both rules (assemble.ts, pipeline.ts). `reconcileReport` applies them
  * to reports stored before, from the dates the report itself carries, so the baked fixtures read consistently without

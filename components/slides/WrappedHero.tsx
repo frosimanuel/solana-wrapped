@@ -52,8 +52,8 @@ export function WrappedHero({ hero, showTag = true, className }: WrappedHeroProp
   // to "Profit $19").
   const isMultiple = hero.format.kind === "multiple";
   const counts = hero.countTo !== null && !isMultiple;
-  // The clock moves `phase` to "settled" at 3,400 ms on its own; only a tap or reduced motion sets `settled`. A clock
-  // settle keeps the hero shown and lets a running count finish (it ends about 3,560 ms).
+  // The clock moves `phase` to "settled" at 1,500 ms on its own; only a tap or reduced motion sets `settled`. A clock
+  // settle keeps the hero shown and lets a running count finish (it ends about 1,400 ms).
   const revealed = phase === "reveal" || phase === "settled";
   const counting = counts && active && revealed && !settled;
   const count = useCountTo({ target: hero.countTo ?? 0, format: heroFormatter(hero), active: counting });

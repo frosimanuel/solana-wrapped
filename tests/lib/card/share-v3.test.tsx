@@ -2,8 +2,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { buildSharePayload } from "@/lib/api/share-card";
-import { CARD_FONT_BYTES_CAP, CARD_FONT_FILES, loadAttributionLogo, loadCardFonts, totalFontBytes } from "@/lib/card/fonts";
-import { buildCardModel, genericCardModel } from "@/lib/card/model";
+import { CARD_FONT_BYTES_CAP, CARD_FONT_FILES, loadAttributionLogo, loadCardFonts, loadCardLogo, loadPersonaArt, totalFontBytes } from "@/lib/card/fonts";
+import { buildCardModel, genericCardModel, heroParts } from "@/lib/card/model";
 import { CardTree, POSTER_HEIGHT, POSTER_WIDTH, titleSize } from "@/lib/card/render";
 import { renderCardResponse } from "@/lib/card/respond";
 import { ATTRIBUTION_LOGO_RATIO, ATTRIBUTION_PREFIX, ATTRIBUTION_TEXT } from "@/lib/content/attribution";
@@ -142,14 +142,14 @@ describe("poster rows (section 8: trades, dead tokens or top token, lead line)",
   });
 });
 
-describe("CardTree poster look (D-068: the type-led cream face, nothing drawn)", () => {
+describe("CardTree poster look (R1-01: the night base, the persona raster, nothing drawn)", () => {
   const model = buildCardModel({ ...buildSharePayload(demo, NOW), archetype: { id: "got-away", title: "The One That Got Away" } });
   const tree = <CardTree model={model} logoSrc={LOGO} />;
 
-  it("is the cream face with the dark base as ink text, and draws no shape", () => {
+  it("is the night base with cream ink and the accent, and draws no shape (replaces the cream face clause)", () => {
     const all = styles(tree);
-    expect(all[0]?.backgroundColor).toBe(FIELDS.night.ink);
-    const allowed = new Set<string>([FIELDS.night.ink, FIELDS.night.field]);
+    expect(all[0]?.backgroundColor).toBe(FIELDS.night.field);
+    const allowed = new Set<string>([FIELDS.night.ink, FIELDS.night.field, FIELDS.night.accent]);
     for (const hex of JSON.stringify(all).match(/#[0-9A-Fa-f]{6}/g) ?? []) expect(allowed.has(hex)).toBe(true);
     const shapes: string[] = [];
     walk(tree, (el) => {
@@ -170,7 +170,16 @@ describe("CardTree poster look (D-068: the type-led cream face, nothing drawn)",
   it("shows the archetype title, the rows, the short address and never the full address", () => {
     const t = texts(tree);
     expect(t).toContain("The One That Got Away");
-    for (const row of model.rows) expect(t).toContain(row);
+    // The hero row is split into its figure and the words after it; every other row is verbatim.
+    model.rows.forEach((row, i) => {
+      if (i !== model.heroIndex) {
+        expect(t).toContain(row);
+        return;
+      }
+      const { figure, rest } = heroParts(row);
+      expect(t).toContain(rest);
+      if (figure !== null) expect(t).toContain(figure);
+    });
     expect(t.join("|")).toContain(model.handle);
     expect(t.join("|")).not.toContain(demo.address);
     expect(t.join("|")).not.toMatch(/[A-Za-z0-9]{20,}/);
@@ -212,8 +221,10 @@ describe("rendering to png (Satori accepts every style)", () => {
   const dir = process.env.SHARE_PNG_DIR;
   async function png(model: ReturnType<typeof buildCardModel>, variant: "og" | "poster"): Promise<Uint8Array> {
     const fonts = await loadCardFonts();
-    const logo = await loadAttributionLogo();
-    const res = renderCardResponse(model, fonts, "no-store", logo, variant);
+    // R1-01: the dark card ships the white lockup and the persona's raster background, as the routes do.
+    const logo = await loadCardLogo();
+    const art = model.archetypeId === null ? undefined : await loadPersonaArt(model.archetypeId, variant);
+    const res = renderCardResponse(model, fonts, "no-store", logo, variant, art);
     return new Uint8Array(await res.arrayBuffer());
   }
   it("renders 1200x630 and 1080x1350 pngs for the demo and the baked wallets", async () => {
@@ -241,5 +252,6 @@ describe("rendering to png (Satori accepts every style)", () => {
       writeFileSync(`${dir}/long-poster.png`, await png(longest, "poster"));
       writeFileSync(`${dir}/generic-og.png`, await png(genericCardModel(), "og"));
     }
-  });
+    // Ten Satori renders with the persona art: ~2.8 s alone, over the 5 s default under a full parallel run.
+  }, 20_000);
 });

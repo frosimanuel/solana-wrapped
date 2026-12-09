@@ -108,8 +108,7 @@
   animation-play-state: paused;
 }
 
-/* ---- Screen 7 v3: the trading card on the sun field (direction section 8) ----
- * Colors come from the field variables only. The card is an ink slab; its text is the field color. */
+/* ---- The card turn's back (direction section 8) ----
 /* The back is the ink slab (root --ink on the share page, the field's ink on the card screen). */
 .turn-back {
   background: var(--ink);
@@ -117,20 +116,70 @@
   border-radius: var(--turn-radius, 0);
 }
 
-.card-v3 {
+
+/* ---- Screen 7 v4 (R1-01): the card as the story's climax ----
+ * The night face (the field), cream ink, the persona's chrome object filling the top, the archetype in Anton, one hero
+ * line with its figure in the accent, the other rows small. Colors come from the field variables only. The face is a
+ * flex column: the art band takes the height the text leaves (flex: 1, min-height 0), so on a 375x667 phone the object
+ * shrinks first and Share stays above the fold. */
+.card-v4 {
   container-type: inline-size;
-  padding: 1.1rem;
-}
-
-.card-v3 .kit-card-title {
-  font-size: clamp(1.6rem, 11cqi, 2.6rem);
-  line-height: 0.95;
-}
-
-.card-v3-foot {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  padding: 1rem 1.1rem 0.9rem;
+  border-radius: 14px;
+  background: var(--field);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: 0 0 48px -10px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.card-v4-kicker {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 0.62rem;
+  opacity: 0.85;
+}
+
+/* The object: a band that takes the leftover height. The still sits on near-black, so a screen blend and a soft oval
+ * mask melt its frame into the face with no box edge. */
+.card-v4-art {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: -0.2rem 0 0.2rem;
+  pointer-events: none;
+}
+
+.card-v4-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black 72%, transparent 100%);
+}
+
+.card-v4-body {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: auto;
+}
+
+.card-v4 .kit-card-title {
+  font-size: clamp(1.5rem, 12.5cqi, 2.8rem);
+  line-height: 0.95;
 }
 
 .card-v3-rows {
@@ -145,128 +194,90 @@
   display: flex;
   gap: 0.6rem;
   align-items: baseline;
-  padding: 0.4rem 0;
-  border-top: 2px solid color-mix(in srgb, var(--field) 25%, transparent);
+  padding: 0.3rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
   font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: clamp(0.72rem, 4.4cqi, 0.95rem);
   line-height: 1.2;
+  color: color-mix(in srgb, var(--ink) 80%, transparent);
 }
 
 .card-v3-num {
   flex: none;
+  color: var(--accent);
+}
+
+/* The hero: moved first by order (the DOM keeps the model's row order), no number, no rule, set big. */
+.card-v3-row[data-hero="true"] {
+  order: -1;
+  display: block;
+  padding: 0 0 0.35rem;
+  border-top: 0;
+  font-weight: 700;
+  font-size: clamp(0.8rem, 5cqi, 1.1rem);
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.card-v3-row[data-hero="true"] .card-v3-num {
+  display: none;
+}
+
+.card-v4-figure {
+  display: block;
+  font-family: var(--font-anton, "Anton"), Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 21cqi, 4.8rem);
+  line-height: 0.92;
+  color: var(--accent);
+}
+
+.card-v4-sentence {
+  display: block;
+  font-family: var(--font-anton, "Anton"), Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.1rem, 8cqi, 1.9rem);
+  line-height: 1.02;
 }
 
 .card-v3-meta {
   margin: 0;
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   opacity: 0.8;
 }
 
-/* D-044: at 375x667 the card gives up room instead of the Share row. Rows shrink, the emblem collapses first. */
+/* D-044: at 375x667 the card gives up room instead of the Share row. The object shrinks first (flex band); the text
+ * tightens here. */
 @media (max-height: 720px) {
-  .card-v3 {
-    padding: 0.8rem;
-    gap: 0.4rem;
+  .card-v4 {
+    padding: 0.75rem 0.85rem 0.7rem;
+  }
+
+  .card-v4-body {
+    gap: 0.25rem;
+  }
+
+  .card-v4 .kit-card-title {
+    font-size: clamp(1.3rem, 11cqi, 2.2rem);
+  }
+
+  .card-v4-figure {
+    font-size: clamp(1.9rem, 18cqi, 3.6rem);
   }
 
   .card-v3-row {
-    padding: 0.25rem 0;
-    font-size: 0.8rem;
+    padding: 0.2rem 0;
+    font-size: clamp(0.68rem, 4.2cqi, 0.85rem);
     line-height: 1.15;
   }
 
+  .card-v3-row[data-hero="true"] {
+    padding-bottom: 0.25rem;
+    font-size: clamp(0.72rem, 4.6cqi, 0.95rem);
+  }
+
   .card-v3-meta {
-    font-size: 0.65rem;
-  }
-}
-
-/* The emblem fills the slot the title and rows leave, up to 120 px; it never crosses either. */
-.card-v3 .kit-card-emblem {
-  overflow: hidden;
-}
-
-.card-v3-burst {
-  height: 100%;
-  width: auto;
-  max-height: 120px;
-  aspect-ratio: 1;
-}
-
-/* The stats never shrink under the emblem: the emblem gives up room first (it is flex: 1 with min-height 0). */
-.card-v3 .kit-card-stats {
-  flex: none;
-}
-
-/* The overlay cut-out sits on the card's lower right and sits on it; the art pick replaces the placeholder
- * with no code change. It never takes taps (ArtLayer) and never crosses the rows: it lives in the emblem band. */
-.card-v3-overlay {
-  position: absolute;
-  right: 5%;
-  top: 42%;
-  width: 24%;
-  transform: rotate(6deg);
-  z-index: 2;
-}
-
-
-/* D-068: no generated art, so no emblem slot. The face is type: the title at hero scale on top, the facts filling the
- * rest, each fact its own band sharing the height. Same cream face, ink and coral (D-059); nothing drawn. */
-.card-v3[data-layout="type"] {
-  gap: 0.9rem;
-}
-
-.card-v3[data-layout="type"] .kit-card-title {
-  font-size: clamp(2.2rem, 17cqi, 4.2rem);
-  line-height: 0.92;
-}
-
-.card-v3[data-layout="type"] .kit-card-stats {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-}
-
-.card-v3[data-layout="type"] .card-v3-foot {
-  flex: 1;
-  min-height: 0;
-  gap: 0.6rem;
-}
-
-.card-v3[data-layout="type"] .card-v3-rows {
-  flex: 1;
-  min-height: 0;
-}
-
-.card-v3[data-layout="type"] .card-v3-row {
-  flex: 1;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.3rem 0;
-  font-size: clamp(0.95rem, 5.6cqi, 1.45rem);
-  line-height: 1.15;
-}
-
-.card-v3[data-layout="type"] .card-v3-num {
-  font-size: clamp(0.8rem, 4cqi, 1.1rem);
-}
-
-.card-v3[data-layout="type"] .card-v3-meta {
-  font-size: 0.75rem;
-  opacity: 0.85;
-}
-
-@media (max-height: 720px) {
-  .card-v3[data-layout="type"] {
-    gap: 0.5rem;
-  }
-
-  .card-v3[data-layout="type"] .kit-card-title {
-    font-size: clamp(2rem, 14.5cqi, 3.4rem);
-  }
-
-  .card-v3[data-layout="type"] .card-v3-row {
-    padding: 0.2rem 0;
-    font-size: clamp(0.85rem, 4.8cqi, 1.2rem);
+    font-size: 0.6rem;
   }
 }

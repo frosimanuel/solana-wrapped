@@ -31,3 +31,19 @@ describe("planDeck: fees is not a reserve while ticker is in the deck", () => {
     expect(plan.keys).toContain("fees");
   });
 });
+
+// The small print drops more often now (it no longer repeats the receipt's fees and failed). The fees screen shows the
+// failed count, the dollars paid and a fixed sentence on what a fee is: both figures are the receipt's own rows, so it is
+// no reserve while the receipt shows them either.
+describe("planDeck: fees is not a reserve while the receipt shows the fees", () => {
+  it("without ticker but with the receipt's Fees and Failed rows, a short deck never gets fees", () => {
+    const plan = planDeck({ ...facts(["fees", "solmoments"]), receiptShowsFees: true });
+    expect(plan.keys).not.toContain("ticker");
+    expect(plan.keys).not.toContain("fees");
+    expect(plan.keys).toContain("solmoments");
+  });
+
+  it("a receipt without the fee rows leaves fees free to fill a short deck", () => {
+    expect(planDeck({ ...facts(["fees"]), receiptShowsFees: false }).keys).toContain("fees");
+  });
+});

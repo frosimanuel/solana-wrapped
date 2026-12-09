@@ -63,7 +63,8 @@ describe("the deck shows the Perps line once", () => {
 
   it.each([[0], [undefined]])("nothing for %s", (count) => {
     const vm = toSlideViewModel(withPerps(fixture(), count));
-    expect(slide(vm, "ticker")).toBeDefined();
+    // Without the Perps line FKey's small print has one new fact (the receipt owns fees and failed, R1-07): no ticker.
+    expect(slide(vm, "ticker")).toBeUndefined();
     expect(mentions(vm)).toBe(0);
   });
 
@@ -90,7 +91,28 @@ describe("the deck shows the Perps line once", () => {
       },
     };
     const vm = toSlideViewModel(noSwap);
-    expect(slide(vm, "totals")?.data?.hero).toBe("20 transactions, and not one swap. You also traded perps on Jupiter: 12 transactions.");
+    // The totals sentence is not drawn on screen; the line sits under the receipt (TotalsSlide renders perpsLine).
+    expect(slide(vm, "totals")?.data?.hero).toBe("20 transactions, and not one swap.");
+    expect(slide(vm, "totals")?.data?.perpsLine).toBe("You also traded perps on Jupiter: 12 transactions.");
+    expect(mentions(vm)).toBe(1);
+  });
+
+  // Regression from the small-print dedupe: the receipt owns fees and failed, so a wallet whose only other small-print
+  // fact is Perps has no ticker. The line then goes under the receipt, still once.
+  it("a swap deck with Perps but no ticker says it under the receipt, once", () => {
+    const base = withPerps(fixture(), 7);
+    const noTicker: Report = { ...base, extras: { ...base.extras!, airdrops: undefined, busiest: undefined } };
+    const vm = toSlideViewModel(noTicker);
+    expect(slide(vm, "ticker")).toBeUndefined();
+    expect(slide(vm, "totals")?.data?.noSwapReceipt).toBeUndefined();
+    expect(slide(vm, "totals")?.data?.perpsLine).toBe("You also traded perps on Jupiter: 7 transactions.");
+    expect(mentions(vm)).toBe(1);
+  });
+
+  it("with the ticker in the deck the receipt carries no Perps line", () => {
+    const vm = toSlideViewModel(withPerps(fixture(), 3));
+    expect(slide(vm, "ticker")).toBeDefined();
+    expect(slide(vm, "totals")?.data?.perpsLine).toBeUndefined();
     expect(mentions(vm)).toBe(1);
   });
 });

@@ -91,6 +91,12 @@ export function TotalsSlide({ view, truncatedAt = null, truncatedLine = null }: 
           </div>
         </div>
       )}
+      {/* The Perps line, only when the small print is not in the deck to say it (view-model `perpsLine`). */}
+      {receipt === null || d?.perpsLine === undefined ? null : (
+        <p data-testid="totals-perps" className="type-body relative">
+          {d.perpsLine}
+        </p>
+      )}
       {cutLine === null ? null : <p className="type-body relative">{cutLine}</p>}
     </div>
   );

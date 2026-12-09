@@ -2,11 +2,15 @@
 import { cleanup, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { CardFace, cardFaceContent, cardRows, type CardData } from "@/components/slides/CardFace";
 import { CardSlide } from "@/components/slides/CardSlide";
-import { cardRows } from "@/components/slides/CardFace";
+import { ARCHETYPE_TITLES, type ArchetypeId } from "@/lib/slides/archetype";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type CardSlide as CardView } from "@/lib/slides/view-model";
 
+// R1-01 replaces the D-068 type-led cream face: the face is the night card with the persona's chrome object (a shipped
+// still per archetype, not a manifest placeholder, so it shows under the real art gate too), the title, one hero line
+// and the other rows. The D-068 rules that stay: no empty block, nothing drawn by code, every fact equals the view.
 vi.mock("@/lib/art/manifest", async (importOriginal) =>
   (await import("../../helpers/art-all-generated")).allArtGenerated(await importOriginal<typeof import("@/lib/art/manifest")>()),
 );
@@ -30,55 +34,78 @@ function cardViewOf(address: string): CardView {
   return found;
 }
 
-/**
- * The rule for "no empty block": D-068 hides every art id that is not generated, and the face is flex column. An empty
- * block is a direct child of the face that carries no text. With no art, every flow child of the face (title, facts)
- * must carry text, so nothing is left to hold a flexible empty gap between the title and the facts.
- */
-describe("the card face with no generated art is type-led and full (D-068)", () => {
+function block(css: string, selector: string): string {
+  const at = css.indexOf(`${selector} {`);
+  if (at < 0) throw new Error(`no rule for ${selector}`);
+  return css.slice(at, css.indexOf("}", at));
+}
+
+describe("the persona card face (R1-01)", () => {
   for (const address of WALLETS) {
-    it(`${address.slice(0, 4)}: the title and every fact equal the view, and no direct child of the face is an empty block`, () => {
+    it(`${address.slice(0, 4)}: the persona still, the title, every fact of the view, one hero, and no empty block`, () => {
       vi.stubEnv("ART_GATE", "real");
       const view = cardViewOf(address);
       if (view.data === null) throw new Error("no data");
       const { container } = render(<CardSlide view={view} />);
-      const face = container.querySelector(".kit-card");
+      const face = container.querySelector(".card-v4");
       if (face === null) throw new Error("face missing");
-      expect(face.getAttribute("data-layout")).toBe("type");
+      expect(face.getAttribute("data-persona")).toBe(view.data.archetype.id);
+      expect(container.querySelector('[data-testid="card-persona-art"] img')?.getAttribute("src")).toBe(`/card-art/persona/${view.data.archetype.id}.webp`);
       expect(container.querySelector(".kit-card-title")?.textContent).toBe(view.data.archetype.title);
-      const shown = Array.from(container.querySelectorAll(".card-v3-row")).map((li) => li.textContent);
-      expect(shown).toEqual(cardRows(view.data).map((r) => `${r.num}${r.text}`));
+      const rows = Array.from(container.querySelectorAll(".card-v3-row"));
+      expect(rows.map((li) => li.textContent)).toEqual(cardRows(view.data).map((r) => `${r.num}${r.text}`));
+      expect(rows.filter((li) => li.getAttribute("data-hero") === "true")).toHaveLength(1);
       expect(container.textContent).toContain(view.data.shortAddress);
-      const empty = Array.from(face.children).filter((el) => !el.classList.contains("kit-card-comet") && (el.textContent ?? "").trim() === "");
+      // The art band is decorative and holds only the image; every other child of the face carries text.
+      const empty = Array.from(face.children).filter((el) => el.getAttribute("data-testid") !== "card-persona-art" && (el.textContent ?? "").trim() === "");
       expect(empty.map((el) => el.className)).toEqual([]);
     });
   }
 
-  it("the rows share the face height (flex: 1 each) and the title is at hero scale, so the stack spans top to bottom", () => {
-    const css = readFileSync("components/slides/card-motion.css", "utf8");
-    const rowsRule = css.slice(css.indexOf('.card-v3[data-layout="type"] .card-v3-rows'));
-    expect(rowsRule.slice(0, rowsRule.indexOf("}"))).toMatch(/flex:\s*1/);
-    const rowRule = css.slice(css.indexOf('.card-v3[data-layout="type"] .card-v3-row {'));
-    expect(rowRule.slice(0, rowRule.indexOf("}"))).toMatch(/flex:\s*1/);
-    const titleRule = css.slice(css.indexOf('.card-v3[data-layout="type"] .kit-card-title'));
-    expect(titleRule.slice(0, titleRule.indexOf("}"))).toMatch(/font-size:\s*clamp\([^)]*1[4-9]cqi/);
+  it("shows each archetype's own still", () => {
+    const data = cardViewOf(WALLETS[0]).data as CardData;
+    for (const id of Object.keys(ARCHETYPE_TITLES) as ArchetypeId[]) {
+      const { container, unmount } = render(<CardFace data={{ ...data, archetype: { ...data.archetype, id, title: ARCHETYPE_TITLES[id] } }} />);
+      expect(container.querySelector('[data-testid="card-persona-art"] img')?.getAttribute("src")).toBe(`/card-art/persona/${id}.webp`);
+      expect(container.querySelector('[data-testid="card-persona-art"]')?.getAttribute("aria-hidden")).toBe("true");
+      unmount();
+    }
   });
 
-  it("draws no decorative shape: no svg, no emblem slot, no overlay image on the face", () => {
+  it("the fallback hero is the view's moment, the lead line", () => {
+    const data = cardViewOf(WALLETS[0]).data as CardData;
+    const content = cardFaceContent(data, null);
+    const hero = content.rows[content.heroIndex];
+    expect(data.moment === "" ? content.heroIndex : hero?.text).toBe(data.moment === "" ? 0 : data.moment);
+  });
+
+  it("the hero row's figure is set in the display face, and its text stays the row's text", () => {
+    const data = cardViewOf(WALLETS[2]).data as CardData;
+    const { container } = render(<CardFace data={data} />);
+    const hero = container.querySelector('.card-v3-row[data-hero="true"]');
+    const { rows, heroIndex } = cardFaceContent(data, null);
+    expect(hero?.textContent).toBe(`${rows[heroIndex]?.num}${rows[heroIndex]?.text}`);
+  });
+
+  it("CSS: the art band takes the leftover height, the hero moves first and drops its number, the figure is big in the accent", () => {
+    const css = readFileSync("components/slides/card-motion.css", "utf8");
+    expect(block(css, ".card-v4-art")).toMatch(/flex:\s*1 1 auto/);
+    expect(block(css, ".card-v4-art")).toMatch(/min-height:\s*0/);
+    expect(block(css, ".card-v4-art img")).toMatch(/object-fit:\s*contain/);
+    expect(block(css, ".card-v4-art img")).toMatch(/mask-image/);
+    expect(block(css, '.card-v3-row[data-hero="true"]')).toMatch(/order:\s*-1/);
+    expect(block(css, '.card-v3-row[data-hero="true"] .card-v3-num')).toMatch(/display:\s*none/);
+    expect(block(css, ".card-v4-figure")).toMatch(/color:\s*var\(--accent\)/);
+    expect(block(css, ".card-v4-figure")).toMatch(/font-size:\s*clamp\([^)]*cqi/);
+    expect(block(css, ".card-v4")).toMatch(/background:\s*var\(--field\)/);
+  });
+
+  it("draws no decorative shape: no svg, no emblem slot, no overlay; the only image is the persona still", () => {
     vi.stubEnv("ART_GATE", "real");
     const { container } = render(<CardSlide view={cardViewOf(WALLETS[0])} />);
-    expect(container.querySelector(".kit-card svg")).toBeNull();
+    expect(container.querySelector(".card-v4 svg")).toBeNull();
     expect(container.querySelector(".kit-card-emblem")).toBeNull();
-    expect(container.querySelector("img")).toBeNull();
-  });
-});
-
-describe("the card face with generated art keeps today's layout", () => {
-  it("keeps the hero wrapper, the emblem slot and the overlay", () => {
-    const { container } = render(<CardSlide view={cardViewOf(WALLETS[0])} />);
-    expect(container.querySelector('[data-testid="card-hero-wrap"]')).not.toBeNull();
-    expect(container.querySelector(".kit-card")?.getAttribute("data-layout")).toBe("art");
-    expect(container.querySelector(".kit-card-emblem")).not.toBeNull();
-    expect(container.querySelector('img[data-art="card.overlay-1"]')).not.toBeNull();
+    expect(container.querySelector('img[data-art="card.overlay-1"]')).toBeNull();
+    expect(Array.from(container.querySelectorAll("img")).map((img) => img.getAttribute("src"))).toEqual([`/card-art/persona/${cardViewOf(WALLETS[0]).data?.archetype.id}.webp`]);
   });
 });
