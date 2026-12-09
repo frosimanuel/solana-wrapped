@@ -1170,6 +1170,23 @@ Gemini video plan is set aside. Status at decision time: the VPS Codex auth-chec
 device login was started and its code sent to cube through the coordinator. Next: auth-check, then the art pipeline with
 a modest budget, checked on the live site.
 
+## D-075 · 2026-12-09 · Cut reports value holdings at the cut day; LST conversions are swaps; "Failed" is fee-paid only (third lead, from R4a/R4b)
+**Decision.**
+1. A report cut at the 5,000-transaction cap values what it still holds at the cut day's close (`valuationCutoff` in
+   `lib/report/stages/pipeline.ts`, the `valueAt` argument of `priceAndMeasure`), not today's price: every sale after
+   the cut is unseen. Counterfactuals and the graveyard keep the request date, because a token's price after a sale and
+   its death are market facts (What if already says "Prices up to 30 days after each sale"). The SOL comparison stays
+   off cut reports (D-073). Reports cached before b700a3e keep the old valuation until their 7-day TTL.
+2. SOL to and from liquid-staking tokens through Marinade (`MarBms…`) and the SPL stake-pool program (`SPoo1…`, JitoSOL
+   and others) is a swap: a priced token exchange, not native staking. Before, they read as "unrecognized exchange".
+3. The receipt row is "Failed, fee paid" and counts only failed transactions this wallet paid the fee for. A failed swap
+   someone else sent that only listed the wallet no longer counts. The chain-wide figure R4b compared against counts
+   every failed signature that mentions the address, so it stays higher by design.
+4. A cut report's slide 1 and receipt never say "year": "Your stretch", "Part of your 2026", "One sale in this stretch
+   still stings", "Your stretch, itemized" (`INTRO_CUT`).
+5. Totals caps its hero at 17svh and tightens gaps up to 820 px tall: measured with Playwright on HfzG, overflow went from
+   0/91/74 px to 0/0/0 at 375x812/375x667/1280x800, and on 5FZf (cut line shown) 0/0/0.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

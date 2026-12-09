@@ -5,6 +5,20 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 9, ~16:30 UTC: third lead, Wave P live at b700a3e (D-075): Vercel success, smoke 10/10, honesty 0 failed. Gate on
+`frosimanuel/sw-final-push-2`: typecheck 0; vitest 274 files, 4477 passed, 2 expected fail, 5 failed (only
+`frames.test.ts`, no ImageMagick 7 here); lint 0 (4 warnings); build 0.**
+- Cut reports: slide 1 and the receipt name the stretch, never the year (checked live on 5FZf: "Your stretch", "Part of
+  your 2026", "One sale in this stretch still stings", "Your stretch, itemized"). The card's "Result to <date>" now values
+  held lots at the cut day's close (needs a fresh run; reports cached before this keep the old figure for 7 days).
+- Verified and fixed: Marinade and SPL stake-pool LST conversions count as swaps; "Failed, fee paid" counts only
+  fee-paid failures; the receipt fits 1280x800 and 375x667 (live 5FZf: 0 px overflow).
+- Upstash `helius:txs:v1:*` cleanup done (164 keys, from the Mac). Art (D-074): `codex login status` still "Not logged in".
+- Still open: "SHARE YOUR YEAR" button, the "In numbers" headline and the share page's "A year of..." on cut reports; the
+  What if "Your result / kept the SOL / Difference" block has no heading; R4a's best-trade 0.0x count-up, quiz tap, zero-swap
+  deck, dev-wallet launch; RALPH's 61x peak on the cut day.
+
+### Earlier (Dec 9, dbe3976)
 **Dec 9, ~15:30 UTC: dbe3976 live (SOL moments: no "did not trade" before the wallet's first trade, from reviewer R4a):
 Vercel success, smoke 10/10, honesty 0 failed. Gate: typecheck 0; vitest 4461 passed, 2 expected fail, 5 failed
 (`frames.test.ts` only); lint 0 (4 warnings); build 0. Handoff: `.claude/handoffs/2026-12-09-second-lead-handoff.md`.**

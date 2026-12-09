@@ -20,7 +20,7 @@ sent to the coordinator).**
 
 ## Accounts, spend and keys
 Ready when: now. Nothing in the repo depends on the order.
-- [ ] **Optional (Dec 9): free Upstash space.** Dec 9: cube approved deleting `helius:txs:v1:*` only; the VPS has no
+- [x] **Done (Dec 9): free Upstash space.** The coordinator deleted the 164 `helius:txs:v1:*` keys from the Mac. Dec 9: cube approved deleting `helius:txs:v1:*` only; the VPS has no
       Upstash credentials, so it runs from the Mac (count before and after). D-071 moved the cached Helius months to `helius:txs:v2`. The old
       `helius:txs:v1:*` keys are unused, never expire, and busy months there can be up to about 10 MB each against the
       free tier's 256 MB. In the Upstash console (Data Browser), delete keys matching `helius:txs:v1:*`. Nothing breaks if
