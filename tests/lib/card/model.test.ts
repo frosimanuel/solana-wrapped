@@ -71,6 +71,14 @@ describe("edge payloads", () => {
     expect(m.headline).toBe("3");
     expect(m.label).toBe("trades in 2026 so far");
   });
+  it("a wallet cut at the transaction cap names its real window, never 'the year' (R2: busy wallets cover early January)", () => {
+    const cut = { truncatedAt: "2026-01-04T08:00:00Z" };
+    const swaps = buildCardModel(payload({ ...cut, tradeCount: 4800 }));
+    expect(swaps.label).toBe("trades from Jan 1 to Jan 4");
+    const grave = buildCardModel(payload({ ...cut, graveyard: { count: 7, symbols: ["AAA"] } }));
+    expect(grave.label).toBe("dead tokens you traded from Jan 1 to Jan 4");
+    expect(grave.period).toBe("Jan 1 to Jan 4");
+  });
   it("with only missing optional fields (truncated coverage) uses the graveyard", () => {
     const m = buildCardModel(payload({ graveyard: { count: 7, symbols: ["AAA", "BBB", "CCC"] } }));
     expect(m.headline).toBe("7");

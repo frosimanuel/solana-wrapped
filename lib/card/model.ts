@@ -296,9 +296,23 @@ function winLead(w: ShareMoments["win"], hideAmounts: boolean): Lead | null {
   return { moment: "win", headline: formatMultiple(w.multiple), label: `${who}, your best trade, sold at ${formatMultiple(w.multiple)} what you paid` };
 }
 
-function graveyardLead(count: number): Lead | null {
+/** The window a cut report covers, as the tail of a label ("from Jan 1 to Jan 4"); null for an uncut report. */
+function cutSpan(payload: SharePayload): string | null {
+  const isCut = payload.truncatedAt !== undefined && !Number.isNaN(Date.parse(payload.truncatedAt));
+  if (!isCut || payload.truncatedAt === undefined) return null;
+  return `from Jan 1 to ${formatDateShort(payload.truncatedAt, PERIOD_YEAR)}`;
+}
+
+/** A cut report names the tokens it read in its window, never "your wallet's year" (R2). */
+function deadTokensLabel(payload: SharePayload, count: number): string {
+  const tokens = plural(count, "token", "tokens");
+  const span = cutSpan(payload);
+  return span === null ? `dead ${tokens} in your wallet's year` : `dead ${tokens} you traded ${span}`;
+}
+
+function graveyardLead(payload: SharePayload, count: number): Lead | null {
   if (count < GRAVEYARD_MIN_DEAD) return null;
-  return { moment: "graveyard", headline: compactCount(count), label: `dead tokens in your wallet's year` };
+  return { moment: "graveyard", headline: compactCount(count), label: deadTokensLabel(payload, count) };
 }
 
 /** What the wallet kept: the top row of "Still in your wallet", the same figure that screen shows. */
@@ -346,7 +360,7 @@ function pickLead(payload: SharePayload, method: string | null, hideAmounts: boo
     missedLead(moments?.missed, moments?.sol, hideAmounts) ??
     dodgedLead(moments?.dodged, moments?.sol, hideAmounts) ??
     winLead(moments?.win, hideAmounts) ??
-    graveyardLead(graveCount) ??
+    graveyardLead(payload, graveCount) ??
     heldLead(moments?.held, hideAmounts) ??
     solLead(moments?.sol, hideAmounts) ??
     percentileLead(payload, method)
@@ -355,10 +369,11 @@ function pickLead(payload: SharePayload, method: string | null, hideAmounts: boo
 
 function fallbackLead(payload: SharePayload, swaps: number | undefined, graveCount: number): Lead {
   if (swaps !== undefined && swaps > 0) {
-    return { moment: "swaps", headline: compactCount(swaps), label: `${plural(swaps, "trade", "trades")} in ${yearLabel(payload.generatedAt)}` };
+    const span = cutSpan(payload) ?? `in ${yearLabel(payload.generatedAt)}`;
+    return { moment: "swaps", headline: compactCount(swaps), label: `${plural(swaps, "trade", "trades")} ${span}` };
   }
   if (graveCount > 0) {
-    return { moment: "graveyard", headline: compactCount(graveCount), label: `dead ${plural(graveCount, "token", "tokens")} in your wallet's year` };
+    return { moment: "graveyard", headline: compactCount(graveCount), label: deadTokensLabel(payload, graveCount) };
   }
   return { moment: "empty", headline: "No trades yet", label: `in ${yearLabel(payload.generatedAt)}` };
 }

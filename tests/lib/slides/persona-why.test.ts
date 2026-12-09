@@ -40,3 +40,19 @@ describe("personaWhy", () => {
     }
   });
 });
+
+describe("persona setup names the real window of a cut wallet (R2)", () => {
+  function personaSetup(report: ReturnType<typeof reportSchema.parse>): string | undefined {
+    const persona = toSlideViewModel(report).slides.find((s) => s.key === "persona");
+    return persona !== undefined && persona.key === "persona" ? persona.setup : undefined;
+  }
+  const raw = JSON.parse(readFileSync(`fixtures/report/${IDS[0]}.json`, "utf8")) as { extras: { coverage: Record<string, unknown> } };
+  it("a cut wallet is asked about the window it covers", () => {
+    const cut = reportSchema.parse({ ...raw, extras: { ...raw.extras, coverage: { ...raw.extras.coverage, truncatedAt: "2026-01-04" } } });
+    expect(personaSetup(cut)).toBe("So, who were you from January 1 to January 4?");
+  });
+  it("an uncut wallet keeps the year line", () => {
+    const whole = reportSchema.parse(JSON.parse(readFileSync(`fixtures/report/${IDS[1]}.json`, "utf8")));
+    expect(personaSetup(whole)).toBe("So, who were you this year?");
+  });
+});

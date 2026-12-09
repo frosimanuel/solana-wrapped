@@ -1859,7 +1859,8 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
 
   const persona: PersonaSlide = {
     ...common("persona", pricedEntries, !isZeroActivity),
-    setup: SETUP_LINES.persona,
+    // A wallet cut at the transaction cap is asked about the window it covers, never "this year" (R2).
+    setup: truncatedAt === null ? SETUP_LINES.persona : `So, who were you from ${periodShown}?`,
     thin: !isZeroActivity && archetype.id === "quiet-one",
     data: isZeroActivity ? null : { archetype, why: personaWhy(archetype.why) },
   };

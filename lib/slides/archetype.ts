@@ -98,9 +98,18 @@ function gotAway(input: ArchetypeInput): Archetype | null {
   return make("got-away", `Why: you sold ${displayTicker(best.token.symbol)} ${when}.`);
 }
 
+function isGrinderPace(input: ArchetypeInput): boolean {
+  const { activeDays, tradeCount } = input;
+  if (activeDays === null || activeDays <= 0) return false;
+  return tradeCount / activeDays >= GRINDER_MIN_TRADES_PER_DAY;
+}
+
 function sniper(input: ArchetypeInput): Archetype | null {
   const win = input.win;
   if (win === null || !win.realized) return null;
+  // At grinder pace one quick win among hundreds of trades is not a pattern: such a wallet falls through to the next
+  // rule instead (R2: every high-frequency wallet came out "The Sniper").
+  if (isGrinderPace(input)) return null;
   const isQuick = win.holdDays <= SNIPER_MAX_HOLD_DAYS;
   const isBig = win.multiple >= SNIPER_MIN_MULTIPLE;
   if (!isQuick || !isBig) return null;

@@ -144,7 +144,16 @@ describe("pickArchetype: order of precedence", () => {
     expect(pickArchetype(everything).id).toBe("got-away");
   });
   it("then sniper", () => {
-    expect(pickArchetype({ ...everything, counterfactuals: [dodged(90)] }).id).toBe("sniper");
+    expect(pickArchetype({ ...everything, tradeCount: 100, counterfactuals: [dodged(90)] }).id).toBe("sniper");
+  });
+  it("a quick win at grinder pace is not a sniper: the wallet falls through to the next rule", () => {
+    // Cented-like: ~900 trades a day, one same-day 5x among them. One quick win is not a pattern at that pace.
+    const busy = input({ tradeCount: 9000, activeDays: 10, win: win(5, 0) });
+    expect(pickArchetype(busy).id).toBe("grinder");
+    expect(pickArchetype({ ...busy, counterfactuals: [dodged(90)] }).id).toBe("escape-artist");
+  });
+  it("sniper still fires just under grinder pace", () => {
+    expect(pickArchetype(input({ tradeCount: 199, activeDays: 10, win: win(5, 0) })).id).toBe("sniper");
   });
   it("then escape artist", () => {
     expect(pickArchetype({ ...everything, counterfactuals: [dodged(90)], win: null }).id).toBe("escape-artist");
