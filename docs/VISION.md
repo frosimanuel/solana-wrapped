@@ -432,3 +432,13 @@ about US$0.64 to 2.21 per page), a research-preview app and an MCP plugin; the s
 is self-run and not reproduced. It does not make moving generated objects, so it does not replace D-064/D-068's
 generators. Possible use: a capped second opinion on layout and type for a few screens. Needs cube's account, credits
 and key (WAITING-ON-CUBE, optional).
+
+### 2026-12-09 — Finish it: jitter, many wallets, the story (relayed through the Orca coordinator)
+cube wants the project finished, with pace. In order: (1) the jitter cube sees on screen (things shaking or jumping between
+frames or slides), reproduced at phone and desktop width with reduced motion on and off, fixed at the cause, with a test
+that guards it; (2) many read-only reviewers using the app like real people on at least 20 public wallets of different
+kinds (whales, memecoin traders, NFT collectors, DeFi/LP users, stakers, airdrop farmers, bots, new or empty wallets,
+failed-only wallets, old dormant wallets, a program address, an invalid address, the four samples); (3) a narrative pass on
+the story arc per wallet type using their notes, within the honesty rules; (4) anything else buildable without cube.
+Read-only on chain, no keys, modest paid API use. The three accounts items (codex login, billed Google key, Juice-1) stay
+with cube.

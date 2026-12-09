@@ -5,6 +5,27 @@ Deadline: **Dec 15 2026, 23:59 UTC** (Superteam Earn submission). Today: Dec 4.
 Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submit Dec 14.
 
 ## Now
+**Dec 9, ~01:50 UTC: Wave J (jitter) gated on the VPS; pushing.** Lead runs on cube's VPS (no `.env`: no keys, so real
+wallets are tested on the live site and local builds serve only the four baked ones; `lockf` is `flock` here).
+- What jittered: (1) after every slide transition the previous slide painted back for one frame, opaque and in place
+  (16 of 16 transitions at 375x812 on production; an opacity flash, so CLS stayed 0). Cause: `startRun`'s done handler
+  cancelled the exit animation before React removed the leaving layer (`lib/motion/transitions/runners/kit.ts`). Fix
+  `e72ab27`: hide the leaving layer on done. (2) The quiz reveal pushed question and options up 43 to 56 px (QuizSlide
+  centres its column); `9a25061` reserves the answer's space. (3) At 1280 the outside Previous slid 30 px on the last
+  slide; `169a9d2` keeps the row's width. Guards: runner, quiz and shell tests (RED first), a static check that nothing
+  animates a layout property (`4778715`, also Progress now scales), and `scripts/frame-check/stability.mjs` (`588ee4c`).
+- Checked by me, independent run of `stability.mjs` on 28K7 at 375x812 with a quiz pick: production FAIL (16 flashes,
+  2 snaps of 56 px on the quiz heading); local build of `588ee4c` PASS (0, 0, 0).
+- Gate on `588ee4c` (`/tmp/.../gate1`, detached worktree of `frosimanuel/sw-final-push-2`): typecheck exit 0; vitest
+  258 files, 4321 passed, 2 expected fail, 5 failed, all 5 in `tests/scripts/art-frames/frames.test.ts` because
+  ImageMagick 7 (`magick`) is not installed on this VPS (file untouched since Dec 4; passed on cube's Mac); lint exit 0
+  (0 errors, 5 old warnings); `next build` exit 0.
+- Reviewers on the live site so far: R1 (4 samples, invalid inputs, USDC mint, a new wallet, a failed-heavy bot), R2
+  (whales, memecoin traders, bots) and R3 (NFT, DeFi/LP, staker, farmer, dormant, program) running. R1 found slide
+  contradictions (top token vs Top five and the quiz; graveyard death dates vs later trades) and layout overlaps at
+  1280; a data lane and a layout lane are fixing them.
+
+### Earlier
 **Dec 4, ~20:05 UTC: LIVE. Wave C is on production at `60a5f3a` (was Wave A `dc79555`).** Gate from
 `/Users/cube/casa/solana-wrapped` on main at `60a5f3a`: typecheck exit 0; vitest 257 files, 4308 passed, 2 expected fail,
 exit 0; lint 0 errors (5 unused-variable warnings, all there before); `next build` exit 0. Under `next start`: `/` and the
