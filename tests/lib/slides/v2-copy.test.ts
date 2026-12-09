@@ -85,7 +85,7 @@ describe("intro title constant", () => {
   it("is the motion.md title and is the intro slide headline", () => {
     expect(INTRO_TITLE).toBe("Your year on Solana");
     const report = parse(mihaoJson);
-    expect(toSlideViewModel(report, report.extras).slides.find((s) => s.key === "intro")?.headline).toBe(INTRO_TITLE);
+    expect(toSlideViewModel(report, report.extras).slides.find((s) => s.key === "intro")?.headline).toBe(report.extras?.coverage?.truncatedAt === undefined ? INTRO_TITLE : "Part of your 2026 on Solana");
   });
 });
 

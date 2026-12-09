@@ -83,7 +83,7 @@ describe("D-058: the Intro hero and hook carry no number another screen owns", (
     if (intro === undefined || intro.key !== "intro") throw new Error("no intro");
     expect(intro.hero?.text).toBe("MIHAO");
     expect(intro.data?.hook?.after).not.toMatch(/\d/);
-    expect(intro.data?.teaser).toContain("One sale this year still stings");
+    expect(intro.data?.teaser).toContain("One sale in this stretch still stings");
   });
   it("a wallet with no lead sale but a best win leads with that ticker", () => {
     const stripped = { ...mihao, extras: { ...extrasRich.degen, counterfactuals: [] } } as Report;

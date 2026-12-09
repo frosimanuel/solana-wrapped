@@ -37,7 +37,8 @@ describe("setup lines", () => {
   it("every slide of every baked wallet carries its section 8 line", () => {
     for (const w of WALLETS) {
       const model = vm(w.json);
-      expect(slide(model, "intro").setup).toBe("Your year");
+      // 5FZf is cut at the transaction cap: its opener names the stretch it covers, never the year (R4b).
+      expect(slide(model, "intro").setup).toBe(w.name === "5Fz" ? "Part of your 2026" : "Your year");
       expect(slide(model, "totals").setup).toBe("First, the receipt.");
       expect(slide(model, "card").setup).toBe("Here is your card.");
       for (const s of model.slides) expect(s.setup.length, `${w.name} ${s.key}`).toBeGreaterThan(0);
