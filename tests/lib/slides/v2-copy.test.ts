@@ -45,7 +45,7 @@ describe("graveyard shows one sentence on screen, the rest is Method", () => {
     const slide = toSlideViewModel(report, report.extras).slides.find((s) => s.key === "graveyard");
     if (slide?.key !== "graveyard") throw new Error("graveyard slide missing");
     const notes = slide.provenance.notes ?? [];
-    expect(notes.join(" | ")).toMatch(/stopped trading the day you first traded/);
+    expect(notes.join(" | ")).toMatch(/had no \$100 day after the day you first traded/);
   });
 });
 

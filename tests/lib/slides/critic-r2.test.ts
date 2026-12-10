@@ -58,7 +58,7 @@ describe("R2-03: the cover's missed sale is never 'toughest'", () => {
     expect(intro?.hero?.tag).toBe("the one you let go too early");
     expect(intro?.data?.teaser).toBe("That one ran after you sold it. We'll get to what it cost.");
     expect(slide(vm, "trades")?.data?.win?.token.symbol).toBe("MIHAO");
-    expect(slide(vm, "what-if")?.data?.hero).toMatch(/^Even your best trade: you sold \$864 of MIHAO/);
+    expect(slide(vm, "what-if")?.data?.hero).toMatch(/^Even your best trade kept running after one sale: you sold \$864 of MIHAO.*rose another 12x\.$/);
   });
 });
 
@@ -73,7 +73,7 @@ describe("R2-07: no fact twice", () => {
   it("28K7: DOA folds into the graveyard and the deck stays at the floor", () => {
     const vm = toSlideViewModel(baked("28K7"));
     expect(slide(vm, "doa")).toBeUndefined();
-    expect(slide(vm, "graveyard")?.provenance.notes).toContain("All 5 stopped trading the day you first traded them.");
+    expect(slide(vm, "graveyard")?.provenance.notes).toContain("All 5 had no $100 day after the day you first traded them.");
     expect(countedScreens(vm.slides.map((s) => s.key))).toBeGreaterThanOrEqual(DECK_FLOOR);
   });
 });
@@ -123,10 +123,16 @@ describe("R4-02: the What if names the sale when the best trade ended on another
   const hero = "You sold $494 of MUMU 2 days before it went 1.5x.";
   it("adds the sale day when the best trade was sold on a different day", () => {
     const sale = { soldOn: "May 12", when: "2 days before it went 1.5x", tradeSoldOn: "May 14" };
-    expect(bestTradeWhatIfHero(hero, sale)).toBe("Even your best trade: you sold $494 of MUMU on May 12, 2 days before it went 1.5x.");
+    expect(bestTradeWhatIfHero(hero, sale)).toBe("Even your best trade kept running after one sale: you sold $494 of MUMU on May 12, 2 days before it rose another 1.5x.");
+  });
+  it("R5-02: one sale of a 4.5x best trade before a later 3.6x reads as one sale and a further rise, not a second multiple", () => {
+    const geeg = "You sold $105.84 of GEEG 1 day before it went 3.6x.";
+    const sale = { soldOn: "November 29", when: "1 day before it went 3.6x", tradeSoldOn: "November 29" };
+    expect(bestTradeWhatIfHero(geeg, sale)).toBe("Even your best trade kept running after one sale: you sold $105.84 of GEEG 1 day before it rose another 3.6x.");
+    expect(bestTradeWhatIfHero("You sold $5 of X the same day it went 2x.")).toBe("Even your best trade kept running after one sale: you sold $5 of X the same day it rose another 2x.");
   });
   it("leaves the sentence alone when both end on the same day", () => {
     const sale = { soldOn: "May 14", when: "2 days before it went 1.5x", tradeSoldOn: "May 14" };
-    expect(bestTradeWhatIfHero(hero, sale)).toBe("Even your best trade: you sold $494 of MUMU 2 days before it went 1.5x.");
+    expect(bestTradeWhatIfHero(hero, sale)).toBe("Even your best trade kept running after one sale: you sold $494 of MUMU 2 days before it rose another 1.5x.");
   });
 });

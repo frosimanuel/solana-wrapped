@@ -74,7 +74,7 @@ function doa28K7(): DoaView {
     key: "doa",
     setup: "Dead on arrival.",
     hero: { text: "SAME DAY", chars: 8, countTo: null, format: { kind: "fixed" }, tag: "the shortest life" },
-    data: { token: stone.token, lived: "Dead the day you first traded it", sentence: "All 5 stopped trading the day you first traded them." },
+    data: { token: stone.token, lived: "Quiet from the day you first traded it", sentence: "All 5 had no $100 day after the day you first traded them." },
   };
 }
 

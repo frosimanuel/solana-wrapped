@@ -24,7 +24,7 @@ const [HEAVY, FKEY, DEGEN, THIN] = ["5FZf", "FKey", "28K7", "HfzG"].map((prefix)
 const KEYS: Readonly<Record<string, readonly string[]>> = {
   heavy: ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "solyear", "trades", "graveyard", "what-if", "persona", "card"],
   degen: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "solyear", "trades", "graveyard", "what-if", "persona", "card"],
-  // R2-07: 28K7's dead-on-arrival tokens are the graveyard's own stones ("Dead on day one"), so DOA folds into the graveyard.
+  // R2-07: 28K7's dead-on-arrival tokens are the graveyard's own stones ("Quiet after your trade"), so DOA folds into the graveyard.
   graveyard: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "solyear", "trades", "graveyard", "what-if", "persona", "card"],
 };
 
@@ -91,6 +91,6 @@ describe("RHYTHM carries the calendar (N1)", () => {
     const graveyard = model.slides.find((s) => s.key === "graveyard");
     // Counted from the first trade (lib/report/consistency.ts): all five stopped trading the day 28K7 first traded them.
     const notes = graveyard?.provenance.notes ?? [];
-    expect(notes.filter((n) => n === "All 5 stopped trading the day you first traded them.")).toHaveLength(1);
+    expect(notes.filter((n) => n === "All 5 had no $100 day after the day you first traded them.")).toHaveLength(1);
   });
 });

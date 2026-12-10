@@ -6,6 +6,14 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
+**Dec 10, ninth lead (VPS): critic round 5 and wave 6 (D-084). Status: local only until pushed and checked live.**
+Critic (fresh agent; new wallets 44S7K1pt…, G5L1CEjT…; 375x667 and 1280x800): 0 blockers, 3 majors, all fixed: R5-01
+poster glow ended on hard edges (alpha now feathered), R5-02 What-if read as a second multiple for the best trade ("kept
+running after one sale … rose another 3.6x"), R5-03 graveyard "Dead on day one" dated on the wallet's own trade ("Quiet
+after your trade"). Minors and polish R5-04 to R5-10 left, listed in D-084. Gate (pwd sw-ninth-lead worktree, branch
+`frosimanuel/sw-ninth-lead`): typecheck 0; vitest 4,728 tests, 5 failed (only `frames.test.ts`, no ImageMagick on the
+VPS); lint 0 errors (4 warnings); build 0. Before/after: `docs/media/review-loop/{landing-r5-*,whatif-r5-*,graveyard-r5-*}`.
+
 **Dec 10, ninth lead (VPS): wave 5, the round-4 leftovers, live at a138ed9 (D-083). Vercel success, `smoke:prod`
 10/10, honesty 0 failed.** R4-11 landing poster is new Codex art keyed to a transparent ground (no black square); R4-07/08 one token label
 everywhere (mint suffix for shared tickers and for copycats of ORCA, JUP, BONK, WIF, USDC, SOL, PIPPIN); R4-12 top five

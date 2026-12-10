@@ -137,15 +137,15 @@ describe("reveal", () => {
   it("a list row that died on day one says so next to its date, like the stones; other rows show the date only", () => {
     const base = withTombstones(5, 0);
     const tombstones = base.data!.tombstones.map((t, i) => {
-      if (i === 3) return { ...t, livedShort: "Dead on day one", diedOnDayOne: true };
+      if (i === 3) return { ...t, livedShort: "Quiet after your trade", diedOnDayOne: true };
       return { ...t, livedShort: "Dead after 4 days", diedOnDayOne: false };
     });
     const view: View = { ...base, data: { ...base.data!, tombstones } };
     const c = mount(view, { settled: true });
     const list = rows(c);
     expect(list).toHaveLength(2);
-    expect(list[0]!.textContent).toContain(`Day one, ${tombstones[3]!.lastActive}`);
-    expect(list[1]!.textContent).not.toContain("Dead on day one");
+    expect(list[0]!.textContent).toContain(`Quiet from ${tombstones[3]!.lastActive}`);
+    expect(list[1]!.textContent).not.toContain("Quiet after your trade");
     expect(list[1]!.textContent).not.toContain("Dead after");
     expect(list[1]!.textContent).toContain(tombstones[4]!.lastActive);
   });
@@ -222,7 +222,7 @@ describe("critic round 2 (R2-15)", () => {
     const nb = "\u00a0";
     expect(noOrphan("Dead after 1 day")).toBe(`Dead after 1${nb}day`);
     expect(noOrphan("Dead after 190 days")).toBe(`Dead after 190${nb}days`);
-    expect(noOrphan("Dead on day one")).toBe(`Dead on day${nb}one`);
+    expect(noOrphan("Quiet after your trade")).toBe(`Quiet after your${nb}trade`);
     expect(noOrphan("September 10")).toBe(`September${nb}10`);
     expect(noOrphan("May 5")).toBe(`May${nb}5`);
     expect(noOrphan("Gone")).toBe("Gone");
@@ -230,10 +230,10 @@ describe("critic round 2 (R2-15)", () => {
 
   it("the stones render the bound labels", () => {
     const base = withTombstones(3, 0);
-    const tombstones = base.data!.tombstones.map((t) => ({ ...t, livedShort: "Dead on day one", lastActive: "May 5" }));
+    const tombstones = base.data!.tombstones.map((t) => ({ ...t, livedShort: "Quiet after your trade", lastActive: "May 5" }));
     const c = mount({ ...base, data: { ...base.data!, tombstones } }, { settled: true });
     for (const stone of tombs(c)) {
-      expect(stone.textContent).toContain("Dead on day\u00a0one");
+      expect(stone.textContent).toContain("Quiet after your\u00a0trade");
       expect(stone.textContent).toContain("May\u00a05");
     }
   });

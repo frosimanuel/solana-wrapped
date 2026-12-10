@@ -157,7 +157,7 @@ export function GraveyardSlide({ view }: { readonly view: View }): React.JSX.Ele
               >
                 <span className="type-row-num w-8 shrink-0">{stones.length + i + 1}</span>
                 <span className="min-w-0 flex-1 truncate">{t.token.symbol}</span>
-                <span className="type-tag shrink-0 text-right">{t.diedOnDayOne ? `Day one, ${t.lastActive}` : t.lastActive}</span>
+                <span className="type-tag shrink-0 text-right">{t.diedOnDayOne ? `Quiet from ${t.lastActive}` : t.lastActive}</span>
               </li>
             ))}
           </ol>

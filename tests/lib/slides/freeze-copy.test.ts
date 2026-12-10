@@ -70,7 +70,7 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
     expect(whatIf?.items[0]?.soldFor).toBe("$864");
     // R1-06: the sentence says how much was sold (missedUsd / (multiple - 1)), which also says it was only part of the position.
     // R2-03: MIHAO is also the best trade the trades screen showed, so What if says so.
-    expect(whatIf?.hero).toBe("Even your best trade: you sold $864 of MIHAO on November 10, 5 days before it went 12x.");
+    expect(whatIf?.hero).toBe("Even your best trade kept running after one sale: you sold $864 of MIHAO on November 10, 5 days before it rose another 12x.");
     expect(slide(vm, "intro").data?.teaser).toBe("That one ran after you sold it. We'll get to what it cost.");
     expect(slide(vm, "card").data?.moment).toBe("You sold part of MIHAO 5 days before it went 12x. That left $9,672 behind.");
   });
@@ -112,7 +112,7 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
     const vm = toSlideViewModel({ ...mihao, extras: { ...mihao.extras!, counterfactuals: cfs } } as Report);
     const item = slide(vm, "what-if").data?.items[0];
     expect(item?.soldFor ?? null).toBeNull();
-    expect(slide(vm, "what-if").data?.hero).toMatch(/^Even your best trade: you sold part of /);
+    expect(slide(vm, "what-if").data?.hero).toMatch(/^Even your best trade kept running after one sale: you sold part of /);
   });
   it("a missed sale under 2x is not a hero", () => {
     const weak: Report = {
@@ -165,7 +165,7 @@ describe("must-fix 10: grammar", () => {
     const details = mihao.extras!.graveyardDetails.map((d, i) => (i === 0 ? { ...d, firstTradedAt: deathOf.get(d.mint) ?? d.firstTradedAt } : d));
     const r: Report = { ...mihao, extras: { ...mihao.extras!, graveyardDetails: details } } as Report;
     const notes = slide(toSlideViewModel(r), "graveyard").provenance.notes ?? [];
-    expect(notes).toContain("1 of them stopped trading the day you first traded it.");
+    expect(notes).toContain("1 of them had no $100 day after the day you first traded it.");
   });
 });
 

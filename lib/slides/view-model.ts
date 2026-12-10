@@ -237,11 +237,11 @@ export interface Tombstone {
   readonly firstTraded: string | null;
   readonly lastActive: string;
   /**
-   * "dead the day you first traded it" or "dead 4 days after your first trade": counted from the wallet's first trade
+   * "quiet from the day you first traded it" or "dead 4 days after your first trade": counted from the wallet's first trade
    * to the death date, never the token's whole life (lib/report/consistency.ts rule 2).
    */
   readonly lived: string | null;
-  /** The short form for a stone ("Dead on day one", "Dead after 4 days"): the screen never edits `lived`. */
+  /** The short form for a stone ("Quiet after your trade", "Dead after 4 days"): the screen never edits `lived`. */
   readonly livedShort: string;
   /** Stopped trading the day the wallet first traded it: list rows (past the stones) say `livedShort` too, so the screen agrees with the dead-on-arrival screen. */
   readonly diedOnDayOne: boolean;
@@ -950,16 +950,21 @@ export function missedWhen(item: WhatIfItem): string {
  * The missed sale in one sentence, for slide 1 and the card slide (D-037). A split sale says "the part ... you sold";
  * `withDate` adds the sale date where no what-if row sits beside it (the card).
  */
+/** "quiet from ..." becomes "Quiet from ...": a sentence fragment used as a label. */
+function capitalizeFirst(text: string): string {
+  return text.length === 0 ? text : `${text[0]!.toUpperCase()}${text.slice(1)}`;
+}
+
 /** Days from the wallet's first trade to the death date (never the token's whole life), for the graveyard rows. */
 function livedSince(days: number): string {
-  if (days === 0) return "dead the day you first traded it";
+  if (days === 0) return "quiet from the day you first traded it";
   return `dead ${plural(days, "day", "days")} after your first trade`;
 }
 
 /** The stone's short form of `livedSince`; null (no first-trade date) is "Stopped trading". */
 function livedShortFor(days: number | null): string {
   if (days === null) return "Stopped trading";
-  if (days === 0) return "Dead on day one";
+  if (days === 0) return "Quiet after your trade";
   return `Dead after ${plural(days, "day", "days")}`;
 }
 
@@ -980,14 +985,17 @@ export function personaWhy(why: string): string {
     .replace(/before it fell \d+%/, "before it fell");
 }
 
-/** R2-03: the What if sentence when its sale is the best trade's token: "Even your best trade: you sold $864 of MIHAO ...". */
+/** R2-03: the What if sentence when its sale is the best trade's token: "Even your best trade kept running after one sale: you sold $864 of MIHAO ...". */
 export function bestTradeWhatIfHero(hero: string, sale?: { readonly soldOn: string; readonly when: string; readonly tradeSoldOn: string | null }): string {
   let text = hero;
   // R4-02: the token was sold on several days and the best trade ends on another one: name this sale's day.
   const isOtherDay = sale !== undefined && sale.tradeSoldOn !== null && sale.tradeSoldOn !== sale.soldOn && !hero.includes(` on ${sale.soldOn}`);
   if (sale !== undefined && isOtherDay && hero.includes(sale.when)) text = hero.replace(sale.when, `on ${sale.soldOn}, ${sale.when}`);
   const lowered = text.startsWith("You ") ? `you ${text.slice(4)}` : text;
-  return `Even your best trade: ${lowered}`;
+  // R5-02: the trades screen gives the trade's own multiple (buy to sell, e.g. 4.5x) and this is one sale of it followed
+  // by a rise measured from that sale (3.6x). "One sale" and "rose another" keep the two from reading as a contradiction.
+  const further = lowered.replace(/\bit went (\d[\d.,]*x)/, "it rose another $1");
+  return `Even your best trade kept running after one sale: ${further}`;
 }
 
 function whatIfHero(first: WhatIfItem, kind: "missed" | "dodged"): string {
@@ -1468,9 +1476,9 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   const deadDetails = deadTokens.map((t) => extras?.graveyardDetails.find((d) => d.mint === t.mint));
   const sameDayCount = deadDetails.filter((d) => d !== undefined && Math.round(d.livedDays) === 0).length;
   let sameDayLine: string | null = null;
-  if (sameDayCount > 0 && sameDayCount === deadTokens.length && deadTokens.length === 1) sameDayLine = "It stopped trading the day you first traded it.";
-  else if (sameDayCount > 0 && sameDayCount === deadTokens.length) sameDayLine = `All ${sameDayCount} stopped trading the day you first traded them.`;
-  else if (sameDayCount > 0) sameDayLine = sameDayCount === 1 ? "1 of them stopped trading the day you first traded it." : `${sameDayCount} of them stopped trading the day you first traded them.`;
+  if (sameDayCount > 0 && sameDayCount === deadTokens.length && deadTokens.length === 1) sameDayLine = "It had no $100 day after the day you first traded it.";
+  else if (sameDayCount > 0 && sameDayCount === deadTokens.length) sameDayLine = `All ${sameDayCount} had no $100 day after the day you first traded them.`;
+  else if (sameDayCount > 0) sameDayLine = sameDayCount === 1 ? "1 of them had no $100 day after the day you first traded it." : `${sameDayCount} of them had no $100 day after the day you first traded them.`;
   const crossRefs: string[] = [];
   const winDeath = w?.token.mint ? deadTokens.find((t) => t.mint === w.token.mint) : undefined;
   const lossDeath = l?.token.mint ? deadTokens.find((t) => t.mint === l.token.mint) : undefined;
@@ -1882,7 +1890,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
         hero: fixedHero(doaBeat.hero, HERO_TAGS.doa),
         data: {
           token: tok(label(shortestToken, TOKEN_CHIP_MAX), shortestToken.mint),
-          lived: `Dead ${deadAfterText(Math.round(shortest.days))}`,
+          lived: capitalizeFirst(deadAfterText(Math.round(shortest.days))),
           // The "N of the M tokens we checked" count is the graveyard's hero one screen earlier: said once (R1).
           sentence: doaBeat.sentence,
         },
@@ -1942,13 +1950,13 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   // screen (4DaB: "-$18 lost on your toughest trade" as the full hero).
   const isTinyLoneLoss = trades.data !== null && trades.data.win === null && l !== undefined && Math.abs(l.lossUsd) < TRADES_LONE_LOSS_MIN_USD;
   if (isTinyLoneLoss && plan.keys.includes("trades")) dropIfFloorHolds("trades");
-  // R2-07: dead on arrival right after the graveyard named the same token as "Dead on day one" on its stone. Its one fact
+  // R2-07: dead on arrival right after the graveyard named the same token as "Quiet after your trade" on its stone. Its one fact
   // (quickest and slowest) moves to the graveyard's Method notes and the screen drops, when the floor holds.
   const graveStoneMints = new Set((graveyardSlide.data?.tombstones ?? []).flatMap((t) => (t.token.mint === undefined ? [] : [t.token.mint])));
   const isDoaRepeat = doaMint !== null && graveStoneMints.has(doaMint) && plan.keys.includes("graveyard") && plan.keys.includes("doa");
   if (isDoaRepeat && doaSentence !== null && dropIfFloorHolds("doa")) {
     const oldNotes = graveyardSlide.provenance.notes ?? [];
-    // The same-day note can already say it word for word (28K7: "All 5 stopped trading the day you first traded them.").
+    // The same-day note can already say it word for word (28K7: "All 5 had no $100 day after the day you first traded them.").
     const notes = oldNotes.includes(doaSentence) ? oldNotes : [...oldNotes, doaSentence];
     built.set("graveyard", { ...graveyardSlide, provenance: { ...graveyardSlide.provenance, notes } });
   }

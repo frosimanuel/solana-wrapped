@@ -53,7 +53,7 @@ describe("a mint suffix keeps its case inside an uppercasing style", () => {
   });
 
   it("a tombstone for 28K7's T*RD EB8y keeps the suffix case", () => {
-    const { container } = render(<Tombstone symbol="T*RD EB8y" livedLabel="Dead on day one" dateLabel="October 6" />);
+    const { container } = render(<Tombstone symbol="T*RD EB8y" livedLabel="Quiet after your trade" dateLabel="October 6" />);
     expect(holderOf(container, "EB8y").className).toContain("normal-case");
   });
 });

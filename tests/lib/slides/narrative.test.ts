@@ -176,7 +176,7 @@ describe("R1 copy items, on the baked decks", () => {
   it("the split sale reads as a sentence with the token, and the link preview says the multiple once", () => {
     const report = fixture(F5);
     // R2-03: MIHAO is also the best trade the trades screen showed (14x), so What if acknowledges it.
-    expect(slide(toSlideViewModel(report), "what-if")?.data?.hero).toBe("Even your best trade: you sold $864 of MIHAO on November 10, 5 days before it went 12x.");
+    expect(slide(toSlideViewModel(report), "what-if")?.data?.hero).toBe("Even your best trade kept running after one sale: you sold $864 of MIHAO on November 10, 5 days before it rose another 12x.");
     const model = cardModelForReport(report);
     expect(shareDescription(model).match(/12x/g)).toHaveLength(1);
     expect(model.period).toBe("Jan 1 to Nov 13");

@@ -1335,6 +1335,22 @@ characters and wrap. R4-13: the share page puts a phone-only "Make yours" in its
 screen). R4-14: desktop What-if centres its block in the frame (as quiz and DOA do); phones unchanged.
 **Why.** Round 4 leftovers. A copycat shown as "ORCA" or two different MUMU shown alike reads as a wrong fact.
 
+## D-084 · 2026-12-10 · Critic round 5 (ninth lead): feathered poster, "one sale … rose another", "Quiet after your trade"
+**Decision.** Critic round 5 (fresh agent, live app, new wallets 44S7K1pt… and G5L1CEjT…, 375x667 and 1280x800): 0
+blockers, 3 majors, 4 minors, 3 polish. Fixed the majors. R5-01: the keyed landing poster's glow ended on hard vertical
+edges; its alpha now fades to zero over the outer 14% (x) and 10% (y) of the frame. R5-02: G5L1's What-if said "Even your
+best trade: you sold $105.84 of GEEG 1 day before it went 3.6x" next to a 4.5x, +$341 best trade; it now reads "Even your
+best trade kept running after one sale: you sold $105.84 of GEEG 1 day before it rose another 3.6x" (one sale of the
+trade; the multiple counts from that sale). R5-03: when a dead token's death date is the wallet's own first-trade day (no
+$100 day after it; the method's "or your own last trade if later"), stones say "Quiet after your trade", rows "Quiet from
+<date>", notes "had no $100 day after the day you first traded them", instead of "Dead on day one" / "Day one, <date>".
+Left (minor/polish, per the brief): R5-04 SOL block's "Your result" and "-$2.29 if kept SOL" under "Down 50%"; R5-05 fees
+"not counted" vs "$11" between wallets and "Failed, fee paid 79"; R5-06 graveyard "+12 more" line hidden under MORE at
+375; R5-07 taps ignored for ~2 s during a slide's intro, and the quiz's first press reveals the answer; R5-08 card face
+has no attribution of its own (exports do); R5-09 "WINSTON 7Y2C" wraps, ANSEM (often copied) has no suffix (not in the
+proven table); R5-10 card "3.6X" close to its line. Also seen: `/w/<address>?at=…` posts a new report start.
+**Why.** Brief: one short critic pass, fix anything above minor, then stop.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

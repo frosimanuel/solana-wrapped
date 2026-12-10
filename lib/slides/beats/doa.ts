@@ -9,7 +9,7 @@ import type { GraveyardInput } from "./survivors";
 
 export interface DoaBeat {
   readonly setup: string;
-  /** The shortest span, in days: "3 DAYS", or "SAME DAY" when it stopped trading the day you first traded it. */
+  /** The shortest span, in days: "3 DAYS", or "SAME DAY" when it had no $100 day after the day you first traded it. */
   readonly hero: string;
   readonly sentence: string;
   /** "3 of the 6 tokens we checked have stopped trading." or null when the denominator is unknown. */
@@ -17,10 +17,10 @@ export interface DoaBeat {
   readonly window: string | null;
 }
 
-/** "the day you first traded it" or "3 days after your first trade". */
+/** "quiet from the day you first traded it" (R5-03: no $100 day after it) or "dead 3 days after your first trade". */
 export function deadAfterText(days: number): string {
-  if (days === 0) return "the day you first traded it";
-  return `${formatDuration(days)} after your first trade`;
+  if (days === 0) return "quiet from the day you first traded it";
+  return `dead ${formatDuration(days)} after your first trade`;
 }
 
 export function buildDoa(input: GraveyardInput): DoaBeat | null {
@@ -43,12 +43,12 @@ export function buildDoa(input: GraveyardInput): DoaBeat | null {
 
   let sentence: string;
   if (min === max) {
-    sentence = `All ${rows.length} stopped trading the day you first traded them.`;
+    sentence = `All ${rows.length} had no $100 day after the day you first traded them.`;
     if (min > 0) sentence = `All ${rows.length} stopped trading ${formatDuration(min)} after your first trade.`;
   } else {
     const shortest = nameList(rows.filter((r) => r.days === min).map((r) => r.label));
     const longest = nameList(rows.filter((r) => r.days === max).map((r) => r.label));
-    sentence = `Quickest: ${shortest}, dead ${deadAfterText(min)}. Slowest: ${longest}, dead ${deadAfterText(max)}.`;
+    sentence = `Quickest: ${shortest}, ${deadAfterText(min)}. Slowest: ${longest}, ${deadAfterText(max)}.`;
   }
 
   const context = checkedCount === null ? null : `${dead.length} of the ${checkedCount} tokens we checked have stopped trading.`;

@@ -151,7 +151,7 @@ describe("toSlideViewModel (FKey wallet)", () => {
     expect(g.heroNote).toBe("tokens you touched have stopped trading");
     expect(g.allAlive).toBe(false);
     expect(g.sameDayLine).toBeNull();
-    expect(graveyardNotes(vm)).toContain("2 of them stopped trading the day you first traded them.");
+    expect(graveyardNotes(vm)).toContain("2 of them had no $100 day after the day you first traded them.");
     expect(g.moreCount).toBe(0);
   });
 
@@ -159,8 +159,8 @@ describe("toSlideViewModel (FKey wallet)", () => {
     const g = graveyardData(vm);
     expect(g.tombstones).toHaveLength(3);
     expect(g.tombstones[0]).toMatchObject({ token: { symbol: "ART" }, firstTraded: "October 2", lastActive: "October 3", lived: "dead 1 day after your first trade", livedShort: "Dead after 1 day", diedOnDayOne: false });
-    expect(g.tombstones[1]).toMatchObject({ token: { symbol: "ÜBERCAT" }, firstTraded: "October 3", lastActive: "October 3", lived: "dead the day you first traded it", livedShort: "Dead on day one", diedOnDayOne: true });
-    expect(g.tombstones[2]).toMatchObject({ token: { symbol: "AI" }, lived: "dead the day you first traded it" });
+    expect(g.tombstones[1]).toMatchObject({ token: { symbol: "ÜBERCAT" }, firstTraded: "October 3", lastActive: "October 3", lived: "quiet from the day you first traded it", livedShort: "Quiet after your trade", diedOnDayOne: true });
+    expect(g.tombstones[2]).toMatchObject({ token: { symbol: "AI" }, lived: "quiet from the day you first traded it" });
   });
 
   it("tombstones read in death order, earliest first, whatever the traded-USD rank", () => {
@@ -345,7 +345,7 @@ describe("toSlideViewModel (28K wallet)", () => {
   it("graveyard: 5 of 12, all 5 stopped trading the day first traded, duplicate TARD symbols told apart by mint", () => {
     const g = graveyardData(vm);
     expect(g.hero).toBe("5 of 12");
-    expect(graveyardNotes(vm)).toContain("All 5 stopped trading the day you first traded them.");
+    expect(graveyardNotes(vm)).toContain("All 5 had no $100 day after the day you first traded them.");
     expect(g.tombstones.map((t) => t.token.symbol)).toEqual(["T*RD EB8y", "PLAGUENUT", "T*RD 8GXB", "XMART", "SATOSHI"]);
     expect(g.tombstones[3]).toMatchObject({ firstTraded: "October 15", lastActive: "October 15" });
     expect(graveyardNotes(vm)).toEqual(
