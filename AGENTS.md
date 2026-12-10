@@ -24,8 +24,8 @@ pnpm lint
 A fix is live only when `git status -sb` shows no "ahead", the Vercel deployment for that hash is Ready,
 and `pnpm smoke:prod` plus `pnpm check:prod-honesty` pass.
 
-- Keys: `set -a; source .env; set +a`, never printed or logged, never `cat .env`. CoinGecko and Helius are
-  server-side only; `NEXT_PUBLIC_*` never holds a key.
+- Keys: `set -a; source .env; set +a`, never printed or logged, never `cat .env`. CoinGecko and Helius
+  are server-side only; `NEXT_PUBLIC_*` never holds a key.
 - Never `git checkout/restore/mv/stash/reset/rebase`, never `git add -A`. Push only after independent
   verification; paths outside your own are read-only. Heavy commands run in the background, and you
   kill any dev server or watcher you start.
