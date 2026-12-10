@@ -7,7 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
-# AGENTS.md — solana-wrapped
+# AGENTS.md - solana-wrapped
 
 Hackathon entry (CoinGecko API x Superteam, Consumer Apps), deadline Dec 15 2026 23:59 UTC.
 Authority order: `docs/VISION.md` > orchestrator docs (`CLAUDE.md`, `docs/DECISIONS.md`, `docs/STATUS.md`)
