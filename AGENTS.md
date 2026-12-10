@@ -11,7 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Hackathon entry (CoinGecko API x Superteam, Consumer Apps), deadline Dec 15 2026 23:59 UTC.
 Authority order: `docs/VISION.md` > orchestrator docs (`CLAUDE.md`, `docs/DECISIONS.md`, `docs/STATUS.md`)
-> subagent output. English only, no em dashes.
+> subagent output. English only.
 
 Gates are separate and hold only when they ran; report each with the `pwd` and branch of the same shell.
 Heavy ones go under `lockf -k /tmp/orca-heavy.lock`: `pnpm typecheck`, `pnpm test` (vitest), `pnpm build`;
