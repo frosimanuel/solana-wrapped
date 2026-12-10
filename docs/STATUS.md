@@ -6,8 +6,8 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
-**Dec 10, ninth lead (VPS): wave 5, the round-4 leftovers (D-083). Status: local only until the push and live checks
-below.** R4-11 landing poster is new Codex art keyed to a transparent ground (no black square); R4-07/08 one token label
+**Dec 10, ninth lead (VPS): wave 5, the round-4 leftovers, live at a138ed9 (D-083). Vercel success, `smoke:prod`
+10/10, honesty 0 failed.** R4-11 landing poster is new Codex art keyed to a transparent ground (no black square); R4-07/08 one token label
 everywhere (mint suffix for shared tickers and for copycats of ORCA, JUP, BONK, WIF, USDC, SOL, PIPPIN); R4-12 top five
 wraps instead of "COMMUNI…"; R4-13 phone "Make yours" in the share page's top row; R4-14 desktop What-if centred. Gate
 (pwd sw-ninth-lead worktree, branch `frosimanuel/sw-ninth-lead`): typecheck 0; vitest 4,725 tests, 5 failed (only
