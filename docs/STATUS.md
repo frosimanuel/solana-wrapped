@@ -6,7 +6,7 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
-**Dec 10, ninth lead (VPS): critic round 5 and wave 6 (D-084). Status: local only until pushed and checked live.**
+**Dec 10, ninth lead (VPS): critic round 5 and wave 6 live at c398554 (D-084). Vercel success, `smoke:prod` 10/10, honesty 0 failed; checked on prod (poster, G5L1 What-if, 44S7 graveyard). Handoff: `.claude/handoffs/2026-12-10-ninth-lead-handoff.md`.**
 Critic (fresh agent; new wallets 44S7K1pt…, G5L1CEjT…; 375x667 and 1280x800): 0 blockers, 3 majors, all fixed: R5-01
 poster glow ended on hard edges (alpha now feathered), R5-02 What-if read as a second multiple for the best trade ("kept
 running after one sale … rose another 3.6x"), R5-03 graveyard "Dead on day one" dated on the wallet's own trade ("Quiet
