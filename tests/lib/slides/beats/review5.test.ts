@@ -31,7 +31,7 @@ describe("review 5: the rhythm sentence", () => {
       busiest: undefined,
       rhythm: { activeDays: [{ date: "2026-01-02", swaps: 1 }, { date: "2026-01-09", swaps: 3 }], monthly: [{ month: "2026-01", swaps: 4 }] },
     });
-    expect(buildRhythm(extras)?.sentence).toBe("You traded on 2 days. Your busiest was January 9: 3 trades.");
+    expect(buildRhythm(extras)?.sentence).toBe("Your busiest was January 9: 3 trades.");
   });
 });
 

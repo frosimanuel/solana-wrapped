@@ -62,6 +62,16 @@ describe("WhatIfSlide hero rule (invariant 2: one hero element)", () => {
     const labels = Array.from(container.querySelectorAll("dt")).map((dt) => dt.textContent);
     expect(labels).not.toContain("Difference");
   });
+
+  it("R4-03: without items the hero gap is not restated as a sentence and 'Your result' is defined once", () => {
+    const view = whatIfView(false);
+    const { container } = render(<WhatIfSlide view={view} />);
+    const text = container.textContent ?? "";
+    expect(text).not.toContain(view.data!.sol!.hero);
+    expect(text).not.toContain("plus what you still hold");
+    expect(text.split("Your result is").length - 1).toBeLessThanOrEqual(1);
+    expect(text.split("Against just holding SOL").length - 1).toBeLessThanOrEqual(1);
+  });
 });
 
 describe("WhatIfSlide money wording (finding 6)", () => {

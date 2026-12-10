@@ -49,6 +49,8 @@ describe("CardFace is the trading card of the view model", () => {
   it("shrinks on short screens so the face and Share fit the body (D-044)", () => {
     expect(CARD_FACE_FIT_CLASS).toContain("[@media(max-height:720px)]:max-h-");
     expect(CARD_FACE_FIT_CLASS).toContain("[@media(min-width:768px)_and_(max-height:859px)]:max-h-");
+    // R4-04: the 1.15x desktop frame lays out shorter than the viewport, so it has its own fit from the frame's height.
+    expect(CARD_FACE_FIT_CLASS).toContain("[@media(min-width:1024px)_and_(min-height:760px)]:max-h-[calc(min(100dvh-32px,900px)/1.15-350px)]!");
   });
 
   it("draws no hex color and no old-look class: colors come from the field variables", () => {

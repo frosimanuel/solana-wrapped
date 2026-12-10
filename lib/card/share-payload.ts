@@ -221,6 +221,16 @@ export function buildSharePayload(reportArg: Report, now: number): SharePayload 
   // The deck the slides show, so the card's lead and title point only at what a screen showed.
   const vm = toSlideViewModel(report);
   const moments = buildMoments(report, shownMoments(vm, report));
+  // R4-05: the card names the stones in the order the graveyard screen (and the persona reason) shows them.
+  const stoneMints = (slideOf(vm, "graveyard")?.data?.tombstones ?? []).flatMap((t) => (t.token.mint === undefined ? [] : [t.token.mint]));
+  const graveSlide = report.sections.find((s) => s.kind === "graveyard");
+  if (stoneMints.length > 0 && graveSlide?.kind === "graveyard") {
+    const byMint = new Map(graveSlide.tokens.map((t) => [t.mint, t.symbol]));
+    symbols = stoneMints.slice(0, MAX_SYMBOLS).flatMap((m) => {
+      const symbol = byMint.get(m);
+      return symbol === undefined ? [] : [sanitizeLabel(symbol)];
+    });
+  }
   const archetype = buildArchetype(vm, tradeCount);
   // The card slide shows this figure (view-model: `extras.pnlTotalUsd ?? totals.realizedPnlUsd`), so the image does too.
   const resultUsd = report.extras?.pnlTotalUsd ?? realizedPnlUsd;

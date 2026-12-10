@@ -20,7 +20,8 @@ export interface WinLoss {
   readonly mint: Mint;
   readonly usd: number;
   readonly multiple: number;
-  readonly boughtAt: string;
+  /** The latest buy on or before the sale; null when the ledger holds no earlier buy (airdrop, earlier year). */
+  readonly boughtAt: string | null;
   readonly soldAt: string;
   readonly holdDays: number;
 }
@@ -120,7 +121,7 @@ function toActivity(events: readonly WalletEvent[], usd: ReadonlyMap<string, num
   return out;
 }
 
-function winLoss(ledger: Ledger, mint: Mint | null, side: "win" | "loss"): WinLoss | null {
+export function winLoss(ledger: Ledger, mint: Mint | null, side: "win" | "loss"): WinLoss | null {
   if (mint === null) return null;
   const evidence = side === "win" ? ledger.biggest.winEvidence : ledger.biggest.lossEvidence;
   if (evidence.length === 0) return null;
@@ -131,11 +132,14 @@ function winLoss(ledger: Ledger, mint: Mint | null, side: "win" | "loss"): WinLo
   const pnl = proceeds - basis;
   const isRightSide = side === "win" ? pnl > 0 : pnl < 0;
   if (!isRightSide || basis <= 0 || proceeds <= 0) return null;
-  const firstBuy = ledger.buys.filter((b) => b.mint === mint).sort((a, b) => a.blockTime - b.blockTime)[0];
   const lastSell = evidence.map((r) => r.blockTime).sort((a, b) => b - a)[0] as number;
-  const boughtAt = isoDay(firstBuy === undefined ? (evidence.map((r) => r.blockTime).sort((a, b) => a - b)[0] as number) : firstBuy.blockTime);
+  // The buy that this sale closes is the latest one on or before it; a sale with no earlier buy has no buy date.
+  const buyTimes = ledger.buys.filter((b) => b.mint === mint && b.blockTime <= lastSell).map((b) => b.blockTime);
+  const latestBuy = buyTimes.length === 0 ? undefined : Math.max(...buyTimes);
+  const boughtAt = latestBuy === undefined ? null : isoDay(latestBuy);
   const soldAt = isoDay(lastSell);
-  return { mint, usd: Math.abs(pnl), multiple: proceeds / basis, boughtAt, soldAt, holdDays: Math.max(0, diffDays(boughtAt, soldAt)) };
+  const holdDays = boughtAt === null ? 0 : Math.max(0, diffDays(boughtAt, soldAt));
+  return { mint, usd: Math.abs(pnl), multiple: proceeds / basis, boughtAt, soldAt, holdDays };
 }
 
 /** Percent fall from the sale price to the window's lowest close; null when there is no candle to measure. */

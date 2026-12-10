@@ -1306,6 +1306,22 @@ critique". Round 1's critic (fresh agent, 28K7 / HmGu / DNfu at 375x667 and 1280
    too; Share full width; share-page privacy line is small print.
 **Why.** Round 3 findings R3-02 to R3-12 (R3-01 shipped in a3a0829). cube: "multiple rounds to make it look amazing".
 
+## D-082 · 2026-12-10 · Critic loop round 4 (final) fixes: no sale before its buy, one "Your result", Share on desktop (eighth lead, AWS)
+**Decision.**
+1. A trade half's buy date is the latest buy on or before its sale, or none ("sold April 17"). Guarded three times:
+   summarize, `reconcileReport` (drops a buy date after the sale), and the view-model at render (cached reports).
+2. What-if names the sale's own day when it differs from the best trade's sale day ("you sold $494 of MUMU on May 12,
+   2 days before it went 1.5x"). The vs-SOL fallback keeps one definition of "Your result" and says "against just
+   holding SOL" once; its setup is "Your year, next to SOL."
+3. The card face's desktop max height follows the 1.15x frame, so Share shows at 1280x800 and 1440x900.
+4. No restating: Volume row dropped when it is the hero; rhythm line starts at "Your busiest was…"; day one says "It was
+   TOKEN." under the "first trade of the year" kicker. "Most swaps" → "Most traded". Card dead tokens follow the
+   graveyard's order. Day one: "Your last trade came N days later." (no "still going").
+**Not done.** R4-07/08 mint suffix on ambiguous or copycat symbols across every screen (the view-model and card use raw
+symbols; invasive this late), R4-11 landing still on a black square (needs a new crop: VPS art run), R4-12 top-five
+truncation, R4-13 share page "Make yours" under the poster at 375, R4-14 empty lower half on desktop What-if.
+**Why.** Final critic round 4 (Ciee2D3n…, 2ixx1swq…, EQmbv2nE…): 1 blocker, 3 majors.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

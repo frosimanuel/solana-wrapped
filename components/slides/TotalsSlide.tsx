@@ -30,7 +30,7 @@ const RECEIPT_TITLE_CUT = "Your stretch, itemized";
 const RECEIPT_STYLE = { "--kit-paper": "var(--receipt-paper)" } as React.CSSProperties;
 
 /** Missing rows are dropped, never zeroed: no failed count, no row. The top token is the total line; without one the trades count is. */
-function receiptOf(d: Data): { readonly rows: readonly ReceiptRow[]; readonly total: ReceiptRow } {
+function receiptOf(d: Data, heroText: string | null): { readonly rows: readonly ReceiptRow[]; readonly total: ReceiptRow } {
   // A year with no swaps lists what we did read, and totals "Swaps 0" (view-model `noSwapReceipt`).
   if (d.noSwapReceipt !== undefined) return { rows: d.noSwapReceipt.rows, total: d.noSwapReceipt.total };
   const tradesRow: ReceiptRow = { label: "Trades", value: d.tradeCount };
@@ -38,7 +38,9 @@ function receiptOf(d: Data): { readonly rows: readonly ReceiptRow[]; readonly to
   if (d.topToken !== null) rows.push(tradesRow);
   if (d.tokens !== null) rows.push({ label: "Tokens", value: d.tokens });
   rows.push({ label: "Days traded", value: d.activeDays });
-  if (d.volume !== null) rows.push({ label: "Volume", value: d.volume });
+  // R4-06: when the volume is the hero, the row would say the same figure again.
+  const isVolumeHero = d.volume !== null && d.volume === heroText;
+  if (d.volume !== null && !isVolumeHero) rows.push({ label: "Volume", value: d.volume });
   rows.push({ label: "Fees", value: d.feesText });
   if (d.failedText !== null) rows.push({ label: RECEIPT_FAILED_LABEL, value: d.failedText });
   const total: ReceiptRow = d.topToken === null ? tradesRow : { label: d.topTokenLabel, value: d.topToken.symbol };
@@ -61,7 +63,7 @@ export function TotalsSlide({ view, truncatedAt = null, truncatedLine = null }: 
   } else if (revealed) {
     print = "run";
   }
-  const receipt = d === null ? null : receiptOf(d);
+  const receipt = d === null ? null : receiptOf(d, view.hero?.text ?? null);
   return (
     <div className="relative flex min-h-full flex-col gap-6 [@media(max-height:820px)]:gap-4">
       {/* The screen's generated hero (labeled placeholder until the art pick), full bleed behind the text. */}

@@ -19,7 +19,7 @@ describe("buildSharePayload extras", () => {
     expect(p.bestMoment).toBe("You bought the top. Bold.");
     expect(p.percentileMethod).toBe("placeholder");
     // The label names the ranking (lib/report/consistency.ts): most swaps, the Top five's leader.
-    expect(p.topToken).toEqual({ symbol: "WIF", mint: "MintWIF1111111111111111111111111111111111111", label: "Most swaps" });
+    expect(p.topToken).toEqual({ symbol: "WIF", mint: "MintWIF1111111111111111111111111111111111111", label: "Most traded" });
   });
 
   it("is null when the report has none of them", () => {

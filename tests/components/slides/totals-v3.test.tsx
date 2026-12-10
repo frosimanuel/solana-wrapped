@@ -59,10 +59,19 @@ describe("TotalsSlide v3 (direction section 8, screen 2)", () => {
   it("draws the receipt on the receipt paper variable with the six rows in order, top token as the total", () => {
     const v = baseView();
     const { container } = mount(v, true);
-    expect(labels(container).slice(0, 5)).toEqual(["Trades", "Tokens", "Days traded", "Volume", "Fees"]);
+    // R4-06: the base view's hero is the volume, so the Volume row is not drawn a second time.
+    expect(labels(container).slice(0, 4)).toEqual(["Trades", "Tokens", "Days traded", "Fees"]);
     const receipt = container.querySelector<HTMLElement>(".kit-receipt");
     expect(receipt?.style.getPropertyValue("--kit-paper")).toBe("var(--receipt-paper)");
     expect(container.querySelector(".kit-receipt-total")?.textContent).toContain(v.data?.topToken?.symbol ?? "never");
+  });
+
+  it("R4-06: keeps the Volume row when the hero is something else", () => {
+    const v = baseView();
+    const other = { ...v, hero: { ...v.hero!, text: "12" } };
+    const { container } = mount(other, true);
+    expect(labels(container)).toContain("Volume");
+    expect(labels(mount(v, true).container)).not.toContain("Volume");
   });
 
   it("reads fees from feesText: 'not counted' when unknown, never $0", () => {

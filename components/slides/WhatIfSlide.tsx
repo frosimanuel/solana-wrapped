@@ -125,7 +125,7 @@ export function WhatIfSlide({ view }: { readonly view: View }): React.JSX.Elemen
   // The method line stays on screen whenever a sale or the SOL comparison is shown: which price, which day, and what the
   // amount means (R1-06: the missed sale without SOL had no line at all, while the SOL variant had one).
   const keepsSourceLine = hasItems || (view.source ?? "").includes(SOL_PROVENANCE_LINE);
-  const sentence = solOnly && d.sol ? d.sol.hero : d.hero;
+  const sentence = d.hero;
   const ringsStatic = !revealed || settled;
   return (
     <div data-testid="what-if" className="relative -mx-6 flex flex-col gap-4 overflow-x-clip px-6">
@@ -148,9 +148,12 @@ export function WhatIfSlide({ view }: { readonly view: View }): React.JSX.Elemen
           <WrappedHero hero={hero} />
         </Halves>
       ) : null}
-      <Rise shown={revealed} settled={settled} delayMs={SENTENCE_DELAY_MS} className="type-sentence relative font-semibold">
-        {sentence}
-      </Rise>
+      {/* R4-03: with only the SOL comparison the hero already says the gap, so the sentence restating it is dropped. */}
+      {solOnly ? null : (
+        <Rise shown={revealed} settled={settled} delayMs={SENTENCE_DELAY_MS} className="type-sentence relative font-semibold">
+          {sentence}
+        </Rise>
+      )}
       {first ? (
         <Rise shown={revealed} settled={settled} delayMs={SENTENCE_DELAY_MS} className="type-tag relative">
           {saleLine(first)}

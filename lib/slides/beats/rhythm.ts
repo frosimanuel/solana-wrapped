@@ -50,12 +50,13 @@ export function buildRhythm(extras: ReportExtras | undefined, options: RhythmOpt
     sentence = rhythmOnlySentence(dots.length, options.windowDays, rhythm.longestBreak?.days);
   } else if (busiest !== undefined && busiest.swaps >= BUSIEST_MIN_SWAPS) {
     const moved = busiest.volumeUsd > 0 ? `, about ${formatMoney(busiest.volumeUsd)} moved` : "";
-    sentence += ` Your busiest was ${longDay(busiest.date)}: ${formatCount(busiest.swaps)} trades${moved}, at its peak around ${friendlyUtcHour(busiest.busiestHourUtc)}.`;
+    // R4-06: the hero already says how many days; the line starts at the busiest one.
+    sentence = `Your busiest was ${longDay(busiest.date)}: ${formatCount(busiest.swaps)} trades${moved}, at its peak around ${friendlyUtcHour(busiest.busiestHourUtc)}.`;
   } else {
     const top = dots.reduce((best, d) => (d.swaps > best.swaps ? d : best), dots[0] ?? { date: "", swaps: 0 });
     // A day tied with another is not the busiest (review 5: "Your busiest was January 9: 1 trades" on two 1-trade days).
     const isUniqueTop = top.swaps > 0 && dots.filter((d) => d.swaps === top.swaps).length === 1;
-    if (isUniqueTop) sentence += ` Your busiest was ${longDay(top.date)}: ${plural(top.swaps, "trade", "trades")}.`;
+    if (isUniqueTop) sentence = `Your busiest was ${longDay(top.date)}: ${plural(top.swaps, "trade", "trades")}.`;
   }
 
   const streak = rhythm.longestStreak;

@@ -198,11 +198,11 @@ function buildExtras(input: AssembleInput, coverage: ReportCoverage): ReportExtr
     win:
       win === null
         ? undefined
-        : { token: ref(win.mint, metrics), boughtAt: win.boughtAt, soldAt: win.soldAt, holdDays: win.holdDays, profitUsd: win.usd, multiple: win.multiple, realized: true },
+        : { token: ref(win.mint, metrics), boughtAt: win.boughtAt ?? undefined, soldAt: win.soldAt, holdDays: win.holdDays, profitUsd: win.usd, multiple: win.multiple, realized: true },
     loss:
       loss === null
         ? undefined
-        : { token: ref(loss.mint, metrics), boughtAt: loss.boughtAt, soldAt: loss.soldAt, holdDays: loss.holdDays, lossUsd: loss.usd, realized: true },
+        : { token: ref(loss.mint, metrics), boughtAt: loss.boughtAt ?? undefined, soldAt: loss.soldAt, holdDays: loss.holdDays, lossUsd: loss.usd, realized: true },
     counterfactuals: summary.counterfactuals.map((c) => ({
       kind: c.kind,
       token: ref(c.mint, metrics),

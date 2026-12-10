@@ -5,7 +5,7 @@ import { TEMPLATES } from "@/lib/content/templates.generated";
 import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures, type SolDisplay } from "@/lib/content/sol-figures";
 import type { FieldScope, PunchlineContext, PunchlineFields, SelectedPunchline, SlideKey } from "@/lib/content/types";
 import type { Provenance, Report } from "@/lib/report/types";
-import { reconcileReport, SOL_YEAR_START } from "@/lib/report/consistency";
+import { buyDateOf, reconcileReport, SOL_YEAR_START } from "@/lib/report/consistency";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
 import { heldMintsOf, pickArchetype, type Archetype } from "@/lib/slides/archetype";
 import { CARD_PRIVACY_NOTE, CUT_COPY, FEES_NOT_COUNTED, HERO_TAGS, NO_SWAP_COPY, topTokenLabelFor, INTRO_CUT, INTRO_HOOKS, RECEIPT_FAILED_LABEL, INTRO_TEASERS, LOSS_AMOUNT_LABEL, perpsLine, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, SOL_COMPARISON_LABEL, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfMissedSource, whatIfWindowTruncated } from "@/lib/slides/copy";
@@ -968,8 +968,12 @@ export function personaWhy(why: string): string {
 }
 
 /** R2-03: the What if sentence when its sale is the best trade's token: "Even your best trade: you sold $864 of MIHAO ...". */
-export function bestTradeWhatIfHero(hero: string): string {
-  const lowered = hero.startsWith("You ") ? `you ${hero.slice(4)}` : hero;
+export function bestTradeWhatIfHero(hero: string, sale?: { readonly soldOn: string; readonly when: string; readonly tradeSoldOn: string | null }): string {
+  let text = hero;
+  // R4-02: the token was sold on several days and the best trade ends on another one: name this sale's day.
+  const isOtherDay = sale !== undefined && sale.tradeSoldOn !== null && sale.tradeSoldOn !== sale.soldOn && !hero.includes(` on ${sale.soldOn}`);
+  if (sale !== undefined && isOtherDay && hero.includes(sale.when)) text = hero.replace(sale.when, `on ${sale.soldOn}, ${sale.when}`);
+  const lowered = text.startsWith("You ") ? `you ${text.slice(4)}` : text;
   return `Even your best trade: ${lowered}`;
 }
 
@@ -1000,11 +1004,19 @@ function tradeHalf(
 ): TradeHalf {
   const amountUsd = "profitUsd" in half ? half.profitUsd : half.lossUsd;
   const multiple = "multiple" in half ? formatMultiple(half.multiple) : null;
-  const bought = date(half.boughtAt);
+  // Reports cached before the buy-date fix may carry a buy after the sale: drop that date (consistency.ts buyDateOf).
+  const boughtIso = buyDateOf(half);
+  const bought = boughtIso === undefined ? null : date(boughtIso);
   const sold = half.soldAt ? date(half.soldAt) : null;
   let when: string;
   let short: string;
-  if (sold === null) {
+  if (bought === null && sold === null) {
+    when = "still holding";
+    short = when;
+  } else if (bought === null) {
+    when = `sold ${sold}`;
+    short = when;
+  } else if (sold === null) {
     when = `bought ${bought}, still holding`;
     short = when;
   } else if (sold === bought) {
@@ -1554,7 +1566,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   const pricesSentence = whatIfSol ? WHAT_IF_PRICES_WITH_SOL : WHAT_IF_PRICES;
   if (itemKind === "missed") whatIfSource = `${whatIfMissedSource(first?.peakOn ?? null)} ${pricesSentence}`;
   else if (itemKind === "dodged") whatIfSource = `${WHAT_IF_SOURCE.dodged} ${pricesSentence}`;
-  else whatIfSource = `${SOL_PROVENANCE_LINE}. Your result is what you sold plus what you still hold.`;
+  else whatIfSource = `${SOL_PROVENANCE_LINE}.`;
   const solEntries: readonly DrawerEntry[] = whatIfSol
     ? [{ source: "coingecko", endpoint: "coins/solana/market_chart/range", method: SOL_PROVENANCE_LINE, window: entryWindow }, ...baseEntries]
     : baseEntries;
@@ -1971,7 +1983,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     whatIfFirst.token.mint === shownWin.token.mint &&
     planHas("what-if");
   if (isMissedBestTrade && whatIf.data !== null) {
-    built.set("what-if", { ...whatIf, data: { ...whatIf.data, hero: bestTradeWhatIfHero(whatIf.data.hero) } });
+    built.set("what-if", { ...whatIf, data: { ...whatIf.data, hero: bestTradeWhatIfHero(whatIf.data.hero, { soldOn: whatIfFirst.soldOn, when: missedWhen(whatIfFirst), tradeSoldOn: shownWin.soldAt ? date(shownWin.soldAt) : null }) } });
   }
   // D-037: slide 1 and the card lead with the sale the what-if slide leads with, when it is a real miss.
   const heroCf = heroPick.kind === "missed" ? shownSales[0] : undefined;

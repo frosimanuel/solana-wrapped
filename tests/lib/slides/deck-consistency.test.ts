@@ -37,11 +37,11 @@ describe("1. one 'most traded': the receipt, the quiz answer, the Top five and t
     });
   }
 
-  it("28K7: the receipt says Most swaps: SI, and the quiz (when it asks) answers SI", () => {
+  it("28K7: the receipt says Most traded: SI, and the quiz (when it asks) answers SI", () => {
     const vm = toSlideViewModel(fixture(K28));
     const t = slide(vm.slides, "totals")?.data;
     expect(t?.topToken?.symbol).toBe("SI");
-    expect(t?.topTokenLabel).toBe("Most swaps");
+    expect(t?.topTokenLabel).toBe("Most traded");
   });
 
   it("FKey: the busiest day (December 2) no longer names ART, a token that stopped trading October 3", () => {

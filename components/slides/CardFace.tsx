@@ -20,11 +20,19 @@ const FACE_HEIGHT = `min(${FACE_MAX_PX}px, calc(100dvh - ${FACE_CHROME_PX}px))`;
 export const CARD_FACE_BOX = { width: "100%", height: FACE_HEIGHT } as const satisfies React.CSSProperties;
 
 /**
+ * R4-04: from 1024 wide and 760 tall the stage frame is drawn at 1.15x, so the slide lays out in a box of
+ * min(100dvh - 32, 900) / 1.15 (668 at 800 tall) and the viewport-based rules above overshoot it. Same 350 px of chrome as the
+ * 667 phone rule, taken from the frame's own height. Written with `!` so it wins over the two rules above.
+ */
+const DESKTOP_FRAME_FIT = "[@media(min-width:1024px)_and_(min-height:760px)]:max-h-[calc(min(100dvh-32px,900px)/1.15-350px)]!";
+
+/**
  * Fit classes for the turn box, measured by lane F2 (docs/design/v2-exit.md M1, m8). Under 720 tall (375x667) the face
  * gives up 40 px more (D-044); on desktop at 800 tall under 860 tall it gives up 18 px plus 4 spare.
  */
 export const CARD_FACE_FIT_CLASS =
-  "[@media(max-height:720px)]:max-h-[calc(100dvh-350px)] [@media(min-width:768px)_and_(max-height:859px)]:max-h-[calc(100dvh-412px)]";
+  "[@media(max-height:720px)]:max-h-[calc(100dvh-350px)] [@media(min-width:768px)_and_(max-height:859px)]:max-h-[calc(100dvh-412px)] " +
+  DESKTOP_FRAME_FIT;
 
 export type CardData = NonNullable<CardView["data"]>;
 

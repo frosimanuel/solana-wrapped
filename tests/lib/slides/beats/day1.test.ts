@@ -16,7 +16,7 @@ describe("buildDay1", () => {
     expect(beat).not.toBeNull();
     expect(beat?.hero).toBe("OCT 2");
     expect(beat?.setup).toBe("Your first trade came on...");
-    expect(beat?.sentence).toBe("Your first trade of the year was ART. 1 day later you were still going.");
+    expect(beat?.sentence).toBe("It was ART. Your last trade came 1 day later.");
     expect(beat?.window).toBeNull();
   });
 
@@ -25,14 +25,14 @@ describe("buildDay1", () => {
       firstSwap: { date: "2026-10-03", token: ART },
       lastSwap: { date: "2026-10-03", token: ART },
     });
-    expect(buildDay1(extras)?.sentence).toBe("Your first trade of the year was ART. You made all of your trades that day.");
+    expect(buildDay1(extras)?.sentence).toBe("It was ART. You made all of your trades that day.");
   });
 
   // FKey's re-baked extras carry a real first swap (Art, 2026-10-02) and last swap (2026-12-02): 61 days apart.
   it("FKey's real data builds the beat: first trade Art on Oct 2, 61 days before the last", () => {
     const beat = buildDay1(extrasOf(FKEY));
     expect(beat?.hero).toBe("OCT 2");
-    expect(beat?.sentence).toBe("Your first trade of the year was ART. 61 days later you were still going.");
+    expect(beat?.sentence).toBe("It was ART. Your last trade came 61 days later.");
   });
 
   it("skips without a first swap, or when extras are missing (derived: FKey with firstSwap deleted)", () => {

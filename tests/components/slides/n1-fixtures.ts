@@ -21,7 +21,7 @@ export const day1View: Day1Slide = {
   label: "Day one",
   setup: "It started on...",
   hero: hero("OCT 6", "your first trade"),
-  data: { dateLabel: "October 6", token: { symbol: "BONK", mint: "Mint1" }, sentence: "Your first trade of the year was BONK.", windowStartsLate: false },
+  data: { dateLabel: "October 6", token: { symbol: "BONK", mint: "Mint1" }, sentence: "It was BONK.", windowStartsLate: false },
 };
 
 export const busiestView: BusiestSlide = {

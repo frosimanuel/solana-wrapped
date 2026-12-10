@@ -67,6 +67,21 @@ export function effectiveDeathDate(extras: ReportExtras, mint: string, candleDea
   return walletTradeDays(extras, mint).reduce((acc, d) => later(acc, d), candleDeath.slice(0, 10));
 }
 
+type TradeHalfExtras = NonNullable<ReportExtras["win"]> | NonNullable<ReportExtras["loss"]>;
+
+/** A buy date after the sale date is a contradiction (R4-01): the buy date is dropped, never the sale. */
+export function buyDateOf(half: Pick<TradeHalfExtras, "boughtAt" | "soldAt">): string | undefined {
+  if (half.boughtAt === undefined || half.soldAt === undefined) return half.boughtAt;
+  return half.boughtAt.slice(0, 10) > half.soldAt.slice(0, 10) ? undefined : half.boughtAt;
+}
+
+function blankImpossibleBuy<T extends TradeHalfExtras>(half: T | undefined): T | undefined {
+  if (half === undefined) return undefined;
+  const boughtAt = buyDateOf(half);
+  if (boughtAt === half.boughtAt) return half;
+  return { ...half, boughtAt, holdDays: 0 };
+}
+
 function reconcileTopToken(extras: ReportExtras): ReportExtras {
   // Reports from before Wave C have no swap ranking: their one top token contradicts nothing, so it stays.
   if (extras.topTokens === undefined) return extras;
@@ -83,7 +98,7 @@ function reconcileTopToken(extras: ReportExtras): ReportExtras {
 export function reconcileReport(report: Report): Report {
   const raw = report.extras;
   if (raw === undefined) return report;
-  const extras = reconcileTopToken(raw);
+  const extras = { ...reconcileTopToken(raw), win: blankImpossibleBuy(raw.win), loss: blankImpossibleBuy(raw.loss) };
   const asOf = report.generatedAt.slice(0, 10);
   const deaths = new Map<string, string>();
   const sections = report.sections.map((s): Slide => {

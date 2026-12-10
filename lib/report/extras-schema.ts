@@ -83,7 +83,7 @@ export const reportExtrasSchema = z.object({
   win: z
     .object({
       token: tokenRef,
-      boughtAt: isoDate,
+      boughtAt: isoDate.optional(),
       soldAt: isoDate.optional(),
       holdDays: z.number().nonnegative(),
       profitUsd: z.number(),
@@ -95,7 +95,7 @@ export const reportExtrasSchema = z.object({
   loss: z
     .object({
       token: tokenRef,
-      boughtAt: isoDate,
+      boughtAt: isoDate.optional(),
       soldAt: isoDate.optional(),
       holdDays: z.number().nonnegative(),
       lossUsd: z.number().nonnegative(),

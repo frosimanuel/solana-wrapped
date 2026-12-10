@@ -528,7 +528,7 @@ export const SETUP_LINES = {
   graveyard: "The graveyard",
   whatIf: "One sale, looked at again.",
   /** What-if with no sale to look at again, only the SOL comparison. */
-  whatIfSolOnly: "Against just holding SOL.",
+  whatIfSolOnly: "Your year, next to SOL.",
   percentile: "Next to other wallets",
   card: "Here is your card.",
   quiz: "Quick guess",
@@ -594,11 +594,11 @@ export const SOL_NOT_YOURS = "This is SOL's price, not your chart.";
 /** Shown in the receipt when the fee total is not known. Never $0. */
 export const FEES_NOT_COUNTED = "not counted";
 /** The top token's label everywhere it shows (receipt, card): it is the Top five's leader by swap count. */
-export const TOP_TOKEN_LABEL = "Most swaps";
+export const TOP_TOKEN_LABEL = "Most traded";
 /** A one-token year: there is nothing to rank, so the label says so. */
 export const ONLY_TOKEN_LABEL = "Only token";
 
-/** "Most swaps" names the one ranking (lib/report/consistency.ts); a one-token year has nothing to rank. */
+/** "Most traded" names the one ranking (lib/report/consistency.ts); a one-token year has nothing to rank. */
 export function topTokenLabelFor(tokenCount: number): string {
   return tokenCount === 1 ? ONLY_TOKEN_LABEL : TOP_TOKEN_LABEL;
 }

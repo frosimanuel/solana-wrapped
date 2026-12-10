@@ -5,7 +5,7 @@ import { BAKED_DEMO_WALLETS } from "@/lib/report/constants";
 import { reportSchema, type Report } from "@/lib/report/types";
 import { buildTop5, TOP5_ONE_TOKEN_SHARE } from "@/lib/slides/beats/top5";
 import { countedScreens, DECK_FLOOR } from "@/lib/slides/deck-shape";
-import { solResultNote, toSlideViewModel, TRADES_LONE_LOSS_MIN_USD, type SlideView, type SlideViewModel } from "@/lib/slides/view-model";
+import { bestTradeWhatIfHero, solResultNote, toSlideViewModel, TRADES_LONE_LOSS_MIN_USD, type SlideView, type SlideViewModel } from "@/lib/slides/view-model";
 
 // Critic round 2 on production decks. 4DaB is the live report as served on 2026-12-09 (GET /api/report/<address>, cached,
 // no new report started): one token (GRAND, 775 of 791 swaps), no win, a $18 toughest trade, a -$1,119 result.
@@ -116,5 +116,17 @@ describe("R2-14: the busiest day says day and hour once", () => {
     const busiest = slide(toSlideViewModel(baked("5FZf")), "busiest");
     expect(busiest?.data?.hourLabel).toBe("around 5 am UTC");
     expect(busiest?.data?.sentence).toBe("About $10,629 moved that day.");
+  });
+});
+
+describe("R4-02: the What if names the sale when the best trade ended on another day", () => {
+  const hero = "You sold $494 of MUMU 2 days before it went 1.5x.";
+  it("adds the sale day when the best trade was sold on a different day", () => {
+    const sale = { soldOn: "May 12", when: "2 days before it went 1.5x", tradeSoldOn: "May 14" };
+    expect(bestTradeWhatIfHero(hero, sale)).toBe("Even your best trade: you sold $494 of MUMU on May 12, 2 days before it went 1.5x.");
+  });
+  it("leaves the sentence alone when both end on the same day", () => {
+    const sale = { soldOn: "May 14", when: "2 days before it went 1.5x", tradeSoldOn: "May 14" };
+    expect(bestTradeWhatIfHero(hero, sale)).toBe("Even your best trade: you sold $494 of MUMU 2 days before it went 1.5x.");
   });
 });

@@ -151,7 +151,7 @@ describe("swap-only counts say they are swaps", () => {
     const rhythm = slide(vm, "rhythm");
     expect(rhythm?.setup).toBe("Here is when you traded.");
     expect(rhythm?.hero?.tag).toBe("days you traded");
-    expect(rhythm?.data?.sentence).toMatch(/^You traded on 6 days\./);
+    expect(rhythm?.data?.sentence).toMatch(/^Your busiest was /);
     expect(rhythm?.provenance.summary).toContain("Transfers, staking and other activity are not counted here.");
     expect(slide(vm, "day1")?.setup).toBe("Your first trade came on...");
   });

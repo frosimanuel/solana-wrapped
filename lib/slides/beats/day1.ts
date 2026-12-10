@@ -24,12 +24,13 @@ export function buildDay1(extras: ReportExtras | undefined): Day1Beat | null {
   const token = labelIn(extras, first.token);
   // A report cut at the transaction cap covers a stretch, not the year (review 5).
   const span = extras.coverage.truncatedAt === undefined ? "year" : "stretch";
-  let sentence = `Your first trade of the ${span} was ${token}.`;
+  // The kicker already says "your first trade of the year" (R4-06): the sentence only adds the token.
+  let sentence = span === "year" ? `It was ${token}.` : `Your first trade of the ${span} was ${token}.`;
   const last = extras.lastSwap;
   if (last !== undefined) {
     const gap = daysBetween(first.date, last.date);
     if (gap === 0) sentence += " You made all of your trades that day.";
-    if (gap > 0) sentence += ` ${plural(gap, "day", "days")} later you were still going.`;
+    if (gap > 0) sentence += ` Your last trade came ${plural(gap, "day", "days")} later.`;
   }
   return {
     setup: "Your first trade came on...",
