@@ -3,8 +3,10 @@
 // the Wave C bake lands. Each variant is parsed through the real schema, so a schema change fails here first.
 import { reportExtrasSchema, type ReportExtras } from "@/lib/report/extras-schema";
 
-const WIF = { symbol: "WIF", mint: "SyntheticMintWIF1111111111111111111111111111" };
-const BONK = { symbol: "BONK", mint: "SyntheticMintBONK111111111111111111111111111" };
+// WIF carries its real mint (lib/content/canonical-mints.ts): a WIF on any other mint is a copycat and shows a mint suffix (R4-08).
+const WIF = { symbol: "WIF", mint: "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm" };
+// The real BONK mint (lib/content/canonical-mints.ts): a made-up one now reads as a copycat (R4-08).
+const BONK = { symbol: "BONK", mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" };
 const PEPE = { symbol: "PEPE", mint: "SyntheticMintPEPE111111111111111111111111111" };
 const MOON = { symbol: "MOON", mint: "SyntheticMintMOON111111111111111111111111111" };
 const DEAD = { symbol: "RUGZ", mint: "SyntheticMintRUGZ111111111111111111111111111" };

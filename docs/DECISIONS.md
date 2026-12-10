@@ -1322,6 +1322,19 @@ symbols; invasive this late), R4-11 landing still on a black square (needs a new
 truncation, R4-13 share page "Make yours" under the poster at 375, R4-14 empty lower half on desktop What-if.
 **Why.** Final critic round 4 (Ciee2D3n…, 2ixx1swq…, EQmbv2nE…): 1 blocker, 3 majors.
 
+## D-083 · 2026-12-10 · Leftovers: keyed landing poster, one token label everywhere, share CTA on phones, centred desktop What-if (ninth lead, VPS)
+**Decision.** R4-11: the landing poster is new Codex art (open capsule and coin, got-away still as reference), keyed so
+its ground is transparent (alpha = brightest channel, colour un-premultiplied: equals a screen blend on any background),
+240x360 webp, `scripts/art/make-landing-poster.sh`. No black square. R4-07/08: one labelling rule for every screen, the
+card, the share payload and the OG image (`lib/content/token-label.ts`): a ticker gets a space and the first four mint
+characters when another mint in the report has the same ticker, or when the ticker is in `lib/content/canonical-mints.ts`
+and the mint is not the real one. The table holds only mints proven by a CoinGecko response (stored fixtures for SOL,
+USDC, WIF, PIPPIN; public `coins/orca` and `coins/solana/contract/<mint>` for ORCA, JUP, BONK); RAY, PYTH, JTO, POPCAT,
+USDT stay out until proven. Caps keep the suffix whole and shorten the ticker. R4-12: top five rows take up to 20
+characters and wrap. R4-13: the share page puts a phone-only "Make yours" in its top row (the poster fills the first
+screen). R4-14: desktop What-if centres its block in the frame (as quiz and DOA do); phones unchanged.
+**Why.** Round 4 leftovers. A copycat shown as "ORCA" or two different MUMU shown alike reads as a wrong fact.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

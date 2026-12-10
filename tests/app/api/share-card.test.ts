@@ -11,7 +11,7 @@ describe("buildSharePayload extras", () => {
   it("carries bestMoment text, percentile method and top token", () => {
     const report = reportSchema.parse({
       ...demoReport,
-      extras: { ...demoExtras, totals: { ...demoExtras.totals, topToken: { symbol: "WIF", mint: "MintWIF1111111111111111111111111111111111111" } } },
+      extras: { ...demoExtras, totals: { ...demoExtras.totals, topToken: { symbol: "WIF", mint: "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm" } } },
       bestMoment: pick,
       sections: demoReport.sections.map((s) => (s.kind === "percentile" ? { ...s, method: "placeholder" } : s)),
     });
@@ -19,7 +19,8 @@ describe("buildSharePayload extras", () => {
     expect(p.bestMoment).toBe("You bought the top. Bold.");
     expect(p.percentileMethod).toBe("placeholder");
     // The label names the ranking (lib/report/consistency.ts): most swaps, the Top five's leader.
-    expect(p.topToken).toEqual({ symbol: "WIF", mint: "MintWIF1111111111111111111111111111111111111", label: "Most traded" });
+    // demo-extras also holds a WIF on another mint (a counterfactual), so the name carries its mint suffix (R4-07).
+    expect(p.topToken).toEqual({ symbol: "WIF EKpQ", mint: "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm", label: "Most traded" });
   });
 
   it("is null when the report has none of them", () => {

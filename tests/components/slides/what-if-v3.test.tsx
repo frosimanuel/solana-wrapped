@@ -43,6 +43,15 @@ describe("WhatIfSlide v3 (direction section 8, screen 5)", () => {
     expect(mihao.data?.items.length).toBeGreaterThan(0);
   });
 
+  it("R4-14: on desktop the block is centred in a frame that fills the slide; phones keep it top-aligned", () => {
+    const { container } = render(<WhatIfSlide view={mihao} />);
+    const frame = container.querySelector<HTMLElement>("[data-slot=what-if-frame]")!;
+    expect(frame.contains(root(container))).toBe(true);
+    const classes = frame.className.split(/\s+/);
+    expect(classes).toEqual(expect.arrayContaining(["lg:min-h-full", "lg:flex-1", "lg:justify-center-safe"]));
+    expect(classes.filter((c) => c.startsWith("justify-"))).toEqual([]);
+  });
+
   it("setup line is the view model's, and the hero goes through WrappedHero (.type-hero) with the engine text", () => {
     const { container } = render(<WhatIfSlide view={mihao} />);
     expect(container.textContent).toContain(mihao.setup);

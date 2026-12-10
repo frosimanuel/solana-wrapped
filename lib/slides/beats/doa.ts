@@ -3,7 +3,8 @@
  * starts at your first trade, lib/report/consistency.ts rule 2). Pure; null means skip.
  */
 import { formatDuration } from "@/lib/content/format";
-import { labelTokens, nameList, plural, windowOf } from "./shared";
+import { makeLabeler } from "@/lib/content/token-label";
+import { HERO_MAX_CHARS, labelPool, nameList, plural, windowOf } from "./shared";
 import type { GraveyardInput } from "./survivors";
 
 export interface DoaBeat {
@@ -34,8 +35,9 @@ export function buildDoa(input: GraveyardInput): DoaBeat | null {
   });
   if (known.length < 2) return null;
 
-  const labels = labelTokens(known.map((t) => ({ symbol: t.symbol, mint: t.mint })));
-  const rows = known.map((t, i) => ({ label: labels[i] ?? t.symbol, days: lives.get(t.mint) ?? 0 }));
+  // R4-07: judged over the whole report (the extras and every dead token), so a name reads the same on every screen.
+  const label = makeLabeler(labelPool(extras, dead.map((t) => ({ symbol: t.symbol, mint: t.mint }))));
+  const rows = known.map((t) => ({ label: label(t, HERO_MAX_CHARS), days: lives.get(t.mint) ?? 0 }));
   const min = Math.min(...rows.map((r) => r.days));
   const max = Math.max(...rows.map((r) => r.days));
 

@@ -135,8 +135,9 @@ describe("moment picker, the two baked wallets", () => {
     const m = buildCardModel(WALLET_28K);
     expect(m.moment).toBe("dodged");
     expect(m.headline).toBe("$339");
-    // What if says "You sold T*RD before it fell 78%" for the same sale; the card says the same, without the number (D-058).
-    expect(m.label).toBe("saved by selling T*RD on October 6, before it fell");
+    // What if says "You sold T*RD EB8y before it fell 78%" for the same sale; the card says the same, without the number (D-058).
+    // 28K7 holds two TARD mints, so the name carries the mint suffix the screens show (R4-07).
+    expect(m.label).toBe("saved by selling T*RD EB8y on October 6, before it fell");
     expect(m.bestMoment).toBeNull();
   });
   it("28K7 with hideAmounts shows the fall in percent and no dollar sign anywhere", () => {
@@ -149,7 +150,7 @@ describe("moment picker, the two baked wallets", () => {
     const m = buildCardModel(onlyWin(WALLET_28K));
     expect(m.moment).toBe("win");
     expect(m.headline).toBe("$313");
-    expect(m.label).toBe("profit on T*RD, 3.6x what you paid");
+    expect(m.label).toBe("profit on T*RD EB8y, 3.6x what you paid");
     expect(buildCardModel(onlyWin(WALLET_28K), { hideAmounts: true }).headline).toBe("3.6x");
   });
   it("FKey (a loss year, one dodged token that died, 3 dead, ranked on the real 300-wallet sample) leads with the dodge, never the rank or the loss", () => {
@@ -313,7 +314,8 @@ describe("buildSharePayload moments", () => {
     expect(m?.missed).toEqual({ symbol: "B", multiple: 4.1, soldAt: "2026-03-02", missedUsd: 30 });
     // What if leads with the missed sales, so the dodged ones are on no screen: the card may not lead with them (R3).
     expect(m?.dodged).toBeUndefined();
-    expect(m?.win?.symbol).toBe("TARD");
+    // Stored unmasked (D-061) with the mint suffix: 28K7 holds two TARD mints (R4-07).
+    expect(m?.win?.symbol).toBe("TARD EB8y");
     expect(m?.sol?.holdSolResultUsd).toBeLessThan(0);
   });
   it("omits moments for a report with no extras", () => {

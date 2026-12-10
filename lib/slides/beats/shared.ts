@@ -2,8 +2,8 @@
  * Shared helpers for the Wave C beat builders (docs/plans/wave-c.md 4.2, copy from docs/design/story-arc.md section 3).
  * Pure. Every builder returns its beat, or null when it must be skipped; nothing is padded or zeroed.
  */
-import { formatCount, formatDate, formatDateShort, formatMoney, truncateDisplay } from "@/lib/content/format";
-import { displayTicker } from "@/lib/content/ticker-guard";
+import { formatCount, formatDate, formatDateShort, formatMoney } from "@/lib/content/format";
+import { makeLabeler } from "@/lib/content/token-label";
 import type { ReportExtras, TokenRef } from "@/lib/report/extras-schema";
 
 /** The report year. The view model keeps its own copy (not exported); both are the product's one year. */
@@ -75,28 +75,19 @@ export function hash32(text: string): number {
 }
 
 /**
- * Display names for a list of tokens. Two different mints with one symbol (28K7 holds two TARD) get the first four
- * characters of the mint added, the same rule the graveyard uses. The result is at most HERO_MAX_CHARS long.
+ * Display names for a list of tokens, judged against that list only (R4-07/08, lib/content/token-label.ts): two mints
+ * with one ticker (28K7 holds two TARD) and a copycat of a well-known ticker get the first four characters of the mint
+ * added. Each result is at most `max` characters (HERO_MAX_CHARS by default) and keeps its suffix whole.
  */
-export function labelTokens(tokens: readonly TokenRef[]): string[] {
-  const mintsBySymbol = new Map<string, Set<string>>();
-  for (const t of tokens) {
-    const set = mintsBySymbol.get(t.symbol) ?? new Set<string>();
-    set.add(t.mint ?? "");
-    mintsBySymbol.set(t.symbol, set);
-  }
-  return tokens.map((t) => {
-    const isDuplicate = (mintsBySymbol.get(t.symbol)?.size ?? 0) > 1 && t.mint !== undefined;
-    // D-061: masked at the display boundary only; the grouping above still runs on the real symbol.
-    const shown = displayTicker(t.symbol);
-    if (isDuplicate) return `${truncateDisplay(shown, HERO_MAX_CHARS - 5)} ${(t.mint ?? "").slice(0, 4)}`;
-    return truncateDisplay(shown, HERO_MAX_CHARS);
-  });
+export function labelTokens(tokens: readonly TokenRef[], max: number = HERO_MAX_CHARS): string[] {
+  // D-061: masked at the display boundary only; the grouping runs on the real symbol.
+  const label = makeLabeler(tokens);
+  return tokens.map((t) => label(t, max));
 }
 
-/** Every token the extras name, one entry per mint (or per symbol when a mint is missing). */
+/** Every token the extras name, one entry per mint (or per symbol when a mint is missing). Also the quiz's decoy pool. */
 export function tokenPool(extras: ReportExtras): TokenRef[] {
-  const all: (TokenRef | undefined)[] = [
+  return uniqueTokens([
     extras.totals.topToken,
     extras.firstSwap?.token,
     extras.lastSwap?.token,
@@ -107,7 +98,10 @@ export function tokenPool(extras: ReportExtras): TokenRef[] {
     extras.moves?.biggestSale?.token,
     ...(extras.topTokens ?? []).map((t) => t.token),
     ...(extras.holdings?.top ?? []).map((t) => t.token),
-  ];
+  ]);
+}
+
+function uniqueTokens(all: readonly (TokenRef | undefined)[]): TokenRef[] {
   const seen = new Set<string>();
   const out: TokenRef[] = [];
   for (const t of all) {
@@ -120,13 +114,26 @@ export function tokenPool(extras: ReportExtras): TokenRef[] {
   return out;
 }
 
-/** The label of one token, disambiguated against every other token the extras name. */
-export function labelIn(extras: ReportExtras, token: TokenRef): string {
-  const pool = tokenPool(extras);
-  const inPool = pool.some((t) => t.mint === token.mint && t.symbol === token.symbol);
-  const list = inPool ? pool : [...pool, token];
-  const index = list.findIndex((t) => t.mint === token.mint && t.symbol === token.symbol);
-  return labelTokens(list)[index] ?? displayTicker(token.symbol);
+/**
+ * R4-07: every token any screen or the card can name, so the "two mints, one ticker" decision is made over the whole
+ * report. `more` adds tokens kept outside the extras (the graveyard section's dead tokens).
+ */
+export function labelPool(extras: ReportExtras | undefined, more: readonly TokenRef[] = []): TokenRef[] {
+  if (extras === undefined) return uniqueTokens(more);
+  return uniqueTokens([
+    ...tokenPool(extras),
+    ...extras.counterfactuals.map((c) => c.token),
+    extras.busiest?.dayTopToken,
+    extras.holds?.fastest?.token,
+    extras.airdrops?.best?.token,
+    extras.peerBest?.token,
+    ...more,
+  ]);
+}
+
+/** The label of one token, disambiguated against every token the report names (`more`: tokens outside the extras). */
+export function labelIn(extras: ReportExtras, token: TokenRef, max: number = HERO_MAX_CHARS, more: readonly TokenRef[] = []): string {
+  return makeLabeler(labelPool(extras, more))(token, max);
 }
 
 /** "+$157" or "-$111"; under a dollar either way is "about flat" (a sign on noise would be an invented direction). */

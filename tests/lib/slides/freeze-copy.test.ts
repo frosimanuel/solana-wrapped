@@ -88,7 +88,7 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
       extras: {
         ...mihao.extras!,
         counterfactuals: [
-          { kind: "missed", token: { symbol: "WIF", mint: "WIFmint" }, soldAt: "2026-11-10", peakAt: "2026-11-15", daysBetween: 5, multiple: 12.2, missedUsd: 9671, priced: true },
+          { kind: "missed", token: { symbol: "WIF", mint: "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm" }, soldAt: "2026-11-10", peakAt: "2026-11-15", daysBetween: 5, multiple: 12.2, missedUsd: 9671, priced: true },
         ],
         win: undefined,
       },
@@ -119,7 +119,7 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
       ...mihao,
       extras: {
         ...mihao.extras!,
-        counterfactuals: [{ kind: "missed", token: { symbol: "WIF", mint: "WIFmint" }, soldAt: "2026-11-10", daysBetween: 5, multiple: 1.4, missedUsd: 900, priced: true }],
+        counterfactuals: [{ kind: "missed", token: { symbol: "WIF", mint: "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm" }, soldAt: "2026-11-10", daysBetween: 5, multiple: 1.4, missedUsd: 900, priced: true }],
       },
     } as Report;
     expect(slide(toSlideViewModel(weak), "intro").data?.teaser).not.toMatch(/what it cost/);

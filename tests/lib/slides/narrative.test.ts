@@ -66,9 +66,9 @@ describe("the opener names only a token the deck pays off, and never a crumb", (
   it("28K7: a 3.6x, $313 best trade opens, and Best and toughest shows that trade", () => {
     const vm = toSlideViewModel(fixture(K28));
     const intro = slide(vm, "intro");
-    expect(intro?.hero).toMatchObject({ text: "T*RD", tag: "your best trade" });
+    expect(intro?.hero).toMatchObject({ text: "T*RD EB8y", tag: "your best trade" });
     expect(intro?.data?.teaser).toBe("That trade went right. We'll get to how well it paid.");
-    expect(slide(vm, "trades")?.data?.win?.token.symbol).toBe("T*RD");
+    expect(slide(vm, "trades")?.data?.win?.token.symbol).toBe("T*RD EB8y");
   });
 
   it("5FZf: the missed sale opens (a cut report says 'in this stretch', R4b), without punctuation glued to the token slab", () => {

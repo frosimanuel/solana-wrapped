@@ -4,7 +4,7 @@
  * "Night Owl" does not exist on purpose: the busiest hour is UTC only.
  */
 import { formatCount, formatMultiple } from "@/lib/content/format";
-import { displayTicker } from "@/lib/content/ticker-guard";
+import { displayLabel } from "@/lib/content/token-label";
 
 export type ArchetypeId = "got-away" | "sniper" | "escape-artist" | "gravedigger" | "grinder" | "token-tourist" | "quiet-one";
 
@@ -26,6 +26,10 @@ export interface ArchetypeCounterfactual {
   readonly savedUsd?: number;
 }
 
+/**
+ * Token names in this input (`token.symbol`, `onlyToken.symbol`, `deadNames`) may be raw tickers or the report-wide
+ * labels of lib/content/token-label.ts ("MUMU 5Laf", R4-07); both are shown through `displayLabel`.
+ */
 export interface ArchetypeInput {
   readonly tradeCount: number;
   /** `extras.totals.activeDays`; null when the report carries no extras. */
@@ -93,7 +97,7 @@ function gotAway(input: ArchetypeInput): Archetype | null {
   if (best === undefined || best.multiple === undefined) return null;
   // R2-07: What if, a screen earlier, already said when it was sold and how far it went. The reason calls back to that
   // sale with the cover's own words (HERO_TAGS.introLead) and restates no number.
-  return make("got-away", `Why: ${displayTicker(best.token.symbol)}, the one you let go too early.`);
+  return make("got-away", `Why: ${displayLabel(best.token.symbol)}, the one you let go too early.`);
 }
 
 function isGrinderPace(input: ArchetypeInput): boolean {
@@ -112,7 +116,7 @@ function sniper(input: ArchetypeInput): Archetype | null {
   const isBig = win.multiple >= SNIPER_MIN_MULTIPLE;
   if (!isQuick || !isBig) return null;
   const held = win.holdDays < 1 ? "the same day you bought it" : "a day after you bought it";
-  return make("sniper", `Why: you made ${formatMultiple(win.multiple)} on ${displayTicker(win.token.symbol)} and sold it ${held}.`);
+  return make("sniper", `Why: you made ${formatMultiple(win.multiple)} on ${displayLabel(win.token.symbol)} and sold it ${held}.`);
 }
 
 function escapeArtist(input: ArchetypeInput): Archetype | null {
@@ -124,7 +128,7 @@ function escapeArtist(input: ArchetypeInput): Archetype | null {
   const best = hits[0];
   if (best === undefined || best.dropPct === undefined) return null;
   // R2-07: What if already says "You sold X before it fell N%"; the reason calls back to the sale without restating it.
-  return make("escape-artist", `Why: ${displayTicker(best.token.symbol)}, the sale that came just in time.`);
+  return make("escape-artist", `Why: ${displayLabel(best.token.symbol)}, the sale that came just in time.`);
 }
 
 function gravedigger(input: ArchetypeInput): Archetype | null {
@@ -134,7 +138,7 @@ function gravedigger(input: ArchetypeInput): Archetype | null {
   const isShare = deadCount / checkedCount >= GRAVEDIGGER_MIN_SHARE;
   if (!isMany || !isShare) return null;
   // R2-07: the graveyard's hero is already "N of M stopped trading"; the reason names the stones it showed instead.
-  const names = (input.deadNames ?? []).slice(0, GRAVEDIGGER_NAMED).map((n) => displayTicker(n));
+  const names = (input.deadNames ?? []).slice(0, GRAVEDIGGER_NAMED).map((n) => displayLabel(n));
   const others = deadCount - names.length;
   if (names.length === GRAVEDIGGER_NAMED && others > 0) return make("gravedigger", `Why: ${names.join(", ")} and ${formatCount(others)} more of your tokens stopped trading.`);
   if (names.length === GRAVEDIGGER_NAMED && others === 0) return make("gravedigger", `Why: ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} all stopped trading.`);
@@ -173,8 +177,8 @@ export function heldMintsOf(extras: { readonly holdings?: { readonly top: readon
 function quietOne(input: ArchetypeInput): Archetype {
   const { tradeCount, activeDays, tokenCount, onlyToken } = input;
   const isOneToken = tokenCount === 1 && onlyToken !== undefined && tradeCount > 0;
-  if (isOneToken && tradeCount === 1) return make("quiet-one", `Why: your one trade was ${displayTicker(onlyToken.symbol)}.`);
-  if (isOneToken) return make("quiet-one", `Why: all ${formatCount(tradeCount)} of your trades were ${displayTicker(onlyToken.symbol)}.`);
+  if (isOneToken && tradeCount === 1) return make("quiet-one", `Why: your one trade was ${displayLabel(onlyToken.symbol)}.`);
+  if (isOneToken) return make("quiet-one", `Why: all ${formatCount(tradeCount)} of your trades were ${displayLabel(onlyToken.symbol)}.`);
   const hasDays = activeDays !== null && activeDays > 0 && tradeCount > 0;
   if (hasDays) {
     const trades = `${formatCount(tradeCount)} ${tradeCount === 1 ? "trade" : "trades"}`;

@@ -6,7 +6,7 @@
 import { formatCount } from "@/lib/content/format";
 import type { ReportExtras, TokenRef } from "@/lib/report/extras-schema";
 import { mostTradedToken } from "@/lib/report/consistency";
-import { hash32, labelIn, tokenPool, windowNote } from "./shared";
+import { HERO_MAX_CHARS, hash32, labelIn, tokenPool, windowNote } from "./shared";
 
 export type QuizKind = "trades" | "top-token" | "busiest-month";
 
@@ -33,6 +33,8 @@ export interface QuizInput {
   readonly address: string;
   readonly tradeCount: number;
   readonly extras: ReportExtras | undefined;
+  /** Report tokens kept outside the extras (the dead ones), so chip labels are judged over the whole report (R4-07). */
+  readonly more?: readonly TokenRef[];
 }
 
 const SETUP = "Before the receipt: take a guess.";
@@ -110,7 +112,7 @@ function buildTopToken(input: QuizInput): QuizBeat | null {
   const answerIndex = hash32(input.address) % size;
   const ordered: TokenRef[] = [...decoys];
   ordered.splice(answerIndex, 0, answer);
-  const chips = ordered.map((t, i) => ({ label: labelIn(extras, t), isAnswer: i === answerIndex }));
+  const chips = ordered.map((t, i) => ({ label: labelIn(extras, t, HERO_MAX_CHARS, input.more ?? []), isAnswer: i === answerIndex }));
   // "Most often" is the swap count: the same ranking as the Top five and the receipt (lib/report/consistency.ts).
   return finish("top-token", TOP_TOKEN_QUESTION, chips, answerIndex);
 }

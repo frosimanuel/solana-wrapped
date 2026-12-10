@@ -40,7 +40,7 @@ describe("28K7 never shows the unmasked slur", () => {
 
   it("the card model (card text and share image text path) carries no unmasked slur", () => {
     const payload = buildSharePayload(W28K, 1_764_590_400_000);
-    expect(payload.moments?.dodged?.symbol).toBe("TARD"); // the data stays whole (the top token is SI by swaps now)
+    expect(payload.moments?.dodged?.symbol).toBe("TARD EB8y"); // the data stays whole, plus the mint suffix (two TARD mints, R4-07)
     const model = buildCardModel(payload);
     expect(containsUnmaskedSlur(JSON.stringify(model))).toBe(false);
   });

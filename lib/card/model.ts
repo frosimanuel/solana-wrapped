@@ -2,7 +2,7 @@ import type { SharePayload, ShareMoments } from "@/lib/api/share-card";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures } from "@/lib/content/sol-figures";
 import { formatDate, formatDateShort, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
-import { displayTicker } from "@/lib/content/ticker-guard";
+import { displayLabel, fitLabel } from "@/lib/content/token-label";
 import type { ArchetypeId } from "@/lib/slides/archetype";
 
 export type LineTone = "gain" | "loss" | "neutral";
@@ -127,9 +127,17 @@ function periodLabel(payload: SharePayload): string {
   return yearLabel(payload.generatedAt);
 }
 
+/**
+ * A token name on the card: a raw ticker (shares stored before R4-07) or the report-wide label ("MUMU 5Laf"), shown
+ * uppercase with the mint suffix in its own case, within TOKEN_MAX_CHARS and with the suffix kept whole.
+ */
+function cardName(name: string): string {
+  return fitLabel(displayLabel(name), TOKEN_MAX_CHARS);
+}
+
 function tokenSymbols(symbols: readonly string[]): string[] {
   return symbols
-    .map((s) => truncateDisplay(displayTicker(s.trim()), TOKEN_MAX_CHARS))
+    .map((s) => cardName(s))
     .filter((s) => s.length > 0)
     .filter((s, i, all) => all.indexOf(s) === i)
     .slice(0, MAX_TOKENS);
@@ -269,7 +277,7 @@ function onDate(iso: string | undefined): string {
 }
 
 function symbolOr(symbol: string, fallback: string): string {
-  const clean = truncateDisplay(displayTicker(symbol.trim()), TOKEN_MAX_CHARS);
+  const clean = cardName(symbol);
   return clean === "" ? fallback : clean;
 }
 
@@ -440,7 +448,7 @@ function posterRows(payload: SharePayload, lead: Lead, swaps: number | undefined
       rows.push(named);
     }
   } else if (payload.topToken !== null) {
-    const name = truncateDisplay(displayTicker(payload.topToken.symbol.trim()), TOKEN_MAX_CHARS);
+    const name = cardName(payload.topToken.symbol);
     const label = payload.topToken.label;
     rows.push(label === undefined ? `Top token ${name}` : `${label}: ${name}`);
   }

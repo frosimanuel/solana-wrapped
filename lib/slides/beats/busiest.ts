@@ -1,7 +1,7 @@
 /** BUSIEST: the busiest day in full (docs/design/story-arc.md section 5 pool). Pure; null means skip. */
 import { formatCount, formatMoney } from "@/lib/content/format";
-import type { ReportExtras } from "@/lib/report/extras-schema";
-import { BUSIEST_MIN_SWAPS, friendlyUtcHour, labelIn, windowNote } from "./shared";
+import type { ReportExtras, TokenRef } from "@/lib/report/extras-schema";
+import { BUSIEST_MIN_SWAPS, HERO_MAX_CHARS, friendlyUtcHour, labelIn, windowNote } from "./shared";
 
 export interface BusiestBeat {
   readonly setup: string;
@@ -22,7 +22,8 @@ export interface BusiestBeat {
   readonly window: string | null;
 }
 
-export function buildBusiest(extras: ReportExtras | undefined): BusiestBeat | null {
+/** `more`: report tokens kept outside the extras (the dead ones), so labels are judged over the whole report (R4-07). */
+export function buildBusiest(extras: ReportExtras | undefined, more: readonly TokenRef[] = []): BusiestBeat | null {
   const day = extras?.busiest;
   if (extras === undefined || day === undefined) return null;
   if (day.swaps < BUSIEST_MIN_SWAPS) return null;
@@ -38,7 +39,7 @@ export function buildBusiest(extras: ReportExtras | undefined): BusiestBeat | nu
     volumeUsd,
     hourLabel,
     // The day's own leader only: `topToken` in older reports is the year's top by dollars (lib/report/consistency.ts).
-    topToken: day.dayTopToken === undefined ? null : labelIn(extras, day.dayTopToken),
+    topToken: day.dayTopToken === undefined ? null : labelIn(extras, day.dayTopToken, HERO_MAX_CHARS, more),
     window: windowNote(extras),
   };
 }

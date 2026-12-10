@@ -1,6 +1,6 @@
 /** DAY1: the date of the first trade of the year (docs/design/story-arc.md 3.4). Pure; null means skip. */
-import type { ReportExtras } from "@/lib/report/extras-schema";
-import { BEAT_YEAR, daysBetween, labelIn, plural, shortDay, windowNote } from "./shared";
+import type { ReportExtras, TokenRef } from "@/lib/report/extras-schema";
+import { BEAT_YEAR, HERO_MAX_CHARS, daysBetween, labelIn, plural, shortDay, windowNote } from "./shared";
 
 export interface Day1Beat {
   readonly setup: string;
@@ -13,7 +13,8 @@ export interface Day1Beat {
   readonly window: string | null;
 }
 
-export function buildDay1(extras: ReportExtras | undefined): Day1Beat | null {
+/** `more`: report tokens kept outside the extras (the dead ones), so labels are judged over the whole report (R4-07). */
+export function buildDay1(extras: ReportExtras | undefined, more: readonly TokenRef[] = []): Day1Beat | null {
   const first = extras?.firstSwap;
   if (extras === undefined || first === undefined) return null;
   if (Number(first.date.slice(0, 4)) !== BEAT_YEAR) return null;
@@ -21,7 +22,7 @@ export function buildDay1(extras: ReportExtras | undefined): Day1Beat | null {
   // A first swap earlier than the data window is inconsistent: say nothing rather than guess.
   if (windowStart !== undefined && first.date < windowStart) return null;
 
-  const token = labelIn(extras, first.token);
+  const token = labelIn(extras, first.token, HERO_MAX_CHARS, more);
   // A report cut at the transaction cap covers a stretch, not the year (review 5).
   const span = extras.coverage.truncatedAt === undefined ? "year" : "stretch";
   // The kicker already says "your first trade of the year" (R4-06): the sentence only adds the token.

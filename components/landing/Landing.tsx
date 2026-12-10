@@ -74,12 +74,13 @@ export function Landing(): React.JSX.Element {
             <p className="type-sentence max-w-[28ch] text-balance">
               The sale you made too early, the tokens that died, and what it all came to.
             </p>
-            {/* One persona still above the fold (410x656 source). Width and height are fixed, so nothing shifts. */}
+            {/* One persona still above the fold (240x360 source, transparent ground: scripts/art/make-landing-poster.sh,
+                R4-11). Width and height are fixed, so nothing shifts. */}
             <Image
-              src="/card-art/persona/got-away.webp"
+              src="/card-art/persona/landing-poster.webp"
               alt=""
-              width={410}
-              height={656}
+              width={240}
+              height={360}
               sizes="80px"
               priority
               data-slot="landing-poster"

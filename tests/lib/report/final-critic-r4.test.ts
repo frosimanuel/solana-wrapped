@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildSharePayload } from "@/lib/card/share-payload";
+import { displayLabel, fitLabel } from "@/lib/content/token-label";
 import { buyDateOf, reconcileReport } from "@/lib/report/consistency";
 import { winLoss } from "@/lib/report/stages/summarize";
 import { BAKED_DEMO_WALLETS } from "@/lib/report/constants";
@@ -85,9 +86,9 @@ describe("R4-05: the card names the stones in the graveyard's order", () => {
       const stones = grave?.key === "graveyard" ? (grave.data?.tombstones ?? []) : [];
       if (stones.length === 0) continue;
       const payload = buildSharePayload(report, 0);
-      const raw = new Map((report.sections.find((x) => x.kind === "graveyard")?.tokens ?? []).map((t) => [t.mint, t.symbol]));
-      const expected = stones.slice(0, 3).map((t) => (raw.get(t.token.mint ?? "") ?? "").trim());
-      expect(payload.graveyard.symbols.map((x) => x.toUpperCase())).toEqual(expected.map((x) => x.toUpperCase()));
+      // R4-07: the payload stores each stone's report-wide label (unmasked, D-061); shown, it reads as the stone does.
+      const expected = stones.slice(0, 3).map((t) => t.token.symbol);
+      expect(payload.graveyard.symbols.map((x) => fitLabel(displayLabel(x), 12))).toEqual(expected);
     }
   });
 });

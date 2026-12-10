@@ -127,44 +127,48 @@ export function WhatIfSlide({ view }: { readonly view: View }): React.JSX.Elemen
   const keepsSourceLine = hasItems || (view.source ?? "").includes(SOL_PROVENANCE_LINE);
   const sentence = d.hero;
   const ringsStatic = !revealed || settled;
+  // R4-14: on desktop the frame is taller than the content, so the block sits in the middle (as quiz and DOA do)
+  // instead of leaving the lower half empty. Phones keep the top-aligned layout.
   return (
-    <div data-testid="what-if" className="relative -mx-6 flex flex-col gap-4 overflow-x-clip px-6">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-4 -right-24"
-        style={{
-          opacity: beatOn ? 1 : 0,
-          transform: beatOn ? "scale(1)" : "scale(0.85)",
-          transition: settled ? "none" : "opacity 400ms ease-out, transform 400ms ease-out",
-        }}
-      >
-        <RingStack size={RING_SIZE} count={4} seed={5} settled={ringsStatic} />
+    <div data-slot="what-if-frame" className="flex flex-col lg:min-h-full lg:flex-1 lg:justify-center-safe">
+      <div data-testid="what-if" className="relative -mx-6 flex flex-col gap-4 overflow-x-clip px-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-4 -right-24"
+          style={{
+            opacity: beatOn ? 1 : 0,
+            transform: beatOn ? "scale(1)" : "scale(0.85)",
+            transition: settled ? "none" : "opacity 400ms ease-out, transform 400ms ease-out",
+          }}
+        >
+          <RingStack size={RING_SIZE} count={4} seed={5} settled={ringsStatic} />
+        </div>
+        <Rise shown={active || settled} settled={settled} className="type-sentence relative">
+          {view.setup}
+        </Rise>
+        {hero ? (
+          <Halves>
+            <WrappedHero hero={hero} />
+          </Halves>
+        ) : null}
+        {/* R4-03: with only the SOL comparison the hero already says the gap, so the sentence restating it is dropped. */}
+        {solOnly ? null : (
+          <Rise shown={revealed} settled={settled} delayMs={SENTENCE_DELAY_MS} className="type-sentence relative font-semibold">
+            {sentence}
+          </Rise>
+        )}
+        {first ? (
+          <Rise shown={revealed} settled={settled} delayMs={SENTENCE_DELAY_MS} className="type-tag relative">
+            {saleLine(first)}
+          </Rise>
+        ) : null}
+        {d.sol && !hasItems ? <SolRows sol={d.sol} shown={revealed} settled={settled} withDifference={!solOnly} /> : null}
+        {keepsSourceLine ? (
+          <Rise shown={revealed} settled={settled} delayMs={ROW_FIRST_DELAY_MS + 3 * ROW_STEP_MS} className="type-footer relative">
+            {view.source}
+          </Rise>
+        ) : null}
       </div>
-      <Rise shown={active || settled} settled={settled} className="type-sentence relative">
-        {view.setup}
-      </Rise>
-      {hero ? (
-        <Halves>
-          <WrappedHero hero={hero} />
-        </Halves>
-      ) : null}
-      {/* R4-03: with only the SOL comparison the hero already says the gap, so the sentence restating it is dropped. */}
-      {solOnly ? null : (
-        <Rise shown={revealed} settled={settled} delayMs={SENTENCE_DELAY_MS} className="type-sentence relative font-semibold">
-          {sentence}
-        </Rise>
-      )}
-      {first ? (
-        <Rise shown={revealed} settled={settled} delayMs={SENTENCE_DELAY_MS} className="type-tag relative">
-          {saleLine(first)}
-        </Rise>
-      ) : null}
-      {d.sol && !hasItems ? <SolRows sol={d.sol} shown={revealed} settled={settled} withDifference={!solOnly} /> : null}
-      {keepsSourceLine ? (
-        <Rise shown={revealed} settled={settled} delayMs={ROW_FIRST_DELAY_MS + 3 * ROW_STEP_MS} className="type-footer relative">
-          {view.source}
-        </Rise>
-      ) : null}
     </div>
   );
 }

@@ -67,9 +67,9 @@ describe("2. death dates never contradict a trade, and the life span says what i
 
   it("28K7: the card and What if word the T*RD sale the same way (it fell), never 'before it stopped trading'", () => {
     const vm = toSlideViewModel(fixture(K28));
-    expect(slide(vm.slides, "what-if")?.data?.hero).toBe("You sold T*RD before it fell 78%.");
+    expect(slide(vm.slides, "what-if")?.data?.hero).toBe("You sold T*RD EB8y before it fell 78%.");
     const card = cardModelForReport(fixture(K28));
-    expect(card.label).toBe("saved by selling T*RD on October 6, before it fell");
+    expect(card.label).toBe("saved by selling T*RD EB8y on October 6, before it fell");
   });
 
   it("no screen says 'lived' or 'gone the same day you bought in' about a dead token", () => {

@@ -1,7 +1,7 @@
 /** TOP5: the five most-traded tokens, counted down. Pure; null means skip. */
 import { formatCount } from "@/lib/content/format";
-import type { ReportExtras } from "@/lib/report/extras-schema";
-import { labelIn, nameList, windowNote } from "./shared";
+import type { ReportExtras, TokenRef } from "@/lib/report/extras-schema";
+import { HERO_MAX_CHARS, labelIn, nameList, windowNote } from "./shared";
 
 export interface Top5Row {
   readonly rank: number;
@@ -29,11 +29,17 @@ export interface Top5Beat {
   readonly window: string | null;
 }
 
+/**
+ * R4-12: a row name may run this long. The row wraps a long name instead of cutting it (components/slides/Top5Slide.tsx),
+ * so "COMMUNITYCOIN" reads whole; 20 keeps it to two lines at 375 wide. The No. 1 hero keeps HERO_MAX_CHARS.
+ */
+export const TOP5_ROW_MAX_CHARS = 20;
+
 /** Number one above this share of every trade makes the top five one line (R2-08: 4DaB, GRAND 775 of 791). */
 export const TOP5_ONE_TOKEN_SHARE = 0.8;
 
 /** `tradeCount`: the receipt's trade count, the denominator of the one-token line. Without it the list is never folded. */
-export function buildTop5(extras: ReportExtras | undefined, tradeCount?: number): Top5Beat | null {
+export function buildTop5(extras: ReportExtras | undefined, tradeCount?: number, more: readonly TokenRef[] = []): Top5Beat | null {
   const list = extras?.topTokens;
   if (extras === undefined || list === undefined || list.length < 3) return null;
 
@@ -41,11 +47,13 @@ export function buildTop5(extras: ReportExtras | undefined, tradeCount?: number)
   // Ties on the count go to the token that moved more dollars, then to the report's own order (Array.sort is stable).
   const ranked = [...list].sort((a, b) => b.swaps - a.swaps || (b.volumeUsd ?? -1) - (a.volumeUsd ?? -1));
   const rows: Top5Row[] = ranked.slice(0, count).map((t, i) => {
-    const row = { rank: i + 1, label: labelIn(extras, t.token), swaps: t.swaps };
+    const row = { rank: i + 1, label: labelIn(extras, t.token, TOP5_ROW_MAX_CHARS, more), swaps: t.swaps };
     return t.volumeUsd === undefined ? row : { ...row, volumeUsd: t.volumeUsd };
   });
   const first = rows[0];
-  if (first === undefined) return null;
+  const firstToken = ranked[0]?.token;
+  if (first === undefined || firstToken === undefined) return null;
+  const hero = labelIn(extras, firstToken, HERO_MAX_CHARS, more);
 
   let sentence = `Number one: ${first.label}, ${formatCount(first.swaps)} trades.`;
   const tied = rows.slice(1).filter((r) => r.swaps === first.swaps).map((r) => r.label);
@@ -56,7 +64,7 @@ export function buildTop5(extras: ReportExtras | undefined, tradeCount?: number)
     const oneTokenLine = `${formatCount(first.swaps)} of your ${formatCount(tradeCount)} trades were ${first.label}.`;
     return {
       setup: "One token, almost every trade.",
-      hero: first.label,
+      hero,
       sentence: oneTokenLine,
       rows: [first],
       countdown: [first],
@@ -70,7 +78,7 @@ export function buildTop5(extras: ReportExtras | undefined, tradeCount?: number)
   const pricedNote = priced === undefined ? null : `Trade counts cover every token; dollar volume is of the tokens we priced (the top ${priced}).`;
   return {
     setup: "The tokens you traded most often.",
-    hero: first.label,
+    hero,
     sentence,
     rows,
     countdown: [...rows].reverse(),

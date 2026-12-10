@@ -91,7 +91,8 @@ describe("share page", () => {
     expect(screen.getByAltText(buildCardModel(PAYLOAD).alt).getAttribute("src")).toBe("/s/abc/opengraph-image");
     // R2-06: at phone width the page shows the portrait poster, from the route that exists (poster-image, not /poster).
     expect(document.querySelector("picture source")?.getAttribute("srcset")).toBe("/s/abc/poster-image");
-    expect(screen.getByRole("link", { name: /make yours/i }).getAttribute("href")).toBe("/");
+    // R4-13: a phone-only copy sits in the top row too; both go home.
+    for (const a of screen.getAllByRole("link", { name: /make yours/i })) expect(a.getAttribute("href")).toBe("/");
     expect(screen.getByRole("link", { name: /see a demo/i }).getAttribute("href")).toBe(EXAMPLE_WALLET_HREF);
     expect(screen.getByText("Paste any Solana address to see your own. No wallet connection needed.")).toBeTruthy();
     expect(screen.queryByRole("link", { name: /open the full report/i })).toBeNull();

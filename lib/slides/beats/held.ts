@@ -1,7 +1,7 @@
 /** HELD: what is still in the wallet now. Pure; null means skip. $0 rows are never shown as value. */
 import { formatMoney } from "@/lib/content/format";
-import type { ReportExtras } from "@/lib/report/extras-schema";
-import { labelTokens, plural, windowNote } from "./shared";
+import type { ReportExtras, TokenRef } from "@/lib/report/extras-schema";
+import { HERO_MAX_CHARS, labelIn, plural, windowNote } from "./shared";
 
 export interface HeldRow {
   readonly label: string;
@@ -18,14 +18,14 @@ export interface HeldBeat {
   readonly window: string | null;
 }
 
-export function buildHeld(extras: ReportExtras | undefined): HeldBeat | null {
+/** `more`: report tokens kept outside the extras (the dead ones), so labels are judged over the whole report (R4-07). */
+export function buildHeld(extras: ReportExtras | undefined, more: readonly TokenRef[] = []): HeldBeat | null {
   const holdings = extras?.holdings;
   if (extras === undefined || holdings === undefined) return null;
   const priced = holdings.top.filter((r) => r.valueUsd > 0).sort((a, b) => b.valueUsd - a.valueUsd);
   if (priced.length === 0) return null;
 
-  const labels = labelTokens(priced.map((r) => r.token));
-  const rows = priced.map((r, i) => ({ label: labels[i] ?? r.token.symbol, valueUsd: r.valueUsd }));
+  const rows = priced.map((r) => ({ label: labelIn(extras, r.token, HERO_MAX_CHARS, more), valueUsd: r.valueUsd }));
 
   let sentence: string;
   let total = holdings.totalValueUsd;

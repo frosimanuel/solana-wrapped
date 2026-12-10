@@ -77,7 +77,10 @@ export function Top5Slide({ view }: { readonly view: View }): React.JSX.Element 
             style={landStyle(settled || steps > rest.length - 1 - i, settled, 0)}
           >
             <span className="type-row-num w-8 shrink-0">{row.rank}</span>
-            <span className="min-w-0 flex-1 truncate">{row.token.symbol}</span>
+            {/* R4-12: a long name wraps instead of being cut ("COMMUNI…"); the label is capped at TOP5_ROW_MAX_CHARS upstream. */}
+            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+              <TokenLabel text={row.token.symbol} />
+            </span>
             <span className="type-tag shrink-0 text-right">{figures(row)}</span>
           </li>
         ))}

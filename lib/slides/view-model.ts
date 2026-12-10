@@ -1,4 +1,4 @@
-import { displayTicker } from "@/lib/content/ticker-guard";
+import { makeLabeler, type TokenLabeler } from "@/lib/content/token-label";
 import { formatCount, formatDate, formatDateShort, formatDuration, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 import { bestMoment, selectDeck } from "@/lib/content/select";
 import { TEMPLATES } from "@/lib/content/templates.generated";
@@ -19,7 +19,7 @@ import { buildHeld } from "@/lib/slides/beats/held";
 import { buildLongHold } from "@/lib/slides/beats/longhold";
 import { buildQuiz, type QuizKind } from "@/lib/slides/beats/quiz";
 import { buildRhythm } from "@/lib/slides/beats/rhythm";
-import { hasSolStakes, labelIn, longDay, shortDay } from "@/lib/slides/beats/shared";
+import { hasSolStakes, labelPool, longDay, shortDay } from "@/lib/slides/beats/shared";
 import { buildSolMoments } from "@/lib/slides/beats/solmoments";
 import { buildSolYear } from "@/lib/slides/beats/solyear";
 import { buildSurvivors } from "@/lib/slides/beats/survivors";
@@ -619,8 +619,21 @@ function periodLabel(generatedAt: string): string {
   return isYearOver ? `${PERIOD_YEAR}` : `${PERIOD_YEAR} so far`;
 }
 
-function token(ref: TokenRef): TokenView {
-  return { symbol: truncateDisplay(displayTicker(ref.symbol), TOKEN_CHIP_MAX), mint: ref.mint, logoUrl: ref.logoUrl };
+/** A token as a chip shows it: the report-wide label (R4-07/08, lib/content/token-label.ts) within the chip length. */
+function token(ref: TokenRef, label: TokenLabeler): TokenView {
+  return { symbol: label(ref, TOKEN_CHIP_MAX), mint: ref.mint, logoUrl: ref.logoUrl };
+}
+
+/**
+ * R4-07: every token the report names (the extras and the graveyard section's dead tokens), the pool the labelling
+ * rule judges "two mints, one ticker" over. The share payload uses the same pool, so the card says what the slides say.
+ */
+export function reportLabelPool(report: Report): TokenRef[] {
+  return labelPool(report.extras, deadRefsOf(report));
+}
+
+function deadRefsOf(report: Report): TokenRef[] {
+  return (sectionOf(report, "graveyard")?.tokens ?? []).map((t) => ({ symbol: t.symbol, mint: t.mint }));
 }
 
 /** The Top five tag line. One token's screen (R2-08) is no "top five"; a cut window names its end. */
@@ -894,9 +907,9 @@ function soldUsdOf(c: BestCf): number | null {
   return Number.isFinite(usd) && usd > 0 ? usd : null;
 }
 
-function whatIfItem(c: BestCf, kind: "missed" | "dodged", all: readonly BestCf[], display: SolDisplay): WhatIfItem {
+function whatIfItem(c: BestCf, kind: "missed" | "dodged", all: readonly BestCf[], display: SolDisplay, label: TokenLabeler): WhatIfItem {
   const money = (value: number): string => formatSolMoney(value, display);
-  const base = { kind, token: token(c.token), priced: c.priced, soldOn: date(c.soldAt), isPartOfSplit: kind === "missed" && isSplitSale(c, all) };
+  const base = { kind, token: token(c.token, label), priced: c.priced, soldOn: date(c.soldAt), isPartOfSplit: kind === "missed" && isSplitSale(c, all) };
   if (kind === "missed") {
     const soldUsd = soldUsdOf(c);
     return {
@@ -1001,6 +1014,7 @@ function tradeHalf(
   kind: "win" | "loss",
   half: NonNullable<SlideExtras["win"]> | NonNullable<SlideExtras["loss"]>,
   deadMints: ReadonlySet<string>,
+  label: TokenLabeler,
 ): TradeHalf {
   const amountUsd = "profitUsd" in half ? half.profitUsd : half.lossUsd;
   const multiple = "multiple" in half ? formatMultiple(half.multiple) : null;
@@ -1037,15 +1051,16 @@ function tradeHalf(
   } else {
     hero = makeHero(`-${formatMoney(amountUsd)}`, amountUsd, { kind: "loss" }, HERO_TAGS.loss);
   }
-  return { token: token(half.token), amount: formatMoney(amountUsd), detail, when: short, multiple, realized: half.realized, dead: isDead, amountLabel, hero };
+  return { token: token(half.token, label), amount: formatMoney(amountUsd), detail, when: short, multiple, realized: half.realized, dead: isDead, amountLabel, hero };
 }
 
 function crossRefLine(
   kind: "win" | "loss",
   half: NonNullable<SlideExtras["win"]> | NonNullable<SlideExtras["loss"]>,
   deathDate: string,
+  label: TokenLabeler,
 ): string {
-  const sym = truncateDisplay(displayTicker(half.token.symbol), TOKEN_CHIP_MAX);
+  const sym = label(half.token, TOKEN_CHIP_MAX);
   const isSameDay = half.soldAt !== undefined && dayOf(half.soldAt) === dayOf(deathDate);
   const stopped = isSameDay ? "It stopped trading that same day." : `It stopped trading on ${date(deathDate)}.`;
   if (kind === "win" && "multiple" in half) {
@@ -1069,7 +1084,8 @@ interface Derived {
   readonly slideFields: Partial<Record<FieldScope, PunchlineFields>>;
 }
 
-function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct | null, sampleSize: number): Derived {
+/** `label`: the report-wide token label (R4-07); token fields carry it uncapped and the punchline formatter caps it. */
+function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct | null, sampleSize: number, label: TokenLabeler): Derived {
   const m: Record<string, number | boolean> = {};
   const totals = sectionOf(report, "totals");
   const graveyard = sectionOf(report, "graveyard");
@@ -1146,7 +1162,7 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct 
     fields.tokens = extras.totals.tokenCount;
     fields.volume = extras.totals.volumeUsd;
     fields.activeDays = extras.totals.activeDays;
-    if (extras.totals.topToken) fields.topToken = extras.totals.topToken.symbol;
+    if (extras.totals.topToken) fields.topToken = label(extras.totals.topToken);
   }
 
   const slideFields: Partial<Record<FieldScope, PunchlineFields>> = {};
@@ -1154,23 +1170,23 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct 
     const busiest = {
       busiestDate: extras.busiest.date,
       busiestSwaps: extras.busiest.swaps,
-      ...(extras.busiest.dayTopToken ? { topToken: extras.busiest.dayTopToken.symbol } : {}),
+      ...(extras.busiest.dayTopToken ? { topToken: label(extras.busiest.dayTopToken) } : {}),
     };
     slideFields["busiest-day"] = busiest;
     slideFields.totals = busiest;
   }
   if (extras?.win) {
     slideFields["biggest-win"] = {
-      token: extras.win.token.symbol,
+      token: label(extras.win.token),
       profit: extras.win.profitUsd,
       multiple: extras.win.multiple,
       holdDays: extras.win.holdDays,
     };
   }
-  if (extras?.loss) slideFields["biggest-loss"] = { token: extras.loss.token.symbol, loss: extras.loss.lossUsd };
+  if (extras?.loss) slideFields["biggest-loss"] = { token: label(extras.loss.token), loss: extras.loss.lossUsd };
   if (bestCf && picked.kind === "missed") {
     slideFields["what-if"] = {
-      token: bestCf.token.symbol,
+      token: label(bestCf.token),
       saleDate: bestCf.soldAt,
       ...(bestCf.daysBetween !== undefined ? { daysEarly: bestCf.daysBetween, days: bestCf.daysBetween } : {}),
       ...(bestCf.multiple !== undefined ? { multiple: bestCf.multiple } : {}),
@@ -1179,7 +1195,7 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct 
   }
   if (bestCf && picked.kind === "dodged") {
     slideFields["what-if"] = {
-      token: bestCf.token.symbol,
+      token: label(bestCf.token),
       saleDate: bestCf.soldAt,
       ...(bestCf.dropPct !== undefined ? { dropPct: bestCf.dropPct } : {}),
       ...(bestCf.savedUsd !== undefined ? { avoided: formatSolMoney(bestCf.savedUsd, moneyDisplayFor(extras)) } : {}),
@@ -1189,7 +1205,7 @@ function derive(report: Report, extras: SlideExtras | undefined, topPct: TopPct 
     const first = graveyard.tokens[0];
     const lives = extras?.graveyardDetails.map((d) => d.livedDays) ?? [];
     slideFields.graveyard = {
-      token: first.symbol,
+      token: label(first),
       deathDate: first.deathDate,
       deadCount: graveyard.tokens.length,
       ...(lives.length > 0 ? { shortLife: Math.min(...lives), longLife: Math.max(...lives) } : {}),
@@ -1241,6 +1257,9 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   const short = shortAddress(report.address);
   const totals = sectionOf(report, "totals");
   const graveyard = sectionOf(report, "graveyard");
+  // R4-07/08: one labelling rule over the whole report, so one mint reads the same on every screen and on the card.
+  const deadRefs = deadRefsOf(report);
+  const label = makeLabeler(reportLabelPool(report));
   const cfSection = sectionOf(report, "counterfactual");
   const pctRaw = sectionOf(report, "percentile");
   const coverage = extras?.coverage;
@@ -1291,7 +1310,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     if (best) topPctInfo = { value: best.topPct, label: best.label, tokensTopPct: tokenBar?.topPct ?? null };
   }
 
-  const derived = derive(report, extras, topPctInfo, pctSection?.sampleSize ?? 0);
+  const derived = derive(report, extras, topPctInfo, pctSection?.sampleSize ?? 0, label);
   const ctx: PunchlineContext = {
     address: report.address,
     period,
@@ -1303,7 +1322,8 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   const moment = bestMoment(ctx);
 
   // Rule 13: the What if hero leads with the first listed sale; the punchline fields come from the same best sale.
-  const heroSaleToken = pickCounterfactuals(extras).list[0]?.token.symbol;
+  const heroSaleRef = pickCounterfactuals(extras).list[0]?.token;
+  const heroSaleToken = heroSaleRef === undefined ? undefined : label(heroSaleRef);
   const saleFieldsToken = String(derived.slideFields["what-if"]?.token ?? "");
 
   function common<K extends SlideKey>(key: K, entries: readonly DrawerEntry[], hasData: boolean, sourceText?: string, windowOverride?: string): Common<K> {
@@ -1405,7 +1425,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
             activeDays: formatCount(extras.totals.activeDays),
             tokens: extras.totals.tokenCount > 0 ? formatCount(extras.totals.tokenCount) : null,
             volume: extras.totals.volumeUsd >= 0.005 ? formatMoney(extras.totals.volumeUsd) : null,
-            topToken: extras.totals.topToken ? token(extras.totals.topToken) : null,
+            topToken: extras.totals.topToken ? token(extras.totals.topToken, label) : null,
             topTokenLabel: topTokenLabelFor(extras.totals.tokenCount),
             busiestLine:
               busiest && busiest.swaps >= BUSIEST_MIN_SWAPS && !busiestInPunchline ? `Busiest day: ${date(busiest.date)}, ${plural(busiest.swaps, "trade", "trades")}` : null,
@@ -1419,8 +1439,8 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   // 3. Best and toughest trade
   const w = extras?.win;
   const l = extras?.loss;
-  const winHalf = w ? tradeHalf("win", w, deadMints) : null;
-  const lossHalf = l ? tradeHalf("loss", l, deadMints) : null;
+  const winHalf = w ? tradeHalf("win", w, deadMints, label) : null;
+  const lossHalf = l ? tradeHalf("loss", l, deadMints, label) : null;
   const tradeSourceEntries = [...entriesFrom(w?.provenance), ...entriesFrom(l?.provenance)];
   // Profit and loss are priced from CoinGecko, so the drawer lists it next to Helius: token OHLCV (daily close on the trade day,
   // lib/report/stages/pipeline.ts buildOnchainSeries) and SOL/USD daily (buildSolSeries; SOL is the cash leg of most swaps).
@@ -1445,8 +1465,6 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   };
 
   // 4. Graveyard
-  const symbolCounts = new Map<string, number>();
-  for (const t of deadTokens) symbolCounts.set(t.symbol, (symbolCounts.get(t.symbol) ?? 0) + 1);
   const deadDetails = deadTokens.map((t) => extras?.graveyardDetails.find((d) => d.mint === t.mint));
   const sameDayCount = deadDetails.filter((d) => d !== undefined && Math.round(d.livedDays) === 0).length;
   let sameDayLine: string | null = null;
@@ -1456,8 +1474,8 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   const crossRefs: string[] = [];
   const winDeath = w?.token.mint ? deadTokens.find((t) => t.mint === w.token.mint) : undefined;
   const lossDeath = l?.token.mint ? deadTokens.find((t) => t.mint === l.token.mint) : undefined;
-  if (w && winDeath) crossRefs.push(crossRefLine("win", w, winDeath.deathDate));
-  if (l && lossDeath) crossRefs.push(crossRefLine("loss", l, lossDeath.deathDate));
+  if (w && winDeath) crossRefs.push(crossRefLine("win", w, winDeath.deathDate, label));
+  if (l && lossDeath) crossRefs.push(crossRefLine("loss", l, lossDeath.deathDate, label));
   const isGraveyardBrag = graveyard !== undefined && deadTokens.length === 0 && tokenCount !== null && tokenCount >= 3;
   let graveyardHero = "";
   let graveyardNote = "";
@@ -1510,13 +1528,13 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
             .slice(0, MAX_TOMBSTONES)
             .sort((a, b) => a.t.deathDate.localeCompare(b.t.deathDate))
             .map(({ t, details }) => {
-              const isDuplicate = (symbolCounts.get(t.symbol) ?? 0) > 1;
-              // Pump.fun mints all end in "pump", so the first four characters tell two same-name tokens apart.
-              const label = isDuplicate ? `${truncateDisplay(displayTicker(t.symbol), TOKEN_CHIP_MAX - 5)} ${t.mint.slice(0, 4)}` : truncateDisplay(displayTicker(t.symbol), TOKEN_CHIP_MAX);
+              // Pump.fun mints all end in "pump", so the first four characters tell two same-name tokens apart (R4-07: judged
+              // over the whole report, not the graveyard alone).
+              const stoneLabel = label(t, TOKEN_CHIP_MAX);
               const livedDays = details === undefined ? null : Math.round(details.livedDays);
               const lived = livedDays === null ? null : livedSince(livedDays);
               return {
-                token: { symbol: label, mint: t.mint, logoUrl: details?.logoUrl },
+                token: { symbol: stoneLabel, mint: t.mint, logoUrl: details?.logoUrl },
                 firstTraded: details ? date(details.firstTradedAt) : null,
                 lastActive: date(t.deathDate),
                 lived,
@@ -1533,7 +1551,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   const picked = pickCounterfactuals(extras);
   const items: WhatIfItem[] = [];
   if (picked.kind !== null) {
-    for (const c of picked.list.slice(0, MAX_WHAT_IF_ITEMS)) items.push(whatIfItem(c, picked.kind, picked.list, moneyDisplayFor(extras)));
+    for (const c of picked.list.slice(0, MAX_WHAT_IF_ITEMS)) items.push(whatIfItem(c, picked.kind, picked.list, moneyDisplayFor(extras), label));
   }
   if (extras === undefined && cfSection) {
     items.push({
@@ -1650,7 +1668,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     hasRealizedWin: w?.realized === true,
   });
   const quizOrder: readonly QuizKind[] = quizKindFor(shapeForQuiz) === "q2" ? ["top-token", "trades", "busiest-month"] : ["trades", "busiest-month", "top-token"];
-  const quizBeat = hasWallet ? buildQuiz({ address: report.address, tradeCount, extras }, quizOrder) : null;
+  const quizBeat = hasWallet ? buildQuiz({ address: report.address, tradeCount, extras, more: deadRefs }, quizOrder) : null;
   if (quizBeat !== null) {
     wave.push({
       ...common("quiz", baseEntries, true),
@@ -1668,7 +1686,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     });
   }
 
-  const day1Beat = hasWallet ? buildDay1(extras) : null;
+  const day1Beat = hasWallet ? buildDay1(extras, deadRefs) : null;
   if (day1Beat !== null) {
     wave.push({
       ...common("day1", baseEntries, true),
@@ -1678,7 +1696,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     });
   }
 
-  const busiestBeat = hasWallet ? buildBusiest(extras) : null;
+  const busiestBeat = hasWallet ? buildBusiest(extras, deadRefs) : null;
   if (busiestBeat !== null) {
     wave.push({
       ...common("busiest", pricedEntries, true),
@@ -1721,7 +1739,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     });
   }
 
-  const top5Beat = hasWallet ? buildTop5(extras, tradeCount) : null;
+  const top5Beat = hasWallet ? buildTop5(extras, tradeCount, deadRefs) : null;
   if (top5Beat !== null) {
     wave.push({
       ...common("top5", pricedEntries, true),
@@ -1738,7 +1756,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
 
   // A year with no swaps still has a wallet and a SOL price: those two screens need no trade.
   const hasExtras = extras !== undefined;
-  const heldBeat = hasExtras ? buildHeld(extras) : null;
+  const heldBeat = hasExtras ? buildHeld(extras, deadRefs) : null;
   const holdings = extras?.holdings;
   if (heldBeat !== null && holdings !== undefined) {
     wave.push({
@@ -1826,7 +1844,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     });
   }
 
-  const longHoldBeat = hasWallet ? buildLongHold(extras) : null;
+  const longHoldBeat = hasWallet ? buildLongHold(extras, deadRefs) : null;
   const longest = extras?.holds?.longest;
   if (longHoldBeat !== null && longest !== undefined && extras !== undefined) {
     wave.push({
@@ -1834,7 +1852,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
       setup: longHoldBeat.setup,
       hero: fixedHero(longHoldBeat.hero, HERO_TAGS.longhold),
       data: {
-        token: tok(labelIn(extras, longest.token), longest.token.mint),
+        token: tok(label(longest.token, TOKEN_CHIP_MAX), longest.token.mint),
         days: longest.days,
         from: longest.from,
         to: longest.to,
@@ -1863,7 +1881,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
         setup: doaBeat.setup,
         hero: fixedHero(doaBeat.hero, HERO_TAGS.doa),
         data: {
-          token: tok(truncateDisplay(displayTicker(shortestToken.symbol), TOKEN_CHIP_MAX), shortestToken.mint),
+          token: tok(label(shortestToken, TOKEN_CHIP_MAX), shortestToken.mint),
           lived: `Dead ${deadAfterText(Math.round(shortest.days))}`,
           // The "N of the M tokens we checked" count is the graveyard's hero one screen earlier: said once (R1).
           sentence: doaBeat.sentence,
@@ -1879,7 +1897,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
       setup: survivorsBeat.setup,
       hero: fixedHero(survivorsBeat.hero, HERO_TAGS.survivors),
       data: {
-        tokens: (extras.topTokens ?? []).map((t) => tok(labelIn(extras, t.token), t.token.mint)),
+        tokens: (extras.topTokens ?? []).map((t) => tok(label(t.token, TOKEN_CHIP_MAX), t.token.mint)),
         count: gInput.checkedCount ?? 0,
         sentence: survivorsBeat.sentence,
       },
@@ -1988,7 +2006,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   // D-037: slide 1 and the card lead with the sale the what-if slide leads with, when it is a real miss.
   const heroCf = heroPick.kind === "missed" ? shownSales[0] : undefined;
   let missedHero: WhatIfItem | null = null;
-  if (heroCf !== undefined && (heroCf.multiple ?? 0) >= MISSED_HERO_MIN_MULTIPLE) missedHero = whatIfItem(heroCf, "missed", heroPick.list, moneyDisplayFor(extras));
+  if (heroCf !== undefined && (heroCf.multiple ?? 0) >= MISSED_HERO_MIN_MULTIPLE) missedHero = whatIfItem(heroCf, "missed", heroPick.list, moneyDisplayFor(extras), label);
   const isWinBigEnough = shownWin !== undefined && shownWin.multiple >= INTRO_WIN_MIN_MULTIPLE && shownWin.profitUsd >= INTRO_WIN_MIN_USD;
   const dodgedCf = heroPick.kind === "dodged" ? shownSales[0] : undefined;
   const isDodgedBigEnough = dodgedCf !== undefined && (dodgedCf.savedUsd ?? 0) >= INTRO_DODGED_MIN_USD;
@@ -2012,16 +2030,17 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     hookCopy = introHooks.missed;
     hookTag = HERO_TAGS.introLead;
   } else if (isWinBigEnough && shownWin !== undefined) {
-    hookToken = token(shownWin.token);
+    hookToken = token(shownWin.token, label);
     hookCopy = introHooks.win;
     hookTag = HERO_TAGS.introWin;
   } else if (isDodgedBigEnough && dodgedCf !== undefined) {
-    hookToken = token(dodgedCf.token);
+    hookToken = token(dodgedCf.token, label);
     hookCopy = introHooks.dodged;
     hookTag = HERO_TAGS.introDodged;
   }
   if (hasIntroData && hookToken !== null && hookCopy !== null) {
-    introHero = makeHero(hookToken.symbol.toUpperCase(), null, { kind: "fixed" }, hookTag);
+    // The label is already uppercase (D-067); a mint suffix keeps its own case (R4-07).
+    introHero = makeHero(hookToken.symbol, null, { kind: "fixed" }, hookTag);
     introHook = { before: hookCopy.before, after: hookCopy.after, cta: hookCopy.cta };
     introToken = hookToken;
     introTeaser = `${hookCopy.before}${hookCopy.after} ${hookCopy.cta}`;
@@ -2064,7 +2083,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   const chips: CardChip[] = [];
   if (totals) chips.push({ key: "trades", text: plural(tradeCount, "trade", "trades") });
   if (deadTokens.length > 0) chips.push({ key: "dead", text: `${plural(deadTokens.length, "dead token", "dead tokens")}` });
-  else if (extras?.totals.topToken) chips.push({ key: "topToken", text: `${topTokenLabelFor(extras.totals.tokenCount)}: ${truncateDisplay(displayTicker(extras.totals.topToken.symbol), TOKEN_CHIP_MAX)}` });
+  else if (extras?.totals.topToken) chips.push({ key: "topToken", text: `${topTokenLabelFor(extras.totals.tokenCount)}: ${label(extras.totals.topToken, TOKEN_CHIP_MAX)}` });
   if (topPctInfo && topPctInfo.value <= TOP_PHRASE_MAX) chips.push({ key: "rank", text: `Top ${topPctInfo.value}% of ${formatCount(pctSection?.sampleSize ?? 0)} sampled wallets` });
   // The persona's "why" names a fact the deck showed: a sale What if lists, the trade Best and toughest shows, the
   // graveyard's count, or the receipt's numbers. A rule whose fact no screen shows does not fire.
@@ -2075,12 +2094,13 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     tokenCount,
     deadCount: graveyard && isGraveyardShown ? deadTokens.length : null,
     checkedCount: tokenCount === null || !isGraveyardShown ? null : Math.min(tokenCount, GRAVEYARD_TOKEN_CAP),
-    win: shownWin ? { token: shownWin.token, realized: shownWin.realized, holdDays: shownWin.holdDays, multiple: shownWin.multiple } : null,
-    counterfactuals: shownSales,
+    // R4-07: the persona names tokens by the same report-wide labels the screens use.
+    win: shownWin ? { token: { symbol: label(shownWin.token) }, realized: shownWin.realized, holdDays: shownWin.holdDays, multiple: shownWin.multiple } : null,
+    counterfactuals: shownSales.map((c) => ({ ...c, token: { ...c.token, symbol: label(c.token) } })),
     heldMints: heldMintsOf(extras),
     // R2-07: the stones the graveyard showed, so the Gravedigger reason names them instead of repeating its count.
     deadNames: isGraveyardShown ? (graveyardSlide.data?.tombstones ?? []).map((t) => t.token.symbol) : [],
-    ...(tokenCount === 1 && topRef !== undefined ? { onlyToken: { symbol: topRef.symbol } } : {}),
+    ...(tokenCount === 1 && topRef !== undefined ? { onlyToken: { symbol: label(topRef) } } : {}),
   });
   const cardBase = common("card", pricedEntries, !isZeroActivity);
   const cardCommon = isNoSwapButActive ? { ...cardBase, emptyText: NO_SWAP_COPY.card.replaceAll("{period}", period) } : cardBase;

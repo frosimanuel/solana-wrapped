@@ -71,9 +71,15 @@ export default async function SharePage({ params }: PageProps): Promise<React.JS
       style={{ background: "var(--field)", color: "var(--ink)" }}
     >
       <div data-night-controls="" className="mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-10 px-6 py-8 lg:max-w-[960px] md:px-12" style={{ position: "relative", zIndex: 1 }}>
-        <Link href="/" className="type-tag w-fit hover:underline hover:underline-offset-4">
-          Solana Wrapped
-        </Link>
+        {/* R4-13: on phones the portrait poster fills the first screen, so the action also sits in the top row. */}
+        <div className="flex items-center justify-between gap-4">
+          <Link href="/" className="type-tag w-fit hover:underline hover:underline-offset-4">
+            Solana Wrapped
+          </Link>
+          <Button asChild size="sm" className="w-fit md:hidden" data-slot="share-top-cta">
+            <Link href="/">Make yours</Link>
+          </Button>
+        </div>
 
         <div className="flex flex-col gap-4">
           <h1 className="type-display-word">{model.archetype ?? titleFor(model)}</h1>

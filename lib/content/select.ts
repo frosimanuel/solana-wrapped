@@ -6,9 +6,8 @@ import {
   formatDuration,
   formatMoney,
   formatMultiple,
-  truncateDisplay,
 } from "@/lib/content/format";
-import { displayTicker } from "@/lib/content/ticker-guard";
+import { displayLabel, fitLabel } from "@/lib/content/token-label";
 import { rankText } from "@/lib/slides/copy";
 import { FALLBACKS, TEMPLATES } from "@/lib/content/templates.generated";
 import type {
@@ -101,7 +100,8 @@ function periodYear(period: string): number {
 function formatField(name: string, raw: number | string, period: string): string | null {
   const kind = FIELD_KINDS[name];
   if (kind === undefined) return null;
-  if (kind === "token") return truncateDisplay(displayTicker(String(raw)), TOKEN_DISPLAY_MAX);
+  // R4-07: a token field carries the report-wide label ("MUMU 5Laf"); its mint suffix keeps its case and survives the cap.
+  if (kind === "token") return fitLabel(displayLabel(String(raw)), TOKEN_DISPLAY_MAX);
   if (kind === "raw") return String(raw);
   // The view model passes the Difference row's own string (cents or whole dollars); a bare number is a plain amount.
   if (kind === "solGap" && typeof raw === "string") return raw;

@@ -6,6 +6,14 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
+**Dec 10, ninth lead (VPS): wave 5, the round-4 leftovers (D-083). Status: local only until the push and live checks
+below.** R4-11 landing poster is new Codex art keyed to a transparent ground (no black square); R4-07/08 one token label
+everywhere (mint suffix for shared tickers and for copycats of ORCA, JUP, BONK, WIF, USDC, SOL, PIPPIN); R4-12 top five
+wraps instead of "COMMUNI…"; R4-13 phone "Make yours" in the share page's top row; R4-14 desktop What-if centred. Gate
+(pwd sw-ninth-lead worktree, branch `frosimanuel/sw-ninth-lead`): typecheck 0; vitest 4,725 tests, 5 failed (only
+`frames.test.ts`: ImageMagick is not installed on the VPS either); lint 0 errors (4 warnings); build 0. Before/after:
+`docs/media/review-loop/{landing-r4-poster-*,whatif-r4-desktop-after-5FZf-1280}.png`.
+
 **Dec 10, eighth lead (AWS): critic round 4 (final) and wave 4 live at 9688ea1 (D-082). Loop stopped.** Critic (Opus,
 new wallets Ciee2D3n…, 2ixx1swq…, EQmbv2nE…, 375x667 and 1280x800): 1 blocker, 3 majors, 6 minors, 4 polish. Fixed:
 toughest trade showed "Bought May 16, sold April 17" (R4-01: buy date = latest buy on or before the sale, guarded in

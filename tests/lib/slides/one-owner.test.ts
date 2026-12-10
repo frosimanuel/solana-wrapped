@@ -1,3 +1,4 @@
+import { splitLabel } from "@/lib/content/token-label";
 import { INTRO_TEASERS } from "@/lib/slides/copy";
 import { describe, expect, it } from "vitest";
 import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json";
@@ -52,7 +53,8 @@ describe("D-058: the Intro hero and hook carry no number another screen owns", (
       const vm = toSlideViewModel(report);
       const intro = find(vm.slides, "intro");
       if (intro === undefined || intro.key !== "intro") throw new Error("no intro");
-      const shown = [intro.hero?.text ?? "", intro.hero?.tag ?? "", intro.data?.teaser ?? "", intro.data?.hook?.before ?? "", intro.data?.hook?.after ?? ""].join(" ");
+      // A mint suffix ("T*RD EB8y", R4-07) is part of a name, not a number another screen owns.
+      const shown = [splitLabel(intro.hero?.text ?? "").ticker, intro.hero?.tag ?? "", intro.data?.teaser ?? "", intro.data?.hook?.before ?? "", intro.data?.hook?.after ?? ""].join(" ");
       const owned = ownedNumbers(vm.slides);
       const clash = digitRuns(shown).filter((run) => run !== "2026" && owned.has(run));
       expect(clash).toEqual([]);
@@ -67,7 +69,9 @@ describe("D-058: the Intro hero and hook carry no number another screen owns", (
         expect(intro.hero.tag).toBe("on Solana");
         expect(intro.hero.tag).not.toContain(intro.data?.shortAddress ?? "@@");
       } else {
-        expect(intro.hero.text).toBe(intro.hero.text.toUpperCase());
+        // The ticker is uppercase; a mint suffix keeps its own case (R4-07: "EB8y" is not "EB8Y").
+        const { ticker } = splitLabel(intro.hero.text);
+        expect(ticker).toBe(ticker.toUpperCase());
       }
     });
     it(`${name}: the persona why-line does not restate a multiple`, () => {

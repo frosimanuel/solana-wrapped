@@ -1,7 +1,9 @@
 import type { ArchetypeId } from "@/lib/slides/archetype";
-import { toSlideViewModel, type SlideView, type SlideViewModel } from "@/lib/slides/view-model";
+import { reportLabelPool, toSlideViewModel, type SlideView, type SlideViewModel } from "@/lib/slides/view-model";
+import { fitLabel, sourceLabel } from "@/lib/content/token-label";
+import type { TokenRef } from "@/lib/report/extras-schema";
 import { reconcileReport } from "@/lib/report/consistency";
-import { sanitizeLabel } from "@/lib/report/sanitize";
+import { MAX_LABEL_LENGTH, sanitizeLabel } from "@/lib/report/sanitize";
 import { topTokenLabelFor } from "@/lib/slides/copy";
 import type { Report } from "@/lib/report/types";
 
@@ -74,6 +76,16 @@ export interface SharePayload {
 
 const MAX_SYMBOLS = 3;
 
+/**
+ * R4-07/08: the name a payload carries for a token is its report-wide label (the one the slides show, mint suffix
+ * included when the ticker is shared or a copycat), unmasked, cleaned and within the stored label length. The card
+ * masks and caps it for its own layout (lib/card/model.ts) and keeps the suffix whole.
+ */
+function shareName(pool: readonly TokenRef[], token: { readonly symbol: string; readonly mint?: string }): string {
+  // D-061: stored unmasked (the card masks it at display); the suffix survives the stored length cap.
+  return fitLabel(sourceLabel({ symbol: sanitizeLabel(token.symbol), ...(token.mint === undefined ? {} : { mint: token.mint }) }, pool), MAX_LABEL_LENGTH);
+}
+
 function slideOf<K extends SlideView["key"]>(vm: SlideViewModel, key: K): Extract<SlideView, { key: K }> | undefined {
   return vm.slides.find((s): s is Extract<SlideView, { key: K }> => s.key === key);
 }
@@ -100,14 +112,14 @@ interface ShownMoments {
 
 const SOL_SYMBOLS: ReadonlySet<string> = new Set(["SOL", "WSOL"]);
 
-function shownMoments(vm: SlideViewModel, report: Report): ShownMoments {
+function shownMoments(vm: SlideViewModel, report: Report, pool: readonly TokenRef[]): ShownMoments {
   const whatIf = slideOf(vm, "what-if")?.data ?? null;
   const solYear = slideOf(vm, "solyear")?.data ?? null;
   const tradesData = slideOf(vm, "trades")?.data ?? null;
   const isHeldShown = slideOf(vm, "held") !== undefined;
   const topHolding = report.extras?.holdings?.top.slice().sort((a, b) => b.valueUsd - a.valueUsd)[0];
   const isTokenHolding = topHolding !== undefined && !SOL_SYMBOLS.has(topHolding.token.symbol.toUpperCase());
-  const held = isHeldShown && isTokenHolding && topHolding !== undefined ? { symbol: sanitizeLabel(topHolding.token.symbol), valueUsd: topHolding.valueUsd } : null;
+  const held = isHeldShown && isTokenHolding && topHolding !== undefined ? { symbol: shareName(pool, topHolding.token), valueUsd: topHolding.valueUsd } : null;
   return {
     saleKind: whatIf?.kind ?? null,
     win: tradesData?.win !== null && tradesData?.win !== undefined,
@@ -116,7 +128,7 @@ function shownMoments(vm: SlideViewModel, report: Report): ShownMoments {
   };
 }
 
-function buildMoments(report: Report, shown: ShownMoments): ShareMoments | undefined {
+function buildMoments(report: Report, shown: ShownMoments, pool: readonly TokenRef[]): ShareMoments | undefined {
   const extras = report.extras;
   if (extras === undefined) return undefined;
   let missed: ShareMoments["missed"];
@@ -135,7 +147,7 @@ function buildMoments(report: Report, shown: ShownMoments): ShareMoments | undef
     if (cf.kind === "dodged" && saved > bestSaved) {
       bestSaved = saved;
       dodged = {
-        symbol: sanitizeLabel(cf.token.symbol),
+        symbol: shareName(pool, cf.token),
         soldAt: cf.soldAt,
         ...(cf.dropPct === undefined ? {} : { dropPct: cf.dropPct }),
         ...(cf.savedUsd === undefined ? {} : { savedUsd: cf.savedUsd }),
@@ -149,7 +161,7 @@ function buildMoments(report: Report, shown: ShownMoments): ShareMoments | undef
     const isSameToken = (other: typeof chosen): boolean => (chosen.token.mint === undefined ? other.token.symbol === chosen.token.symbol : other.token.mint === chosen.token.mint);
     const isSplit = extras.counterfactuals.some((other) => other.kind === "missed" && other.priced && isSameToken(other) && other.soldAt.slice(0, 10) !== chosen.soldAt.slice(0, 10));
     missed = {
-      symbol: sanitizeLabel(chosen.token.symbol),
+      symbol: shareName(pool, chosen.token),
       multiple: chosen.multiple ?? 0,
       soldAt: chosen.soldAt,
       missedUsd: chosen.missedUsd,
@@ -166,7 +178,7 @@ function buildMoments(report: Report, shown: ShownMoments): ShareMoments | undef
       ? {}
       : {
           win: {
-            symbol: sanitizeLabel(win.token.symbol),
+            symbol: shareName(pool, win.token),
             multiple: win.multiple,
             profitUsd: win.profitUsd,
             ...(win.soldAt === undefined ? {} : { soldAt: win.soldAt }),
@@ -188,6 +200,8 @@ function buildMoments(report: Report, shown: ShownMoments): ShareMoments | undef
 export function buildSharePayload(reportArg: Report, now: number): SharePayload {
   // The same reconciled report the slides read, so the card and the deck name one top token and one death date.
   const report = reconcileReport(reportArg);
+  // R4-07: the same report-wide pool the slides label from, so the card names each mint as the deck does.
+  const pool = reportLabelPool(report);
   let tradeCount: number | undefined;
   let realizedPnlUsd: number | undefined;
   let graveyardCount = 0;
@@ -202,7 +216,7 @@ export function buildSharePayload(reportArg: Report, now: number): SharePayload 
       realizedPnlUsd = slide.realizedPnlUsd;
     } else if (slide.kind === "graveyard") {
       graveyardCount = slide.tokens.length;
-      symbols = slide.tokens.slice(0, MAX_SYMBOLS).map((t) => sanitizeLabel(t.symbol));
+      symbols = slide.tokens.slice(0, MAX_SYMBOLS).map((t) => shareName(pool, t));
     } else if (slide.kind === "percentile") {
       // A hidden percentile (placeholder sample in production) is never shared.
       if (slide.hidden !== true) {
@@ -216,19 +230,19 @@ export function buildSharePayload(reportArg: Report, now: number): SharePayload 
 
   const top = report.extras?.totals.topToken;
   const tokenCount = report.extras?.totals.tokenCount ?? 0;
-  const topToken = top?.mint === undefined ? null : { symbol: sanitizeLabel(top.symbol), mint: top.mint, label: topTokenLabelFor(tokenCount) };
+  const topToken = top?.mint === undefined ? null : { symbol: shareName(pool, top), mint: top.mint, label: topTokenLabelFor(tokenCount) };
 
   // The deck the slides show, so the card's lead and title point only at what a screen showed.
   const vm = toSlideViewModel(report);
-  const moments = buildMoments(report, shownMoments(vm, report));
+  const moments = buildMoments(report, shownMoments(vm, report, pool), pool);
   // R4-05: the card names the stones in the order the graveyard screen (and the persona reason) shows them.
   const stoneMints = (slideOf(vm, "graveyard")?.data?.tombstones ?? []).flatMap((t) => (t.token.mint === undefined ? [] : [t.token.mint]));
   const graveSlide = report.sections.find((s) => s.kind === "graveyard");
   if (stoneMints.length > 0 && graveSlide?.kind === "graveyard") {
-    const byMint = new Map(graveSlide.tokens.map((t) => [t.mint, t.symbol]));
+    const byMint = new Map(graveSlide.tokens.map((t) => [t.mint, t]));
     symbols = stoneMints.slice(0, MAX_SYMBOLS).flatMap((m) => {
-      const symbol = byMint.get(m);
-      return symbol === undefined ? [] : [sanitizeLabel(symbol)];
+      const dead = byMint.get(m);
+      return dead === undefined ? [] : [shareName(pool, dead)];
     });
   }
   const archetype = buildArchetype(vm, tradeCount);

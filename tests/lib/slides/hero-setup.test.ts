@@ -8,6 +8,7 @@ import { COUNT_DURATION_MS } from "@/lib/motion/count-curve";
 import { reportSchema, type Report } from "@/lib/report/types";
 import { SETUP_LINES } from "@/lib/slides/copy";
 import { heroFormatter, toSlideViewModel, type Hero, type SlideView } from "@/lib/slides/view-model";
+import { splitLabel } from "@/lib/content/token-label";
 
 // Expected strings are derived by hand from the committed fixtures (see the probe of extras in the lane report),
 // never copied from the code's output.
@@ -60,8 +61,9 @@ describe("setup lines", () => {
 describe("hero, per slide, on the three baked wallets", () => {
   it("28K", () => {
     const m = vm(wallet28Json);
-    // D-058: no number another screen owns. 28K has no missed sale, so the best win's ticker leads.
-    expect(slide(m, "intro").hero).toMatchObject({ text: "T*RD", chars: 4, countTo: null });
+    // D-058: no number another screen owns. 28K has no missed sale, so the best win's ticker leads; 28K holds two TARD
+    // mints, so it carries its mint suffix (R4-07).
+    expect(slide(m, "intro").hero).toMatchObject({ text: "T*RD EB8y", chars: 9, countTo: null });
     expect(slide(m, "totals").hero).toMatchObject({ text: "$2,085", chars: 6 });
     expect(slide(m, "trades").hero).toMatchObject({ text: "3.6x", countTo: 3.5513898153801677 });
     expect(slide(m, "trades").data?.loss?.hero).toMatchObject({ text: "-$102" });
@@ -194,7 +196,8 @@ describe("no hero shows a number the report does not hold", () => {
         if (s.key === "trades" && s.data !== null) for (const half of [s.data.win, s.data.loss]) if (half?.hero) heroes.push(half.hero);
       }
       for (const h of heroes) {
-        for (const match of h.text.matchAll(/\d[\d,]*(?:\.\d+)?/g)) {
+        // A mint suffix ("T*RD EB8y", R4-07) is part of a name, not a number.
+        for (const match of splitLabel(h.text).ticker.matchAll(/\d[\d,]*(?:\.\d+)?/g)) {
           const raw = match[0];
           const decimals = raw.includes(".") ? raw.split(".")[1]?.length ?? 0 : 0;
           const n = Number(raw.replaceAll(",", ""));
@@ -211,7 +214,7 @@ describe("no hero shows a number the report does not hold", () => {
 describe("archetype on the card, from the baked wallets", () => {
   it("28K is a Sniper (3.6x on TARD, sold the same day)", () => {
     const a = slide(vm(wallet28Json), "card").data?.archetype;
-    expect(a).toEqual({ id: "sniper", title: "The Sniper", why: "Why: you made 3.6x on T*RD and sold it the same day you bought it." });
+    expect(a).toEqual({ id: "sniper", title: "The Sniper", why: "Why: you made 3.6x on T*RD EB8y and sold it the same day you bought it." });
   });
   it("5Fz is The One That Got Away (mihao, 5 days before a 12x)", () => {
     const a = slide(vm(mihaoJson), "card").data?.archetype;

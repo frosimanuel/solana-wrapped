@@ -4,6 +4,7 @@ import { useBeat } from "@/components/stage/use-beat";
 import { useCountTo } from "@/lib/motion/use-count-to";
 import { heroFormatter, type Hero } from "@/lib/slides/view-model";
 import { cn } from "@/lib/utils";
+import { splitMintSuffix } from "@/components/kit/TokenLabel";
 
 export interface WrappedHeroProps {
   readonly hero: Hero;
@@ -68,7 +69,8 @@ export function WrappedHero({ hero, showTag = true, className }: WrappedHeroProp
   };
   // The 96 px floor keeps a number big (digits and commas run narrower than the 0.47 em fit); a word has no narrow
   // glyphs, so the floor would only push it past the edge (R2: "SUPERCYCLE" clipped to "SUPERCYC" at 375).
-  const isWord = !/\d/.test(hero.text);
+  // R4-07: a token name with a mint suffix ("T*RD EB8y") is still a word; the suffix's digits are not a figure.
+  const isWord = !/\d/.test(splitMintSuffix(hero.text).ticker);
   const numberStyle = {
     ...lands,
     "--hero-chars": fitChars(hero.text, hero.chars),

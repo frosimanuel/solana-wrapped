@@ -34,7 +34,11 @@ describe("share page on the lime field (B7, direction section 8)", () => {
     const { container } = render(await SharePage({ params: Promise.resolve({ shareId: "abc" }) }));
     expect(container.querySelector('[data-field="lime"]')).not.toBeNull();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The Quiet One");
-    expect(screen.getByRole("link", { name: /make yours/i }).getAttribute("href")).toBe("/");
+    const makeYours = screen.getAllByRole("link", { name: /make yours/i });
+    // R4-13: one in the top row for phones (above the poster) and one under the poster.
+    expect(makeYours).toHaveLength(2);
+    expect(makeYours.every((a) => a.getAttribute("href") === "/")).toBe(true);
+    expect(container.querySelector("[data-slot=share-top-cta]")?.className).toMatch(/md:hidden/);
     expect(screen.getByLabelText(ATTRIBUTION_TEXT)).toBeTruthy();
   });
   // Layout lane (2026-12-09): the field is dark but the page had no `dark` scope, so CoinGeckoMark drew the light-ground

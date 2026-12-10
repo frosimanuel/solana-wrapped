@@ -39,8 +39,10 @@ describe("landing sample chips carry the persona (R3-04)", () => {
     const { container } = render(<Landing />);
     expect(container.querySelectorAll("[data-slot=demo-chip-persona]").length).toBe(servedDemoWallets({}).length);
     const poster = container.querySelector("[data-slot=landing-poster]");
-    expect(poster?.getAttribute("width")).toBe("410");
-    expect(poster?.getAttribute("height")).toBe("656");
+    expect(poster?.getAttribute("width")).toBe("240");
+    expect(poster?.getAttribute("height")).toBe("360");
+    // R4-11: the keyed poster (transparent ground), not the card's object-on-black still.
+    expect(poster?.getAttribute("src")).toContain("landing-poster.webp");
     expect(screen.getByLabelText(/^solana wallet$/i)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Connect wallet" })).toBeTruthy();
   });
