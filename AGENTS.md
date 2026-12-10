@@ -27,8 +27,8 @@ and `pnpm smoke:prod` plus `pnpm check:prod-honesty` pass.
 - Keys: `set -a; source .env; set +a`, never printed or logged, never `cat .env`. CoinGecko and Helius are
   server-side only; `NEXT_PUBLIC_*` never holds a key.
 - Never `git checkout/restore/mv/stash/reset/rebase`, never `git add -A`. Push only after independent
-  verification; paths outside your own are read-only.
-- Heavy commands run in the background; kill any dev server or watcher you start.
+  verification; paths outside your own are read-only. Heavy commands run in the background, and you
+  kill any dev server or watcher you start.
 - Paper trail in the same turn: cube input to `docs/VISION.md`, decisions to `docs/DECISIONS.md`
   (`## D-0xx`: What / Why / Rules out, reversals as new entries), movement to `docs/STATUS.md`,
   cube-only items to `docs/WAITING-ON-CUBE.md`. Never ask cube in session.
