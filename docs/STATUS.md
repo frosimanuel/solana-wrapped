@@ -6,6 +6,18 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
+**Dec 10, eighth lead (AWS): critic round 4 (final) and wave 4 live at 9688ea1 (D-082). Loop stopped.** Critic (Opus,
+new wallets Ciee2D3n…, 2ixx1swq…, EQmbv2nE…, 375x667 and 1280x800): 1 blocker, 3 majors, 6 minors, 4 polish. Fixed:
+toughest trade showed "Bought May 16, sold April 17" (R4-01: buy date = latest buy on or before the sale, guarded in
+summarize, reconcile and at render for cached reports; prod Ciee now "Sold April 17."); What-if names its own sale day
+when the best trade sold later (R4-02); vs-SOL fallback has one "Your result" definition (R4-03); desktop card shows
+Share at 1280x800 and 1440x900 (R4-04); card dead tokens in graveyard order (R4-05); no restated heroes (R4-06);
+"Most traded" (R4-09); honest day-one gap line (R4-10). Left: R4-07/08 mint suffix on ambiguous or copycat symbols on
+every screen, R4-11 landing poster on a black square (VPS art/crop), R4-12, R4-13, R4-14, R3-07. Gate (pwd marakihau
+worktree, branch `frosimanuel/marakihau`): typecheck 0; vitest 4,710 tests, 5 failed (only `frames.test.ts`,
+ImageMagick: environment gap); lint 0 errors (4 warnings); build 0. Vercel success, `smoke:prod` 10/10, honesty 0
+failed. Before/after: `docs/media/review-loop/{trades-r4-dates,whatif-r4,whatif-fallback,card-desktop}-*`.
+
 **Dec 9, eighth lead (AWS): improver wave 3 live at c8dff22 (D-081).** Round 3's majors fixed: What-if hero is the
 saved/missed $ and the vs-SOL rows move to SOL's year with their window named (R3-02/03); no line restates its hero,
 SOL moments keeps only the worst day (R3-05); landing shows "Connect wallet" beside "Show my year" above the fold at
