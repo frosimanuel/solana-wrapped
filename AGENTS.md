@@ -13,13 +13,12 @@ Hackathon entry (CoinGecko API x Superteam, Consumer Apps), deadline Dec 15 2026
 Authority order: `docs/VISION.md` > orchestrator docs (`CLAUDE.md`, `docs/DECISIONS.md`, `docs/STATUS.md`)
 > subagent output. English only, no em dashes.
 
-Gates are separate and hold only when they ran; report each with the `pwd` and branch of the same shell:
+Gates are separate and hold only when they ran; report each with the `pwd` and branch of the same shell.
+Heavy ones go under `lockf -k /tmp/orca-heavy.lock`:
 
 ```bash
-lockf -k /tmp/orca-heavy.lock pnpm typecheck
-lockf -k /tmp/orca-heavy.lock pnpm test      # vitest
+lockf -k /tmp/orca-heavy.lock pnpm typecheck   # and pnpm test (vitest), pnpm build
 pnpm lint
-lockf -k /tmp/orca-heavy.lock pnpm build
 ```
 
 A fix is live only when `git status -sb` shows no "ahead", the Vercel deployment for that hash is Ready,
@@ -29,10 +28,9 @@ and `pnpm smoke:prod` plus `pnpm check:prod-honesty` pass.
   server-side only; `NEXT_PUBLIC_*` never holds a key.
 - Never `git checkout/restore/mv/stash/reset/rebase`, never `git add -A`. Push only after independent
   verification; paths outside your own are read-only.
-- Heavy commands (tsc, full vitest, `next build`, repo-wide eslint) run under
-  `lockf -k /tmp/orca-heavy.lock` in the background. Kill any dev server you start.
-- Paper trail moves in the same turn: cube input to `docs/VISION.md`, decisions to `docs/DECISIONS.md`
-  (`## D-0xx` with What / Why / Rules out, reversals as new entries), movement to `docs/STATUS.md`,
+- Heavy commands run in the background; kill any dev server or watcher you start.
+- Paper trail in the same turn: cube input to `docs/VISION.md`, decisions to `docs/DECISIONS.md`
+  (`## D-0xx`: What / Why / Rules out, reversals as new entries), movement to `docs/STATUS.md`,
   cube-only items to `docs/WAITING-ON-CUBE.md`. Never ask cube in session.
 - Stack (D-007) and the data split (D-006) are locked: Helius is the transaction truth, CoinGecko the price
   truth, every Helius use justified in `docs/research/why-both.md`. CoinGecko attribution on every surface
