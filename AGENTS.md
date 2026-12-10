@@ -14,12 +14,8 @@ Authority order: `docs/VISION.md` > orchestrator docs (`CLAUDE.md`, `docs/DECISI
 > subagent output. English only, no em dashes.
 
 Gates are separate and hold only when they ran; report each with the `pwd` and branch of the same shell.
-Heavy ones go under `lockf -k /tmp/orca-heavy.lock`:
-
-```bash
-lockf -k /tmp/orca-heavy.lock pnpm typecheck   # and pnpm test (vitest), pnpm build
-pnpm lint
-```
+Heavy ones go under `lockf -k /tmp/orca-heavy.lock`: `pnpm typecheck`, `pnpm test` (vitest), `pnpm build`;
+`pnpm lint` runs plain.
 
 A fix is live only when `git status -sb` shows no "ahead", the Vercel deployment for that hash is Ready,
 and `pnpm smoke:prod` plus `pnpm check:prod-honesty` pass.
@@ -35,7 +31,7 @@ and `pnpm smoke:prod` plus `pnpm check:prod-honesty` pass.
 - Stack (D-007) and the data split (D-006) are locked: Helius is the transaction truth, CoinGecko the price
   truth, every Helius use justified in `docs/research/why-both.md`. CoinGecko attribution on every surface
   that shows data (`lib/content/attribution.ts`).
-- Never start or stop EC2, never add GitHub Actions; Vercel Hobby and Upstash free only. Baked fixtures
-  store rendered text: `pnpm demo:rerender` after a copy change, `pnpm demo:bake` only for data (spends credits).
-- Read first: `CLAUDE.md`, `docs/VISION.md`, `docs/DECISIONS.md`, `docs/STATUS.md`, the latest
+- Never start or stop EC2, never add GitHub Actions; Vercel Hobby and Upstash free only. Fixtures hold
+  rendered text: `pnpm demo:rerender` after a copy change, `pnpm demo:bake` only for data (spends credits).
+- Read first: `CLAUDE.md`, `docs/VISION.md`, `docs/DECISIONS.md`, `docs/STATUS.md`, latest
   `.claude/handoffs/*.md`, `docs/plans/next-lanes.md`, `docs/WAITING-ON-CUBE.md`.
