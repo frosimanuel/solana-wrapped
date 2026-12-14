@@ -19,7 +19,8 @@
     "demo:rerender": "tsx --conditions=react-server scripts/rerender-punchlines.ts",
     "gen:punchlines": "pnpm tsx scripts/gen-punchlines.ts",
     "motion:pilot": "tsx scripts/motion/run-pilot.ts",
-    "compare:coverage": "tsx --conditions=react-server scripts/compare-coverage.ts"
+    "compare:coverage": "tsx --conditions=react-server scripts/compare-coverage.ts",
+    "golden:questions": "tsx --conditions=react-server scripts/golden-questions.ts"
   },
   "dependencies": {
     "@solana/kit": "8.4.0",
