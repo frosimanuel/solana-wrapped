@@ -44,8 +44,11 @@ export function SurpriseMe({ pool }: { readonly pool: readonly DemoPick[] }): Re
 
   function onClick(event: React.MouseEvent<HTMLAnchorElement>): void {
     const isModified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
-    if (isModified || picked !== null) return;
+    // A modified click opens the link's own href in a new tab: the first wallet, or the revealed pick once there is one.
+    if (isModified) return;
     event.preventDefault();
+    // A click during the reveal must not follow the fallback href to the first wallet; the pending push opens the pick.
+    if (picked !== null) return;
     const address = pickSurprise(
       pool.map((p) => p.address),
       readPrevious(),
@@ -66,7 +69,7 @@ export function SurpriseMe({ pool }: { readonly pool: readonly DemoPick[] }): Re
 
   return (
     <Link
-      href={`/w/${first.address}`}
+      href={`/w/${(picked ?? first).address}`}
       onClick={onClick}
       data-slot="demo-surprise"
       data-picked={picked?.address}

@@ -112,4 +112,22 @@ describe("SurpriseMe", () => {
     });
     expect(push).toHaveBeenCalledTimes(1);
   });
+
+  it("a second click during the reveal is prevented and still opens the revealed pick, not the first wallet", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.4); // 3 choices, index 1: not the first wallet
+    render(<SurpriseMe pool={POOL} />);
+    expect(fireEvent.click(link())).toBe(false);
+    // The fallback href now points at the pick, so even a click the browser followed would not land on the first wallet.
+    expect(link().getAttribute("href")).toBe("/w/AddrTwo");
+    act(() => {
+      vi.advanceTimersByTime(SURPRISE_REVEAL_MS / 2);
+    });
+    const secondNotPrevented = fireEvent.click(link());
+    expect(secondNotPrevented).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(SURPRISE_REVEAL_MS);
+    });
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledWith("/w/AddrTwo");
+  });
 });
