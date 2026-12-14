@@ -49,6 +49,9 @@
 .kit-ring-spin {
   animation: kit-spin 60s linear infinite;
 }
+.kit-ring-hold {
+  animation-play-state: paused;
+}
 @keyframes kit-spin {
   from {
     transform: rotate(var(--kit-start, 0deg));

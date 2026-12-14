@@ -24,13 +24,17 @@ export function SharePoster({ src, portraitSrc, alt, children }: SharePosterProp
 
   useEffect(() => {
     const image = imageRef.current;
-    if (image === null || typeof image.decode !== "function") return;
+    if (image === null) return;
     let live = true;
-    void image.decode().then(() => {
+    // The seat waits at its first frame for the decode; a failed or missing decode still lets it land, never stuck tilted.
+    const land = (): void => {
       if (live) setDecoded({ src, portraitSrc });
-    }, () => {
-      // If decoding fails, the browser still owns the image fallback and the page stays usable.
-    });
+    };
+    if (typeof image.decode !== "function") {
+      queueMicrotask(land);
+    } else {
+      void image.decode().then(land, land);
+    }
     return () => {
       live = false;
     };

@@ -2,9 +2,13 @@
   from { transform: translateY(8px) scale(0.97); }
 }
 
+/* Held at its first frame until the screen runs (see card-motion.css), so it never snaps at T0. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-slot="intro-hero"][data-run="true"][data-settled="false"] {
+  [data-slot="intro-hero"][data-settled="false"] {
     transform-origin: left bottom;
-    animation: intro-hero-seat var(--arrival-settle) var(--arrival-ease);
+    animation: intro-hero-seat var(--arrival-settle) var(--arrival-ease) both;
+  }
+  [data-slot="intro-hero"][data-run="false"][data-settled="false"] {
+    animation-play-state: paused;
   }
 }

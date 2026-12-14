@@ -55,18 +55,19 @@ describe("SharePoster (share page, CSS only)", () => {
     expect(card?.getAttribute("data-run")).toBe("true");
   });
 
-  it("keeps the fallback and actions available if decode fails", async () => {
+  it("keeps the fallback and actions available if decode fails, and still lets the seat land (never stuck tilted)", async () => {
     const card = renderPoster();
     await act(async () => decoder.reject());
-    expect(card?.getAttribute("data-run")).toBe("false");
+    expect(card?.getAttribute("data-run")).toBe("true");
     expect(screen.getByAltText("Solana Wrapped card").getAttribute("src")).toBe("/s/abc/opengraph-image");
     expect(screen.getByText("actions")).toBeTruthy();
   });
 
-  it("shows the poster without the accent where decode is unavailable", () => {
+  it("lands the poster at once where decode is unavailable", async () => {
     Reflect.deleteProperty(HTMLImageElement.prototype, "decode");
     const card = renderPoster();
-    expect(card?.getAttribute("data-run")).toBe("false");
+    await act(async () => {});
+    expect(card?.getAttribute("data-run")).toBe("true");
     expect(card?.contains(screen.getByAltText("Solana Wrapped card"))).toBe(true);
   });
 });

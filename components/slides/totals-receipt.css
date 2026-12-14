@@ -23,9 +23,13 @@
   from { transform: translateY(-10px); }
 }
 
+/* Held at its first frame until the screen runs (see card-motion.css), so it never snaps at T0. */
 @media (prefers-reduced-motion: no-preference) {
-  .totals-receipt[data-run="true"][data-settled="false"] {
-    animation: totals-feed var(--arrival-settle) var(--arrival-ease);
+  .totals-receipt[data-settled="false"] {
+    animation: totals-feed var(--arrival-settle) var(--arrival-ease) both;
+  }
+  .totals-receipt[data-run="false"][data-settled="false"] {
+    animation-play-state: paused;
   }
 }
 
