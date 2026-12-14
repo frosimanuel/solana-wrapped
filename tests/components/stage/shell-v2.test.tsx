@@ -261,6 +261,15 @@ describe("StoryShell v2: chrome", () => {
     expect(SHARED.progressFillMs).toBe(240);
   });
 
+  it("going back lands on a segment that stays full: it does not empty and fill again", () => {
+    render(<StoryShell slides={slides} />);
+    fireEvent.keyDown(window, { key: "End" });
+    finishWipe();
+    expect(screen.getByTestId("progress-fill").getAttribute("data-m")).toBe("rule");
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    expect(screen.getByTestId("progress-fill").getAttribute("data-m")).toBeNull();
+  });
+
   it("the body can shrink (min-h-0) so the footer is never pushed off the stage, and the footer sits outside it", () => {
     render(<StoryShell slides={slides} />);
     const body = screen.getByTestId("slide-body");

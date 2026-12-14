@@ -113,7 +113,7 @@ describe("reveal", () => {
       const t = data.tombstones[i]!;
       expect(stone.textContent).toContain(noOrphan(t.lastActive));
       expect(stone.textContent).toContain(noOrphan(t.livedShort));
-      expect(stone.style.transition).toContain(`ease-out ${i * 120}ms`);
+      expect(stone.style.transition).toContain(`var(--arrival-ease) ${i * 120}ms`);
       expect(stone.style.transform).toBe("translateY(2rem)");
     });
     advance(1900);

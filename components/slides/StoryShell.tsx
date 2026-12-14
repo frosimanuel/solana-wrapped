@@ -203,7 +203,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
       setIndex(clamped);
       onIndexChange?.(clamped);
     },
-    [canWipe, fieldOf, finishWipe, index, last, markSettled, onIndexChange, slides],
+    [canWipe, fieldOf, finishWipe, index, last, markSettled, onIndexChange, reserveFoot, slides],
   );
 
   const slide = slides[index];
@@ -405,7 +405,8 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
   // Measured again once the footer space is reserved (review 5, 375x667): text 8 to 52 px under the footer did not scroll
   // until the body stopped above the footer, and the measure taken before that said "at the end", so MORE never showed.
   // A ResizeObserver catches content that grows in place (the quiz's answer line, a reveal) with no index change.
-  useEffect(() => {
+  // A layout effect, so the footer space is decided before the first paint and long slides do not jump a frame later.
+  useLayoutEffect(() => {
     updateMore();
     window.addEventListener("resize", updateMore);
     const body = bodyRef.current;
@@ -440,7 +441,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
       }
       goTo(index + 1);
     },
-    [finishWipe, goTo, index, isSettled, last, outgoing, settleCurrent, slideId],
+    [goTo, index, isSettled, last, outgoing, settleCurrent, slideId],
   );
 
   const back = useCallback((): void => {

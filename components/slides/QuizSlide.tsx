@@ -17,7 +17,7 @@ function landStyle(visible: boolean, settled: boolean, delayMs: number): React.C
   return {
     opacity: visible ? 1 : 0,
     transform: visible ? "translateY(0)" : "translateY(0.75rem)",
-    transition: settled ? "none" : `opacity ${LAND_MS}ms ease-out ${delayMs}ms, transform ${LAND_MS}ms ease-out ${delayMs}ms`,
+    transition: settled ? "none" : `opacity ${LAND_MS}ms var(--arrival-ease) ${delayMs}ms, transform ${LAND_MS}ms var(--arrival-ease) ${delayMs}ms`,
   };
 }
 
