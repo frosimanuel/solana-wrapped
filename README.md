@@ -18,11 +18,13 @@ Two more things to try after your own year:
 
 - **Head to head** (`/vs`): put two wallets side by side for eight rounds (trades, active days, volume, the year's
   result, against holding SOL, best trade, the graveyard, money left on the table). Each round hands out an award to
-  the winner and, on most rounds, a roast to the other side ("Exit Liquidity", "Biggest Fumble"). The match has its
+  the winner and, where it is true of them, a roast to the other side ("Exit Liquidity" only for a year in the red,
+  "Biggest Fumble"). The match has its
   own share image with the score and the three lines worth passing around. Try mihao against FKey, the sample
   match on `/vs`: `/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND`.
   Every deck's last screen has a "Challenge a friend" link that fills in your wallet, and the landing has a
-  "Head to head" tile next to "Surprise me".
+  "Head to head" tile next to "Surprise me". With no friend at hand, "Or play an example wallet" plays your
+  wallet against mihao.
 - **Keep it on-chain**: under the share card, a connected wallet can mint its card as a Metaplex Core asset on
   **devnet**. You sign; the app never holds a key. See "How Solana is used".
 
@@ -33,7 +35,7 @@ Standard, zod and vitest. Deployed on Vercel. The cache is Upstash Redis in prod
 
 The deck picks its screens from what the wallet's data can honestly fill, with a floor of 10 when the data allows it,
 and a screen with no data is skipped. Counted from the real view-model (`lib/slides/view-model.ts`) on the four baked
-wallets: mihao and FKey get **13**, 28K7 gets **14** (it adds "dead on arrival"), and the thin wallet HfzG (11 trades)
+wallets: mihao, FKey and 28K7 get **12**, and the thin wallet HfzG (11 trades)
 gets **10**. The order is pinned by `tests/lib/slides/deck-real.test.ts`. Spec: `docs/plans/wave-c.md` section 2.3.
 
 | Screen | What it shows | Who sees it |
@@ -79,7 +81,7 @@ Prerequisites: Node.js 24 (built and tested on 24.21.0; the repo sets no `engine
 
 ```bash
 pnpm install
-cp .env.example .env     # keep the DEMO_WALLETS line; add the two API keys only for new wallets
+cp .env.example .env     # add the two API keys only for new wallets; the demo pool needs none
 pnpm dev                 # http://localhost:3000  (PORT=3100 pnpm dev for another port)
 ```
 
@@ -90,7 +92,6 @@ is gitignored):
 |---|---|---|
 | `COINGECKO_API_KEY` | Required for a new wallet | CoinGecko Pro key, sent as `x-cg-pro-api-key`. Analyst plan. |
 | `HELIUS_API_KEY` | Required for a new wallet | The wallet's transaction list and parsed swaps. |
-| `NEXT_PUBLIC_SOLANA_CLUSTER` | Optional | Cluster name (`mainnet-beta`). Not read by any code today; reserved for the planned cNFT. |
 | `NEXT_PUBLIC_SITE_URL` | Optional locally | Public base URL for share links. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` or `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional locally | Either pair turns on the Upstash Redis cache. Locally the file cache is the default. |
 | `START_LIMIT_PER_HOUR`, `STEP_LIMIT_PER_HOUR` | Optional | Per-IP limits (defaults 10 and 120). |

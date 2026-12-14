@@ -158,6 +158,16 @@ describe("swap-only counts say they are swaps", () => {
 });
 
 describe("R1 copy items, on the baked decks", () => {
+  it("a list of three says 'Top three', not 'Top five'", () => {
+    const three = patchExtras(fixture(K28), (e) => {
+      e.topTokens = (e.topTokens ?? []).slice(0, 4);
+    });
+    const top5 = slide(toSlideViewModel(three), "top5");
+    expect(top5?.data?.rows).toHaveLength(3);
+    expect(top5?.data?.basis).toBe("Top three");
+    expect(slide(toSlideViewModel(fixture(K28)), "top5")?.data?.basis).toBe("Top five");
+  });
+
   it("5FZf: the cut says why, the graveyard says what its 25 is, the Top five names its window", () => {
     const vm = toSlideViewModel(fixture(F5));
     expect(vm.banners.truncatedLine).toBe("Covers January 1 to November 13: we stop reading a wallet at 5,000 transactions.");
