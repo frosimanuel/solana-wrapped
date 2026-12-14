@@ -6,7 +6,6 @@ import { CardSlide } from "@/components/slides/CardSlide";
 import { ShareProvider } from "@/components/slides/share-context";
 import { buildSharePayload } from "@/lib/api/share-card";
 import { buildCardModel } from "@/lib/card/model";
-import { BEATS } from "@/lib/motion/beats";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type CardSlide as CardView } from "@/lib/slides/view-model";
 
@@ -28,16 +27,17 @@ describe("CardSlide on the lime field", () => {
     expect(screen.getByLabelText("Your card").textContent).toContain(data.archetype.title);
   });
 
-  it("turns the card, then stages Share at 1,800 ms", () => {
-    render(
+  it("lands the face with Share immediately available outside the animated box", () => {
+    const { container } = render(
       <ShareProvider value={async () => "job"}>
         <CardSlide view={view} model={model} />
       </ShareProvider>,
     );
-    expect(screen.getByTestId("turn-reveal")).toBeTruthy();
-    const share = screen.getByTestId("share-reveal");
-    expect(share.style.getPropertyValue("--d")).toBe(String(BEATS.card.shareStartMs));
-    expect(share.querySelector("button")?.textContent).toBe("Share");
+    const card = container.querySelector("[data-slot=card-arrival]");
+    expect(card?.contains(screen.getByLabelText("Your card"))).toBe(true);
+    const share = screen.getByRole("button", { name: "Share" });
+    expect(card?.contains(share)).toBe(false);
+    expect(share.closest(".card-stage")).toBeNull();
   });
 
   it("keeps the privacy disclosure in the drawer notes, not on the face", () => {
@@ -46,9 +46,36 @@ describe("CardSlide on the lime field", () => {
     expect(container.textContent).not.toContain("Only a short address");
   });
 
+  // W1.4 + W1.7: under the face, the closing line, then the receipt block, then Share one rank below the file rows.
+  it("closes the card with the receipt line and hands over the file before Share", () => {
+    const { container } = render(
+      <ShareProvider value={async () => "job"}>
+        <CardSlide view={view} model={model} />
+      </ShareProvider>,
+    );
+    const closing = container.querySelector("[data-slot=card-closing]");
+    expect(closing?.textContent).toBe("That's the story. Your receipt is next door.");
+    const block = container.querySelector("[data-slot=take-it-with-you]");
+    expect(block).not.toBeNull();
+    const card = container.querySelector("[data-slot=card-arrival]");
+    expect(card?.contains(block)).toBe(false);
+    const share = screen.getByRole("button", { name: "Share" });
+    const follows = (a: Node | null | undefined, b: Node): boolean => a !== null && a !== undefined && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    expect(follows(card, closing as Node)).toBe(true);
+    expect(follows(closing, block as Node)).toBe(true);
+    expect(follows(block, share)).toBe(true);
+    expect(screen.getByRole("link", { name: /download the file/i }).getAttribute("href")).toBe(`/api/receipt/${report.address}?format=md`);
+  });
+
+  it("shows the receipt block in demo mode too, where there is nothing to share", () => {
+    const { container } = render(<CardSlide view={view} model={model} />);
+    expect(container.querySelector("[data-slot=take-it-with-you]")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+  });
+
   it("with no data shows the empty sentence, with no card", () => {
-    render(<CardSlide view={{ ...view, data: null, emptyText: "Nothing to wrap yet." }} />);
-    expect(screen.queryByTestId("turn-reveal")).toBeNull();
+    const { container } = render(<CardSlide view={{ ...view, data: null, emptyText: "Nothing to wrap yet." }} />);
+    expect(container.querySelector("[data-slot=card-arrival]")).toBeNull();
     expect(screen.getByText("Nothing to wrap yet.")).toBeTruthy();
   });
 });

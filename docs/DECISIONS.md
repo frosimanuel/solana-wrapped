@@ -1426,3 +1426,17 @@ series); a link from the deck (no deck changes in this lane); writing the ledger
   a Gemini image model. Generation waits on billing for the key's project (WAITING-ON-CUBE › Accounts).
 - **D-035 (amended 2026-12-14 by D-085).** `DEMO_WALLETS` no longer overrides the baked list and an empty value no
   longer turns it off: the pool in `lib/report/demo-pool.ts` is always served and the env only adds wallets.
+
+## D-087 · 2026-12-14 · Keep the content readable while motion shows what changed
+
+The landing's title, form and sample are present at first paint. The poster and underline settle,
+and Surprise me reserves the space of its longest pick before the user clicks. The 550 ms reading
+window stays, and a second activation opens the revealed wallet immediately. Address resolution
+uses the existing hint space. Loading text reflects the real job stage immediately, while the
+progress track sweeps while indeterminate and steps when the server reports progress. The intro figure and the complete itemized receipt
+are readable on arrival. The deck card and public poster share a short landing. Share and replay
+controls appear with the card, and the public actions are available during image decode.
+
+The new motion uses transforms and opacity, with 160, 320 and 640 ms steps and the deck's existing
+deceleration curve. Reduced motion renders the final presentation with no new animations. The
+existing WAAPI deck transition and all report figures and windows carry through.

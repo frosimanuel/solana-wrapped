@@ -31,6 +31,7 @@ const nextConfig: NextConfig = {
     "/api/report/start": ["./fixtures/report/**/*"],
     "/api/report/[id]": ["./fixtures/report/**/*"],
     "/api/share": ["./fixtures/report/**/*"],
+    "/w/[address]/receipt": ["./fixtures/report/**/*"],
   },
   async headers() {
     return [{ source: "/:path*", headers: [...SECURITY_HEADERS] }];

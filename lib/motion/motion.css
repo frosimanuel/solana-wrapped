@@ -188,3 +188,11 @@
     animation-delay: 0s !important;
   }
 }
+
+/* Arrival accents share the deck's deceleration curve and a 1:2:4 duration scale. */
+:root {
+  --arrival-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --arrival-feedback: 160ms;
+  --arrival-settle: 320ms;
+  --arrival-land: 640ms;
+}

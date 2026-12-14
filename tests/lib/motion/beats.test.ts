@@ -58,30 +58,6 @@ describe("beats.ts pins motion.md", () => {
     });
   });
 
-  it("pins landing", () => {
-    expect(BEATS.landing).toEqual({
-      navFadeMs: 200,
-      lineStartMs: 120,
-      accentStartMs: 280,
-      accentMs: 280,
-      subStartMs: 560,
-      formStartMs: 760,
-      sampleStartMs: 1200,
-      sampleFadeMs: 400,
-    });
-  });
-
-  it("pins loading", () => {
-    expect(BEATS.loading).toEqual({
-      noFlashMs: 300,
-      rimFadeMs: 240,
-      lineSwapMs: 240,
-      lineSwapPx: 8,
-      barStepMs: 300,
-      stages: 5,
-    });
-  });
-
   it("pins intro", () => {
     expect(BEATS.intro).toEqual({
       titleStartMs: 120,
@@ -90,7 +66,7 @@ describe("beats.ts pins motion.md", () => {
       teaserStartMs: 1100,
       deadClauseStartMs: 1500,
       deadAccentMs: 280,
-      hintStartMs: 3000,
+      hintStartMs: 2000,
     });
   });
 
@@ -162,35 +138,6 @@ describe("beats.ts pins motion.md", () => {
       markerStartMs: 900,
       captionStartMs: 700,
       captionFadeMs: 400,
-    });
-  });
-
-  it("pins card", () => {
-    expect(BEATS.card).toEqual({
-      backHoldMs: 120,
-      edgeStartMs: 120,
-      edgeMs: 360,
-      faceStartMs: 480,
-      faceMs: 480,
-      faceFadeMs: 600,
-      labelStartMs: 720,
-      labelFadeMs: 240,
-      shareStartMs: 1800,
-      shareFadeMs: 200,
-      endRowStartMs: 2200,
-      endRowFadeMs: 200,
-    });
-  });
-
-  it("pins share page", () => {
-    expect(BEATS.share).toEqual({
-      edgeStartMs: 200,
-      edgeMs: 600,
-      faceStartMs: 800,
-      faceMs: 800,
-      makeYoursStartMs: 2300,
-      demoStartMs: 2500,
-      fadeMs: 240,
     });
   });
 

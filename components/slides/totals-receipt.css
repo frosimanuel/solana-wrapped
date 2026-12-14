@@ -1,6 +1,3 @@
-/* Screen 2 "In numbers" (wrapped-direction.md section 8). Transform and opacity only. Base styles are the settled
-   frame, so reduced motion (which drops `.kit-anim` animations) and a settled tap show everything. */
-
 /* The layer spans the screen's full width (it undoes the container's 1.5rem side padding) so the ring bleeds off the
    frame edge; it is clipped here, so the scrolling container never grows a horizontal scrollbar. */
 .totals-ring-layer {
@@ -20,53 +17,21 @@
   width: 18rem;
   height: 18rem;
   pointer-events: none;
-  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease-out;
 }
-.totals-ring[data-in="false"] {
-  transform: translateX(100%);
-  opacity: 0;
-}
-.totals-ring[data-instant="true"] {
-  transition: none;
+/* The itemized paper feeds out as a unit. Its values can be read throughout the entrance. */
+@keyframes totals-feed {
+  from { transform: translateY(-10px); }
 }
 
-.totals-setup.kit-anim {
-  animation: totals-rise 320ms ease-out both;
+/* Held at its first frame until the screen runs (see card-motion.css), so it never snaps at T0. */
+@media (prefers-reduced-motion: no-preference) {
+  .totals-receipt[data-settled="false"] {
+    animation: totals-feed var(--arrival-settle) var(--arrival-ease) both;
+  }
+  .totals-receipt[data-run="false"][data-settled="false"] {
+    animation-play-state: paused;
+  }
 }
-@keyframes totals-rise {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* The receipt prints row by row, 120 ms apart. `data-print` is wait (hidden), run (stepped) or done (shown). */
-.totals-receipt[data-print="wait"] .kit-receipt-rows li,
-.totals-receipt[data-print="wait"] .kit-receipt-total {
-  opacity: 0;
-}
-.totals-receipt[data-print="run"] .kit-receipt-rows li,
-.totals-receipt[data-print="run"] .kit-receipt-total {
-  animation: totals-print 1ms steps(1, end) both;
-}
-.totals-receipt[data-print="run"] .kit-receipt-rows li:nth-child(1) { animation-delay: 0ms; }
-.totals-receipt[data-print="run"] .kit-receipt-rows li:nth-child(2) { animation-delay: 120ms; }
-.totals-receipt[data-print="run"] .kit-receipt-rows li:nth-child(3) { animation-delay: 240ms; }
-.totals-receipt[data-print="run"] .kit-receipt-rows li:nth-child(4) { animation-delay: 360ms; }
-.totals-receipt[data-print="run"] .kit-receipt-rows li:nth-child(5) { animation-delay: 480ms; }
-.totals-receipt[data-print="run"] .kit-receipt-rows li:nth-child(6) { animation-delay: 600ms; }
-.totals-receipt[data-print="run"] .kit-receipt-rows li:nth-child(7) { animation-delay: 720ms; }
-.totals-receipt[data-print="run"] .kit-receipt-total { animation-delay: calc(var(--rows, 6) * 120ms); }
-@keyframes totals-print {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .totals-ring { transition: none; }
-  .totals-receipt .kit-receipt-rows li,
-  .totals-receipt .kit-receipt-total { animation: none !important; opacity: 1 !important; }
-}
-[data-reduced-motion="true"] .totals-ring { transition: none; }
-[data-reduced-motion="true"] .totals-receipt .kit-receipt-rows li,
-[data-reduced-motion="true"] .totals-receipt .kit-receipt-total { animation: none !important; opacity: 1 !important; }
 
 /* R4a: a count hero ("11 trades") filled the 240px cap and pushed the receipt total below a 1280x800 fold. The receipt
    is the point of this screen, so its hero is capped lower. */

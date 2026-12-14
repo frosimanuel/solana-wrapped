@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { MotionObject } from "./MotionObject";
 import { getMotionAsset, type MotionAsset } from "./motion-assets";
 import "./clip-band.css";
@@ -41,7 +41,7 @@ export function ClipBand({ asset, active, testId, className }: ClipBandProps): R
   // the hero and the free space falls below the last line. Moving it changes nothing the band measures: it keeps its
   // flex-1 and its negative top margin still cancels the one column gap in front of it, so the free space it is given
   // is the same in both places and the measure cannot flip back and forth.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const band = ref.current;
     if (!hasAsset || band === null || typeof ResizeObserver === "undefined") return;
     function measure(): void {

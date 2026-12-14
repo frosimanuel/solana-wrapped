@@ -25,7 +25,7 @@ describe("TapHint (lane F8, motion.md 3.2)", () => {
     expect(el).not.toBeNull();
     expect(el?.getAttribute("data-m")).toBe("fade");
     expect(el?.style.getPropertyValue("--d")).toBe(String(BEATS.intro.hintStartMs));
-    expect(BEATS.intro.hintStartMs).toBe(3000);
+    expect(BEATS.intro.hintStartMs).toBe(2000);
   });
 
   it("carries touch copy and desktop copy in two spans, no JS switch", () => {

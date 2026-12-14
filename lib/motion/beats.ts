@@ -1,5 +1,5 @@
 /**
- * The one timing source for the v2 story (docs/design/motion.md section 11.1).
+ * Timing for the deck beat clock and staged content (docs/design/motion.md section 11.1).
  * Times named `...StartMs` are ms from T0 (the screen has landed). Durations are `...Ms`. Nothing else holds a
  * number from section 6: components read these constants. `tests/lib/motion/beats.test.ts` pins each to the spec.
  */
@@ -78,24 +78,6 @@ export const SHARED = {
 } as const;
 
 export const BEATS = {
-  landing: {
-    navFadeMs: 200,
-    lineStartMs: 120,
-    accentStartMs: 280,
-    accentMs: 280,
-    subStartMs: 560,
-    formStartMs: 760,
-    sampleStartMs: 1200,
-    sampleFadeMs: 400,
-  },
-  loading: {
-    noFlashMs: 300,
-    rimFadeMs: 240,
-    lineSwapMs: 240,
-    lineSwapPx: 8,
-    barStepMs: 300,
-    stages: 5,
-  },
   intro: {
     titleStartMs: 120,
     rowsStartMs: 520,
@@ -103,7 +85,8 @@ export const BEATS = {
     teaserStartMs: 1100,
     deadClauseStartMs: 1500,
     deadAccentMs: 280,
-    hintStartMs: 3000,
+    // 2,000 ms so its 400 ms fade ends before the clock settles the screen (about 2,500 ms); at 3,000 it popped in.
+    hintStartMs: 2000,
   },
   totals: {
     countStartMs: COUNT_HOLD_MS,
@@ -157,29 +140,6 @@ export const BEATS = {
     captionStartMs: 700,
     captionFadeMs: 400,
   },
-  card: {
-    backHoldMs: 120,
-    edgeStartMs: 120,
-    edgeMs: 360,
-    faceStartMs: 480,
-    faceMs: 480,
-    faceFadeMs: 600,
-    labelStartMs: 720,
-    labelFadeMs: 240,
-    shareStartMs: 1800,
-    shareFadeMs: 200,
-    endRowStartMs: 2200,
-    endRowFadeMs: 200,
-  },
-  share: {
-    edgeStartMs: 200,
-    edgeMs: 600,
-    faceStartMs: 800,
-    faceMs: 800,
-    makeYoursStartMs: 2300,
-    demoStartMs: 2500,
-    fadeMs: 240,
-  },
   notFound: {
     lineStartMs: 120,
     actionStartMs: 440,
@@ -218,7 +178,6 @@ export function beatsFor(slideId: string): (typeof BEATS)[keyof typeof BEATS] | 
     case "percentile":
       return BEATS.percentile;
     case "card":
-      return BEATS.card;
     case "quiz":
     case "day1":
     case "busiest":

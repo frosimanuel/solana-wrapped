@@ -13,12 +13,15 @@
     "smoke": "tsx --conditions=react-server scripts/smoke.ts",
     "smoke:prod": "tsx scripts/smoke-prod.ts",
     "check:prod-honesty": "bash scripts/check-prod-honesty.sh",
+    "check:receipt": "tsx --conditions=react-server scripts/check-receipt-honesty.ts",
+    "schema:receipt": "tsx --conditions=react-server scripts/write-receipt-schema.ts",
     "demo:bake": "tsx --conditions=react-server scripts/demo-bake.ts",
     "name:fixtures": "tsx --conditions=react-server scripts/name-fixtures.ts",
     "demo:rerender": "tsx --conditions=react-server scripts/rerender-punchlines.ts",
     "gen:punchlines": "pnpm tsx scripts/gen-punchlines.ts",
     "motion:pilot": "tsx scripts/motion/run-pilot.ts",
     "compare:coverage": "tsx --conditions=react-server scripts/compare-coverage.ts",
+    "golden:questions": "tsx --conditions=react-server scripts/golden-questions.ts",
     "ledger:check": "tsx scripts/check-ledger-honesty.ts"
   },
   "dependencies": {

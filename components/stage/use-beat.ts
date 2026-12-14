@@ -21,11 +21,20 @@ export interface BeatState {
  */
 export const SETTLE_GRACE_MS = 1000;
 
+export interface BeatOptions {
+  /**
+   * False for a screen that waits for input (the quiz): its clock still ends, but the shell is only told by a tap or a
+   * pick, never by itself, so the screen does not answer its own question.
+   */
+  readonly autoSettle?: boolean;
+}
+
 /**
  * The one hook a screen uses to read the beat phase. The clock runs from T0 (the screen becoming active), stops while
  * paused (hold, hidden tab) and is overridden by `settled`.
  */
-export function useBeat(): BeatState {
+export function useBeat(options: BeatOptions = {}): BeatState {
+  const autoSettle = options.autoSettle ?? true;
   const { settled, active, paused, requestSettle } = useContext(SettleContext);
   const [elapsed, setElapsed] = useState(0);
   const [wasActive, setWasActive] = useState(active);
@@ -64,7 +73,7 @@ export function useBeat(): BeatState {
   }, [active]);
 
   const clockDone = phaseAt(elapsed) === "settled";
-  const shouldTellShell = clockDone && isRunning;
+  const shouldTellShell = autoSettle && clockDone && isRunning;
   useEffect(() => {
     if (!shouldTellShell) return;
     const timer = setTimeout(requestSettle, SETTLE_GRACE_MS);

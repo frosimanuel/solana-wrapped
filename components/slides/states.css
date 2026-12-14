@@ -1,45 +1,41 @@
-/*
- * Loading screen motion (docs/design/motion.md section 6, Loading). CSS only. Durations and distances arrive as custom
- * properties from lib/motion/beats.ts (BEATS.loading), set inline by states.tsx: no literal ms or px of the spec here.
- * Only transform and opacity change. Reduced motion: everything final, no swap, no breathing, no bar transition.
- */
-
-/* The stage line swaps: it rises from `--swap-px` below, over `--swap-ms`. The old line is already out of the DOM. */
-@keyframes states-swap {
-  from { opacity: 0; transform: translateY(var(--swap-px)); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes loading-bar-sweep {
+  from { transform: translateX(0); }
+  to { transform: translateX(212%); }
 }
 
-[data-slot="loading-line"] {
-  animation-name: states-swap;
-  animation-duration: var(--swap-ms);
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  animation-fill-mode: both;
-  animation-iteration-count: 1;
-  animation-delay: calc(var(--d, 0) * 1ms);
+/* A centered marker denotes work in flight without claiming a completion percentage. */
+[data-slot="loading-sweep"] {
+  background: var(--accent);
+  transform: translateX(106%);
 }
 
-/* The flat bar: full width, scaled from the left. `transform` is set inline to scaleX(step). */
 [data-slot="loading-bar"] {
   transform-origin: left center;
-  transition: transform var(--bar-ms) cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* Ring stack: turns one notch per real stage. Transform only; `transform` is set inline to rotate(n deg). */
-[data-slot="loading-rings"] {
-  transition: transform var(--bar-ms) cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="loading-line"] {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-  [data-slot="loading-bar"] {
-    transition: none;
-  }
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="loading-bar"],
   [data-slot="loading-rings"] {
-    transition: none;
+    transition: transform var(--arrival-settle) var(--arrival-ease);
   }
+
+  /* A loop wants a symmetric curve and a calm pace: the ease-out at 640 ms bounced off each end. */
+  [data-slot="loading-sweep"] {
+    animation: loading-bar-sweep 1200ms cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+  }
+
+  /* A 300 ms grace before any state screen shows: a cached or example wallet is ready before then, so it goes straight
+   * to the deck instead of flashing the loading screen for a few frames. A slower load fades in after the grace. */
+  [data-slot="state-content"] {
+    animation: state-in var(--arrival-settle) var(--arrival-ease) 300ms both;
+  }
+}
+
+@keyframes state-in {
+  from { opacity: 0; }
+}
+
+[data-reduced-motion="true"] [data-slot="loading-sweep"],
+[data-reduced-motion="true"] [data-slot="state-content"] {
+  animation: none;
 }
