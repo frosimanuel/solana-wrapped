@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { asStyle } from "@/components/landing/beat-style";
-import { servedDemoPersonas, servedDemoWallets } from "@/components/landing/demo-wallets";
+import { servedDemoPool } from "@/components/landing/demo-wallets";
 import { SampleLine } from "@/components/landing/SampleLine";
 import { LandingForm } from "@/components/slides/LandingForm";
 import { Comet, RingStack, Scribble } from "@/components/kit";
@@ -22,9 +22,7 @@ const B = BEATS.landing;
  * first frame and is never staged.
  */
 export function Landing(): React.JSX.Element {
-  const demoWallets = servedDemoWallets();
-  const personas = servedDemoPersonas(process.env, demoWallets);
-  const demoLabels = Object.fromEntries(Object.entries(personas).map(([address, persona]) => [address, persona.title]));
+  const demoPool = servedDemoPool();
   return (
     <Stage field="night">
       <div
@@ -88,7 +86,7 @@ export function Landing(): React.JSX.Element {
             />
           </div>
           <div data-slot="landing-form" data-m="rise" style={asStyle(atStyle(B.formStartMs))} className="w-full max-w-[480px]">
-            <LandingForm demoWallets={demoWallets} demoLabels={demoLabels} />
+            <LandingForm demoPool={demoPool} />
           </div>
           <SampleLine />
         </main>

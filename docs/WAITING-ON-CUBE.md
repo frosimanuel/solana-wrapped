@@ -62,6 +62,14 @@ Ready when: now. Nothing in the repo depends on the order.
 
 ## Data: sample, wallets, cNFT
 Ready when: `sampler-run-300` and `wallet-scout` have reported (see `docs/research/wallet-scout.md` and the sampler doc).
+- [ ] Demo pool (D-085, Dec 14): the brief wanted 2 to 3 named wallets people recognise and a pool of 6 to 8. The VPS has
+      no provider keys, so the pool is the four wallets already baked, none with a `.sol` name. To grow it: pick the
+      wallets (for a named one, check its `.sol` name resolves to the address, e.g. `curl -s
+      https://sdk-proxy.sns.id/resolve/<name>`), bake each where the keys live (`pnpm demo:bake --out <dir> --promote
+      <address>`), then add a `DEMO_POOL` entry. Each bake spends calls (the four baked ones cost 6 to 136 CoinGecko calls).
+- [ ] After the D-085 deploy: optional, clear `DEMO_WALLETS` on Vercel Production (it now only adds wallets, so the stale
+      three-wallet value is harmless), and add HfzG to `WALLETS` in `scripts/check-prod-honesty.sh` (not before the
+      deploy: on the current production it would start a paid job).
 - [ ] AWS: start the dev server (EC2 `i-097a8a3a83507d0c3`, us-east-2) for the 1,000-wallet sample, or say "run it
       local overnight". The orchestrator never starts EC2 (D-025). The Orca runtime there did not answer on Dec 1
       night, and the AWS MCP connector needs a fresh sign-in in claude.ai connector settings if you want it used.

@@ -6,6 +6,14 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
+**Dec 14, landing demo pool (D-085), local only, branch `landing/pool-2`.** The landing's examples are a code-owned pool
+(`lib/report/demo-pool.ts`, the four baked wallets with persona and a one-line label) behind a "Surprise me" button next
+to head to head; 5FZf and 28K7 keep chips. `DEMO_WALLETS` now only adds wallets, which fixes the production defect where
+the stale value sent HfzG to a paid job. No `.sol` names (none of the four owns one) and no new bakes (no keys on the VPS;
+WAITING-ON-CUBE › Data). Gates (pwd landing-pool-2, branch `landing/pool-2`): typecheck 0; vitest 4,790 passed, 5 failed (only
+`frames.test.ts`, no ImageMagick); lint 0 errors; build 0. Fit at all six viewports unchanged from prod (605/750/782/606/692/720);
+local honesty 17 PASS / 0 failed. Shots: `docs/media/landing-pool/`.
+
 **Dec 10, ninth lead (VPS): critic round 5 and wave 6 live at c398554 (D-084). Vercel success, `smoke:prod` 10/10, honesty 0 failed; checked on prod (poster, G5L1 What-if, 44S7 graveyard). Handoff: `.claude/handoffs/2026-12-10-ninth-lead-handoff.md`.**
 Critic (fresh agent; new wallets 44S7K1pt…, G5L1CEjT…; 375x667 and 1280x800): 0 blockers, 3 majors, all fixed: R5-01
 poster glow ended on hard edges (alpha now feathered), R5-02 What-if read as a second multiple for the best trade ("kept

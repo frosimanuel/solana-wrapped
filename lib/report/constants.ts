@@ -1,6 +1,8 @@
 // One home for every name and default that governs report jobs, limits and TTLs.
 // Env names are read through `readLimits`; nothing here holds a secret.
 
+import { DEMO_POOL } from "./demo-pool";
+
 export const REPORT_YEAR = 2026;
 
 export const STAGE_NAMES = ["classify", "fetch-events", "normalize", "price", "metrics", "render"] as const;
@@ -24,16 +26,12 @@ export const BREAKER_TTL_SECONDS = 60 * 60 * 48;
 export const JUDGING_WEEK_START_MS = Date.UTC(2026, 11, 15, 0, 0, 0);
 
 /**
- * D-035: the wallets whose reports are committed under fixtures/report/<address>.json. They are the default when
- * `DEMO_WALLETS` is unset, so a clean clone shows working examples with no `.env`. The first one is the landing example
- * (lib/slides/demo.ts). tests/lib/report/baked-wallets.test.ts keeps this list equal to the committed files.
+ * D-035, D-085: the wallets whose reports are committed under fixtures/report/<address>.json, read from the demo pool
+ * (lib/report/demo-pool.ts). They are always served, so a clean clone shows working examples with no `.env`, and no env
+ * value can turn a baked wallet into a paid live job. The first one is the landing example (lib/slides/demo.ts).
+ * tests/lib/report/baked-wallets.test.ts keeps this list equal to the committed files.
  */
-export const BAKED_DEMO_WALLETS: readonly string[] = [
-  "5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ",
-  "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND",
-  "28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K",
-  "HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS",
-];
+export const BAKED_DEMO_WALLETS: readonly string[] = DEMO_POOL.map((entry) => entry.address);
 
 export interface ReportLimits {
   readonly startsPerHour: number;
@@ -73,15 +71,13 @@ function readCount(env: Env, name: string, fallback: number): number {
 }
 
 export function readLimits(env: Env): ReportLimits {
-  // D-035: unset means the baked wallets; set but empty means none; a set value overrides.
-  const rawDemo = env[ENV_NAMES.demoWallets];
-  const demo =
-    rawDemo === undefined
-      ? [...BAKED_DEMO_WALLETS]
-      : rawDemo
-          .split(",")
-          .map((s) => s.trim())
-          .filter((s) => s !== "");
+  // D-085: the baked pool is always served and DEMO_WALLETS adds wallets after it (unset or empty adds none). It used to
+  // override the list (D-035), which let a stale production value send a baked wallet to a paid live job.
+  const extras = (env[ENV_NAMES.demoWallets] ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => s !== "");
+  const demo = [...new Set([...BAKED_DEMO_WALLETS, ...extras])];
   return {
     startsPerHour: readCount(env, ENV_NAMES.startsPerHour, DEFAULT_LIMITS.startsPerHour),
     stepsPerHour: readCount(env, ENV_NAMES.stepsPerHour, DEFAULT_LIMITS.stepsPerHour),

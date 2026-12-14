@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { DemoChips } from "@/components/landing/DemoChips";
+import type { DemoPick } from "@/components/landing/demo-wallets";
 import { Button } from "@/components/ui/button";
 import { Input, InputLabel, InputMessage } from "@/components/ui/input";
 import { ConnectButton } from "@/components/wallet/ConnectButton";
@@ -13,12 +14,10 @@ import { describeAddressError, parseWalletAddress } from "@/lib/solana/address";
 const ADDRESS_HINT = "Copy your public address from Phantom, Solflare or any wallet app: 32–44 letters and numbers.";
 
 export function LandingForm({
-  demoWallets,
-  demoLabels,
+  demoPool,
 }: {
-  readonly demoWallets: readonly string[];
-  /** Persona title per sample address (server side). Optional: no entry, no label. */
-  readonly demoLabels?: Readonly<Record<string, string>>;
+  /** The served demo pool (server side, `servedDemoPool`): "Surprise me" and the featured chips. */
+  readonly demoPool: readonly DemoPick[];
 }): React.JSX.Element {
   const router = useRouter();
   const inputId = useId();
@@ -84,7 +83,7 @@ export function LandingForm({
           <ConnectButton />
         </div>
       </form>
-      <DemoChips wallets={demoWallets} labels={demoLabels} />
+      <DemoChips pool={demoPool} />
     </div>
   );
 }

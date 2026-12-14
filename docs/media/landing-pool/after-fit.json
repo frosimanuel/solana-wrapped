@@ -1,0 +1,98 @@
+[
+  {
+    "viewport": "375x667",
+    "html": {
+      "sh": 667,
+      "ch": 667
+    },
+    "body": {
+      "sh": 667,
+      "ch": 667
+    },
+    "scroll": {
+      "sh": 605,
+      "ch": 605
+    },
+    "pass": true
+  },
+  {
+    "viewport": "375x812",
+    "html": {
+      "sh": 812,
+      "ch": 812
+    },
+    "body": {
+      "sh": 812,
+      "ch": 812
+    },
+    "scroll": {
+      "sh": 750,
+      "ch": 750
+    },
+    "pass": true
+  },
+  {
+    "viewport": "390x844",
+    "html": {
+      "sh": 844,
+      "ch": 844
+    },
+    "body": {
+      "sh": 844,
+      "ch": 844
+    },
+    "scroll": {
+      "sh": 782,
+      "ch": 782
+    },
+    "pass": true
+  },
+  {
+    "viewport": "1280x800",
+    "html": {
+      "sh": 800,
+      "ch": 800
+    },
+    "body": {
+      "sh": 800,
+      "ch": 800
+    },
+    "scroll": {
+      "sh": 606,
+      "ch": 606
+    },
+    "pass": true
+  },
+  {
+    "viewport": "1440x900",
+    "html": {
+      "sh": 900,
+      "ch": 900
+    },
+    "body": {
+      "sh": 900,
+      "ch": 900
+    },
+    "scroll": {
+      "sh": 692,
+      "ch": 692
+    },
+    "pass": true
+  },
+  {
+    "viewport": "1920x1080",
+    "html": {
+      "sh": 1080,
+      "ch": 1080
+    },
+    "body": {
+      "sh": 1080,
+      "ch": 1080
+    },
+    "scroll": {
+      "sh": 720,
+      "ch": 720
+    },
+    "pass": true
+  }
+]
