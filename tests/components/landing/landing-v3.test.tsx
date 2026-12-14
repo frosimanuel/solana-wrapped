@@ -10,6 +10,7 @@ vi.mock("@/components/wallet/WalletProvider", () => ({
 }));
 
 import NotFound from "@/app/not-found";
+import { FEATURED_DEMO_WALLETS } from "@/lib/demo/pool";
 import { BAKED_DEMO_WALLETS } from "@/lib/report/constants";
 import { Landing } from "@/components/landing/Landing";
 import { LoadingState, StateScreen } from "@/components/slides/states";
@@ -67,11 +68,12 @@ describe("Landing on the night field (direction section 8, Landing)", () => {
     expect(screen.queryByText(/no wallet found/i)).toBeNull();
   });
 
-  it("links exactly the four baked wallets as chips, no other address", () => {
+  it("links only baked wallets as chips, and the featured two are the row", () => {
     const { container } = render(<Landing />);
     const hrefs = Array.from(container.querySelectorAll("[data-slot=demo-chip]")).map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(BAKED_DEMO_WALLETS.map((address) => `/w/${address}`));
-    expect(BAKED_DEMO_WALLETS).toHaveLength(4);
+    expect(hrefs).toEqual(FEATURED_DEMO_WALLETS.map((address) => `/w/${address}`));
+    for (const href of hrefs) expect(BAKED_DEMO_WALLETS).toContain(String(href).replace("/w/", ""));
+    expect(BAKED_DEMO_WALLETS.length).toBeGreaterThanOrEqual(6);
     for (const address of BAKED_DEMO_WALLETS) expect(parseWalletAddress(address).ok).toBe(true);
   });
 

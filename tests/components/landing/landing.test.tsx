@@ -8,6 +8,7 @@ vi.mock("@/components/wallet/WalletProvider", () => ({
 }));
 
 import { COINGECKO_MARK_LIGHT_SRC } from "@/components/CoinGeckoMark";
+import { FEATURED_DEMO_WALLETS } from "@/lib/demo/pool";
 import { Landing } from "@/components/landing/Landing";
 import {
   ATTRIBUTION_LOGO_ALT,
@@ -35,11 +36,11 @@ describe("Landing", () => {
     expect(link.contains(logo)).toBe(true);
   });
 
-  it("offers the example wallet among the four demo chips", () => {
+  it("offers the example wallet among the featured demo chips", () => {
     render(<Landing />);
     const hrefs = screen.getAllByRole("link", { name: /example wallet/i }).map((a) => a.getAttribute("href"));
     expect(hrefs).toContain(EXAMPLE_WALLET_HREF);
-    expect(hrefs).toHaveLength(4);
+    expect(hrefs).toHaveLength(FEATURED_DEMO_WALLETS.length);
   });
 
   it("says what the year contains, in the review wording", () => {

@@ -9,6 +9,7 @@ vi.mock("@/components/wallet/WalletProvider", () => ({
 
 import { servedDemoWallets } from "@/components/landing/demo-wallets";
 import { Landing } from "@/components/landing/Landing";
+import { chipsFor } from "@/lib/demo/pool";
 import { BAKED_DEMO_WALLETS } from "@/lib/report/constants";
 
 const THIN = "HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS";
@@ -20,9 +21,9 @@ afterEach(() => {
 });
 
 describe("landing sample chips follow the served demo list (RS3 handoff item 8)", () => {
-  it("with DEMO_WALLETS unset, all four baked wallets are served", () => {
+  it("with DEMO_WALLETS unset, the whole baked pool is served", () => {
     expect(servedDemoWallets({})).toEqual([...BAKED_DEMO_WALLETS]);
-    expect(servedDemoWallets({})).toHaveLength(4);
+    expect(servedDemoWallets({}).length).toBeGreaterThanOrEqual(6);
   });
 
   it("with DEMO_WALLETS set to the old three, the thin wallet is not served", () => {
@@ -36,24 +37,25 @@ describe("landing sample chips follow the served demo list (RS3 handoff item 8)"
     expect(servedDemoWallets({ DEMO_WALLETS: `${OLD_THREE[0]},${stray}` })).toEqual([OLD_THREE[0]]);
   });
 
-  it("renders four chips unset, and no chip for the thin wallet when the env names the old three", () => {
-    vi.stubEnv("DEMO_WALLETS", "");
-    vi.unstubAllEnvs();
+  it("renders the featured chips unset, and only served ones when the env names the old three", () => {
     const all = render(<Landing />);
     const hrefs = Array.from(all.container.querySelectorAll("[data-slot=demo-chip]")).map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(BAKED_DEMO_WALLETS.map((a) => `/w/${a}`));
+    // Two named chips beside "Surprise me"; the pool count carries the rest.
+    expect(hrefs).toEqual(chipsFor(servedDemoWallets({})).map((a) => `/w/${a}`));
+    expect(screen.getByRole("button", { name: "Surprise me" })).toBeTruthy();
     all.unmount();
 
     vi.stubEnv("DEMO_WALLETS", OLD_THREE.join(","));
     const old = render(<Landing />);
     const oldHrefs = Array.from(old.container.querySelectorAll("[data-slot=demo-chip]")).map((a) => a.getAttribute("href"));
-    expect(oldHrefs).toEqual(OLD_THREE.map((a) => `/w/${a}`));
-    expect(screen.queryByRole("link", { name: /HfzG/ })).toBeNull();
+    for (const href of oldHrefs) expect(OLD_THREE.map((a) => `/w/${a}`)).toContain(href);
+    expect(screen.getByText(new RegExp(`one of ${OLD_THREE.length} real wallets`, "i"))).toBeTruthy();
   });
 
-  it("renders no chip block at all when nothing is served", () => {
-    vi.stubEnv("DEMO_WALLETS", "");
+  it("renders no demo entry at all when nothing is served", () => {
+    vi.stubEnv("DEMO_WALLETS", ",");
     const { container } = render(<Landing />);
-    expect(container.querySelector("[data-slot=demo-chips]")).toBeNull();
+    expect(container.querySelector("[data-slot=demo-pool]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Surprise me" })).toBeNull();
   });
 });

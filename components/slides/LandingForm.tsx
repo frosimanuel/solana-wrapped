@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
-import { DemoChips } from "@/components/landing/DemoChips";
+import { DemoPool } from "@/components/landing/DemoPool";
 import { Button } from "@/components/ui/button";
 import { Input, InputLabel, InputMessage } from "@/components/ui/input";
 import { ConnectButton } from "@/components/wallet/ConnectButton";
@@ -84,7 +84,7 @@ export function LandingForm({
           <ConnectButton />
         </div>
       </form>
-      <DemoChips wallets={demoWallets} labels={demoLabels} />
+      <DemoPool pool={demoWallets} labels={demoLabels} />
     </div>
   );
 }

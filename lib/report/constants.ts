@@ -27,12 +27,20 @@ export const JUDGING_WEEK_START_MS = Date.UTC(2026, 11, 15, 0, 0, 0);
  * D-035: the wallets whose reports are committed under fixtures/report/<address>.json. They are the default when
  * `DEMO_WALLETS` is unset, so a clean clone shows working examples with no `.env`. The first one is the landing example
  * (lib/slides/demo.ts). tests/lib/report/baked-wallets.test.ts keeps this list equal to the committed files.
+ *
+ * UIUX pool: the first four are the original hand-picked stories; the last four were baked from public pool-trade data
+ * (2026-12-14) so the landing's "Surprise me" draws from eight real wallets that all paint instantly and spend nothing.
+ * Order matters only for the landing example; the pool is drawn uniformly.
  */
 export const BAKED_DEMO_WALLETS: readonly string[] = [
   "5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ",
   "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND",
   "28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K",
   "HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS",
+  "3nZqozyrSWiEjC4tj8zFGDmi8vheTyLGj6b7iDWUdrWP",
+  "Aef54bjKc9YGvMHCXXM7Bv6BjgRs7KUSpcbYaGpHGMfG",
+  "E8gzasVtHXKMQBynjHGbc59KFvZ71e67msQoBwYgD9Sh",
+  "Bfydw9HxXyUJqCA9cfGKEwjsJZGTZCRnmxeMxGQ332KV",
 ];
 
 export interface ReportLimits {

@@ -61,7 +61,7 @@
     width: 4rem;
   }
 
-  [data-slot="demo-chips"] ul {
+  [data-slot="demo-pool"] ul {
     row-gap: 0.375rem;
   }
 

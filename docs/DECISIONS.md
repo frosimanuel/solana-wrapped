@@ -1351,6 +1351,23 @@ has no attribution of its own (exports do); R5-09 "WINSTON 7Y2C" wraps, ANSEM (o
 proven table); R5-10 card "3.6X" close to its line. Also seen: `/w/<address>?at=…` posts a new report start.
 **Why.** Brief: one short critic pass, fix anything above minor, then stop.
 
+## D-085 · 2026-12-14 · Landing demo pool: eight baked wallets, one random draw, no Vercel secret
+
+**What.** The landing's demo entry is a pool in code (`BAKED_DEMO_WALLETS`, `lib/demo/pool.ts`): eight wallets whose
+reports are committed under `fixtures/report/`, offered as a **"Surprise me"** button that draws one uniformly plus two
+named chips (mihao, FKey). The button only ever draws from the list the server is actually serving, so a value in
+`DEMO_WALLETS` still replaces the pool (D-035) and a draw can never start a paid live job. The four added wallets were
+baked from public pool-trade data on 2026-12-14 at 209 + 105 CoinGecko attempts, 0 failures.
+**Why.** Production's `DEMO_WALLETS` secret had drifted to three of four wallets, so the landing promised four and the
+fourth address started a real job: a demo pool that lives in code cannot drift, and a random draw makes eight stories
+reachable in one tap without widening the entry past what fits at 375x667.
+**Rules out.** `.sol` names on the chips: no public source could verify a name for these addresses (the SNS registry
+derivations tried here did not resolve even a known-registered name, and a Helius DAS reverse lookup found no name asset
+on any candidate), so the chips carry each wallet's own archetype from its baked report and its short address, never an
+invented name. Persona text stays derived from data (D-058).
+**Open.** For the pool to appear on the live site the production `DEMO_WALLETS` variable must be cleared (it replaces the
+list). That is a dashboard edit, outside this lane.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

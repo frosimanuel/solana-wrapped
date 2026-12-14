@@ -1,0 +1,1600 @@
+{
+  "address": "Aef54bjKc9YGvMHCXXM7Bv6BjgRs7KUSpcbYaGpHGMfG",
+  "year": 2026,
+  "generatedAt": "2026-12-14T16:02:33.346Z",
+  "sections": [
+    {
+      "kind": "totals",
+      "provenance": {
+        "source": "helius",
+        "endpoint": "getTransactionsForAddress",
+        "method": "moving-average cost basis",
+        "window": "Jan 1 2026 to 2026-12-14"
+      },
+      "tradeCount": 167,
+      "realizedPnlUsd": 1994.2795256390114
+    },
+    {
+      "kind": "counterfactual",
+      "provenance": {
+        "source": "coingecko",
+        "endpoint": "onchain/networks/solana/tokens/{mint}/ohlcv/day",
+        "method": "daily close after sale",
+        "window": "Jan 1 2026 to 2026-12-14"
+      },
+      "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump",
+      "soldAt": "2026-12-04",
+      "peakMultiple": 1.2019438841457444
+    }
+  ],
+  "extras": {
+    "totals": {
+      "tokenCount": 19,
+      "volumeUsd": 41870.07970921988,
+      "activeDays": 11,
+      "topToken": {
+        "symbol": "QI",
+        "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+      }
+    },
+    "busiest": {
+      "date": "2026-12-04",
+      "swaps": 96,
+      "volumeUsd": 17986.440196137366,
+      "busiestHourUtc": 3,
+      "dayTopToken": {
+        "symbol": "QI",
+        "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+      }
+    },
+    "win": {
+      "token": {
+        "symbol": "LAURA",
+        "mint": "HaPNBJRytrx27CxZAppiFPbP5JAHzSXHAXfiHKhhpump"
+      },
+      "boughtAt": "2026-12-07",
+      "soldAt": "2026-12-07",
+      "holdDays": 0,
+      "profitUsd": 2598.0263236734017,
+      "multiple": 1.407512328323054,
+      "realized": true
+    },
+    "loss": {
+      "token": {
+        "symbol": "QI",
+        "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+      },
+      "boughtAt": "2026-12-04",
+      "soldAt": "2026-12-04",
+      "holdDays": 0,
+      "lossUsd": 258.438257746875,
+      "realized": true
+    },
+    "counterfactuals": [
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "GROKTIMUS",
+          "mint": "569Mcff7sfW4C1JryZN67YUYjNfE6zMhX1Sx4co8pump"
+        },
+        "soldAt": "2026-12-01",
+        "salePriceUsd": 0.0006081112672295275,
+        "lowAt": "2026-12-13",
+        "dropPct": 99.6376708751866,
+        "savedUsd": 495.6564335261462,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "GROKTIMUS",
+          "mint": "569Mcff7sfW4C1JryZN67YUYjNfE6zMhX1Sx4co8pump"
+        },
+        "soldAt": "2026-12-01",
+        "salePriceUsd": 0.0004870353945606714,
+        "lowAt": "2026-12-13",
+        "dropPct": 99.54759669275536,
+        "savedUsd": 390.8562456188983,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002605905839210581,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94927859312178,
+        "savedUsd": 75.63285393282953,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0026133415505750495,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94942291017112,
+        "savedUsd": 92.31840592476286,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0025972044482628263,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94910866164372,
+        "savedUsd": 120.84545781127296,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002428312919506549,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.9455691194923,
+        "savedUsd": 110.03282470509271,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024423198620263965,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94588128589868,
+        "savedUsd": 47.02214145480867,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024374693263537546,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94577359028567,
+        "savedUsd": 102.48178404281511,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024229248615743534,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94544807705218,
+        "savedUsd": 118.38485671351236,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002426701936416068,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94553298517074,
+        "savedUsd": 94.9661787566787,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024222143031397076,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.9454320742035,
+        "savedUsd": 26.630154512628135,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024163227407448824,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94529902478332,
+        "savedUsd": 110.57354420977877,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024100733447560887,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94515718343405,
+        "savedUsd": 67.93895938090935,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024177796941413183,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94533198757635,
+        "savedUsd": 112.37318506618611,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024267658746382746,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94553442021817,
+        "savedUsd": 95.17455212200613,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002443460822693491,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94590655633625,
+        "savedUsd": 64.60456781449685,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024357952408950783,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94573632128932,
+        "savedUsd": 114.83693721452593,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002426386815388983,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94552591140099,
+        "savedUsd": 58.320583844064544,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002423294387885539,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94545639563326,
+        "savedUsd": 48.38394002165552,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002428213050174629,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94556688081903,
+        "savedUsd": 66.15974113376043,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002415460206088156,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94527949165803,
+        "savedUsd": 135.3997092076637,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0023951765665125298,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94481608904958,
+        "savedUsd": 41.00299644518485,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024014487230566523,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94496021960082,
+        "savedUsd": 105.96656095677054,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002407163955461341,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94509089833407,
+        "savedUsd": 58.47530389823203,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024283094354357404,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94556904139638,
+        "savedUsd": 130.32727982364048,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024188134719507347,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94535535216349,
+        "savedUsd": 92.89789680953791,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002408285333978987,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94511646585558,
+        "savedUsd": 132.9755253386631,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0023960383164720917,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94483593628354,
+        "savedUsd": 68.39222376860647,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024007537091261,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94494428568224,
+        "savedUsd": 43.32154211105561,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002452041709956593,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94609585562094,
+        "savedUsd": 85.37078386966024,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024603732932541823,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94627839168984,
+        "savedUsd": 107.46942651754681,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024393708765142676,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94581586111832,
+        "savedUsd": 49.48671636233644,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024460856978609936,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94596460358174,
+        "savedUsd": 53.72550304620831,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024473972138944703,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94599356017628,
+        "savedUsd": 29.858473754024956,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002422987374076654,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94544948447891,
+        "savedUsd": 99.81419394513696,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024334838757505773,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94568478070717,
+        "savedUsd": 64.89906533664356,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002423278053607821,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94545602797822,
+        "savedUsd": 54.79118454376782,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024411835884529426,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94585609579624,
+        "savedUsd": 114.11100000925732,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0024257177148077104,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94551088547934,
+        "savedUsd": 116.01940200287135,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0026539351947655427,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.95019651926029,
+        "savedUsd": 130.81511393104853,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0026461362090586553,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.95004973292588,
+        "savedUsd": 43.16992489929632,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0026275075767279075,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94969559306787,
+        "savedUsd": 42.19223948878131,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0026243205650067435,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94963450269017,
+        "savedUsd": 29.186179589259563,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002640593781674522,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94994489070062,
+        "savedUsd": 79.58122047370388,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0026323484414662555,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94978810241271,
+        "savedUsd": 66.1531901544248,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0026395081040525574,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94992430212507,
+        "savedUsd": 94.54585785317411,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0026303382071985962,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94974972800257,
+        "savedUsd": 110.44627043567233,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0026455730699891113,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.950039100467,
+        "savedUsd": 41.257613912465764,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0026604854516700575,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.95031913808286,
+        "savedUsd": 130.96379995736768,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0026510321125976246,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.95014198065392,
+        "savedUsd": 80.54726327280827,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002612468088336789,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94940600003994,
+        "savedUsd": 108.26946049465988,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002621316657147808,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94957678615572,
+        "savedUsd": 92.0274481691938,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0026495085737781856,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.9501133109494,
+        "savedUsd": 92.69427430083557,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0026413491560230845,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94995920548574,
+        "savedUsd": 46.96512056119151,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002618720841450087,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94952680397817,
+        "savedUsd": 85.42472954654848,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0026135160167503973,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94942628646244,
+        "savedUsd": 31.96582279800948,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0026310533526432765,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.9497633865067,
+        "savedUsd": 108.17302465594793,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.0026375179104874778,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94988651647392,
+        "savedUsd": 38.65171906470223,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002624357684382405,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.94963521506861,
+        "savedUsd": 41.877047236376704,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002775830519819211,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.95238354452361,
+        "savedUsd": 46.11707018806975,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002756841191834592,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.95205555882274,
+        "savedUsd": 60.792571998503014,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002760318180207165,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.95211595123173,
+        "savedUsd": 39.61640369679666,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002931825175993032,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.95491709006414,
+        "savedUsd": 87.90031877579402,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002941874216479335,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.95507108712651,
+        "savedUsd": 96.07986388266453,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002949457327643483,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.95518660022026,
+        "savedUsd": 64.41554499809794,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002917537565408898,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.95469631242317,
+        "savedUsd": 47.86067299566023,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "salePriceUsd": 0.002923688583515242,
+        "lowAt": "2026-12-12",
+        "dropPct": 99.95479162483234,
+        "savedUsd": 84.89640399339251,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "peakAt": "2026-12-05",
+        "daysBetween": 1,
+        "multiple": 1.2009736556764896,
+        "missedUsd": 51.951117584675266,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "soldAt": "2026-12-04",
+        "peakAt": "2026-12-05",
+        "daysBetween": 1,
+        "multiple": 1.2019438841457444,
+        "missedUsd": 62.65261172383323,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "LAURA",
+          "mint": "HaPNBJRytrx27CxZAppiFPbP5JAHzSXHAXfiHKhhpump"
+        },
+        "soldAt": "2026-12-07",
+        "salePriceUsd": 0.0036283605026532855,
+        "lowAt": "2026-12-13",
+        "dropPct": 99.9636285248361,
+        "savedUsd": 1158.1201279145073,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "LAURA",
+          "mint": "HaPNBJRytrx27CxZAppiFPbP5JAHzSXHAXfiHKhhpump"
+        },
+        "soldAt": "2026-12-07",
+        "salePriceUsd": 0.004058176406495502,
+        "lowAt": "2026-12-13",
+        "dropPct": 99.96748075719509,
+        "savedUsd": 1766.7931359685335,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "LAURA",
+          "mint": "HaPNBJRytrx27CxZAppiFPbP5JAHzSXHAXfiHKhhpump"
+        },
+        "soldAt": "2026-12-07",
+        "salePriceUsd": 0.00517491810112851,
+        "lowAt": "2026-12-13",
+        "dropPct": 99.97449837440341,
+        "savedUsd": 2862.3314341595124,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "LAURA",
+          "mint": "HaPNBJRytrx27CxZAppiFPbP5JAHzSXHAXfiHKhhpump"
+        },
+        "soldAt": "2026-12-07",
+        "salePriceUsd": 0.005962198037091273,
+        "lowAt": "2026-12-13",
+        "dropPct": 99.97786574295469,
+        "savedUsd": 180.76394957247885,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "LAURA",
+          "mint": "HaPNBJRytrx27CxZAppiFPbP5JAHzSXHAXfiHKhhpump"
+        },
+        "soldAt": "2026-12-07",
+        "salePriceUsd": 0.005507019258145324,
+        "lowAt": "2026-12-13",
+        "dropPct": 99.97603625160511,
+        "savedUsd": 4341.888007368881,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "BUFFET",
+          "mint": "8Gk4uEN4gNWmfvgRXaryy2irZ8cRG6ainR7MHd26pump"
+        },
+        "soldAt": "2026-12-02",
+        "priced": false
+      }
+    ],
+    "graveyardDetails": [],
+    "percentileBars": [],
+    "airdrops": {
+      "count": 2,
+      "valueUsd": 0
+    },
+    "fees": {
+      "usd": 0.23316159019258687,
+      "sol": 0.00354499999999999,
+      "failedCount": 41,
+      "tipsUsd": 0
+    },
+    "solStory": {
+      "solFromUsd": 70.45836821316516,
+      "solToUsd": 57.42781190271879,
+      "yourResultUsd": 1970.6152957412357,
+      "holdSolResultUsd": 12.557382213507761
+    },
+    "firstSwap": {
+      "date": "2026-11-29",
+      "token": {
+        "symbol": "GROKTIMUS",
+        "mint": "569Mcff7sfW4C1JryZN67YUYjNfE6zMhX1Sx4co8pump"
+      }
+    },
+    "lastSwap": {
+      "date": "2026-12-14",
+      "token": {
+        "symbol": "SI-01",
+        "mint": "BgbZcbdbcdfigFtdqQjYzBSoJMUY8akNhdRMStzPpump"
+      }
+    },
+    "rhythm": {
+      "activeDays": [
+        {
+          "date": "2026-11-29",
+          "swaps": 7
+        },
+        {
+          "date": "2026-12-01",
+          "swaps": 5
+        },
+        {
+          "date": "2026-12-02",
+          "swaps": 2
+        },
+        {
+          "date": "2026-12-03",
+          "swaps": 4
+        },
+        {
+          "date": "2026-12-04",
+          "swaps": 96
+        },
+        {
+          "date": "2026-12-07",
+          "swaps": 11
+        },
+        {
+          "date": "2026-12-09",
+          "swaps": 3
+        },
+        {
+          "date": "2026-12-10",
+          "swaps": 9
+        },
+        {
+          "date": "2026-12-11",
+          "swaps": 7
+        },
+        {
+          "date": "2026-12-13",
+          "swaps": 18
+        },
+        {
+          "date": "2026-12-14",
+          "swaps": 5
+        }
+      ],
+      "longestStreak": {
+        "days": 4,
+        "from": "2026-12-01",
+        "to": "2026-12-04"
+      },
+      "longestBreak": {
+        "days": 2,
+        "from": "2026-12-05",
+        "to": "2026-12-06"
+      },
+      "monthly": [
+        {
+          "month": "2026-11",
+          "swaps": 7
+        },
+        {
+          "month": "2026-12",
+          "swaps": 160
+        }
+      ]
+    },
+    "topTokens": [
+      {
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "swaps": 96,
+        "volumeUsd": 17986.440196137366
+      },
+      {
+        "token": {
+          "symbol": "GROKTIMUS",
+          "mint": "569Mcff7sfW4C1JryZN67YUYjNfE6zMhX1Sx4co8pump"
+        },
+        "swaps": 12,
+        "volumeUsd": 1911.9036144105594
+      },
+      {
+        "token": {
+          "symbol": "LAURA",
+          "mint": "HaPNBJRytrx27CxZAppiFPbP5JAHzSXHAXfiHKhhpump"
+        },
+        "swaps": 11,
+        "volumeUsd": 17942.11930442613
+      },
+      {
+        "token": {
+          "symbol": "xQc",
+          "mint": "2jNvcPWx4FqG7eFWoCCzEKfUqgSaym94KQ3CopoQpump"
+        },
+        "swaps": 8,
+        "volumeUsd": 331.971893921684
+      },
+      {
+        "token": {
+          "symbol": "SI-01",
+          "mint": "BgbZcbdbcdfigFtdqQjYzBSoJMUY8akNhdRMStzPpump"
+        },
+        "swaps": 7,
+        "volumeUsd": 882.2058885297781
+      }
+    ],
+    "holds": {
+      "longest": {
+        "token": {
+          "symbol": "GROKTIMUS",
+          "mint": "569Mcff7sfW4C1JryZN67YUYjNfE6zMhX1Sx4co8pump"
+        },
+        "days": 2,
+        "from": "2026-11-29",
+        "to": "2026-12-01"
+      },
+      "medianDays": 0,
+      "fastest": {
+        "token": {
+          "symbol": "qOMPUTE",
+          "mint": "FLGt5PDhhFJHtXMbpqoDFLwVSihpb28mDtXH8Jygpump"
+        },
+        "days": 0,
+        "multiple": 1.1034821301696327
+      }
+    },
+    "moves": {
+      "biggestBuy": {
+        "token": {
+          "symbol": "QI",
+          "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump"
+        },
+        "usd": 5710.496241542124
+      },
+      "biggestSale": {
+        "token": {
+          "symbol": "LAURA",
+          "mint": "HaPNBJRytrx27CxZAppiFPbP5JAHzSXHAXfiHKhhpump"
+        },
+        "usd": 4342.9287358841175
+      }
+    },
+    "sellStats": {
+      "sells": 119,
+      "winRate": 0.7226890756302521,
+      "missedTotalUsd": 114.60372930850849,
+      "savedTotalUsd": 16329.980961861998
+    },
+    "pumpShare": {
+      "labeled": 167,
+      "pumpfun": 167
+    },
+    "solYear": {
+      "first": {
+        "date": "2026-01-01",
+        "usd": 124.52107166245452
+      },
+      "last": {
+        "date": "2026-12-14",
+        "usd": 57.42781190271879
+      },
+      "high": {
+        "date": "2026-01-15",
+        "usd": 146.51080044413305
+      },
+      "low": {
+        "date": "2026-12-06",
+        "usd": 56.5745236876818
+      },
+      "worstDay": {
+        "date": "2026-12-05",
+        "pct": -16.35892010252969
+      },
+      "points": [
+        [
+          "2026-01-01",
+          124.52107166245452
+        ],
+        [
+          "2026-01-08",
+          136.19851494230633
+        ],
+        [
+          "2026-01-15",
+          146.51080044413305
+        ],
+        [
+          "2026-01-22",
+          129.72621773671372
+        ],
+        [
+          "2026-01-29",
+          125.36504185209182
+        ],
+        [
+          "2026-02-05",
+          92.0568681732404
+        ],
+        [
+          "2026-02-12",
+          79.55930152154403
+        ],
+        [
+          "2026-02-19",
+          81.75815785366494
+        ],
+        [
+          "2026-02-26",
+          88.07924459617706
+        ],
+        [
+          "2026-03-05",
+          91.07299801568064
+        ],
+        [
+          "2026-03-12",
+          86.5581504342351
+        ],
+        [
+          "2026-03-19",
+          90.115544198641
+        ],
+        [
+          "2026-03-26",
+          91.79638934133811
+        ],
+        [
+          "2026-04-02",
+          81.21202678364425
+        ],
+        [
+          "2026-04-09",
+          82.52857912633098
+        ],
+        [
+          "2026-04-16",
+          84.96031849144572
+        ],
+        [
+          "2026-04-23",
+          86.93158314182028
+        ],
+        [
+          "2026-04-30",
+          83.03560020545386
+        ],
+        [
+          "2026-05-07",
+          89.16544229478262
+        ],
+        [
+          "2026-05-14",
+          91.1181109418428
+        ],
+        [
+          "2026-05-21",
+          86.05865859618997
+        ],
+        [
+          "2026-05-28",
+          82.33899213379455
+        ],
+        [
+          "2026-06-04",
+          71.5436851656655
+        ],
+        [
+          "2026-06-11",
+          63.18212175433404
+        ],
+        [
+          "2026-06-18",
+          71.98435089991071
+        ],
+        [
+          "2026-06-25",
+          67.94878023470052
+        ],
+        [
+          "2026-07-02",
+          77.36147682738353
+        ],
+        [
+          "2026-07-09",
+          77.78886312209272
+        ],
+        [
+          "2026-07-16",
+          77.23864761387213
+        ],
+        [
+          "2026-07-23",
+          77.93926390412061
+        ],
+        [
+          "2026-07-30",
+          73.61124492942123
+        ],
+        [
+          "2026-08-06",
+          73.98563070196333
+        ],
+        [
+          "2026-08-13",
+          75.5587764536576
+        ],
+        [
+          "2026-08-20",
+          85.33310287519124
+        ],
+        [
+          "2026-08-27",
+          102.04890414405412
+        ],
+        [
+          "2026-09-03",
+          100.39064957766638
+        ],
+        [
+          "2026-09-10",
+          101.56828258356754
+        ],
+        [
+          "2026-09-17",
+          98.5424205832789
+        ],
+        [
+          "2026-09-24",
+          114.98536485451598
+        ],
+        [
+          "2026-10-01",
+          118.04003762291576
+        ],
+        [
+          "2026-10-08",
+          116.22612495367973
+        ],
+        [
+          "2026-10-15",
+          104.19383948553488
+        ],
+        [
+          "2026-10-22",
+          106.93833186470637
+        ],
+        [
+          "2026-10-29",
+          102.31685347539148
+        ],
+        [
+          "2026-11-05",
+          95.5135174804595
+        ],
+        [
+          "2026-11-12",
+          83.24287362653438
+        ],
+        [
+          "2026-11-19",
+          73.55720706519735
+        ],
+        [
+          "2026-11-26",
+          70.38040686158284
+        ],
+        [
+          "2026-12-03",
+          70.45647147376495
+        ],
+        [
+          "2026-12-10",
+          62.36208739019258
+        ],
+        [
+          "2026-12-14",
+          57.42781190271879
+        ]
+      ],
+      "windowEnd": "2026-12-14"
+    },
+    "tokenFacts": [
+      {
+        "mint": "HaPNBJRytrx27CxZAppiFPbP5JAHzSXHAXfiHKhhpump",
+        "categories": [
+          "Pump Fun"
+        ],
+        "holders": 175
+      },
+      {
+        "mint": "9xtn8md2dUVnbweTHaVGAD2TyNUayHDKHugv6H9npump",
+        "categories": [
+          "Pump Fun"
+        ],
+        "holders": 212,
+        "graduatedAt": "2026-12-04T02:33:37.000Z"
+      },
+      {
+        "mint": "569Mcff7sfW4C1JryZN67YUYjNfE6zMhX1Sx4co8pump",
+        "categories": [
+          "Pump Fun"
+        ],
+        "holders": 440,
+        "graduatedAt": "2026-11-29T22:22:07.000Z"
+      }
+    ],
+    "peerBest": {
+      "token": {
+        "symbol": "LAURA",
+        "mint": "HaPNBJRytrx27CxZAppiFPbP5JAHzSXHAXfiHKhhpump"
+      },
+      "bestPeerPnlUsd": 323193.73022547417,
+      "yourPnlUsd": 2598.0263236734017
+    },
+    "pnlTotalUsd": 1970.6152957412357,
+    "pnlUnrealizedShare": 0,
+    "coverage": {
+      "sharingOff": false,
+      "windowStart": "2026-01-01"
+    }
+  },
+  "metrics": {
+    "totals.swaps": 167,
+    "totals.volumeUsd": 41870.07970921988,
+    "totals.activeDays": 11,
+    "busiest.swaps": 96,
+    "pnl.totalUsd": 1970.6152957412357,
+    "pnl.unrealizedShare": 0,
+    "pnl.vsSolUsd": 1958,
+    "win.usd": 2598.0263236734017,
+    "win.multiple": 1.407512328323054,
+    "win.holdDays": 0,
+    "loss.exists": true,
+    "loss.usd": 258.438257746875,
+    "counterfactual.sellCount": 74,
+    "counterfactual.missedUsd": 62.65261172383323,
+    "counterfactual.daysEarly": 1,
+    "counterfactual.sellToPeakDays": 1,
+    "counterfactual.multiple": 1.2019438841457444,
+    "counterfactual.sellMultipleOfPeak": 0.8319855969904355,
+    "airdrops.count": 2,
+    "airdrops.valueUsd": 0,
+    "fees.usd": 0.23316159019258687,
+    "fees.failedCount": 41
+  },
+  "punchlines": {
+    "intro": [],
+    "quiz": [],
+    "totals": [
+      {
+        "id": "totals-busiest-day",
+        "text": "On December 4 you made 96 trades in a single day. We hope you ate lunch.",
+        "tone": "roast",
+        "priority": 2,
+        "isFallback": false,
+        "pool": "totals"
+      }
+    ],
+    "day1": [],
+    "rhythm": [],
+    "top5": [],
+    "solyear": [],
+    "trades": [
+      {
+        "id": "win-quick",
+        "text": "In and out in under a day, and $2,598 richer. Quick hands.",
+        "tone": "warm",
+        "priority": 2,
+        "isFallback": false,
+        "pool": "biggest-win"
+      }
+    ],
+    "what-if": [
+      {
+        "id": "pnl-beat-sol",
+        "text": "You beat plain old SOL by about $1,958. Your trading earned its keep.",
+        "tone": "warm",
+        "priority": 2,
+        "isFallback": false,
+        "pool": "pnl"
+      }
+    ],
+    "persona": [],
+    "card": []
+  },
+  "bestMoment": {
+    "id": "close-best-win",
+    "text": "Your best moment: $2,598 on a single trade. Take a bow.",
+    "tone": "warm",
+    "priority": 3,
+    "isFallback": false,
+    "pool": "closing"
+  },
+  "coverage": {
+    "from": 1767225600,
+    "to": 1797264124,
+    "truncated": false,
+    "windowEnd": 1797264124,
+    "transactions": 327,
+    "monthsFromCache": 0,
+    "monthsFetched": 12,
+    "parsedEventsCalls": 6,
+    "unlabeledMonths": 0,
+    "parserOutage": false,
+    "malformed": 0,
+    "unpricedSwaps": 0,
+    "noBasis": 4,
+    "unpricedHoldings": 0,
+    "noPriceHistory": 2,
+    "feesUnknown": false,
+    "tokensRequested": 21,
+    "tokensPriced": 19,
+    "tokensFailed": 2,
+    "pricingBudgetHit": false,
+    "droppedDust": 14,
+    "droppedUntouched": 13,
+    "perpsTxCount": 0
+  }
+}

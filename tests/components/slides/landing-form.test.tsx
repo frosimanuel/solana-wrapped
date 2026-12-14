@@ -8,6 +8,7 @@ vi.mock("@/components/wallet/WalletProvider", () => ({
   useWallet: () => ({ wallets: [{ name: "Phantom", icon: "" }], address: null, connect: vi.fn(), disconnect: vi.fn(), error: null }),
 }));
 
+import { chipsFor } from "@/lib/demo/pool";
 import { BAKED_DEMO_WALLETS } from "@/lib/report/constants";
 import { LandingForm } from "@/components/slides/LandingForm";
 import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
@@ -61,12 +62,17 @@ describe("LandingForm", () => {
     expect(screen.getByRole("alert").parentElement).toBe(space);
   });
 
-  it("offers one chip per served wallet (never ?demo=1) and the wallet connect", () => {
+  it("offers the featured chips, the surprise draw (never ?demo=1) and the wallet connect", () => {
     render(<LandingForm demoWallets={SERVED} />);
     const hrefs = screen.getAllByRole("link", { name: /example wallet/i }).map((a) => a.getAttribute("href"));
-    expect(hrefs).toHaveLength(BAKED_DEMO_WALLETS.length);
+    expect(hrefs).toHaveLength(chipsFor(SERVED).length);
     expect(hrefs).toContain(EXAMPLE_WALLET_HREF);
-    for (const href of hrefs) expect(href).not.toContain("demo=1");
+    for (const href of hrefs) {
+      expect(href).not.toContain("demo=1");
+      expect(SERVED.map((a) => `/w/${a}`)).toContain(href);
+    }
+    expect(screen.getByRole("button", { name: "Surprise me" })).toBeTruthy();
+    expect(screen.getByText(new RegExp(`one of ${SERVED.length} real wallets`, "i"))).toBeTruthy();
     expect(screen.getByText("or connect a wallet")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Phantom" })).toBeTruthy();
   });

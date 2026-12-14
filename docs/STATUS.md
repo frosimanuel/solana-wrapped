@@ -6,6 +6,14 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
+**Dec 14, landing demo pool (uiux lane): eight baked wallets + "Surprise me", branch `landing/pool` (D-085).** The
+landing's four static chips became a pool in code: `BAKED_DEMO_WALLETS` now holds eight wallets, all with committed
+reports, and the entry offers a uniform random draw over whatever the server serves plus two named chips. Built because
+production's `DEMO_WALLETS` secret had drifted to three of four wallets, so the fourth chip's address started a real
+job. Four wallets were baked on 2026-12-14 from public pool-trade data (209 + 105 CoinGecko attempts, 0 failures). No
+`.sol` name is shown: no public source could verify one, so the chips carry the wallet's own archetype and short address
+(D-085). Local gates green; the pool reaches production only once the `DEMO_WALLETS` variable is cleared (WAITING-ON-CUBE).
+
 **Dec 10, ninth lead (VPS): critic round 5 and wave 6 live at c398554 (D-084). Vercel success, `smoke:prod` 10/10, honesty 0 failed; checked on prod (poster, G5L1 What-if, 44S7 graveyard). Handoff: `.claude/handoffs/2026-12-10-ninth-lead-handoff.md`.**
 Critic (fresh agent; new wallets 44S7K1pt…, G5L1CEjT…; 375x667 and 1280x800): 0 blockers, 3 majors, all fixed: R5-01
 poster glow ended on hard edges (alpha now feathered), R5-02 What-if read as a second multiple for the best trade ("kept

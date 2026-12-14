@@ -1,0 +1,34 @@
+{
+  "address": "Bfydw9HxXyUJqCA9cfGKEwjsJZGTZCRnmxeMxGQ332KV",
+  "bakedAt": "2026-12-14T16:02:03.732Z",
+  "calls": {
+    "coingecko": 38,
+    "helius": 16
+  },
+  "byStage": {
+    "classify": {
+      "helius:getAccountInfo": 1
+    },
+    "fetch-events": {
+      "helius:getTransactionsForAddress": 12,
+      "helius:parsed-events/transactions": 2
+    },
+    "price": {
+      "coingecko:coins/solana/market_chart/range": 1,
+      "coingecko:onchain/simple/networks/solana/token_price/{mints}": 1,
+      "coingecko:onchain/networks/solana/tokens/{mint}/ohlcv/day": 32
+    },
+    "metrics": {
+      "coingecko:onchain/networks/solana/tokens/{mint}/info": 3,
+      "coingecko:onchain/networks/solana/tokens/{mint}/top_traders": 1
+    },
+    "render": {
+      "helius:getAssetBatch": 1
+    }
+  },
+  "credits": {
+    "coingecko": 38,
+    "helius": 130
+  },
+  "cacheMode": "memory"
+}
