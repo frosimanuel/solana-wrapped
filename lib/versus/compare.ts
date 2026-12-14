@@ -68,11 +68,17 @@ interface RoundDef {
   readonly missing: Missing;
   readonly sources: readonly DataSource[];
   readonly format: (value: number | null) => string;
-  /** The sentence for a decided round; `w` is the winner's handle, `l` the other one's. */
-  readonly won: (w: string, l: string) => string;
+  /** The sentence for a decided round; `w` is the winner's handle, `l` the other one's, `wv` the winner's value. */
+  readonly won: (w: string, l: string, wv: number) => string;
   readonly tied: string;
   readonly award: string;
   readonly roast?: string;
+  /** When set, the roast is handed out only if this holds for the other side's value (a roast must be true of them). */
+  readonly roastIf?: (loserValue: number) => boolean;
+}
+
+function lostMoney(value: number): boolean {
+  return Math.round(value) < 0;
 }
 
 function signedMoney(value: number | null): string {
@@ -143,6 +149,7 @@ const ROUNDS: readonly RoundDef[] = [
     tied: "Dead even on the year's result.",
     award: "Bag Secured",
     roast: "Exit Liquidity",
+    roastIf: lostMoney,
   },
   {
     id: "vs-sol",
@@ -156,6 +163,7 @@ const ROUNDS: readonly RoundDef[] = [
     tied: "Both did exactly as well as holding SOL.",
     award: "Beat the Index",
     roast: "Should Have Held SOL",
+    roastIf: lostMoney,
   },
   {
     id: "best-trade",
@@ -190,7 +198,7 @@ const ROUNDS: readonly RoundDef[] = [
     missing: "zero",
     sources: ["helius", "coingecko"],
     format: plainMoney,
-    won: (w) => `${w} sold too early for less.`,
+    won: (w, _l, wv) => (Math.round(wv) === 0 ? `${w} left nothing on the table.` : `${w} sold too early for less.`),
     tied: "Neither left more on the table than the other.",
     award: "Diamond Timing",
     roast: "Biggest Fumble",
@@ -227,6 +235,12 @@ function shown(def: RoundDef, raw: number | null): number | null {
   return def.missing === "zero" ? 0 : null;
 }
 
+function lineFor(def: RoundDef, winner: RoundWinner, a: VersusPlayer, b: VersusPlayer, va: number, vb: number): string {
+  if (winner === "tie") return def.tied;
+  if (winner === "a") return def.won(a.handle, b.handle, va);
+  return def.won(b.handle, a.handle, vb);
+}
+
 function playRound(def: RoundDef, ra: Report, rb: Report, a: VersusPlayer, b: VersusPlayer): VersusRound | null {
   const rawA = metricOf(ra, def.metric);
   const rawB = metricOf(rb, def.metric);
@@ -234,7 +248,9 @@ function playRound(def: RoundDef, ra: Report, rb: Report, a: VersusPlayer, b: Ve
   const vb = resolve(rawB, def.missing);
   if (va === null || vb === null) return null;
   const winner = decide(def, va, vb);
-  const line = winner === "tie" ? def.tied : winner === "a" ? def.won(a.handle, b.handle) : def.won(b.handle, a.handle);
+  const line = lineFor(def, winner, a, b, va, vb);
+  const loserValue = winner === "a" ? vb : va;
+  const roasted = winner !== "tie" && def.roast !== undefined && (def.roastIf === undefined || def.roastIf(loserValue));
   return {
     id: def.id,
     title: def.title,
@@ -243,7 +259,7 @@ function playRound(def: RoundDef, ra: Report, rb: Report, a: VersusPlayer, b: Ve
     winner,
     line,
     award: winner === "tie" ? null : def.award,
-    roast: winner === "tie" ? null : (def.roast ?? null),
+    roast: roasted ? (def.roast ?? null) : null,
     sources: def.sources,
   };
 }

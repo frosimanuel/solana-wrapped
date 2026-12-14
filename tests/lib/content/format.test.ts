@@ -5,6 +5,7 @@ import {
   formatDuration,
   formatMoney,
   formatMultiple,
+  formatDropPct,
   formatPercent,
   truncateDisplay,
 } from "@/lib/content/format";
@@ -74,5 +75,19 @@ describe("formatPercent and truncateDisplay", () => {
     expect(truncateDisplay("BONK", 12)).toBe("BONK");
     expect(truncateDisplay("ABCDEFGHIJKLMNOP", 12)).toBe("ABCDEFGHI...");
     expect(truncateDisplay("ABCDEFGHIJKLMNOP", 12)).toHaveLength(12);
+  });
+});
+
+describe("formatDropPct", () => {
+  it("rounds a fall to a whole percent", () => {
+    expect(formatDropPct(54.4)).toBe("54%");
+    expect(formatDropPct(98.6)).toBe("99%");
+  });
+  it("never rounds a partial fall up to 100%", () => {
+    expect(formatDropPct(99.6)).toBe("99%");
+    expect(formatDropPct(99.999)).toBe("99%");
+  });
+  it("keeps 100% for a price that went to zero", () => {
+    expect(formatDropPct(100)).toBe("100%");
   });
 });

@@ -35,7 +35,8 @@ export const MINT_MIN_LAMPORTS = BigInt(4_000_000);
 
 const CREATE_V1_DISCRIMINATOR = 0;
 const DATA_STATE_ACCOUNT = 0;
-const OPTION_NONE = 0;
+/** plugins = Some(empty vec): option tag 1, then a u32 length of 0, as the official mpl-core 1.10 client sends it. */
+const NO_PLUGINS = Uint8Array.of(1, 0, 0, 0, 0);
 
 function u32le(value: number): Uint8Array {
   const out = new Uint8Array(4);
@@ -51,9 +52,9 @@ function sizedString(text: string): Uint8Array {
   return out;
 }
 
-/** CreateV1 data: u8 discriminator, u8 DataState::AccountState, u32-prefixed name and uri, plugins None. */
+/** CreateV1 data: u8 discriminator, u8 DataState::AccountState, u32-prefixed name and uri, an empty plugin list. */
 export function encodeCreateV1Data(name: string, uri: string): Uint8Array {
-  const parts = [Uint8Array.of(CREATE_V1_DISCRIMINATOR, DATA_STATE_ACCOUNT), sizedString(name), sizedString(uri), Uint8Array.of(OPTION_NONE)];
+  const parts = [Uint8Array.of(CREATE_V1_DISCRIMINATOR, DATA_STATE_ACCOUNT), sizedString(name), sizedString(uri), NO_PLUGINS];
   const length = parts.reduce((sum, p) => sum + p.length, 0);
   const out = new Uint8Array(length);
   let offset = 0;

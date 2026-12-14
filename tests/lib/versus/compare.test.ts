@@ -95,4 +95,23 @@ describe("versusPath", () => {
   it("builds the shareable path for two wallets", () => {
     expect(versusPath(MIHAO, LOSER)).toBe(`/vs/${MIHAO}/${LOSER}`);
   });
+  it("roasts the money rounds only when the other side lost money, so a roast never says something false", () => {
+    const base = load(SMALL_WIN);
+    const bothUp = compareReports(withMetrics(base, { "pnl.totalUsd": 9000, "pnl.vsSolUsd": 8000 }), withMetrics(base, { "pnl.totalUsd": 4000, "pnl.vsSolUsd": 3000 }));
+    expect(bothUp.rounds.find((r) => r.id === "year-result")).toMatchObject({ winner: "a", award: "Bag Secured", roast: null });
+    expect(bothUp.rounds.find((r) => r.id === "vs-sol")).toMatchObject({ winner: "a", award: "Beat the Index", roast: null });
+    const loserDown = compareReports(withMetrics(base, { "pnl.totalUsd": 9000, "pnl.vsSolUsd": 8000 }), withMetrics(base, { "pnl.totalUsd": -400, "pnl.vsSolUsd": -300 }));
+    expect(loserDown.rounds.find((r) => r.id === "year-result")?.roast).toBe("Exit Liquidity");
+    expect(loserDown.rounds.find((r) => r.id === "vs-sol")?.roast).toBe("Should Have Held SOL");
+  });
+
+  it("a winner who left nothing on the table is not said to have sold too early", () => {
+    const base = load(SMALL_WIN);
+    const zero = compareReports(withMetrics(base, { "counterfactual.missedUsd": 0 }), withMetrics(base, { "counterfactual.missedUsd": 9672 }));
+    const round = zero.rounds.find((r) => r.id === "left-on-table");
+    expect(round?.line).toBe(`${zero.a.handle} left nothing on the table.`);
+    expect(round?.roast).toBe("Biggest Fumble");
+    const some = compareReports(withMetrics(base, { "counterfactual.missedUsd": 300 }), withMetrics(base, { "counterfactual.missedUsd": 9672 }));
+    expect(some.rounds.find((r) => r.id === "left-on-table")?.line).toBe(`${some.a.handle} sold too early for less.`);
+  });
 });
