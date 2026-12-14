@@ -82,7 +82,7 @@ export function DeathTable({ tokens }: DeathTableProps): React.JSX.Element {
       tabIndex={0}
       className="-mx-1 shrink-0 overflow-x-auto px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
     >
-      <table className="w-full border-collapse font-sans text-[13px] leading-snug sm:text-[15px]">
+      <table className="w-full border-collapse font-sans text-meta leading-snug sm:text-body">
         <caption className="sr-only">
           Tokens that died under the $100 rule. Sorted by {COLUMNS.find((c) => c.key === key)?.label.toLowerCase()}, {direction}.
         </caption>
