@@ -13,7 +13,8 @@ const PAYER = "5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ";
 describe("encodeCreateV1Data", () => {
   it("pins the wire bytes: discriminator, AccountState, sized name and uri, no plugins", () => {
     const bytes = Array.from(encodeCreateV1Data("Ab", "x"));
-    expect(bytes).toEqual([0, 0, 2, 0, 0, 0, 0x41, 0x62, 1, 0, 0, 0, 0x78, 0]);
+    // plugins is Some(empty vec): 1, then a u32 length of 0. The official mpl-core client (1.10.0) sends the same.
+    expect(bytes).toEqual([0, 0, 2, 0, 0, 0, 0x41, 0x62, 1, 0, 0, 0, 0x78, 1, 0, 0, 0, 0]);
   });
   it("sizes strings in UTF-8 bytes, not characters", () => {
     const bytes = encodeCreateV1Data("·", "");
