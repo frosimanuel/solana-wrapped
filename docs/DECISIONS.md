@@ -1351,6 +1351,26 @@ has no attribution of its own (exports do); R5-09 "WINSTON 7Y2C" wraps, ANSEM (o
 proven table); R5-10 card "3.6X" close to its line. Also seen: `/w/<address>?at=…` posts a new report start.
 **Why.** Brief: one short critic pass, fix anything above minor, then stop.
 
+## D-085 · 2026-12-14 · The demo pool lives in code; "Surprise me" leads the landing's examples; DEMO_WALLETS only adds
+**Decision.** The landing's examples are a demo pool in `lib/report/demo-pool.ts`: the four baked wallets (5FZf, FKey,
+28K7, HfzG), each with the persona its own deck picks and a one-line, third-person label written from that deck's
+persona reason ("Let go of MIHAO too early."). The pool is always served; `DEMO_WALLETS` adds wallets after it instead of
+replacing the list (D-035's "set but empty means none" and "a value replaces the list" are withdrawn). The landing block
+stays a 2x2 grid of the same height: "Surprise me" (filled; a random served wallet, never the previous pick in the
+session, its persona and line shown for 550 ms before the deck opens; a plain link to 5FZf without JavaScript) and head
+to head on the first row, the two featured wallets (5FZf, 28K7) as persona chips on the second. No pool wallet shows a
+`.sol` name: on 2026-12-14 none of the four owned an SNS domain (`sdk-proxy.sns.id/domains/<address>` returned `[]` for
+each; the same endpoint lists domains for toly.sol's owner, so the empty answers are real).
+**Why.** Production's `DEMO_WALLETS` was set on Dec 2 to the three wallets baked then; HfzG was baked later and the value
+was never updated, so `/w/HfzG…` on the live app started a paid Helius and CoinGecko job although its report is
+committed. With the pool in code, landing and report route read one list and a stale env value cannot turn a baked
+wallet into a paid run. The brief asked for 2 to 3 named wallets and a pool of 6 to 8; this VPS has no provider keys
+(no `.env` in any worktree, none in the environment), so no new wallet could be baked, and an unbaked pool wallet would
+start a paid job. A verified pool of four beats an unverified pool of eight. Labels are claims: `tests/lib/report/demo-pool.test.ts`
+holds each persona equal to the deck's pick, each named token inside the deck's own reason, and no digit in any label.
+**Rules out.** A pool wallet without a committed fixture; a `.sol` name not checked to resolve to the address; a label
+that states a number or fact the deck does not; an env value that removes a baked wallet from the served list.
+
 ## D-086 · 2026-12-14 · One NFT screen: what the wallet holds now and its top collection, nothing about the year (nft-slide lead)
 **Decision.** A new `nfts` screen, built from one Helius DAS `getAssetsByOwner` page (limit 1,000) fetched in the render
 stage. It makes two claims only: how many NFTs the wallet holds now (non-burnt items with an NFT `interface`), and the
@@ -1389,3 +1409,5 @@ from Helius docs, not a live probe.
 - **D-064 (amended 2026-12-04).** The video model is `gemini-omni-1.2-flash` (first and last frame, 3 to 10 s), not Veo. Lane MO
   reported Veo 3.1 shut down on 2026-10-22, and the orchestrator's models list (Dec 4) shows no Veo model. Stills stay on
   a Gemini image model. Generation waits on billing for the key's project (WAITING-ON-CUBE › Accounts).
+- **D-035 (amended 2026-12-14 by D-085).** `DEMO_WALLETS` no longer overrides the baked list and an empty value no
+  longer turns it off: the pool in `lib/report/demo-pool.ts` is always served and the env only adds wallets.

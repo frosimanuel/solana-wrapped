@@ -6,6 +6,14 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
+**Dec 14, landing demo pool (D-085), local only, branch `landing/pool-2`.** The landing's examples are a code-owned pool
+(`lib/report/demo-pool.ts`, the four baked wallets with persona and a one-line label) behind a "Surprise me" button next
+to head to head; 5FZf and 28K7 keep chips. `DEMO_WALLETS` now only adds wallets, which fixes the production defect where
+the stale value sent HfzG to a paid job. No `.sol` names (none of the four owns one) and no new bakes (no keys on the VPS;
+WAITING-ON-CUBE › Data). Gates (pwd landing-pool-2, branch `landing/pool-2`): typecheck 0; vitest 4,790 passed, 5 failed (only
+`frames.test.ts`, no ImageMagick); lint 0 errors; build 0. Fit at all six viewports unchanged from prod (605/750/782/606/692/720);
+local honesty 17 PASS / 0 failed. Shots: `docs/media/landing-pool/`.
+
 **Dec 14, nft-slide lead (branch `deck/nft-slide`): one NFT screen (D-086), local only until its PR merges and deploys.**
 Key `nfts`: NFTs the wallet holds now and its top verified collection, from one Helius DAS `getAssetsByOwner` call in the
 render stage (counted against the existing 2,000/day Helius breaker, not raised). Skipped when the call fails, the page is

@@ -74,11 +74,12 @@ describe.each(BAKED)("baked demo report %s", (address) => {
 describe("mihao, the example wallet", () => {
   const report = load(MIHAO);
 
-  it("is the landing example and the first DEMO_WALLETS entry in .env.example", () => {
+  it("is the landing example and the first pool wallet; .env.example leaves DEMO_WALLETS empty (additive, D-085)", () => {
+    expect(BAKED_DEMO_WALLETS[0]).toBe(MIHAO);
     expect(EXAMPLE_WALLET_ADDRESS).toBe(MIHAO);
     const env = readFileSync(path.resolve(process.cwd(), ".env.example"), "utf8");
     const line = env.split("\n").find((l) => l.startsWith("DEMO_WALLETS="));
-    expect(line?.slice("DEMO_WALLETS=".length).split(",")).toEqual([...BAKED_DEMO_WALLETS]);
+    expect(line).toBe("DEMO_WALLETS=");
   });
 
   it("shows the Nov 10 sell at 12.2x with about $9,672 left behind", () => {
