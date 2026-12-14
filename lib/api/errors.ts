@@ -8,6 +8,7 @@ export type ApiErrorCode =
   | "NOT_A_WALLET_PROGRAM"
   | "JOB_NOT_FOUND"
   | "SHARE_NOT_FOUND"
+  | "RECEIPT_EXPIRED"
   | "REPORT_NOT_READY"
   | "RATE_LIMITED"
   | "BUDGET_EXHAUSTED"
@@ -32,6 +33,9 @@ export const ERROR_TABLE: Readonly<Record<ApiErrorCode, ErrorSpec>> = {
   NOT_A_WALLET_PROGRAM: { status: 422, message: "That is a program, not a wallet." },
   JOB_NOT_FOUND: { status: 404, message: "We could not find that report. It may have expired, so start it again." },
   SHARE_NOT_FOUND: { status: 404, message: "We could not find that share card." },
+  // W1.3: no cached report behind /api/receipt (never built, or past REPORT_TTL_SECONDS). The receipt endpoint never
+  // starts a job, so the only way back is the app.
+  RECEIPT_EXPIRED: { status: 404, message: "This report expired; reopen your year." },
   REPORT_NOT_READY: { status: 409, message: "That report is not finished yet. Try again in a moment." },
   RATE_LIMITED: { status: 429, message: "Too many requests from your connection. Please wait a bit and try again." },
   BUDGET_EXHAUSTED: {

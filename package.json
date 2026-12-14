@@ -14,6 +14,7 @@
     "smoke:prod": "tsx scripts/smoke-prod.ts",
     "check:prod-honesty": "bash scripts/check-prod-honesty.sh",
     "check:receipt": "tsx --conditions=react-server scripts/check-receipt-honesty.ts",
+    "schema:receipt": "tsx --conditions=react-server scripts/write-receipt-schema.ts",
     "demo:bake": "tsx --conditions=react-server scripts/demo-bake.ts",
     "name:fixtures": "tsx --conditions=react-server scripts/name-fixtures.ts",
     "demo:rerender": "tsx --conditions=react-server scripts/rerender-punchlines.ts",

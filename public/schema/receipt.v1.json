@@ -1,0 +1,630 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solana-wrapped-rosy.vercel.app/schema/receipt.v1.json",
+  "title": "Solana Wrapped receipt v1",
+  "description": "Solana Wrapped receipt, version 1: one wallet's year in review as plain data. Every field is copied from the finished report the app built for that wallet; nothing is fetched or computed when the receipt is made. Additive changes keep `receipt` at 1; anything that removes or changes the meaning of a field ships as version 2 at a new schema URL.",
+  "type": "object",
+  "properties": {
+    "receipt": {
+      "type": "number",
+      "const": 1,
+      "description": "Format version. Always 1 in this schema. Check it before reading anything else."
+    },
+    "address": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The Solana wallet address (base58) this receipt describes."
+    },
+    "generatedAt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "When the report behind this receipt was built (ISO 8601, UTC). Downloading the receipt again does not change it: the same report always gives the same bytes."
+    },
+    "window": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "First day covered, YYYY-MM-DD, UTC."
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Last day covered, YYYY-MM-DD, UTC. When the history was cut (see `truncatedAt`), this is the cut day, not the day the report was built."
+        },
+        "label": {
+          "type": "string",
+          "description": "The deck's own name for the period, such as \"2026 so far\" or \"Your stretch\"."
+        },
+        "truncatedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "YYYY-MM-DD when the 5,000-transaction cap cut the history, so later trades are missing. Null when the history is complete for the window."
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "label",
+        "truncatedAt"
+      ],
+      "additionalProperties": false,
+      "description": "The stretch of time the receipt covers."
+    },
+    "coverage": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "number",
+              "description": "Start of the report window, unix seconds."
+            },
+            "to": {
+              "type": "number",
+              "description": "End of the report window, unix seconds."
+            },
+            "truncated": {
+              "type": "boolean",
+              "description": "True when the transaction cap cut the history and the newest transactions are missing."
+            },
+            "windowEnd": {
+              "type": "number",
+              "description": "Unix seconds up to which the history is complete."
+            },
+            "transactions": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Transactions read for this wallet (Helius)."
+            },
+            "monthsFromCache": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Months of history answered from the app's cache instead of a fresh Helius call."
+            },
+            "monthsFetched": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Months of history fetched from Helius for this report."
+            },
+            "parsedEventsCalls": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Calls to Helius Parsed Events, the service that labels which app each trade went through."
+            },
+            "unlabeledMonths": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Months whose Parsed Events call failed: trades there carry no app label, amounts are still exact."
+            },
+            "parserOutage": {
+              "type": "boolean",
+              "description": "True when any month went unlabeled because Parsed Events failed."
+            },
+            "malformed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Transactions that came back in a shape the app could not read; they are left out."
+            },
+            "unpricedSwaps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Swaps with no CoinGecko price on the day; they carry no dollar amount."
+            },
+            "noBasis": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Times the purchase price could not be seen (the tokens arrived without a swap, or had no price), so those amounts are left out of profit."
+            },
+            "unpricedHoldings": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Tokens still held that had no price; they are left out of the dollar figures."
+            },
+            "noPriceHistory": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Times a token had no daily price history on CoinGecko, so it carries no dollar amount."
+            },
+            "feesUnknown": {
+              "type": "boolean",
+              "description": "True when network fees were not available, so they are not counted."
+            },
+            "tokensRequested": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Tokens whose daily price history was requested from CoinGecko."
+            },
+            "tokensPriced": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Tokens whose daily price history came back usable."
+            },
+            "tokensFailed": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Tokens CoinGecko has no price history for at all (dead or unknown). 0 on reports built before the count existed."
+            },
+            "pricingBudgetHit": {
+              "type": "boolean",
+              "description": "True when the CoinGecko call budget stopped pricing before every token was done."
+            },
+            "droppedDust": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Tiny unsolicited token transfers skipped as spam."
+            },
+            "droppedUntouched": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Transactions that listed this address without moving its balances; not counted."
+            },
+            "perpsTxCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "The wallet's successful transactions that used Jupiter Perpetuals (transactions, not positions). Perps are not counted as trades. Absent on older reports."
+            }
+          },
+          "required": [
+            "from",
+            "to",
+            "truncated",
+            "windowEnd",
+            "transactions",
+            "monthsFromCache",
+            "monthsFetched",
+            "parsedEventsCalls",
+            "unlabeledMonths",
+            "parserOutage",
+            "malformed",
+            "unpricedSwaps",
+            "noBasis",
+            "unpricedHoldings",
+            "noPriceHistory",
+            "feesUnknown",
+            "tokensRequested",
+            "tokensPriced",
+            "tokensFailed",
+            "pricingBudgetHit",
+            "droppedDust",
+            "droppedUntouched"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "How much of the wallet the report could see, copied verbatim from the report. Null on reports built before this record existed; the `limits` list then says so with the code `coverageMissing`."
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "intro",
+              "quiz",
+              "totals",
+              "day1",
+              "busiest",
+              "rhythm",
+              "top5",
+              "held",
+              "nfts",
+              "ticker",
+              "fees",
+              "narr",
+              "solyear",
+              "when",
+              "solmoments",
+              "trades",
+              "longhold",
+              "graveyard",
+              "doa",
+              "survivors",
+              "what-if",
+              "percentile",
+              "persona",
+              "card"
+            ],
+            "description": "The screen's stable key in the deck, such as `totals`, `graveyard` or `what-if`. Use it to find a screen; the order can change between wallets."
+          },
+          "label": {
+            "type": "string",
+            "description": "The screen's short title."
+          },
+          "setup": {
+            "type": "string",
+            "description": "The line that introduces the screen."
+          },
+          "headline": {
+            "type": "string",
+            "description": "The screen's main sentence, as shown."
+          },
+          "subline": {
+            "type": "string",
+            "description": "The sentence under the headline, as shown."
+          },
+          "hero": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "description": "The big number, formatted as shown (for example \"$9.7K\"). For the exact value use `amounts`."
+                  },
+                  "tag": {
+                    "type": "string",
+                    "description": "The caption under the big number."
+                  },
+                  "unit": {
+                    "type": "string",
+                    "description": "A unit printed next to the big number, when there is one."
+                  }
+                },
+                "required": [
+                  "text",
+                  "tag"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The screen's big number as displayed. Null when the screen has none."
+          },
+          "emptyText": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the screen has no data, the sentence shown instead of numbers. Null otherwise."
+          },
+          "punchlines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The punchlines the deck picked for this screen, text only."
+          },
+          "source": {
+            "type": "string",
+            "description": "The one plain provenance line printed on the screen."
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "summary": {
+                "type": "string",
+                "description": "The drawer's short explanation of how the screen's numbers were made."
+              },
+              "entries": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "coingecko",
+                        "helius"
+                      ],
+                      "description": "Which provider: `coingecko` (prices, price history, token facts) or `helius` (the wallet's transactions)."
+                    },
+                    "endpoint": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The API endpoint the data came from."
+                    },
+                    "method": {
+                      "type": "string",
+                      "description": "How the numbers were derived, such as the cost-basis method for profit and loss. Absent when no method applies."
+                    },
+                    "window": {
+                      "type": "string",
+                      "description": "The time window or candle size the source was read over. Absent when it is the whole report window."
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "endpoint"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Each data source the screen used."
+              },
+              "notes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Plain-language limits of the data on this screen. Empty when it has none."
+              }
+            },
+            "required": [
+              "summary",
+              "entries",
+              "notes"
+            ],
+            "additionalProperties": false,
+            "description": "The screen's \"How we computed this\" drawer, verbatim."
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "setup",
+          "headline",
+          "subline",
+          "hero",
+          "emptyText",
+          "punchlines",
+          "source",
+          "provenance"
+        ],
+        "additionalProperties": false
+      },
+      "description": "The deck's screens, in deck order. Each one carries its own provenance."
+    },
+    "series": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "activeDays",
+              "solWeekly"
+            ],
+            "description": "`activeDays` (swaps per active day) or `solWeekly` (SOL weekly close in USD)."
+          },
+          "path": {
+            "type": "string",
+            "enum": [
+              "extras.rhythm.activeDays",
+              "extras.solYear.points"
+            ],
+            "description": "The report field the points were copied from."
+          },
+          "label": {
+            "type": "string",
+            "description": "The table's title."
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "swaps",
+              "usd"
+            ],
+            "description": "Unit of each point's value: `swaps` or `usd`."
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "intro",
+                  "quiz",
+                  "totals",
+                  "day1",
+                  "busiest",
+                  "rhythm",
+                  "top5",
+                  "held",
+                  "nfts",
+                  "ticker",
+                  "fees",
+                  "narr",
+                  "solyear",
+                  "when",
+                  "solmoments",
+                  "trades",
+                  "longhold",
+                  "graveyard",
+                  "doa",
+                  "survivors",
+                  "what-if",
+                  "percentile",
+                  "persona",
+                  "card"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The deck screen whose provenance covers this series, or null when that screen is not in this wallet's deck."
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "description": "Pairs of [YYYY-MM-DD, value], oldest first."
+          }
+        },
+        "required": [
+          "id",
+          "path",
+          "label",
+          "unit",
+          "section",
+          "points"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Dated tables copied from the report: the wallet's active days and SOL's weekly price."
+    },
+    "amounts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The report field the value was copied from, such as `extras.win.profitUsd` or `sections[0].tradeCount`."
+          },
+          "label": {
+            "type": "string",
+            "description": "What the number is, in plain words."
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "usd",
+              "sol",
+              "count",
+              "days",
+              "multiple",
+              "share",
+              "pct"
+            ],
+            "description": "`usd`, `sol`, `count`, `days`, `multiple` (times, as in 12x), `share` (a fraction from 0 to 1) or `pct` (percent)."
+          },
+          "value": {
+            "type": "number",
+            "description": "The exact value, equal to the report's value at `path`. Not rounded for display."
+          },
+          "token": {
+            "type": "string",
+            "description": "The token's symbol, for display, when the row is about one token. Symbols are not unique: two different tokens can share one, so never group or join rows by it; use `mint`."
+          },
+          "mint": {
+            "type": "string",
+            "description": "The token's mint address (base58), present whenever `token` is: the token's identity. Two rows are about the same token only when their `mint` is equal."
+          },
+          "date": {
+            "type": "string",
+            "description": "The date for this row, when the row has one (for example the day a token stopped trading)."
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "intro",
+                  "quiz",
+                  "totals",
+                  "day1",
+                  "busiest",
+                  "rhythm",
+                  "top5",
+                  "held",
+                  "nfts",
+                  "ticker",
+                  "fees",
+                  "narr",
+                  "solyear",
+                  "when",
+                  "solmoments",
+                  "trades",
+                  "longhold",
+                  "graveyard",
+                  "doa",
+                  "survivors",
+                  "what-if",
+                  "percentile",
+                  "persona",
+                  "card"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The deck screen that shows this number, or null when no screen in this wallet's deck shows it."
+          }
+        },
+        "required": [
+          "path",
+          "label",
+          "unit",
+          "value",
+          "section"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Every number the receipt states, each named by the report field it was copied from. Prefer these over the formatted text in `sections`."
+    },
+    "limits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The coverage field (or report path) that set this limit, so a reader can check it, such as `truncated` or `unpricedSwaps`."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The limit in one plain sentence."
+          }
+        },
+        "required": [
+          "code",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "description": "What the receipt could not see, one plain sentence each. An empty list means no gaps were recorded. Read this before drawing conclusions."
+    }
+  },
+  "required": [
+    "receipt",
+    "address",
+    "generatedAt",
+    "window",
+    "coverage",
+    "sections",
+    "series",
+    "amounts",
+    "limits"
+  ],
+  "additionalProperties": false
+}

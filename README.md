@@ -74,6 +74,54 @@ On a phone (375 px wide), left to right: the landing, the what-if slide and the 
 
 More captures, including every slide at 1280 px and every error state, are in `docs/media/screens/`.
 
+## Take it with you
+
+Every finished report can also be downloaded as a receipt: one file that holds the same facts as the deck, with
+the source of each number written next to it. Hand it to an AI assistant, a spreadsheet or a friend, and they read
+your year without opening the app.
+
+```bash
+curl -OJ http://localhost:3000/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ               # receipt-5FZf-ftiJ.md
+curl -OJ "http://localhost:3000/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ?format=json"  # receipt-5FZf-ftiJ.json
+```
+
+- **Two formats, same facts.** `format=md` (the default) is for people and chat assistants: one heading per deck
+  screen, the numbers in plain sentences and tables. `format=json` is for programs. It follows a published, versioned
+  schema, [`/schema/receipt.v1.json`](public/schema/receipt.v1.json), and its first field is always `"receipt": 1`.
+- **How to read it.** The top says which wallet, which days the report covers, and how much of the wallet's
+  history it could read. Then comes one block per deck screen, in deck order. Each block ends with its method (the
+  cost-basis and pricing method, and the endpoints behind it) and the screen's source line. After the screens comes
+  a table of every amount, each named by the report field it came from, then two dated tables (the days you traded,
+  and SOL's weekly price). The file ends with what the report could not see, such as the 5,000-transaction cap or
+  tokens CoinGecko has no price history for.
+- **The prompt.** Paste the file into any AI assistant with this line first:
+
+  > Answer only from this receipt. Cite the field name for every number. If the receipt does not answer a question, say so and name what is missing.
+
+  Then ask what you want to know, for example "What was my best decision of the year, and what was my worst?" or
+  "Where does this receipt have gaps in coverage, and which answers could they change?". The wording and the six
+  starter questions live in `lib/receipt/prompt.ts`. An agent can read [`/llms.txt`](public/llms.txt) for what this
+  site is and how the format works.
+- **Only finished reports.** The endpoint never fetches data. It reads a report that already exists: one of the
+  four baked wallets, or a report built in the last 7 days. Past that, it answers `404` with
+  `RECEIPT_EXPIRED` ("This report expired; reopen your year."), and opening the wallet again rebuilds it. The same
+  report always gives the same bytes: the file is stamped with when the report was built, not when you downloaded it.
+
+The full format, with what each field means: [docs/specs/receipt-v1.md](docs/specs/receipt-v1.md).
+
+## What's new since Dec 1
+
+The hackathon accepts only work done during the build window, which opened on December 1, 2026. An existing
+project could enter only with a clearly separate new feature, described in its README.
+
+Solana Wrapped is not an existing project with a new feature added. All of it was built in the window: the first
+commit is dated December 1, 2026, and the git history shows every change since. Nothing was carried over from
+earlier projects. The one thing taken from another project on the same machine is the list of library versions
+(decision D-007), chosen because that set was known to install cleanly. No code came with it.
+
+That covers everything in this README: the deck, the graveyard, the sale-then-climb moments, head to head, the
+devnet mint and the downloadable receipt.
+
 ## Run it
 
 Prerequisites: Node.js 24 (built and tested on 24.21.0; the repo sets no `engines` field) and pnpm 11
@@ -113,6 +161,8 @@ The same paths work on the live app. All four were produced by the real pipeline
 re-baked on 2026-12-04 (`bakedAt` in each meta file). Each wallet's `fixtures/report/<address>.meta.json` records its calls. To add a
 wallet to the pool, bake it (`pnpm demo:bake --out <dir> --promote <address>`, needs both keys) and add an entry with its
 persona and a one-line label to `DEMO_POOL`; `tests/lib/report/demo-pool.test.ts` checks the label against the deck.
+
+A deploy with only one key, or none, still serves the four baked wallets, their receipts included, with no provider calls.
 
 **Any other address** needs both keys. A missing key is answered with its own message before any job starts. A
 wallet with no 2026 activity gets a plain "nothing to show" page.
@@ -326,7 +376,7 @@ Not recorded yet (link goes here once it is up). Script: `docs/plans/demo-video-
 - [docs/DECISIONS.md](docs/DECISIONS.md): every design decision, dated.
 - [docs/design/](docs/design/): screens, style, card, motion.
 - [docs/plans/](docs/plans/): the MVP plan and the finish map.
-- [docs/specs/](docs/specs/): pricing, PnL, graveyard and percentile specs.
+- [docs/specs/](docs/specs/): pricing, PnL, graveyard and percentile specs, and the receipt format ([receipt-v1.md](docs/specs/receipt-v1.md)).
 
 ## Licence
 
