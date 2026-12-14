@@ -1,0 +1,593 @@
+// Every word the receipt prints, in English and in Spanish (rioplatense). Numbers never live here: each entry takes the
+// figures it prints as arguments and formats them with its locale's `formatNumber`, so both documents carry the same values
+// (tests/lib/receipt/i18n.test.ts compares them). The deck's own prose (headlines, sublines, punchlines, method and source
+// lines) comes from lib/slides and stays in English: the receipt copies it verbatim and the honesty gate holds it to that.
+import type { SlideKey } from "@/lib/content/types";
+import { noBasisNoteFor } from "@/lib/slides/view-model";
+import { perpsLine } from "@/lib/slides/copy";
+import type { ReceiptSeries, ReceiptUnit } from "./types";
+
+export const LOCALES = ["en", "es"] as const;
+export type Locale = (typeof LOCALES)[number];
+export const DEFAULT_LOCALE: Locale = "en";
+
+/** `?lang=es` → "es". Anything else, missing or repeated, is the default: the switch is a plain link, never an error. */
+export function localeOf(value: string | readonly string[] | undefined): Locale {
+  return value === "es" ? "es" : DEFAULT_LOCALE;
+}
+
+type PercentileKey = "trades" | "volume" | "profit" | "tokens";
+
+/** One label per named amount, keyed by the field it reads (indices dropped). */
+export interface AmountLabels {
+  readonly tradeCount: string;
+  readonly realizedPnlUsd: string;
+  readonly volumeUsd: string;
+  readonly tokenCount: string;
+  readonly activeDays: string;
+  readonly pnlTotalUsd: string;
+  readonly pnlUnrealizedShare: string;
+  readonly winProfitUsd: string;
+  readonly winMultiple: string;
+  readonly winHoldDays: string;
+  readonly lossUsd: string;
+  readonly lossHoldDays: string;
+  readonly missedUsd: string;
+  readonly missedMultiple: string;
+  readonly missedDaysBetween: string;
+  readonly savedUsd: string;
+  readonly savedDropPct: string;
+  readonly sells: string;
+  readonly winRate: string;
+  readonly missedTotalUsd: string;
+  readonly savedTotalUsd: string;
+  readonly yourResultUsd: string;
+  readonly holdSolResultUsd: string;
+  readonly solFromUsd: string;
+  readonly solToUsd: string;
+  readonly livedDays: string;
+  readonly busiestSwaps: string;
+  readonly busiestVolumeUsd: string;
+  readonly topSwaps: string;
+  readonly topVolumeUsd: string;
+  readonly feesUsd: string;
+  readonly feesSol: string;
+  readonly failedCount: string;
+  readonly tipsUsd: string;
+  readonly holdingsValueUsd: string;
+  readonly holdingsCount: string;
+  readonly airdropsCount: string;
+  readonly airdropsValueUsd: string;
+  readonly rankBy: (key: PercentileKey) => string;
+}
+
+/** One sentence per coverage gap, keyed by the field that sets it. Each takes the counts it names. */
+export interface LimitSentences {
+  readonly coverageMissing: string;
+  /** `deckLine` is the deck's own banner line; `truncatedAt` the ISO day the history stops; `year` the report's year. */
+  readonly truncated: (deckLine: string | null, truncatedAt: string | undefined, transactions: number, year: number) => string;
+  readonly pricingBudgetHit: (priced: number, requested: number) => string;
+  readonly parserOutage: string;
+  readonly unlabeledMonths: (count: number) => string;
+  readonly malformed: (count: number) => string;
+  readonly unpricedSwaps: (count: number) => string;
+  readonly noBasis: (count: number) => string | null;
+  readonly noPriceHistory: (count: number) => string;
+  readonly tokensFailed: (count: number) => string;
+  readonly unpricedHoldings: (count: number) => string;
+  readonly feesUnknown: string;
+  readonly perps: (count: number) => string;
+  readonly droppedDust: (count: number) => string;
+  readonly droppedUntouched: (count: number) => string;
+  readonly holdingsTruncated: string;
+  readonly solStoryDropped: (truncatedAt: string, valuedOn: string) => string;
+  readonly tipsUnmeasured: string;
+}
+
+/** The words of receipt.md around the figures. */
+export interface MarkdownStrings {
+  readonly title: string;
+  readonly wallet: string;
+  readonly windowLabel: string;
+  /** "Window: 2026-01-01 to 2026-11-13, UTC (2026 so far)". */
+  readonly window: (from: string, to: string, period: string) => string;
+  readonly generated: string;
+  readonly coverage: string;
+  readonly format: string;
+  readonly coverageNotRecorded: string;
+  readonly coverageRead: (transactions: string, priced: string, requested: string) => string;
+  readonly historyComplete: string;
+  readonly historyCut: (day: string) => string;
+  readonly noGaps: string;
+  readonly gapsAtEnd: string;
+  readonly deckHeading: string;
+  readonly noData: string;
+  readonly method: string;
+  readonly asRead: string;
+  readonly from: string;
+  readonly source: string;
+  readonly amountsHeading: string;
+  readonly amountsHeader: string;
+  readonly field: string;
+  readonly date: string;
+  readonly limitsHeading: string;
+  readonly limitsNone: string;
+  readonly data: string;
+  readonly tradesThroughHelius: string;
+}
+
+/** The words of the receipt page around the figures. */
+export interface PageStrings {
+  readonly metadataTitle: string;
+  readonly eyebrow: string;
+  readonly title: string;
+  readonly walletPrefix: string;
+  readonly methodLabel: string;
+  readonly offDeckHeading: string;
+  readonly offDeckBody: string;
+  readonly tablesHeading: string;
+  readonly seriesValueHeader: Readonly<Record<ReceiptSeries["unit"], string>>;
+  readonly dateHeader: string;
+  /** Caption tail before the field path: "62 rows, from". */
+  readonly captionRows: (rows: string) => string;
+  readonly scrollHint: (rows: string) => string;
+  readonly limitsHeading: string;
+  readonly limitsNone: string;
+  readonly takeHeading: string;
+  readonly takeBody: string;
+  readonly promptLabel: string;
+  readonly copyIdle: string;
+  readonly copyDone: string;
+  readonly copyFailed: string;
+  readonly downloadMarkdown: string;
+  readonly downloadJson: string;
+  readonly tradesThroughHelius: string;
+  readonly coverageSources: string;
+  readonly coverageNotRecorded: string;
+  readonly coveragePriced: (priced: string, requested: string) => string;
+  readonly coverageComplete: (day: string) => string;
+  readonly coverageCut: (day: string, transactions: string) => string;
+  readonly stampReceipt: string;
+  readonly stampGenerated: string;
+  /** Three-letter months for the page's dates in words, January first. */
+  readonly months: readonly string[];
+  /** "Nov 13" in English, "13 nov" in Spanish. */
+  readonly dayMonth: (day: number, month: string) => string;
+  /** "Dec 4, 2026" in English, "4 dic 2026" in Spanish. */
+  readonly fullDate: (day: number, month: string, year: string) => string;
+  readonly days: (count: number, digits: string) => string;
+  readonly shareOf: (digits: string) => string;
+  /** The link to the other language, written in that language. */
+  readonly switchLabel: string;
+}
+
+export interface ReceiptStrings {
+  /** BCP 47 tag for `lang` attributes. */
+  readonly lang: Locale;
+  /** A figure with `decimals` places and the locale's thousands separator. The digits are the same in every locale. */
+  readonly formatNumber: (value: number, decimals: number) => string;
+  /** A count inside a sentence (limits): integers, thousands separated. */
+  readonly count: (value: number) => string;
+  /** A dollar figure: the sign apart, then the currency mark, then the digits. */
+  readonly usd: (digits: string) => string;
+  readonly units: Readonly<Record<ReceiptUnit, string>>;
+  readonly seriesValueHeader: Readonly<Record<ReceiptSeries["unit"], string>>;
+  readonly seriesLabels: Readonly<Record<ReceiptSeries["id"], string>>;
+  /** Screen names. English reads the deck's own label, so it has none here. */
+  readonly sectionLabels: Readonly<Partial<Record<SlideKey, string>>>;
+  /** The window's period in words, or null to print the deck's own period label. */
+  readonly period: ((year: string, isYearOver: boolean) => string) | null;
+  readonly amounts: AmountLabels;
+  readonly limits: LimitSentences;
+  readonly markdown: MarkdownStrings;
+  readonly prompt: { readonly preamble: string; readonly questions: readonly string[] };
+  readonly page: PageStrings;
+}
+
+function plural(count: number, one: string, many: string): string {
+  return count === 1 ? one : many;
+}
+
+// ---- English: the strings the receipt shipped with, moved here verbatim ----
+
+function enCount(value: number): string {
+  return value.toLocaleString("en-US");
+}
+
+function enNumber(value: number, decimals: number): string {
+  return value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
+const en: ReceiptStrings = {
+  lang: "en",
+  formatNumber: enNumber,
+  count: enCount,
+  usd: (digits) => `$${digits}`,
+  units: { usd: "USD", sol: "SOL", count: "count", days: "days", multiple: "times", share: "share", pct: "percent" },
+  seriesValueHeader: { swaps: "Swaps", usd: "USD" },
+  seriesLabels: { activeDays: "Days you traded (UTC) and swaps that day", solWeekly: "SOL price in USD, one point a week" },
+  sectionLabels: {},
+  period: null,
+  amounts: {
+    tradeCount: "Trades",
+    realizedPnlUsd: "Profit or loss on what you sold",
+    volumeUsd: "Dollars moved in trades",
+    tokenCount: "Tokens traded",
+    activeDays: "Days with a trade",
+    pnlTotalUsd: "Profit or loss, sold and still held",
+    pnlUnrealizedShare: "Share of that result still unsold",
+    winProfitUsd: "Best trade: profit",
+    winMultiple: "Best trade: times the money",
+    winHoldDays: "Best trade: days held",
+    lossUsd: "Toughest trade: loss",
+    lossHoldDays: "Toughest trade: days held",
+    missedUsd: "Sold, then it climbed: dollars left behind",
+    missedMultiple: "Sold, then it climbed: peak over sale price",
+    missedDaysBetween: "Sold, then it climbed: days from sale to peak",
+    savedUsd: "Sold before a fall: dollars saved",
+    savedDropPct: "Sold before a fall: percent it fell",
+    sells: "Sales",
+    winRate: "Share of priced sales above what you paid",
+    missedTotalUsd: "Total left behind by selling early",
+    savedTotalUsd: "Total saved by selling before a fall",
+    yourResultUsd: "Your result over the window",
+    holdSolResultUsd: "Result if you had held SOL instead",
+    solFromUsd: "SOL price at the start",
+    solToUsd: "SOL price at the end",
+    livedDays: "Stopped trading: days it lived after your first trade",
+    busiestSwaps: "Busiest day: swaps",
+    busiestVolumeUsd: "Busiest day: dollars moved",
+    topSwaps: "Most traded: swaps",
+    topVolumeUsd: "Most traded: dollars moved",
+    feesUsd: "Network fees in dollars",
+    feesSol: "Network fees in SOL",
+    failedCount: "Failed transactions",
+    tipsUsd: "Jito tips in dollars",
+    holdingsValueUsd: "Value held now",
+    holdingsCount: "Tokens held now",
+    airdropsCount: "Airdrops received",
+    airdropsValueUsd: "Airdrops: dollar value",
+    rankBy: (key) => `Rank by ${key}: top percent of sampled wallets`,
+  },
+  limits: {
+    coverageMissing: "This report was made before we kept a coverage record, so its gaps are not listed.",
+    truncated: (deckLine) => deckLine ?? "This wallet has more history than we read: the newest transactions are not in this receipt.",
+    pricingBudgetHit: (priced, requested) =>
+      `We reached our limit of CoinGecko price lookups for this report: ${enCount(priced)} of ${enCount(requested)} tokens have prices, and the other tokens have no price in this report.`,
+    parserOutage: "The service that names which app a trade went through was down, so trades are not labeled by app. Amounts are still exact.",
+    unlabeledMonths: (c) => `${enCount(c)} ${plural(c, "month has", "months have")} trades without an app label. Amounts are still exact.`,
+    malformed: (c) => `${enCount(c)} ${plural(c, "transaction", "transactions")} came back in a shape we could not read and ${plural(c, "is", "are")} left out.`,
+    unpricedSwaps: (c) => `${enCount(c)} ${plural(c, "swap", "swaps")} had no CoinGecko price on the day, so ${plural(c, "it carries", "they carry")} no dollar amount.`,
+    noBasis: noBasisNoteFor,
+    noPriceHistory: (c) => `${enCount(c)} ${plural(c, "time", "times")} a token had no daily price history on CoinGecko, so it carries no dollar amount.`,
+    tokensFailed: (c) => `CoinGecko had no price history at all for ${enCount(c)} ${plural(c, "token", "tokens")} (dead or unknown).`,
+    unpricedHoldings: (c) => `${enCount(c)} ${plural(c, "token", "tokens")} still held had no price, so ${plural(c, "it is", "they are")} left out of the dollar figures.`,
+    feesUnknown: "Network fees were not available for this report, so they are not counted.",
+    perps: perpsLine,
+    droppedDust: (c) => `${enCount(c)} tiny unsolicited token ${plural(c, "transfer was", "transfers were")} skipped as spam.`,
+    droppedUntouched: (c) =>
+      `${enCount(c)} ${plural(c, "transaction", "transactions")} listed this address without moving its balances, so ${plural(c, "it is", "they are")} not counted.`,
+    holdingsTruncated: "The balance list we can read was cut, so what you hold now shows the top tokens we could see.",
+    solStoryDropped: (truncatedAt, valuedOn) =>
+      `The comparison with simply holding SOL is left out. Your trades stop on ${truncatedAt}, but both sides of that comparison are valued on ${valuedOn}, outside this window.`,
+    tipsUnmeasured: "Tips paid to Jito validators were not measured, so this receipt has no figure for them. Network and priority fees are counted.",
+  },
+  markdown: {
+    title: "Solana Wrapped receipt",
+    wallet: "Wallet",
+    windowLabel: "Window",
+    window: (from, to, period) => `${from} to ${to}, UTC (${period})`,
+    generated: "Report generated",
+    coverage: "Coverage",
+    format: "Format: receipt v1. Every amount below names the field it comes from.",
+    coverageNotRecorded: "not recorded for this report.",
+    coverageRead: (transactions, priced, requested) => `${transactions} transactions read, ${priced} of ${requested} tokens priced`,
+    historyComplete: "History complete for the window.",
+    historyCut: (day) => `History cut on ${day}.`,
+    noGaps: "No gaps recorded.",
+    gapsAtEnd: "Gaps are listed at the end.",
+    deckHeading: "The deck, screen by screen",
+    noData: "No data",
+    method: "Method",
+    asRead: "as read, no pricing",
+    from: "from",
+    source: "Source",
+    amountsHeading: "Amounts",
+    amountsHeader: "| Field | What | Token | Date | Value | Unit |",
+    field: "Field",
+    date: "Date",
+    limitsHeading: "What this receipt does not cover",
+    limitsNone: "No gaps were recorded for this report.",
+    data: "Data",
+    tradesThroughHelius: "Trades read from Solana through Helius.",
+  },
+  prompt: {
+    preamble:
+      "Answer only from this receipt. Cite the field name for every number. If the receipt does not answer a question, say so and name what is missing.",
+    questions: [
+      "What did I miss by selling too early, and what did I win?",
+      "Which of my tokens died, and when did each one stop trading?",
+      "What was my best decision of the year, and what was my worst?",
+      "What would simply holding SOL have paid, next to what I actually did?",
+      "Where does this receipt have gaps in coverage, and which answers above could they change?",
+      "Going only by this receipt, what is one thing I should do differently next year?",
+    ],
+  },
+  page: {
+    metadataTitle: "Your Solana year, the receipt",
+    eyebrow: "Solana Wrapped · the receipt",
+    title: "Your year, line by line",
+    walletPrefix: "Wallet ",
+    methodLabel: "Method",
+    offDeckHeading: "In the report, not on a screen",
+    offDeckBody: "Numbers the report holds for screens your deck did not show.",
+    tablesHeading: "Day by day",
+    seriesValueHeader: { usd: "SOL in USD", swaps: "Swaps" },
+    dateHeader: "Date (UTC)",
+    captionRows: (rows) => `${rows} rows, from`,
+    scrollHint: (rows) => `${rows} rows · scroll inside the table`,
+    limitsHeading: "What this receipt does not cover",
+    limitsNone: "No gaps were recorded for this report.",
+    takeHeading: "Take it with you",
+    takeBody: "Paste this into any assistant. It answers only from the receipt and names the field behind every number.",
+    promptLabel: "The prompt, with your receipt",
+    copyIdle: "Copy the prompt",
+    copyDone: "Copied",
+    copyFailed: "Copy failed: select the text above",
+    downloadMarkdown: "Download the receipt (Markdown)",
+    downloadJson: "Download the receipt (JSON)",
+    tradesThroughHelius: "Trades read from Solana through Helius.",
+    coverageSources: "Prices: CoinGecko daily close · Trades: Helius",
+    coverageNotRecorded: "coverage not recorded for this report",
+    coveragePriced: (priced, requested) => `${priced} of ${requested} tokens priced`,
+    coverageComplete: (day) => `history complete to ${day}`,
+    coverageCut: (day, transactions) => `history ends ${day} (${transactions}-transaction cap)`,
+    stampReceipt: "RECEIPT",
+    stampGenerated: "generated",
+    months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    dayMonth: (day, month) => `${month} ${day}`,
+    fullDate: (day, month, year) => `${month} ${day}, ${year}`,
+    days: (c, digits) => `${digits} ${plural(c, "day", "days")}`,
+    shareOf: (digits) => `${digits} of 1`,
+    switchLabel: "Leer en español",
+  },
+};
+
+// ---- Spanish (rioplatense). Same figures, same order; thousands split by a narrow space (RAE), dollars as US$ ----
+
+/** U+202F NARROW NO-BREAK SPACE: the RAE's thousands separator. A comma would read as a decimal point in most of LATAM. */
+const ES_GROUP = " ";
+
+function esNumber(value: number, decimals: number): string {
+  return enNumber(value, decimals).replaceAll(",", ES_GROUP);
+}
+
+function esCount(value: number): string {
+  return enCount(value).replaceAll(",", ES_GROUP);
+}
+
+const ES_MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"] as const;
+
+/** "13 de noviembre", plus the year when it is not the report's: the same figures the deck's English date prints. */
+function esDate(iso: string, year: number): string {
+  const d = new Date(iso);
+  const base = `${d.getUTCDate()} de ${ES_MONTHS[d.getUTCMonth()] ?? ""}`;
+  return d.getUTCFullYear() === year ? base : `${base} de ${d.getUTCFullYear()}`;
+}
+
+function esTruncated(truncatedAt: string | undefined, transactions: number, year: number): string {
+  if (truncatedAt === undefined) return "Esta billetera tiene más historial del que leímos: las transacciones más nuevas no están en este recibo.";
+  const span = `Cubre del 1 de enero al ${esDate(truncatedAt, year)}`;
+  if (transactions <= 0) return `${span} nada más: esta billetera tiene más historial del que leímos.`;
+  return `${span}: dejamos de leer una billetera al llegar a ${esCount(transactions)} transacciones.`;
+}
+
+const PERCENTILE_KEYS_ES: Readonly<Record<PercentileKey, string>> = {
+  trades: "operaciones",
+  volume: "volumen",
+  profit: "ganancia",
+  tokens: "tokens",
+};
+
+const es: ReceiptStrings = {
+  lang: "es",
+  formatNumber: esNumber,
+  count: esCount,
+  usd: (digits) => `US$${digits}`,
+  units: { usd: "USD", sol: "SOL", count: "cantidad", days: "días", multiple: "veces", share: "proporción", pct: "por ciento" },
+  seriesValueHeader: { swaps: "Swaps", usd: "USD" },
+  seriesLabels: { activeDays: "Días en que operaste (UTC) y swaps de ese día", solWeekly: "Precio de SOL en USD, un punto por semana" },
+  sectionLabels: {
+    intro: "Tu año",
+    quiz: "Adiviná",
+    totals: "En números",
+    day1: "El primer día",
+    busiest: "El día de más movimiento",
+    rhythm: "Tu ritmo",
+    top5: "Tus cinco principales",
+    held: "Lo que seguís teniendo",
+    nfts: "NFTs",
+    ticker: "Datos rápidos",
+    fees: "Comisiones",
+    narr: "Tu historia",
+    solyear: "El año de SOL",
+    when: "Cuándo operás",
+    solmoments: "Momentos de SOL",
+    trades: "La mejor y la más dura",
+    longhold: "Lo que más tiempo tuviste",
+    graveyard: "Cementerio",
+    doa: "Muertos de entrada",
+    survivors: "Sobrevivientes",
+    "what-if": "Qué hubiera pasado",
+    percentile: "Cómo te comparás",
+    persona: "Tu tipo",
+    card: "Tu tarjeta",
+  },
+  period: (year, isYearOver) => (isYearOver ? year : `${year} hasta ahora`),
+  amounts: {
+    tradeCount: "Operaciones",
+    realizedPnlUsd: "Ganancia o pérdida en lo que vendiste",
+    volumeUsd: "Dólares movidos en operaciones",
+    tokenCount: "Tokens operados",
+    activeDays: "Días con alguna operación",
+    pnlTotalUsd: "Ganancia o pérdida, lo vendido y lo que seguís teniendo",
+    pnlUnrealizedShare: "Parte de ese resultado todavía sin vender",
+    winProfitUsd: "Mejor operación: ganancia",
+    winMultiple: "Mejor operación: veces lo que pusiste",
+    winHoldDays: "Mejor operación: días que la tuviste",
+    lossUsd: "Operación más dura: pérdida",
+    lossHoldDays: "Operación más dura: días que la tuviste",
+    missedUsd: "Vendiste y después subió: dólares que quedaron en la mesa",
+    missedMultiple: "Vendiste y después subió: pico sobre el precio de venta",
+    missedDaysBetween: "Vendiste y después subió: días de la venta al pico",
+    savedUsd: "Vendiste antes de una caída: dólares que te ahorraste",
+    savedDropPct: "Vendiste antes de una caída: por ciento que cayó",
+    sells: "Ventas",
+    winRate: "Parte de las ventas con precio que superaron lo que pagaste",
+    missedTotalUsd: "Total que quedó en la mesa por vender temprano",
+    savedTotalUsd: "Total que te ahorraste por vender antes de una caída",
+    yourResultUsd: "Tu resultado en la ventana",
+    holdSolResultUsd: "Resultado si te hubieras quedado con SOL",
+    solFromUsd: "Precio de SOL al inicio",
+    solToUsd: "Precio de SOL al final",
+    livedDays: "Dejó de operarse: días que vivió después de tu primera operación",
+    busiestSwaps: "Día de más movimiento: swaps",
+    busiestVolumeUsd: "Día de más movimiento: dólares movidos",
+    topSwaps: "Más operado: swaps",
+    topVolumeUsd: "Más operado: dólares movidos",
+    feesUsd: "Comisiones de red en dólares",
+    feesSol: "Comisiones de red en SOL",
+    failedCount: "Transacciones fallidas",
+    tipsUsd: "Propinas a Jito en dólares",
+    holdingsValueUsd: "Valor que tenés hoy",
+    holdingsCount: "Tokens que tenés hoy",
+    airdropsCount: "Airdrops recibidos",
+    airdropsValueUsd: "Airdrops: valor en dólares",
+    rankBy: (key) => `Puesto por ${PERCENTILE_KEYS_ES[key]}: por ciento de arriba entre las billeteras de la muestra`,
+  },
+  limits: {
+    coverageMissing: "Este reporte se hizo antes de que guardáramos un registro de cobertura, así que sus faltantes no están listados.",
+    truncated: (_deckLine, truncatedAt, transactions, year) => esTruncated(truncatedAt, transactions, year),
+    pricingBudgetHit: (priced, requested) =>
+      `Llegamos a nuestro límite de consultas de precios a CoinGecko para este reporte: ${esCount(priced)} de ${esCount(requested)} tokens tienen precio, y los demás no tienen precio en este reporte.`,
+    parserOutage:
+      "El servicio que indica por qué app pasó cada operación estaba caído, así que las operaciones no tienen etiqueta de app. Los montos siguen siendo exactos.",
+    unlabeledMonths: (c) => `${esCount(c)} ${plural(c, "mes tiene", "meses tienen")} operaciones sin etiqueta de app. Los montos siguen siendo exactos.`,
+    malformed: (c) =>
+      `${esCount(c)} ${plural(c, "transacción llegó", "transacciones llegaron")} en una forma que no pudimos leer y ${plural(c, "quedó", "quedaron")} afuera.`,
+    unpricedSwaps: (c) =>
+      `${esCount(c)} ${plural(c, "swap no tuvo", "swaps no tuvieron")} precio de CoinGecko ese día, así que ${plural(c, "no lleva", "no llevan")} monto en dólares.`,
+    noBasis: (c) => {
+      if (c <= 0) return null;
+      const times = c === 1 ? "Una vez" : `${esCount(c)} veces`;
+      return `${times} no pudimos ver cuánto pagaste: los tokens llegaron sin un swap, o no teníamos precio para ellos. Esos montos quedan afuera de la ganancia.`;
+    },
+    noPriceHistory: (c) =>
+      `${esCount(c)} ${plural(c, "vez", "veces")} un token no tuvo historial de precio diario en CoinGecko, así que no lleva monto en dólares.`,
+    tokensFailed: (c) =>
+      `CoinGecko no tuvo ningún historial de precio para ${esCount(c)} ${plural(c, "token (muerto o desconocido)", "tokens (muertos o desconocidos)")}.`,
+    unpricedHoldings: (c) =>
+      `${esCount(c)} ${plural(c, "token que seguís teniendo no tuvo", "tokens que seguís teniendo no tuvieron")} precio, así que ${plural(c, "queda", "quedan")} afuera de las cifras en dólares.`,
+    feesUnknown: "Las comisiones de red no estaban disponibles para este reporte, así que no se cuentan.",
+    perps: (c) =>
+      `También operaste perps en Jupiter: ${esCount(c)} ${plural(c, "transacción", "transacciones")}. Contamos swaps, así que los perps no están en estos números.`,
+    droppedDust: (c) =>
+      `${esCount(c)} ${plural(c, "transferencia mínima de un token que no pediste se salteó", "transferencias mínimas de tokens que no pediste se saltearon")} por spam.`,
+    droppedUntouched: (c) =>
+      `${esCount(c)} ${plural(c, "transacción nombraba", "transacciones nombraban")} esta dirección sin mover sus saldos, así que no ${plural(c, "se cuenta", "se cuentan")}.`,
+    holdingsTruncated: "La lista de saldos que podemos leer vino cortada, así que lo que tenés hoy muestra los tokens principales que pudimos ver.",
+    solStoryDropped: (truncatedAt, valuedOn) =>
+      `La comparación con quedarte con SOL queda afuera. Tus operaciones terminan el ${truncatedAt}, pero los dos lados de esa comparación están valuados el ${valuedOn}, fuera de esta ventana.`,
+    tipsUnmeasured: "Las propinas a los validadores de Jito no se midieron, así que este recibo no tiene una cifra para ellas. Las comisiones de red y de prioridad sí se cuentan.",
+  },
+  markdown: {
+    title: "Recibo de Solana Wrapped",
+    wallet: "Billetera",
+    windowLabel: "Ventana",
+    window: (from, to, period) => `${from} a ${to}, UTC (${period})`,
+    generated: "Reporte generado",
+    coverage: "Cobertura",
+    format: "Formato: recibo v1. Cada monto de abajo nombra el campo del que sale.",
+    coverageNotRecorded: "no quedó registrada para este reporte.",
+    coverageRead: (transactions, priced, requested) => `${transactions} transacciones leídas, ${priced} de ${requested} tokens con precio`,
+    historyComplete: "Historial completo para la ventana.",
+    historyCut: (day) => `Historial cortado el ${day}.`,
+    noGaps: "Sin faltantes registrados.",
+    gapsAtEnd: "Los faltantes están al final.",
+    deckHeading: "Pantalla por pantalla",
+    noData: "Sin datos",
+    method: "Método",
+    asRead: "tal como se leyó, sin precios",
+    from: "de",
+    source: "Fuente",
+    amountsHeading: "Montos",
+    amountsHeader: "| Campo | Qué | Token | Fecha | Valor | Unidad |",
+    field: "Campo",
+    date: "Fecha",
+    limitsHeading: "Lo que este recibo no cubre",
+    limitsNone: "No se registraron faltantes para este reporte.",
+    data: "Datos",
+    tradesThroughHelius: "Operaciones leídas de Solana a través de Helius.",
+  },
+  prompt: {
+    preamble:
+      "Respondé solo a partir de este recibo. Citá el nombre del campo de cada número. Si el recibo no responde una pregunta, decilo y nombrá qué falta.",
+    questions: [
+      "¿Qué me perdí por vender demasiado temprano, y qué gané?",
+      "¿Cuáles de mis tokens murieron, y cuándo dejó de operarse cada uno?",
+      "¿Cuál fue mi mejor decisión del año, y cuál la peor?",
+      "¿Cuánto me habría dado quedarme con SOL, al lado de lo que hice de verdad?",
+      "¿Dónde tiene faltantes de cobertura este recibo, y qué respuestas de arriba podrían cambiar por eso?",
+      "Mirando solo este recibo, ¿qué es una cosa que debería hacer distinto el año que viene?",
+    ],
+  },
+  page: {
+    metadataTitle: "Tu año en Solana, el recibo",
+    eyebrow: "Solana Wrapped · el recibo",
+    title: "Tu año, con recibos.",
+    walletPrefix: "Billetera ",
+    methodLabel: "Método",
+    offDeckHeading: "En el reporte, no en una pantalla",
+    offDeckBody: "Números que el reporte guarda para pantallas que tu resumen no mostró.",
+    tablesHeading: "Día por día",
+    seriesValueHeader: { usd: "SOL en USD", swaps: "Swaps" },
+    dateHeader: "Fecha (UTC)",
+    captionRows: (rows) => `${rows} filas, de`,
+    scrollHint: (rows) => `${rows} filas · deslizá dentro de la tabla`,
+    limitsHeading: "Lo que este recibo no cubre",
+    limitsNone: "No se registraron faltantes para este reporte.",
+    takeHeading: "Llevátelo",
+    takeBody: "Pegalo en cualquier asistente. El asistente responde solo a partir del recibo y nombra el campo detrás de cada número.",
+    promptLabel: "El prompt, con tu recibo",
+    copyIdle: "Copiar el prompt",
+    copyDone: "Copiado",
+    copyFailed: "No se pudo copiar: seleccioná el texto de arriba",
+    downloadMarkdown: "Descargar el recibo (Markdown)",
+    downloadJson: "Descargar el recibo (JSON)",
+    tradesThroughHelius: "Operaciones leídas de Solana a través de Helius.",
+    coverageSources: "Precios: cierre diario de CoinGecko · Operaciones: Helius",
+    coverageNotRecorded: "cobertura no registrada para este reporte",
+    coveragePriced: (priced, requested) => `${priced} de ${requested} tokens con precio`,
+    coverageComplete: (day) => `historial completo hasta el ${day}`,
+    coverageCut: (day, transactions) => `el historial termina el ${day} (tope de ${transactions} transacciones)`,
+    stampReceipt: "RECIBO",
+    stampGenerated: "generado",
+    months: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
+    dayMonth: (day, month) => `${day} ${month}`,
+    fullDate: (day, month, year) => `${day} ${month} ${year}`,
+    days: (c, digits) => `${digits} ${plural(c, "día", "días")}`,
+    shareOf: (digits) => `${digits} de 1`,
+    switchLabel: "Read in English",
+  },
+};
+
+const STRINGS: Readonly<Record<Locale, ReceiptStrings>> = { en, es };
+
+export function receiptStrings(locale: Locale): ReceiptStrings {
+  return STRINGS[locale];
+}
+
+/** A screen's name: the deck's own label in English, the dictionary's in Spanish. */
+export function sectionLabel(t: ReceiptStrings, key: SlideKey, deckLabel: string): string {
+  return t.sectionLabels[key] ?? deckLabel;
+}

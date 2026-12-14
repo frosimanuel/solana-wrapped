@@ -338,6 +338,16 @@
   text-underline-offset: 4px;
 }
 
+/* The link to the other language: a plain link, no client state. 44px tall touch target at 375. */
+.receipt-lang a {
+  display: inline-block;
+  padding: 12px 0;
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .receipt-footer {
   display: flex;
   flex-direction: column;

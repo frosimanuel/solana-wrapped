@@ -1,9 +1,9 @@
 // Display helpers for the receipt page. They only format what the receipt carries (lib/receipt/types.ts): dates into words,
-// a number through the markdown file's own `num`, a source key into its name. Nothing here derives a new figure.
+// a number through the markdown file's own `num`, a source key into its name. Nothing here derives a new figure. The words
+// (months, units) come from lib/receipt/i18n.ts; every helper takes the page's locale and defaults to English.
+import { DEFAULT_LOCALE, receiptStrings, type Locale } from "@/lib/receipt/i18n";
 import { num } from "@/lib/receipt/markdown";
 import type { Receipt, ReceiptAmount, ReceiptSection } from "@/lib/receipt/types";
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
 const SOURCE_NAMES: Readonly<Record<ReceiptSection["provenance"]["entries"][number]["source"], string>> = {
   coingecko: "CoinGecko",
@@ -16,30 +16,30 @@ interface DayParts {
   readonly day: number;
 }
 
-function partsOf(isoDay: string): DayParts {
+function partsOf(isoDay: string, locale: Locale): DayParts {
   const [year = "", month = "", day = ""] = isoDay.split("-");
-  return { year, month: MONTHS[Number(month) - 1] ?? month, day: Number(day) };
+  return { year, month: receiptStrings(locale).page.months[Number(month) - 1] ?? month, day: Number(day) };
 }
 
-/** "Nov 13" from "2026-11-13". */
-export function dayInWords(isoDay: string): string {
-  const p = partsOf(isoDay);
-  return `${p.month} ${p.day}`;
+/** "Nov 13" (or "13 nov") from "2026-11-13". */
+export function dayInWords(isoDay: string, locale: Locale = DEFAULT_LOCALE): string {
+  const p = partsOf(isoDay, locale);
+  return receiptStrings(locale).page.dayMonth(p.day, p.month);
 }
 
-/** "Dec 4, 2026" from "2026-12-04" (or from a full ISO timestamp). */
-export function dateInWords(iso: string): string {
-  const p = partsOf(iso.slice(0, 10));
-  return `${p.month} ${p.day}, ${p.year}`;
+/** "Dec 4, 2026" (or "4 dic 2026") from "2026-12-04" (or from a full ISO timestamp). */
+export function dateInWords(iso: string, locale: Locale = DEFAULT_LOCALE): string {
+  const p = partsOf(iso.slice(0, 10), locale);
+  return receiptStrings(locale).page.fullDate(p.day, p.month, p.year);
 }
 
 /** "Jan 1 – Nov 13, 2026"; both years are written when the window crosses one. */
-export function windowInWords(window: Receipt["window"]): string {
-  const from = partsOf(window.from);
-  const to = partsOf(window.to);
+export function windowInWords(window: Receipt["window"], locale: Locale = DEFAULT_LOCALE): string {
+  const from = partsOf(window.from, locale);
+  const to = partsOf(window.to, locale);
   const isSameYear = from.year === to.year;
-  const start = isSameYear ? dayInWords(window.from) : dateInWords(window.from);
-  return `${start} – ${dateInWords(window.to)}`;
+  const start = isSameYear ? dayInWords(window.from, locale) : dateInWords(window.from, locale);
+  return `${start} – ${dateInWords(window.to, locale)}`;
 }
 
 /** "5FZf…ftiJ": enough of the address to tell two apart, the same cut as the download filename. */
@@ -57,29 +57,26 @@ export function methodTag(entry: ReceiptSection["provenance"]["entries"][number]
   return parts.join(" · ");
 }
 
-function plural(value: number, one: string, many: string): string {
-  return value === 1 ? one : many;
-}
-
 /** An amount as printed. The number is the markdown file's `num`, so the page and the download print the same digits. */
-export function amountText(a: ReceiptAmount): string {
-  const digits = num(Math.abs(a.value));
+export function amountText(a: ReceiptAmount, locale: Locale = DEFAULT_LOCALE): string {
+  const t = receiptStrings(locale);
+  const digits = num(Math.abs(a.value), locale);
   const sign = a.value < 0 ? "-" : "";
   switch (a.unit) {
     case "usd":
-      return `${sign}$${digits}`;
+      return `${sign}${t.usd(digits)}`;
     case "sol":
-      return `${num(a.value)} SOL`;
+      return `${num(a.value, locale)} SOL`;
     case "days":
-      return `${num(a.value)} ${plural(a.value, "day", "days")}`;
+      return t.page.days(a.value, num(a.value, locale));
     case "multiple":
-      return `${num(a.value)}×`;
+      return `${num(a.value, locale)}×`;
     case "pct":
-      return `${num(a.value)}%`;
+      return `${num(a.value, locale)}%`;
     case "share":
-      return `${num(a.value)} of 1`;
+      return t.page.shareOf(num(a.value, locale));
     case "count":
-      return num(a.value);
+      return num(a.value, locale);
   }
 }
 
@@ -88,6 +85,6 @@ export function amountLabel(a: ReceiptAmount): string {
   return [a.label, a.token, a.date].filter((p): p is string => p !== undefined && p !== "").join(" · ");
 }
 
-export function seriesValueText(unit: Receipt["series"][number]["unit"], value: number): string {
-  return unit === "usd" ? `$${num(value)}` : num(value);
+export function seriesValueText(unit: Receipt["series"][number]["unit"], value: number, locale: Locale = DEFAULT_LOCALE): string {
+  return unit === "usd" ? receiptStrings(locale).usd(num(value, locale)) : num(value, locale);
 }
