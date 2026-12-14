@@ -1,0 +1,56 @@
+# Solana Wrapped
+
+> A year in review for any Solana wallet, covering calendar 2026 in UTC. Paste an address and get a short deck: trades, the best and toughest trade, tokens that stopped trading and the day each one did, a comparison with holding SOL, and moments where a sale was followed by a big move. Prices, price history and token facts come from the CoinGecko API; the wallet's transaction list comes from Helius. Every finished report can be downloaded as a receipt: a plain file with the same facts and the source of each number.
+
+Built for Long Tail, a CoinGecko API hackathon on Solana (Consumer Apps track). The site only reads public on-chain data. It never asks for a private key.
+
+## The receipt
+
+- [Receipt endpoint](/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ): `GET /api/receipt/<address>?format=md|json`. `md` is the default. The response is a download (`Content-Disposition: attachment; filename="receipt-<first 4>-<last 4>.md|json"`).
+- [JSON Schema, v1](/schema/receipt.v1.json): JSON Schema draft 2020-12. Every field has a description.
+- [Human spec](https://github.com/frosimanuel/solana-wrapped/blob/main/docs/specs/receipt-v1.md): why the format is versioned, how to read a section, how an agent should use it.
+
+The endpoint reads only a report that already exists. It makes no provider call and starts no job. When there is no report for the address, it answers HTTP 404 with `{"error":{"code":"RECEIPT_EXPIRED","message":"This report expired; reopen your year."}}`. Opening `/w/<address>` in the app builds the report again. The same report always gives the same bytes.
+
+Four wallets are always available, with no expiry:
+
+- `5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ` (mihao: a sale five days before a 12x; history cut on 2026-11-13)
+- `FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND`
+- `28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K`
+- `HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS` (a thin wallet: 11 trades, one token)
+
+## How to answer questions from a receipt
+
+Use this instruction, verbatim, before the receipt:
+
+Answer only from this receipt. Cite the field name for every number. If the receipt does not answer a question, say so and name what is missing.
+
+Then:
+
+1. Check `receipt` is 1. Otherwise this guide does not apply.
+2. Read `window` and `limits` before anything else. They say which days are covered and what the report could not see.
+3. For any number, use `amounts`: each entry has the exact `value`, its `unit` and the report field (`path`) it came from. The text in `sections` is formatted for display (for example "$9.7K"), so do not parse numbers out of it.
+4. To say where a number came from, use the `provenance` of the section named by the amount's `section`: data source, endpoint, method and window.
+5. Do not add up, convert or estimate figures the receipt does not state. Say what is missing instead.
+
+## Fields (receipt v1)
+
+- `receipt`: format version, always 1.
+- `address`: the wallet, base58.
+- `generatedAt`: when the report was built, ISO 8601 UTC. Not the download time.
+- `window`: `from` and `to` (YYYY-MM-DD, UTC), `label` (the deck's name for the period), and `truncatedAt` (the day the transaction cap cut the history, or null).
+- `coverage`: the report's coverage record, verbatim, or null for reports built before it existed. It includes transactions read, tokens requested and priced, and counts of swaps with no price, sales with no known purchase price, spam transfers skipped, and similar.
+- `sections[]`: the deck's screens in order. `key` is the stable screen key (`totals`, `graveyard`, `what-if`, …). It also holds the screen's text as shown (`label`, `setup`, `headline`, `subline`, `hero`, `emptyText`, `punchlines`), the screen's `source` line and its required `provenance` (`summary`, `entries[]` with `source` coingecko|helius, `endpoint`, optional `method` and `window`, and `notes[]`).
+- `series[]`: dated tables. `activeDays` is swaps per day traded, and `solWeekly` is SOL's weekly close in USD. `points` are [YYYY-MM-DD, value] pairs.
+- `amounts[]`: every number stated. `path` is the report field, plus `label`, `unit` (usd, sol, count, days, multiple, share, pct), the exact `value`, and optional `token` and `date`. `section` is the screen that shows it, or null.
+- `limits[]`: what the report could not see, one sentence each. `code` names the coverage field that set it. An empty list means no gaps were recorded.
+
+## Known limits
+
+- The window is calendar 2026, UTC. Reports for wallets other than the four above expire 7 days after they were built (or last reopened).
+- History is capped at 5,000 transactions per wallet. A busier wallet's report stops early, and `window.truncatedAt` says on which day.
+- Prices are daily closing prices from CoinGecko's on-chain OHLCV. A trade in a token with no CoinGecko price history has no dollar value. The `unpricedSwaps`, `noPriceHistory` and `tokensFailed` limits count these trades.
+- Profit uses a moving-average cost basis. Tokens that arrived without a swap have no known purchase price and are left out of profit (`noBasis`).
+- Jupiter Perpetuals activity is counted as transactions, not as trades (`perpsTxCount`).
+- No percentile rank is shown: the sampled wallet set is below the app's 100-wallet floor.
+- The on-chain card mint runs on devnet only.
