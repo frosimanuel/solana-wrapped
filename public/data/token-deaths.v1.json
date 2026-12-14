@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-14T22:30:08.691Z",
+  "rule": {
+    "volumeThresholdUsd": 100,
+    "silenceDays": 30,
+    "candle": "One CoinGecko onchain day candle (UTC) per token: [unix seconds, open, high, low, close, volume in USD]. Days without trades have no candle.",
+    "statement": "A token dies on its last UTC day with at least $100 of trading volume in CoinGecko's daily candles, once 30 quiet days have followed."
+  },
+  "source": {
+    "endpoint": "onchain/networks/solana/tokens/{mint}/ohlcv/day",
+    "provider": "CoinGecko API (Pro, onchain)",
+    "providerCalls": 0,
+    "candleFixtures": [
+      {
+        "file": "fixtures/coingecko/ohlcv-day-dead-Art.json",
+        "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM",
+        "capturedOn": "2026-12-01"
+      },
+      {
+        "file": "fixtures/coingecko/ohlcv-day-dead-UBERCAT.json",
+        "mint": "G14DVXfTwWgb3iHNi1225TZytasEve9hM9CtvQnvFT3w",
+        "capturedOn": "2026-12-01"
+      },
+      {
+        "file": "fixtures/coingecko/ohlcv-day-dead-HOMELESS.json",
+        "mint": "BNs4XQRzJcMC1pqhKKjfsJrmFXHXoWhaGo2D1DJGpump",
+        "capturedOn": "2026-12-01"
+      },
+      {
+        "file": "fixtures/coingecko/ohlcv-day-WIF-page1.json",
+        "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+        "capturedOn": "2026-12-01"
+      },
+      {
+        "file": "fixtures/coingecko/ohlcv-day-WIF-page2.json",
+        "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+        "capturedOn": "2026-12-01"
+      }
+    ],
+    "reportFixtures": [
+      {
+        "file": "fixtures/report/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K.json",
+        "bakedOn": "2026-12-04",
+        "graveyardRows": 5
+      },
+      {
+        "file": "fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json",
+        "bakedOn": "2026-12-04",
+        "graveyardRows": 4
+      },
+      {
+        "file": "fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND.json",
+        "bakedOn": "2026-12-04",
+        "graveyardRows": 3
+      },
+      {
+        "file": "fixtures/report/HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS.json",
+        "bakedOn": "2026-12-04",
+        "graveyardRows": 0
+      }
+    ],
+    "demoWallets": 4
+  },
+  "limits": [
+    "Survivorship: only tokens a handful of demo wallets traded are here. It is not a sample of Solana tokens and says nothing about how often tokens die.",
+    "Unobserved tokens: a token none of these wallets traded, or one outside a wallet's 25 most-traded, was never checked.",
+    "No history before first sighting: days lived counts from the token's first committed candle or a demo wallet's first trade, so a token may be older than it reads.",
+    "Graduated pump.fun tokens have no candles before graduation, so their bonding-curve days are not counted.",
+    "Rows marked baked-report come from dates the 2026-12-04 demo bake recorded; their candles are not committed, so peak volume is unknown.",
+    "Dead is judged as of the capture or bake day. A token can trade again later; this file does not follow it."
+  ],
+  "tokens": [
+    {
+      "mint": "FAqiaGmrSdx2Z5qZmSRUkbyYCF2dFCUTfYVwP4Mypump",
+      "symbol": "MANDO",
+      "name": null,
+      "lastTradingDay": "2026-11-04",
+      "firstSeenDay": "2026-11-02",
+      "daysLived": 2,
+      "peakVolumeUsd": null,
+      "observedAsOf": "2026-12-04",
+      "observedIn": 1,
+      "evidence": "baked-report"
+    },
+    {
+      "mint": "HdTAR2zQYrp4N1Eafhwtm4kreXAYQ3q3h1mRCFs3pump",
+      "symbol": "XMART",
+      "name": null,
+      "lastTradingDay": "2026-10-15",
+      "firstSeenDay": "2026-10-15",
+      "daysLived": 0,
+      "peakVolumeUsd": null,
+      "observedAsOf": "2026-12-04",
+      "observedIn": 1,
+      "evidence": "baked-report"
+    },
+    {
+      "mint": "HuC1W8tciWLAkgpdheexrorZF9dpSWF5u6taTGYKpump",
+      "symbol": "SATOSHI",
+      "name": null,
+      "lastTradingDay": "2026-10-15",
+      "firstSeenDay": "2026-10-15",
+      "daysLived": 0,
+      "peakVolumeUsd": null,
+      "observedAsOf": "2026-12-04",
+      "observedIn": 1,
+      "evidence": "baked-report"
+    },
+    {
+      "mint": "8GXBqD2nmJzXnTVJA6UiMjHSBsU5hRXiuyMzEEespump",
+      "symbol": "TARD",
+      "name": null,
+      "lastTradingDay": "2026-10-06",
+      "firstSeenDay": "2026-10-06",
+      "daysLived": 0,
+      "peakVolumeUsd": null,
+      "observedAsOf": "2026-12-04",
+      "observedIn": 1,
+      "evidence": "baked-report"
+    },
+    {
+      "mint": "EB8ydYC1NEML9UvYEBygkoCYi7nHxtjZMghU3e2Rpump",
+      "symbol": "TARD",
+      "name": null,
+      "lastTradingDay": "2026-10-06",
+      "firstSeenDay": "2026-10-06",
+      "daysLived": 0,
+      "peakVolumeUsd": null,
+      "observedAsOf": "2026-12-04",
+      "observedIn": 1,
+      "evidence": "baked-report"
+    },
+    {
+      "mint": "FDnHSGvksz3VMn6nvT5jFh1JWyiPrAZf4rRLwwKvpump",
+      "symbol": "PlagueNut",
+      "name": null,
+      "lastTradingDay": "2026-10-06",
+      "firstSeenDay": "2026-10-06",
+      "daysLived": 0,
+      "peakVolumeUsd": null,
+      "observedAsOf": "2026-12-04",
+      "observedIn": 1,
+      "evidence": "baked-report"
+    },
+    {
+      "mint": "EP3eDfeZJpYYsNMFfvSLmXbjjJ7MdSRKWPJ3kBiGUaXu",
+      "symbol": "AI",
+      "name": null,
+      "lastTradingDay": "2026-10-03",
+      "firstSeenDay": "2026-10-03",
+      "daysLived": 0,
+      "peakVolumeUsd": null,
+      "observedAsOf": "2026-12-04",
+      "observedIn": 1,
+      "evidence": "baked-report"
+    },
+    {
+      "mint": "G14DVXfTwWgb3iHNi1225TZytasEve9hM9CtvQnvFT3w",
+      "symbol": "ÜBERCAT",
+      "name": "The Übermensch Cat",
+      "lastTradingDay": "2026-10-03",
+      "firstSeenDay": "2026-10-03",
+      "daysLived": 0,
+      "peakVolumeUsd": 8396.45089226034,
+      "observedAsOf": "2026-12-01",
+      "observedIn": 1,
+      "evidence": "candles"
+    },
+    {
+      "mint": "J1cnn2hiyNiPLwxUeNe64AZb5prG62W1gyv85nv9zvMM",
+      "symbol": "Art",
+      "name": "Artcoin",
+      "lastTradingDay": "2026-10-03",
+      "firstSeenDay": "2026-10-02",
+      "daysLived": 1,
+      "peakVolumeUsd": 88011.40590359953,
+      "observedAsOf": "2026-12-01",
+      "observedIn": 1,
+      "evidence": "candles"
+    },
+    {
+      "mint": "4XTaitDjvAAvHM1F8ZiiiWq3mCDdvQ7RfbKQ1wdVpump",
+      "symbol": "CHIMP",
+      "name": null,
+      "lastTradingDay": "2026-10-01",
+      "firstSeenDay": "2026-05-05",
+      "daysLived": 149,
+      "peakVolumeUsd": null,
+      "observedAsOf": "2026-12-04",
+      "observedIn": 1,
+      "evidence": "baked-report"
+    },
+    {
+      "mint": "2yfYzpFxvVUHmke4dgxereN24V4BNwEPjnRscs6dpump",
+      "symbol": "PLTR",
+      "name": null,
+      "lastTradingDay": "2026-09-10",
+      "firstSeenDay": "2026-03-04",
+      "daysLived": 190,
+      "peakVolumeUsd": null,
+      "observedAsOf": "2026-12-04",
+      "observedIn": 1,
+      "evidence": "baked-report"
+    },
+    {
+      "mint": "BNs4XQRzJcMC1pqhKKjfsJrmFXHXoWhaGo2D1DJGpump",
+      "symbol": "HOMELESS",
+      "name": "HomeLess",
+      "lastTradingDay": "2026-01-17",
+      "firstSeenDay": "2025-09-14",
+      "daysLived": 125,
+      "peakVolumeUsd": 1370085.3860464664,
+      "observedAsOf": "2026-12-01",
+      "observedIn": 0,
+      "evidence": "candles"
+    }
+  ],
+  "excluded": [
+    {
+      "reason": "death-date-before-a-wallet-trade",
+      "count": 1,
+      "mints": [
+        "4pzuXZwn4N2oGzrjnTv57FkD31eSqwnhx4w96uH1pump"
+      ]
+    },
+    {
+      "reason": "synthetic-demo-token",
+      "count": 3,
+      "mints": [
+        "DemoMint1111111111111111111111111111111111",
+        "DemoMint2222222222222222222222222222222222",
+        "DemoMint3333333333333333333333333333333333"
+      ]
+    },
+    {
+      "reason": "not-dead-as-of-capture",
+      "count": 1,
+      "mints": [
+        "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+      ]
+    }
+  ]
+}

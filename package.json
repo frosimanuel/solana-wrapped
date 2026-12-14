@@ -22,7 +22,8 @@
     "motion:pilot": "tsx scripts/motion/run-pilot.ts",
     "compare:coverage": "tsx --conditions=react-server scripts/compare-coverage.ts",
     "golden:questions": "tsx --conditions=react-server scripts/golden-questions.ts",
-    "ledger:check": "tsx scripts/check-ledger-honesty.ts"
+    "ledger:check": "tsx scripts/check-ledger-honesty.ts",
+    "autopsy:build": "tsx --conditions=react-server scripts/build-autopsy.ts"
   },
   "dependencies": {
     "@solana/kit": "8.4.0",
