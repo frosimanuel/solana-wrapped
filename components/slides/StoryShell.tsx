@@ -106,7 +106,7 @@ function themeClass(field: FieldName): "dark" | "paper" {
 const READABLE = "h1, h2, h3, p, li, dd, dt, td, button, a";
 
 const navWord =
-  "text-label font-semibold tracking-[0.08em] uppercase underline-offset-4 hover:underline disabled:text-text-2 disabled:no-underline disabled:opacity-40";
+  "inline-flex min-h-11 min-w-11 items-center justify-center text-label font-semibold tracking-[0.08em] uppercase underline-offset-4 hover:underline disabled:text-text-2 disabled:no-underline disabled:opacity-40";
 
 export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeWhy, profitLabels, isCut = false }: StoryShellProps): React.JSX.Element {
   const [index, setIndex] = useState(Math.min(Math.max(initialIndex, 0), slides.length - 1));

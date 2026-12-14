@@ -129,4 +129,21 @@ describe("LandingForm", () => {
     render(<LandingForm demoWallets={SERVED} />);
     expect(document.activeElement).not.toBe(screen.getByLabelText(/^solana wallet$/i));
   });
+
+  // UIUX-04: the reserved message space is never blank. A reader new to crypto learns where the address comes from and
+  // what one looks like, in the same room an error takes, so showing the hint moves nothing either.
+  it("shows where to copy an address before any error, described by the field", () => {
+    render(<LandingForm demoWallets={SERVED} />);
+    const space = document.querySelector<HTMLElement>("[data-slot='input-message-space']");
+    const hint = space?.querySelector("[data-slot='input-message']");
+    expect(hint?.textContent).toContain("Phantom");
+    expect(hint?.textContent).toContain("32–44");
+    const input = screen.getByLabelText(/^solana wallet$/i);
+    expect(input.getAttribute("aria-describedby")).toBe(hint?.id);
+    expect(screen.queryByRole("alert")).toBeNull();
+    submit("hello");
+    expect(screen.getByRole("alert").textContent).toBe("That is not a valid Solana address.");
+    expect(space?.querySelector("[data-slot='input-message']")?.textContent).not.toContain("Phantom");
+    expect(input.getAttribute("aria-describedby")).toBe(screen.getByRole("alert").id);
+  });
 });

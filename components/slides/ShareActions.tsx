@@ -111,12 +111,16 @@ async function copyText(target: Clipboard | null, text: string): Promise<boolean
 function LinkField({ url, copied, onCopy }: { readonly url: string; readonly copied: boolean; readonly onCopy: () => void }): React.JSX.Element {
   return (
     <div className="flex min-h-12 min-w-0 flex-1 items-stretch border-2 border-[color:var(--ink)]">
+      {/* The field is short at 375 (the Copy button takes 5.5rem), so a plain left ellipsis cut the URL right after the
+          origin and hid the one part a reader might retype. `dir="rtl"` moves the ellipsis to the start and keeps the
+          share id in view; the value itself is untouched and still copies whole. */}
       <input
         readOnly
         value={url}
         aria-label="Share link"
+        dir="rtl"
         onFocus={(event) => event.currentTarget.select()}
-        className="type-body min-w-0 flex-1 truncate bg-transparent px-3 text-[color:var(--ink)] focus-visible:outline-2 focus-visible:outline-[color:var(--ink)]"
+        className="type-body min-w-0 flex-1 truncate bg-transparent px-3 text-left text-[color:var(--ink)] focus-visible:outline-2 focus-visible:outline-[color:var(--ink)]"
       />
       <button type="button" onClick={onCopy} className={COPY_CLASS} data-copied={copied ? "true" : undefined}>
         {copied ? "Copied" : "Copy"}
