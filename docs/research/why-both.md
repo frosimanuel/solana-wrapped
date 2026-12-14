@@ -91,8 +91,9 @@ The app counts its own calls because no response carries a credit header (probe 
 | Failed swaps, transfers, airdrops | Same transactions, `meta.err`, transfers | 2 failed swaps, 20 incoming transfers, 21 non-swap transactions, 5 one-lamport dust transactions, all Helius-only (helius-probe §Q2) |
 | Signer check | `accountKeys[].signer` | Only wallet-signed transactions go to the parser (D-014, `isSignedByWallet`) |
 | Address pre-check | `getAccountInfo` | One call per report (`lib/report/stages/classify.ts`) |
+| NFTs held now (the NFT screen) | DAS `getAssetsByOwner`, one call per report (`lib/clients/helius.ts`, `lib/report/nfts.ts`), render stage | CoinGecko offered no per-wallet NFT holdings endpoint that we found: the NFT endpoints we know of are per collection (floor, market data), not per wallet, and we did not test them for this. Not probed live yet (no key on the build machine at writing): `collection_metadata.name` and the `options` params come from the Helius docs. A full page (1,000 assets) is never counted: the screen skips |
 
-Helius per-report calls, from the code: `getAccountInfo` 1; `getTransactionsForAddress` `ceil(tx per month / 1000)` per calendar month that is not cached; Parsed Events `ceil(signed tx / 60)` per month.
+Helius per-report calls, from the code: `getAccountInfo` 1; `getAssetsByOwner` 1 (render stage, best effort, inside the existing daily Helius budget, no new limit); `getTransactionsForAddress` `ceil(tx per month / 1000)` per calendar month that is not cached; Parsed Events `ceil(signed tx / 60)` per month.
 - Live run (2026-12-02): `FKey...` made 16 Helius calls for 36 transactions, 29 events, 20 swaps and 14 trades. `28K7...` made 17 Helius calls for 87 transactions (11 failed swaps among them). Run L18 (2026-12-02, same command as the table above) split the Helius calls per stage. `FKey...` 16 = classify 1 (`getAccountInfo`) + fetch-events 12 (`getTransactionsForAddress`) + 3 (`parsed-events/transactions`). `28K7...` 17 = 1 + 12 + 4. Helius credits were still not read from a dashboard. Any credit figure in this document (for example 10 credits per 100 transactions in the percentile row) is an estimate from provider docs, not read from a dashboard.
 - Parser savings (Parsed Events calls avoided by the signer filter, as signed tx count vs total tx count) were not recorded in the live run or in Run L18. The only related figures are the event counts above (29 events from 36 transactions on `FKey...`).
 
@@ -121,6 +122,7 @@ Ranked by how much each costs the app today.
 9. Documentation fixes: `include_inactive_source` defaults to false and dead tokens 404 without it; `include_empty_intervals=true` returns the 6-month window ending at the last candle, not today (HOMELESS: 108 candles default, 183 with the flag, 175 of them zero volume); `token_price` silently drops invalid addresses; whether `token_price` above 10 addresses works as documented.
 10. Mint to coin id in one batch call. Pain: today it arrives as a side effect of an OHLCV response or one `info` call per mint.
 11. Wallet-level aggregates for a set of wallets, so a percentile does not need about 1,000 sampled wallets at up to 25 calls each.
+12. A wallet NFT holdings endpoint. Pain: nothing from CoinGecko says what NFTs a wallet holds, so the NFT screen takes one Helius DAS call per report. Sketch: `GET /onchain/wallets/{address}/nfts` returning `{mint, collection_id, collection_name, compressed}` per item, with a collection floor price so the screen could show value from CoinGecko data.
 
 ## 6. Method and caveats
 

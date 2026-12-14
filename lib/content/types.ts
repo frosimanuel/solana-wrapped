@@ -15,6 +15,7 @@ export const SLIDE_KEYS = [
   "rhythm",
   "top5",
   "held",
+  "nfts",
   "ticker",
   "fees",
   "narr",

@@ -1,0 +1,200 @@
+{
+ "jsonrpc": "2.0",
+ "id": "1",
+ "result": {
+  "total": 9,
+  "limit": 1000,
+  "page": 1,
+  "items": [
+   {
+    "interface": "V1_NFT",
+    "id": "SynNftA1",
+    "content": {
+     "metadata": {
+      "name": "Item SynNftA1"
+     }
+    },
+    "compression": {
+     "compressed": false
+    },
+    "burnt": false,
+    "grouping": [
+     {
+      "group_key": "collection",
+      "group_value": "SynCollAlpha11111111111111111111111111111111",
+      "verified": true,
+      "collection_metadata": {
+       "name": "Synthetic Apes"
+      }
+     }
+    ]
+   },
+   {
+    "interface": "ProgrammableNFT",
+    "id": "SynNftA2",
+    "content": {
+     "metadata": {
+      "name": "Item SynNftA2"
+     }
+    },
+    "compression": {
+     "compressed": false
+    },
+    "burnt": false,
+    "grouping": [
+     {
+      "group_key": "collection",
+      "group_value": "SynCollAlpha11111111111111111111111111111111",
+      "verified": true,
+      "collection_metadata": {
+       "name": "Synthetic Apes"
+      }
+     }
+    ]
+   },
+   {
+    "interface": "V1_NFT",
+    "id": "SynNftA3",
+    "content": {
+     "metadata": {
+      "name": "Item SynNftA3"
+     }
+    },
+    "compression": {
+     "compressed": false
+    },
+    "burnt": false,
+    "grouping": [
+     {
+      "group_key": "collection",
+      "group_value": "SynCollAlpha11111111111111111111111111111111",
+      "verified": true,
+      "collection_metadata": {
+       "name": "Synthetic Apes"
+      }
+     }
+    ]
+   },
+   {
+    "interface": "MplCoreAsset",
+    "id": "SynNftB1",
+    "content": {
+     "metadata": {
+      "name": "Item SynNftB1"
+     }
+    },
+    "compression": {
+     "compressed": false
+    },
+    "burnt": false,
+    "grouping": [
+     {
+      "group_key": "collection",
+      "group_value": "SynCollBeta111111111111111111111111111111111",
+      "verified": true,
+      "collection_metadata": {
+       "name": "Synthetic Frogs"
+      }
+     }
+    ]
+   },
+   {
+    "interface": "V1_NFT",
+    "id": "SynNftB2",
+    "content": {
+     "metadata": {
+      "name": "Item SynNftB2"
+     }
+    },
+    "compression": {
+     "compressed": false
+    },
+    "burnt": false,
+    "grouping": [
+     {
+      "group_key": "collection",
+      "group_value": "SynCollBeta111111111111111111111111111111111",
+      "verified": true,
+      "collection_metadata": {
+       "name": "Synthetic Frogs"
+      }
+     }
+    ]
+   },
+   {
+    "interface": "V1_NFT",
+    "id": "SynBurnt1",
+    "content": {
+     "metadata": {
+      "name": "Item SynBurnt1"
+     }
+    },
+    "compression": {
+     "compressed": false
+    },
+    "burnt": true,
+    "grouping": [
+     {
+      "group_key": "collection",
+      "group_value": "SynCollAlpha11111111111111111111111111111111",
+      "verified": true,
+      "collection_metadata": {
+       "name": "Synthetic Apes"
+      }
+     }
+    ]
+   },
+   {
+    "interface": "V1_NFT",
+    "id": "SynCnft01",
+    "content": {
+     "metadata": {
+      "name": "Item SynCnft01"
+     }
+    },
+    "compression": {
+     "compressed": true
+    },
+    "burnt": false,
+    "grouping": []
+   },
+   {
+    "interface": "FungibleToken",
+    "id": "SynFung01",
+    "content": {
+     "metadata": {
+      "name": "Item SynFung01"
+     }
+    },
+    "compression": {
+     "compressed": false
+    },
+    "burnt": false,
+    "grouping": []
+   },
+   {
+    "interface": "V1_NFT",
+    "id": "SynUnver1",
+    "content": {
+     "metadata": {
+      "name": "Item SynUnver1"
+     }
+    },
+    "compression": {
+     "compressed": false
+    },
+    "burnt": false,
+    "grouping": [
+     {
+      "group_key": "collection",
+      "group_value": "SynCollGamma11111111111111111111111111111111",
+      "verified": false,
+      "collection_metadata": {
+       "name": "Synthetic Fakes"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

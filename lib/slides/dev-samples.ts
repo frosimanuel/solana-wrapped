@@ -3,6 +3,8 @@
  * lanes can shoot them at /dev/screens. Built with the exported view types. Imported only from app/dev and tests
  * (tests/lib/slides/dev-samples.test.ts enforces it). Not wallet data: the page labels it "SAMPLE DATA, dev only".
  */
+import demoExtras from "@/fixtures/report/demo-extras.json";
+import { reportExtrasSchema, type ReportExtras } from "@/lib/report/extras-schema";
 import type { FeesSlide, Hero, LongHoldSlide, NewSlideKey, SlideView, SolMomentsSlide, SurvivorsSlide } from "@/lib/slides/view-model";
 
 export const SAMPLE_KEYS = ["longhold", "fees", "solmoments", "survivors"] as const;
@@ -79,4 +81,22 @@ export function sampleFor(key: string): SlideView | null {
     default:
       return null;
   }
+}
+
+/**
+ * SYNTHETIC collector wallet for capturing the NFT screen (/dev/nfts): the demo extras plus a made-up `nfts` block. Not wallet
+ * data, never baked, never shown to judges as a result. The collection id is the literal "SYNTHETIC".
+ */
+export function syntheticNftCollectorExtras(): ReportExtras {
+  return reportExtrasSchema.parse({
+    ...demoExtras,
+    nfts: {
+      count: 42,
+      compressed: 30,
+      topCollection: { id: "SYNTHETIC", name: "Mad Lads", count: 17 },
+      collections: 6,
+      largestCollection: 17,
+      asOf: "2026-12-14T12:00:00.000Z",
+    },
+  });
 }
