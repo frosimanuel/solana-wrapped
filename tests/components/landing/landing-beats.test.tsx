@@ -23,7 +23,8 @@ describe("landing first paint", () => {
     const { container } = render(<Landing />);
     expect(container.querySelector("header[data-m]")).toBeNull();
     expect(screen.getByLabelText(/^solana wallet$/i).closest("[data-m]")).toBeNull();
-    expect(screen.getByText(/the sale you made too early/i).closest("[data-m]")).toBeNull();
+    expect(screen.getByText("Not another 2026 Wrapped.").closest("[data-m]")).toBeNull();
+    expect(container.querySelector("[data-slot=landing-receipts]")?.closest("[data-m]")).toBeNull();
     expect(container.querySelector("[data-slot=landing-underline]")).not.toBeNull();
   });
 
