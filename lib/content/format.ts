@@ -33,6 +33,12 @@ export function formatCount(value: number): string {
   return v.toLocaleString("en-US");
 }
 
+/** `54%`. A fall short of 100% never rounds up to "100%": 99.6 reads `99%`, only a price at zero reads `100%`. */
+export function formatDropPct(value: number): string {
+  const rounded = Math.round(value);
+  return `${value < 100 ? Math.min(rounded, 99) : rounded}%`;
+}
+
 /** `3.4x`; from 10 up `12x`. */
 export function formatMultiple(value: number): string {
   if (value >= 10) return `${Math.round(value)}x`;

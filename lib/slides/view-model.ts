@@ -1,5 +1,5 @@
 import { makeLabeler, type TokenLabeler } from "@/lib/content/token-label";
-import { formatCount, formatDate, formatDateShort, formatDuration, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
+import { formatCount, formatDate, formatDateShort, formatDropPct, formatDuration, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 import { bestMoment, selectDeck } from "@/lib/content/select";
 import { TEMPLATES } from "@/lib/content/templates.generated";
 import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures, type SolDisplay } from "@/lib/content/sol-figures";
@@ -117,7 +117,7 @@ export function heroFormatter(hero: Hero): (value: number) => string {
     case "multiple":
       return formatMultiple;
     case "drop":
-      return (value: number): string => `-${Math.round(value)}%`;
+      return (value: number): string => `-${formatDropPct(value)}`;
     case "loss":
       return (value: number): string => `-${formatMoney(value)}`;
     case "of":
@@ -636,11 +636,15 @@ function deadRefsOf(report: Report): TokenRef[] {
   return (sectionOf(report, "graveyard")?.tokens ?? []).map((t) => ({ symbol: t.symbol, mint: t.mint }));
 }
 
-/** The Top five tag line. One token's screen (R2-08) is no "top five"; a cut window names its end. */
-function top5Basis(isOneToken: boolean, truncatedAtShort: string | null): string {
+/**
+ * The Top five tag line. One token's screen (R2-08) is no "top five", and a three-row list says "Top three" so the tag
+ * counts what the screen shows; a cut window names its end.
+ */
+function top5Basis(isOneToken: boolean, rowCount: number, truncatedAtShort: string | null): string {
   if (isOneToken && truncatedAtShort !== null) return `Most traded to ${truncatedAtShort}`;
   if (isOneToken) return "Most traded";
-  return truncatedAtShort === null ? "Top five" : `Top five to ${truncatedAtShort}`;
+  const label = rowCount === 3 ? "Top three" : "Top five";
+  return truncatedAtShort === null ? label : `${label} to ${truncatedAtShort}`;
 }
 
 function tradesSetup(hasWin: boolean, hasLoss: boolean): string {
@@ -931,7 +935,7 @@ function whatIfItem(c: BestCf, kind: "missed" | "dodged", all: readonly BestCf[]
     rise: null,
     leftOnTable: null,
     soldFor: null,
-    drop: c.dropPct !== undefined ? `${Math.round(c.dropPct)}%` : null,
+    drop: c.dropPct !== undefined ? formatDropPct(c.dropPct) : null,
     diedOn: c.diedAt ? date(c.diedAt) : null,
     saved: c.savedUsd !== undefined ? money(c.savedUsd) : null,
   };
@@ -1609,7 +1613,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     whatIfHeroValue = makeHero(formatMultiple(firstCf.multiple), firstCf.multiple, { kind: "multiple" }, HERO_TAGS.whatIfMissed);
   } else if (firstCf !== undefined && itemKind === "dodged" && firstCf.dropPct !== undefined) {
     // A sale whose token simply stopped trading has no fall to count: no hero, the sentence carries it.
-    whatIfHeroValue = makeHero(`-${Math.round(firstCf.dropPct)}%`, firstCf.dropPct, { kind: "drop" }, HERO_TAGS.whatIfDodged);
+    whatIfHeroValue = makeHero(`-${formatDropPct(firstCf.dropPct)}`, firstCf.dropPct, { kind: "drop" }, HERO_TAGS.whatIfDodged);
   }
   const whatIfCommon = common("what-if", whatIfEntries, hasWhatIf, whatIfSource, whatIfWindowText);
   const whatIf: WhatIfSlide = {
@@ -1756,7 +1760,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
       data: {
         rows: top5Beat.rows.map((r) => ({ rank: r.rank, token: tok(r.label), swaps: r.swaps, volume: r.volumeUsd === undefined ? null : formatMoney(r.volumeUsd) })),
         // Swap counts cover every token in the window; only a cut window changes what "top five" covers.
-        basis: top5Basis(top5Beat.oneTokenLine !== null, truncatedAtShort),
+        basis: top5Basis(top5Beat.oneTokenLine !== null, top5Beat.rows.length, truncatedAtShort),
         oneTokenLine: top5Beat.oneTokenLine,
       },
     });

@@ -1,7 +1,7 @@
 import type { SharePayload, ShareMoments } from "@/lib/api/share-card";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures } from "@/lib/content/sol-figures";
-import { formatDate, formatDateShort, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
+import { formatDate, formatDateShort, formatDropPct, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 import { displayLabel, fitLabel } from "@/lib/content/token-label";
 import type { ArchetypeId } from "@/lib/slides/archetype";
 
@@ -316,7 +316,7 @@ function dodgedLead(d: ShareMoments["dodged"], sol: ShareMoments["sol"], hideAmo
     return { moment: "dodged", headline: momentMoney(d.savedUsd, sol), label: `saved by selling ${who}${when}, ${after}` };
   }
   if (hasDrop && d.dropPct !== undefined) {
-    return { moment: "dodged", headline: `-${Math.round(d.dropPct)}%`, label: `${who} fell after you sold it${when}` };
+    return { moment: "dodged", headline: `-${formatDropPct(d.dropPct)}`, label: `${who} fell after you sold it${when}` };
   }
   return { moment: "dodged", headline: "Dodged", label: `${who} stopped trading within 30 days of you selling it${when}` };
 }
