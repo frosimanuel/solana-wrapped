@@ -141,3 +141,70 @@ describe("(d) no field in receipt.json is absent from the Report", () => {
     expect(checkTraceability(forged, report)).toEqual([expect.stringContaining("parserOutage")]);
   });
 });
+
+describe("review findings on PR #6: the receipt states only what we measured, inside the window", () => {
+  function withExtras(report: Report, patch: Partial<NonNullable<Report["extras"]>>): Report {
+    if (report.extras === undefined) throw new Error("fixture has no extras");
+    return { ...report, extras: { ...report.extras, ...patch } };
+  }
+
+  it("(1) a cut report drops the SOL comparison and says why; an uncut one keeps it", () => {
+    const cut = loadReport(MIHAO);
+    const { receipt, md } = rendered(cut);
+    expect(receipt.amounts.filter((a) => a.path.startsWith("extras.solStory."))).toEqual([]);
+    const limit = receipt.limits.find((l) => l.code === "extras.solStory");
+    expect(limit?.text).toContain("2026-11-13");
+    expect(md).toContain(limit?.text);
+    expect(checkTraceability(receipt, cut)).toEqual([]);
+    const story = cut.extras?.solStory;
+    if (story === undefined) throw new Error("mihao has a solStory");
+    const leaked = { ...receipt, amounts: [...receipt.amounts, { path: "extras.solStory.yourResultUsd", label: "x", unit: "usd" as const, value: story.yourResultUsd, section: null }] };
+    expect(checkTraceability(leaked, cut)).toEqual([expect.stringContaining("past the cut window")]);
+
+    const raw = cut.extras;
+    if (raw === undefined) throw new Error("mihao has extras");
+    const uncut = withExtras(cut, { coverage: { ...raw.coverage, truncatedAt: undefined } });
+    const whole = buildReceipt(uncut, uncut.generatedAt);
+    expect(whole.amounts.filter((a) => a.path.startsWith("extras.solStory.")).length).toBe(4);
+    expect(whole.limits.map((l) => l.code)).not.toContain("extras.solStory");
+  });
+
+  it("(2) graveyard rows use the deck's corrected death date and never print a zero-day life", () => {
+    const report = loadReport(MIHAO);
+    const { receipt, md } = rendered(report);
+    const dood = receipt.amounts.find((a) => a.section === "graveyard" && a.token === "dood");
+    expect(dood?.date).toBe("2026-05-05");
+    expect(dood?.value).toBeGreaterThan(0);
+    expect(md).not.toMatch(/\| dood \| 2026-05-03 \|/);
+    const lifespans = receipt.amounts.filter((a) => a.path.endsWith(".livedDays"));
+    expect(lifespans.every((a) => Math.round(a.value) > 0)).toBe(true);
+    expect(checkTraceability(receipt, report)).toEqual([]);
+
+    // First traded on the day it died: the corrected life is 0 days, so the row is left out.
+    const details = report.extras?.graveyardDetails ?? [];
+    const doodMint = details.find((g) => g.livedDays === 0)?.mint;
+    expect(doodMint).toBeDefined();
+    const sameDay = withExtras(report, { graveyardDetails: details.map((g) => (g.mint === doodMint ? { ...g, firstTradedAt: "2026-05-05" } : g)) });
+    expect(buildReceipt(sameDay, sameDay.generatedAt).amounts.find((a) => a.section === "graveyard" && a.token === "dood")).toBeUndefined();
+    const zero = { ...receipt, amounts: receipt.amounts.map((a) => (a === dood ? { ...a, value: 0 } : a)) };
+    expect(checkTraceability(zero, report)).toEqual(expect.arrayContaining([expect.stringContaining("zero-day lifespan")]));
+  });
+
+  it("(3) tips are 'not measured' in the limits, never $0; a measured tip is an amount", () => {
+    const report = loadReport(MIHAO);
+    const { receipt, md } = rendered(report);
+    expect(receipt.amounts.find((a) => a.path === "extras.fees.tipsUsd")).toBeUndefined();
+    expect(receipt.limits.find((l) => l.code === "extras.fees.tipsUsd")?.text).toContain("not measured");
+    expect(md).toContain("Tips paid to Jito validators were not measured");
+    const fees = report.extras?.fees;
+    if (fees === undefined) throw new Error("mihao has fees");
+    const zero = { ...receipt, amounts: [...receipt.amounts, { path: "extras.fees.tipsUsd", label: "x", unit: "usd" as const, value: 0, section: null }] };
+    expect(checkTraceability(zero, report)).toEqual([expect.stringContaining("not measured")]);
+
+    const tipped = withExtras(report, { fees: { ...fees, tipsUsd: 1.25 } });
+    const withTips = buildReceipt(tipped, tipped.generatedAt);
+    expect(withTips.amounts.find((a) => a.path === "extras.fees.tipsUsd")?.value).toBe(1.25);
+    expect(withTips.limits.map((l) => l.code)).not.toContain("extras.fees.tipsUsd");
+    expect(checkTraceability(withTips, tipped)).toEqual([]);
+  });
+});
