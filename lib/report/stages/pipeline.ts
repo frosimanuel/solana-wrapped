@@ -22,6 +22,7 @@ import { normalizeTransactions } from "./normalize";
 import { toPnlEvents } from "./pnl-adapter";
 import { assembleReport, type AssembleInput } from "./assemble";
 import { nameUnnamed, shortMint } from "./names";
+import { fetchNftSummary } from "@/lib/report/nfts";
 import { fetchMarketExtras, tokenInfoFacts, type MarketExtras, type TokenInfoFact } from "./market-extras";
 import { summarize, type GraveyardRow, type PricingSummary } from "./summarize";
 
@@ -642,7 +643,17 @@ function renderStage(deps: StageDeps): Stage {
       // D-062: every mint that reaches display carries a real name. CoinGecko named the lookup set; Helius DAS names the
       // rest in one getAssetBatch call (native SOL and wSOL map to SOL with no call). Best effort, never fails the report.
       const helius = deps.makeHelius(ctx.env);
-      const base = (await counted(ctx, "render", [helius.budget], () => nameUnnamed(assembled, helius))).report;
+      // The NFT screen's data is one more DAS call (getAssetsByOwner) inside the same counted block, so it lands in the
+      // per-step diagnostics the daily Helius breaker reads. Best effort: null leaves `extras.nfts` absent.
+      const rendered = await counted(ctx, "render", [helius.budget], async () => {
+        const named = await nameUnnamed(assembled, helius);
+        const nfts = await fetchNftSummary(helius, ctx.address, ctx.now);
+        return { report: named.report, nfts };
+      });
+      const base =
+        rendered.nfts !== null && rendered.report.extras !== undefined
+          ? { ...rendered.report, extras: { ...rendered.report.extras, nfts: rendered.nfts } }
+          : rendered.report;
       const vm = toSlideViewModel(base);
       const punchlines: Record<string, readonly unknown[]> = {};
       for (const s of vm.slides) punchlines[s.key] = s.punchlines;

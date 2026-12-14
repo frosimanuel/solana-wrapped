@@ -168,6 +168,46 @@ const assetSchema = z.looseObject({
   token_info: z.looseObject({ symbol: z.string().nullish() }).nullish(),
 });
 
+/** DAS getAssetsByOwner page size. One call reads one page: a wallet at or over this many assets is "full" and not counted. */
+export const DAS_OWNER_PAGE_LIMIT = 1000;
+
+// Live-probed (helius-probe-2026-12-01 Q6): top level `total, limit, page, items`; asset keys `interface, id, compression,
+// grouping, burnt, content` (from getAsset). NOT probed live: `grouping[].collection_metadata.name` and the `options` param
+// name (`showCollectionMetadata`, `showUnverifiedCollections`); both come from the Helius docs, so every field here is loose.
+const ownerPageSchema = z.object({
+  total: z.number().optional(),
+  limit: z.number().optional(),
+  page: z.number().optional(),
+  items: z.array(z.unknown()),
+});
+
+const ownerItemSchema = z.looseObject({
+  id: z.string(),
+  interface: z.string().optional(),
+  burnt: z.boolean().nullish(),
+  compression: z.looseObject({ compressed: z.boolean().optional() }).nullish(),
+  grouping: z
+    .array(
+      z.looseObject({
+        group_key: z.string(),
+        group_value: z.string(),
+        verified: z.boolean().nullish(),
+        collection_metadata: z.looseObject({ name: z.string().nullish() }).nullish(),
+      }),
+    )
+    .nullish(),
+});
+export type OwnerAsset = z.infer<typeof ownerItemSchema>;
+
+export interface AssetsByOwnerPage {
+  readonly items: readonly OwnerAsset[];
+  /** Items that did not match the expected shape and were skipped. */
+  readonly malformed: number;
+  readonly limit: number;
+  /** The page came back at the limit: more assets may exist, so a count from it would be a floor. */
+  readonly full: boolean;
+}
+
 export interface HeliusUsage {
   readonly calls: number;
   /** Credits counted for getTransactionsForAddress only. */
@@ -191,6 +231,8 @@ export interface HeliusClient {
   getAccountInfo(address: string): Promise<AccountInfo>;
   /** DAS names for a list of mints, one call per 1000 (D-062). A mint DAS does not know is absent from the result. */
   getAssetBatch(mints: readonly string[]): Promise<Readonly<Record<string, AssetName>>>;
+  /** DAS assets the owner holds now, exactly one call (page 1, limit 1000). */
+  getAssetsByOwner(owner: string): Promise<AssetsByOwnerPage>;
   usage(): HeliusUsage;
   readonly budget: BudgetedFetch;
 }
@@ -358,6 +400,24 @@ export function createHeliusClient(options: HeliusClientOptions = {}): HeliusCli
         });
       }
       return out;
+    },
+    async getAssetsByOwner(owner: string): Promise<AssetsByOwnerPage> {
+      const result = await rpc("getAssetsByOwner", {
+        ownerAddress: owner,
+        page: 1,
+        limit: DAS_OWNER_PAGE_LIMIT,
+        options: { showCollectionMetadata: true, showUnverifiedCollections: false, showFungible: false, showNativeBalance: false },
+      });
+      const page = ownerPageSchema.safeParse(result);
+      if (!page.success) throw new ProviderShapeError("helius", "getAssetsByOwner result");
+      const items: OwnerAsset[] = [];
+      let malformed = 0;
+      for (const raw of page.data.items) {
+        const parsed = ownerItemSchema.safeParse(raw);
+        if (parsed.success) items.push(parsed.data);
+        else malformed += 1;
+      }
+      return { items, malformed, limit: DAS_OWNER_PAGE_LIMIT, full: page.data.items.length >= DAS_OWNER_PAGE_LIMIT };
     },
     usage(): HeliusUsage {
       return { calls: budget.stats().calls, credits, parsedEventsCalls };

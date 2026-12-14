@@ -11,6 +11,13 @@ import { OBJECTS, allPlans, COIN, planFor } from "../../../scripts/art/frames/pl
 import { CodexAuthError, authCheck, dryRunLines, isAuthFailure, newestGeneratedImage, runPlan, type CodexExec } from "../../../scripts/art/frames/runner";
 import { checkShapeConsistency, silhouetteMask } from "../../../scripts/art/frames/shape";
 
+/**
+ * ImageMagick and ffmpeg belong to the offline motion pipeline only, not to the app. A clean machine (a judge's clone,
+ * a fresh container) may not have them, so the tests that draw frames skip there instead of failing `pnpm test`.
+ */
+const HAS_MEDIA_TOOLS = ["magick", "ffmpeg"].every((cmd) => spawnSync(cmd, ["-version"]).status === 0);
+const itWithMedia = it.skipIf(!HAS_MEDIA_TOOLS);
+
 let tmp = "";
 beforeAll(() => {
   tmp = mkdtempSync(join(tmpdir(), "art-frames-test-"));
@@ -122,7 +129,7 @@ describe("runner", () => {
     expect(r.stdout).toContain("DRY RUN");
   });
 
-  it("stops at --max-images and attaches the previous frame from the second call on", () => {
+  itWithMedia("stops at --max-images and attaches the previous frame from the second call on", () => {
     const dir = join(tmp, "run-max");
     const seen: { args: readonly string[]; input: string }[] = [];
     const exec: CodexExec = (args, input, cwd) => {
@@ -180,7 +187,7 @@ describe("runner", () => {
 });
 
 describe("shape consistency", () => {
-  it("a silhouette that jumps between frames fails; a small drift passes", () => {
+  itWithMedia("a silhouette that jumps between frames fails; a small drift passes", () => {
     const mk = (cx: number): Uint8Array => {
       const f = join(tmp, `m-${cx}.png`);
       makeFrame(f, cx, 300, "#d6336c");
@@ -199,7 +206,7 @@ describe("shape consistency", () => {
 });
 
 describe("assembler", () => {
-  it("a consistent sequence becomes mp4, webm and poster inside the budget, and joins the motion manifest", () => {
+  itWithMedia("a consistent sequence becomes mp4, webm and poster inside the budget, and joins the motion manifest", () => {
     const p = paths("ok");
     makeSequence(p.framesDir, SMOOTH);
     const entry = assembleObject({ id: "t-ok", promptHash: "abc", framesDir: p.framesDir, publicDir: p.publicDir, publicRel: "motion", motionManifestPath: p.motion, framesManifestPath: p.frames });
@@ -213,7 +220,7 @@ describe("assembler", () => {
     expect(motion.assets[0]).toMatchObject({ id: "t-ok", generator: "codex-image", promptHash: "abc" });
   }, 60_000);
 
-  it("a green frame fails the hue check: nothing ships, nothing joins the manifest", () => {
+  itWithMedia("a green frame fails the hue check: nothing ships, nothing joins the manifest", () => {
     const p = paths("green");
     makeSequence(p.framesDir, SMOOTH.slice(0, 3));
     makeFrame(join(p.framesDir, "frame-04.png"), 180, 300, "#22cc44");
@@ -224,7 +231,7 @@ describe("assembler", () => {
     expect((JSON.parse(readFileSync(p.motion, "utf8")) as { assets: unknown[] }).assets).toHaveLength(0);
   }, 60_000);
 
-  it("a jumping silhouette ships as a still with CSS motion, and the manifest says so", () => {
+  itWithMedia("a jumping silhouette ships as a still with CSS motion, and the manifest says so", () => {
     const p = paths("jump");
     makeSequence(p.framesDir, [[80, 300], [90, 300], [280, 300], [290, 300]]);
     const entry = assembleObject({ id: "t-jump", promptHash: "abc", framesDir: p.framesDir, publicDir: p.publicDir, publicRel: "motion", motionManifestPath: p.motion, framesManifestPath: p.frames });

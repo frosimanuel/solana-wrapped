@@ -5,10 +5,14 @@ import { createMemoryCache } from "@/lib/cache/memory";
 import { createCoinGeckoClient } from "@/lib/clients/coingecko";
 import { CapReachedError } from "@/lib/clients/errors";
 import type { FetchImpl } from "@/lib/clients/fetch-with-budget";
+import type { HeliusClient } from "@/lib/clients/helius";
+import { toSlideViewModel } from "@/lib/slides/view-model";
+import { rerenderReport } from "../../scripts/rerender-punchlines";
 import type { Diagnostics } from "./diagnostics";
 import { DEFAULT_LIMITS, reportKey } from "./constants";
 import { DEMO_REPORT_DIR } from "./demo";
 import { getJob, startJob, stepJob, type JobDeps } from "./job";
+import { readNfts } from "./nfts";
 import { createStages, defaultStageDeps } from "./stages/pipeline";
 import { reportSchema, type Report } from "./types";
 
@@ -140,4 +144,96 @@ export function promotePair(fromDir: string, toDir: string, address: string): Pr
   copyFileSync(reportFile, path.join(toDir, `${address}.json`));
   copyFileSync(metaFile, path.join(toDir, `${address}.meta.json`));
   return { ok: true };
+}
+
+export interface NftsPatchOptions {
+  /** Where the existing fixture and its meta are read from (default: the fixture dir). */
+  readonly fromDir?: string;
+  /** Where the patched pair is written (default: the fixture dir). */
+  readonly outDir: string;
+  readonly client: Pick<HeliusClient, "getAssetsByOwner" | "usage">;
+  readonly now?: () => number;
+}
+
+export interface NftsPatchResult {
+  readonly file: string;
+  /** True when `extras.nfts` was written; false when the page could not be trusted (the field stays absent, `reason` says why). */
+  readonly patched: boolean;
+  readonly reason?: "page full" | "malformed items";
+  readonly calls: number;
+}
+
+/** The DAS call failed (budget, HTTP, key, shape). Nothing was written for this wallet, so nothing can be promoted. */
+export class NftsPatchError extends Error {
+  override readonly name = "NftsPatchError";
+}
+
+type Json = Record<string, unknown>;
+
+/**
+ * `demo:bake --nfts-only`: adds `extras.nfts` to an already baked fixture with one DAS call, then re-renders the stored
+ * punchlines and metrics from the patched report (same path as scripts/rerender-punchlines.ts). Nothing else changes.
+ * The meta is copied with `nftsPatchedAt` and `nftsCalls` added (promotePair reads only `address` from it).
+ */
+export async function patchNftsFixture(address: string, options: NftsPatchOptions): Promise<NftsPatchResult> {
+  const now = options.now ?? Date.now;
+  const fromDir = path.resolve(process.cwd(), options.fromDir ?? DEMO_REPORT_DIR);
+  const outDir = path.resolve(process.cwd(), options.outDir);
+  const fixture = JSON.parse(readFileSync(path.join(fromDir, `${address}.json`), "utf8")) as Json;
+  const meta = JSON.parse(readFileSync(path.join(fromDir, `${address}.meta.json`), "utf8")) as Json;
+  const callsBefore = options.client.usage().calls;
+  const read = await readNfts(options.client, address, now);
+  const calls = options.client.usage().calls - callsBefore;
+  if (read.kind === "failed") throw new NftsPatchError(`${address}: DAS call failed after ${calls} call(s): ${read.error}`);
+  const nfts = read.kind === "summary" ? read.summary : null;
+  const patched: Json = { ...fixture };
+  if (nfts !== null) patched.extras = { ...((fixture.extras as Json | undefined) ?? {}), nfts };
+  // Same selection path as the pipeline's render stage: punchlines from rerenderReport, numeric metrics and bestMoment from the view model.
+  const rendered = rerenderReport(patched);
+  const vm = toSlideViewModel(reportSchema.parse(patched));
+  const metrics: Record<string, number | boolean> = {};
+  for (const [key, value] of Object.entries(vm.metrics)) if (typeof value === "number" || typeof value === "boolean") metrics[key] = value;
+  const withMetrics: Json = { ...rendered, metrics, bestMoment: vm.bestMoment };
+  const report = reportSchema.parse(withMetrics);
+  const nextMeta: Json = { ...meta, nftsPatchedAt: new Date(now()).toISOString(), nftsCalls: calls };
+  mkdirSync(outDir, { recursive: true });
+  const file = path.join(outDir, `${address}.json`);
+  writeFileSync(file, `${JSON.stringify(report, null, 2)}\n`);
+  writeFileSync(path.join(outDir, `${address}.meta.json`), `${JSON.stringify(nextMeta, null, 2)}\n`);
+  if (read.kind === "untrustworthy") return { file, patched: false, reason: read.reason, calls };
+  return { file, patched: true, calls };
+}
+
+/** Calls each wallet may spend in `--nfts-only`: the one DAS call plus two retries. Budgeted per wallet, never shared. */
+export const NFTS_PATCH_CALLS_PER_WALLET = 3;
+
+export interface NftsTargetResult {
+  readonly address: string;
+  readonly outcome: "patched" | "untrustworthy" | "failed";
+  readonly calls: number;
+  readonly file?: string;
+  readonly reason?: string;
+  readonly error?: string;
+}
+
+/**
+ * `--nfts-only` over several wallets. `makeClient` is called once per wallet, so each one gets its own call budget and one
+ * wallet's retries can never starve the next. A failed wallet is reported as failed and has nothing written for it.
+ */
+export async function patchNftsTargets(
+  addresses: readonly string[],
+  options: Omit<NftsPatchOptions, "client"> & { readonly makeClient: () => Pick<HeliusClient, "getAssetsByOwner" | "usage"> },
+): Promise<readonly NftsTargetResult[]> {
+  const results: NftsTargetResult[] = [];
+  for (const address of addresses) {
+    const client = options.makeClient();
+    try {
+      const r = await patchNftsFixture(address, { ...options, client });
+      const outcome = r.patched ? "patched" : "untrustworthy";
+      results.push({ address, outcome, calls: r.calls, file: r.file, ...(r.reason === undefined ? {} : { reason: r.reason }) });
+    } catch (err) {
+      results.push({ address, outcome: "failed", calls: client.usage().calls, error: err instanceof Error ? err.message : "unknown error" });
+    }
+  }
+  return results;
 }

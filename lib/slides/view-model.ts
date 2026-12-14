@@ -1,5 +1,5 @@
 import { makeLabeler, type TokenLabeler } from "@/lib/content/token-label";
-import { formatCount, formatDate, formatDateShort, formatDuration, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
+import { formatCount, formatDate, formatDateShort, formatDropPct, formatDuration, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 import { bestMoment, selectDeck } from "@/lib/content/select";
 import { TEMPLATES } from "@/lib/content/templates.generated";
 import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures, type SolDisplay } from "@/lib/content/sol-figures";
@@ -16,6 +16,7 @@ import { buildDay1 } from "@/lib/slides/beats/day1";
 import { buildDoa, deadAfterText } from "@/lib/slides/beats/doa";
 import { buildFees } from "@/lib/slides/beats/fees";
 import { buildHeld } from "@/lib/slides/beats/held";
+import { buildNfts } from "@/lib/slides/beats/nfts";
 import { buildLongHold } from "@/lib/slides/beats/longhold";
 import { buildQuiz, type QuizKind } from "@/lib/slides/beats/quiz";
 import { buildRhythm } from "@/lib/slides/beats/rhythm";
@@ -117,7 +118,7 @@ export function heroFormatter(hero: Hero): (value: number) => string {
     case "multiple":
       return formatMultiple;
     case "drop":
-      return (value: number): string => `-${Math.round(value)}%`;
+      return (value: number): string => `-${formatDropPct(value)}`;
     case "loss":
       return (value: number): string => `-${formatMoney(value)}`;
     case "of":
@@ -466,6 +467,21 @@ export interface HeldData {
 }
 export type HeldSlide = Common<"held"> & { readonly data: HeldData | null };
 
+export interface NftsData {
+  /** NFTs held now, not burned. */
+  readonly count: number;
+  /** Of `count`, how many are compressed. Drawer only. */
+  readonly compressed: number;
+  /** Distinct verified collections. */
+  readonly collections: number;
+  /** The verified collection with the most NFTs here (2 or more, named), or null. */
+  readonly topCollection: { readonly name: string; readonly count: number } | null;
+  /** "December 14": the day the count was read. */
+  readonly asOfLabel: string;
+}
+/** The NFT screen: `data` is null only when its slot is empty; a wallet under NFTS_MIN_HELD never gets the view at all. */
+export type NftsSlide = Common<"nfts"> & { readonly data: NftsData | null };
+
 export interface TickerData {
   /** Two or more one-line facts, each naming where it comes from. */
   readonly facts: readonly string[];
@@ -567,6 +583,7 @@ export type SlideView =
   | RhythmSlide
   | Top5Slide
   | HeldSlide
+  | NftsSlide
   | TickerSlide
   | FeesSlide
   | NarrSlide
@@ -636,11 +653,15 @@ function deadRefsOf(report: Report): TokenRef[] {
   return (sectionOf(report, "graveyard")?.tokens ?? []).map((t) => ({ symbol: t.symbol, mint: t.mint }));
 }
 
-/** The Top five tag line. One token's screen (R2-08) is no "top five"; a cut window names its end. */
-function top5Basis(isOneToken: boolean, truncatedAtShort: string | null): string {
+/**
+ * The Top five tag line. One token's screen (R2-08) is no "top five", and a three-row list says "Top three" so the tag
+ * counts what the screen shows; a cut window names its end.
+ */
+function top5Basis(isOneToken: boolean, rowCount: number, truncatedAtShort: string | null): string {
   if (isOneToken && truncatedAtShort !== null) return `Most traded to ${truncatedAtShort}`;
   if (isOneToken) return "Most traded";
-  return truncatedAtShort === null ? "Top five" : `Top five to ${truncatedAtShort}`;
+  const label = rowCount === 3 ? "Top three" : "Top five";
+  return truncatedAtShort === null ? label : `${label} to ${truncatedAtShort}`;
 }
 
 function tradesSetup(hasWin: boolean, hasLoss: boolean): string {
@@ -931,7 +952,7 @@ function whatIfItem(c: BestCf, kind: "missed" | "dodged", all: readonly BestCf[]
     rise: null,
     leftOnTable: null,
     soldFor: null,
-    drop: c.dropPct !== undefined ? `${Math.round(c.dropPct)}%` : null,
+    drop: c.dropPct !== undefined ? formatDropPct(c.dropPct) : null,
     diedOn: c.diedAt ? date(c.diedAt) : null,
     saved: c.savedUsd !== undefined ? money(c.savedUsd) : null,
   };
@@ -1609,7 +1630,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     whatIfHeroValue = makeHero(formatMultiple(firstCf.multiple), firstCf.multiple, { kind: "multiple" }, HERO_TAGS.whatIfMissed);
   } else if (firstCf !== undefined && itemKind === "dodged" && firstCf.dropPct !== undefined) {
     // A sale whose token simply stopped trading has no fall to count: no hero, the sentence carries it.
-    whatIfHeroValue = makeHero(`-${Math.round(firstCf.dropPct)}%`, firstCf.dropPct, { kind: "drop" }, HERO_TAGS.whatIfDodged);
+    whatIfHeroValue = makeHero(`-${formatDropPct(firstCf.dropPct)}`, firstCf.dropPct, { kind: "drop" }, HERO_TAGS.whatIfDodged);
   }
   const whatIfCommon = common("what-if", whatIfEntries, hasWhatIf, whatIfSource, whatIfWindowText);
   const whatIf: WhatIfSlide = {
@@ -1756,7 +1777,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
       data: {
         rows: top5Beat.rows.map((r) => ({ rank: r.rank, token: tok(r.label), swaps: r.swaps, volume: r.volumeUsd === undefined ? null : formatMoney(r.volumeUsd) })),
         // Swap counts cover every token in the window; only a cut window changes what "top five" covers.
-        basis: top5Basis(top5Beat.oneTokenLine !== null, truncatedAtShort),
+        basis: top5Basis(top5Beat.oneTokenLine !== null, top5Beat.rows.length, truncatedAtShort),
         oneTokenLine: top5Beat.oneTokenLine,
       },
     });
@@ -1778,6 +1799,26 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
         truncated: heldBeat.truncated,
         basis: heldBeat.truncated ? "Top five we could see" : "Your top holdings",
       },
+    });
+  }
+
+  // NFTs held now (Helius DAS, one page). Skipped under NFTS_MIN_HELD or when the field is absent: the beat is then null.
+  const nftsBeat = hasExtras ? buildNfts(extras) : null;
+  if (nftsBeat !== null) {
+    const nftsEntries: readonly DrawerEntry[] = [
+      {
+        source: "helius",
+        endpoint: "getAssetsByOwner (DAS)",
+        method: `Every NFT the wallet holds right now, not burned: ${formatCount(nftsBeat.count)} counted, ${formatCount(nftsBeat.compressed)} of them compressed`,
+        window: `As of ${nftsBeat.asOfLabel}`,
+      },
+    ];
+    wave.push({
+      ...common("nfts", nftsEntries, true, undefined, `As of ${nftsBeat.asOfLabel}.`),
+      setup: SETUP_LINES.nfts,
+      hero: makeHero(formatCount(nftsBeat.count), nftsBeat.count, { kind: "count" }, HERO_TAGS.nfts),
+      punchlines: [nftsBeat.punchline],
+      data: { count: nftsBeat.count, compressed: nftsBeat.compressed, collections: nftsBeat.collections, topCollection: nftsBeat.top, asOfLabel: nftsBeat.asOfLabel },
     });
   }
 
