@@ -54,12 +54,28 @@ export function summarizeNfts(page: AssetsByOwnerPage, asOf: string): NftSummary
   };
 }
 
+/** One DAS read, with the reason when there is no summary: the patch script must tell a failed call from an honest skip. */
+export type NftRead =
+  | { readonly kind: "summary"; readonly summary: NftSummary }
+  | { readonly kind: "untrustworthy"; readonly reason: "page full" | "malformed items" }
+  | { readonly kind: "failed"; readonly error: string };
+
+export async function readNfts(client: Pick<HeliusClient, "getAssetsByOwner">, owner: string, now: () => number): Promise<NftRead> {
+  let page: AssetsByOwnerPage;
+  try {
+    page = await client.getAssetsByOwner(owner);
+  } catch (err) {
+    return { kind: "failed", error: err instanceof Error ? `${err.name}: ${err.message}` : "unknown error" };
+  }
+  if (page.full) return { kind: "untrustworthy", reason: "page full" };
+  if (page.malformed > 0) return { kind: "untrustworthy", reason: "malformed items" };
+  const summary = summarizeNfts(page, new Date(now()).toISOString());
+  if (summary === null) return { kind: "untrustworthy", reason: "malformed items" };
+  return { kind: "summary", summary };
+}
+
 /** Best effort: any failure (key, budget, HTTP, shape) is "no NFT screen", never a failed report. */
 export async function fetchNftSummary(client: Pick<HeliusClient, "getAssetsByOwner">, owner: string, now: () => number): Promise<NftSummary | null> {
-  try {
-    const page = await client.getAssetsByOwner(owner);
-    return summarizeNfts(page, new Date(now()).toISOString());
-  } catch {
-    return null;
-  }
+  const read = await readNfts(client, owner, now);
+  return read.kind === "summary" ? read.summary : null;
 }

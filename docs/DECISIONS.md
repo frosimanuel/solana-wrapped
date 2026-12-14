@@ -1351,7 +1351,7 @@ has no attribution of its own (exports do); R5-09 "WINSTON 7Y2C" wraps, ANSEM (o
 proven table); R5-10 card "3.6X" close to its line. Also seen: `/w/<address>?at=…` posts a new report start.
 **Why.** Brief: one short critic pass, fix anything above minor, then stop.
 
-## D-085 · 2026-12-14 · One NFT screen: what the wallet holds now and its top collection, nothing about the year (nft-slide lead)
+## D-086 · 2026-12-14 · One NFT screen: what the wallet holds now and its top collection, nothing about the year (nft-slide lead)
 **Decision.** A new `nfts` screen, built from one Helius DAS `getAssetsByOwner` page (limit 1,000) fetched in the render
 stage. It makes two claims only: how many NFTs the wallet holds now (non-burnt items with an NFT `interface`), and the
 verified collection with the most items, by name, when it holds two or more. The screen skips by the existing rule (no
@@ -1360,7 +1360,10 @@ item failed the schema, or the wallet holds fewer than three. It sits after `hel
 degen, graveyard), is one of the no-swap screens, is no reserve, and has no card moment. The call runs inside
 `counted(ctx, "render", [helius.budget])`, so it counts toward the per-client cap and the global daily Helius breaker;
 the daily budget (2,000) is unchanged. `pnpm demo:bake --nfts-only` patches the field into existing demo fixtures
-with one DAS call per wallet and no other provider call.
+with one DAS call per wallet and no other provider call. Each wallet gets its own budgeted client (3 calls: the call
+plus retries), never one budget shared by the list. A failed call (budget, HTTP, key) writes and promotes nothing for
+that wallet and makes the run exit 1. A full or malformed page writes the fixture without `extras.nfts` and says so
+(PR #4 review: a shared 3-call budget let the fourth wallet be promoted silently with no NFT data).
 **Why.** The brief asked for one NFT screen backed only by the real response. DAS carries no acquisition or disposal
 dates, and the year's transaction history sees only standard SPL NFTs through token balances (not compressed or Core
 NFTs), so "picked up this year" and "let go" would silently understate: those claims are skipped, not guessed. DAS also

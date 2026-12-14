@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { AssetsByOwnerPage, OwnerAsset } from "@/lib/clients/helius";
-import { fetchNftSummary, NFT_INTERFACES, summarizeNfts } from "@/lib/report/nfts";
+import { fetchNftSummary, NFT_INTERFACES, readNfts, summarizeNfts } from "@/lib/report/nfts";
 
 const AS_OF = "2026-12-14T10:00:00.000Z";
 
@@ -114,5 +114,18 @@ describe("fetchNftSummary", () => {
   it("returns null on any thrown error", async () => {
     const out = await fetchNftSummary({ getAssetsByOwner: async () => Promise.reject(new Error("down")) }, "owner", () => 0);
     expect(out).toBeNull();
+  });
+});
+
+describe("readNfts", () => {
+  it("tells a failed call apart from an untrustworthy page", async () => {
+    const failed = await readNfts({ getAssetsByOwner: async () => Promise.reject(new Error("down")) }, "owner", () => 0);
+    expect(failed).toEqual({ kind: "failed", error: "Error: down" });
+    const full = await readNfts({ getAssetsByOwner: async () => ({ ...page([nft("a")]), full: true }) }, "owner", () => 0);
+    expect(full).toEqual({ kind: "untrustworthy", reason: "page full" });
+    const malformed = await readNfts({ getAssetsByOwner: async () => ({ ...page([nft("a")]), malformed: 1 }) }, "owner", () => 0);
+    expect(malformed).toEqual({ kind: "untrustworthy", reason: "malformed items" });
+    const ok = await readNfts({ getAssetsByOwner: async () => page([nft("a")]) }, "owner", () => 0);
+    expect(ok.kind).toBe("summary");
   });
 });

@@ -87,7 +87,7 @@ The card preview (the real `opengraph-image` URL) with the best-moment sentence,
 Actions: Share on X, copy link, download image, "Pick a different moment" (the moment picker lists the punchlines of
 slides 3 to 6), "See another wallet". No mint control (D-026). Layout of the image itself: `docs/design/card.md`.
 
-### nfts (D-085, added Dec 14 to the Wave C deck)
+### nfts (D-086, added Dec 14 to the Wave C deck)
 Key `nfts`, after `held` (holder, thin) or `top5` (heavy, degen, graveyard); also a no-swap screen. Hero: the count of
 NFTs the wallet holds now. One punchline: the top verified collection by name when it holds 2 or more, else "no two from
 the same collection" (only when no collection holds 2), else a plain count. A small row under it names the top

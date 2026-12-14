@@ -79,13 +79,19 @@ Ready when: `sampler-run-300` and `wallet-scout` have reported (see `docs/resear
       tokens priced, 5 active days, no graveyard) next to mihao's 133 tokens (`docs/research/fk42-recheck.md`).
 - [ ] cNFT: confirm D-026 (not built for the submission, named as "next" in README and video). Say "build it" by
       Dec 10 if you disagree; the spike's conditional go is parked, not lost.
-- [ ] NFT screen (D-085), added Dec 14: patch the four demo fixtures with real NFT data. No Helius key on the VPS, so the
+- [ ] NFT screen (D-086), added Dec 14: patch the four demo fixtures with real NFT data. No Helius key on the VPS, so the
       screen is skipped on the demo path until this runs. From a machine with `.env` (4 Helius calls, no CoinGecko call,
-      nothing else in the fixtures changes but `extras.nfts`, punchlines and metrics):
-      `set -a; source .env; set +a; SMOKE_LIVE=1 pnpm demo:bake --nfts-only --out /tmp/nft-bake --promote`
-      then `pnpm test tests/lib/slides/deck-real.test.ts` and commit `fixtures/report/*.json`. A wallet holding fewer
-      than three NFTs keeps its deck unchanged. For a wallet that holds three or more, the test "no NFT screen in a baked
-      deck" fails by design: drop that wallet from it and pin its new deck instead (that is the point of the patch). Also confirms live that `collection_metadata.name` comes back (unprobed).
+      nothing else in the fixtures changes but `extras.nfts`, punchlines and metrics; each wallet has its own budget of
+      3 calls):
+      `set -a; source .env; set +a; SMOKE_LIVE=1 pnpm demo:bake --nfts-only --out /tmp/nft-bake --promote
+      28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K 5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ
+      FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS`
+      (one line). It must exit 0 and print no `FAILED` line: a failed DAS call writes and promotes nothing for that
+      wallet, so rerun just that address. Then run `pnpm test tests/lib/slides/deck-real.test.ts` and commit
+      `fixtures/report/*.json`. A wallet holding fewer than three NFTs keeps its deck unchanged. For a wallet that holds
+      three or more, the test "no NFT screen in a baked deck" fails by design: drop that wallet from it and pin its new
+      deck instead (that is the point of the patch). The run also confirms live that `collection_metadata.name` comes
+      back (unprobed).
 
 ## Design and product
 Ready when: the six-slide deck is on production (slide-model-7 plus the deck visual pass in `docs/plans/next-lanes.md`).

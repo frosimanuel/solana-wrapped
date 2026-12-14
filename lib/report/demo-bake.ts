@@ -12,7 +12,7 @@ import type { Diagnostics } from "./diagnostics";
 import { DEFAULT_LIMITS, reportKey } from "./constants";
 import { DEMO_REPORT_DIR } from "./demo";
 import { getJob, startJob, stepJob, type JobDeps } from "./job";
-import { fetchNftSummary } from "./nfts";
+import { readNfts } from "./nfts";
 import { createStages, defaultStageDeps } from "./stages/pipeline";
 import { reportSchema, type Report } from "./types";
 
@@ -157,9 +157,15 @@ export interface NftsPatchOptions {
 
 export interface NftsPatchResult {
   readonly file: string;
-  /** True when `extras.nfts` was written; false when DAS failed or the page was untrustworthy (the field stays absent). */
+  /** True when `extras.nfts` was written; false when the page could not be trusted (the field stays absent, `reason` says why). */
   readonly patched: boolean;
+  readonly reason?: "page full" | "malformed items";
   readonly calls: number;
+}
+
+/** The DAS call failed (budget, HTTP, key, shape). Nothing was written for this wallet, so nothing can be promoted. */
+export class NftsPatchError extends Error {
+  override readonly name = "NftsPatchError";
 }
 
 type Json = Record<string, unknown>;
@@ -176,8 +182,10 @@ export async function patchNftsFixture(address: string, options: NftsPatchOption
   const fixture = JSON.parse(readFileSync(path.join(fromDir, `${address}.json`), "utf8")) as Json;
   const meta = JSON.parse(readFileSync(path.join(fromDir, `${address}.meta.json`), "utf8")) as Json;
   const callsBefore = options.client.usage().calls;
-  const nfts = await fetchNftSummary(options.client, address, now);
+  const read = await readNfts(options.client, address, now);
   const calls = options.client.usage().calls - callsBefore;
+  if (read.kind === "failed") throw new NftsPatchError(`${address}: DAS call failed after ${calls} call(s): ${read.error}`);
+  const nfts = read.kind === "summary" ? read.summary : null;
   const patched: Json = { ...fixture };
   if (nfts !== null) patched.extras = { ...((fixture.extras as Json | undefined) ?? {}), nfts };
   // Same selection path as the pipeline's render stage: punchlines from rerenderReport, numeric metrics and bestMoment from the view model.
@@ -192,5 +200,40 @@ export async function patchNftsFixture(address: string, options: NftsPatchOption
   const file = path.join(outDir, `${address}.json`);
   writeFileSync(file, `${JSON.stringify(report, null, 2)}\n`);
   writeFileSync(path.join(outDir, `${address}.meta.json`), `${JSON.stringify(nextMeta, null, 2)}\n`);
-  return { file, patched: nfts !== null, calls };
+  if (read.kind === "untrustworthy") return { file, patched: false, reason: read.reason, calls };
+  return { file, patched: true, calls };
+}
+
+/** Calls each wallet may spend in `--nfts-only`: the one DAS call plus two retries. Budgeted per wallet, never shared. */
+export const NFTS_PATCH_CALLS_PER_WALLET = 3;
+
+export interface NftsTargetResult {
+  readonly address: string;
+  readonly outcome: "patched" | "untrustworthy" | "failed";
+  readonly calls: number;
+  readonly file?: string;
+  readonly reason?: string;
+  readonly error?: string;
+}
+
+/**
+ * `--nfts-only` over several wallets. `makeClient` is called once per wallet, so each one gets its own call budget and one
+ * wallet's retries can never starve the next. A failed wallet is reported as failed and has nothing written for it.
+ */
+export async function patchNftsTargets(
+  addresses: readonly string[],
+  options: Omit<NftsPatchOptions, "client"> & { readonly makeClient: () => Pick<HeliusClient, "getAssetsByOwner" | "usage"> },
+): Promise<readonly NftsTargetResult[]> {
+  const results: NftsTargetResult[] = [];
+  for (const address of addresses) {
+    const client = options.makeClient();
+    try {
+      const r = await patchNftsFixture(address, { ...options, client });
+      const outcome = r.patched ? "patched" : "untrustworthy";
+      results.push({ address, outcome, calls: r.calls, file: r.file, ...(r.reason === undefined ? {} : { reason: r.reason }) });
+    } catch (err) {
+      results.push({ address, outcome: "failed", calls: client.usage().calls, error: err instanceof Error ? err.message : "unknown error" });
+    }
+  }
+  return results;
 }
