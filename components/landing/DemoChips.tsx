@@ -44,6 +44,20 @@ export function DemoChips({
             </li>
           );
         })}
+        {/* An odd count leaves the grid's last cell empty. Head to head takes it, so the landing gains a way in
+            without a new row (the landing has no spare height at 1280x800 or 375x667, UIUX-01). */}
+        {wallets.length % 2 === 1 ? (
+          <li className="list-none">
+            <Link
+              href="/vs"
+              data-slot="demo-chip-versus"
+              className="type-footer flex min-h-11 w-full flex-col justify-between border-2 border-dashed border-ink px-3 py-1.5 hover:underline hover:underline-offset-4"
+            >
+              <span className="type-tag">Head to head</span>
+              <span>Two wallets, one match</span>
+            </Link>
+          </li>
+        ) : null}
       </ul>
     </div>
   );

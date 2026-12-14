@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { asStyle } from "@/components/landing/beat-style";
 import { servedDemoPersonas, servedDemoWallets } from "@/components/landing/demo-wallets";
 import { SampleLine } from "@/components/landing/SampleLine";
@@ -91,9 +90,6 @@ export function Landing(): React.JSX.Element {
           <div data-slot="landing-form" data-m="rise" style={asStyle(atStyle(B.formStartMs))} className="w-full max-w-[480px]">
             <LandingForm demoWallets={demoWallets} demoLabels={demoLabels} />
           </div>
-          <Link href="/vs" data-slot="landing-versus" className="type-tag self-start underline underline-offset-4">
-            Or go head to head with a friend
-          </Link>
           <SampleLine />
         </main>
       </div>
