@@ -121,8 +121,8 @@
   }
 }
 
-/* Preserve the sample above the fold when the pick reserves two lines on a short phone. */
-@media (max-width: 767px) and (max-height: 700px) {
+/* Keep the sample in view when the pick reserves two lines on a short phone or a framed laptop. */
+@media (max-width: 767px) and (max-height: 700px), (min-width: 1024px) and (max-height: 820px) {
   [data-slot="landing-poster"] {
     width: 3.125rem;
   }
