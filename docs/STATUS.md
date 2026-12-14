@@ -6,7 +6,7 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
-**Dec 14, the ledger and "your books" (D-087), local only until PR merge and deploy, branch `ledger/v1`.** `lib/ledger/*`
+**Dec 14, the ledger and "your books" (D-088), local only until PR merge and deploy, branch `ledger/v1`.** `lib/ledger/*`
 (types, seed, build, store, books, load); one guarded write in `assemble.ts` behind `LEDGER_V1=1` (off in production);
 `/w/<address>/books` and `/w/<address>/books/ledger.json`; `pnpm ledger:check`. Baked fixtures render a Report-only ledger
 (swaps, dead tokens, dashes elsewhere). Gates (pwd ledger-v1, branch `ledger/v1`): typecheck 0; vitest 315 files, exit 0

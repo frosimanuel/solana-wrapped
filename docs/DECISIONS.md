@@ -1399,7 +1399,7 @@ never shown (the screen falls back to the plain count line), and slurs in a name
 path until cube runs the patch (WAITING-ON-CUBE › Data). `collection_metadata` and the `options` parameter name are
 from Helius docs, not a live probe.
 
-## D-087 · 2026-12-14 · The ledger and "your books": hybrid source, one flagged write, a screen not linked from the deck (ledger-v1 lead)
+## D-088 · 2026-12-14 · The ledger and "your books": hybrid source, one flagged write, a screen not linked from the deck (ledger-v1 lead)
 **Decision.** A versioned ledger (`lib/ledger/*`, `schemaVersion: 1`) per wallet: per-token positions on moving-average
 cost basis, daily rows with the SOL-hold counterfactual, and the Report's `coverage` block verbatim. Two sources (cube,
 hybrid): live reports run with `LEDGER_V1=1` thread the in-memory pricing ledger out of the price stage (optional
