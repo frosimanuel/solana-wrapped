@@ -1,7 +1,64 @@
 # Submission draft: Solana Wrapped
 
-Status: v1, 2026-12-02. Owner: orchestrator. Submit Dec 14, buffer Dec 15 (deadline Dec 15 23:59 UTC).
+Status: v2, 2026-12-14. Section 0 is the paste-ready text for the form. Sections 1 to 5 are the v1 drafts of
+2026-12-02, kept for their sources and checklist; where they differ from section 0, section 0 wins.
 Entry: Long Tail, a CoinGecko API Hackathon on Solana (CoinGecko API x Superteam Earn), Consumer Apps track.
+Deadline: Dec 15 23:59 UTC (20:59 in Buenos Aires).
+
+## 0. Paste-ready text (v2, 2026-12-14)
+
+Every claim below matches the README and the live app (build b59e4e7) as of Dec 14. No tags to strip,
+no em dashes, no emoji. The real form fields are behind the Earn login, so map these onto whatever it asks.
+
+**Project name**
+
+```
+Solana Wrapped
+```
+
+**Track:** Consumer Apps (Long Tail: Consumer Apps with CoinGecko Data)
+
+**One-liner** (119 characters)
+
+```
+A year in review for any Solana wallet: best and worst trades, the tokens that died, and a friend to beat head to head.
+```
+
+**Description** (285 words, the default limit is 300)
+
+```
+Solana Wrapped is a year in review for any Solana wallet. Paste an address, or connect a wallet, and your 2026 plays as a short deck of slides instead of a table. No account, no payment.
+
+You see your trades and active days, your best and toughest trade, whether you beat just holding SOL, and the long tail most tools skip: the small tokens you traded that stopped trading, with the last day each one had real volume. When your year has one, a slide replays the sale you regret, like selling five days before a token went 12x. The deck ends on your type and a share card.
+
+Then it gets social. Head to head puts two wallets side by side for eight rounds, with an award for each round's winner, a roast for the other side ("Biggest Fumble"), and a share image of the score. Every deck ends with "Challenge a friend". You can also keep your card: one tap mints it as a Metaplex Core asset on Solana devnet, signed by your own wallet. The app never holds a key.
+
+Every number can be checked. Each slide has a note that names the data source, the rule and the dates, and an approximate figure says so.
+
+CoinGecko drives the data: onchain daily OHLCV for every token you traded, including long-tail mints with no coin page; the date each dead token stopped trading; token info and pump.fun graduation; current prices of what you hold; and SOL's whole year from market_chart/range. Helius supplies the transaction list. Why both is measured in docs/research/why-both.md.
+
+Try it: open the link and press an example wallet, or watch the sample match on /vs. Built from Dec 1 2026.
+```
+
+**Links**
+
+| Field | Value |
+|---|---|
+| Live app | https://solana-wrapped-rosy.vercel.app |
+| GitHub repo | https://github.com/frosimanuel/solana-wrapped (must be public before submitting) |
+| Demo video | VIDEO_URL (unlisted YouTube, Loom or X, under 3:00; script in `docs/plans/demo-video-v4.md`) |
+| Sample match | https://solana-wrapped-rosy.vercel.app/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND |
+| Example wallet | https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ |
+
+**If the form asks "How is CoinGecko used" or "How is Solana used"**, point to the README sections of the same
+names; both are current as of Dec 14.
+
+**Before pressing Submit**
+
+1. The repo is public and the README opens signed out.
+2. The video plays signed out and VIDEO_URL is replaced in the form and in the README's "Demo video" section.
+3. Nothing in the text claims a rank or percentile (the slide is hidden) or a mainnet mint (devnet only).
+4. The submitting account belongs to the person who owns the entry.
 
 ## How to read this file
 

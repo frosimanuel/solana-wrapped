@@ -311,7 +311,7 @@ unmodified lockup from the official brand kit (`public/brand/coingecko-api-locku
 
 ## Demo video
 
-Not recorded yet. Plan: `docs/plans/demo-video.md`.
+Not recorded yet (link goes here once it is up). Script: `docs/plans/demo-video-v4.md`, 2:30, leading with mihao and the head-to-head sample match.
 
 ## More docs
 
