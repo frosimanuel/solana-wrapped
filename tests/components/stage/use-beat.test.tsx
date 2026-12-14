@@ -110,6 +110,30 @@ describe("useBeat", () => {
     act(() => void vi.advanceTimersByTime(SETTLE_GRACE_MS));
     expect(onSettle).toHaveBeenCalled();
   });
+  // Prod check (Dec 14): the quiz answered itself about 2.5 s in, before anyone could guess. A screen that waits for
+  // input opts out of the auto settle; a tap or a pick still settles it.
+  it("with autoSettle false the clock still ends but the shell is never told by itself", () => {
+    const onSettle = vi.fn();
+    function Waiting(): React.JSX.Element {
+      const { phase, requestSettle } = useBeat({ autoSettle: false });
+      return (
+        <button type="button" data-testid="p" onClick={requestSettle}>
+          {phase}
+        </button>
+      );
+    }
+    render(
+      <SettleProvider settled={false} active signal={0} onSettle={onSettle}>
+        <Waiting />
+      </SettleProvider>,
+    );
+    act(() => void vi.advanceTimersByTime(PHASE_START_MS.settled));
+    expect(phase()).toBe("settled");
+    act(() => void vi.advanceTimersByTime(SETTLE_GRACE_MS + 5000));
+    expect(onSettle).not.toHaveBeenCalled();
+    act(() => screen.getByTestId("p").click());
+    expect(onSettle).toHaveBeenCalledTimes(1);
+  });
   it("does not settle the shell early while paused", () => {
     const onSettle = vi.fn();
     render(
