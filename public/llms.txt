@@ -43,7 +43,7 @@ Then:
 - `sections[]`: the deck's screens in order. `key` is the stable screen key (`totals`, `graveyard`, `what-if`, …). It also holds the screen's text as shown (`label`, `setup`, `headline`, `subline`, `hero`, `emptyText`, `punchlines`), the screen's `source` line and its required `provenance` (`summary`, `entries[]` with `source` coingecko|helius, `endpoint`, optional `method` and `window`, and `notes[]`).
 - `series[]`: dated tables. `activeDays` is swaps per day traded, and `solWeekly` is SOL's weekly close in USD. `points` are [YYYY-MM-DD, value] pairs.
 - `amounts[]`: every number stated. `path` is the report field, plus `label`, `unit` (usd, sol, count, days, multiple, share, pct), the exact `value`, and optional `token` and `date`. `section` is the screen that shows it, or null.
-- `limits[]`: what the report could not see, one sentence each. `code` names the coverage field that set it. An empty list means no gaps were recorded.
+- `limits[]`: what the report could not see, one sentence each. `code` names the coverage field (such as `unpricedSwaps`) or report path (such as `extras.solStory`) that set it. An empty list means no gaps were recorded.
 
 ## Known limits
 

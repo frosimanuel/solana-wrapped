@@ -52,7 +52,7 @@ mean the same thing when it is read in March. So:
 | `sections[]` | One entry per deck screen, in deck order, each with its required `provenance`. |
 | `series[]` | Two dated tables: swaps per day traded (`activeDays`) and SOL's weekly USD close (`solWeekly`). |
 | `amounts[]` | Every number the receipt states, with its exact value, unit and the report field it was copied from. |
-| `limits[]` | What the report could not see, one plain sentence each, with the coverage field that set it. |
+| `limits[]` | What the report could not see, one plain sentence each, with the coverage field or report path that set it (`unpricedSwaps`, `extras.solStory`). |
 
 Every field's definition is in the schema's `description`s.
 
