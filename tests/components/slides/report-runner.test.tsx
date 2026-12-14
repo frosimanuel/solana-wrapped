@@ -11,6 +11,7 @@ const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/components/wallet/WalletProvider", () => ({
   useWallet: () => ({ wallets: [], address: null, connect: vi.fn(), disconnect: vi.fn(), error: null }),
+  useOptionalWallet: () => null,
 }));
 
 const runReportJob = vi.fn<(options: PollOptions) => Promise<PollOutcome>>();

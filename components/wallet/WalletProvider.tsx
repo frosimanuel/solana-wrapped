@@ -20,7 +20,27 @@ export type WalletContextValue = {
   /** Resolves with the account on success, null on failure. The caller decides whether to navigate. */
   readonly connect: (walletName: string) => Promise<ConnectedAccount | null>;
   readonly disconnect: () => Promise<void>;
+  /**
+   * Sign (never send) a wire transaction with the connected account for `chain`, through Wallet Standard's
+   * `solana:signTransaction`. Null when no wallet is connected or it cannot sign for that chain. Only the devnet mint uses it.
+   */
+  readonly signTransaction: ((transaction: Uint8Array, chain: string) => Promise<Uint8Array>) | null;
 };
+
+/** Wallet Standard's Solana sign feature name (`@solana/wallet-standard-features`), typed locally to add no dependency. */
+export const SOLANA_SIGN_TRANSACTION = "solana:signTransaction";
+
+interface SolanaSignTransactionFeature {
+  readonly signTransaction: (
+    ...inputs: readonly { readonly account: unknown; readonly transaction: Uint8Array; readonly chain?: string }[]
+  ) => Promise<readonly { readonly signedTransaction: Uint8Array }[]>;
+}
+
+function signFeatureOf(wallet: Wallet | null, chain: string): SolanaSignTransactionFeature | null {
+  if (wallet === null || !wallet.chains.includes(chain as `${string}:${string}`)) return null;
+  const feature = (wallet.features as Record<string, unknown>)[SOLANA_SIGN_TRANSACTION] as SolanaSignTransactionFeature | undefined;
+  return feature === undefined || typeof feature.signTransaction !== "function" ? null : feature;
+}
 
 const WalletContext = createContext<WalletContextValue | null>(null);
 
@@ -132,6 +152,18 @@ export function WalletProvider({ children }: { children: React.ReactNode }): Rea
     }
   }, [active]);
 
+  const signTransaction = useMemo<WalletContextValue["signTransaction"]>(() => {
+    if (active === null || address === null) return null;
+    return async (transaction: Uint8Array, chain: string): Promise<Uint8Array> => {
+      const feature = signFeatureOf(active, chain);
+      const account = active.accounts.find((a) => a.address === address);
+      if (feature === null || account === undefined) throw new Error("This wallet cannot sign for that network.");
+      const [result] = await feature.signTransaction({ account, transaction, chain });
+      if (result === undefined) throw new Error("The wallet returned no signed transaction.");
+      return result.signedTransaction;
+    };
+  }, [active, address]);
+
   const value = useMemo<WalletContextValue>(
     () => ({
       wallets: wallets.map((w) => ({ name: w.name, icon: w.icon })),
@@ -140,8 +172,9 @@ export function WalletProvider({ children }: { children: React.ReactNode }): Rea
       error,
       connect,
       disconnect,
+      signTransaction,
     }),
-    [wallets, address, testNetworkOnly, error, connect, disconnect],
+    [wallets, address, testNetworkOnly, error, connect, disconnect, signTransaction],
   );
 
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
@@ -151,4 +184,9 @@ export function useWallet(): WalletContextValue {
   const value = useContext(WalletContext);
   if (value === null) throw new Error("useWallet must be used inside <WalletProvider>.");
   return value;
+}
+
+/** The wallet context, or null outside a provider: for optional extras (the devnet mint) that render nothing without one. */
+export function useOptionalWallet(): WalletContextValue | null {
+  return useContext(WalletContext);
 }

@@ -7,6 +7,7 @@ import {
   CardFace,
 } from "@/components/slides/CardFace";
 import { ShareActions } from "@/components/slides/ShareActions";
+import { OnchainCollectible } from "@/components/collectible/OnchainCollectible";
 import { ShareReveal } from "@/components/slides/ShareReveal";
 import { TurnReveal } from "@/components/slides/TurnReveal";
 import { ArtLayer } from "@/components/art";
@@ -127,6 +128,7 @@ export function CardSlide({
         </div>
         <ShareReveal>
           <ShareActions initiallyOff={sharingOff} />
+          {sharingOff ? null : <OnchainCollectible />}
         </ShareReveal>
       </div>
     </div>

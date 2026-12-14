@@ -14,6 +14,17 @@ token facts come from the CoinGecko API. The wallet's transaction list comes fro
 
 Live app: https://solana-wrapped-rosy.vercel.app
 
+Two more things to try after your own year:
+
+- **Head to head** (`/vs`): put two wallets side by side for eight rounds (trades, active days, volume, the year's
+  result, against holding SOL, best trade, the graveyard, money left on the table). Each round hands out an award to
+  the winner and, on most rounds, a roast to the other side ("Exit Liquidity", "Biggest Fumble"). The match has its
+  own share image with the score and the three lines worth passing around. Try mihao against HfzG:
+  `/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS`.
+  Every deck's last screen has a "Challenge a friend" link that fills in your wallet.
+- **Keep it on-chain**: under the share card, a connected wallet can mint its card as a Metaplex Core asset on
+  **devnet**. You sign; the app never holds a key. See "How Solana is used".
+
 Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind 4 and shadcn/ui, `@solana/kit` with Wallet
 Standard, zod and vitest. Deployed on Vercel. The cache is Upstash Redis in production and files locally.
 
@@ -152,13 +163,17 @@ daily closes (`lib/report/pricing/counterfactual.ts`).
   days under the volume floor cannot set the peak.
 - mihao shows a missed sale. Neither FKey nor 28K has one; they show the comparison with holding SOL instead.
 
+**Head to head.** The versus page reads the same finished reports, so every dollar in a round (volume, the
+year's result, against holding SOL, money left on the table) is the CoinGecko price described above. It makes no
+extra CoinGecko calls: a pair of baked wallets costs nothing, and a new wallet costs what its own report costs.
+
 **Cost basis.** Moving average, not FIFO. Each swap is priced from the day's candle of the token you got or gave;
 SOL legs use the SOL price of that day. "Held SOL" compares each buy with holding SOL from that day until you sold.
 
 ## How Solana is used
 
 - **Wallet connect.** `components/wallet/` uses Wallet Standard (`@wallet-standard/app`, `base`, `features`) on
-  `@solana/kit`. It reads the public address and nothing else: no signing, no transactions. On a phone without an
+  `@solana/kit`. It reads the public address, and asks for a signature only when you press the devnet mint button. On a phone without an
   extension, the landing links to open the page inside Phantom or Solflare (`lib/solana/wallet/deeplinks.ts`). A
   check with Phantom on a real device is not recorded yet. Where no wallet exists, paste the address.
 - **Paste an address, read-only.** Any valid Solana address works (`lib/solana/address.ts`), so a judge with no
@@ -169,8 +184,16 @@ SOL legs use the SOL price of that day. "Held SOL" compares each buy with holdin
   counts. Amounts come from the transaction's balance changes, not from the parsed events. The cap is 5,000
   transactions per wallet, oldest first (`HISTORY_TX_CAP`); a wallet with more is marked `truncated`, the report
   ends where the cap does, and the slides say so. mihao is such a wallet.
-- **cNFT mint.** Next, not shipped. The spike recommends a user-signed Metaplex Core mint on devnet only
-  (`docs/research/cnft-spike.md`). Nothing in the app mints today.
+- **Devnet mint of your card.** Shipped as the spike recommended (`docs/research/cnft-spike.md`): a user-signed
+  Metaplex Core `CreateV1` on **devnet only**. The instruction is encoded by hand in `lib/solana/mint/core.ts`
+  (no Metaplex SDK in the bundle; the byte layout is pinned by `tests/lib/solana/mint/core.test.ts`). A fresh asset
+  key is generated in the browser and signs once; the connected wallet pays and owns the asset. The asset's URI is
+  `/api/mint/{shareId}/metadata`, JSON built from the same card model as the share image. The flow
+  (`lib/solana/mint/flow.ts`) checks the devnet balance first (0.004 SOL), asks the wallet through the
+  `solana:signTransaction` feature for `solana:devnet`, sends, confirms, and links the asset and the transaction on
+  Solana Explorer. Nothing touches mainnet.
+- **Try the mint.** Switch Phantom to Testnet Mode (Settings, Developer Settings) on Solana devnet, get free devnet
+  SOL at https://faucet.solana.com, open your deck, connect on the card screen and press "Mint it on devnet".
 
 ## Why both APIs
 
@@ -225,8 +248,9 @@ Full method, counts, constants and caveats: [docs/research/percentile-method.md]
 
 ## Security posture
 
-Provider keys are read only on the server (`server-only` clients); the browser never receives one, and there is
-no signing path. Every outbound provider call goes through the budget-counting wrapper. Starts and steps are
+Provider keys are read only on the server (`server-only` clients); the browser never receives one. The only
+signing path is the opt-in devnet mint: the user's own wallet signs in the browser, the server never sees a key,
+and the RPC is devnet only (`connect-src` already allows `*.solana.com`). Every outbound provider call goes through the budget-counting wrapper. Starts and steps are
 rate limited per IP per hour (10 and 120 by default) and share creation is limited to 30 per hour; a daily
 CoinGecko breaker (5,000) and a Helius breaker (2,000) stop spend from a public URL, with a judging-week reserve.
 A report is a resumable job with a 65-second lease so two polls cannot spend the same calls twice. The app
@@ -271,7 +295,9 @@ copy or rounding change instead of a re-bake.
 - No rank is shown: the sample is 59 wallets and the floor is 100.
 - New wallets need both API keys, and a free Helius key is untested.
 - Wallet connect has not been checked on a real phone or with Phantom on a device.
-- There is no cNFT mint.
+- The mint runs on devnet only, needs devnet SOL from a faucet, and has been tested against encoded bytes and a
+  mocked wallet, not yet recorded end to end on devnet.
+- Head to head only compares finished reports; a new wallet runs its own report first, and both need the API keys.
 - The daily call breaker can stop new wallets; baked wallets always open.
 
 ## Attribution

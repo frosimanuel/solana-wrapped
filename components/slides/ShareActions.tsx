@@ -62,7 +62,7 @@ export function rememberedShareId(jobId: string): string | null {
   }
 }
 
-function rememberShareId(jobId: string, shareId: string): void {
+export function rememberShareId(jobId: string, shareId: string): void {
   sessionShareIds.set(jobId, shareId);
   try {
     storage()?.setItem(`${STORAGE_PREFIX}${jobId}`, shareId);
@@ -249,7 +249,7 @@ function readErrorCode(body: unknown): string | null {
   return typeof code === "string" ? code : null;
 }
 
-function readShareId(body: unknown): string | null {
+export function readShareId(body: unknown): string | null {
   if (typeof body !== "object" || body === null) return null;
   const shareId = (body as { shareId?: unknown }).shareId;
   return typeof shareId === "string" && shareId !== "" ? shareId : null;
