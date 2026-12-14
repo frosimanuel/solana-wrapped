@@ -6,6 +6,7 @@ import type { Receipt, ReceiptAmount, ReceiptSection, ReceiptSeries } from "@/li
 import { CopyPromptButton } from "./CopyPromptButton";
 import { CoverageBlock, CoverageLimits } from "./CoverageBlock";
 import { Stamp } from "./Stamp";
+import { TableScroll } from "./TableScroll";
 import { amountLabel, amountText, methodTag, seriesValueText, shortAddress, windowInWords } from "./receipt-format";
 import "./receipt.css";
 
@@ -114,7 +115,7 @@ function SeriesTable({ series }: { readonly series: ReceiptSeries }): React.JSX.
   return (
     <div className="receipt-table-block">
       <h3 className="receipt-h3">{series.label}</h3>
-      <div role="region" aria-labelledby={captionId} tabIndex={0} className="receipt-table-scroll" data-slot="receipt-table">
+      <TableScroll labelledBy={captionId} rowCount={series.points.length}>
         <table className="receipt-table">
           <caption id={captionId}>
             {series.label}. {series.points.length} rows, from <code className="receipt-path">{series.path}</code>
@@ -136,10 +137,7 @@ function SeriesTable({ series }: { readonly series: ReceiptSeries }): React.JSX.
             ))}
           </tbody>
         </table>
-      </div>
-      <p className="receipt-scroll-hint" aria-hidden="true">
-        {series.points.length} rows · scroll inside the table
-      </p>
+      </TableScroll>
     </div>
   );
 }
