@@ -1,7 +1,11 @@
+import { buildLedger } from "@/lib/ledger/build";
+import { writeLedger } from "@/lib/ledger/store";
+import type { LedgerSeed } from "@/lib/ledger/types";
+import type { Cache } from "@/lib/cache/types";
 import { diffDays } from "@/lib/report/pricing/dates";
 import { GRAVEYARD_METHOD, mostTradedToken } from "@/lib/report/consistency";
 import { reportExtrasSchema, type ReportExtras, type TokenRef } from "@/lib/report/extras-schema";
-import type { Report, ReportCoverage, Slide } from "@/lib/report/types";
+import { reportSchema, type Report, type ReportCoverage, type Slide } from "@/lib/report/types";
 import type { FetchState, MetricsState } from "./pipeline";
 import type { PricingSummary } from "./summarize";
 import { computeSolYear } from "./wave-extras";
@@ -263,4 +267,30 @@ export function assembleReport(input: AssembleInput): AssembledReport {
     extras: buildExtras(input, coverage),
     coverage,
   };
+}
+
+export interface LedgerWriteInput {
+  readonly cache: Cache;
+  readonly env: Readonly<Record<string, string | undefined>>;
+  /** The price stage's per-token rows; present only when the flag was on while pricing ran. */
+  readonly seed?: LedgerSeed;
+  readonly symbols?: Readonly<Record<string, string>>;
+}
+
+/**
+ * Ledger v1, behind LEDGER_V1=1: once the report is assembled (and rendered), keep its ledger under
+ * wallet:<address>:ledger for 90 days. Flag off: returns before doing anything. A failure is logged and never fails the
+ * report. Zero provider calls: the ledger is arithmetic over the report and the seed.
+ */
+export async function writeLedgerAfterAssemble(report: unknown, input: LedgerWriteInput): Promise<boolean> {
+  if (input.env.LEDGER_V1 !== "1") return false;
+  try {
+    const parsed = reportSchema.safeParse(report);
+    if (!parsed.success) throw new Error("report did not validate");
+    await writeLedger(buildLedger(parsed.data, { seed: input.seed, symbols: input.symbols }), input.cache);
+    return true;
+  } catch (err) {
+    console.warn(`[ledger] write skipped: ${err instanceof Error ? err.message : "unknown error"}`);
+    return false;
+  }
 }
