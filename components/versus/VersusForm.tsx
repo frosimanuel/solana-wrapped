@@ -14,6 +14,18 @@ export interface VersusFormProps {
   readonly samplePair?: readonly [string, string] | null;
 }
 
+/**
+ * The match against an example wallet for a filled-in wallet, so someone with no friend at hand still gets a match:
+ * the first example, or the second when the wallet is the first example. Null without a valid wallet or examples.
+ */
+export function exampleOpponentPath(wallet: string, samplePair: readonly [string, string] | null): string | null {
+  if (samplePair === null) return null;
+  const parsed = parseWalletAddress(wallet);
+  if (!parsed.ok) return null;
+  const opponent = parsed.address === samplePair[0] ? samplePair[1] : samplePair[0];
+  return versusPath(parsed.address, opponent);
+}
+
 /** Two address fields and a start button. Nothing is fetched here: the match page runs both reports. */
 export function VersusForm({ initialA = "", samplePair = null }: VersusFormProps): React.JSX.Element {
   const router = useRouter();
@@ -45,6 +57,7 @@ export function VersusForm({ initialA = "", samplePair = null }: VersusFormProps
   }
 
   const hasError = error !== null;
+  const examplePath = exampleOpponentPath(a, samplePair);
   const fieldProps = {
     autoComplete: "off",
     autoCapitalize: "off",
@@ -67,7 +80,12 @@ export function VersusForm({ initialA = "", samplePair = null }: VersusFormProps
       </div>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <Button type="submit">Start the match</Button>
-        {samplePair !== null ? (
+        {examplePath !== null ? (
+          <button type="button" className="type-tag underline underline-offset-4" onClick={() => router.push(examplePath)}>
+            Or play an example wallet
+          </button>
+        ) : null}
+        {examplePath === null && samplePair !== null ? (
           <button
             type="button"
             className="type-tag underline underline-offset-4"
