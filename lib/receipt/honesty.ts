@@ -9,7 +9,7 @@ import { z } from "zod";
 import type { Report } from "@/lib/report/types";
 import { reconcileReport } from "@/lib/report/consistency";
 import { toSlideViewModel, type SlideViewModel } from "@/lib/slides/view-model";
-import { ReceiptSchema, type Receipt } from "./types";
+import { ReceiptSchema, type Receipt, type ReceiptAmount } from "./types";
 
 const ISO_DATE = /\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z?)?/g;
 const URL_RE = /https?:\/\/[^\s)]+/g;
@@ -237,6 +237,27 @@ export function checkJsonSchema(receiptJson: unknown, schema: JsonSchema): strin
 // ---- (d) every field traces back to the Report ----
 
 /** Reads `extras.counterfactuals[3].missedUsd` or `sections[0].tradeCount` from the Report. Undefined when absent. */
+/**
+ * The mint of the Report row an amount was copied from: `<row>.token.mint` (win, loss, counterfactuals, topTokens) or
+ * `<row>.mint` (graveyardDetails), where `<row>` is the amount's path without its last field.
+ */
+function rowMintOf(report: Report, path: string): string | undefined {
+  const row = resolvePath(report, path.slice(0, path.lastIndexOf(".")));
+  if (row === null || typeof row !== "object") return undefined;
+  const r = row as { readonly mint?: unknown; readonly token?: { readonly mint?: unknown } };
+  const mint = r.token?.mint ?? r.mint;
+  return typeof mint === "string" ? mint : undefined;
+}
+
+/** A token row carries its own mint: never missing when the Report has one, never another row's. */
+function traceMint(a: ReceiptAmount, report: Report): string[] {
+  if (a.token === undefined && a.mint === undefined) return [];
+  const expected = rowMintOf(report, a.path);
+  if (a.mint === expected) return [];
+  if (a.mint === undefined) return [`amount ${a.path} names token "${a.token}" without its mint ${expected}`];
+  return [`amount ${a.path} carries mint ${a.mint}, but the Report row's mint is ${expected ?? "absent"}`];
+}
+
 export function resolvePath(root: unknown, path: string): unknown {
   const parts = path.match(/[^.[\]]+/g) ?? [];
   let cur: unknown = root;
@@ -284,6 +305,7 @@ export function checkTraceability(receipt: Receipt, storedReport: Report): strin
     if (resolvePath(report, a.path) !== a.value) problems.push(`amount ${a.path} = ${a.value} is not the Report's value`);
     if (a.token !== undefined && !reportStrings.has(a.token)) problems.push(`amount ${a.path} names token "${a.token}", absent from the Report`);
     if (a.date !== undefined && !reportStrings.has(a.date)) problems.push(`amount ${a.path} names date "${a.date}", absent from the Report`);
+    problems.push(...traceMint(a, report));
     problems.push(...traceMeasured(a, report));
   }
 

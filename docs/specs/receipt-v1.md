@@ -51,7 +51,7 @@ mean the same thing when it is read in March. So:
 | `coverage` | The report's coverage record, verbatim: transactions read, tokens priced, and the count behind every gap. Null on reports built before it existed. |
 | `sections[]` | One entry per deck screen, in deck order, each with its required `provenance`. |
 | `series[]` | Two dated tables: swaps per day traded (`activeDays`) and SOL's weekly USD close (`solWeekly`). |
-| `amounts[]` | Every number the receipt states, with its exact value, unit and the report field it was copied from. |
+| `amounts[]` | Every number the receipt states, with its exact value, unit and the report field it was copied from. A row about one token carries its `mint` (identity) and `token` (symbol, display only). |
 | `limits[]` | What the report could not see, one plain sentence each, with the coverage field or report path that set it (`unpricedSwaps`, `extras.solStory`). |
 
 Every field's definition is in the schema's `description`s.
@@ -106,7 +106,8 @@ and the `Source:` line.
    with `unpricedSwaps` has trades with no dollar value. Answers have to respect both.
 3. **Take numbers from `amounts`, not from text.** Each entry has the exact `value`, its `unit` (`usd`, `sol`,
    `count`, `days`, `multiple`, `share` from 0 to 1, `pct` in percent) and the `path` it came from. Cite the
-   `path`.
+   `path`. When a row is about a token, identify it by `mint`: symbols are not unique (28K7 trades two different
+   TARD tokens).
 4. **Attribute through the section.** An amount's `section` names the screen whose `provenance` covers it. When
    `section` is null, the number is in the report but on no screen of this wallet's deck.
 5. **Do not compute new figures** (totals across tokens, currency conversions, estimates) and present them as the

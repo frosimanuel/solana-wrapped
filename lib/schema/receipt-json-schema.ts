@@ -95,7 +95,10 @@ export const FIELD_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "amounts[].label": "What the number is, in plain words.",
   "amounts[].unit": "`usd`, `sol`, `count`, `days`, `multiple` (times, as in 12x), `share` (a fraction from 0 to 1) or `pct` (percent).",
   "amounts[].value": "The exact value, equal to the report's value at `path`. Not rounded for display.",
-  "amounts[].token": "The token symbol for this row, when the row is about one token.",
+  "amounts[].token":
+    "The token's symbol, for display, when the row is about one token. Symbols are not unique: two different tokens can share one, so never group or join rows by it; use `mint`.",
+  "amounts[].mint":
+    "The token's mint address (base58), present whenever `token` is: the token's identity. Two rows are about the same token only when their `mint` is equal.",
   "amounts[].date": "The date for this row, when the row has one (for example the day a token stopped trading).",
   "amounts[].section": "The deck screen that shows this number, or null when no screen in this wallet's deck shows it.",
 

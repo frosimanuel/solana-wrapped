@@ -531,7 +531,11 @@
           },
           "token": {
             "type": "string",
-            "description": "The token symbol for this row, when the row is about one token."
+            "description": "The token's symbol, for display, when the row is about one token. Symbols are not unique: two different tokens can share one, so never group or join rows by it; use `mint`."
+          },
+          "mint": {
+            "type": "string",
+            "description": "The token's mint address (base58), present whenever `token` is: the token's identity. Two rows are about the same token only when their `mint` is equal."
           },
           "date": {
             "type": "string",

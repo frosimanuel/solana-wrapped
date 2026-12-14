@@ -72,8 +72,8 @@ function methodTag(s: ReceiptSection): string {
 }
 
 function amountsTable(amounts: readonly ReceiptAmount[]): string {
-  const rows = amounts.map((a) => `| \`${a.path}\` | ${cell(a.label)} | ${cell(a.token ?? "")} | ${a.date ?? ""} | ${amountValue(a)} | ${UNIT_WORDS[a.unit]} |`);
-  return ["## Amounts", "", "| Field | What | Token | Date | Value | Unit |", "| --- | --- | --- | --- | ---: | --- |", ...rows].join("\n");
+  const rows = amounts.map((a) => `| \`${a.path}\` | ${cell(a.label)} | ${cell(a.token ?? "")} | ${a.mint === undefined ? "" : `\`${a.mint}\``} | ${a.date ?? ""} | ${amountValue(a)} | ${UNIT_WORDS[a.unit]} |`);
+  return ["## Amounts", "", "| Field | What | Token | Mint | Date | Value | Unit |", "| --- | --- | --- | --- | --- | ---: | --- |", ...rows].join("\n");
 }
 
 function amountValue(a: ReceiptAmount): string {
