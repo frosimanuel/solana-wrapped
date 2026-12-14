@@ -1351,6 +1351,31 @@ has no attribution of its own (exports do); R5-09 "WINSTON 7Y2C" wraps, ANSEM (o
 proven table); R5-10 card "3.6X" close to its line. Also seen: `/w/<address>?at=…` posts a new report start.
 **Why.** Brief: one short critic pass, fix anything above minor, then stop.
 
+## D-085 · 2026-12-14 · One NFT screen: what the wallet holds now and its top collection, nothing about the year (nft-slide lead)
+**Decision.** A new `nfts` screen, built from one Helius DAS `getAssetsByOwner` page (limit 1,000) fetched in the render
+stage. It makes two claims only: how many NFTs the wallet holds now (non-burnt items with an NFT `interface`), and the
+verified collection with the most items, by name, when it holds two or more. The screen skips by the existing rule (no
+view data, `planDeck` drops the slot) when the call failed, the page came back full (the count would be a floor), any
+item failed the schema, or the wallet holds fewer than three. It sits after `held` (holder, thin) or `top5` (heavy,
+degen, graveyard), is one of the no-swap screens, is no reserve, and has no card moment. The call runs inside
+`counted(ctx, "render", [helius.budget])`, so it counts toward the per-client cap and the global daily Helius breaker;
+the daily budget (2,000) is unchanged. `pnpm demo:bake --nfts-only` patches the field into existing demo fixtures
+with one DAS call per wallet and no other provider call.
+**Why.** The brief asked for one NFT screen backed only by the real response. DAS carries no acquisition or disposal
+dates, and the year's transaction history sees only standard SPL NFTs through token balances (not compressed or Core
+NFTs), so "picked up this year" and "let go" would silently understate: those claims are skipped, not guessed. DAS also
+cannot tell a chosen NFT from an unsolicited airdrop, so the copy says "in this wallet", never "collected", and the drawer
+says airdrops count.
+**Rules out.** Acquisition or "let go" counts; "collector" or taste language; NFT values or floor prices; the word "mint"
+(D-026); a second DAS page or any raise of the Helius daily budget for this screen.
+**Collection names are untrusted.** DAS "verified" only means the collection's own authority signed, so a spam airdrop
+can be the top verified collection and carry a phishing link as its name. A name that looks like a link or a domain is
+never shown (the screen falls back to the plain count line), and slurs in a name are masked as D-061 masks tickers
+(`showableCollectionName` in `lib/slides/beats/nfts.ts`). The stored `extras.nfts` keeps the name whole.
+**Open.** No Helius key on the VPS: the four demo fixtures are not patched yet, so the screen is skipped on the demo
+path until cube runs the patch (WAITING-ON-CUBE › Data). `collection_metadata` and the `options` parameter name are
+from Helius docs, not a live probe.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

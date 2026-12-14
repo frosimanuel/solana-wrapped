@@ -113,6 +113,7 @@ so it is present on every slide, and the zero-activity deck of 3 slides carries 
 | 21 | `percentile` | How you compare | headline rank, metric label, four bars, sample size, collected date | yes |
 | 22 | `persona` | Your type | archetype title and the rule that matched. Reasons never restate a sentence a screen just said (R2-07): "Why: MIHAO, the one you let go too early.", "Why: ANSEM, the sale that came just in time.", "Why: Q1, XXX, K8O5 and 21 more of your tokens stopped trading." (names the graveyard's stones; the count line only when fewer than three are named), "Why: 791 trades over 21 days of trading, about 38 a day on average." (R2-01: an average, never "at least") | yes |
 | 23 | `card` | Your card | best moment, up to three chips, short address, period | yes (inside the image) |
+| 24 | `nfts` | NFTs | count of NFTs held now (Helius `getAssetsByOwner`, not burned), the verified collection with the most of them, one punchline, the as-of date. Sits right after `held` in the deck (the row number is just the table order). Never says when an NFT arrived or left, a value or a price. Skipped under 3 NFTs or when the count is missing | yes |
 
 Skipped when empty: trades, graveyard, what-if, percentile. Always shown: intro, totals, card. The zero-activity deck is intro, totals and card.
 

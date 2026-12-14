@@ -187,6 +187,15 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
     empty: "Nothing we could price in this wallet right now.",
     source: "Balances now, priced by CoinGecko.",
   },
+  nfts: {
+    label: "NFTs",
+    headline: "NFTs in this wallet",
+    subline: "Counted today. Airdrops count too.",
+    drawer:
+      "We asked Helius for every NFT this wallet holds right now and counted the ones not burned. NFTs sent to the wallet unasked count too: the data cannot tell them apart. The top collection is the verified collection with the most NFTs here. We cannot see when each NFT arrived or which ones left this year, so this screen does not say.",
+    empty: "No NFTs to show.",
+    source: "NFTs held today, from Helius.",
+  },
   ticker: {
     label: "Quick facts",
     headline: "Quick facts",
@@ -537,6 +546,7 @@ export const SETUP_LINES = {
   rhythm: "Your rhythm",
   top5: "Your top five",
   held: "Still in your wallet",
+  nfts: "Not everything in here is a token.",
   ticker: "A few small things",
   fees: "What it cost",
   narr: "Your story",
@@ -547,6 +557,17 @@ export const SETUP_LINES = {
   doa: "Dead on arrival",
   survivors: "Still alive",
   persona: "So, who were you this year?",
+} as const;
+
+/**
+ * The NFT screen's one punchline, one template per case (picked in lib/slides/beats/nfts.ts). Filled with count 1,284 and a
+ * 25-character name every line stays under 90 characters (voice rule 9). `{collection}` is the name as given, never uppercased.
+ */
+export const NFTS_PUNCHLINES = {
+  someOfThem: "{topCount} of the {count} NFTs here are {collection}. The rest keep them company.",
+  allOfThem: "All {count} NFTs here are {collection}. One collection, start to finish.",
+  allDifferent: "{count} NFTs here, and no two from the same collection.",
+  plain: "{count} NFTs sit in this wallet right now.",
 } as const;
 
 /** Small caption under a hero number: says what the number is. */
@@ -573,6 +594,7 @@ export const HERO_TAGS = {
   rhythm: "days you traded",
   top5: "your most-traded token",
   held: "still in your wallet",
+  nfts: "NFTs in this wallet now",
   feesFailed: "failed attempts",
   feesPaid: "paid in network fees",
   solyear: "SOL's move, not your chart",

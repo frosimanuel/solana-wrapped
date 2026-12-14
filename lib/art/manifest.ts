@@ -78,6 +78,7 @@ const SLIDE_SPECS: Readonly<Record<SlideKey, SlideSpec>> = {
   rhythm: { field: "pink", overlays: 0, carried: true, focal: centre }, // lit calendar dots
   top5: { field: "coral", overlays: 0, carried: false, focal: centre },
   held: { field: "coral", overlays: 0, carried: false, focal: centre },
+  nfts: { field: "night", overlays: 0, carried: false, focal: centre },
   ticker: { field: "ultraviolet", overlays: 0, carried: true, focal: centre }, // the ticker band
   fees: { field: "coral", overlays: 0, carried: false, focal: centre },
   narr: { field: "pink", overlays: 0, carried: false, focal: centre },

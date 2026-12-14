@@ -173,6 +173,38 @@ export const reportExtrasSchema = z.object({
       truncated: z.boolean(),
     })
     .optional(),
+  /**
+   * NFTs the wallet holds now, from one Helius DAS `getAssetsByOwner` page (lib/report/nfts.ts). Absent when the call failed,
+   * the page came back full (the count would be a floor, not a count), or the report was baked before this field existed:
+   * the NFT screen then skips. Never a guess: no acquisition dates, no "let go" count (DAS carries neither).
+   */
+  nfts: z
+    .object({
+      /** Non-burnt items whose `interface` is an NFT standard (V1_NFT, V2_NFT, LEGACY_NFT, ProgrammableNFT, MplCoreAsset). */
+      count: z.number().int().nonnegative(),
+      /** Of `count`, how many are compressed (`compression.compressed`). Shown in the drawer, never the punchline. */
+      compressed: z.number().int().nonnegative(),
+      /** The verified collection (`grouping[group_key=collection]`) with the most items, only when it holds 2 or more and has a name. */
+      topCollection: z
+        .object({
+          /** `grouping[].group_value`: the collection's address. */
+          id: z.string().min(1),
+          /** `grouping[].collection_metadata.name`, trimmed. */
+          name: z.string().min(1),
+          count: z.number().int().min(2),
+        })
+        .optional(),
+      /** Distinct verified collections among `count`. */
+      collections: z.number().int().nonnegative(),
+      /**
+       * Items in the biggest verified collection, named or not (0 when none has a collection). `topCollection` can be absent
+       * while this is 2 or more (the biggest one has no name): copy may say "no two from the same collection" only when this is 1 or less.
+       */
+      largestCollection: z.number().int().nonnegative(),
+      /** ISO timestamp of the DAS call: the count is true as of this moment, not as of the report window's end. */
+      asOf: z.string().min(1),
+    })
+    .optional(),
   pnlTotalUsd: z.number().optional(),
   pnlUnrealizedShare: z.number().min(0).max(1).optional(),
   coverage: z

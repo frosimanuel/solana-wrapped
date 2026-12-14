@@ -50,6 +50,7 @@ Prompt: none. Tool: ImageMagick procedural. Date: 2026-12-04. Verdict: not art; 
 | `art/graveyard/ph-hero.webp` | placeholder | 2544 |
 | `art/graveyard/ph-overlay-1.webp` | placeholder | 4564 |
 | `art/held/ph-hero.webp` | placeholder | 3788 |
+| `art/nfts/ph-hero.webp` | placeholder | 3788 |
 | `art/intro/ph-carried.webp` | placeholder | 3526 |
 | `art/intro/ph-hero.webp` | placeholder | 3294 |
 | `art/kit/ph-burst.webp` | placeholder | 3468 |

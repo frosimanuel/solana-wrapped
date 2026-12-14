@@ -16,6 +16,7 @@ import { buildDay1 } from "@/lib/slides/beats/day1";
 import { buildDoa, deadAfterText } from "@/lib/slides/beats/doa";
 import { buildFees } from "@/lib/slides/beats/fees";
 import { buildHeld } from "@/lib/slides/beats/held";
+import { buildNfts } from "@/lib/slides/beats/nfts";
 import { buildLongHold } from "@/lib/slides/beats/longhold";
 import { buildQuiz, type QuizKind } from "@/lib/slides/beats/quiz";
 import { buildRhythm } from "@/lib/slides/beats/rhythm";
@@ -466,6 +467,21 @@ export interface HeldData {
 }
 export type HeldSlide = Common<"held"> & { readonly data: HeldData | null };
 
+export interface NftsData {
+  /** NFTs held now, not burned. */
+  readonly count: number;
+  /** Of `count`, how many are compressed. Drawer only. */
+  readonly compressed: number;
+  /** Distinct verified collections. */
+  readonly collections: number;
+  /** The verified collection with the most NFTs here (2 or more, named), or null. */
+  readonly topCollection: { readonly name: string; readonly count: number } | null;
+  /** "December 14": the day the count was read. */
+  readonly asOfLabel: string;
+}
+/** The NFT screen: `data` is null only when its slot is empty; a wallet under NFTS_MIN_HELD never gets the view at all. */
+export type NftsSlide = Common<"nfts"> & { readonly data: NftsData | null };
+
 export interface TickerData {
   /** Two or more one-line facts, each naming where it comes from. */
   readonly facts: readonly string[];
@@ -567,6 +583,7 @@ export type SlideView =
   | RhythmSlide
   | Top5Slide
   | HeldSlide
+  | NftsSlide
   | TickerSlide
   | FeesSlide
   | NarrSlide
@@ -1778,6 +1795,26 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
         truncated: heldBeat.truncated,
         basis: heldBeat.truncated ? "Top five we could see" : "Your top holdings",
       },
+    });
+  }
+
+  // NFTs held now (Helius DAS, one page). Skipped under NFTS_MIN_HELD or when the field is absent: the beat is then null.
+  const nftsBeat = hasExtras ? buildNfts(extras) : null;
+  if (nftsBeat !== null) {
+    const nftsEntries: readonly DrawerEntry[] = [
+      {
+        source: "helius",
+        endpoint: "getAssetsByOwner (DAS)",
+        method: `Every NFT the wallet holds right now, not burned: ${formatCount(nftsBeat.count)} counted, ${formatCount(nftsBeat.compressed)} of them compressed`,
+        window: `As of ${nftsBeat.asOfLabel}`,
+      },
+    ];
+    wave.push({
+      ...common("nfts", nftsEntries, true, undefined, `As of ${nftsBeat.asOfLabel}.`),
+      setup: SETUP_LINES.nfts,
+      hero: makeHero(formatCount(nftsBeat.count), nftsBeat.count, { kind: "count" }, HERO_TAGS.nfts),
+      punchlines: [nftsBeat.punchline],
+      data: { count: nftsBeat.count, compressed: nftsBeat.compressed, collections: nftsBeat.collections, topCollection: nftsBeat.top, asOfLabel: nftsBeat.asOfLabel },
     });
   }
 

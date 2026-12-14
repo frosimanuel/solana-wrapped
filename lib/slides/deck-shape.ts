@@ -15,6 +15,8 @@ export const QUIZ_MIN_TRADES = 2;
 export const RHYTHM_MIN_ACTIVE_DAYS = 2;
 export const TOP5_MIN_TOKENS = 3;
 export const TICKER_MIN_FACTS = 2;
+/** Fewer NFTs than this and the screen has nothing to say: the slot is dropped. */
+export const NFTS_MIN_HELD = 3;
 
 export interface DeckFacts {
   readonly tradeCount: number;
@@ -57,16 +59,16 @@ export function quizKindFor(shape: DeckShape): "q1" | "q2" {
 }
 
 const BASE: Readonly<Record<DeckShape, readonly SlideKey[]>> = {
-  heavy: ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "ticker", "narr", "solyear", "when", "trades", "graveyard", "what-if", "percentile", "persona", "card"],
-  degen: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "ticker", "narr", "solyear", "when", "trades", "graveyard", "what-if", "percentile", "persona", "card"],
-  graveyard: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "ticker", "narr", "solyear", "when", "trades", "graveyard", "doa", "what-if", "percentile", "persona", "card"],
+  heavy: ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "nfts", "ticker", "narr", "solyear", "when", "trades", "graveyard", "what-if", "percentile", "persona", "card"],
+  degen: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "nfts", "ticker", "narr", "solyear", "when", "trades", "graveyard", "what-if", "percentile", "persona", "card"],
+  graveyard: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "nfts", "ticker", "narr", "solyear", "when", "trades", "graveyard", "doa", "what-if", "percentile", "persona", "card"],
   // Graveyard sits in every shape (narrative lane, Dec 9): the card names the dead tokens, so a screen must show them first.
-  holder: ["intro", "quiz", "totals", "day1", "rhythm", "held", "ticker", "narr", "solyear", "when", "trades", "graveyard", "survivors", "percentile", "persona", "card"],
-  thin: ["intro", "quiz", "totals", "day1", "rhythm", "held", "ticker", "solyear", "graveyard", "percentile", "persona", "card"],
+  holder: ["intro", "quiz", "totals", "day1", "rhythm", "held", "nfts", "ticker", "narr", "solyear", "when", "trades", "graveyard", "survivors", "percentile", "persona", "card"],
+  thin: ["intro", "quiz", "totals", "day1", "rhythm", "held", "nfts", "ticker", "solyear", "graveyard", "percentile", "persona", "card"],
 };
 
-/** The only screens a wallet with no swaps can fill: neither needs a trade. */
-export const NO_SWAP_SCREENS: readonly SlideKey[] = ["held", "solyear"];
+/** The only screens a wallet with no swaps can fill: none needs a trade. */
+export const NO_SWAP_SCREENS: readonly SlideKey[] = ["held", "nfts", "solyear"];
 
 /** Added in this order, one at a time, until the deck has DECK_FLOOR screens. */
 export const RESERVE_ORDER: readonly SlideKey[] = ["day1", "rhythm", "solyear", "solmoments", "held", "fees", "busiest", "longhold"];
@@ -104,8 +106,8 @@ export interface DeckPlan {
 /** The deck for a wallet: shape list, absent slots dropped, reserve screens added up to the floor. A shorter deck is never padded. */
 export function planDeck(facts: DeckFacts): DeckPlan {
   const shape = pickShape(facts);
-  // No swaps (R3: a staker, dormant wallets): the opener, what we read, and the two screens that need no trade (what the
-  // wallet holds now, SOL's year) when their data exists, then the card's honest "no card this time".
+  // No swaps (R3: a staker, dormant wallets): the opener, what we read, and the screens that need no trade (what the
+  // wallet holds now, its NFTs, SOL's year) when their data exists, then the card's honest "no card this time".
   if (facts.tradeCount === 0) return { shape, keys: inMasterOrder(["intro", "totals", ...NO_SWAP_SCREENS.filter((k) => facts.available.has(k)), "card"]) };
   const keys: SlideKey[] = BASE[shape].filter((k) => isPresent(k, facts.available));
   for (const reserve of RESERVE_ORDER) {
@@ -157,6 +159,7 @@ export function availableFrom(extras: ReportExtras | undefined, input: Availabil
   if (extras.rhythm !== undefined && extras.rhythm.activeDays.length >= RHYTHM_MIN_ACTIVE_DAYS) out.add("rhythm");
   if (extras.topTokens !== undefined && extras.topTokens.length >= TOP5_MIN_TOKENS) out.add("top5");
   if (extras.holdings !== undefined && extras.holdings.top.length > 0) out.add("held");
+  if (extras.nfts !== undefined && extras.nfts.count >= NFTS_MIN_HELD) out.add("nfts");
   if (tickerFactCount(extras) >= TICKER_MIN_FACTS) out.add("ticker");
   if (extras.fees !== undefined) out.add("fees");
   if (extras.solYear !== undefined) {
