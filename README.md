@@ -19,9 +19,10 @@ Two more things to try after your own year:
 - **Head to head** (`/vs`): put two wallets side by side for eight rounds (trades, active days, volume, the year's
   result, against holding SOL, best trade, the graveyard, money left on the table). Each round hands out an award to
   the winner and, on most rounds, a roast to the other side ("Exit Liquidity", "Biggest Fumble"). The match has its
-  own share image with the score and the three lines worth passing around. Try mihao against HfzG:
-  `/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS`.
-  Every deck's last screen has a "Challenge a friend" link that fills in your wallet.
+  own share image with the score and the three lines worth passing around. Try mihao against FKey, the sample
+  match on `/vs`: `/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND`.
+  Every deck's last screen has a "Challenge a friend" link that fills in your wallet, and the landing has a
+  "Head to head" tile next to the example wallets.
 - **Keep it on-chain**: under the share card, a connected wallet can mint its card as a Metaplex Core asset on
   **devnet**. You sign; the app never holds a key. See "How Solana is used".
 
