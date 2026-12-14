@@ -62,9 +62,14 @@ describe("HeroNumber count", () => {
 });
 
 describe("early slides staging", () => {
-  it("stages the Totals receipt print: rows hidden until reveal, stepped 120 ms (direction section 8, screen 2)", () => {
+  // Motion pass: the receipt feeds in as one sheet, so its rows and total are readable from the first frame.
+  it("feeds the Totals receipt in as one sheet with every row readable at setup", () => {
     const { container } = render(<TotalsSlide view={view("totals")} />);
-    expect(container.querySelector(".totals-receipt")?.getAttribute("data-print")).toBe("wait");
+    const receipt = container.querySelector<HTMLElement>(".totals-receipt")!;
+    expect(receipt.getAttribute("data-print")).toBeNull();
+    expect(receipt.getAttribute("data-run")).toBe("true");
+    expect(receipt.getAttribute("data-settled")).toBe("false");
+    expect(receipt.querySelectorAll(".kit-receipt-rows li").length).toBeGreaterThan(0);
     expect(container.innerHTML).not.toContain("m-settle");
   });
   // Rewritten for wrapped-direction.md section 6 and 8 screen 3: the data-m staging by BEATS.trades is replaced by the
@@ -83,11 +88,13 @@ describe("early slides staging", () => {
   });
   // Rewritten for wrapped-direction.md section 6 and 8 screen 1: the data-m staging by BEATS.intro (rim title, rows, teaser)
   // is replaced by the beat clock; see intro-v3.test.tsx for the phase checks.
-  it("shows the Intro tag line and display word at setup, with the hook and the hero hidden or landing by phase", () => {
+  // Motion pass: the cover figure is readable on arrival and seats in place; only its wrapper carries the accent.
+  it("shows the Intro tag line, display word and hero figure at setup", () => {
     const { container } = render(<IntroSlide view={view("intro")} />);
     expect(container.querySelector(".type-display-word")?.textContent).toBe(view("intro").setup);
     expect(container.querySelector(".type-tag")?.textContent).toContain(view("intro").data?.shortAddress ?? "missing");
-    expect(container.querySelector<HTMLElement>(".type-hero")?.style.opacity).toBe("0");
+    expect(container.querySelector<HTMLElement>(".type-hero")?.style.opacity).toBe("1");
+    expect(container.querySelector("[data-slot='intro-hero']")?.getAttribute("data-run")).toBe("true");
   });
 });
 
