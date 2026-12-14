@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
-import { act, cleanup, render } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PHASE_START_MS } from "@/lib/motion/phases";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
 import { TotalsSlide } from "@/components/slides/TotalsSlide";
 import { SettleProvider } from "@/components/stage/SettleProvider";
@@ -35,11 +34,7 @@ function mount(view: Totals, settled = false) {
 function labels(c: HTMLElement): string[] {
   return Array.from(c.querySelectorAll(".kit-receipt-rows li")).map((li) => li.firstElementChild?.textContent ?? "");
 }
-function advance(ms: number): void {
-  act(() => {
-    vi.advanceTimersByTime(ms);
-  });
-}
+
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -94,24 +89,18 @@ describe("TotalsSlide v3 (direction section 8, screen 2)", () => {
     expect(container.querySelector(".kit-receipt-total")?.firstElementChild?.textContent).toBe("Trades");
   });
 
-  it("prints the rows stepped: hidden through setup and beat, running at reveal, shown when settled", () => {
-    const { container } = mount(baseView());
-    const print = (): string | null => container.querySelector(".totals-receipt")?.getAttribute("data-print") ?? null;
-    expect(print()).toBe("wait");
-    advance(PHASE_START_MS.beat + 50);
-    expect(print()).toBe("wait");
-    advance(PHASE_START_MS.reveal - PHASE_START_MS.beat);
-    expect(print()).toBe("run");
+  it("keeps the complete receipt and final hero readable from the first frame", () => {
+    const view = baseView();
+    const { container } = mount(view);
+    const paper = container.querySelector(".totals-receipt");
+    expect(paper?.getAttribute("data-run")).toBe("true");
+    const total = view.data?.topToken?.symbol ?? view.data?.tradeCount;
+    expect(paper?.querySelector(".kit-receipt-total")?.lastElementChild?.textContent).toBe(total);
+    expect(container.querySelector(".totals-hero .type-hero")?.textContent).toBe(view.hero?.text);
     cleanup();
-    const settled = mount(baseView(), true);
-    expect(settled.container.querySelector(".totals-receipt")?.getAttribute("data-print")).toBe("done");
-  });
-
-  it("steps the print 120 ms per row in the stylesheet", () => {
-    const css = readFileSync("components/slides/totals-receipt.css", "utf8");
-    expect(css).toMatch(/li:nth-child\(2\) \{ animation-delay: 120ms; \}/);
-    expect(css).toMatch(/li:nth-child\(3\) \{ animation-delay: 240ms; \}/);
-    expect(css).toMatch(/steps\(1, end\)/);
+    const settled = mount(view, true);
+    expect(settled.container.querySelector(".totals-receipt")?.getAttribute("data-settled")).toBe("true");
+    expect(settled.container.querySelector(".totals-receipt")?.textContent).toBe(paper?.textContent);
   });
 
   it("keeps a red ring stack decorative and bleeding off the right edge", () => {
@@ -147,8 +136,7 @@ describe("TotalsSlide v3 (direction section 8, screen 2)", () => {
     const cut = container.querySelector<HTMLElement>("[data-testid='totals-cut']");
     expect(cut?.textContent).toBe(line);
     expect(cut?.className).toContain("text-meta");
-    const setup = container.querySelector<HTMLElement>(".totals-setup");
-    expect(cut?.previousElementSibling).toBe(setup);
+    expect(cut?.previousElementSibling?.textContent).toBe(v.setup);
     const receipt = container.querySelector<HTMLElement>(".totals-receipt");
     expect(cut!.compareDocumentPosition(receipt!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(container.textContent?.split(line)).toHaveLength(2);

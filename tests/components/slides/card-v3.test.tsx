@@ -59,7 +59,7 @@ describe("screen 7 card art (Wave C, A1 manifest ids)", () => {
     expect(hero?.getAttribute("alt")).toBe("");
     expect(container.querySelector(".card-v4")?.contains(hero ?? null)).toBe(false);
     expect(container.querySelector('img[data-art="card.overlay-1"]')).toBeNull();
-    const still = container.querySelector('.turn-face [data-testid="card-persona-art"]');
+    const still = container.querySelector('[data-slot=card-arrival] [data-testid="card-persona-art"]');
     expect(still?.getAttribute("aria-hidden")).toBe("true");
     expect(still?.querySelector("img")?.getAttribute("src")).toBe(`/card-art/persona/${data.archetype.id}.webp`);
   });

@@ -12,34 +12,19 @@ import { Landing } from "@/components/landing/Landing";
 import { sampleLineFor } from "@/components/landing/sample-line";
 import fixture from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
-import { BEATS } from "@/lib/motion/beats";
 import { reportSchema } from "@/lib/report/types";
 import { EXAMPLE_WALLET_ADDRESS } from "@/lib/slides/demo";
 import { toSlideViewModel } from "@/lib/slides/view-model";
 
 afterEach(cleanup);
 
-function staged(container: HTMLElement, text: string): HTMLElement {
-  const el = Array.from(container.querySelectorAll<HTMLElement>("[data-m]")).find((e) => e.textContent?.trim() === text);
-  if (el === undefined) throw new Error(`no staged element with text ${text}`);
-  return el;
-}
-
-function delayOf(el: HTMLElement): string {
-  return el.style.getPropertyValue("--d");
-}
-
-describe("landing beats (motion.md section 6, Landing)", () => {
-  it("stages every element at its beats.ts time, and nothing else holds a number", () => {
+describe("landing first paint", () => {
+  it("renders the content and form without staging them behind the artwork", () => {
     const { container } = render(<Landing />);
-    const b = BEATS.landing;
-    const nav = container.querySelector<HTMLElement>("header[data-m]");
-    expect(nav?.getAttribute("data-m")).toBe("fade");
-    expect(delayOf(nav as HTMLElement)).toBe("0");
-    expect((nav as HTMLElement).style.getPropertyValue("--dur")).toBe(`${b.navFadeMs}ms`);
-    const sub = staged(container, "The sale you made too early, the tokens that died, and what it all came to.");
-    expect(delayOf(sub)).toBe(String(b.subStartMs));
-    expect(delayOf(container.querySelector<HTMLElement>("[data-slot=landing-form]") as HTMLElement)).toBe(String(b.formStartMs));
+    expect(container.querySelector("header[data-m]")).toBeNull();
+    expect(screen.getByLabelText(/^solana wallet$/i).closest("[data-m]")).toBeNull();
+    expect(screen.getByText(/the sale you made too early/i).closest("[data-m]")).toBeNull();
+    expect(container.querySelector("[data-slot=landing-underline]")).not.toBeNull();
   });
 
   it("keeps one h1 that still reads as the one sentence", () => {
@@ -87,12 +72,10 @@ describe("the sample line", () => {
     expect(line?.title).toMatch(/baked|saved/i);
   });
 
-  it("renders in the landing, fading in at sampleStartMs over sampleFadeMs", () => {
+  it("renders in the landing immediately", () => {
     const { container } = render(<Landing />);
     const el = container.querySelector<HTMLElement>("[data-slot=landing-sample]");
-    expect(el?.getAttribute("data-m")).toBe("fade");
-    expect(delayOf(el as HTMLElement)).toBe(String(BEATS.landing.sampleStartMs));
-    expect((el as HTMLElement).style.getPropertyValue("--dur")).toBe(`${BEATS.landing.sampleFadeMs}ms`);
+    expect(el?.closest("[data-m]")).toBeNull();
     expect(el?.getAttribute("title")).toBe(sampleLineFor(report)?.title);
     expect(el?.textContent).toContain(vm.shortAddress);
   });

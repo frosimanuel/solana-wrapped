@@ -36,10 +36,9 @@ describe("Landing on the night field (direction section 8, Landing)", () => {
     expect(h1?.querySelector("[data-slot=landing-marquee-text]")?.className).toContain("type-display-word");
   });
 
-  it("parks the marquee at rest: the keyframes only start off-screen, so reduced motion lands parked", () => {
+  it("limits the one-shot artwork accents to readers who allow motion", () => {
     const css = readFileSync("components/landing/landing.css", "utf8");
-    expect(css).toMatch(/@keyframes landing-marquee\s*{\s*from\s*{\s*transform: translateX\(110cqi\)/);
-    expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*landing-marquee-text[\s\S]*animation: none/);
+    expect(css).toMatch(/prefers-reduced-motion: no-preference[\s\S]*landing-poster-in[\s\S]*landing-underline-in/);
     expect(css).not.toMatch(/overshoot|bounce|blur\(/);
   });
 
@@ -86,9 +85,9 @@ describe("Landing on the night field (direction section 8, Landing)", () => {
     expect(container.querySelector("[data-slot=landing-comet]")?.className).not.toMatch(/-left-10/);
   });
 
-  it("starts the ring turn after the marquee has parked (120 ms start + 1100 ms), not at mount", () => {
-    const css = readFileSync("components/landing/landing.css", "utf8");
-    expect(css).toMatch(/\[data-slot="landing-rings"\] \.kit-ring-spin\s*{\s*animation-delay: 1220ms/);
+  it("keeps the background kit art still while the first-paint accent runs", () => {
+    const { container } = render(<Landing />);
+    expect(container.querySelector("[data-slot=landing-scroll] .kit-anim")).toBeNull();
   });
 
   it("re-points the old controls at the field's variables, with no literal colors", () => {
@@ -102,14 +101,14 @@ describe("Landing on the night field (direction section 8, Landing)", () => {
 });
 
 describe("Loading on the night field", () => {
-  it("shows nothing for 300 ms, on the night field", () => {
+  it("shows the loading line immediately on the night field", () => {
     const { container } = render(
       <StateScreen address="x">
         <LoadingState counts={{}} activeLine={0} />
       </StateScreen>,
     );
     expect(container.querySelector("[data-testid=stage-root]")?.getAttribute("data-field")).toBe("night");
-    expect((container.querySelector("[data-slot=state-content]") as HTMLElement).style.getPropertyValue("--d")).toBe("300");
+    expect(container.querySelector("[data-slot=loading-line]")?.closest("[data-m]")).toBeNull();
   });
 
   it("steps the ring stack with the real stage, and never runs a timer of its own", () => {

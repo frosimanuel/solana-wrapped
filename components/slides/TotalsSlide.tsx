@@ -53,16 +53,8 @@ const TOTALS_CLIP = clipFor("totals");
 export function TotalsSlide({ view, truncatedAt = null, truncatedLine = null }: TotalsSlideProps): React.JSX.Element {
   const fallbackCut = truncatedAt === null ? null : `Covers January 1 to ${truncatedAt} only.`;
   const cutLine = truncatedLine ?? fallbackCut;
-  const { phase, settled, active } = useBeat();
+  const { settled, active } = useBeat();
   const d = view.data;
-  const inBeat = settled || phase !== "setup";
-  const revealed = phase === "reveal" || phase === "settled";
-  let print: "wait" | "run" | "done" = "wait";
-  if (settled) {
-    print = "done";
-  } else if (revealed) {
-    print = "run";
-  }
   const receipt = d === null ? null : receiptOf(d, view.hero?.text ?? null);
   return (
     <div className="relative flex min-h-full flex-col gap-6 [@media(max-height:820px)]:gap-4">
@@ -73,7 +65,7 @@ export function TotalsSlide({ view, truncatedAt = null, truncatedLine = null }: 
       {/* R2-11: the cut's disclosure sits right under the setup line in small meta type, so it is on screen at every size
           (at the bottom it hid under the More fade at 375x667). */}
       <div className="relative flex flex-col gap-1">
-        <p className="type-sentence totals-setup kit-anim">{view.setup}</p>
+        <p className="type-sentence">{view.setup}</p>
         {cutLine === null ? null : (
           <p data-testid="totals-cut" className="text-meta text-text-2">
             {cutLine}
@@ -83,21 +75,21 @@ export function TotalsSlide({ view, truncatedAt = null, truncatedLine = null }: 
       {d === null || view.hero === null ? (
         <p className="type-sentence relative">{view.emptyText ?? ""}</p>
       ) : (
-        <WrappedHero hero={view.hero} className="totals-hero relative" />
+        <WrappedHero hero={view.hero} immediate className="totals-hero relative" />
       )}
       {/* The receipt slot's clip (motion-objects.md screen 3), only where the receipt leaves 64 px or more free. */}
       {receipt === null ? null : <ClipBand asset={TOTALS_CLIP} active={active} testId="totals-clip" className="min-h-0 -mt-6 [@media(max-height:820px)]:-mt-4" />}
       {receipt === null ? null : (
         <div className="relative">
           <div aria-hidden="true" className="totals-ring-layer">
-            <div className="totals-ring" data-in={inBeat ? "true" : "false"} data-instant={settled ? "true" : "false"}>
-              <RingStack count={4} size="100%" seed={RING_SEED} settled={settled || !(active && revealed)} />
+            <div className="totals-ring">
+              <RingStack count={4} size="100%" seed={RING_SEED} settled />
             </div>
           </div>
           <div aria-hidden="true" className="pointer-events-none absolute right-0 top-2 z-0 w-14 rotate-6">
             <ArtLayer id="totals.overlay-1" className="w-full" />
           </div>
-          <div className="totals-receipt relative" data-print={print} style={{ "--rows": receipt.rows.length } as React.CSSProperties}>
+          <div className="totals-receipt relative" data-run={active} data-settled={settled}>
             <ReceiptShell rows={receipt.rows} total={receipt.total} title={truncatedAt === null ? RECEIPT_TITLE : RECEIPT_TITLE_CUT} width="min(100%, 16.5rem)" style={RECEIPT_STYLE} />
           </div>
         </div>

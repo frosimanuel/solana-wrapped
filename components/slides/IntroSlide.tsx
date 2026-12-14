@@ -4,6 +4,7 @@ import { Comet } from "@/components/kit";
 import { EmptyState } from "@/components/slides/states";
 import { TapHint } from "@/components/slides/TapHint";
 import { WrappedHero } from "@/components/slides/WrappedHero";
+import "./intro-motion.css";
 import { useBeat } from "@/components/stage/use-beat";
 import { ArtLayer } from "@/components/art";
 import { ClipBand } from "@/components/motion/ClipBand";
@@ -28,28 +29,19 @@ function seedOf(text: string): number {
   return sum;
 }
 
-/** Fades and rises (opacity and transform only). `shown` flips once; `delayMs` staggers inside a phase. */
-function lands(shown: boolean, instant: boolean, delayMs = 0): React.CSSProperties {
-  return {
-    opacity: shown ? 1 : 0,
-    transform: shown ? "translateY(0)" : "translateY(12px)",
-    transition: instant ? "none" : `opacity 260ms ease-out ${delayMs}ms, transform 260ms ease-out ${delayMs}ms`,
-  };
-}
-
-function Hook({ data, shown, instant }: { readonly data: IntroData; readonly shown: boolean; readonly instant: boolean }): React.JSX.Element {
+function Hook({ data }: { readonly data: IntroData }): React.JSX.Element {
   const { token, hook } = data;
   // The hero already names the token, so the sentence under it does not (R3-05: it said the name three times).
   if (token !== null && hook !== null) {
     return (
-      <p className="type-sentence font-semibold" style={lands(shown, instant, 300)}>
+      <p className="type-sentence font-semibold">
         {hook.before}
         {hook.after}
       </p>
     );
   }
   return (
-    <p className="type-sentence font-semibold" style={lands(shown, instant, 300)}>
+    <p className="type-sentence font-semibold">
       {data.teaser}
     </p>
   );
@@ -68,9 +60,7 @@ export function introSetupText(setup: string, windowDays: number | null): string
 
 /**
  * Screen 1, "Your year", on the ultraviolet field (wrapped-direction.md section 8).
- * Setup: the tag line and the display word. Beat: the comet sweeps from lower left to top right, no data in it.
- * Reveal: the hero lands (WrappedHero), then the hook sentence with the token on an accent slab, then the call to action.
- * Everything is driven by the beat clock; the container stays transparent so the backdrop shows through.
+ * The year, wallet, and hook read on arrival. The hero settles into place at T0, while the clip or comet carries the beat.
  */
 export function IntroSlide({ view, windowDays = null }: { readonly view: View; readonly windowDays?: number | null }): React.JSX.Element {
   const { phase, settled, active } = useBeat();
@@ -84,9 +74,7 @@ export function IntroSlide({ view, windowDays = null }: { readonly view: View; r
     );
   }
   const cta = d.hook === null ? "" : d.hook.cta;
-  const setupShown = settled || active;
   const beatShown = settled || phase !== "setup";
-  const revealed = settled || phase === "reveal" || phase === "settled";
   const seed = seedOf(d.shortAddress);
   return (
     <div className={`relative flex min-h-full flex-1 flex-col ${cta === "" ? HINT_RESERVE_CLASS : ""}`}>
@@ -95,7 +83,7 @@ export function IntroSlide({ view, windowDays = null }: { readonly view: View; r
         <ArtLayer id="intro.hero" priority />
       </div>
       <h2 className="sr-only">{view.label}</h2>
-      <div className="relative z-10 flex flex-col gap-2" style={lands(setupShown, settled)}>
+      <div className="relative z-10 flex flex-col gap-2">
         <p className="type-tag">
           {/* The tag style uppercases; a base58 address is case-sensitive, so it keeps its own case. */}
           {d.period} · <span className="normal-case">{d.shortAddress}</span>
@@ -120,10 +108,14 @@ export function IntroSlide({ view, windowDays = null }: { readonly view: View; r
       </div>
       )}
       <div className="relative z-10 flex flex-col gap-6 [@media(max-height:699.98px)]:gap-3">
-        {view.hero === null ? null : <WrappedHero hero={view.hero} />}
-        <Hook data={d} shown={revealed} instant={settled} />
+        {view.hero === null ? null : (
+          <div data-slot="intro-hero" data-run={active} data-settled={settled}>
+            <WrappedHero hero={view.hero} immediate />
+          </div>
+        )}
+        <Hook data={d} />
         {cta === "" ? null : (
-          <p className="type-body font-extrabold" style={lands(revealed, settled, 600)}>
+          <p className="type-body font-extrabold">
             {cta}
           </p>
         )}
