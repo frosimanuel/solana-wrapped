@@ -1399,6 +1399,21 @@ never shown (the screen falls back to the plain count line), and slurs in a name
 path until cube runs the patch (WAITING-ON-CUBE › Data). `collection_metadata` and the `options` parameter name are
 from Helius docs, not a live probe.
 
+## D-087 · 2026-12-14 · The ledger and "your books": hybrid source, one flagged write, a screen not linked from the deck (ledger-v1 lead)
+**Decision.** A versioned ledger (`lib/ledger/*`, `schemaVersion: 1`) per wallet: per-token positions on moving-average
+cost basis, daily rows with the SOL-hold counterfactual, and the Report's `coverage` block verbatim. Two sources (cube,
+hybrid): live reports run with `LEDGER_V1=1` thread the in-memory pricing ledger out of the price stage (optional
+`ledgerSeed` on the price state) and get full positions; anything else, the four baked fixtures included, gets a
+Report-only ledger (`source: "report"`) where everything the Report does not carry is null, never zero. One write,
+`wallet:<address>:ledger` with a 90-day TTL, after assembly, behind `LEDGER_V1 === "1"`; a failed write is logged and never
+fails the report. `/w/<address>/books` and `/w/<address>/books/ledger.json` read the stored ledger, else build one on the fly
+from the finished report, and never write. `pnpm ledger:check` fails when a rendered number is not a tagged ledger field
+or the ledger/export lacks coverage.
+**Why.** The wrap is the door; the record is the utility. A Report-only ledger cannot carry per-token PnL (the Report keeps
+five headline tokens), and a re-bake would spend credits on the last day, so the fixtures show dashes and say why.
+**Rules out.** Using `win`/`loss` as token PnL (evidence sales, not totals); a daily portfolio value (no per-day balance
+series); a link from the deck (no deck changes in this lane); writing the ledger from the books page.
+
 ## Amendments
 - **D-006 (amended 2026-12-02).** The trade list is built from Helius parsed events (D-009) and the CoinGecko-only
   fallback is removed (D-019). The D-006 wording that reads as "CoinGecko wallet trades are the primary trade source" is

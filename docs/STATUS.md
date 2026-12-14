@@ -6,6 +6,13 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
+**Dec 14, the ledger and "your books" (D-087), local only until PR merge and deploy, branch `ledger/v1`.** `lib/ledger/*`
+(types, seed, build, store, books, load); one guarded write in `assemble.ts` behind `LEDGER_V1=1` (off in production);
+`/w/<address>/books` and `/w/<address>/books/ledger.json`; `pnpm ledger:check`. Baked fixtures render a Report-only ledger
+(swaps, dead tokens, dashes elsewhere). Gates (pwd ledger-v1, branch `ledger/v1`): typecheck 0; vitest 315 files, exit 0
+(5 skipped, `frames.test.ts` without ImageMagick); lint 0 errors; build 0; ledger:check PASS (4 fixtures + synthetic seed).
+Shots: `docs/media/ledger-v1/`. Report: `/home/dev/reports/ledger-v1.md`.
+
 **Dec 14, landing demo pool (D-085), local only, branch `landing/pool-2`.** The landing's examples are a code-owned pool
 (`lib/report/demo-pool.ts`, the four baked wallets with persona and a one-line label) behind a "Surprise me" button next
 to head to head; 5FZf and 28K7 keep chips. `DEMO_WALLETS` now only adds wallets, which fixes the production defect where
