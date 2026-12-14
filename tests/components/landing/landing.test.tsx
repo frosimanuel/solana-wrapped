@@ -42,11 +42,20 @@ describe("Landing", () => {
     expect(hrefs).toHaveLength(2);
   });
 
-  it("says what the year contains, in the review wording", () => {
-    render(<Landing />);
-    expect(
-      screen.getByText("The sale you made too early, the tokens that died, and what it all came to."),
-    ).toBeTruthy();
+  // W1.7: the whole sentence runs past two lines beside the poster at 375 px, so the subline keeps the lead and the rest
+  // opens the sample block under the form. Together they are the brief's exact sentence.
+  it("leads with the positioning line and keeps the rest of the sentence in the sample block", () => {
+    const { container } = render(<Landing />);
+    expect(container.querySelector("[data-slot=landing-subline]")?.textContent).toBe("Not another 2026 Wrapped.");
+    const receipts = container.querySelector("[data-slot=landing-receipts]");
+    expect(receipts?.textContent).toBe("Your year, with receipts — every number sourced, and yours to keep as a file.");
+    expect(`${container.querySelector("[data-slot=landing-subline]")?.textContent} ${receipts?.textContent}`).toBe(
+      "Not another 2026 Wrapped. Your year, with receipts — every number sourced, and yours to keep as a file.",
+    );
+    // The receipts line sits above the example wallet's line, inside the same block.
+    const block = container.querySelector("[data-slot=landing-sample-block]");
+    expect(block?.firstElementChild).toBe(receipts);
+    expect(block?.querySelector("[data-slot=landing-sample]")).not.toBeNull();
   });
 
   it("never says Spotify or first Wrapped", () => {

@@ -70,4 +70,15 @@ describe("share page on the lime field (B7, direction section 8)", () => {
     const { container } = render(await SharePage({ params: Promise.resolve({ shareId: "abc" }) }));
     expect(container.textContent).toContain("A year of one Solana wallet's trading");
   });
+
+  // W1.4: the receipt block is on the deck's card screen; the share page carries one line and a link to it.
+  it("points to the receipt with one line and a link to the card screen of the same wallet", async () => {
+    loadSharePayload.mockResolvedValue(PAYLOAD);
+    const { container } = render(await SharePage({ params: Promise.resolve({ shareId: "abc" }) }));
+    const line = container.querySelector("[data-slot=share-receipt]");
+    expect(line?.textContent).toContain("comes as a file");
+    const link = screen.getByRole("link", { name: "Get the receipt" });
+    expect(link.getAttribute("href")).toBe(`/w/${PAYLOAD.address}?at=card`);
+    expect(line?.contains(link)).toBe(true);
+  });
 });
