@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import nextConfig from "@/next.config";
 
 describe("next.config tracing (HIGH-1)", () => {
-  it.each(["/api/report/start", "/api/report/[id]", "/api/share"])("ships fixtures/report with %s", (route) => {
+  it.each(["/api/report/start", "/api/report/[id]", "/api/share", "/api/receipt/[address]", "/w/[address]/receipt"])("ships fixtures/report with %s", (route) => {
     expect(nextConfig.outputFileTracingIncludes?.[route]).toContain("./fixtures/report/**/*");
   });
 });
