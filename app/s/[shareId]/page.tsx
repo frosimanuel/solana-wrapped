@@ -5,7 +5,7 @@ import { Attribution } from "@/components/landing/Attribution";
 import { Button } from "@/components/ui/button";
 import { loadSharePayload } from "@/lib/card/load";
 import { buildCardModel, shareDescription, type CardModel } from "@/lib/card/model";
-import { shareOgImagePath, sharePosterPath } from "@/lib/card/paths";
+import { cardScreenPath, shareOgImagePath, sharePosterPath } from "@/lib/card/paths";
 import { retentionCopy } from "@/lib/card/retention";
 import { SharePoster } from "@/components/slides/SharePoster";
 import { fontVariables } from "@/lib/slides/fonts";
@@ -51,6 +51,11 @@ function explainerFor(isCut: boolean, period: string): string {
   return isCut ? `${period} ${EXPLAINER_TAIL}` : `A year ${EXPLAINER_TAIL}`;
 }
 const OWN_COPY = "Paste any Solana address to see your own. No wallet connection needed.";
+/**
+ * W1.4: the receipt block lives on the deck's card screen; this page only points there. The deck, not the file itself,
+ * because a share link lives 90 days and the cached report 7: the deck rebuilds an expired report, the file route cannot.
+ */
+const RECEIPT_LINE = "This year also comes as a file, every number with its source.";
 
 export default async function SharePage({ params }: PageProps): Promise<React.JSX.Element> {
   const { shareId } = await params;
@@ -93,6 +98,12 @@ export default async function SharePage({ params }: PageProps): Promise<React.JS
             <Button asChild variant="link" size="default" className="w-fit">
               <Link href={EXAMPLE_WALLET_HREF}>See a demo</Link>
             </Button>
+            <p data-slot="share-receipt" className="type-body max-w-[56ch]">
+              {RECEIPT_LINE}{" "}
+              <Link href={cardScreenPath(payload.address)} className="underline underline-offset-4">
+                Get the receipt
+              </Link>
+            </p>
             <p data-slot="share-privacy" className="type-footer max-w-[56ch] opacity-80">
               {retentionCopy()}
             </p>

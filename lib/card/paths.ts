@@ -14,3 +14,13 @@ export function shareOgImagePath(shareId: string): string {
 export function sharePosterPath(shareId: string): string {
   return `${sharePagePath(shareId)}/poster-image`;
 }
+
+/** W1.4: the receipt file of one wallet's report (`app/api/receipt/[address]/route.ts`, PR #7): markdown or JSON. */
+export function receiptPath(address: string, format: "md" | "json"): string {
+  return `/api/receipt/${encodeURIComponent(address)}?format=${format}`;
+}
+
+/** The deck's card screen for one wallet, where the receipt block lives (`at` is the deck's screen parameter). */
+export function cardScreenPath(address: string): string {
+  return `/w/${encodeURIComponent(address)}?at=card`;
+}
