@@ -45,3 +45,27 @@
     animation: none;
   }
 }
+
+/*
+ * Short viewports (a 1280x800 laptop, a 375x667 phone): UIUX-01. The column is pinned to the viewport height, so
+ * anything past it is cut with no scrollbar to hint at it: at 800 the fourth example chip and the sample line were
+ * clipped. These are spacing and one art size, no reflow of the hierarchy, and they only fire under 820px tall.
+ */
+@media (max-height: 820px) {
+  [data-slot="landing-main"] {
+    row-gap: 0.375rem;
+    padding-top: 0.5rem;
+  }
+
+  [data-slot="landing-poster"] {
+    width: 4rem;
+  }
+
+  [data-slot="demo-chips"] ul {
+    row-gap: 0.375rem;
+  }
+
+  [data-slot="landing-sample"] {
+    padding-top: 0.5rem;
+  }
+}

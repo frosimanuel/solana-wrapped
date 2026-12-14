@@ -54,8 +54,8 @@ export function Landing(): React.JSX.Element {
           </Nav>
         </header>
 
-        <main id="main" className="relative z-10 flex flex-1 flex-col gap-4 pt-6">
-          <h1 data-slot="landing-marquee" className="-mx-6 overflow-hidden px-6 pb-3">
+        <main id="main" data-slot="landing-main" className="relative z-10 flex flex-1 flex-col gap-3 pt-5">
+          <h1 data-slot="landing-marquee" className="-mx-6 overflow-hidden px-6 pb-2">
             <span
               data-slot="landing-marquee-text"
               style={{ fontSize: "clamp(40px, 14.6cqi, 62px)" }}

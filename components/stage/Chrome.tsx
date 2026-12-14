@@ -18,7 +18,7 @@ export interface SegmentBarProps {
   readonly onGo: (index: number) => void;
 }
 
-/** 3 px segments, ink at 25%, the fill in full ink. One per screen; each still navigates (D-042). */
+/** 3 px segments, ink at 40%, the fill in full ink. One per screen; each still navigates (D-042). */
 export function SegmentBar({ segments, index, reduced, onGo }: SegmentBarProps): React.JSX.Element {
   const progressStyle = { "--dur": `${SHARED.progressFillMs}ms` } as React.CSSProperties;
   return (
@@ -37,7 +37,7 @@ export function SegmentBar({ segments, index, reduced, onGo }: SegmentBarProps):
               <span
                 data-slot="segment"
                 className="relative block h-[3px] w-full overflow-hidden"
-                style={{ background: "color-mix(in srgb, var(--ink) 25%, transparent)" }}
+                style={{ background: "color-mix(in srgb, var(--ink) 40%, transparent)" }}
               >
                 {i < index ? <span className="absolute inset-0 bg-[color:var(--ink)]" /> : null}
                 {isCurrent ? (

@@ -46,7 +46,7 @@ export function buildSolYear(extras: ReportExtras | undefined): SolYearBeat | nu
   const year = extras.solYear;
   if (year !== undefined) {
     return {
-      setup: "Meanwhile, SOL.",
+      setup: "Meanwhile, SOL, Solana's own token.",
       hero: heroOf(year.first.usd, year.last.usd),
       sentence: `SOL went from ${formatMoney(year.first.usd)} on ${shortDay(year.first.date)} to ${formatMoney(year.last.usd)} on ${shortDay(year.last.date)}.`,
       extremesLine: `High: ${formatMoney(year.high.usd)} on ${shortDay(year.high.date)}. Low: ${formatMoney(year.low.usd)} on ${shortDay(year.low.date)}.`,
@@ -58,7 +58,7 @@ export function buildSolYear(extras: ReportExtras | undefined): SolYearBeat | nu
 
   if (story === undefined || !isWhole) return null;
   return {
-    setup: "Meanwhile, SOL.",
+    setup: "Meanwhile, SOL, Solana's own token.",
     hero: heroOf(story.solFromUsd, story.solToUsd),
     sentence: `SOL went from ${formatMoney(story.solFromUsd)} to ${formatMoney(story.solToUsd)} while you were trading.`,
     extremesLine: null,
