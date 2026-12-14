@@ -14,6 +14,14 @@ WAITING-ON-CUBE › Data). Gates (pwd landing-pool-2, branch `landing/pool-2`): 
 `frames.test.ts`, no ImageMagick); lint 0 errors; build 0. Fit at all six viewports unchanged from prod (605/750/782/606/692/720);
 local honesty 17 PASS / 0 failed. Shots: `docs/media/landing-pool/`.
 
+**Dec 14, nft-slide lead (branch `deck/nft-slide`): one NFT screen (D-086), local only until its PR merges and deploys.**
+Key `nfts`: NFTs the wallet holds now and its top verified collection, from one Helius DAS `getAssetsByOwner` call in the
+render stage (counted against the existing 2,000/day Helius breaker, not raised). Skipped when the call fails, the page is
+full, an item is malformed or fewer than 3 NFTs are held. Collection names that look like links are never shown. The four
+demo fixtures are not patched (no key on the VPS), so the demo path is unchanged until cube runs
+`demo:bake --nfts-only` (WAITING-ON-CUBE › Data; one 3-call Helius budget per wallet, and a failed call is reported
+FAILED with nothing written or promoted). Renumbered from D-085 (PR #3 owns D-085).
+
 **Dec 10, ninth lead (VPS): critic round 5 and wave 6 live at c398554 (D-084). Vercel success, `smoke:prod` 10/10, honesty 0 failed; checked on prod (poster, G5L1 What-if, 44S7 graveyard). Handoff: `.claude/handoffs/2026-12-10-ninth-lead-handoff.md`.**
 Critic (fresh agent; new wallets 44S7K1pt…, G5L1CEjT…; 375x667 and 1280x800): 0 blockers, 3 majors, all fixed: R5-01
 poster glow ended on hard edges (alpha now feathered), R5-02 What-if read as a second multiple for the best trade ("kept

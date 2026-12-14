@@ -225,6 +225,7 @@ export function beatsFor(slideId: string): (typeof BEATS)[keyof typeof BEATS] | 
     case "rhythm":
     case "top5":
     case "held":
+    case "nfts":
     case "ticker":
     case "fees":
     case "solyear":

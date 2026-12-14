@@ -17,6 +17,7 @@ export const PREFERRED_DECK_FIELD: Readonly<Record<SlideKey, DeckField>> = {
   rhythm: "pink",
   top5: "coral",
   held: "coral",
+  nfts: "night",
   ticker: "ultraviolet",
   fees: "ultraviolet",
   narr: "pink",

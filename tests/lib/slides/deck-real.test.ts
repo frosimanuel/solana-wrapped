@@ -57,6 +57,11 @@ describe("the real deck, from the baked reports", () => {
     for (let i = 1; i < model.fields.length; i += 1) expect(model.fields[i], `${keys[i - 1]} to ${keys[i]}`).not.toBe(model.fields[i - 1]);
   });
 
+  // The baked fixtures carry no extras.nfts (the field is newer than the bakes), so the NFT screen never joins their decks.
+  it.each([HEAVY, FKEY, DEGEN, THIN])("%s: no NFT screen in a baked deck", (address) => {
+    expect(bakedModel(address).slides.map((s) => s.key)).not.toContain("nfts");
+  });
+
   it("narr and when stay out until Phase 5", () => {
     for (const address of BAKED_DEMO_WALLETS) {
       const keys: string[] = bakedModel(address).slides.map((s) => s.key);

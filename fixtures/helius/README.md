@@ -29,3 +29,13 @@ Transactions per file are at most 20 (largest file: 8). Wallets are shortened as
 the Parsed Events files, and asserts hand-derived amounts (for example the `4zq78ukh` buy: SOL balance delta plus the
 15,000-lamport fee added back gives 80.7045069 SOL in for 32,216,508.929771 tokens out). The Parsed Events summaries are
 used for labels (protocol, hops, actor) only; amounts always come from the wallet's own balance deltas.
+
+## Synthetic file (not a probe capture)
+
+`das-assets-by-owner-synthetic.json` is **hand-written, not a live response**: there was no live probe and no Helius key on the VPS
+when it was made. It follows the documented envelope and the asset keys the 2026-12-01 probe saw on `getAsset`
+(`interface, id, compression, grouping, burnt`); `grouping[].collection_metadata.name` and the `options` request params were not
+probed live. Nine items: 3 in one verified named collection (a fourth, burnt, is excluded), 2 in another, a compressed NFT with no
+collection, a `FungibleToken` (excluded), an `MplCoreAsset`, and an item whose collection grouping is `verified: false`.
+Expected summary: count 7, compressed 1, collections 2, largestCollection 3, topCollection "Synthetic Apes" (3). Replace it with
+a real capture once a key is available. Used by `tests/lib/clients/helius-assets-by-owner.test.ts` and `tests/lib/report/nfts.test.ts`.
