@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { num } from "@/lib/receipt/markdown";
 import type { Receipt } from "@/lib/receipt/types";
 import { dayInWords } from "./receipt-format";
@@ -26,10 +27,10 @@ export function CoverageBlock({ receipt }: { readonly receipt: Receipt }): React
   return (
     <p data-slot="receipt-coverage" className="receipt-coverage">
       {facts.map((fact, i) => (
-        <span key={fact} className="receipt-coverage-fact">
+        <Fragment key={fact}>
           {i === 0 ? null : <span className="receipt-dot">{" · "}</span>}
-          {fact}
-        </span>
+          <span className="receipt-coverage-fact">{fact}</span>
+        </Fragment>
       ))}
     </p>
   );

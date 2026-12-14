@@ -12,7 +12,11 @@
   min-height: 100dvh;
 }
 
+/* `width: 100%` matters: the doc is a flex item with auto inline margins, which would otherwise size it to its content
+   (40rem) and push a 375px phone into zooming out. */
 .receipt-doc {
+  width: 100%;
+  min-width: 0;
   max-width: 40rem;
   margin-inline: auto;
   padding: 40px 16px 56px;
@@ -81,8 +85,11 @@
   line-height: 1.6;
 }
 
+/* Each fact moves to the next line whole when it fits there, and wraps inside itself only when it is wider than the
+   column (the cap fact is ~370px of mono at 375). The dots between facts are the break points. */
 .receipt-coverage-fact {
-  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
 }
 
 .receipt-dot {
