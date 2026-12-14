@@ -1,26 +1,14 @@
 import Image from "next/image";
-import { asStyle } from "@/components/landing/beat-style";
 import { servedDemoPool } from "@/components/landing/demo-wallets";
 import { SampleLine } from "@/components/landing/SampleLine";
 import { LandingForm } from "@/components/slides/LandingForm";
 import { Comet, RingStack, Scribble } from "@/components/kit";
 import { Stage } from "@/components/stage/Stage";
 import { Nav, NavItem, NavLink, NavList } from "@/components/ui/nav";
-import { BEATS } from "@/lib/motion/beats";
-import { atStyle } from "@/lib/motion/delays";
 import { Attribution } from "./Attribution";
 import "./landing.css";
 import "./night-controls.css";
 
-const B = BEATS.landing;
-
-/**
- * The landing screen on the night field (wrapped-direction.md section 8). Setup: "Your Solana year" as an Anton strip
- * that crosses once and parks cropped, with the comet drawing on behind it. Reveal: the paste field, connect, the demo
- * chips and the sample line. Loop: the ring stack turns slowly (lilac) and the scribble boils under "year". The
- * shapes sit behind the text at reduced opacity so ink on them keeps its contrast. The attribution is there from the
- * first frame and is never staged.
- */
 export function Landing(): React.JSX.Element {
   const demoPool = servedDemoPool();
   return (
@@ -31,13 +19,13 @@ export function Landing(): React.JSX.Element {
         className="relative flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-6 pt-4 [container-type:inline-size]"
       >
         <span data-slot="landing-comet" aria-hidden="true" className="absolute top-16 -left-4 z-0">
-          <Comet width={460} seed={4} angle={-14} color="var(--accent)" />
+          <Comet settled width={460} seed={4} angle={-14} color="var(--accent)" />
         </span>
         <span data-slot="landing-rings" aria-hidden="true" className="absolute top-72 right-0 z-0">
-          <RingStack size={340} seed={7} color="var(--accent)" highlightColor="var(--accent-2)" />
+          <RingStack settled size={340} seed={7} color="var(--accent)" highlightColor="var(--accent-2)" />
         </span>
 
-        <header data-m="fade" style={asStyle(atStyle(0, B.navFadeMs))} className="relative z-10">
+        <header className="relative z-10">
           <Nav aria-label="Solana Wrapped">
             <NavList>
               <NavItem>
@@ -62,13 +50,13 @@ export function Landing(): React.JSX.Element {
               Your Solana{" "}
               <span className="relative inline-block">
                 year
-                <span aria-hidden="true" className="absolute inset-x-0 -bottom-2 block h-4 text-[color:var(--accent-2)]">
-                  <Scribble width="100%" height="100%" seed={3} color="currentColor" strokeWidth={5} />
+                <span aria-hidden="true" data-slot="landing-underline" className="absolute inset-x-0 -bottom-2 block h-4 text-[color:var(--accent-2)]">
+                  <Scribble settled width="100%" height="100%" seed={3} color="currentColor" strokeWidth={5} />
                 </span>
               </span>
             </span>
           </h1>
-          <div data-m="rise" style={asStyle(atStyle(B.subStartMs))} className="flex items-start justify-between gap-4">
+          <div className="flex items-start justify-between gap-4">
             <p className="type-sentence max-w-[28ch] text-balance">
               The sale you made too early, the tokens that died, and what it all came to.
             </p>
@@ -80,12 +68,11 @@ export function Landing(): React.JSX.Element {
               width={240}
               height={360}
               sizes="80px"
-              priority
               data-slot="landing-poster"
               className="relative z-10 -mt-1 h-auto w-20 shrink-0"
             />
           </div>
-          <div data-slot="landing-form" data-m="rise" style={asStyle(atStyle(B.formStartMs))} className="w-full max-w-[480px]">
+          <div data-slot="landing-form" className="w-full max-w-[480px]">
             <LandingForm demoPool={demoPool} />
           </div>
           <SampleLine />

@@ -67,6 +67,19 @@ describe("SurpriseMe", () => {
     expect(window.sessionStorage.getItem(SURPRISE_STORAGE_KEY)).toBe("AddrTwo");
   });
 
+  it("reserves the pick content before clicking and announces only the displayed choice", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.4);
+    render(<SurpriseMe pool={POOL} />);
+    const size = Array.from(link().querySelectorAll(".surprise-size"));
+    expect(size).toHaveLength(POOL.length);
+    expect(size.every((item) => item.getAttribute("aria-hidden") === "true")).toBe(true);
+    fireEvent.click(link());
+    expect(Array.from(link().querySelectorAll(".surprise-size"))).toEqual(size);
+    const live = link().querySelector("[aria-live=polite]");
+    expect(live?.getAttribute("aria-atomic")).toBe("true");
+    expect(live?.textContent).toBe("The TwoLine two.");
+  });
+
   it("falls back to the short address when the pick has no line", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.99);
     render(<SurpriseMe pool={POOL} />);
@@ -113,7 +126,7 @@ describe("SurpriseMe", () => {
     expect(push).toHaveBeenCalledTimes(1);
   });
 
-  it("a second click during the reveal is prevented and still opens the revealed pick, not the first wallet", () => {
+  it("a second click during the reveal opens the revealed pick immediately", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.4); // 3 choices, index 1: not the first wallet
     render(<SurpriseMe pool={POOL} />);
     expect(fireEvent.click(link())).toBe(false);
@@ -124,6 +137,7 @@ describe("SurpriseMe", () => {
     });
     const secondNotPrevented = fireEvent.click(link());
     expect(secondNotPrevented).toBe(false);
+    expect(push).toHaveBeenCalledExactlyOnceWith("/w/AddrTwo");
     act(() => {
       vi.advanceTimersByTime(SURPRISE_REVEAL_MS);
     });

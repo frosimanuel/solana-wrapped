@@ -6,7 +6,6 @@ import { CardSlide } from "@/components/slides/CardSlide";
 import { ShareProvider } from "@/components/slides/share-context";
 import { buildSharePayload } from "@/lib/api/share-card";
 import { buildCardModel } from "@/lib/card/model";
-import { BEATS } from "@/lib/motion/beats";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type CardSlide as CardView } from "@/lib/slides/view-model";
 
@@ -28,16 +27,17 @@ describe("CardSlide on the lime field", () => {
     expect(screen.getByLabelText("Your card").textContent).toContain(data.archetype.title);
   });
 
-  it("turns the card, then stages Share at 1,800 ms", () => {
-    render(
+  it("lands the face with Share immediately available outside the animated box", () => {
+    const { container } = render(
       <ShareProvider value={async () => "job"}>
         <CardSlide view={view} model={model} />
       </ShareProvider>,
     );
-    expect(screen.getByTestId("turn-reveal")).toBeTruthy();
-    const share = screen.getByTestId("share-reveal");
-    expect(share.style.getPropertyValue("--d")).toBe(String(BEATS.card.shareStartMs));
-    expect(share.querySelector("button")?.textContent).toBe("Share");
+    const card = container.querySelector("[data-slot=card-arrival]");
+    expect(card?.contains(screen.getByLabelText("Your card"))).toBe(true);
+    const share = screen.getByRole("button", { name: "Share" });
+    expect(card?.contains(share)).toBe(false);
+    expect(share.closest(".card-stage")).toBeNull();
   });
 
   it("keeps the privacy disclosure in the drawer notes, not on the face", () => {
@@ -47,8 +47,8 @@ describe("CardSlide on the lime field", () => {
   });
 
   it("with no data shows the empty sentence, with no card", () => {
-    render(<CardSlide view={{ ...view, data: null, emptyText: "Nothing to wrap yet." }} />);
-    expect(screen.queryByTestId("turn-reveal")).toBeNull();
+    const { container } = render(<CardSlide view={{ ...view, data: null, emptyText: "Nothing to wrap yet." }} />);
+    expect(container.querySelector("[data-slot=card-arrival]")).toBeNull();
     expect(screen.getByText("Nothing to wrap yet.")).toBeTruthy();
   });
 });

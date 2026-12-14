@@ -7,6 +7,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import type { Report } from "@/lib/report/types";
+import { reconcileReport } from "@/lib/report/consistency";
 import { toSlideViewModel, type SlideViewModel } from "@/lib/slides/view-model";
 import { ReceiptSchema, type Receipt } from "./types";
 
@@ -101,7 +102,7 @@ function allowedFor(report: Report, model: SlideViewModel): Allowed {
 
 /** (a) Every number, date and id printed in the markdown exists in the view model or the Report. */
 export function checkMarkdownNumbers(markdown: string, report: Report): string[] {
-  const allowed = allowedFor(report, toSlideViewModel(report));
+  const allowed = allowedFor(reconcileReport(report), toSlideViewModel(report));
   const found = tokensOf(markdown);
   const problems: string[] = [];
   for (const n of new Set(found.numbers)) if (!allowed.numbers.has(n)) problems.push(`number "${n}" in receipt.md is not a view-model or Report value`);
@@ -253,9 +254,14 @@ function stringsOf(value: unknown, out = new Set<string>()): Set<string> {
   return out;
 }
 
-/** (d) No field in the receipt that is absent from the Report (or, for the deck's prose, from its view model). */
-export function checkTraceability(receipt: Receipt, report: Report): string[] {
-  const model = toSlideViewModel(report);
+/**
+ * (d) No field in the receipt that is absent from the Report (or, for the deck's prose, from its view model). Paths resolve
+ * against the reconciled Report (lib/report/consistency.ts), the corrected one the deck reads; a stored report's legacy
+ * values are not a source.
+ */
+export function checkTraceability(receipt: Receipt, storedReport: Report): string[] {
+  const report = reconcileReport(storedReport);
+  const model = toSlideViewModel(storedReport);
   const problems: string[] = [];
   const parsed = ReceiptSchema.safeParse(receipt);
   if (!parsed.success) problems.push(`receipt does not parse as v1: ${parsed.error.message}`);
@@ -278,6 +284,7 @@ export function checkTraceability(receipt: Receipt, report: Report): string[] {
     if (resolvePath(report, a.path) !== a.value) problems.push(`amount ${a.path} = ${a.value} is not the Report's value`);
     if (a.token !== undefined && !reportStrings.has(a.token)) problems.push(`amount ${a.path} names token "${a.token}", absent from the Report`);
     if (a.date !== undefined && !reportStrings.has(a.date)) problems.push(`amount ${a.path} names date "${a.date}", absent from the Report`);
+    problems.push(...traceMeasured(a, report));
   }
 
   for (const l of receipt.limits) problems.push(...traceLimit(l.code, report));
@@ -327,8 +334,26 @@ function traceSections(receipt: Receipt, model: SlideViewModel): string[] {
   return problems;
 }
 
+/**
+ * An amount must be a measurement we made, inside the window: no SOL comparison on a cut report (valued after the window
+ * ends), no $0 for tips we never collect, no zero-day lifespan for a dead token.
+ */
+function traceMeasured(a: Receipt["amounts"][number], report: Report): string[] {
+  const isCut = report.extras?.coverage.truncatedAt !== undefined;
+  if (isCut && a.path.startsWith("extras.solStory.")) return [`amount ${a.path} compares with SOL valued past the cut window`];
+  if (a.path === "extras.fees.tipsUsd" && a.value === 0) return ["amount extras.fees.tipsUsd states $0 for tips that were not measured"];
+  const isLifespan = /^extras\.graveyardDetails\[\d+\]\.livedDays$/.test(a.path);
+  if (isLifespan && Math.round(a.value) === 0) return [`amount ${a.path} prints a zero-day lifespan`];
+  return [];
+}
+
 function traceLimit(code: string, report: Report): string[] {
   if (code === "coverageMissing") return report.coverage === undefined ? [] : ["limit coverageMissing on a report that has coverage"];
+  if (code === "extras.solStory") {
+    const isDropped = report.extras?.solStory !== undefined && report.extras.coverage.truncatedAt !== undefined;
+    return isDropped ? [] : ["limit extras.solStory without a SOL comparison on a cut report"];
+  }
+  if (code === "extras.fees.tipsUsd") return report.extras?.fees?.tipsUsd === 0 ? [] : ["limit extras.fees.tipsUsd on a report with measured tips"];
   if (code.startsWith("extras.")) return resolvePath(report, code) === true ? [] : [`limit ${code} is not set in the Report`];
   const value = report.coverage === undefined ? undefined : (report.coverage as Record<string, unknown>)[code];
   const isSet = value === true || (typeof value === "number" && value > 0);

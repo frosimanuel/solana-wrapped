@@ -1,8 +1,10 @@
 // buildReceipt: the Report as one plain, checkable file (receipt v1, lib/receipt/types.ts). Pure: no I/O, no clock. Prose and
 // provenance come from the deck's own view model, numbers and dated series from the Report itself, each named by its path.
 import type { SlideKey } from "@/lib/content/types";
+import { reconcileReport } from "@/lib/report/consistency";
 import type { Report, ReportCoverage } from "@/lib/report/types";
 import { noBasisNoteFor, toSlideViewModel, type SlideView, type SlideViewModel } from "@/lib/slides/view-model";
+import { hasSolStakes } from "@/lib/slides/beats/shared";
 import { perpsLine } from "@/lib/slides/copy";
 import { RECEIPT_VERSION, type Receipt, type ReceiptAmount, type ReceiptLimit, type ReceiptSection, type ReceiptSeries, type ReceiptUnit } from "./types";
 
@@ -10,22 +12,39 @@ const ISO_DAY_LENGTH = 10;
 
 /**
  * Builds the receipt. `generatedAt` is an argument, not the clock, so one report always gives the same bytes: callers pass
- * `report.generatedAt`.
+ * `report.generatedAt`. Numbers, series and paths read the reconciled Report (`reconcileReport`, lib/report/consistency.ts),
+ * the same corrected Report the deck reads: a stored report's legacy death dates and pre-January SOL points never come back.
  */
 export function buildReceipt(report: Report, generatedAt: string): Receipt {
   const model = toSlideViewModel(report);
+  const source = reconcileReport(report);
   const deckKeys = new Set<SlideKey>(model.slides.map((s) => s.key));
   return {
     receipt: RECEIPT_VERSION,
-    address: report.address,
+    address: source.address,
     generatedAt,
-    window: windowOf(report, model),
-    coverage: report.coverage ?? null,
+    window: windowOf(source, model),
+    coverage: source.coverage ?? null,
     sections: model.slides.map(sectionOf),
-    series: seriesOf(report, deckKeys),
-    amounts: amountsOf(report, deckKeys),
-    limits: limitsOf(report, model),
+    series: seriesOf(source, deckKeys),
+    amounts: amountsOf(source, deckKeys),
+    limits: limitsOf(source, model),
   };
+}
+
+/**
+ * The deck's own gate (comparableSolStory in lib/slides/view-model.ts): no SOL comparison on a cut report, where the unseen
+ * sales leave lots "still held" and both sides are valued at bake time, after the window ends; none when both sides are $0.
+ */
+function isSolComparable(report: Report): boolean {
+  const story = report.extras?.solStory;
+  if (story === undefined || report.extras?.coverage.truncatedAt !== undefined) return false;
+  return hasSolStakes(story);
+}
+
+/** Jito tips are not collected yet: the pipeline writes `tipsUsd: 0` (assemble.ts), so a zero is "not measured", not $0. */
+function isTipsMeasured(report: Report): boolean {
+  return (report.extras?.fees?.tipsUsd ?? 0) > 0;
 }
 
 function sectionOf(slide: SlideView): ReceiptSection {
@@ -168,7 +187,7 @@ function amountsOf(report: Report, deckKeys: ReadonlySet<SlideKey>): ReceiptAmou
     a.add({ path: "extras.sellStats.savedTotalUsd", label: "Total saved by selling before a fall", unit: "usd", value: x.sellStats.savedTotalUsd, section: "what-if" });
   }
 
-  if (x.solStory !== undefined) {
+  if (x.solStory !== undefined && isSolComparable(report)) {
     a.add({ path: "extras.solStory.yourResultUsd", label: "Your result over the window", unit: "usd", value: x.solStory.yourResultUsd, section: "what-if" });
     a.add({ path: "extras.solStory.holdSolResultUsd", label: "Result if you had held SOL instead", unit: "usd", value: x.solStory.holdSolResultUsd, section: "what-if" });
     a.add({ path: "extras.solStory.solFromUsd", label: "SOL price at the start", unit: "usd", value: x.solStory.solFromUsd, section: "solyear" });
@@ -189,7 +208,7 @@ function amountsOf(report: Report, deckKeys: ReadonlySet<SlideKey>): ReceiptAmou
     a.add({ path: "extras.fees.usd", label: "Network fees in dollars", unit: "usd", value: x.fees.usd, section: "fees" });
     a.add({ path: "extras.fees.sol", label: "Network fees in SOL", unit: "sol", value: x.fees.sol, section: "fees" });
     a.add({ path: "extras.fees.failedCount", label: "Failed transactions", unit: "count", value: x.fees.failedCount, section: "fees" });
-    a.add({ path: "extras.fees.tipsUsd", label: "Priority tips in dollars", unit: "usd", value: x.fees.tipsUsd, section: "fees" });
+    if (isTipsMeasured(report)) a.add({ path: "extras.fees.tipsUsd", label: "Jito tips in dollars", unit: "usd", value: x.fees.tipsUsd, section: "fees" });
   }
   if (x.holdings !== undefined) {
     a.add({ path: "extras.holdings.totalValueUsd", label: "Value held now", unit: "usd", value: x.holdings.totalValueUsd, section: "held" });
@@ -216,14 +235,18 @@ function addSectionAmounts(report: Report, a: Amounts): void {
   });
 }
 
-/** One row per dead token: days it lived, dated with its death day. Symbol and death date come from the graveyard section. */
+/**
+ * One row per dead token: days it lived, dated with its death day. Symbol and death date come from the reconciled graveyard
+ * section. A token that died the day you first traded it gets no row: zero days is the deck's "quiet from the day you first
+ * traded it", not a lifespan.
+ */
 function addGraveyardAmounts(report: Report, a: Amounts): void {
   const graveyard = report.sections.find((s) => s.kind === "graveyard");
   const deaths = new Map<string, { symbol: string; deathDate: string }>();
   if (graveyard?.kind === "graveyard") for (const t of graveyard.tokens) deaths.set(t.mint, t);
   (report.extras?.graveyardDetails ?? []).forEach((g, i) => {
     const death = deaths.get(g.mint);
-    if (death === undefined) return;
+    if (death === undefined || Math.round(g.livedDays) === 0) return;
     a.add({ path: `extras.graveyardDetails[${i}].livedDays`, label: "Stopped trading: days it lived after your first trade", unit: "days", value: g.livedDays, token: death.symbol, date: death.deathDate, section: "graveyard" });
   });
 }
@@ -253,6 +276,14 @@ function limitsOf(report: Report, model: SlideViewModel): ReceiptLimit[] {
   if (c.droppedDust > 0) push("droppedDust", `${n(c.droppedDust)} tiny unsolicited token ${plural(c.droppedDust, "transfer was", "transfers were")} skipped as spam.`);
   if (c.droppedUntouched > 0) push("droppedUntouched", `${n(c.droppedUntouched)} ${plural(c.droppedUntouched, "transaction", "transactions")} listed this address without moving its balances, so ${plural(c.droppedUntouched, "it is", "they are")} not counted.`);
   if (report.extras?.holdings?.truncated === true) out.push({ code: "extras.holdings.truncated", text: "The balance list we can read was cut, so what you hold now shows the top tokens we could see." });
+  const truncatedAt = report.extras?.coverage.truncatedAt;
+  if (report.extras?.solStory !== undefined && truncatedAt !== undefined) {
+    const valuedOn = report.generatedAt.slice(0, ISO_DAY_LENGTH);
+    out.push({ code: "extras.solStory", text: `The comparison with simply holding SOL is left out. Your trades stop on ${truncatedAt}, but both sides of that comparison are valued on ${valuedOn}, outside this window.` });
+  }
+  if (report.extras?.fees !== undefined && !isTipsMeasured(report)) {
+    out.push({ code: "extras.fees.tipsUsd", text: "Tips paid to Jito validators were not measured, so this receipt has no figure for them. Network and priority fees are counted." });
+  }
   return out;
 }
 

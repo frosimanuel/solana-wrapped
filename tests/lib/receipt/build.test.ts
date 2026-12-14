@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildReceipt } from "@/lib/receipt/build";
+import { reconcileReport } from "@/lib/report/consistency";
 import { ReceiptSchema } from "@/lib/receipt/types";
 import { toSlideViewModel } from "@/lib/slides/view-model";
 import { loadReport, MIHAO, WALLETS } from "./fixtures";
@@ -63,7 +64,10 @@ describe("buildReceipt", () => {
     expect(byPath.get("extras.win.profitUsd")?.section).toBe("trades");
     expect(byPath.get("extras.totals.volumeUsd")?.value).toBe(report.extras?.totals.volumeUsd);
     expect(receipt.series.map((s) => s.id)).toEqual(["activeDays", "solWeekly"]);
-    expect(receipt.series[1]?.points).toEqual(report.extras?.solYear?.points);
+    // The SOL series is the deck's: reconciled to start on January 1, never on the lookback's late-December closes.
+    const solPoints = receipt.series[1]?.points ?? [];
+    expect(solPoints).toEqual(reconcileReport(report).extras?.solYear?.points);
+    expect(solPoints[0]?.[0]).toBe("2026-01-07");
   });
 
   it("an absent value is dropped, never filled in", () => {

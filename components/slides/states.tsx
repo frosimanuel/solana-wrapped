@@ -8,8 +8,8 @@ import { AttributionLink } from "@/components/slides/AttributionLink";
 import { Stage } from "@/components/stage/Stage";
 import { Button } from "@/components/ui/button";
 import { formatCount } from "@/lib/content/format";
-import { BEATS, SHARED } from "@/lib/motion/beats";
-import { atStyle, durStyle, listStyle, mergeStyles } from "@/lib/motion/delays";
+import { SHARED } from "@/lib/motion/beats";
+import { listStyle } from "@/lib/motion/delays";
 import { MIN_SAMPLE_SIZE } from "@/lib/report/percentile/constants";
 import type { ProgressCounts } from "@/lib/report/types";
 import {
@@ -109,24 +109,10 @@ export function LoadingState({ counts, activeLine, slow = false, sampleWallets }
   const position = positionOf(lines, activeLine);
   const line = lines[position];
   const lineText = line === undefined ? "" : fillLine(line.text, line.count);
-  const lineKey = line?.source ?? 0;
-  // The first line is staged at the no-flash time; every later one swaps in at once.
-  const [firstKey] = useState(lineKey);
-  const lineDelay = lineKey === firstKey ? BEATS.loading.noFlashMs : 0;
   const hasProgress = activeLine !== undefined;
   const step = hasProgress && lines.length > 0 ? (position + 1) / lines.length : 0;
-  const barStyle = {
-    ...asStyle(mergeStyles(durStyle(BEATS.loading.barStepMs), { "--bar-ms": `${BEATS.loading.barStepMs}ms` })),
-    transform: `scaleX(${step})`,
-  };
-  // One notch per real job stage: the whole ring stack turns by 360 / stage count. Nothing here runs on a timer.
-  const notches = Math.max(lines.length, 1);
-  const turn = hasProgress ? (position * 360) / notches : 0;
-  const ringsStyle = asStyle(mergeStyles(durStyle(BEATS.loading.barStepMs), { "--bar-ms": `${BEATS.loading.barStepMs}ms` }));
-  const ringsTurn: React.CSSProperties = { ...ringsStyle, transform: `rotate(${turn}deg)` };
-  const lineStyle = asStyle(
-    mergeStyles(atStyle(lineDelay), { "--swap-ms": `${BEATS.loading.lineSwapMs}ms`, "--swap-px": `${BEATS.loading.lineSwapPx}px` }),
-  );
+  // Each real job stage gets one notch.
+  const turn = hasProgress ? (position * 360) / Math.max(lines.length, 1) : 0;
   return (
     <div role="status" aria-live="polite" className="flex flex-col gap-6">
       <div className="relative flex flex-col items-center gap-6 py-4">
@@ -134,16 +120,14 @@ export function LoadingState({ counts, activeLine, slow = false, sampleWallets }
           aria-hidden="true"
           data-slot="loading-rings"
           data-notch={position}
-          style={ringsTurn}
+          style={{ transform: `rotate(${turn}deg)` }}
           className="block"
         >
           <RingStack size={200} seed={5} settled color="var(--accent)" highlightColor="var(--accent-2)" />
         </span>
         <p
-          key={lineKey}
           data-slot="loading-line"
           aria-current="step"
-          style={lineStyle}
           className="type-sentence relative min-h-[2lh] text-center font-semibold"
         >
           {lineText}
@@ -154,10 +138,11 @@ export function LoadingState({ counts, activeLine, slow = false, sampleWallets }
         aria-label="Building your report"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={Math.round(step * 100)}
-        className="h-0.5 w-full overflow-hidden bg-rule"
+        aria-valuenow={hasProgress ? Math.round(step * 100) : undefined}
+        className="relative h-0.5 w-full overflow-hidden bg-rule"
       >
-        <div data-slot="loading-bar" className="h-full w-full bg-ink" style={barStyle} />
+        <div data-slot="loading-bar" className="h-full w-full bg-ink" style={{ transform: `scaleX(${step})` }} />
+        {hasProgress ? null : <span data-slot="loading-sweep" aria-hidden="true" className="absolute inset-y-0 left-0 w-[32%]" />}
       </div>
       {slow ? <p className="text-meta text-text">{SLOW_NOTE}</p> : null}
       <p className="text-meta text-text-2">{LOADING_NOTE}</p>
@@ -239,20 +224,13 @@ export interface StateScreenProps {
   readonly children: React.ReactNode;
 }
 
-/**
- * The frame every loading and error screen shares: title, the address in mono, the state, attribution, inside the Stage
- * and Band. Its whole content fades in at `noFlashMs`, so a report that is baked or fast never flashes this screen
- * (motion.md section 6, Loading: "nothing" for the first 300 ms). The wrapper is mounted once per run, so an error that
- * replaces the loading state does not wait again.
- */
+/** The loading and error screens share the same frame, with the address visible immediately. */
 export function StateScreen({ address, children }: StateScreenProps): React.JSX.Element {
   return (
     <Stage field="night">
       <div
         data-night-controls=""
         data-slot="state-content"
-        data-m="fade"
-        style={asStyle(atStyle(BEATS.loading.noFlashMs, BEATS.loading.rimFadeMs))}
         className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-8 pb-8"
       >
         <h1 className="type-tag">Your Solana year, wrapped</h1>
