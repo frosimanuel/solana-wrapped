@@ -12,7 +12,8 @@ render stage (counted against the existing 2,000/day Helius breaker, not raised)
 full, an item is malformed or fewer than 3 NFTs are held. Collection names that look like links are never shown. The four
 demo fixtures are not patched (no key on the VPS), so the demo path is unchanged until cube runs
 `demo:bake --nfts-only` (WAITING-ON-CUBE › Data; one 3-call Helius budget per wallet, and a failed call is reported
-FAILED with nothing written or promoted). Renumbered from D-085 (PR #3 owns D-085).
+FAILED with nothing written or promoted). Renumbered from D-085 (PR #3 owns D-085). Merged with origin/main d32b17e on Dec 14 with no conflicts; demo decks stay
+12/12/12/10 (5FZf, FKey, 28K7, HfzG).
 
 **Dec 10, ninth lead (VPS): critic round 5 and wave 6 live at c398554 (D-084). Vercel success, `smoke:prod` 10/10, honesty 0 failed; checked on prod (poster, G5L1 What-if, 44S7 graveyard). Handoff: `.claude/handoffs/2026-12-10-ninth-lead-handoff.md`.**
 Critic (fresh agent; new wallets 44S7K1pt…, G5L1CEjT…; 375x667 and 1280x800): 0 blockers, 3 majors, all fixed: R5-01

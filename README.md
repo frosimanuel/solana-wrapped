@@ -46,6 +46,7 @@ gets **10**. The order is pinned by `tests/lib/slides/deck-real.test.ts`. Spec: 
 | Where it started / Your busiest day | Your first swap, or the day you traded most (with its UTC hour) | one of the two |
 | Your rhythm | A calendar of the days you traded and your longest streak | everyone |
 | Your top five / Still in your wallet | The tokens you traded most, or what you still hold | traders / holders |
+| NFTs in this wallet | How many NFTs the wallet holds today and its top verified collection (one Helius DAS call; airdrops count too) | wallets holding three or more NFTs; none of the baked wallets yet |
 | A few small things | Short true facts from the year, one after another | everyone |
 | SOL's year | SOL's own price line, then your result against just holding SOL | everyone |
 | Two trades stood out | Your best and toughest trade, each dated | wallets with both |
