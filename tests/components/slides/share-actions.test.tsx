@@ -140,6 +140,9 @@ describe("R2-05: the link field, one id per report, Web Share", () => {
     const input = (await screen.findByLabelText("Share link")) as HTMLInputElement;
     expect(input.className).toContain("truncate");
     expect(input.className).toContain("min-w-0");
+    // UIUX-03: the ellipsis sits at the start, so a narrow field still shows the share id instead of only the origin.
+    expect(input.getAttribute("dir")).toBe("rtl");
+    expect(input.value).toBe("https://wrapped.test/s/abc123");
     expect(input.parentElement?.className).toContain("min-w-0");
     // The Share button gives its place to the field, so the row does not grow under the card.
     expect(screen.queryByRole("button", { name: "Share" })).toBeNull();

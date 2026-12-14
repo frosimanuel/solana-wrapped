@@ -9,6 +9,9 @@ import { ConnectButton } from "@/components/wallet/ConnectButton";
 import { routeForAddress } from "@/components/wallet/address-display";
 import { describeAddressError, parseWalletAddress } from "@/lib/solana/address";
 
+/** Where a first-time reader gets an address and what one looks like. Same room the error line takes. */
+const ADDRESS_HINT = "Copy your public address from Phantom, Solflare or any wallet app: 32–44 letters and numbers.";
+
 export function LandingForm({
   demoWallets,
   demoLabels,
@@ -20,6 +23,7 @@ export function LandingForm({
   const router = useRouter();
   const inputId = useId();
   const errorId = useId();
+  const hintId = useId();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +50,7 @@ export function LandingForm({
 
   const hasError = error !== null;
   return (
-    <div className="flex w-full flex-col gap-4">
+    <div data-slot="landing-form-stack" className="flex w-full flex-col gap-3">
       <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-2">
         <InputLabel htmlFor={inputId}>Solana wallet</InputLabel>
         <div>
@@ -59,15 +63,19 @@ export function LandingForm({
             autoCapitalize="off"
             spellCheck={false}
             aria-invalid={hasError}
-            aria-describedby={hasError ? errorId : undefined}
+            aria-describedby={hasError ? errorId : hintId}
           />
-          {/* Room for a two-line message is held from the first frame, so an error moves nothing below it. */}
+          {/* Room for a two-line message is held from the first frame, so an error moves nothing below it. The space is
+              never blank: a reader new to crypto asks where the address comes from and what it looks like, and that hint
+              takes the same room an error would (UIUX-04). */}
           <div data-slot="input-message-space" className="min-h-[calc(0.5rem+2lh)] text-meta">
             {hasError ? (
               <InputMessage id={errorId} role="alert">
                 {error}
               </InputMessage>
-            ) : null}
+            ) : (
+              <InputMessage id={hintId}>{ADDRESS_HINT}</InputMessage>
+            )}
           </div>
         </div>
         {/* The connect control sits in the submit row so it stays above the fold at 375x667. Its buttons are type="button". */}

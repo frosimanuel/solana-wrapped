@@ -46,7 +46,7 @@ export const NO_SWAP_COPY = {
   heldSetup: "What this wallet holds now.",
   /** Receipt row of a no-swap wallet: tokens it received without trading (R4a). */
   freeTokensRow: "Free tokens in",
-  solyearSetup: "Meanwhile, SOL.",
+  solyearSetup: "Meanwhile, SOL, Solana's own token.",
   card: "No card this time: the card is made from swaps, and this wallet made none in {period}. Try another wallet, or come back after your first swap.",
 } as const;
 

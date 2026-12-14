@@ -55,7 +55,7 @@ export const SOL_CARD: SolCard = {
 
 export function solYearView(comparison: SolCard | null = null): SolYearSlide {
   return {
-    ...common("solyear", "Meanwhile, SOL.", fixed("DOWN 40%", "SOL this year")),
+    ...common("solyear", "Meanwhile, SOL, Solana's own token.", fixed("DOWN 40%", "SOL this year")),
     data: {
       from: "Jan 5",
       to: "Jul 6",

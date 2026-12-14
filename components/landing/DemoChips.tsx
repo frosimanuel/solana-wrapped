@@ -17,8 +17,11 @@ export function DemoChips({
   if (wallets.length === 0) return null;
   return (
     <div data-slot="demo-chips" className="flex flex-col gap-2">
-      <p className="type-tag">Or try a sample wallet</p>
-      <ul className="flex flex-wrap gap-2">
+      <p className="type-tag">Or try an example wallet</p>
+      {/* Two equal columns rather than intrinsic widths (wrapped-direction.md section 8): four chips then line up as a
+          2x2 block, one row shorter than the 1+2+1 rag, which is what keeps the chips and the sample line above the
+          fold on a 1280x800 laptop and a 375x667 phone (UIUX-01). */}
+      <ul className="grid grid-cols-2 gap-2">
         {wallets.map((address) => {
           const label = labels[address];
           const ariaLabel =
@@ -29,7 +32,7 @@ export function DemoChips({
                 href={`/w/${address}`}
                 aria-label={ariaLabel}
                 data-slot="demo-chip"
-                className="type-footer inline-flex min-h-11 flex-col justify-center border-2 border-ink px-3 hover:underline hover:underline-offset-4"
+                className="type-footer flex min-h-11 w-full flex-col justify-between border-2 border-ink px-3 py-1.5 hover:underline hover:underline-offset-4"
               >
                 {label === undefined ? null : (
                   <span data-slot="demo-chip-persona" className="type-tag">

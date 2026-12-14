@@ -35,6 +35,21 @@ describe("landing sample chips carry the persona (R3-04)", () => {
     expect(screen.getByRole("link", { name: /The Grinder/ }).getAttribute("href")).toBe(`/w/${a}`);
   });
 
+  // UIUX-01/02: the chips were intrinsic-width flex children, so four of them made a 1+2+1 rag whose last chip and the
+  // sample line fell below a 1280x800 frame with no scrollbar. One grid, two equal columns: aligned and one row shorter.
+  it("lays the chips out as one two-column grid of equal cells", () => {
+    const { container } = render(<DemoChips wallets={servedDemoWallets({})} />);
+    const list = container.querySelector("[data-slot=demo-chips] ul");
+    expect(list?.className).toContain("grid");
+    expect(list?.className).toContain("grid-cols-2");
+    expect(list?.className).not.toContain("flex-wrap");
+    for (const chip of Array.from(container.querySelectorAll("[data-slot=demo-chip]"))) {
+      expect(chip.className).toContain("w-full");
+      expect(chip.className).toContain("min-h-11");
+    }
+    expect(container.querySelector("[data-slot=demo-chips] p")?.textContent).toBe("Or try an example wallet");
+  });
+
   it("the landing renders labelled chips, one poster with a fixed size, and keeps the paste field", () => {
     const { container } = render(<Landing />);
     expect(container.querySelectorAll("[data-slot=demo-chip-persona]").length).toBe(servedDemoWallets({}).length);
