@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { receiptPath } from "@/lib/card/paths";
 import { buildPrompt, PROMPT_QUESTIONS } from "@/lib/receipt/prompt";
 import { ReceiptSchema } from "@/lib/receipt/types";
@@ -19,12 +19,15 @@ export const HANDOFF_SMALL_PRINT =
 
 type Clipboard = { readonly writeText: (text: string) => Promise<void> };
 
-type CopyState =
+/** The prompt for this wallet, loaded when the prompt row opens. */
+type LoadState =
   | { readonly kind: "idle" }
-  | { readonly kind: "working" }
-  | { readonly kind: "copied" }
-  | { readonly kind: "unavailable" }
-  | { readonly kind: "copy-failed" };
+  | { readonly kind: "loading" }
+  | { readonly kind: "ready"; readonly prompt: string }
+  | { readonly kind: "failed" };
+
+/** What the last tap on Copy did. "fallback" shows the prompt in a selected text box for a manual copy. */
+type CopyState = { readonly kind: "idle" } | { readonly kind: "copied" } | { readonly kind: "fallback" };
 
 export interface TakeItWithYouProps {
   /** The full wallet address of the report on screen. */
@@ -39,6 +42,8 @@ const ROW_CLASS =
 const HINT_CLASS = "type-footer flex-none opacity-70";
 const COPY_BUTTON_CLASS =
   "type-tag inline-flex min-h-12 w-full items-center justify-center bg-[color:var(--ink)] px-6 text-[color:var(--field)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ink)] disabled:opacity-60";
+const FALLBACK_TEXT_CLASS =
+  "type-footer h-32 w-full resize-none border-2 border-[color:var(--ink)] bg-transparent p-3 text-[color:var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ink)]";
 
 function readClipboard(): Clipboard | null {
   if (typeof navigator === "undefined") return null;
@@ -58,60 +63,91 @@ async function loadPrompt(address: string, doFetch: typeof fetch): Promise<strin
   }
 }
 
-function copyMessage(state: CopyState): string | null {
-  if (state.kind === "copied") return "Prompt copied. Paste it into any AI chat.";
-  if (state.kind === "unavailable") return "We could not load your receipt just now. Download the file and try again in a moment.";
-  if (state.kind === "copy-failed") return "This browser did not let us copy. Download the file and paste it into an AI chat with these questions.";
+function statusMessage(load: LoadState, copy: CopyState): string | null {
+  if (load.kind === "failed") return "We could not load your receipt just now. Download the file, or try again in a moment.";
+  if (copy.kind === "copied") return "Prompt copied. Paste it into any AI chat.";
+  if (copy.kind === "fallback") return "This browser did not let us copy. The prompt is selected below: copy it from there.";
   return null;
+}
+
+function copyButtonLabel(load: LoadState): string {
+  if (load.kind === "ready") return "Copy the prompt";
+  if (load.kind === "failed") return "Try again";
+  return "Getting your receipt...";
 }
 
 /**
  * W1.4: the handoff under the card. The deck ends by handing over something to keep: the receipt as a file, as data, and
  * as a prompt for an AI. The prompt row opens to show its six questions before anything is copied; the reveal is a plain
  * conditional render, so it does not depend on animation (reduced motion included).
+ *
+ * Copying: browsers only let a page write to the clipboard during the user's tap (transient user activation), and an
+ * awaited fetch can outlast it. So opening the row loads the prompt, Copy stays disabled until it is ready, and the click
+ * handler calls `writeText` synchronously with nothing awaited before it. If the browser refuses anyway, the prompt shows
+ * in a read-only text box, already selected, for a manual copy.
  */
 export function TakeItWithYou({ address, fetchImpl, clipboard }: TakeItWithYouProps): React.JSX.Element {
   const panelId = useId();
   const [isOpen, setIsOpen] = useState(false);
+  const [load, setLoad] = useState<LoadState>({ kind: "idle" });
   const [copy, setCopy] = useState<CopyState>({ kind: "idle" });
-  // Opening the row starts the fetch, so the tap on Copy finds the prompt ready and the clipboard write stays inside it.
-  const promptRef = useRef<Promise<string | null> | null>(null);
+  // Each load gets a number; a reply from an older one is ignored.
+  const loadSeq = useRef(0);
+  const fallbackRef = useRef<HTMLTextAreaElement | null>(null);
 
-  function startLoading(): Promise<string | null> {
-    if (promptRef.current === null) promptRef.current = loadPrompt(address, fetchImpl ?? fetch);
-    return promptRef.current;
+  function startLoading(): void {
+    loadSeq.current += 1;
+    const seq = loadSeq.current;
+    setLoad({ kind: "loading" });
+    void loadPrompt(address, fetchImpl ?? fetch).then((prompt) => {
+      if (seq !== loadSeq.current) return;
+      setLoad(prompt === null ? { kind: "failed" } : { kind: "ready", prompt });
+    });
   }
 
   function onToggle(): void {
     const next = !isOpen;
     setIsOpen(next);
-    if (next) void startLoading();
+    const needsLoad = load.kind === "idle" || load.kind === "failed";
+    if (next && needsLoad) startLoading();
   }
 
-  async function onCopy(): Promise<void> {
-    setCopy({ kind: "working" });
-    const prompt = await startLoading();
-    if (prompt === null) {
-      // A failed load is not cached: the next tap asks again.
-      promptRef.current = null;
-      setCopy({ kind: "unavailable" });
+  // Synchronous on purpose: nothing is awaited before writeText, so the call happens inside the tap.
+  function onCopy(): void {
+    if (load.kind === "failed") {
+      startLoading();
       return;
     }
+    if (load.kind !== "ready") return;
     const target = clipboard === undefined ? readClipboard() : clipboard;
     if (target === null) {
-      setCopy({ kind: "copy-failed" });
+      setCopy({ kind: "fallback" });
       return;
     }
+    let pending: Promise<void>;
     try {
-      await target.writeText(prompt);
-      setCopy({ kind: "copied" });
+      pending = target.writeText(load.prompt);
     } catch {
-      setCopy({ kind: "copy-failed" });
+      setCopy({ kind: "fallback" });
+      return;
     }
+    pending.then(
+      () => setCopy({ kind: "copied" }),
+      () => setCopy({ kind: "fallback" }),
+    );
   }
 
-  const message = copyMessage(copy);
-  const isWorking = copy.kind === "working";
+  const isFallback = copy.kind === "fallback" && load.kind === "ready";
+  const fallbackPrompt = isFallback ? load.prompt : null;
+  const showFallback = fallbackPrompt !== null;
+  useEffect(() => {
+    if (!showFallback) return;
+    fallbackRef.current?.focus();
+    fallbackRef.current?.select();
+  }, [showFallback]);
+
+  const message = statusMessage(load, copy);
+  const isLoading = load.kind === "loading" || load.kind === "idle";
   return (
     <section data-slot="take-it-with-you" aria-labelledby={`${panelId}-kicker`} className="flex flex-col gap-3">
       <p id={`${panelId}-kicker`} className="type-sentence">
@@ -150,9 +186,26 @@ export function TakeItWithYou({ address, fetchImpl, clipboard }: TakeItWithYouPr
                   <li key={question}>{question}</li>
                 ))}
               </ol>
-              <button type="button" onClick={() => void onCopy()} disabled={isWorking} className={COPY_BUTTON_CLASS}>
-                {isWorking ? "Getting your receipt..." : "Copy the prompt"}
+              <button
+                type="button"
+                onClick={onCopy}
+                disabled={isLoading}
+                className={COPY_BUTTON_CLASS}
+                data-slot="receipt-prompt-copy"
+              >
+                {copyButtonLabel(load)}
               </button>
+              {fallbackPrompt === null ? null : (
+                <textarea
+                  ref={fallbackRef}
+                  readOnly
+                  value={fallbackPrompt}
+                  aria-label="The prompt, selected for copying"
+                  onFocus={(event) => event.currentTarget.select()}
+                  className={FALLBACK_TEXT_CLASS}
+                  data-slot="receipt-prompt-text"
+                />
+              )}
             </div>
           ) : null}
         </li>
