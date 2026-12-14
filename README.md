@@ -23,7 +23,7 @@ Two more things to try after your own year:
   own share image with the score and the three lines worth passing around. Try mihao against FKey, the sample
   match on `/vs`: `/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND`.
   Every deck's last screen has a "Challenge a friend" link that fills in your wallet, and the landing has a
-  "Head to head" tile next to the example wallets. With no friend at hand, "Or play an example wallet" plays your
+  "Head to head" tile next to "Surprise me". With no friend at hand, "Or play an example wallet" plays your
   wallet against mihao.
 - **Keep it on-chain**: under the share card, a connected wallet can mint its card as a Metaplex Core asset on
   **devnet**. You sign; the app never holds a key. See "How Solana is used".
@@ -81,7 +81,7 @@ Prerequisites: Node.js 24 (built and tested on 24.21.0; the repo sets no `engine
 
 ```bash
 pnpm install
-cp .env.example .env     # keep the DEMO_WALLETS line; add the two API keys only for new wallets
+cp .env.example .env     # add the two API keys only for new wallets; the demo pool needs none
 pnpm dev                 # http://localhost:3000  (PORT=3100 pnpm dev for another port)
 ```
 
@@ -97,12 +97,12 @@ is gitignored):
 | `START_LIMIT_PER_HOUR`, `STEP_LIMIT_PER_HOUR` | Optional | Per-IP limits (defaults 10 and 120). |
 | `DAILY_COINGECKO_CALL_BUDGET`, `JUDGING_WEEK_RESERVE` | Optional | CoinGecko daily breaker (defaults 5000 and 1000). |
 | `DAILY_HELIUS_CALL_BUDGET` | Optional | Helius daily breaker (default 2000). |
-| `DEMO_WALLETS` | Optional | Comma-separated addresses served from baked reports. Unset means the four baked wallets below; set but empty means none; a value replaces the list. |
+| `DEMO_WALLETS` | Optional | Comma-separated addresses to serve from baked reports **in addition to** the demo pool in `lib/report/demo-pool.ts` (the four wallets below, always served). Unset or empty adds none. |
 | `SMOKE_ADDRESS`, `SMOKE_LIVE` | Only for `pnpm smoke` | See "How to test". |
 
 **Try it with no key.** Four real wallets are baked into `fixtures/report/` and open without any provider call.
-With `DEMO_WALLETS` unset (the default) or copied from `.env.example`, run `pnpm dev`. The landing shows them as four
-sample chips, and each also opens by path:
+They are the demo pool in `lib/report/demo-pool.ts`, served with or without `DEMO_WALLETS`. Run `pnpm dev`: the
+landing's "Surprise me" opens one of them at random, two have their own chips, and each also opens by path:
 
 - `http://localhost:3000/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ` (mihao, the lead example: a missed sale)
 - `http://localhost:3000/w/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND`
@@ -110,8 +110,9 @@ sample chips, and each also opens by path:
 - `http://localhost:3000/w/HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS` (HfzG, a thin wallet: 11 trades, one token, a short deck)
 
 The same paths work on the live app. All four were produced by the real pipeline (live CoinGecko and Helius) and
-re-baked on 2026-12-04 (`bakedAt` in each meta file). Each wallet's `fixtures/report/<address>.meta.json` records its calls. Setting `DEMO_WALLETS` to an
-empty value turns the baked list off; those wallets are then treated like any other address and fail without keys.
+re-baked on 2026-12-04 (`bakedAt` in each meta file). Each wallet's `fixtures/report/<address>.meta.json` records its calls. To add a
+wallet to the pool, bake it (`pnpm demo:bake --out <dir> --promote <address>`, needs both keys) and add an entry with its
+persona and a one-line label to `DEMO_POOL`; `tests/lib/report/demo-pool.test.ts` checks the label against the deck.
 
 **Any other address** needs both keys. A missing key is answered with its own message before any job starts. A
 wallet with no 2026 activity gets a plain "nothing to show" page.

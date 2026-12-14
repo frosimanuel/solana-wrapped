@@ -3,16 +3,16 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, prefetch: vi.fn() }) }));
 vi.mock("@/components/wallet/WalletProvider", () => ({
   useWallet: () => ({ wallets: [{ name: "Phantom", icon: "" }], address: null, connect: vi.fn(), disconnect: vi.fn(), error: null }),
 }));
 
-import { BAKED_DEMO_WALLETS } from "@/lib/report/constants";
 import { LandingForm } from "@/components/slides/LandingForm";
 import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
+import { poolPicks } from "../landing/pool-fixtures";
 
-const SERVED = BAKED_DEMO_WALLETS;
+const SERVED = poolPicks();
 const VALID = "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
 
 afterEach(() => {
@@ -28,14 +28,14 @@ function submit(value: string): void {
 
 describe("LandingForm", () => {
   it("routes a valid address to its report", () => {
-    render(<LandingForm demoWallets={SERVED} />);
+    render(<LandingForm demoPool={SERVED} />);
     submit(`  ${VALID}  `);
     expect(push).toHaveBeenCalledWith(`/w/${VALID}`);
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("shows the plain-language error and does not navigate on an invalid address", () => {
-    render(<LandingForm demoWallets={SERVED} />);
+    render(<LandingForm demoPool={SERVED} />);
     submit("hello");
     expect(push).not.toHaveBeenCalled();
     expect(screen.getByRole("alert").textContent).toBe("That is not a valid Solana address.");
@@ -43,7 +43,7 @@ describe("LandingForm", () => {
   });
 
   it("explains an Ethereum address and an empty field", () => {
-    render(<LandingForm demoWallets={SERVED} />);
+    render(<LandingForm demoPool={SERVED} />);
     submit("0x" + "a".repeat(40));
     expect(screen.getByRole("alert").textContent).toContain("Ethereum");
     submit("");
@@ -53,7 +53,7 @@ describe("LandingForm", () => {
   // Layout lane (2026-12-09): the error line was inserted under the field and pushed the button down 18 to 36 px. The
   // space for a two-line message is held from the first frame; the message fills it.
   it("holds the message space before any error, so showing one moves nothing", () => {
-    render(<LandingForm demoWallets={SERVED} />);
+    render(<LandingForm demoPool={SERVED} />);
     const space = document.querySelector<HTMLElement>("[data-slot='input-message-space']");
     expect(space).not.toBeNull();
     expect(space!.className).toContain("min-h-");
@@ -61,10 +61,10 @@ describe("LandingForm", () => {
     expect(screen.getByRole("alert").parentElement).toBe(space);
   });
 
-  it("offers one chip per served wallet (never ?demo=1) and the wallet connect", () => {
-    render(<LandingForm demoWallets={SERVED} />);
+  it("offers Surprise me, head to head and one chip per featured wallet (never ?demo=1), and the wallet connect", () => {
+    render(<LandingForm demoPool={SERVED} />);
     const hrefs = screen.getAllByRole("link", { name: /example wallet/i }).map((a) => a.getAttribute("href"));
-    expect(hrefs).toHaveLength(BAKED_DEMO_WALLETS.length);
+    expect(hrefs).toHaveLength(SERVED.filter((p) => p.featured).length);
     expect(hrefs).toContain(EXAMPLE_WALLET_HREF);
     for (const href of hrefs) expect(href).not.toContain("demo=1");
     expect(screen.getByText("or connect a wallet")).toBeTruthy();
@@ -73,7 +73,7 @@ describe("LandingForm", () => {
 
   // R3-04: the wallet connect shares the submit row (above the fold at 375x667); the demo chips follow.
   it("puts the wallet connect in the submit row and the demo chips after it", () => {
-    const { container } = render(<LandingForm demoWallets={SERVED} />);
+    const { container } = render(<LandingForm demoPool={SERVED} />);
     const chip = screen.getAllByRole("link", { name: /example wallet/i })[0] as HTMLElement;
     expect(chip.getAttribute("data-slot")).toBe("demo-chip");
     expect(chip.getAttribute("class")).toMatch(/min-h-11/);
@@ -88,12 +88,12 @@ describe("LandingForm", () => {
   });
 
   it("never lets a wallet button submit the address form", () => {
-    render(<LandingForm demoWallets={SERVED} />);
+    render(<LandingForm demoPool={SERVED} />);
     expect(screen.getByRole("button", { name: "Phantom" }).getAttribute("type")).toBe("button");
   });
 
   it("is built on Input and Button: hairline input, ink submit, no box, radius, mono or red", () => {
-    const { container } = render(<LandingForm demoWallets={SERVED} />);
+    const { container } = render(<LandingForm demoPool={SERVED} />);
     const input = screen.getByLabelText(/^solana wallet$/i);
     expect(input.getAttribute("data-slot")).toBe("input");
     const submit = screen.getByRole("button", { name: /show my year/i });
@@ -104,7 +104,7 @@ describe("LandingForm", () => {
   });
 
   it("shows the error as a meta line under the rule, tied to the input, never a red border", () => {
-    render(<LandingForm demoWallets={SERVED} />);
+    render(<LandingForm demoPool={SERVED} />);
     submit("hello");
     const alert = screen.getByRole("alert");
     expect(alert.getAttribute("data-slot")).toBe("input-message");
@@ -114,26 +114,26 @@ describe("LandingForm", () => {
   });
 
   it("keeps the typed value after an error", () => {
-    render(<LandingForm demoWallets={SERVED} />);
+    render(<LandingForm demoPool={SERVED} />);
     submit("hello");
     expect((screen.getByLabelText(/^solana wallet$/i) as HTMLInputElement).value).toBe("hello");
   });
 
   it("focuses the address field when the page is opened with ?focus=address (Try another wallet)", () => {
     window.history.replaceState({}, "", "/?focus=address");
-    render(<LandingForm demoWallets={SERVED} />);
+    render(<LandingForm demoPool={SERVED} />);
     expect(document.activeElement).toBe(screen.getByLabelText(/^solana wallet$/i));
   });
 
   it("leaves focus alone on a plain visit", () => {
-    render(<LandingForm demoWallets={SERVED} />);
+    render(<LandingForm demoPool={SERVED} />);
     expect(document.activeElement).not.toBe(screen.getByLabelText(/^solana wallet$/i));
   });
 
   // UIUX-04: the reserved message space is never blank. A reader new to crypto learns where the address comes from and
   // what one looks like, in the same room an error takes, so showing the hint moves nothing either.
   it("shows where to copy an address before any error, described by the field", () => {
-    render(<LandingForm demoWallets={SERVED} />);
+    render(<LandingForm demoPool={SERVED} />);
     const space = document.querySelector<HTMLElement>("[data-slot='input-message-space']");
     const hint = space?.querySelector("[data-slot='input-message']");
     expect(hint?.textContent).toContain("Phantom");

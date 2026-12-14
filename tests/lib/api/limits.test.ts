@@ -11,7 +11,7 @@ describe("readLimits", () => {
     expect(l.stepsPerHour).toBe(120);
     expect(l.dailyCoingeckoCallBudget).toBe(5000);
     expect(l.judgingWeekReserve).toBe(DEFAULT_LIMITS.judgingWeekReserve);
-    expect(l.demoWallets).toEqual([...BAKED_DEMO_WALLETS]); // D-035: unset is the baked list, not none
+    expect(l.demoWallets).toEqual([...BAKED_DEMO_WALLETS]); // D-085: the pool is always served
   });
   it("reads env and ignores junk", () => {
     const l = readLimits({
@@ -25,7 +25,7 @@ describe("readLimits", () => {
     expect(l.stepsPerHour).toBe(120);
     expect(l.dailyCoingeckoCallBudget).toBe(100);
     expect(l.judgingWeekReserve).toBe(20);
-    expect(l.demoWallets).toEqual(["A1", "B2"]);
+    expect(l.demoWallets).toEqual([...BAKED_DEMO_WALLETS, "A1", "B2"]); // additive (D-085)
   });
 });
 

@@ -2,13 +2,13 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), prefetch: vi.fn() }) }));
 vi.mock("@/components/wallet/WalletProvider", () => ({
   useWallet: () => ({ wallets: [], address: null, connect: vi.fn(), disconnect: vi.fn(), error: null }),
 }));
 
 import { DemoChips } from "@/components/landing/DemoChips";
-import { servedDemoPersonas, servedDemoWallets } from "@/components/landing/demo-wallets";
+import { servedDemoPersonas, servedDemoPool, servedDemoWallets, type DemoPick } from "@/components/landing/demo-wallets";
 import { Landing } from "@/components/landing/Landing";
 import { isPersonaArtId } from "@/lib/card/persona-art";
 
@@ -25,20 +25,27 @@ describe("landing sample chips carry the persona (R3-04)", () => {
     }
   });
 
-  it("DemoChips shows the label above the address and keeps an unlabelled chip as the address alone", () => {
+  it("DemoChips shows the title above the address and keeps an untitled chip as the address alone", () => {
     const a = "FKeyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
     const b = "HfzGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
-    const { container } = render(<DemoChips wallets={[a, b]} labels={{ [a]: "The Grinder" }} />);
+    const pool: DemoPick[] = [
+      { address: a, title: "The Grinder", line: "A line.", featured: true },
+      { address: b, title: null, line: null, featured: true },
+    ];
+    const { container } = render(<DemoChips pool={pool} />);
     const labels = Array.from(container.querySelectorAll("[data-slot=demo-chip-persona]")).map((n) => n.textContent);
     expect(labels).toEqual(["The Grinder"]);
-    expect(screen.getAllByRole("link")).toHaveLength(2);
+    const chips = Array.from(container.querySelectorAll("[data-slot=demo-chip]"));
+    expect(chips).toHaveLength(2);
     expect(screen.getByRole("link", { name: /The Grinder/ }).getAttribute("href")).toBe(`/w/${a}`);
+    expect(chips[0]?.getAttribute("title")).toBe("A line.");
+    expect(chips[1]?.getAttribute("title")).toBeNull();
   });
 
   // UIUX-01/02: the chips were intrinsic-width flex children, so four of them made a 1+2+1 rag whose last chip and the
   // sample line fell below a 1280x800 frame with no scrollbar. One grid, two equal columns: aligned and one row shorter.
   it("lays the chips out as one two-column grid of equal cells", () => {
-    const { container } = render(<DemoChips wallets={servedDemoWallets({})} />);
+    const { container } = render(<DemoChips pool={servedDemoPool({})} />);
     const list = container.querySelector("[data-slot=demo-chips] ul");
     expect(list?.className).toContain("grid");
     expect(list?.className).toContain("grid-cols-2");
@@ -47,12 +54,14 @@ describe("landing sample chips carry the persona (R3-04)", () => {
       expect(chip.className).toContain("w-full");
       expect(chip.className).toContain("min-h-11");
     }
-    expect(container.querySelector("[data-slot=demo-chips] p")?.textContent).toBe("Or try an example wallet");
+    expect(container.querySelector("[data-slot=demo-chips] p")?.textContent).toBe("Or try a real wallet");
   });
 
-  it("the landing renders labelled chips, one poster with a fixed size, and keeps the paste field", () => {
+  it("the landing renders one titled chip per featured wallet, one poster with a fixed size, and keeps the paste field", () => {
     const { container } = render(<Landing />);
-    expect(container.querySelectorAll("[data-slot=demo-chip-persona]").length).toBe(servedDemoWallets({}).length);
+    const featured = servedDemoPool({}).filter((p) => p.featured);
+    expect(featured).toHaveLength(2);
+    expect(container.querySelectorAll("[data-slot=demo-chip-persona]").length).toBe(featured.length);
     const poster = container.querySelector("[data-slot=landing-poster]");
     expect(poster?.getAttribute("width")).toBe("240");
     expect(poster?.getAttribute("height")).toBe("360");
