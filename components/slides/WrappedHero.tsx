@@ -66,7 +66,7 @@ export function WrappedHero({ hero, showTag = true, className, immediate = false
   const lands: React.CSSProperties = {
     opacity: visible ? 1 : 0,
     transform: visible ? "translateY(0)" : "translateY(0.06em)",
-    transition: immediate || settled ? "none" : `opacity ${LAND_MS}ms ease-out, transform ${LAND_MS}ms ease-out`,
+    transition: immediate || settled ? "none" : `opacity ${LAND_MS}ms var(--arrival-ease), transform ${LAND_MS}ms var(--arrival-ease)`,
     color: "var(--ink)",
   };
   // The 96 px floor keeps a number big (digits and commas run narrower than the 0.47 em fit); a word has no narrow

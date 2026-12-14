@@ -19,7 +19,23 @@
     transition: transform var(--arrival-settle) var(--arrival-ease);
   }
 
+  /* A loop wants a symmetric curve and a calm pace: the ease-out at 640 ms bounced off each end. */
   [data-slot="loading-sweep"] {
-    animation: loading-bar-sweep var(--arrival-land) var(--arrival-ease) infinite alternate;
+    animation: loading-bar-sweep 1200ms cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
   }
+
+  /* A 300 ms grace before any state screen shows: a cached or example wallet is ready before then, so it goes straight
+   * to the deck instead of flashing the loading screen for a few frames. A slower load fades in after the grace. */
+  [data-slot="state-content"] {
+    animation: state-in var(--arrival-settle) var(--arrival-ease) 300ms both;
+  }
+}
+
+@keyframes state-in {
+  from { opacity: 0; }
+}
+
+[data-reduced-motion="true"] [data-slot="loading-sweep"],
+[data-reduced-motion="true"] [data-slot="state-content"] {
+  animation: none;
 }

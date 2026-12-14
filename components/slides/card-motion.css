@@ -2,9 +2,14 @@
   from { transform: translateY(14px) rotate(-2deg) scale(0.96); }
 }
 
+/* The seat holds its first frame (paused, fill both) until the screen runs, so the face never shows at rest and then
+ * jumps to the tilted start when the clock flips. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-slot="card-arrival"][data-run="true"][data-settled="false"] {
-    animation: card-seat var(--arrival-land) var(--arrival-ease);
+  [data-slot="card-arrival"][data-settled="false"] {
+    animation: card-seat var(--arrival-land) var(--arrival-ease) both;
+  }
+  [data-slot="card-arrival"][data-run="false"][data-settled="false"] {
+    animation-play-state: paused;
   }
 }
 

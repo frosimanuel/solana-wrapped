@@ -80,6 +80,14 @@ interface Outgoing {
   readonly outs: readonly HandoffOut[];
   /** Counts transitions so each flood restarts its CSS animation. */
   readonly id: number;
+  /** The leaving screen keeps the footer space it had, so its text does not drop while it fades. */
+  readonly reserveFoot: boolean;
+}
+
+/** A move asked for while a transition runs: it waits for that one to finish instead of cutting it short. */
+interface QueuedMove {
+  readonly next: number;
+  readonly dir: WipeDirection | undefined;
 }
 
 /** The screen container paints nothing itself: the Backdrop owns the field color and the grain. */
@@ -130,6 +138,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
   const touchStart = useRef<{ x: number; y: number; t: number } | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const outRef = useRef<HTMLDivElement>(null);
+  const queuedRef = useRef<QueuedMove | null>(null);
   const runRef = useRef<TransitionHandle | null>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const [plan, setPlan] = useState<TransitionPlan | null>(null);
@@ -162,7 +171,16 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
   const goTo = useCallback(
     (next: number, forceDir?: WipeDirection) => {
       const clamped = Math.min(Math.max(next, 0), last);
-      if (clamped === index) return;
+      if (clamped === index) {
+        queuedRef.current = null;
+        return;
+      }
+      // A move during a running transition waits for it (the newest one wins), so a quick second tap never snaps the fade
+      // half way and the leaving slide never pops back to full before it goes.
+      if (runRef.current !== null) {
+        queuedRef.current = { next: clamped, dir: forceDir };
+        return;
+      }
       const leaving = slides[index];
       finishWipe();
       if (leaving !== undefined) markSettled(leaving.id);
@@ -177,6 +195,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
           field: fieldOf(leaving, index),
           outs: stage === null ? [] : measureOuts(bodyRef.current, stage),
           id: transitionCount.current,
+          reserveFoot,
         });
       } else {
         setOutgoing(null);
@@ -184,7 +203,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
       setIndex(clamped);
       onIndexChange?.(clamped);
     },
-    [canWipe, fieldOf, finishWipe, index, last, markSettled, onIndexChange, slides],
+    [canWipe, fieldOf, finishWipe, index, last, markSettled, onIndexChange, reserveFoot, slides],
   );
 
   const slide = slides[index];
@@ -217,6 +236,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
       viewport: { x: 0, y: 0, w: stageBox.width, h: stageBox.height },
     }));
     setPlan(resolved);
+    let done = false;
     const handle = runTransition({
       plan: resolved,
       layer,
@@ -224,13 +244,15 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
       incoming,
       onT0: () => setArrived(true),
       onDone: () => {
+        done = true;
         runRef.current = null;
         setOutgoing(null);
         setArrived(true);
         focusHeading(bodyRef.current);
       },
     });
-    runRef.current = handle;
+    // An instant plan (a cut) can finish inside runTransition: keep no handle for a run that is already over.
+    if (!done) runRef.current = handle;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [outgoing]);
 
@@ -243,6 +265,15 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
   }, [paused, outgoing]);
 
   useEffect(() => () => runRef.current?.cancel(), []);
+
+  /** The queued move runs once the transition in front of it is done. */
+  useEffect(() => {
+    if (outgoing !== null) return;
+    const queued = queuedRef.current;
+    if (queued === null) return;
+    queuedRef.current = null;
+    goTo(queued.next, queued.dir);
+  }, [outgoing, goTo]);
 
   /** D-059: the art and the aura sit behind the chrome, edge to edge, so the body pads past the chrome it no longer sits below. */
   useLayoutEffect(() => {
@@ -374,7 +405,8 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
   // Measured again once the footer space is reserved (review 5, 375x667): text 8 to 52 px under the footer did not scroll
   // until the body stopped above the footer, and the measure taken before that said "at the end", so MORE never showed.
   // A ResizeObserver catches content that grows in place (the quiz's answer line, a reveal) with no index change.
-  useEffect(() => {
+  // A layout effect, so the footer space is decided before the first paint and long slides do not jump a frame later.
+  useLayoutEffect(() => {
     updateMore();
     window.addEventListener("resize", updateMore);
     const body = bodyRef.current;
@@ -394,8 +426,8 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
     (fromKey: boolean): void => {
       const settleHere = settleCurrent;
       if (outgoing !== null) {
-        finishWipe();
-        settleHere();
+        // Mid-transition: the tap means "the next one", queued behind the fade that is still running.
+        if (index < last) goTo(index + 1);
         return;
       }
       const hasBeats = beatsFor(slideId) !== null;
@@ -409,7 +441,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
       }
       goTo(index + 1);
     },
-    [finishWipe, goTo, index, isSettled, last, outgoing, settleCurrent, slideId],
+    [goTo, index, isSettled, last, outgoing, settleCurrent, slideId],
   );
 
   const back = useCallback((): void => {
@@ -498,6 +530,13 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
   const motionState = motion.osReduce ? "device" : motion.userOff ? "off" : "on";
   /** Each layer carries the theme of its own field, so the leaving screen keeps its tokens through the flood (F3, m7). */
   const outgoingTheme = outgoing === null ? "paper" : themeClass(outgoing.field);
+  const screens: readonly { readonly slide: StorySlide; readonly role: "in" | "out" }[] =
+    outgoing === null || outgoing.slide.id === slide.id
+      ? [{ slide, role: "in" }]
+      : [
+          { slide, role: "in" },
+          { slide: outgoing.slide, role: "out" },
+        ];
   // Only a flood plan paints the Backdrop flood; the crossfade (R2-17) leaves the field change to the Aura's own crossfade.
   const isFlood = outgoing !== null && plan !== null && plan.kind === "flood";
   const flood = outgoing === null || !isFlood ? null : { dir: outgoing.dir, from: outgoing.field, id: outgoing.id };
@@ -554,49 +593,55 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
         <div aria-hidden="true" data-testid="tap-next" onClick={() => forward(false)} className="absolute inset-y-0 right-0 z-0 w-[65%]" />
 
         <div data-testid="screen-layer" className="absolute inset-0 z-10 overflow-hidden">
-          <div
-            id="slide-content"
-            data-testid="slide-body"
-            data-field={slideField}
-            data-settled={isSettled ? "true" : "false"}
-            data-run={arrived ? "true" : "false"}
-            key={slide.id}
-            ref={bodyRef}
-            onClick={onBodyTap}
-            onScroll={updateMore}
-            data-reserve-foot={reserveFoot ? "true" : "false"}
-            data-fade-foot={fadesFoot ? "true" : "false"}
-            style={reserveFoot ? { ...SCREEN_STYLE, bottom: "var(--chrome-bottom,0px)" } : SCREEN_STYLE}
-            className={cn(
-              "field inset-0 flex min-h-0 flex-col gap-6 overflow-y-auto px-6 pt-[calc(var(--chrome-top,0px)+1rem)]",
-              reserveFoot ? "pb-12" : "pb-[calc(var(--chrome-bottom,0px)+3rem)]",
-            )}
-          >
-            <SettleProvider settled={isSettled} active={arrived} signal={signal} paused={paused} onSettle={settleCurrent}>
-              {slide.children}
-            </SettleProvider>
-          </div>
-          {outgoing === null ? null : <TransitionLayer key={outgoing.id} ref={layerRef} kind={plan === null ? "flood" : plan.kind} id={outgoing.id} />}
-          {outgoing === null ? null : (
-            <div
-              data-testid="slide-body-out"
-              data-field={outgoing.field}
-              data-settled="true"
-              key={`out-${outgoing.slide.id}`}
-              ref={outRef}
-              aria-hidden="true"
-              inert
-              style={SCREEN_STYLE}
-              className={cn(
-                "field pointer-events-none inset-0 flex min-h-0 flex-col gap-6 overflow-hidden px-6 pt-[calc(var(--chrome-top,0px)+1rem)] pb-[calc(var(--chrome-bottom,0px)+3rem)]",
-                outgoingTheme,
-              )}
-            >
-              <SettleProvider settled active={false} signal={signal}>
-                {outgoing.slide.children}
-              </SettleProvider>
-            </div>
+          {/* The leaving screen is the same node as the screen that was live, keyed by its slide id in one list: React moves it
+              instead of mounting a copy, so its scroll, its art and its video stay exactly where the reader left them. */}
+          {screens.map(({ slide: screen, role }) =>
+            role === "in" ? (
+              <div
+                id="slide-content"
+                data-testid="slide-body"
+                data-field={slideField}
+                data-settled={isSettled ? "true" : "false"}
+                data-run={arrived ? "true" : "false"}
+                key={screen.id}
+                ref={bodyRef}
+                onClick={onBodyTap}
+                onScroll={updateMore}
+                data-reserve-foot={reserveFoot ? "true" : "false"}
+                data-fade-foot={fadesFoot ? "true" : "false"}
+                style={reserveFoot ? { ...SCREEN_STYLE, bottom: "var(--chrome-bottom,0px)" } : SCREEN_STYLE}
+                className={cn(
+                  "field inset-0 flex min-h-0 flex-col gap-6 overflow-y-auto px-6 pt-[calc(var(--chrome-top,0px)+1rem)]",
+                  reserveFoot ? "pb-12" : "pb-[calc(var(--chrome-bottom,0px)+3rem)]",
+                )}
+              >
+                <SettleProvider settled={isSettled} active={arrived} signal={signal} paused={paused} onSettle={settleCurrent}>
+                  {screen.children}
+                </SettleProvider>
+              </div>
+            ) : (
+              <div
+                data-testid="slide-body-out"
+                data-field={outgoing === null ? slideField : outgoing.field}
+                data-settled="true"
+                key={screen.id}
+                ref={outRef}
+                aria-hidden="true"
+                inert
+                style={outgoing?.reserveFoot === true ? { ...SCREEN_STYLE, bottom: "var(--chrome-bottom,0px)" } : SCREEN_STYLE}
+                className={cn(
+                  "field pointer-events-none inset-0 flex min-h-0 flex-col gap-6 overflow-hidden px-6 pt-[calc(var(--chrome-top,0px)+1rem)]",
+                  outgoing?.reserveFoot === true ? "pb-12" : "pb-[calc(var(--chrome-bottom,0px)+3rem)]",
+                  outgoingTheme,
+                )}
+              >
+                <SettleProvider settled active={false} signal={signal}>
+                  {screen.children}
+                </SettleProvider>
+              </div>
+            ),
           )}
+          {outgoing === null ? null : <TransitionLayer key={outgoing.id} ref={layerRef} kind={plan === null ? "flood" : plan.kind} id={outgoing.id} />}
           <span
             aria-hidden="true"
             data-testid="more-cue"

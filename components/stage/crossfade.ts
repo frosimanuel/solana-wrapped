@@ -1,4 +1,5 @@
 import type { WipeDirection } from "@/components/stage/wipe";
+import { CROSSFADE_IN_DELAY_MS, CROSSFADE_TOTAL_MS } from "@/lib/motion/transitions/crossfade-timing";
 import type { TransitionPlan } from "@/lib/motion/transitions/types";
 
 /**
@@ -8,9 +9,9 @@ import type { TransitionPlan } from "@/lib/motion/transitions/types";
  * (T0) starts early in the fade, so its setup line is already rising while the old words are still visible. There is
  * never a frame with neither. Reduced motion and engines without WAAPI still cut (the planner decides that first).
  */
-export const CROSSFADE_MS = 360;
-/** The arriving screen's T0: a third into the fade, when the leaving screen is still at about two thirds. */
-export const CROSSFADE_T0_MS = 120;
+export const CROSSFADE_MS = CROSSFADE_TOTAL_MS;
+/** The arriving screen's T0: when it starts to rise, by which point the leaving words are mostly gone. */
+export const CROSSFADE_T0_MS = CROSSFADE_IN_DELAY_MS;
 
 export function crossfadePlan(dir: WipeDirection, reason: string): TransitionPlan {
   return {

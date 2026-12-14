@@ -27,7 +27,7 @@ function Rise({ shown, settled, delayMs = 0, className, children, as = "p" }: Ri
   const style: React.CSSProperties = {
     opacity: shown ? 1 : 0,
     transform: shown ? "translateY(0)" : "translateY(12px)",
-    transition: settled ? "none" : `opacity ${RISE_MS}ms ease-out ${delayMs}ms, transform ${RISE_MS}ms ease-out ${delayMs}ms`,
+    transition: settled ? "none" : `opacity ${RISE_MS}ms var(--arrival-ease) ${delayMs}ms, transform ${RISE_MS}ms var(--arrival-ease) ${delayMs}ms`,
   };
   if (as === "div") {
     return (
@@ -138,7 +138,7 @@ export function WhatIfSlide({ view }: { readonly view: View }): React.JSX.Elemen
           style={{
             opacity: beatOn ? 1 : 0,
             transform: beatOn ? "scale(1)" : "scale(0.85)",
-            transition: settled ? "none" : "opacity 400ms ease-out, transform 400ms ease-out",
+            transition: settled ? "none" : "opacity 400ms var(--arrival-ease), transform 400ms var(--arrival-ease)",
           }}
         >
           <RingStack size={RING_SIZE} count={4} seed={5} settled={ringsStatic} />

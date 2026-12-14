@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { ATTRIBUTION_LOGO_ALT, ATTRIBUTION_TEXT, ATTRIBUTION_URL } from "@/lib/content/attribution";
 import { FIELDS, LOGO_SRC, type FieldName } from "@/lib/design/fields";
 import { SHARED } from "@/lib/motion/beats";
@@ -21,6 +22,11 @@ export interface SegmentBarProps {
 /** 3 px segments, ink at 40%, the fill in full ink. One per screen; each still navigates (D-042). */
 export function SegmentBar({ segments, index, reduced, onGo }: SegmentBarProps): React.JSX.Element {
   const progressStyle = { "--dur": `${SHARED.progressFillMs}ms` } as React.CSSProperties;
+  // Only a step forward fills the new segment. Going back lands on a segment that was already full, so it stays full
+  // (it used to empty and fill again).
+  const [shown, setShown] = useState({ index, forward: true });
+  if (shown.index !== index) setShown({ index, forward: index > shown.index });
+  const fills = !reduced && shown.forward;
   return (
     <ol className="flex flex-1 gap-1" aria-label="Progress">
       {segments.map((s, i) => {
@@ -44,7 +50,7 @@ export function SegmentBar({ segments, index, reduced, onGo }: SegmentBarProps):
                   <span
                     key={s.id}
                     data-testid="progress-fill"
-                    data-m={reduced ? undefined : "rule"}
+                    data-m={fills ? "rule" : undefined}
                     style={progressStyle}
                     className="absolute inset-0 origin-left bg-[color:var(--ink)]"
                   />

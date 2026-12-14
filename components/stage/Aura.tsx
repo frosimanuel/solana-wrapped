@@ -84,7 +84,8 @@ export function Aura({ field, nextField }: AuraProps): React.JSX.Element {
     if (current !== undefined && current.field === field) return;
     const id = idRef.current;
     idRef.current += 1;
-    setLayers((all) => [...all.map((layer) => ({ ...layer, leaving: true })), { id, field, leaving: false }]);
+    // At most two layers fade out at once: on quick taps the oldest (nearly gone by then) is dropped, not stacked.
+    setLayers((all) => [...all.slice(-2).map((layer) => ({ ...layer, leaving: true })), { id, field, leaving: false }]);
     const timer = window.setTimeout(() => {
       setLayers((all) => all.filter((layer) => !layer.leaving));
     }, AURA_FADE_MS + 50);
@@ -113,6 +114,8 @@ export function Aura({ field, nextField }: AuraProps): React.JSX.Element {
       if (frame === 0) frame = window.requestAnimationFrame(flush);
     }
     function onMove(event: PointerEvent): void {
+      // Only a mouse steers the glow: on a phone every tap is a pointer move, and the glow lurched on each one.
+      if (event.pointerType !== "mouse") return;
       const nx = (event.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
       const ny = (event.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
       tx = -nx * AURA_FOLLOW_PCT;

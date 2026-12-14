@@ -85,7 +85,8 @@ export const BEATS = {
     teaserStartMs: 1100,
     deadClauseStartMs: 1500,
     deadAccentMs: 280,
-    hintStartMs: 3000,
+    // 2,000 ms so its 400 ms fade ends before the clock settles the screen (about 2,500 ms); at 3,000 it popped in.
+    hintStartMs: 2000,
   },
   totals: {
     countStartMs: COUNT_HOLD_MS,

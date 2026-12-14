@@ -115,7 +115,7 @@ function landStyle(visible: boolean, settled: boolean, delayMs: number): React.C
   return {
     opacity: visible ? 1 : 0,
     transform: visible ? "translateY(0)" : "translateY(0.5rem)",
-    ...transitionFor(settled, "opacity, transform", LAND_MS, delayMs, "ease-out"),
+    ...transitionFor(settled, "opacity, transform", LAND_MS, delayMs, "var(--arrival-ease)"),
   };
 }
 
@@ -138,7 +138,7 @@ function Panel({ half, role, current, single, settled, revealed, burstOn }: Pane
     style = {
       opacity: isCurrent ? 1 : 0,
       transform: isCurrent ? "translateX(0)" : off,
-      ...transitionFor(settled, "opacity, transform", SLIDE_MS, 0, role === "best" ? "ease-in" : "ease-out"),
+      ...transitionFor(settled, "opacity, transform", SLIDE_MS, 0, role === "best" ? "ease-in" : "var(--arrival-ease)"),
     };
   }
   // The toughest never counts: its hero arrives final (rule 1: only the first figure counts).
@@ -165,7 +165,7 @@ function Panel({ half, role, current, single, settled, revealed, burstOn }: Pane
             style={{
               opacity: BURST_OPACITY,
               transform: `scale(${burstOn ? 1 : 0})`,
-              ...transitionFor(settled, "transform", BURST_GROW_MS, 0, "ease-out"),
+              ...transitionFor(settled, "transform", BURST_GROW_MS, 0, "var(--arrival-ease)"),
             }}
           >
             <Burst size="120cqi" seed={seed} settled={settled} className="max-w-none shrink-0" />
@@ -211,7 +211,7 @@ function Pair({ win, loss, shown, settled }: { readonly win: TradeHalf; readonly
       style={{
         opacity: shown ? 1 : 0,
         transform: shown ? "translateY(0)" : "translateY(0.75rem)",
-        ...transitionFor(settled, "opacity, transform", SLIDE_MS, 0, "ease-out"),
+        ...transitionFor(settled, "opacity, transform", SLIDE_MS, 0, "var(--arrival-ease)"),
       }}
     >
       <PairHalf half={win} role="best" />

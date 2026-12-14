@@ -16,7 +16,7 @@ export function Rise({ shown, settled, delayMs = 0, className, children, as = "p
   const style: React.CSSProperties = {
     opacity: shown ? 1 : 0,
     transform: shown ? "translateY(0)" : "translateY(12px)",
-    transition: settled ? "none" : `opacity ${RISE_MS}ms ease-out ${delayMs}ms, transform ${RISE_MS}ms ease-out ${delayMs}ms`,
+    transition: settled ? "none" : `opacity ${RISE_MS}ms var(--arrival-ease) ${delayMs}ms, transform ${RISE_MS}ms var(--arrival-ease) ${delayMs}ms`,
   };
   if (as === "div") return <div className={className} style={style}>{children}</div>;
   if (as === "h2") return <h2 className={className} style={style}>{children}</h2>;

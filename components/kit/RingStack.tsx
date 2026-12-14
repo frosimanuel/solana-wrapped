@@ -39,7 +39,8 @@ export function RingStack({
       draggable={false}
       decoding="async"
       data-count={n}
-      className={["kit-raster", settled ? "" : "kit-anim kit-ring-spin", className].filter(Boolean).join(" ")}
+      // Settled keeps the spin, paused where it is: removing it jumped the rings back 10 to 15 degrees at the auto settle.
+      className={["kit-raster kit-ring-spin", settled ? "kit-ring-hold" : "kit-anim", className].filter(Boolean).join(" ")}
       style={{ width: size, height: size, transform: settled ? `rotate(${start}deg)` : undefined, ["--kit-start" as string]: `${start}deg`, ...style }}
     />
   );
