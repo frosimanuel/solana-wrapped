@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const push = vi.fn();
@@ -32,6 +32,23 @@ describe("LandingForm", () => {
     submit(`  ${VALID}  `);
     expect(push).toHaveBeenCalledWith(`/w/${VALID}`);
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("uses the reserved hint line while opening and leaves the input editable", async () => {
+    let finish = (): void => {};
+    push.mockReturnValueOnce(new Promise<void>((resolve) => {
+      finish = resolve;
+    }));
+    render(<LandingForm demoPool={SERVED} />);
+
+    submit(VALID);
+    const message = screen.getByRole("status");
+    expect(message.textContent).toBe("Opening your report…");
+    const input = screen.getByLabelText(/^solana wallet$/i);
+    expect(input.closest("[data-slot=address-entry]")?.getAttribute("data-pending")).toBe("true");
+    expect(input.hasAttribute("disabled")).toBe(false);
+    await act(async () => finish());
+    expect(message.textContent).toBe("");
   });
 
   it("shows the plain-language error and does not navigate on an invalid address", () => {

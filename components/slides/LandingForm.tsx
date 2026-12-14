@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useTransition } from "react";
 import { DemoChips } from "@/components/landing/DemoChips";
 import type { DemoPick } from "@/components/landing/demo-wallets";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ export function LandingForm({
   const errorId = useId();
   const hintId = useId();
   const [value, setValue] = useState("");
+  const [isOpening, startOpening] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
   // "Try another wallet" at the end of the deck links to /?focus=address: land with the field ready to paste into.
@@ -44,7 +45,7 @@ export function LandingForm({
     const route = routeForAddress(parsed.address);
     if (route === null) return;
     setError(null);
-    router.push(route);
+    startOpening(() => router.push(route));
   }
 
   const hasError = error !== null;
@@ -53,17 +54,19 @@ export function LandingForm({
       <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-2">
         <InputLabel htmlFor={inputId}>Solana wallet</InputLabel>
         <div>
-          <Input
-            id={inputId}
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            placeholder="Paste any address"
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            aria-invalid={hasError}
-            aria-describedby={hasError ? errorId : hintId}
-          />
+          <div data-slot="address-entry" data-pending={isOpening} className="relative">
+            <Input
+              id={inputId}
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+              placeholder="Paste any address"
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              aria-invalid={hasError}
+              aria-describedby={hasError ? errorId : hintId}
+            />
+          </div>
           {/* Room for a two-line message is held from the first frame, so an error moves nothing below it. The space is
               never blank: a reader new to crypto asks where the address comes from and what it looks like, and that hint
               takes the same room an error would (UIUX-04). */}
@@ -73,8 +76,9 @@ export function LandingForm({
                 {error}
               </InputMessage>
             ) : (
-              <InputMessage id={hintId}>{ADDRESS_HINT}</InputMessage>
+              <InputMessage id={hintId}>{isOpening ? "Opening your report…" : ADDRESS_HINT}</InputMessage>
             )}
+            <span role="status" className="sr-only">{isOpening ? "Opening your report…" : ""}</span>
           </div>
         </div>
         {/* The connect control sits in the submit row so it stays above the fold at 375x667. Its buttons are type="button". */}

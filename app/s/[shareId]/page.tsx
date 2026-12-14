@@ -7,9 +7,7 @@ import { loadSharePayload } from "@/lib/card/load";
 import { buildCardModel, shareDescription, type CardModel } from "@/lib/card/model";
 import { shareOgImagePath, sharePosterPath } from "@/lib/card/paths";
 import { retentionCopy } from "@/lib/card/retention";
-import { ShareTurn } from "@/components/slides/ShareTurn";
-import { BEATS, EASE } from "@/lib/motion/beats";
-import { atStyle } from "@/lib/motion/delays";
+import { SharePoster } from "@/components/slides/SharePoster";
 import { fontVariables } from "@/lib/slides/fonts";
 import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 import { FIELDS } from "@/lib/design/fields";
@@ -86,24 +84,20 @@ export default async function SharePage({ params }: PageProps): Promise<React.JS
           <p className="type-body max-w-[56ch]">{explainerFor(payload.truncatedAt !== undefined, model.period)}</p>
         </div>
 
-        <ShareTurn src={imageSrc} portraitSrc={posterSrc} alt={model.alt}>
+        <SharePoster src={imageSrc} portraitSrc={posterSrc} alt={model.alt}>
           <div className="flex flex-col gap-6">
             <p className="type-body">{OWN_COPY}</p>
-            <div className="card-stage w-fit" style={{ ...atStyle(BEATS.share.makeYoursStartMs, BEATS.share.fadeMs), "--card-ease": EASE.out } as React.CSSProperties}>
-              <Button asChild className="w-fit">
-                <Link href="/">Make yours</Link>
-              </Button>
-            </div>
-            <div className="card-stage w-fit" style={{ ...atStyle(BEATS.share.demoStartMs, BEATS.share.fadeMs), "--card-ease": EASE.out } as React.CSSProperties}>
-              <Button asChild variant="link" size="default" className="w-fit">
-                <Link href={EXAMPLE_WALLET_HREF}>See a demo</Link>
-              </Button>
-            </div>
+            <Button asChild className="w-fit">
+              <Link href="/">Make yours</Link>
+            </Button>
+            <Button asChild variant="link" size="default" className="w-fit">
+              <Link href={EXAMPLE_WALLET_HREF}>See a demo</Link>
+            </Button>
             <p data-slot="share-privacy" className="type-footer max-w-[56ch] opacity-80">
               {retentionCopy()}
             </p>
           </div>
-        </ShareTurn>
+        </SharePoster>
 
         <footer className="mt-auto" style={{ position: "relative", zIndex: 2 }}>
           <Attribution />

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ErrorState, LoadingState, StateScreen } from "@/components/slides/states";
 import { ERROR_COPY, LOADING_LINES, RATE_LIMIT_LONG_COPY } from "@/lib/slides/copy";
-import { BEATS, SHARED } from "@/lib/motion/beats";
+import { SHARED } from "@/lib/motion/beats";
 
 afterEach(cleanup);
 
@@ -41,17 +41,13 @@ describe("loading shows one true stage line, not the list", () => {
     expect(currentLine(container).textContent?.length).toBeGreaterThan(0);
   });
 
-  it("swaps the line: the old one is gone from the DOM when the new one shows, with the 8px rise at 240 ms", () => {
+  it("updates the existing status line immediately, without remounting it", () => {
     const { container, rerender } = render(<LoadingState counts={{ transactions: 5 }} activeLine={0} />);
-    const first = currentLine(container);
+    const line = currentLine(container);
     rerender(<LoadingState counts={{ tokens: 3 }} activeLine={1} />);
-    const second = currentLine(container);
-    expect(second).not.toBe(first);
-    expect(first.isConnected).toBe(false);
-    expect(container.querySelectorAll("[data-slot=loading-line]")).toHaveLength(1);
-    expect(second.style.getPropertyValue("--swap-ms")).toBe(`${BEATS.loading.lineSwapMs}ms`);
-    expect(second.style.getPropertyValue("--swap-px")).toBe(`${BEATS.loading.lineSwapPx}px`);
-    expect(second.style.getPropertyValue("--d")).toBe("0");
+    expect(currentLine(container)).toBe(line);
+    expect(line.textContent).toContain("Pricing 3 tokens");
+    expect(line.style.animation).toBe("");
   });
 
   // Layout lane: at 375 the line is one or two lines long, and each switch moved the bar and the note by 22 px.
@@ -60,17 +56,21 @@ describe("loading shows one true stage line, not the list", () => {
     expect(currentLine(container).className).toContain("min-h-[2lh]");
   });
 
-  it("stages the first line at the no-flash time, later lines at once", () => {
-    const { container } = render(<LoadingState counts={{}} activeLine={0} />);
-    expect(currentLine(container).style.getPropertyValue("--d")).toBe(String(BEATS.loading.noFlashMs));
+  it("keeps the progressbar indeterminate before a real stage is reported", () => {
+    const { rerender } = render(<LoadingState counts={{}} />);
+    const progressbar = screen.getByRole("progressbar");
+    expect(progressbar.hasAttribute("aria-valuenow")).toBe(false);
+    expect(progressbar.querySelector("[data-slot=loading-sweep]")).not.toBeNull();
+    rerender(<LoadingState counts={{}} activeLine={0} />);
+    expect(progressbar.hasAttribute("aria-valuenow")).toBe(true);
+    expect(progressbar.querySelector("[data-slot=loading-sweep]")).toBeNull();
   });
 
-  it("steps a flat bar by one stage, transform only, 300 ms", () => {
+  it("steps a flat bar by one stage, transform only", () => {
     const { container, rerender } = render(<LoadingState counts={{}} activeLine={0} />);
     const bar = (): HTMLElement => container.querySelector<HTMLElement>("[data-slot=loading-bar]") as HTMLElement;
     const total = visible.length;
     expect(bar().style.transform).toBe(`scaleX(${1 / total})`);
-    expect(bar().style.getPropertyValue("--bar-ms")).toBe(`${BEATS.loading.barStepMs}ms`);
     expect(bar().className).not.toMatch(/transition-\[width\]|w-\[|rounded|shadow/);
     rerender(<LoadingState counts={{}} activeLine={2} />);
     expect(bar().style.transform).toBe(`scaleX(${3 / total})`);
@@ -90,7 +90,7 @@ describe("loading shows one true stage line, not the list", () => {
     expect(turned?.style.transform).not.toBe("rotate(0deg)");
     const css = readFileSync("components/slides/states.css", "utf8");
     expect(css).toMatch(/\[data-slot="loading-rings"\][^}]*transition: transform/);
-    expect(css).toMatch(/prefers-reduced-motion/);
+    expect(css).toMatch(/prefers-reduced-motion: no-preference/);
   });
 
   it("says nothing it cannot back: no wallet comparison unless a real sample exists", () => {
@@ -106,16 +106,15 @@ describe("loading shows one true stage line, not the list", () => {
 });
 
 describe("StateScreen", () => {
-  it("shows nothing for the first 300 ms: its content fades in at the no-flash time", () => {
+  it("puts the address, content and attribution in the immediate state", () => {
     const { container } = render(
       <StateScreen address="5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ">
         <p>child</p>
       </StateScreen>,
     );
     const gate = container.querySelector<HTMLElement>("[data-slot=state-content]");
-    expect(gate?.getAttribute("data-m")).toBe("fade");
-    expect(gate?.style.getPropertyValue("--d")).toBe(String(BEATS.loading.noFlashMs));
-    expect(gate?.style.getPropertyValue("--dur")).toBe(`${BEATS.loading.rimFadeMs}ms`);
+    expect(gate?.hasAttribute("data-m")).toBe(false);
+    expect(gate?.textContent).toContain("5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ");
     expect(gate?.textContent).toContain("child");
     expect(gate?.textContent).toContain("Powered by");
   });

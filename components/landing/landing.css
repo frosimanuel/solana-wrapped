@@ -1,23 +1,5 @@
-/*
- * Landing motion (docs/design/wrapped-direction.md section 8, Landing). CSS only; transform and opacity only.
- * The marquee strip crosses once and parks cropped: its resting position IS the parked one, so reduced motion
- * (animation: none) lands on the final frame with no extra rule. Ambient loops (ring stack, scribble boil) belong to
- * the kit shapes and stop under hold-to-pause and reduced motion through `kit-anim`.
- */
-@keyframes landing-marquee {
-  from { transform: translateX(110cqi); }
-  to { transform: translateX(0); }
-}
-
 [data-slot="landing-marquee-text"] {
-  /* Parked: the word runs past the left edge, so the strip reads as a headline that kept going. */
   margin-left: -0.06em;
-  animation: landing-marquee 1100ms cubic-bezier(0.16, 1, 0.3, 1) 120ms backwards;
-}
-
-@keyframes landing-comet-in {
-  from { opacity: 0; }
-  to { opacity: var(--landing-shape-opacity); }
 }
 
 [data-slot="landing-comet"],
@@ -30,19 +12,88 @@
   pointer-events: none;
 }
 
-[data-slot="landing-comet"] {
-  animation: landing-comet-in 500ms linear 200ms backwards;
+[data-slot="landing-underline"] {
+  transform-origin: left center;
 }
 
-/* Ambient loops start once the marquee has parked (its 120 ms delay plus 1100 ms), not at mount. */
-[data-slot="landing-rings"] .kit-ring-spin {
-  animation-delay: 1220ms;
+/* A short rule carries the underline accent on builds without the generated scribble. */
+[data-slot="landing-underline"]:empty::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 3px;
+  height: 2px;
+  background: currentColor;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="landing-marquee-text"],
-  [data-slot="landing-comet"] {
-    animation: none;
+.surprise-size [data-title]::before { content: attr(data-title); }
+.surprise-size [data-line]::before { content: attr(data-line); }
+
+[data-slot="demo-surprise"][data-picked] {
+  color: var(--ink);
+  background: var(--field);
+}
+
+[data-slot="demo-surprise"][data-picked]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--primary);
+  opacity: 0.2;
+  transform-origin: left center;
+}
+
+[data-slot="address-entry"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--accent);
+  pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+[data-slot="address-entry"]:focus-within::after,
+[data-slot="address-entry"][data-pending="true"]::after {
+  transform: scaleX(1);
+}
+
+@keyframes landing-poster-in {
+  from { transform: translateY(9px) rotate(-8deg); }
+}
+
+@keyframes landing-underline-in {
+  from { transform: scaleX(0.08); }
+}
+
+@keyframes surprise-seat {
+  from { transform: translateY(4px); }
+}
+
+@keyframes surprise-wash {
+  from { transform: scaleX(0.12); opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="landing-poster"] {
+    animation: landing-poster-in var(--arrival-land) var(--arrival-ease) backwards;
+  }
+
+  [data-slot="landing-underline"] {
+    animation: landing-underline-in var(--arrival-settle) var(--arrival-ease) backwards;
+  }
+
+  [data-slot="demo-surprise"][data-picked] > [aria-live] {
+    animation: surprise-seat var(--arrival-settle) var(--arrival-ease);
+  }
+
+  [data-slot="demo-surprise"][data-picked]::after {
+    animation: surprise-wash var(--arrival-land) var(--arrival-ease);
+  }
+
+  [data-slot="address-entry"]::after {
+    transition: transform var(--arrival-feedback) var(--arrival-ease);
   }
 }
 
@@ -67,5 +118,12 @@
 
   [data-slot="landing-sample"] {
     padding-top: 0.5rem;
+  }
+}
+
+/* Preserve the sample above the fold when the pick reserves two lines on a short phone. */
+@media (max-width: 767px) and (max-height: 700px) {
+  [data-slot="landing-poster"] {
+    width: 3.125rem;
   }
 }

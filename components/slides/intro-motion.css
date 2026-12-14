@@ -1,0 +1,10 @@
+@keyframes intro-hero-seat {
+  from { transform: translateY(8px) scale(0.97); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="intro-hero"][data-run="true"][data-settled="false"] {
+    transform-origin: left bottom;
+    animation: intro-hero-seat var(--arrival-settle) var(--arrival-ease);
+  }
+}

@@ -14,6 +14,11 @@ WAITING-ON-CUBE › Data). Gates (pwd landing-pool-2, branch `landing/pool-2`): 
 `frames.test.ts`, no ImageMagick); lint 0 errors; build 0. Fit at all six viewports unchanged from prod (605/750/782/606/692/720);
 local honesty 17 PASS / 0 failed. Shots: `docs/media/landing-pool/`.
 
+**Dec 14, motion pass (D-087), local verification on `motion/pass`, stacked on PR #3.**
+The landing, address handoff, intro, itemized receipt and share poster have shorter entrances,
+with readable figures and available controls from arrival. Captures and benchmark data are in
+`/home/dev/reports/motion-pass/`. The verification summary is in `/home/dev/reports/motion-pass.md`.
+
 **Dec 10, ninth lead (VPS): critic round 5 and wave 6 live at c398554 (D-084). Vercel success, `smoke:prod` 10/10, honesty 0 failed; checked on prod (poster, G5L1 What-if, 44S7 graveyard). Handoff: `.claude/handoffs/2026-12-10-ninth-lead-handoff.md`.**
 Critic (fresh agent; new wallets 44S7K1pt…, G5L1CEjT…; 375x667 and 1280x800): 0 blockers, 3 majors, all fixed: R5-01
 poster glow ended on hard edges (alpha now feathered), R5-02 What-if read as a second multiple for the best trade ("kept

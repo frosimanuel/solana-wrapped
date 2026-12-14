@@ -11,6 +11,8 @@ export interface WrappedHeroProps {
   /** The small caption under the number. Default true. */
   readonly showTag?: boolean;
   readonly className?: string;
+  /** Use the final figure from the first frame for a cover that supplies its own entrance. */
+  readonly immediate?: boolean;
 }
 
 const LAND_MS = 200;
@@ -47,7 +49,7 @@ export function tagRepeatsUnit(unit: string | undefined, tag: string): boolean {
  * Screen readers get one string (number, unit, tag); the animated span is aria-hidden so they never hear the count.
  * The unit uses `.type-headline` so it reads as part of the number, not as a caption.
  */
-export function WrappedHero({ hero, showTag = true, className }: WrappedHeroProps): React.JSX.Element {
+export function WrappedHero({ hero, showTag = true, className, immediate = false }: WrappedHeroProps): React.JSX.Element {
   const { phase, settled, active } = useBeat();
   // A multiple lands whole: counted from 0x it passes through values under 1x, which read as a loss (R4a: "0.9x" next
   // to "Profit $19").
@@ -56,15 +58,15 @@ export function WrappedHero({ hero, showTag = true, className }: WrappedHeroProp
   // The clock moves `phase` to "settled" at 1,500 ms on its own; only a tap or reduced motion sets `settled`. A clock
   // settle keeps the hero shown and lets a running count finish (it ends about 1,400 ms).
   const revealed = phase === "reveal" || phase === "settled";
-  const counting = counts && active && revealed && !settled;
+  const counting = !immediate && counts && active && revealed && !settled;
   const count = useCountTo({ target: hero.countTo ?? 0, format: heroFormatter(hero), active: counting });
   const showsCount = counting && count.phase === "counting";
   const text = showsCount ? count.text : hero.text;
-  const visible = settled || revealed;
+  const visible = immediate || settled || revealed;
   const lands: React.CSSProperties = {
     opacity: visible ? 1 : 0,
     transform: visible ? "translateY(0)" : "translateY(0.06em)",
-    transition: settled ? "none" : `opacity ${LAND_MS}ms ease-out, transform ${LAND_MS}ms ease-out`,
+    transition: immediate || settled ? "none" : `opacity ${LAND_MS}ms ease-out, transform ${LAND_MS}ms ease-out`,
     color: "var(--ink)",
   };
   // The 96 px floor keeps a number big (digits and commas run narrower than the 0.47 em fit); a word has no narrow

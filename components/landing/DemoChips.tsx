@@ -28,7 +28,7 @@ export function DemoChips({ pool }: { readonly pool: readonly DemoPick[] }): Rea
           <Link
             href="/vs"
             data-slot="demo-chip-versus"
-            className="type-footer flex min-h-11 w-full flex-col justify-between border-2 border-dashed border-ink px-3 py-1.5 hover:underline hover:underline-offset-4"
+            className="type-footer flex h-full min-h-11 w-full flex-col justify-center gap-0.5 border-2 border-dashed border-ink px-3 py-1.5 hover:underline hover:underline-offset-4"
           >
             <span className="type-tag">Head to head</span>
             <span>You vs a friend</span>
