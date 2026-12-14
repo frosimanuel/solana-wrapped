@@ -125,6 +125,16 @@ describe("the answer waits for the tap", () => {
     expect(options(c).every((o) => o.getAttribute("data-state") === "open")).toBe(true);
   });
 
+  // Prod check (Dec 14): the quiz used to answer itself about 2.5 s in, before anyone could guess.
+  it("waits for a guess: the screen never settles or spoils the answer by itself", () => {
+    const onSettle = vi.fn();
+    const c = mount(VIEW, { onSettle });
+    advance(PHASE_START_MS.settled);
+    advance(10_000);
+    expect(onSettle).not.toHaveBeenCalled();
+    expect(answerBlock(c)?.textContent ?? "").not.toContain(data.answer);
+    expect(options(c).every((o) => !o.disabled)).toBe(true);
+  });
   it("a tap on the right option reveals the real answer and the right line, and asks the shell to settle", () => {
     const onSettle = vi.fn();
     const c = mount(VIEW, { onSettle });

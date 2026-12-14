@@ -128,7 +128,7 @@ export function RhythmSlide({ view }: { readonly view: View }): React.JSX.Elemen
     "--rhythm-cols": layout.cols,
     "--rhythm-gap": `${layout.gapPx}px`,
     opacity: beatOn ? 1 : 0,
-    transition: settled ? "none" : "opacity 400ms ease-out",
+    transition: settled ? "none" : "opacity 400ms var(--arrival-ease)",
   } as React.CSSProperties;
   return (
     <div data-testid="rhythm" className="relative flex min-h-full flex-col gap-6">
@@ -152,7 +152,7 @@ export function RhythmSlide({ view }: { readonly view: View }): React.JSX.Elemen
                 data-lit={c.lit && revealed ? "true" : "false"}
                 data-level={c.lit ? dotLevel(c.swaps, maxSwaps) : undefined}
                 className="rhythm-dot"
-                style={{ transition: settled ? "none" : "background 300ms ease-out" }}
+                style={{ transition: settled ? "none" : "background 300ms var(--arrival-ease)" }}
               />
             );
             if (!isStrip) return dot;

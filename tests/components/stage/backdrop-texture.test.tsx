@@ -64,13 +64,18 @@ describe("motion rules in the stylesheet (D-059)", () => {
   });
   it("hold to pause stops every loop under the stage root (the aura is CSS, so it pauses for free)", () => {
     expect(stageCss).toMatch(/\[data-paused="true"\] \*[^{]*\{\s*animation-play-state:\s*paused !important/);
-    expect(stageCss).toMatch(/\[data-transitioning="true"\] \.sw-grain,\s*\[data-transitioning="true"\] \.sw-aura-plate/);
+    expect(stageCss).toMatch(/\[data-transitioning="true"\] \.sw-aura-plate\s*\{/);
+    // The grain keeps boiling through a slide change: freezing it on every tap read as a stutter.
+    expect(stageCss).not.toMatch(/\[data-transitioning="true"\] \.sw-grain/);
   });
   it("animates transform and opacity only, with no blur and no hue-rotate", () => {
     const block = stageCss.slice(stageCss.lastIndexOf("/*", stageCss.indexOf("Backdrop aura and motion"))).replace(/\/\*[\s\S]*?\*\//g, "");
     expect(block).not.toMatch(/filter\s*:|backdrop-filter|blur\(|hue-rotate/);
-    const keyframes = block.match(/@keyframes sw-(aura-breathe|aura-drift|aura-in|aura-out|boil)\s*\{[\s\S]*?\n\}/g) ?? [];
-    expect(keyframes.length).toBe(5);
+    const keyframes = block.match(/@keyframes sw-(aura-breathe|aura-drift|boil)\s*\{[\s\S]*?\n\}/g) ?? [];
+    expect(keyframes.length).toBe(3);
+    // The field crossfade is an opacity transition, so a layer that starts leaving mid-fade never restarts at full.
+    expect(block).toMatch(/\.sw-aura-layer\s*\{[^}]*transition:\s*opacity var\(--sw-aura-fade\)/);
+    expect(block).toMatch(/@starting-style\s*\{\s*\.sw-aura-layer\[data-state="entering"\]\s*\{\s*opacity:\s*0/);
     for (const kf of keyframes) {
       const props = Array.from(kf.matchAll(/([a-z-]+)\s*:/g)).map((m) => m[1]);
       for (const p of props) expect(["transform", "opacity"]).toContain(p);

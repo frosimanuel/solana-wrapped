@@ -63,7 +63,7 @@ describe("Aura (D-059)", () => {
     const follow = screen.getByTestId("aura-follow") as HTMLElement;
     expect(follow.style.transform).toBe("");
     act(() => {
-      fireEvent.pointerMove(window, { clientX: 1000, clientY: 500 });
+      fireEvent.pointerMove(window, { clientX: 1000, clientY: 500, pointerType: "mouse" });
       vi.advanceTimersByTime(20);
     });
     // Toward the pointer = the glow slides the other way under it; the magnitude is capped at AURA_FOLLOW_PCT.
@@ -79,6 +79,16 @@ describe("Aura (D-059)", () => {
     expect(follow.style.transform).toMatch(/translate3d\(0(\.00)?%, 0(\.00)?%/);
   });
 
+  it("a touch or pen move leaves the glow where it is (every tap on a phone is a pointer move)", () => {
+    render(<Aura field="coral" />);
+    const follow = screen.getByTestId("aura-follow") as HTMLElement;
+    act(() => {
+      fireEvent.pointerMove(window, { clientX: 900, clientY: 100, pointerType: "touch" });
+      vi.advanceTimersByTime(20);
+    });
+    expect(follow.style.transform).toBe("");
+  });
+
   it("throttles to one write per animation frame", () => {
     const callbacks: FrameRequestCallback[] = [];
     vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
@@ -87,9 +97,9 @@ describe("Aura (D-059)", () => {
     });
     render(<Aura field="coral" />);
     act(() => {
-      fireEvent.pointerMove(window, { clientX: 100, clientY: 100 });
-      fireEvent.pointerMove(window, { clientX: 200, clientY: 200 });
-      fireEvent.pointerMove(window, { clientX: 300, clientY: 300 });
+      fireEvent.pointerMove(window, { clientX: 100, clientY: 100, pointerType: "mouse" });
+      fireEvent.pointerMove(window, { clientX: 200, clientY: 200, pointerType: "mouse" });
+      fireEvent.pointerMove(window, { clientX: 300, clientY: 300, pointerType: "mouse" });
     });
     expect(callbacks.length).toBe(1);
   });

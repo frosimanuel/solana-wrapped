@@ -3,6 +3,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StoryShell, type StorySlide } from "@/components/slides/StoryShell";
 import { CROSSFADE_MS, CROSSFADE_T0_MS } from "@/components/stage/crossfade";
+import { CROSSFADE_IN_DELAY_MS, CROSSFADE_IN_MS, CROSSFADE_OUT_MS } from "@/lib/motion/transitions/crossfade-timing";
+import { EASE } from "@/lib/motion/beats";
 import { installFakeWaapi, type FakeWaapi } from "../../helpers/fake-waapi";
 
 // Clauses (S3 sections 2.3, 2.8, 2.9, 4): the real runner behind the shell. T0 (the incoming screen's `run`) flips at
@@ -85,7 +87,7 @@ describe("StoryShell with the real transition runner", () => {
     expect(screen.queryByTestId("slide-body-out")).toBeNull();
   });
 
-  it("never a blank frame: the outgoing fades 1 to 0 while the incoming fades 0 to 1 over the same span, from the same start", () => {
+  it("crossfade in sequence: the leaving words clear fast, the arriving screen rises in before they are gone", () => {
     render(<StoryShell slides={slides} />);
     fireEvent.keyDown(window, { key: "End" });
     const out = screen.getByTestId("slide-body-out");
@@ -95,11 +97,15 @@ describe("StoryShell with the real transition runner", () => {
     const inFade = fades.find((c) => c.target === body())!;
     expect(outFade.keyframes.map((k) => k.opacity)).toEqual([1, 0]);
     expect(inFade.keyframes.map((k) => k.opacity)).toEqual([0, 1]);
-    expect(outFade.options.duration).toBe(CROSSFADE_MS);
-    expect(inFade.options.duration).toBe(CROSSFADE_MS);
+    expect(outFade.options.duration).toBe(CROSSFADE_OUT_MS);
     expect(outFade.options.delay ?? 0).toBe(0);
-    expect(inFade.options.delay ?? 0).toBe(0);
-    // Linear and equal: at every instant the two opacities sum to 1, so the frame is never empty.
+    expect(inFade.options.delay).toBe(CROSSFADE_IN_DELAY_MS);
+    expect(inFade.options.duration).toBe(CROSSFADE_IN_MS);
+    expect(outFade.options.easing).toBe(EASE.out);
+    expect(inFade.options.easing).toBe(EASE.out);
+    // Never a blank frame: the arriving screen starts before the leaving one has finished.
+    expect(CROSSFADE_IN_DELAY_MS).toBeLessThan(CROSSFADE_OUT_MS);
+    expect(CROSSFADE_IN_DELAY_MS + CROSSFADE_IN_MS).toBe(CROSSFADE_MS);
     // No Backdrop flood: the near-black bloom was the blank frame.
     expect(screen.queryByTestId("flood")).toBeNull();
     expect(screen.getByTestId("backdrop").getAttribute("data-flood")).toBe("none");
@@ -109,7 +115,7 @@ describe("StoryShell with the real transition runner", () => {
     vi.useFakeTimers();
     render(<StoryShell slides={slides} />);
     fireEvent.keyDown(window, { key: "End" });
-    act(() => fake.advance(60));
+    act(() => fake.advance(30));
     fireEvent.pointerDown(screen.getByTestId("swipe-area"), { clientX: 100, clientY: 100, pointerType: "touch" });
     act(() => {
       vi.advanceTimersByTime(300);
@@ -119,7 +125,7 @@ describe("StoryShell with the real transition runner", () => {
     expect(body().getAttribute("data-run")).toBe("false");
     expect(screen.queryByTestId("slide-body-out")).not.toBeNull();
     fireEvent.pointerUp(screen.getByTestId("swipe-area"));
-    act(() => fake.advance(CROSSFADE_T0_MS - 60 - 1));
+    act(() => fake.advance(CROSSFADE_T0_MS - 30 - 1));
     expect(body().getAttribute("data-run")).toBe("false");
     act(() => fake.advance(1));
     expect(body().getAttribute("data-run")).toBe("true");

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SharingOffNotice } from "@/components/slides/states";
+import { TakeItWithYou } from "@/components/slides/TakeItWithYou";
 import { useGetJobId, type GetJobId } from "@/components/slides/share-context";
 import { sharePagePath, sharePosterPath } from "@/lib/card/paths";
 
@@ -29,6 +30,11 @@ export interface ShareActionsProps {
   readonly webShare?: WebShare | null;
   readonly origin?: string;
   readonly initiallyOff?: boolean;
+  /**
+   * W1.4: the full address of the report on screen. When present, the receipt block (TakeItWithYou) leads and the share
+   * controls sit one rank under it. It shows with or without sharing: the receipt needs no share link.
+   */
+  readonly address?: string | null;
 }
 
 /** How long "Copied" stays on the Copy button. Not a beat: feedback. */
@@ -129,10 +135,30 @@ function LinkField({ url, copied, onCopy }: { readonly url: string; readonly cop
   );
 }
 
+/** W1.4: Share sits one rank under the receipt rows, so it is outlined, not filled. */
+const SECONDARY_BUTTON_CLASS =
+  "type-tag inline-flex min-h-12 items-center justify-center border-2 border-[color:var(--ink)] px-6 text-[color:var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ink)] disabled:opacity-60";
+
 const COPY_CLASS =
   "type-tag inline-flex min-w-[5.5rem] flex-none items-center justify-center bg-[color:var(--ink)] px-3 text-[color:var(--field)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ink)]";
 
-export function ShareActions({ getJobId, fetchImpl, clipboard, webShare, origin, initiallyOff = false }: ShareActionsProps): React.JSX.Element | null {
+/**
+ * W1.4: the receipt block first, the share controls (or the sharing-off notice) under it. With no address it is the share
+ * controls alone, as before.
+ */
+export function ShareActions(props: ShareActionsProps): React.JSX.Element | null {
+  const { address = null, fetchImpl, clipboard } = props;
+  const share = <ShareControls {...props} />;
+  if (address === null || address === "") return share;
+  return (
+    <div className="flex flex-col gap-6">
+      <TakeItWithYou address={address} fetchImpl={fetchImpl} clipboard={clipboard} />
+      {share}
+    </div>
+  );
+}
+
+function ShareControls({ getJobId, fetchImpl, clipboard, webShare, origin, initiallyOff = false }: ShareActionsProps): React.JSX.Element | null {
   const contextGetJobId = useGetJobId();
   const resolveJobId = getJobId === undefined ? contextGetJobId : getJobId;
   const [phase, setPhase] = useState<Phase>(initiallyOff ? { kind: "off" } : { kind: "idle" });
@@ -226,7 +252,7 @@ export function ShareActions({ getJobId, fetchImpl, clipboard, webShare, origin,
         {phase.kind === "ready" ? (
           <LinkField url={phase.url} copied={phase.copied} onCopy={() => void onCopy(phase.url, phase.shareId)} />
         ) : (
-          <button type="button" onClick={() => void onShare()} disabled={isWorking} className={`${BUTTON_CLASS} w-full`}>
+          <button type="button" onClick={() => void onShare()} disabled={isWorking} className={`${SECONDARY_BUTTON_CLASS} w-full`}>
             {isWorking ? "Making your link..." : "Share"}
           </button>
         )}

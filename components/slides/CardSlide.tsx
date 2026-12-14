@@ -44,6 +44,7 @@ export function CardSlide({
 }: CardSlideProps): React.JSX.Element {
   const { settled } = useBeat();
   const d = view.data;
+  const closing = model?.closing ?? null;
   if (d === null) {
     return (
       <>
@@ -83,8 +84,13 @@ export function CardSlide({
             <CardFace data={d} settled={settled} model={model} />
           </CardArrival>
         </div>
+        {closing === null ? null : (
+          <p data-slot="card-closing" className="type-sentence">
+            {closing}
+          </p>
+        )}
         <div className="empty:hidden">
-          <ShareActions initiallyOff={sharingOff} />
+          <ShareActions initiallyOff={sharingOff} address={model?.address ?? null} />
           {sharingOff ? null : <OnchainCollectible />}
         </div>
       </div>

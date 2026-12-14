@@ -55,7 +55,17 @@ export interface CardModel {
   readonly archetypeId: ArchetypeId | null;
   readonly attribution: string;
   readonly alt: string;
+  /** The full wallet address the card was made from; empty on the generic card. The receipt routes need it whole. */
+  readonly address: string;
+  /**
+   * W1.7: the card's closing line on screen, the bridge to the receipt block under it. Null on the generic card, which
+   * has no report and so no receipt. Not drawn on the share images: "next door" only means something in the deck.
+   */
+  readonly closing: string | null;
 }
+
+/** W1.7, exact copy. */
+export const CARD_CLOSING_LINE = "That's the story. Your receipt is next door.";
 
 const PERIOD_YEAR = 2026;
 const YEAR_END_MS = Date.parse("2026-12-31T23:59:59Z");
@@ -206,6 +216,8 @@ export function genericCardModel(): CardModel {
     archetypeId: null,
     attribution: ATTRIBUTION_TEXT,
     alt: altText("", headline, label),
+    address: "",
+    closing: null,
   };
 }
 
@@ -585,6 +597,8 @@ export function buildCardModel(payload: SharePayload, options: CardModelOptions 
     archetypeId,
     attribution: ATTRIBUTION_TEXT,
     alt: altText(handle, headline, label),
+    address: payload.address,
+    closing: CARD_CLOSING_LINE,
   };
 }
 

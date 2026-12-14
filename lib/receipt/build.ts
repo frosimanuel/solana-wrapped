@@ -125,8 +125,14 @@ interface AmountRow {
   readonly unit: ReceiptUnit;
   readonly value: number | undefined;
   readonly token?: string;
+  readonly mint?: string | undefined;
   readonly date?: string;
   readonly section: SlideKey;
+}
+
+/** A token row's display symbol and its identity. The mint is copied only when the Report has it, never looked up. */
+function tokenFields(t: { readonly symbol: string; readonly mint?: string | undefined }): { token: string; mint: string | undefined } {
+  return { token: t.symbol, mint: t.mint };
 }
 
 /** Collects named numbers. A row whose value is absent from the Report is dropped, never filled in. */
@@ -138,6 +144,7 @@ class Amounts {
     if (row.value === undefined || !Number.isFinite(row.value)) return;
     const amount: ReceiptAmount = { path: row.path, label: row.label, unit: row.unit, value: row.value, section: inDeck(row.section, this.deckKeys) };
     if (row.token !== undefined) amount.token = row.token;
+    if (row.mint !== undefined) amount.mint = row.mint;
     if (row.date !== undefined) amount.date = row.date;
     this.rows.push(amount);
   }
@@ -156,31 +163,31 @@ function amountsOf(report: Report, deckKeys: ReadonlySet<SlideKey>, t: ReceiptSt
   a.add({ path: "extras.pnlUnrealizedShare", label: t.amounts.pnlUnrealizedShare, unit: "share", value: x.pnlUnrealizedShare, section: "totals" });
 
   if (x.win !== undefined) {
-    const token = x.win.token.symbol;
+    const { token, mint } = tokenFields(x.win.token);
     const date = x.win.soldAt;
-    a.add({ path: "extras.win.profitUsd", label: t.amounts.winProfitUsd, unit: "usd", value: x.win.profitUsd, token, date, section: "trades" });
-    a.add({ path: "extras.win.multiple", label: t.amounts.winMultiple, unit: "multiple", value: x.win.multiple, token, date, section: "trades" });
-    a.add({ path: "extras.win.holdDays", label: t.amounts.winHoldDays, unit: "days", value: x.win.holdDays, token, date, section: "trades" });
+    a.add({ path: "extras.win.profitUsd", label: t.amounts.winProfitUsd, unit: "usd", value: x.win.profitUsd, token, mint, date, section: "trades" });
+    a.add({ path: "extras.win.multiple", label: t.amounts.winMultiple, unit: "multiple", value: x.win.multiple, token, mint, date, section: "trades" });
+    a.add({ path: "extras.win.holdDays", label: t.amounts.winHoldDays, unit: "days", value: x.win.holdDays, token, mint, date, section: "trades" });
   }
   if (x.loss !== undefined) {
-    const token = x.loss.token.symbol;
+    const { token, mint } = tokenFields(x.loss.token);
     const date = x.loss.soldAt;
-    a.add({ path: "extras.loss.lossUsd", label: t.amounts.lossUsd, unit: "usd", value: x.loss.lossUsd, token, date, section: "trades" });
-    a.add({ path: "extras.loss.holdDays", label: t.amounts.lossHoldDays, unit: "days", value: x.loss.holdDays, token, date, section: "trades" });
+    a.add({ path: "extras.loss.lossUsd", label: t.amounts.lossUsd, unit: "usd", value: x.loss.lossUsd, token, mint, date, section: "trades" });
+    a.add({ path: "extras.loss.holdDays", label: t.amounts.lossHoldDays, unit: "days", value: x.loss.holdDays, token, mint, date, section: "trades" });
   }
 
   x.counterfactuals.forEach((cf, i) => {
     const base = `extras.counterfactuals[${i}]`;
-    const token = cf.token.symbol;
+    const { token, mint } = tokenFields(cf.token);
     const date = cf.soldAt;
     if (cf.kind === "missed") {
-      a.add({ path: `${base}.missedUsd`, label: t.amounts.missedUsd, unit: "usd", value: cf.missedUsd, token, date, section: "what-if" });
-      a.add({ path: `${base}.multiple`, label: t.amounts.missedMultiple, unit: "multiple", value: cf.multiple, token, date, section: "what-if" });
-      a.add({ path: `${base}.daysBetween`, label: t.amounts.missedDaysBetween, unit: "days", value: cf.daysBetween, token, date, section: "what-if" });
+      a.add({ path: `${base}.missedUsd`, label: t.amounts.missedUsd, unit: "usd", value: cf.missedUsd, token, mint, date, section: "what-if" });
+      a.add({ path: `${base}.multiple`, label: t.amounts.missedMultiple, unit: "multiple", value: cf.multiple, token, mint, date, section: "what-if" });
+      a.add({ path: `${base}.daysBetween`, label: t.amounts.missedDaysBetween, unit: "days", value: cf.daysBetween, token, mint, date, section: "what-if" });
       return;
     }
-    a.add({ path: `${base}.savedUsd`, label: t.amounts.savedUsd, unit: "usd", value: cf.savedUsd, token, date, section: "what-if" });
-    a.add({ path: `${base}.dropPct`, label: t.amounts.savedDropPct, unit: "pct", value: cf.dropPct, token, date, section: "what-if" });
+    a.add({ path: `${base}.savedUsd`, label: t.amounts.savedUsd, unit: "usd", value: cf.savedUsd, token, mint, date, section: "what-if" });
+    a.add({ path: `${base}.dropPct`, label: t.amounts.savedDropPct, unit: "pct", value: cf.dropPct, token, mint, date, section: "what-if" });
   });
 
   if (x.sellStats !== undefined) {
@@ -205,8 +212,8 @@ function amountsOf(report: Report, deckKeys: ReadonlySet<SlideKey>, t: ReceiptSt
   }
   const { topSwaps, topVolumeUsd } = t.amounts;
   (x.topTokens ?? []).forEach((t, i) => {
-    a.add({ path: `extras.topTokens[${i}].swaps`, label: topSwaps, unit: "count", value: t.swaps, token: t.token.symbol, section: "top5" });
-    a.add({ path: `extras.topTokens[${i}].volumeUsd`, label: topVolumeUsd, unit: "usd", value: t.volumeUsd, token: t.token.symbol, section: "top5" });
+    a.add({ path: `extras.topTokens[${i}].swaps`, label: topSwaps, unit: "count", value: t.swaps, ...tokenFields(t.token), section: "top5" });
+    a.add({ path: `extras.topTokens[${i}].volumeUsd`, label: topVolumeUsd, unit: "usd", value: t.volumeUsd, ...tokenFields(t.token), section: "top5" });
   });
   if (x.fees !== undefined) {
     a.add({ path: "extras.fees.usd", label: t.amounts.feesUsd, unit: "usd", value: x.fees.usd, section: "fees" });
@@ -251,7 +258,7 @@ function addGraveyardAmounts(report: Report, a: Amounts, t: ReceiptStrings): voi
   (report.extras?.graveyardDetails ?? []).forEach((g, i) => {
     const death = deaths.get(g.mint);
     if (death === undefined || Math.round(g.livedDays) === 0) return;
-    a.add({ path: `extras.graveyardDetails[${i}].livedDays`, label: t.amounts.livedDays, unit: "days", value: g.livedDays, token: death.symbol, date: death.deathDate, section: "graveyard" });
+    a.add({ path: `extras.graveyardDetails[${i}].livedDays`, label: t.amounts.livedDays, unit: "days", value: g.livedDays, token: death.symbol, mint: g.mint, date: death.deathDate, section: "graveyard" });
   });
 }
 

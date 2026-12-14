@@ -61,7 +61,8 @@ export const receiptSeriesSchema = z.object({
 /**
  * One number from the Report, named by its path (`extras.win.profitUsd`, `extras.counterfactuals[0].missedUsd`,
  * `sections[0].tradeCount`). `value` is byte-equal to the Report's value at `path`. `token` and `date` are the Report's own
- * symbol and date for that row, when the row has one.
+ * symbol and date for that row, when the row has one. `mint` identifies the token: two tokens can share a symbol (28K7 trades
+ * two different TARD), so a reader groups and joins rows by `mint`, never by `token`, which is for display only.
  */
 export const receiptAmountSchema = z.object({
   path: z.string().min(1),
@@ -69,6 +70,7 @@ export const receiptAmountSchema = z.object({
   unit: z.enum(["usd", "sol", "count", "days", "multiple", "share", "pct"]),
   value: z.number(),
   token: z.string().optional(),
+  mint: z.string().optional(),
   date: z.string().optional(),
   section: z.enum(SLIDE_KEYS).nullable(),
 });

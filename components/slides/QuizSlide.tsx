@@ -17,7 +17,7 @@ function landStyle(visible: boolean, settled: boolean, delayMs: number): React.C
   return {
     opacity: visible ? 1 : 0,
     transform: visible ? "translateY(0)" : "translateY(0.75rem)",
-    transition: settled ? "none" : `opacity ${LAND_MS}ms ease-out ${delayMs}ms, transform ${LAND_MS}ms ease-out ${delayMs}ms`,
+    transition: settled ? "none" : `opacity ${LAND_MS}ms var(--arrival-ease) ${delayMs}ms, transform ${LAND_MS}ms var(--arrival-ease) ${delayMs}ms`,
   };
 }
 
@@ -42,7 +42,7 @@ const QUIZ_CLIP = clipFor("quiz");
  * 499" chip sits at its end), so the answer is where the eye already is, with nothing to scroll to.
  */
 export function QuizSlide({ view }: { readonly view: View }): React.JSX.Element | null {
-  const { phase, settled, active, requestSettle } = useBeat();
+  const { phase, settled, active, requestSettle } = useBeat({ autoSettle: false });
   const { reduced } = useMotionPreference();
   const [picked, setPicked] = useState<number | null>(null);
   const d = view.data;

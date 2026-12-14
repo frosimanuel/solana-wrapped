@@ -210,4 +210,31 @@ describe("the sharing-off notice promises only what renders", () => {
     expect(container.textContent).toContain(SHARING_OFF_NOTICE);
     expect(promisesDownload && !hasDownloadElement).toBe(false);
   });
+
+  // W1.4: with an address the receipt block leads and Share drops one visual rank: outlined, not filled.
+  describe("with the receipt block", () => {
+    const ADDRESS = "5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ";
+
+    it("puts the receipt rows first and Share under them, outlined", () => {
+      const { container } = render(<ShareActions getJobId={getJobId} address={ADDRESS} />);
+      const block = container.querySelector("[data-slot=take-it-with-you]");
+      const share = screen.getByRole("button", { name: "Share" });
+      expect(block).not.toBeNull();
+      expect((block as Node).compareDocumentPosition(share) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+      expect(share.className).toContain("border-2");
+      expect(share.className).not.toContain("bg-[color:var(--ink)]");
+    });
+
+    it("keeps the receipt block when sharing is off, above the notice", () => {
+      const { container } = render(<ShareActions getJobId={getJobId} address={ADDRESS} initiallyOff />);
+      expect(container.querySelector("[data-slot=take-it-with-you]")).not.toBeNull();
+      expect(screen.getByText(SHARING_OFF_NOTICE)).toBeTruthy();
+    });
+
+    it("keeps the receipt block with no job to share (demo)", () => {
+      const { container } = render(<ShareActions getJobId={null} address={ADDRESS} />);
+      expect(container.querySelector("[data-slot=take-it-with-you]")).not.toBeNull();
+      expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+    });
+  });
 });

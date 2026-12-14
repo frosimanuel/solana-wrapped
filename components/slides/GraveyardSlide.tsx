@@ -55,7 +55,7 @@ function riseStyle(shown: boolean, settled: boolean, delayMs: number): React.CSS
   return {
     opacity: shown ? 1 : 0,
     transform: shown ? "translateY(0)" : "translateY(2rem)",
-    transition: settled ? "none" : `transform ${RISE_MS}ms ease-out ${delayMs}ms, opacity ${RISE_MS}ms ease-out ${delayMs}ms`,
+    transition: settled ? "none" : `transform ${RISE_MS}ms var(--arrival-ease) ${delayMs}ms, opacity ${RISE_MS}ms var(--arrival-ease) ${delayMs}ms`,
   };
 }
 
@@ -86,7 +86,7 @@ export function GraveyardSlide({ view }: { readonly view: View }): React.JSX.Ele
   const soilStyle: React.CSSProperties = {
     opacity: soilShown ? 1 : 0,
     transform: soilShown ? "translateY(0)" : "translateY(100%)",
-    transition: noTransition ?? `transform ${SOIL_MS}ms ease-out, opacity ${SOIL_MS}ms ease-out`,
+    transition: noTransition ?? `transform ${SOIL_MS}ms var(--arrival-ease), opacity ${SOIL_MS}ms var(--arrival-ease)`,
   };
 
   return (

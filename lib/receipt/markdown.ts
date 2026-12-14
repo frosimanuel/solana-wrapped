@@ -79,9 +79,10 @@ function methodTag(s: ReceiptSection, t: ReceiptStrings): string {
 
 function amountsTable(amounts: readonly ReceiptAmount[], t: ReceiptStrings): string {
   const rows = amounts.map(
-    (a) => `| \`${a.path}\` | ${cell(a.label)} | ${cell(a.token ?? "")} | ${a.date ?? ""} | ${amountValue(a, t)} | ${t.units[a.unit]} |`,
+    (a) =>
+      `| \`${a.path}\` | ${cell(a.label)} | ${cell(a.token ?? "")} | ${a.mint === undefined ? "" : `\`${a.mint}\``} | ${a.date ?? ""} | ${amountValue(a, t)} | ${t.units[a.unit]} |`,
   );
-  return [`## ${t.markdown.amountsHeading}`, "", t.markdown.amountsHeader, "| --- | --- | --- | --- | ---: | --- |", ...rows].join("\n");
+  return [`## ${t.markdown.amountsHeading}`, "", t.markdown.amountsHeader, "| --- | --- | --- | --- | --- | ---: | --- |", ...rows].join("\n");
 }
 
 function amountValue(a: ReceiptAmount, t: ReceiptStrings): string {

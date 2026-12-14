@@ -43,7 +43,6 @@
 }
 
 /* A transition owns the frame budget: the ambient loops wait (S3 section 2.7). The flood itself is not under .sw-grain or .sw-form. */
-[data-transitioning="true"] .sw-grain,
 [data-transitioning="true"] .sw-aura-plate {
   animation-play-state: paused;
 }
@@ -70,17 +69,26 @@
   position: absolute;
   inset: 0;
   will-change: transform;
-  transition: transform 900ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: transform 900ms var(--arrival-ease, cubic-bezier(0.16, 1, 0.3, 1));
 }
+/* The field crossfade is a transition, not a keyframe: a layer that starts leaving half way in fades out from where it
+   is, instead of restarting at full strength (the flash on quick taps). @starting-style gives the entering layer its 0. */
 .sw-aura-layer {
   position: absolute;
   inset: 0;
+  opacity: 1;
+  transition: opacity var(--sw-aura-fade) var(--arrival-ease, cubic-bezier(0.16, 1, 0.3, 1));
 }
-.sw-aura-layer[data-state="entering"] {
-  animation: sw-aura-in var(--sw-aura-fade) ease-out both;
+@starting-style {
+  .sw-aura-layer[data-state="entering"] {
+    opacity: 0;
+  }
 }
 .sw-aura-layer[data-state="leaving"] {
-  animation: sw-aura-out var(--sw-aura-fade) ease-in both;
+  opacity: 0;
+}
+[data-reduced-motion="true"] .sw-aura-layer {
+  transition: none;
 }
 .sw-aura-plate {
   position: absolute;
@@ -116,14 +124,6 @@
 @keyframes sw-aura-drift {
   0% { transform: translate3d(-2.5%, 1.5%, 0) scale(1.02); }
   100% { transform: translate3d(2.5%, -1.5%, 0) scale(1.04); }
-}
-@keyframes sw-aura-in {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
-}
-@keyframes sw-aura-out {
-  0% { opacity: 1; }
-  100% { opacity: 0; }
 }
 
 /* Live grain: a tileable RGBA texture (public/aura/grain.webp) on its own layer, bigger than the Backdrop by 48 px

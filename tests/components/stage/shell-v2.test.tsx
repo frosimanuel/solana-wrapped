@@ -138,15 +138,20 @@ describe("StoryShell v2: interrupts (motion.md 5.1)", () => {
     expect(wipes).toHaveLength(1);
   });
 
-  it("a tap during a wipe finishes it, settles the new screen, and does not advance", () => {
+  it("a tap during a wipe does not cut it short: the next screen waits behind it", () => {
     render(<StoryShell slides={slides} />);
-    fireEvent.keyDown(window, { key: "End" });
-    expect(screen.getByTestId("slide-body-out")).toBeTruthy();
     fireEvent.click(screen.getByTestId("tap-next"));
-    expect(wipes[0]?.finish).toHaveBeenCalled();
-    expect(screen.queryByTestId("slide-body-out")).toBeNull();
-    expect(probe("card")).toBe("true|true|1");
+    fireEvent.click(screen.getByTestId("tap-next"));
     expect(wipes).toHaveLength(1);
+    fireEvent.click(screen.getByTestId("tap-next"));
+    expect(wipes[0]?.finish).not.toHaveBeenCalled();
+    expect(screen.getByTestId("slide-body-out").textContent).toContain("heading intro");
+    expect(wipes).toHaveLength(1);
+    finishWipe();
+    expect(wipes).toHaveLength(2);
+    expect(wipes[1]?.options.dir).toBe("fwd");
+    expect(screen.getByTestId("slide-body").textContent).toContain("heading card");
+    expect(screen.getByTestId("slide-body-out").textContent).toContain("heading totals");
   });
 
   it("Space and Enter follow the same rule as a tap", () => {
@@ -158,15 +163,24 @@ describe("StoryShell v2: interrupts (motion.md 5.1)", () => {
     expect(wipes).toHaveLength(1);
   });
 
-  it("End, Home, Next, segments and swipes always move, and finish a running wipe first", () => {
+  it("End, Home, Next, segments and swipes always move; during a wipe the newest one waits for it", () => {
     render(<StoryShell slides={slides} />);
     fireEvent.keyDown(window, { key: "End" });
     fireEvent.keyDown(window, { key: "Home" });
-    expect(wipes[0]?.finish).toHaveBeenCalled();
+    expect(wipes[0]?.finish).not.toHaveBeenCalled();
+    expect(wipes).toHaveLength(1);
+    finishWipe();
     expect(wipes).toHaveLength(2);
     expect(wipes[1]?.options.dir).toBe("back");
     expect(screen.getAllByTestId("slide-body-out")).toHaveLength(1);
     expect(screen.getByTestId("slide-body").textContent).toContain("heading intro");
+  });
+
+  it("the leaving screen is the same node the reader was on, not a fresh copy", () => {
+    render(<StoryShell slides={slides} />);
+    const live = screen.getByTestId("slide-body");
+    fireEvent.keyDown(window, { key: "End" });
+    expect(screen.getByTestId("slide-body-out")).toBe(live);
   });
 
   it("the signal increments on every settle tap, never goes down across screens", () => {
@@ -245,6 +259,15 @@ describe("StoryShell v2: chrome", () => {
     expect(fill.getAttribute("data-m")).toBe("rule");
     expect(fill.getAttribute("style")).toContain("--dur: 240ms");
     expect(SHARED.progressFillMs).toBe(240);
+  });
+
+  it("going back lands on a segment that stays full: it does not empty and fill again", () => {
+    render(<StoryShell slides={slides} />);
+    fireEvent.keyDown(window, { key: "End" });
+    finishWipe();
+    expect(screen.getByTestId("progress-fill").getAttribute("data-m")).toBe("rule");
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    expect(screen.getByTestId("progress-fill").getAttribute("data-m")).toBeNull();
   });
 
   it("the body can shrink (min-h-0) so the footer is never pushed off the stage, and the footer sits outside it", () => {

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { servedDemoPool } from "@/components/landing/demo-wallets";
 import { SampleLine } from "@/components/landing/SampleLine";
+import { LANDING_RECEIPTS_LINE, LANDING_SUBLINE } from "@/components/landing/subline";
 import { LandingForm } from "@/components/slides/LandingForm";
 import { Comet, RingStack, Scribble } from "@/components/kit";
 import { Stage } from "@/components/stage/Stage";
@@ -57,8 +58,8 @@ export function Landing(): React.JSX.Element {
             </span>
           </h1>
           <div className="flex items-start justify-between gap-4">
-            <p className="type-sentence max-w-[28ch] text-balance">
-              The sale you made too early, the tokens that died, and what it all came to.
+            <p data-slot="landing-subline" className="type-sentence max-w-[28ch] text-balance">
+              {LANDING_SUBLINE}
             </p>
             {/* One persona still above the fold (240x360 source, transparent ground: scripts/art/make-landing-poster.sh,
                 R4-11). Width and height are fixed, so nothing shifts. */}
@@ -75,7 +76,7 @@ export function Landing(): React.JSX.Element {
           <div data-slot="landing-form" className="w-full max-w-[480px]">
             <LandingForm demoPool={demoPool} />
           </div>
-          <SampleLine />
+          <SampleLine lead={LANDING_RECEIPTS_LINE} />
         </main>
       </div>
       <footer

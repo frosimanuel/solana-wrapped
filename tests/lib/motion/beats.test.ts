@@ -66,7 +66,7 @@ describe("beats.ts pins motion.md", () => {
       teaserStartMs: 1100,
       deadClauseStartMs: 1500,
       deadAccentMs: 280,
-      hintStartMs: 3000,
+      hintStartMs: 2000,
     });
   });
 
