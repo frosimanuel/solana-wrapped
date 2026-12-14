@@ -451,3 +451,10 @@ no Pro. The Codex sign-in and Gemini billing items are superseded by "art via Op
 ### 2026-12-09 — Critic and improver loop (relayed through the Orca coordinator)
 cube, verbatim: "multiple rounds to make it look amazing overall and enter a loop where you have an improver and a
 critique to make the best product possible."
+
+### 2026-12-14 — Motion pass for the wallet-to-deck flow (relayed in Orca)
+
+"The static UI is dead." Prioritize the landing and Surprise me reveal, then the address-to-deck handoff,
+a deck fact that earns emphasis, and the share poster. Use motion to communicate a change or a result.
+Keep input responsive and figures immediately readable, respect reduced motion, and measure at 375×812
+and 1280×800. Stack the work on PR #3. The deck's facts and reporting windows are fixed.

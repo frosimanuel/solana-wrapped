@@ -49,22 +49,20 @@ function heroEl(c: HTMLElement): HTMLElement {
 }
 
 describe("Intro v3: setup, beat, reveal (direction section 8, screen 1)", () => {
-  it("setup shows the tag line and the display word, with the comet and the hero not yet there", () => {
+  it("setup shows the tag line, display word, and final hero before the comet", () => {
     const { container } = render(<IntroSlide view={mihao} />);
     const tag = container.querySelector(".type-tag");
     expect(tag?.textContent).toBe(`${mihao.data?.period} · ${mihao.data?.shortAddress}`);
     expect(container.querySelector(".type-display-word")?.textContent).toBe(mihao.setup);
     expect(container.querySelector('img[src^="/art/kit/"]')).toBeNull();
-    expect(heroEl(container).style.opacity).toBe("0");
+    expect(heroEl(container).style.opacity).toBe("1");
   });
 
-  it("the comet mounts in the beat, animated, and the hero lands at reveal (PHASE_START_MS)", () => {
+  it("the comet mounts in the beat while the exact hero stays readable", () => {
     const { container } = render(<IntroSlide view={mihao} />);
     advance(PHASE_START_MS.beat + 50);
     expect(container.querySelector('img[src^="/art/kit/"].kit-anim')).not.toBeNull();
-    expect(heroEl(container).style.opacity).toBe("0");
-    advance(PHASE_START_MS.reveal - PHASE_START_MS.beat);
-    expect(heroEl(container).style.opacity).toBe("1");
+    expect(heroEl(container).textContent).toBe(mihao.hero?.text);
   });
 
   it("settled (tap, seen screen, reduced motion) shows everything with a static comet and no transitions", () => {
@@ -76,9 +74,8 @@ describe("Intro v3: setup, beat, reveal (direction section 8, screen 1)", () => 
     expect(container.querySelector('img[src^="/art/kit/"]')).not.toBeNull();
     expect(container.querySelector(".kit-anim")).toBeNull();
     expect(heroEl(container).style.opacity).toBe("1");
-    const sentence = container.querySelector<HTMLElement>(".type-sentence");
-    expect(sentence?.style.opacity).toBe("1");
-    expect(sentence?.style.transition).toBe("none");
+    expect(container.querySelector("[data-slot=intro-hero]")?.getAttribute("data-settled")).toBe("true");
+    expect(heroEl(container).style.transition).toBe("none");
   });
 });
 

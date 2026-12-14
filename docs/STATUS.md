@@ -14,6 +14,11 @@ WAITING-ON-CUBE › Data). Gates (pwd landing-pool-2, branch `landing/pool-2`): 
 `frames.test.ts`, no ImageMagick); lint 0 errors; build 0. Fit at all six viewports unchanged from prod (605/750/782/606/692/720);
 local honesty 17 PASS / 0 failed. Shots: `docs/media/landing-pool/`.
 
+**Dec 14, motion pass (D-087), local verification on `motion/pass`, stacked on PR #3.**
+The landing, address handoff, intro, itemized receipt and share poster have shorter entrances,
+with readable figures and available controls from arrival. Captures and benchmark data are in
+`/home/dev/reports/motion-pass/`. The verification summary is in `/home/dev/reports/motion-pass.md`.
+
 **Dec 14, nft-slide lead (branch `deck/nft-slide`): one NFT screen (D-086), local only until its PR merges and deploys.**
 Key `nfts`: NFTs the wallet holds now and its top verified collection, from one Helius DAS `getAssetsByOwner` call in the
 render stage (counted against the existing 2,000/day Helius breaker, not raised). Skipped when the call fails, the page is

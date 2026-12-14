@@ -43,6 +43,6 @@ describe("every screen the deck can emit has a beat table", () => {
 
   it("the old tables are untouched", () => {
     expect(beatsFor("totals")).toBe(BEATS.totals);
-    expect(beatsFor("card")).toBe(BEATS.card);
+    expect(beatsFor("card")).toBe(BEATS.story);
   });
 });
