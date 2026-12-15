@@ -14,7 +14,11 @@ and see its year. The deck opens on what this wallet's year was really about:
    after 190 days), CHIMP (October 1, after 149) and MANDO (November 4, after 2).
 3. **Head to head.** Put any two wallets side by side for up to 8 rounds and send the score to a friend.
 
-Every dollar is a CoinGecko price. The wallet's activity comes from Helius.
+**The core idea.** Helius tells us what the wallet did: every swap, its amounts, its timestamp. CoinGecko tells us what
+each token was worth every day before and after, long-tail coins included through its onchain token and pool OHLCV,
+and the day each one died. Joined, they say what neither API says on its own: the sale that cost you the most, what
+just holding SOL would have left you, and when your tokens died. Every dollar is a CoinGecko price
+([why both APIs](#why-both-apis)).
 
 | | | |
 |---|---|---|
