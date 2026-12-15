@@ -44,6 +44,36 @@ describe("focus-visible", () => {
   });
 });
 
+/**
+ * Tailwind 4: `outline-none` sets `--tw-outline-style: none`, and `focus-visible:outline-2` only sets the width while
+ * drawing with `var(--tw-outline-style)`. The pair draws nothing unless the class string also sets a style back
+ * (`focus-visible:outline-solid`). This hid the focus ring on the landing's nav link and its "Show my year" button.
+ */
+describe("outline-none is never paired with a width-only focus outline", () => {
+  function tsxUnder(dir: string): string[] {
+    return readdirSync(join(root, dir), { recursive: true, encoding: "utf8" })
+      .filter((f) => f.endsWith(".tsx"))
+      .map((f) => join(dir, f));
+  }
+  const files = [...tsxUnder("components"), ...tsxUnder("app")];
+  const classStrings = (src: string): string[] => src.match(/(["'`])(?:(?!\1)[^\\\n]|\\.)*\1/g) ?? [];
+
+  it("finds the component sources", () => {
+    expect(files.length).toBeGreaterThan(20);
+  });
+
+  it.each(files)("%s", (file) => {
+    const src = readFileSync(join(root, file), "utf8");
+    for (const literal of classStrings(src)) {
+      const silences = /(^|[\s"'`])outline-none(?=[\s"'`])/.test(literal);
+      const setsWidthOnFocus = /focus-visible:-?outline-(\d|offset)/.test(literal);
+      if (!silences || !setsWidthOnFocus) continue;
+      const setsStyleOnFocus = /focus-visible:outline-(solid|dashed|dotted|double)/.test(literal);
+      expect(setsStyleOnFocus, `${file}: ${literal.slice(0, 90)}`).toBe(true);
+    }
+  });
+});
+
 describe("reduced motion", () => {
   const getBlock = (): string => blockAfter(css, "@media (prefers-reduced-motion: reduce)");
 
