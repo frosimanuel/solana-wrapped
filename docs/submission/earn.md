@@ -2,7 +2,7 @@
 
 Copy for the Earn form, Long Tail: a CoinGecko API Hackathon on Solana, Consumer Apps track. Deadline
 **2026-12-15 23:59 UTC**. Wave 3 (2026-12-15): every claim below was checked on production
-(https://solana-wrapped-rosy.vercel.app, `main` a678c18). If
+(https://solwrap.chaosorder.dev, `main` a678c18). If
 a line here stops being true in the app, delete it from the form; do not soften it.
 
 The form's real field names and character limits are not recorded yet (`docs/WAITING-ON-CUBE.md`, "Open the Earn
@@ -26,9 +26,9 @@ did: paste any Solana wallet, priced day by day with the CoinGecko API.
 
 ## 3. Description (60 words, for the listing)
 
-Not another 2026 Wrapped. Find the sale that cost you the most: paste any Solana wallet and see what selling early
-cost it, then every token it held that died, with the date. Then use your year: ask any AI about it, duel a
-friend, check the receipt behind every number, open your books. Every dollar is a CoinGecko price.
+Not another 2026 Wrapped. Find the sale that cost you the most. Helius says what a Solana wallet did; CoinGecko says
+what each token was worth every day, long tail included, and when it died. Joined: what selling early cost, what
+holding SOL would have left, every dead token dated. Then ask any AI, duel a friend, check receipts.
 
 ## 4. Longer description (if the form has a free-text field)
 
@@ -36,8 +36,13 @@ friend, check the receipt behind every number, open your books. Every dollar is 
 2026 in UTC, that opens on the finding instead of a pile of totals. Paste an address or a `name.sns` (read-only, no
 sign-up) or press "Connect wallet".
 
+**The core idea.** Helius tells us what the wallet did: every swap, its amounts, its timestamp. CoinGecko tells us
+what each token was worth every day before and after, long-tail coins included through its onchain token and pool
+OHLCV, and the day each one died. Joined, they say what neither API says on its own: the sale that cost you the most,
+what just holding SOL would have left you, and when your tokens died.
+
 **Try this first.** The example wallet mihao (`5FZf…ftiJ`) opens instantly, with no keys and no wait:
-https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ
+https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ
 
 1. **The sale that cost it the most, with its chart.** After one quick guess, the deck shows that this wallet sold
    $864 of MIHAO on November 10, 5 days before it rose another 12x, and left **$9,672** behind. The chart under it is
@@ -45,7 +50,7 @@ https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmB
 2. **The tokens that died, with their dates.** 3 of its 25 most traded tokens stopped trading: PLTR (September 10,
    after 190 days), CHIMP (October 1, after 149) and MANDO (November 4, after 2).
 3. **Head to head.** Two wallets, up to 8 rounds, same rules and same prices, with a score to send:
-   https://solana-wrapped-rosy.vercel.app/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND
+   https://solwrap.chaosorder.dev/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND
 
 Then the rest of the year (640 trades, $68,315 moved, 94 trades on its busiest day, a 14x best trade), its type and
 a share card that leads with the $9,672. The report covers January 1 to November 13 because this wallet passes our
@@ -68,7 +73,7 @@ card as a Metaplex Core asset on **devnet**, recorded end to end from the live s
 (https://explorer.solana.com/address/HAgixuVgw4A7V55Aa3mVbVg4P361Ce2ULX2UNsydFzek?cluster=devnet).
 
 **What you can do with your year.** The deck is the hook; the year is also useful after it ends.
-- *Ask any AI about it.* One command, `claude mcp add --transport http solana-wrapped https://solana-wrapped-rosy.vercel.app/api/mcp`,
+- *Ask any AI about it.* One command, `claude mcp add --transport http solana-wrapped https://solwrap.chaosorder.dev/api/mcp`,
   connects Claude to a read-only MCP server. Ask why mihao's year stops on November 13 and the receipt it hands over
   answers with its field: "we stop reading a wallet at 5,000 transactions (`truncated`)". No MCP? Download the
   receipt and paste it into any assistant with a one-line prompt.
@@ -88,15 +93,15 @@ shown: our wallet sample (59) is below the 100 we require.
 
 ## 4b. Judges' quick tour (five minutes, no keys)
 
-1. **The hook.** Open mihao's deck: https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ. Answer the quick guess; the next screen is the $9,672 sale with
+1. **The hook.** Open mihao's deck: https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ. Answer the quick guess; the next screen is the $9,672 sale with
    MIHAO's daily closes, then the graveyard (PLTR, CHIMP, MANDO, with dates). One tap moves on.
-2. **Ask an AI about it.** Run `claude mcp add --transport http solana-wrapped https://solana-wrapped-rosy.vercel.app/api/mcp` and ask Claude
+2. **Ask an AI about it.** Run `claude mcp add --transport http solana-wrapped https://solwrap.chaosorder.dev/api/mcp` and ask Claude
    "Why does 5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ's 2026 stop on November 13?" Or download
-   https://solana-wrapped-rosy.vercel.app/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ and paste it into any assistant.
-3. **Check a number.** The receipt page, https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt, shows where each figure came from.
-4. **Duel.** https://solana-wrapped-rosy.vercel.app/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND (5 rounds to 1), or the heavyweights
-   https://solana-wrapped-rosy.vercel.app/vs/6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe/3YNcxtK6X1yfRRtrvXNeUgit2dNLg3qziWn6ikSrBB3N (5 rounds to 2: a 167x best trade against 1.7x).
-5. **The books.** https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books, with the JSON ledger.
+   https://solwrap.chaosorder.dev/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ and paste it into any assistant.
+3. **Check a number.** The receipt page, https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt, shows where each figure came from.
+4. **Duel.** https://solwrap.chaosorder.dev/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND (5 rounds to 1), or the heavyweights
+   https://solwrap.chaosorder.dev/vs/6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe/3YNcxtK6X1yfRRtrvXNeUgit2dNLg3qziWn6ikSrBB3N (5 rounds to 2: a 167x best trade against 1.7x).
+5. **The books.** https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books, with the JSON ledger.
 6. **Your own wallet.** Paste any address or `name.sns` on the landing. A wallet the app has never seen takes about a
    minute; "Surprise me" opens a sample wallet instantly.
 
@@ -120,16 +125,16 @@ window:
 - **Track:** Consumer Apps (Long Tail: a CoinGecko API Hackathon on Solana).
 - **Tags:** Solana, CoinGecko API, consumer, year in review, Wrapped, memecoins, pump.fun, on-chain data,
   Next.js.
-- **Live app:** https://solana-wrapped-rosy.vercel.app
-- **Example wallet (opens instantly):** https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ
-- **Receipt page:** https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt
-- **Head to head:** https://solana-wrapped-rosy.vercel.app/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND
-- **The Autopsy:** https://solana-wrapped-rosy.vercel.app/autopsy
+- **Live app:** https://solwrap.chaosorder.dev
+- **Example wallet (opens instantly):** https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ
+- **Receipt page:** https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt
+- **Head to head:** https://solwrap.chaosorder.dev/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND
+- **The Autopsy:** https://solwrap.chaosorder.dev/autopsy
 - **Repo (public, MIT):** https://github.com/frosimanuel/solana-wrapped
 - **Demo video:** `<VIDEO LINK, unlisted, under 3:00>` (fill before submitting; the README's `**Demo:** <link>` line takes the same link)
-- **File format:** receipt JSON Schema https://solana-wrapped-rosy.vercel.app/schema/receipt.v1.json, spec
+- **File format:** receipt JSON Schema https://solwrap.chaosorder.dev/schema/receipt.v1.json, spec
   https://github.com/frosimanuel/solana-wrapped/blob/main/docs/specs/receipt-v1.md, agent notes
-  https://solana-wrapped-rosy.vercel.app/llms.txt. Token deaths: https://solana-wrapped-rosy.vercel.app/data/token-deaths.v1.json
+  https://solwrap.chaosorder.dev/llms.txt. Token deaths: https://solwrap.chaosorder.dev/data/token-deaths.v1.json
   and its schema `/data/token-deaths.v1.schema.json`.
 
 ## 7. Not claimed, on purpose

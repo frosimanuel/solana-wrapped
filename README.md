@@ -14,7 +14,11 @@ and see its year. The deck opens on what this wallet's year was really about:
    after 190 days), CHIMP (October 1, after 149) and MANDO (November 4, after 2).
 3. **Head to head.** Put any two wallets side by side for up to 8 rounds and send the score to a friend.
 
-Every dollar is a CoinGecko price. The wallet's activity comes from Helius.
+**The core idea.** Helius tells us what the wallet did: every swap, its amounts, its timestamp. CoinGecko tells us what
+each token was worth every day before and after, long-tail coins included through its onchain token and pool OHLCV,
+and the day each one died. Joined, they say what neither API says on its own: the sale that cost you the most, what
+just holding SOL would have left you, and when your tokens died. Every dollar is a CoinGecko price
+([why both APIs](#why-both-apis)).
 
 | | | |
 |---|---|---|
@@ -22,7 +26,7 @@ Every dollar is a CoinGecko price. The wallet's activity comes from Helius.
 
 Captured at 375 px from a local build of `dev` (63fad61), 2026-12-15.
 
-- **Live app:** https://solana-wrapped-rosy.vercel.app
+- **Live app:** https://solwrap.chaosorder.dev (the same deployment also answers at https://solana-wrapped-rosy.vercel.app)
 - **Demo:** <link> (silent with English captions; music is synthesized with ffmpeg for this video. Script:
   [docs/plans/demo-video-v5.md](docs/plans/demo-video-v5.md))
 - Built for **Long Tail: a CoinGecko API Hackathon on Solana**, Consumer Apps track.
@@ -35,25 +39,25 @@ is mihao's year, as production serves it today.
 - **Ask any AI about it.** One command connects Claude to the app's read-only MCP server:
 
   ```bash
-  claude mcp add --transport http solana-wrapped https://solana-wrapped-rosy.vercel.app/api/mcp
+  claude mcp add --transport http solana-wrapped https://solwrap.chaosorder.dev/api/mcp
   ```
 
   Then ask "Why does 5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ's 2026 stop on November 13?". The `get_receipt` tool hands Claude the receipt, which
   answers with its field: "Covers January 1 to November 13: we stop reading a wallet at 5,000 transactions.
   (`truncated`)". Ask "how much did selling MIHAO early cost?" and the answer is `extras.counterfactuals[41].missedUsd`,
   $9,671.54, a 12.20x peak 5 days after the November 10 sale. Any app that adds an MCP server by URL can use the same
-  URL. No MCP? [Download the receipt](https://solana-wrapped-rosy.vercel.app/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ) and paste it into any assistant with
+  URL. No MCP? [Download the receipt](https://solwrap.chaosorder.dev/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ) and paste it into any assistant with
   [the one-line prompt](#the-receipt-behind-every-number) first.
-- **Duel a friend.** [mihao against FKey](https://solana-wrapped-rosy.vercel.app/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND) ends 5 rounds to 1: 640 swaps
+- **Duel a friend.** [mihao against FKey](https://solwrap.chaosorder.dev/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND) ends 5 rounds to 1: 640 swaps
   against 24, $68,315 moved against $1,199, and $9,672 left on the table against $0. Pick a sample opponent or paste any address or `name.sns`, then "Send the duel" or post it on X.
-- **The receipt, with every source.** [mihao's receipt](https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt) puts every number
+- **The receipt, with every source.** [mihao's receipt](https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt) puts every number
   next to its source, method and window. The $9,672 is `extras.counterfactuals[41].missedUsd`, priced from CoinGecko
   `onchain/networks/solana/tokens/{mint}/ohlcv/day`. It ends with what the report could not see (here, 60 of 161
   tokens priced and the cut at 5,000 transactions) and a Data sources block. Also in Spanish (`?lang=es`), as Markdown or
-  JSON with a [schema](https://solana-wrapped-rosy.vercel.app/schema/receipt.v1.json).
-- **Your books.** [mihao's books](https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books) list the most traded tokens (MIHAO: 50 swaps,
+  JSON with a [schema](https://solwrap.chaosorder.dev/schema/receipt.v1.json).
+- **Your books.** [mihao's books](https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books) list the most traded tokens (MIHAO: 50 swaps,
   $12,565 moved; ANAKIN: 48 swaps, $7,035) and the graveyard with first-traded and death dates (PLTR: 2026-03-04 to
-  2026-09-10), with a [JSON ledger](https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books/ledger.json) to download. On the eight
+  2026-09-10), with a [JSON ledger](https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books/ledger.json) to download. On the eight
   baked wallets the saved report kept no per-swap price, so the page says plainly that it cannot show profit per
   token.
 
@@ -70,18 +74,18 @@ on the live app or a fresh clone:
 
 | Wallet | What its deck shows |
 |---|---|
-| [mihao `5FZf…ftiJ`](https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ) | Start here. It sold part of MIHAO on November 10, 5 days before a 12x, and left $9,672 behind. 3 of its 25 most traded tokens are dead (PLTR, CHIMP, MANDO). Also 94 trades on its busiest day and a 14x best trade. Its history stops on November 13 at the 5,000-transaction cap, and the deck says so. |
-| [FKey `FKey…c4ND`](https://solana-wrapped-rosy.vercel.app/w/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND) | A small year ($1,199 moved): $77.53 saved by selling ÜBERCAT before a fall, 3 of 10 tokens dead, a $59 worst trade. |
-| [28K7 `28K7…RV8K`](https://solana-wrapped-rosy.vercel.app/w/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K) | The most dead tokens of the eight: 5 of 12. $339 saved by selling before a fall, a 3.6x best trade. |
-| [HfzG `HfzG…YgMS`](https://solana-wrapped-rosy.vercel.app/w/HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS) | A thin wallet: 11 trades, one token. A 10-screen deck with what it still holds ($116) and SOL's worst day. |
-| [6rq8 `6rq8…cMhe`](https://solana-wrapped-rosy.vercel.app/w/6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe) | The heaviest: 2,677 trades over the whole of 2026. It sold $832 of ZCAT on August 31, 6 days before it went 1067x, and left $887,043 behind. Best trade: PUNCH, 167x, +$184.3K. Still about $190K ahead of just holding SOL. |
-| [3YNc `3YNc…BB3N`](https://solana-wrapped-rosy.vercel.app/w/3YNcxtK6X1yfRRtrvXNeUgit2dNLg3qziWn6ikSrBB3N) | It sold TESTICLE 7 days before it went 40x ($123,407 left behind). $2.4M moved, and holding SOL would have left it about $87K better off. |
-| [HEHu `HEHu…pmpb`](https://solana-wrapped-rosy.vercel.app/w/HEHuAEtncBvNrojE3UBUpnWN8R6UWfqBTbra8vjXpmpb) | 1,304 trades and a full graveyard: 4 of its 25 most traded tokens are dead (PMPR, LOLA, ADHD, CRASHOUT). One early sale left $5,266 behind. |
-| [5anm `5anm…CG6J`](https://solana-wrapped-rosy.vercel.app/w/5anmkDHciDB9uVfMVNy1pckYyow3pe7wyhV5bWzwCG6J) | It sold MOGZ on October 28, before it fell 98%, and saved $2,139. About $3,945 ahead of just holding SOL. |
+| [mihao `5FZf…ftiJ`](https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ) | Start here. It sold part of MIHAO on November 10, 5 days before a 12x, and left $9,672 behind. 3 of its 25 most traded tokens are dead (PLTR, CHIMP, MANDO). Also 94 trades on its busiest day and a 14x best trade. Its history stops on November 13 at the 5,000-transaction cap, and the deck says so. |
+| [FKey `FKey…c4ND`](https://solwrap.chaosorder.dev/w/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND) | A small year ($1,199 moved): $77.53 saved by selling ÜBERCAT before a fall, 3 of 10 tokens dead, a $59 worst trade. |
+| [28K7 `28K7…RV8K`](https://solwrap.chaosorder.dev/w/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K) | The most dead tokens of the eight: 5 of 12. $339 saved by selling before a fall, a 3.6x best trade. |
+| [HfzG `HfzG…YgMS`](https://solwrap.chaosorder.dev/w/HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS) | A thin wallet: 11 trades, one token. A 10-screen deck with what it still holds ($116) and SOL's worst day. |
+| [6rq8 `6rq8…cMhe`](https://solwrap.chaosorder.dev/w/6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe) | The heaviest: 2,677 trades over the whole of 2026. It sold $832 of ZCAT on August 31, 6 days before it went 1067x, and left $887,043 behind. Best trade: PUNCH, 167x, +$184.3K. Still about $190K ahead of just holding SOL. |
+| [3YNc `3YNc…BB3N`](https://solwrap.chaosorder.dev/w/3YNcxtK6X1yfRRtrvXNeUgit2dNLg3qziWn6ikSrBB3N) | It sold TESTICLE 7 days before it went 40x ($123,407 left behind). $2.4M moved, and holding SOL would have left it about $87K better off. |
+| [HEHu `HEHu…pmpb`](https://solwrap.chaosorder.dev/w/HEHuAEtncBvNrojE3UBUpnWN8R6UWfqBTbra8vjXpmpb) | 1,304 trades and a full graveyard: 4 of its 25 most traded tokens are dead (PMPR, LOLA, ADHD, CRASHOUT). One early sale left $5,266 behind. |
+| [5anm `5anm…CG6J`](https://solwrap.chaosorder.dev/w/5anmkDHciDB9uVfMVNy1pckYyow3pe7wyhV5bWzwCG6J) | It sold MOGZ on October 28, before it fell 98%, and saved $2,139. About $3,945 ahead of just holding SOL. |
 
 A deploy with one API key, or none, serves these eight (deck, receipt, books, head to head) with zero provider calls.
 Try the heavyweights head to head:
-[6rq8 vs 3YNc](https://solana-wrapped-rosy.vercel.app/vs/6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe/3YNcxtK6X1yfRRtrvXNeUgit2dNLg3qziWn6ikSrBB3N),
+[6rq8 vs 3YNc](https://solwrap.chaosorder.dev/vs/6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe/3YNcxtK6X1yfRRtrvXNeUgit2dNLg3qziWn6ikSrBB3N),
 the same type of trader with opposite years.
 
 ## Run it
@@ -103,10 +107,10 @@ Swap `<address>` for any wallet with a finished report (the eight above always h
 | Surface | What it is |
 |---|---|
 | `/w/<address>` | The deck. Tap, swipe or use the arrow keys; one press moves on. `?still=1` shows every screen settled, for screenshots. |
-| [`/vs/<a>/<b>`](https://solana-wrapped-rosy.vercel.app/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND) | Head to head: two wallets, up to 8 rounds, the same prices. The link is mihao against FKey. `/vs` alone lets you pick a sample opponent or paste any address or `name.sns`. |
-| [`/autopsy`](https://solana-wrapped-rosy.vercel.app/autopsy) | 12 Solana tokens that stopped trading, found through our demo wallets, under one stated rule: real peaks first, and what was left out below the table. The data as JSON, with its schema. |
-| [`/w/<address>/receipt`](https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt) | The proof: the year as one page, each number next to its source, method and window. See [The receipt behind every number](#the-receipt-behind-every-number) for the download, the schema, `llms.txt` and the MCP server. |
-| [`/w/<address>/books`](https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books) | Per-token books, exported as `/w/<address>/books/ledger.json`. On the baked wallets the saved report keeps no per-swap amount or price, so the page says in one sentence that it cannot show bought, sold, PnL or held, then lists what the report did keep: the most traded tokens (swaps, volume), the graveyard (first traded, died) and any other token it names. A full ledger (`LEDGER_V1=1` runs) adds the sortable table with those columns. |
+| [`/vs/<a>/<b>`](https://solwrap.chaosorder.dev/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND) | Head to head: two wallets, up to 8 rounds, the same prices. The link is mihao against FKey. `/vs` alone lets you pick a sample opponent or paste any address or `name.sns`. |
+| [`/autopsy`](https://solwrap.chaosorder.dev/autopsy) | 12 Solana tokens that stopped trading, found through our demo wallets, under one stated rule: real peaks first, and what was left out below the table. The data as JSON, with its schema. |
+| [`/w/<address>/receipt`](https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt) | The proof: the year as one page, each number next to its source, method and window. See [The receipt behind every number](#the-receipt-behind-every-number) for the download, the schema, `llms.txt` and the MCP server. |
+| [`/w/<address>/books`](https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books) | Per-token books, exported as `/w/<address>/books/ledger.json`. On the baked wallets the saved report keeps no per-swap amount or price, so the page says in one sentence that it cannot show bought, sold, PnL or held, then lists what the report did keep: the most traded tokens (swaps, volume), the graveyard (first traded, died) and any other token it names. A full ledger (`LEDGER_V1=1` runs) adds the sortable table with those columns. |
 
 ---
 
@@ -319,10 +323,10 @@ wallet and the counts it produced, with the report field each count comes from.
 
 | Surface | What it is |
 |---|---|
-| [`/api/receipt/<address>?format=md\|json`](https://solana-wrapped-rosy.vercel.app/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ) | The same receipt as a download: Markdown (default, for people and chat assistants) or JSON (for programs). |
+| [`/api/receipt/<address>?format=md\|json`](https://solwrap.chaosorder.dev/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ) | The same receipt as a download: Markdown (default, for people and chat assistants) or JSON (for programs). |
 | [`public/schema/receipt.v1.json`](public/schema/receipt.v1.json) | JSON Schema for the JSON receipt, served at `/schema/receipt.v1.json`. Its first field is always `"receipt": 1`. |
 | [`public/llms.txt`](public/llms.txt) | What the site is and how an AI agent should read a receipt, served at `/llms.txt`. |
-| MCP server, `/api/mcp` | Ask Claude about any finished report: `claude mcp add --transport http solana-wrapped https://solana-wrapped-rosy.vercel.app/api/mcp`. Read-only tools `get_receipt`, `list_demo_wallets`, `explain_field`, `get_autopsy`. It never builds a report or spends credits. |
+| MCP server, `/api/mcp` | Ask Claude about any finished report: `claude mcp add --transport http solana-wrapped https://solwrap.chaosorder.dev/api/mcp`. Read-only tools `get_receipt`, `list_demo_wallets`, `explain_field`, `get_autopsy`. It never builds a report or spends credits. |
 
 ```bash
 curl -OJ http://localhost:3000/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ               # receipt-5FZf-ftiJ.md
@@ -484,8 +488,12 @@ copy or rounding change instead of a re-bake.
 - Prices are daily candles. Trades in tokens CoinGecko has no price history for are not valued.
 - No rank is shown: the sample is 59 wallets and the floor is 100.
 - New wallets need both API keys, and a free Helius key is untested.
-- Wallet connect has not been checked with Phantom on a real phone. The recorded devnet mint used a test Wallet
-  Standard wallet in an automated browser.
+- Wallet connect is verified in a real browser (Chromium): the picker lists Phantom, Solflare, Backpack, Glow and
+  Nightly with install links, plus any wallet registered through Wallet Standard, and with a Wallet Standard test wallet
+  both a refused and an accepted connection behave, and the connection carries into a deck. A devnet mint ran from production through the
+  app's own flow: [asset `HAgixuVgw4A7V55Aa3mVbVg4P361Ce2ULX2UNsydFzek`](https://explorer.solana.com/address/HAgixuVgw4A7V55Aa3mVbVg4P361Ce2ULX2UNsydFzek?cluster=devnet).
+  Not checked: the real Phantom, Solflare, Backpack, Glow or Nightly extensions, and any physical phone (including
+  the in-app browser hand-off).
 - The mint runs on devnet only and needs devnet SOL from a faucet.
 - On the baked wallets the books page cannot show bought, sold, PnL or held: their saved reports keep no per-swap
   amount or price. The page says so at the top and shows only what the reports kept.
