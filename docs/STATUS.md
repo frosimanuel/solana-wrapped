@@ -6,6 +6,12 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
+**Dec 15, "your books" made honest (D-089), PR #22 open, local only until merge and deploy, branch `books/real`.**
+A report-only ledger (all four baked wallets) now leads with one sentence naming what it cannot compute (bought, sold,
+PnL, held: the saved wrap keeps no per-swap amount or price) and shows three fully populated lists (most traded,
+graveyard, also in your wrap) instead of a table of dashes. No bare dash anywhere; `pnpm ledger:check` extended.
+Report: `/home/dev/reports/books-real.md`. `docs/submission/earn.md` 110–112 and 126 still say "all dashes" (cube).
+
 **Dec 14, the ledger and "your books" (D-088), local only until PR merge and deploy, branch `ledger/v1`.** `lib/ledger/*`
 (types, seed, build, store, books, load); one guarded write in `assemble.ts` behind `LEDGER_V1=1` (off in production);
 `/w/<address>/books` and `/w/<address>/books/ledger.json`; `pnpm ledger:check`. Baked fixtures render a Report-only ledger
