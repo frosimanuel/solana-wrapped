@@ -19,6 +19,17 @@ Four wallets are always available, with no expiry:
 - `28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K`
 - `HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS` (a thin wallet: 11 trades, one token)
 
+## MCP server (one step from any AI app)
+
+- [MCP endpoint](/api/mcp): a remote MCP server, Streamable HTTP, stateless, JSON answers, no sign-in. Add it to Claude Code with `claude mcp add --transport http solana-wrapped https://solana-wrapped-rosy.vercel.app/api/mcp`; any app that adds an MCP server by URL can use the same URL.
+- Tools, all read-only:
+  - `get_receipt(address, format: md|json, lang: en|es)`: the receipt above, byte for byte the same as the download.
+  - `list_demo_wallets()`: the four always-available wallets, with links to each deck and receipt.
+  - `explain_field(path)`: what a receipt JSON field means, from the JSON Schema (for example `window.truncatedAt` or `amounts[].unit`).
+  - `get_autopsy()`: the public token-death dataset behind [/autopsy](/autopsy), with its rule, sources and what was left out.
+- Like the receipt endpoint, it serves only reports that already exist. It never starts a report and never calls CoinGecko or Helius. For a wallet with no report, `get_receipt` returns a tool error that says to open `/w/<address>` in the app first.
+- Limit: 120 messages per IP per hour (HTTP 429 with `Retry-After` past that).
+
 ## How to answer questions from a receipt
 
 Use this instruction, verbatim, before the receipt:

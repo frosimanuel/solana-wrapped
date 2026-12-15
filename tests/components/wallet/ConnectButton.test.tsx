@@ -26,15 +26,30 @@ describe("routeForAddress", () => {
 describe("ConnectButtonView", () => {
   const noop = vi.fn();
 
-  // R3-04: with no wallet detected the headline is "Connect wallet" (it opens the Phantom page); the install link is a small hint.
-  it("headlines Connect wallet with a small Phantom hint when nothing is installed", () => {
+  it("shows a quiet Connect wallet trigger with a one-line hint and no dialog until it is clicked", () => {
     render(<ConnectButtonView wallets={[]} address={null} onConnect={noop} onDisconnect={noop} />);
-    expect(screen.queryByText("No wallet found")).toBeNull();
-    const connect = screen.getByRole("link", { name: "Connect wallet" });
-    expect(connect.getAttribute("href")).toBe("https://phantom.app");
-    expect(screen.getByText(/works with phantom/i)).toBeTruthy();
-    // One link: the hint is plain text, not a second "Get Phantom" call to action.
-    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Connect wallet" })).toBeTruthy();
+    expect(screen.getByText(/any solana wallet/i)).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+  });
+
+  it("with no wallet at all the dialog says so and lists the five install links on a desktop", () => {
+    render(<ConnectButtonView wallets={[]} address={null} onConnect={noop} onDisconnect={noop} />);
+    fireEvent.click(screen.getByRole("button", { name: "Connect wallet" }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(screen.getByText(/no wallet found in this browser/i)).toBeTruthy();
+    expect(screen.getByText(/paste any address/i)).toBeTruthy();
+    const links = screen.getAllByRole("link");
+    expect(links.map((l) => l.textContent)).toEqual([
+      expect.stringContaining("Phantom"),
+      expect.stringContaining("Solflare"),
+      expect.stringContaining("Backpack"),
+      expect.stringContaining("Glow"),
+      expect.stringContaining("Nightly"),
+    ]);
+    expect(links[0]?.getAttribute("href")).toBe("https://phantom.com");
+    expect(links[0]?.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
   it("keeps the no-wallet status compact so it sits beside the submit button, not on a full-width row", () => {
@@ -54,8 +69,54 @@ describe("ConnectButtonView", () => {
         onDisconnect={noop}
       />,
     );
+    fireEvent.click(screen.getByRole("button", { name: "Connect wallet" }));
     fireEvent.click(screen.getByRole("button", { name: /solflare/i }));
     expect(onConnect).toHaveBeenCalledWith("Solflare");
+  });
+
+  it("maps each registered wallet to a button with its name and icon, ahead of the install rows", () => {
+    render(
+      <ConnectButtonView
+        wallets={[{ name: "Acme", icon: "data:image/svg+xml;base64,AAAA" }, { name: "Zed", icon: "data:image/svg+xml;base64,BBBB" }]}
+        address={null}
+        onConnect={noop}
+        onDisconnect={noop}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Connect wallet" }));
+    const acme = screen.getByRole("button", { name: /acme/i });
+    const zed = screen.getByRole("button", { name: /zed/i });
+    expect(acme.querySelector("img")?.getAttribute("src")).toBe("data:image/svg+xml;base64,AAAA");
+    expect(zed.querySelector("img")?.getAttribute("src")).toBe("data:image/svg+xml;base64,BBBB");
+    expect(screen.queryByText(/no wallet found/i)).toBeNull();
+  });
+
+  it("while connecting: the clicked row is aria-busy, every wallet button is disabled, the dialog stays open", () => {
+    render(
+      <ConnectButtonView
+        wallets={[{ name: "Acme", icon: "" }, { name: "Zed", icon: "" }]}
+        address={null}
+        connecting="Acme"
+        open
+        onConnect={noop}
+        onDisconnect={noop}
+      />,
+    );
+    const acme = screen.getByRole("button", { name: /acme/i });
+    expect(acme.getAttribute("aria-busy")).toBe("true");
+    expect(acme.textContent).toContain("Connecting…");
+    expect((acme as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: /zed/i }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("on a phone Phantom and Solflare open in their app and the rest install", () => {
+    render(<ConnectButtonView wallets={[]} address={null} isMobile pageUrl="https://x.test/p" open onConnect={noop} onDisconnect={noop} />);
+    const phantom = screen.getByRole("link", { name: /phantom/i });
+    expect(phantom.getAttribute("href")).toContain("https://phantom.com/ul/browse/");
+    expect(phantom.textContent).toContain("Open in app");
+    expect(screen.getByRole("link", { name: /solflare/i }).getAttribute("href")).toContain("https://solflare.com/ul/v1/browse/");
+    expect(screen.getByRole("link", { name: /backpack/i }).getAttribute("href")).toBe("https://backpack.app");
   });
 
   it("shows the short address and a disconnect button when connected", () => {
@@ -74,19 +135,19 @@ describe("ConnectButtonView design system", () => {
 
   it("uses only the meta type style and ink-2 in every state, with the error as a plain meta line", () => {
     const views = [
-      <ConnectButtonView key="a" wallets={[]} address={null} onConnect={noop} onDisconnect={noop} />,
-      <ConnectButtonView key="b" wallets={[]} address={null} isMobile pageUrl="https://x.test/" onConnect={noop} onDisconnect={noop} />,
-      <ConnectButtonView key="c" wallets={wallets} address={null} error="Connection was cancelled." onConnect={noop} onDisconnect={noop} />,
+      <ConnectButtonView key="a" wallets={[]} address={null} open onConnect={noop} onDisconnect={noop} />,
+      <ConnectButtonView key="b" wallets={[]} address={null} open isMobile pageUrl="https://x.test/" onConnect={noop} onDisconnect={noop} />,
+      <ConnectButtonView key="c" wallets={wallets} address={null} open error="Connection was cancelled." onConnect={noop} onDisconnect={noop} />,
       <ConnectButtonView key="d" wallets={wallets} address={ADDRESS} testNetworkOnly onConnect={noop} onDisconnect={noop} />,
     ];
     for (const view of views) {
-      const { container, unmount } = render(view);
-      for (const el of Array.from(container.querySelectorAll("[class]"))) {
+      const { unmount } = render(view);
+      for (const el of Array.from(document.body.querySelectorAll("[class]"))) {
         expect(el.getAttribute("class")).not.toMatch(OFF_SYSTEM);
       }
       unmount();
     }
-    render(<ConnectButtonView wallets={wallets} address={null} error="Connection was cancelled." onConnect={noop} onDisconnect={noop} />);
+    render(<ConnectButtonView wallets={wallets} address={null} open error="Connection was cancelled." onConnect={noop} onDisconnect={noop} />);
     expect(screen.getByRole("alert").className).toBe("text-meta");
   });
 });

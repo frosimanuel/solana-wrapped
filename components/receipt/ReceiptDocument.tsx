@@ -3,11 +3,13 @@ import { asStyle } from "@/components/landing/beat-style";
 import { settleDelays, atStyle } from "@/lib/motion/delays";
 import { DEFAULT_LOCALE, receiptStrings, sectionLabel, type Locale, type ReceiptStrings } from "@/lib/receipt/i18n";
 import { buildPrompt } from "@/lib/receipt/prompt";
+import { resolveSiteUrl } from "@/lib/site-url";
 import type { Receipt, ReceiptAmount, ReceiptSection, ReceiptSeries } from "@/lib/receipt/types";
 import { CopyPromptButton } from "./CopyPromptButton";
 import { CoverageBlock, CoverageLimits } from "./CoverageBlock";
 import { DataSourcesBlock } from "./DataSourcesBlock";
 import type { DataSourceRow } from "@/lib/receipt/data-sources";
+import { McpSnippet } from "./McpSnippet";
 import { Stamp } from "./Stamp";
 import { TableScroll } from "./TableScroll";
 import { amountLabel, amountText, methodTag, seriesValueText, shortAddress, windowInWords } from "./receipt-format";
@@ -174,10 +176,13 @@ function switchHref(address: string, locale: Locale): string {
 export function ReceiptDocument({
   receipt,
   locale = DEFAULT_LOCALE,
+  siteOrigin = resolveSiteUrl(process.env).origin,
   dataSources = [],
 }: {
   readonly receipt: Receipt;
   readonly locale?: Locale;
+  /** Origin for the MCP command (the deployment's public URL, as in metadataBase). */
+  readonly siteOrigin?: string;
   /** Which endpoint produced what for this wallet (lib/receipt/data-sources.ts). Empty hides the block. */
   readonly dataSources?: readonly DataSourceRow[];
 }): React.JSX.Element {
@@ -270,6 +275,8 @@ export function ReceiptDocument({
           </li>
         </ul>
       </section>
+
+      <McpSnippet siteOrigin={siteOrigin} p={p} />
 
       <footer className="receipt-footer">
         <Attribution />

@@ -7,6 +7,7 @@ import { Comet, RingStack, Scribble } from "@/components/kit";
 import { Stage } from "@/components/stage/Stage";
 import { Nav, NavItem, NavLink, NavList } from "@/components/ui/nav";
 import { Attribution } from "./Attribution";
+import { DiscoveryLinks } from "./DiscoveryLinks";
 import "./landing.css";
 import "./night-controls.css";
 
@@ -76,6 +77,7 @@ export function Landing(): React.JSX.Element {
           <div data-slot="landing-form" className="w-full max-w-[480px]">
             <LandingForm demoPool={demoPool} />
           </div>
+          <DiscoveryLinks />
           <SampleLine lead={LANDING_RECEIPTS_LINE} />
         </main>
       </div>

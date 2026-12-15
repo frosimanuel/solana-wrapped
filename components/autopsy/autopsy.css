@@ -1,0 +1,44 @@
+/*
+ * The Autopsy on the sheet frame (design-polish). Same night field, art and type as the deck; the comet is the landing's
+ * shape in the second accent, faded before any edge so it never sits under a table cell at full strength.
+ */
+[data-slot="autopsy-comet"] {
+  opacity: 0.2;
+  -webkit-mask-image: radial-gradient(closest-side, black 25%, transparent 75%);
+  mask-image: radial-gradient(closest-side, black 25%, transparent 75%);
+}
+
+/* A cell the saved candles did not keep reads as quieter than a number, never as a value. */
+[data-slot="autopsy"] td[data-missing="true"] {
+  opacity: 0.55;
+  font-style: italic;
+}
+
+/* Rows: a soft hover band so the eye can follow a token across five columns on a wide sheet. */
+[data-slot="autopsy"] tbody tr {
+  transition: background-color 160ms var(--arrival-ease, ease-out);
+}
+[data-slot="autopsy"] tbody tr:hover {
+  background-color: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+[data-slot="autopsy-files"] a {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+[data-slot="autopsy-files"] a:hover {
+  text-decoration-color: var(--accent-2);
+}
+[data-slot="autopsy"] a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="autopsy"] tbody tr {
+    transition: none;
+  }
+}

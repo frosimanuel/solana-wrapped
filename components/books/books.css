@@ -1,0 +1,114 @@
+/*
+ * "Your books" in the deck's system (design-polish). The page stays paper, because it is a document people read and
+ * download; the masthead is the deck's night field, full bleed, with the display face. Tables read as a ledger: mono
+ * column heads, a double rule under them, tabular figures, a numbered section per group. Markup is untouched apart
+ * from two data-slots, so the ledger:check tags (data-field, data-value, data-path) are exactly as before.
+ */
+[data-slot="books"] {
+  --books-night: #0d0a0e;
+  --books-night-ink: #f3ead7;
+  --books-accent: #ff7a66;
+  counter-reset: books-group;
+}
+
+/* Masthead: full-bleed night band with the accent rule at its foot. border-image outset paints past the box as ink
+   overflow, which never creates a horizontal scroll (a pseudo-element or a wide box would). */
+[data-slot="books-masthead"] {
+  margin-top: -2rem;
+  padding-block: 2rem 1.75rem;
+  background: var(--books-night);
+  color: var(--books-night-ink);
+  border-image: linear-gradient(to top, var(--books-accent) 3px, var(--books-night) 3px) fill 0 / 0 / 0 100vmax;
+}
+[data-slot="books-masthead"] h1 {
+  font-size: clamp(56px, 16vw, 120px);
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+[data-slot="books-masthead"] .text-ink-2,
+[data-slot="books-masthead"] p {
+  color: color-mix(in srgb, var(--books-night-ink) 78%, transparent);
+}
+[data-slot="books-masthead"] p {
+  font-family: var(--font-space-mono), ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+}
+[data-slot="books-masthead"] a {
+  color: var(--books-night-ink);
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+[data-slot="books-masthead"] a:hover {
+  text-decoration-color: var(--books-accent);
+}
+[data-slot="books-masthead"] a:focus-visible {
+  outline: 2px solid var(--books-night-ink);
+  outline-offset: 2px;
+}
+
+/* Limits note: the second accent as the margin rule, like the autopsy's exclusion line. */
+[data-slot="books-limits"] {
+  border-left-color: var(--books-accent);
+  border-left-width: 3px;
+}
+
+/* Group headings: display face with a mono section number. */
+[data-slot="books"] section[data-group] {
+  counter-increment: books-group;
+}
+[data-slot="books"] section[data-group] h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(28px, 7vw, 40px);
+  line-height: 0.95;
+}
+[data-slot="books"] section[data-group] h2::before {
+  content: counter(books-group, decimal-leading-zero);
+  font-family: var(--font-space-mono), ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--books-accent);
+}
+
+/* Ledger tables. */
+[data-slot="books"] table thead th {
+  font-family: var(--font-space-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+[data-slot="books"] table thead tr {
+  border-bottom: 3px double var(--ink);
+}
+[data-slot="books"] table tbody td[data-field="symbol"] {
+  font-weight: 600;
+}
+[data-slot="books"] table tbody tr {
+  transition: background-color 160ms ease-out;
+}
+[data-slot="books"] table tbody tr:hover {
+  background-color: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+/* Footer: coverage in mono, ruled off like the bottom of a statement. */
+[data-slot="books"] > footer {
+  border-top: 1px solid var(--ink);
+  padding-top: 1rem;
+}
+[data-slot="books-coverage"] {
+  font-family: var(--font-space-mono), ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="books"] table tbody tr {
+    transition: none;
+  }
+}

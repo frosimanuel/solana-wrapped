@@ -216,6 +216,21 @@
   mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent calc(100% - 12px));
 }
 
+/* ---- Sheet frame (design-polish) ----
+   Reading surfaces (the autopsy table, the head-to-head scoreboard) keep the phone frame's field, border, height and
+   1.15x type, but not its 9:16 width: a table in a 375 px column cut its last column on a laptop. The sheet is up to
+   880 px drawn, with a 32 px margin each side. Phones (< 768 px) are unchanged: the frame is the viewport. */
+@media (min-width: 768px) {
+  .sw-stage[data-frame="sheet"] {
+    width: min(calc(100vw - 64px), 880px);
+  }
+}
+@media (min-width: 1024px) and (min-height: 760px) {
+  .sw-stage[data-frame="sheet"] {
+    width: calc(min(calc(100vw - 64px), 880px) / 1.15);
+  }
+}
+
 /* ---- Desktop frame (R3-06) ----
    From 1024 px the phone column is drawn as a frame: rounded border, soft shadow, Previous/Next beside it. When the
    window is tall enough (760 px) the type is 1.15x: the frame's layout box is 1/1.15 of its drawn size and a transform
@@ -252,3 +267,4 @@
     transform: scale(1.15);
   }
 }
+

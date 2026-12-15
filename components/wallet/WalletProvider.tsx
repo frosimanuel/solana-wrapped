@@ -129,7 +129,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }): Rea
         setTestNetworkOnly(testNetwork);
         return { address: first.address, testNetworkOnly: testNetwork };
       } catch {
-        setError("Could not connect. Try again or paste an address instead.");
+        setError(`${walletName} didn't connect. Nothing was shared. Try again, or paste an address instead.`);
         return null;
       }
     },

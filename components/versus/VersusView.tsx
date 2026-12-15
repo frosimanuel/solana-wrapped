@@ -16,6 +16,14 @@ export const VERSUS_SOURCE_LINE = "Activity read from Solana via Helius. Every d
 
 const COPIED_MS = 2000;
 
+/**
+ * The rounds rise right after the verdict (60 ms) on a short step. They used to wait for the deck's caption beat (900 ms)
+ * plus 150 ms a round, so the seventh round was still at opacity 0 about 2 s after the result arrived: a screenshot taken
+ * when the page went quiet showed the scoreboard and then a long empty middle (judge simulation v2).
+ */
+const ROUNDS_START_MS = 180;
+const ROUNDS_STEP_MS = 50;
+
 function Player({ player, side, isWinner }: { readonly player: VersusPlayer; readonly side: "a" | "b"; readonly isWinner: boolean }): React.JSX.Element {
   return (
     <div data-slot={`versus-player-${side}`} className={cn("flex min-w-0 flex-1 flex-col gap-1", side === "b" && "items-end text-right")}>
@@ -53,7 +61,7 @@ function Round({ round, index }: { readonly round: VersusRound; readonly index: 
       data-slot="versus-round"
       data-winner={round.winner}
       data-m="rise"
-      style={asStyle(listStyle(SHARED.captionStartMs, SHARED.listStepMs, index))}
+      style={asStyle(listStyle(ROUNDS_START_MS, ROUNDS_STEP_MS, index))}
       className="flex flex-col gap-1 border-t border-line py-3"
     >
       <span className="text-label font-semibold tracking-[0.08em] uppercase">{round.title}</span>
@@ -105,8 +113,8 @@ export function VersusView({ result, shareUrl }: VersusViewProps): React.JSX.Ele
   }
 
   return (
-    <Stage field="night">
-      <div data-night-controls="" data-slot="versus" className="relative flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-8 pb-8">
+    <Stage field="night" frame="sheet">
+      <div data-night-controls="" data-slot="versus" className="relative flex min-h-0 flex-1 flex-col gap-6 overflow-x-hidden overflow-y-auto px-6 pt-8 pb-8 [container-type:inline-size] md:px-10 md:pt-10">
         <span aria-hidden="true" className="pointer-events-none absolute top-4 right-0 z-0 opacity-60">
           <RingStack size={220} seed={11} settled color="var(--accent)" highlightColor="var(--accent-2)" />
         </span>
@@ -114,7 +122,7 @@ export function VersusView({ result, shareUrl }: VersusViewProps): React.JSX.Ele
           <Link href="/" className="type-tag">
             Solana Wrapped
           </Link>
-          <h1 data-m="fade" style={asStyle(atStyle(0, SHARED.headerLabelFadeMs))} className="type-display-word text-[clamp(36px,12cqi,56px)] leading-[0.9]">
+          <h1 data-m="fade" style={asStyle(atStyle(0, SHARED.headerLabelFadeMs))} className="type-display-word text-[clamp(40px,13cqi,88px)] leading-[0.88]">
             Head to head
           </h1>
           <p className="text-meta text-text-2">Two wallets, one 2026. Same rules for both.</p>
@@ -123,7 +131,7 @@ export function VersusView({ result, shareUrl }: VersusViewProps): React.JSX.Ele
         <section aria-label="Scoreboard" className="relative z-10 flex flex-col gap-4">
           <div className="flex items-start justify-between gap-4">
             <Player player={result.a} side="a" isWinner={isWinner(result.winner, "a")} />
-            <p data-slot="versus-score" aria-label={`Score ${result.score.a} to ${result.score.b}`} className="type-display-word shrink-0 text-[clamp(36px,11cqi,44px)] leading-none tabular-nums">
+            <p data-slot="versus-score" aria-label={`Score ${result.score.a} to ${result.score.b}`} className="type-display-word shrink-0 text-[clamp(44px,15cqi,112px)] leading-none tabular-nums">
               {result.score.a}
               <span className="px-2 text-text-2">:</span>
               {result.score.b}
@@ -135,7 +143,7 @@ export function VersusView({ result, shareUrl }: VersusViewProps): React.JSX.Ele
           </p>
         </section>
 
-        <ol aria-label="Rounds" className="relative z-10 flex flex-col">
+        <ol aria-label="Rounds" className="relative z-10 flex flex-col md:grid md:grid-cols-2 md:gap-x-10">
           {result.rounds.map((round, index) => (
             <Round key={round.id} round={round} index={index} />
           ))}

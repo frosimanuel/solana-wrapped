@@ -18,7 +18,16 @@ import { sanitizeLabel } from "@/lib/report/sanitize";
 import type { Stage, StageContext, StageName, StageOutput } from "@/lib/report/types";
 import { toSlideViewModel } from "@/lib/slides/view-model";
 import { classifyAddress } from "./classify";
-import { HISTORY_FROM_SECONDS, HISTORY_TX_CAP, advanceMonth, monthBuckets, type BlobStore, type MonthCursor } from "./helius-fetch";
+import {
+  HISTORY_FROM_SECONDS,
+  HISTORY_TX_CAP,
+  MAX_FETCH_CALLS_PER_STEP,
+  advanceMonth,
+  monthBuckets,
+  readHistoryTxCap,
+  type BlobStore,
+  type MonthCursor,
+} from "./helius-fetch";
 import { normalizeTransactions } from "./normalize";
 import { toPnlEvents } from "./pnl-adapter";
 import { assembleReport, writeLedgerAfterAssemble, type AssembleInput } from "./assemble";
@@ -166,6 +175,8 @@ export interface FetchState {
   readonly complete: boolean;
   /** A month split across steps (busy wallets). Absent on jobs started before resumable months. */
   readonly cursor?: MonthCursor | null;
+  /** The transaction cap this job runs with, fixed at its first step (D-091). Absent on older jobs: HISTORY_TX_CAP. */
+  readonly cap?: number;
 }
 
 function fetchStage(deps: StageDeps): Stage {
@@ -195,14 +206,20 @@ function fetchStage(deps: StageDeps): Stage {
           perpsTxCount: 0,
           complete: false,
           cursor: null,
+          cap: readHistoryTxCap(ctx.env),
         };
+      const cap = st.cap ?? HISTORY_TX_CAP;
       const buckets = monthBuckets(st.from, st.to);
       const deadline = ctx.now() + deps.stepBudgetMs;
       let credits = 0;
-      // Paid calls this step. The time budget is checked before every call, inside a month too, so a step never runs
-      // more than one call past the budget; at least one call always runs, so every step moves forward.
+      // Paid calls this step. The time and call budgets are checked before every call (every group of Parsed Events
+      // batches), inside a month too, so a step never runs more than one group past them; at least one call always runs,
+      // so every step moves forward.
       let unitsThisStep = 0;
-      const outOfTime = (): boolean => ctx.now() >= deadline && unitsThisStep > 0;
+      const outOfTime = (): boolean => {
+        const isSpent = ctx.now() >= deadline || unitsThisStep >= MAX_FETCH_CALLS_PER_STEP;
+        return isSpent && unitsThisStep > 0;
+      };
       const blobs: BlobStore = {
         get: (name) => ctx.cache.get(blobKey(ctx.jobId, name)),
         set: (name, value) => writeBlob(ctx, name, value),
@@ -219,7 +236,7 @@ function fetchStage(deps: StageDeps): Stage {
             blobs,
             address: ctx.address,
             bucket,
-            remaining: HISTORY_TX_CAP - st.kept,
+            remaining: cap - st.kept,
             now: ctx.now,
             cursor: st.cursor ?? null,
             shouldYield: outOfTime,
