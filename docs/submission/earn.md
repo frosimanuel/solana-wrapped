@@ -1,47 +1,64 @@
-# Superteam Earn submission: Solana Wrapped
+# Superteam Earn submission: Solwrap
 
 Copy for the Earn form, Long Tail: a CoinGecko API Hackathon on Solana, Consumer Apps track. Deadline
 **2026-12-15 23:59 UTC**. Wave 3 (2026-12-15): every claim below was checked on production
-(https://solwrap.chaosorder.dev, `main` a678c18). If
+(https://solwrap.chaosorder.dev, `main` a678c18), except two wave 4 pages that ship with this release: the export page
+`/w/<address>/export` with its CSV and "Download everything" (lane export) and `/why` (lane why-page). Check both
+answer 200 on the final deploy before pasting. If
 a line here stops being true in the app, delete it from the form; do not soften it.
 
 The form's real field names and character limits are not recorded yet (`docs/WAITING-ON-CUBE.md`, "Open the Earn
 submit form once"). Paste by meaning, and use the short version when a field is tight.
 
-Order everywhere (cube, 2026-12-15): "Not another 2026 Wrapped" is the title or kicker, "Find the sale that cost you
-the most." comes right under it, then the finding in this order: the costliest sale with its chart, the dead tokens
-with their dates, head to head. The receipt is the proof, one short paragraph lower down.
+Positioning (cube, wave 4, 2026-12-15 20:58 UTC, `/home/dev/briefs/w4-position.md`): everyone is building a 2026
+Wrapped; we are not. **Solwrap is the data layer under a Solana wallet's trading year: Helius × CoinGecko, joined, and
+yours to take out.** Order everywhere: the kicker "Not another 2026 Wrapped.", the headline "Your Solana trades,
+priced. All of it yours.", the join (Helius for what the wallet did, CoinGecko for what it was worth), then what you
+take out. The deck, and its finding (the sale that cost the most), is the proof, not the pitch.
 
 ## 1. Title
 
-1. **Solana Wrapped: Not another 2026 Wrapped** (recommended). It is the kicker on the landing, above the headline
-   "Find the sale that cost you the most."
-2. Solana Wrapped: find the sale that cost you the most
-3. Solana Wrapped: the sale that still stings
+1. **Solwrap: not another 2026 Wrapped. Your Solana trades, priced, and yours to take.** (recommended)
+2. Solwrap: your Solana trades, priced. All of it yours.
+3. Solwrap: not another 2026 Wrapped
 
 ## 2. One-line pitch
 
-Not another 2026 Wrapped. Find the sale that cost you the most, and every token you held that died, with the day it
-did: paste any Solana wallet, priced day by day with the CoinGecko API.
+Not another 2026 Wrapped: Solwrap joins Helius (what a Solana wallet did) with the CoinGecko API (what each token was
+worth every day, long tail included) and hands you the whole priced year to take anywhere.
 
 ## 3. Description (60 words, for the listing)
 
-Not another 2026 Wrapped. Find the sale that cost you the most. Helius says what a Solana wallet did; CoinGecko says
-what each token was worth every day, long tail included, and when it died. Joined: what selling early cost, what
-holding SOL would have left, every dead token dated. Then ask any AI, duel a friend, check receipts.
+Not another 2026 Wrapped. Your Solana trades, priced, and yours. Helius shows what a wallet did; CoinGecko shows
+what each token was worth every day, long tail included, and when it died. Joined: what your sales cost, every dead
+token dated. Take it all out: receipt, ledger, CSV, schema, an MCP server any AI can query.
 
 ## 4. Longer description (if the form has a free-text field)
 
-**Not another 2026 Wrapped. Find the sale that cost you the most.** A year in review for any Solana wallet, calendar
-2026 in UTC, that opens on the finding instead of a pile of totals. Paste an address or a `name.sns` (read-only, no
-sign-up) or press "Connect wallet".
+**Not another 2026 Wrapped. Your Solana trades, priced. All of it yours.** Everyone is building a 2026 Wrapped.
+Solwrap is the data layer under a Solana wallet's trading year (calendar 2026, UTC). Paste an address or a `name.sns`
+(read-only, no sign-up) or press "Connect wallet".
 
-**The core idea.** Helius tells us what the wallet did: every swap, its amounts, its timestamp. CoinGecko tells us
-what each token was worth every day before and after, long-tail coins included through its onchain token and pool
-OHLCV, and the day each one died. Joined, they say what neither API says on its own: the sale that cost you the most,
-what just holding SOL would have left you, and when your tokens died.
+**Helius × CoinGecko, joined.** Helius tells us what the wallet did: every swap, token, amount and time. CoinGecko
+tells us what each token was worth every day before and after, long-tail pump.fun coins included through its onchain
+token and pool OHLCV, and the day each one died. Neither API alone can say what your sales cost you, how you did
+against just holding SOL, or when your tokens died. Joined, they can.
 
-**Try this first.** The example wallet mihao (`5FZf…ftiJ`) opens instantly, with no keys and no wait:
+**Take it all out.** The product is the data. One page per wallet, `/w/<address>/export`, lists every file with what
+it holds, and "Download everything" bundles them in one zip:
+- *Receipt* (Markdown or JSON): every number the deck states, next to its source endpoint, method and window, then
+  what the report could not see.
+- *Books*: a JSON ledger and a CSV. Per token: swaps, volume, first and last activity, death date. Per day: swaps and
+  SOL's price. The year against just holding SOL. On the eight baked wallets the saved report kept counts and volume,
+  not per-swap amounts, so neither file shows what was paid or profit per token.
+- *A published schema* (https://solwrap.chaosorder.dev/schema/receipt.v1.json) and *llms.txt* (https://solwrap.chaosorder.dev/llms.txt) so any tool can read them.
+- *An MCP server any AI can query*: `claude mcp add --transport http solana-wrapped https://solwrap.chaosorder.dev/api/mcp`. Real, unedited Claude
+  sessions about mihao's year: https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/ask
+
+What Solwrap is and why it is not another Wrapped, on one page: https://solwrap.chaosorder.dev/why
+
+**The proof: the deck.** The deck is one view of that data, and it still opens on the finding. The example wallet
+mihao (`5FZf…ftiJ`) opens instantly, with no keys and no wait:
 https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ
 
 1. **The sale that cost it the most, with its chart.** After one quick guess, the deck shows that this wallet sold
@@ -72,7 +89,7 @@ CoinGecko prices them. Why both APIs, with measured coverage, is in `docs/resear
 card as a Metaplex Core asset on **devnet**, recorded end to end from the live site on 2026-12-15
 (https://explorer.solana.com/address/HAgixuVgw4A7V55Aa3mVbVg4P361Ce2ULX2UNsydFzek?cluster=devnet).
 
-**What you can do with your year.** The deck is the hook; the year is also useful after it ends.
+**More from the same data.** Every view below reads the same joined year.
 - *Ask any AI about it.* One command, `claude mcp add --transport http solana-wrapped https://solwrap.chaosorder.dev/api/mcp`,
   connects Claude to a read-only MCP server. Ask why mihao's year stops on November 13 and the receipt it hands over
   answers with its field: "we stop reading a wallet at 5,000 transactions (`truncated`)". No MCP? Download the
@@ -93,7 +110,9 @@ shown: our wallet sample (59) is below the 100 we require.
 
 ## 4b. Judges' quick tour (five minutes, no keys)
 
-1. **The hook.** Open mihao's deck: https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ. Answer the quick guess; the next screen is the $9,672 sale with
+0. **The data.** Open mihao's export page, https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/export: every file, what it holds, and
+   "Download everything". Then skim https://solwrap.chaosorder.dev/why.
+1. **The proof.** Open mihao's deck: https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ. Answer the quick guess; the next screen is the $9,672 sale with
    MIHAO's daily closes, then the graveyard (PLTR, CHIMP, MANDO, with dates). One tap moves on.
 2. **Ask an AI about it.** Run `claude mcp add --transport http solana-wrapped https://solwrap.chaosorder.dev/api/mcp` and ask Claude
    "Why does 5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ's 2026 stop on November 13?" Or download
@@ -107,7 +126,7 @@ shown: our wallet sample (59) is below the 100 we require.
 
 ## 5. What is new since Dec 1 (required by the rules)
 
-Solana Wrapped is a new project, not an existing one with a feature added. All of it was built during the build
+Solwrap (repository `solana-wrapped`) is a new project, not an existing one with a feature added. All of it was built during the build
 window:
 
 - The first commit is dated **2026-12-01** ("Initialize Solana Wrapped: docs, agents, CoinGecko tooling and
@@ -123,9 +142,11 @@ window:
 ## 6. Track, tags, links
 
 - **Track:** Consumer Apps (Long Tail: a CoinGecko API Hackathon on Solana).
-- **Tags:** Solana, CoinGecko API, consumer, year in review, Wrapped, memecoins, pump.fun, on-chain data,
+- **Tags:** Solana, CoinGecko API, Helius, consumer, data export, MCP, memecoins, pump.fun, on-chain data,
   Next.js.
-- **Live app:** https://solwrap.chaosorder.dev
+- **Live app:** https://solwrap.chaosorder.dev (also https://solana-wrapped-rosy.vercel.app)
+- **Take it all out (example):** https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/export
+- **Why it is not another Wrapped:** https://solwrap.chaosorder.dev/why
 - **Example wallet (opens instantly):** https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ
 - **Receipt page:** https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt
 - **Head to head:** https://solwrap.chaosorder.dev/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND
@@ -153,8 +174,6 @@ These exist in the code or the docs but are not shown working in the live app, s
 - **mihao against holding SOL.** mihao's receipt leaves that comparison out (its trades stop on November 13, the
   comparison is valued on December 4), and on production `/vs` now leaves the round out too for mihao against FKey.
   Do not quote a vs-SOL figure for mihao.
-- **The ask page (`/w/<address>/ask`).** Not on production yet (404 on a678c18). Add it to the tour only after it
-  merges and deploys.
 
 ## 8. Pre-submit checklist
 
