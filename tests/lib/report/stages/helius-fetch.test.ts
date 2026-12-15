@@ -4,6 +4,7 @@ import type { FullPage, FullRequest, HeliusFullTransaction, ParseResult } from "
 import {
   CURRENT_MONTH_TTL_SECONDS,
   HISTORY_FROM_SECONDS,
+  HISTORY_KEEP,
   HISTORY_TX_CAP,
   fetchWalletTransactions,
   monthBuckets,
@@ -40,7 +41,7 @@ function fakeClient(all: readonly HeliusFullTransaction[]): Fake {
       requests.push(request);
       const inRange = all
         .filter((tx) => tx.blockTime >= (request.startTime ?? 0) && tx.blockTime <= (request.endTime ?? Infinity))
-        .sort((a, b) => a.blockTime - b.blockTime);
+        .sort((a, b) => (request.sortOrder === "desc" ? b.blockTime - a.blockTime : a.blockTime - b.blockTime));
       const offset = request.paginationToken === undefined ? 0 : Number(request.paginationToken);
       const data = inRange.slice(offset, offset + request.limit);
       return { data, paginationToken: String(offset + data.length), credits: 10, malformed: 0 };
@@ -71,7 +72,7 @@ describe("fetchWalletTransactions", () => {
     const txs = Array.from({ length: 1001 }, (_, i) => makeTx(utc(1, 2) + i, i));
     const fake = fakeClient(txs);
     const now = utc(1, 20) * 1000;
-    const result = await fetchWalletTransactions(WALLET, { client: fake.client, cache: createMemoryCache(), now: () => now });
+    const result = await fetchWalletTransactions(WALLET, { client: fake.client, cache: createMemoryCache(), now: () => now }, { keep: "oldest" });
     expect(fake.requests).toHaveLength(2);
     expect(fake.requests[0]?.sortOrder).toBe("asc");
     expect(fake.requests[0]?.paginationToken).toBeUndefined();
@@ -135,7 +136,7 @@ describe("fetchWalletTransactions", () => {
     const feb = [makeTx(utc(2, 2), 0), makeTx(utc(2, 7), 0), makeTx(utc(2, 12), 0), makeTx(utc(2, 25), 0)];
     const fake = fakeClient([...jan, ...feb]);
     const deps = { client: fake.client, cache: createMemoryCache(), now: () => utc(2, 28) * 1000 };
-    const result = await fetchWalletTransactions(WALLET, deps, { maxTransactions: 5 });
+    const result = await fetchWalletTransactions(WALLET, deps, { maxTransactions: 5, keep: "oldest" });
     expect(result.inputs.map((i) => i.tx.blockTime)).toEqual([utc(1, 3), utc(1, 9), utc(1, 20), utc(2, 2), utc(2, 7)]);
     expect(result.coverage.truncated).toBe(true);
     expect(result.coverage.windowEnd).toBe(utc(2, 7));
@@ -156,7 +157,7 @@ describe("fetchWalletTransactions", () => {
     const txs = [makeTx(utc(1, 3), 0), makeTx(utc(1, 9), 0), makeTx(utc(2, 2), 0), makeTx(utc(3, 2), 0)];
     const fake = fakeClient(txs);
     const deps = { client: fake.client, cache: createMemoryCache(), now: () => utc(3, 28) * 1000 };
-    const result = await fetchWalletTransactions(WALLET, deps, { maxTransactions: 2 });
+    const result = await fetchWalletTransactions(WALLET, deps, { maxTransactions: 2, keep: "oldest" });
     expect(result.coverage.truncated).toBe(true);
     expect(result.coverage.windowEnd).toBe(utc(1, 9));
     // January fills the cap, February is probed for one more transaction, March is never requested.
@@ -185,5 +186,71 @@ describe("fetchWalletTransactions", () => {
 
   it("exports the cap constant per D-013", () => {
     expect(HISTORY_TX_CAP).toBe(5000);
+  });
+});
+
+describe("fetchWalletTransactions, newest first (the default)", () => {
+  // A busy wallet: 7 transactions from January to March, cap 5. Oldest first kept Jan 3 to Feb 7 and stopped there.
+  const jan = [makeTx(utc(1, 3), 0), makeTx(utc(1, 9), 0), makeTx(utc(1, 20), 0)];
+  const feb = [makeTx(utc(2, 2), 0), makeTx(utc(2, 7), 0), makeTx(utc(2, 12), 0)];
+  const mar = [makeTx(utc(3, 4), 0)];
+  const now = utc(3, 10) * 1000;
+
+  it("defaults to keeping the newest transactions", () => {
+    expect(HISTORY_KEEP).toBe("recent");
+  });
+
+  it("keeps the newest transactions when the cap cuts, and the window ends at the newest signature", async () => {
+    const fake = fakeClient([...jan, ...feb, ...mar]);
+    const result = await fetchWalletTransactions(WALLET, { client: fake.client, cache: createMemoryCache(), now: () => now }, { maxTransactions: 5 });
+    expect(result.inputs.map((i) => i.tx.blockTime)).toEqual([utc(1, 20), utc(2, 2), utc(2, 7), utc(2, 12), utc(3, 4)]);
+    const newest = result.inputs.at(-1)?.tx.transaction.signatures[0];
+    expect(newest).toBe(`sig-${utc(3, 4)}-0`);
+    expect(result.coverage.truncated).toBe(true);
+    expect(result.coverage.windowStart).toBe(utc(1, 20));
+    expect(result.coverage.windowEnd).toBe(Math.floor(now / 1000));
+    expect(result.coverage.to).toBe(Math.floor(now / 1000));
+    expect(result.coverage.transactions).toBe(5);
+    expect(fake.requests.every((r) => r.sortOrder === "desc")).toBe(true);
+  });
+
+  it("costs the same history calls as oldest first on a mirrored wallet: the walk changes direction, not size", async () => {
+    // Newest first on 1 / 3 / 3 transactions (Jan / Feb / Mar) against oldest first on 3 / 3 / 1: same cap, same months.
+    const recent = fakeClient([makeTx(utc(1, 3), 0), ...feb, makeTx(utc(3, 2), 0), makeTx(utc(3, 4), 0), makeTx(utc(3, 6), 0)]);
+    const oldest = fakeClient([...jan, ...feb, ...mar]);
+    await fetchWalletTransactions(WALLET, { client: recent.client, cache: createMemoryCache(), now: () => now }, { maxTransactions: 5 });
+    await fetchWalletTransactions(WALLET, { client: oldest.client, cache: createMemoryCache(), now: () => now }, { maxTransactions: 5, keep: "oldest" });
+    expect(recent.requests).toHaveLength(oldest.requests.length);
+    // March, then February: the month the cap lands in is the last one requested, January is never asked for.
+    expect(recent.requests.map((r) => new Date((r.startTime ?? 0) * 1000).getUTCMonth() + 1)).toEqual([3, 2]);
+  });
+
+  it("stops at a month boundary cut without fetching older months", async () => {
+    const fake = fakeClient([...jan, ...feb, ...mar]);
+    const result = await fetchWalletTransactions(WALLET, { client: fake.client, cache: createMemoryCache(), now: () => now }, { maxTransactions: 4 });
+    expect(result.inputs.map((i) => i.tx.blockTime)).toEqual([utc(2, 2), utc(2, 7), utc(2, 12), utc(3, 4)]);
+    expect(result.coverage.truncated).toBe(true);
+    expect(result.coverage.windowStart).toBe(utc(2, 2));
+    // March and February fill the cap; January is probed for one more transaction, nothing older is requested.
+    expect(fake.requests).toHaveLength(3);
+  });
+
+  it("is not truncated, and starts January 1, when the history fits the cap", async () => {
+    const fake = fakeClient([...jan, ...feb, ...mar]);
+    const result = await fetchWalletTransactions(WALLET, { client: fake.client, cache: createMemoryCache(), now: () => now }, { maxTransactions: 7 });
+    expect(result.coverage.truncated).toBe(false);
+    expect(result.coverage.windowStart).toBe(HISTORY_FROM_SECONDS);
+    expect(result.coverage.windowEnd).toBe(Math.floor(now / 1000));
+    expect(result.inputs.map((i) => i.tx.blockTime)).toEqual([...jan, ...feb, ...mar].map((tx) => tx.blockTime));
+  });
+
+  it("returns the same transactions as oldest first for a wallet under the cap", async () => {
+    const recent = fakeClient([...jan, ...feb, ...mar]);
+    const oldest = fakeClient([...jan, ...feb, ...mar]);
+    const a = await fetchWalletTransactions(WALLET, { client: recent.client, cache: createMemoryCache(), now: () => now });
+    const b = await fetchWalletTransactions(WALLET, { client: oldest.client, cache: createMemoryCache(), now: () => now }, { keep: "oldest" });
+    expect(a.inputs.map((i) => i.tx.transaction.signatures[0])).toEqual(b.inputs.map((i) => i.tx.transaction.signatures[0]));
+    expect(a.coverage).toEqual(b.coverage);
+    expect(recent.requests).toHaveLength(oldest.requests.length);
   });
 });

@@ -37,12 +37,20 @@ function ref(mint: string, metrics: MetricsState): TokenRef {
   return { symbol: metrics.symbols[mint] ?? `${mint.slice(0, 4)}…${mint.slice(-4)}`, mint };
 }
 
+/** Where a report cut newest first starts, or null for an uncut report or one cut oldest first (it starts at `from`). */
+function recentCutStart(fetch: FetchState): number | null {
+  const isRecentCut = fetch.truncated && fetch.keep === "recent" && fetch.windowStart !== undefined;
+  return isRecentCut ? (fetch.windowStart as number) : null;
+}
+
 function buildCoverage(input: AssembleInput): ReportCoverage {
   const { fetch, summary, pricing } = input;
+  const cutStart = recentCutStart(fetch);
   return {
     from: fetch.from,
     to: fetch.to,
     truncated: fetch.truncated,
+    ...(cutStart === null ? {} : { windowStart: cutStart }),
     windowEnd: fetch.windowEnd,
     transactions: fetch.kept,
     monthsFromCache: fetch.monthsFromCache,
@@ -68,7 +76,9 @@ function buildCoverage(input: AssembleInput): ReportCoverage {
 
 function buildSections(input: AssembleInput): Slide[] {
   const { summary, metrics, fetch } = input;
-  const windowText = `Jan 1 2026 to ${isoDay(fetch.truncated ? fetch.windowEnd : fetch.to)}`;
+  const cutStart = recentCutStart(fetch);
+  const windowStartText = cutStart === null ? "Jan 1 2026" : isoDay(cutStart);
+  const windowText = `${windowStartText} to ${isoDay(fetch.truncated ? fetch.windowEnd : fetch.to)}`;
   const sections: Slide[] = [];
   sections.push({
     kind: "totals",
@@ -251,7 +261,7 @@ function buildExtras(input: AssembleInput, coverage: ReportCoverage): ReportExtr
       pricedTopTokens: coverage.pricingBudgetHit && coverage.tokensPriced > 0 ? coverage.tokensPriced : undefined,
       truncatedAt: coverage.truncated ? isoDay(coverage.windowEnd) : undefined,
       sharingOff: false,
-      windowStart: isoDay(coverage.from),
+      windowStart: isoDay(coverage.windowStart ?? coverage.from),
     },
   };
   return reportExtrasSchema.parse(raw);

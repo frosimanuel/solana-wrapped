@@ -97,12 +97,13 @@ const cases: readonly { readonly mode: Mode; readonly check: (err: unknown) => v
   },
 ];
 
+// These walk oldest first on purpose: "a failure from February keeps January cached" needs January read before February.
 describe("fetchWalletTransactions provider failures (audit-5)", () => {
   for (const { mode, check } of cases) {
     it(`audit-5: ${mode} on the first month rejects with a typed error and caches no month`, async () => {
       const fake = fakeHelius(mode, JAN);
       const cache = createMemoryCache({ now: () => NOW });
-      const err = await fetchWalletTransactions(WALLET, { client: client(fake), cache, now: () => NOW }).catch((e: unknown) => e);
+      const err = await fetchWalletTransactions(WALLET, { client: client(fake), cache, now: () => NOW }, { keep: "oldest" }).catch((e: unknown) => e);
       check(err);
       expect(await cachedMonths(cache)).toEqual([]);
       expect(JSON.stringify((err as Error).message)).not.toContain("test-key");
@@ -111,7 +112,7 @@ describe("fetchWalletTransactions provider failures (audit-5)", () => {
     it(`audit-5: ${mode} mid-history (from February) keeps January cached and never caches February or later`, async () => {
       const fake = fakeHelius(mode, FEB);
       const cache = createMemoryCache({ now: () => NOW });
-      const err = await fetchWalletTransactions(WALLET, { client: client(fake), cache, now: () => NOW }).catch((e: unknown) => e);
+      const err = await fetchWalletTransactions(WALLET, { client: client(fake), cache, now: () => NOW }, { keep: "oldest" }).catch((e: unknown) => e);
       check(err);
       // January was fully fetched before the failure, so it is the only month allowed in the cache.
       expect(await cachedMonths(cache)).toEqual(["2026-01"]);
@@ -121,7 +122,7 @@ describe("fetchWalletTransactions provider failures (audit-5)", () => {
   it("audit-5: a 429 spends exactly 1 call plus 3 retries on the failing month before giving up", async () => {
     const fake = fakeHelius("http-429", JAN);
     const cache = createMemoryCache({ now: () => NOW });
-    await fetchWalletTransactions(WALLET, { client: client(fake), cache, now: () => NOW }).catch(() => undefined);
+    await fetchWalletTransactions(WALLET, { client: client(fake), cache, now: () => NOW }, { keep: "oldest" }).catch(() => undefined);
     expect(fake.calls).toHaveLength(4);
     expect(new Set(fake.calls.map((c) => c.gte))).toEqual(new Set([JAN]));
   });

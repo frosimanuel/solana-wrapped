@@ -42,6 +42,21 @@ describe("assembleReport", () => {
     expect(graveyard?.kind === "graveyard" && graveyard.tokens[0]?.symbol).toBe("WSOL");
   });
 
+  it("a cut that kept the newest transactions starts at the cut and ends on the report day", () => {
+    const recent: FetchState = { ...fetchState, keep: "recent", windowStart: 1790910840, windowEnd: fetchState.to, earliestBlockTime: 1790910840 };
+    const report = reportSchema.parse(assembleReport(input({ fetch: recent })));
+    expect(report.coverage).toMatchObject({ truncated: true, from: 1767225600, windowStart: 1790910840, windowEnd: fetchState.to, transactions: 5000 });
+    expect(report.extras?.coverage).toMatchObject({ windowStart: "2026-10-02", truncatedAt: "2026-12-01" });
+    const trades = report.sections.find((s) => s.kind === "totals");
+    expect(trades?.provenance.window).toBe("2026-10-02 to 2026-12-01");
+  });
+
+  it("a cut stored the old way (no keep) has no windowStart and starts January 1", () => {
+    const report = reportSchema.parse(assembleReport(input()));
+    expect(report.coverage?.windowStart).toBeUndefined();
+    expect(report.extras?.coverage.windowStart).toBe("2026-01-01");
+  });
+
   it("passes the per-buy SOL hold result through instead of recomputing the aggregate (D-021)", () => {
     // boughtUsd 500 * (150/100 - 1) = 250 is the old aggregate; the summary's per-buy figure is 42.
     const report = reportSchema.parse(assembleReport(input()));

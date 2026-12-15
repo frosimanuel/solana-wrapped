@@ -211,7 +211,10 @@ export const reportExtrasSchema = z.object({
     .object({
       /** Budget reached: only this many top tokens were priced. */
       pricedTopTokens: z.number().int().positive().optional(),
-      /** History cap reached: slides cover Jan 1 to this date. */
+      /**
+       * History cap reached: slides cover `windowStart` to this date. A report cut newest first ends on its report day
+       * and starts late; one cut oldest first (before Dec 15 2026) starts January 1 and ends here.
+       */
       truncatedAt: isoDate.optional(),
       /** Redis missing in production: no share link, download only. */
       sharingOff: z.boolean().default(false),

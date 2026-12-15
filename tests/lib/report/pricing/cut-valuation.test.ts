@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { USDC_MINT } from "@/lib/report/pricing/constants";
 import { priceAndMeasure } from "@/lib/report/pricing";
-import { valuationCutoff } from "@/lib/report/stages/pipeline";
+import { openingDayFor, valuationCutoff } from "@/lib/report/stages/pipeline";
 import type { SwapEvent } from "@/lib/report/pricing/types";
 import { fixtureSeries, unix, WIF } from "./helpers";
 
@@ -64,5 +64,20 @@ describe("valuationCutoff", () => {
   });
   it("never runs past the request", () => {
     expect(valuationCutoff({ truncated: true, windowEnd: unix("2026-12-09T08:00:00Z") }, now)).toBeNull();
+  });
+});
+
+describe("openingDayFor", () => {
+  it("is the first kept day for a cut that kept the newest transactions", () => {
+    expect(openingDayFor({ truncated: true, keep: "recent", windowStart: unix("2026-10-02T03:14:00Z") })).toBe("2026-10-02");
+  });
+  it("is undefined (January 1) for an uncut read, and for a cut stored oldest first", () => {
+    expect(openingDayFor({ truncated: false, keep: "recent", windowStart: unix("2026-01-01T00:00:00Z") })).toBeUndefined();
+    expect(openingDayFor({ truncated: true, keep: "oldest", windowStart: unix("2026-01-01T00:00:00Z") })).toBeUndefined();
+    expect(openingDayFor({ truncated: true })).toBeUndefined();
+  });
+  it("a newest-first cut is valued today: nothing after the window was left unseen", () => {
+    const now = Date.parse("2026-12-09T10:00:00Z");
+    expect(valuationCutoff({ truncated: true, windowEnd: unix("2026-12-09T10:00:00Z") }, now)).toBeNull();
   });
 });

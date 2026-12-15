@@ -11,12 +11,18 @@ import {
 import type { Cache } from "@/lib/cache/types";
 import type { NormalizeInput } from "./normalize";
 
-/**
- * Hard cap on transactions kept per report (D-013). Applied OLDEST first: the wallet is paged ascending from the
- * window start and everything after the cap is dropped, so opening positions and the moving-average cost basis stay
- * correct. A recent slice would misprice every later sell.
- */
+/** Hard cap on transactions kept per report (D-013). Which end of the year it keeps is `HISTORY_KEEP`. */
 export const HISTORY_TX_CAP = 5000;
+
+/**
+ * Which end of the year a wallet over the cap keeps. "recent": months are read newest first and paged descending, so the
+ * window ends at the wallet's latest activity and reaches back as far as the cap allows (sales of tokens bought before
+ * the window then have no purchase price and are left out of profit, as for any token that arrived without a swap).
+ * "oldest" (D-013, D-073): paged ascending from January 1 and cut at the cap, which keeps opening positions but showed a
+ * busy wallet only its first weeks. Flip this one constant to go back; wallets under the cap read the same either way.
+ */
+export type HistoryKeep = "recent" | "oldest";
+export const HISTORY_KEEP: HistoryKeep = "recent";
 
 /** Start of the report window: 2026-01-01T00:00:00Z. */
 export const HISTORY_FROM_SECONDS = Date.UTC(2026, 0, 1) / 1000;
@@ -39,6 +45,8 @@ export interface FetchOptions {
   readonly to?: number;
   /** Defaults to HISTORY_TX_CAP. */
   readonly maxTransactions?: number;
+  /** Defaults to HISTORY_KEEP. */
+  readonly keep?: HistoryKeep;
 }
 
 export interface FetchDeps {
@@ -50,11 +58,16 @@ export interface FetchDeps {
 export interface FetchCoverage {
   readonly from: number;
   readonly to: number;
-  /** True when the cap cut the history. The newest transactions are the ones missing. */
+  /** True when the cap cut the history: the oldest transactions are missing ("recent"), or the newest ("oldest"). */
   readonly truncated: boolean;
   /**
-   * Unix seconds up to which history is complete. Equals `to` when not truncated; otherwise the blockTime of the last
-   * kept transaction, so the UI can say "Jan 1 to <date>".
+   * Unix seconds from which history is complete. Equals `from` unless a "recent" cut dropped the oldest transactions;
+   * then it is the blockTime of the oldest kept transaction, so the UI can say "<date> to <today>".
+   */
+  readonly windowStart: number;
+  /**
+   * Unix seconds up to which history is complete. Equals `to` unless an "oldest" cut dropped the newest transactions;
+   * then it is the blockTime of the last kept transaction, so the UI can say "Jan 1 to <date>".
    */
   readonly windowEnd: number;
   readonly transactions: number;
@@ -293,6 +306,8 @@ export interface AdvanceMonthInput {
   readonly bucket: MonthBucket;
   /** Transactions still allowed under the per-wallet cap. */
   readonly remaining: number;
+  /** Which end of the month to keep when the cap cuts it. Defaults to "oldest", the order jobs started with before it existed. */
+  readonly keep?: HistoryKeep;
   readonly now: () => number;
   readonly cursor: MonthCursor | null;
   /** Asked before every paid call; true means stop here and hand back a cursor. */
@@ -351,22 +366,33 @@ interface MonthCounters {
   readonly malformed: number;
 }
 
-/** The month as a one-bucket `fetchWalletTransactions` result: the cap cut, the window end and the coverage counters. */
-function monthResult(bucket: MonthBucket, entry: MonthEntry, remaining: number, isComplete: boolean, counters: MonthCounters): FetchResult {
-  const kept = entry.txs.slice(0, remaining);
+/** The `remaining` transactions a cut keeps out of a month sorted oldest first: the newest ones, or the oldest ones. */
+function keptSlice<T>(sorted: readonly T[], remaining: number, keep: HistoryKeep): readonly T[] {
+  if (keep === "oldest") return sorted.slice(0, remaining);
+  return sorted.slice(Math.max(0, sorted.length - remaining));
+}
+
+/** The month as a one-bucket `fetchWalletTransactions` result: the cap cut, the window bounds and the coverage counters. */
+function monthResult(bucket: MonthBucket, entry: MonthEntry, remaining: number, isComplete: boolean, counters: MonthCounters, keep: HistoryKeep): FetchResult {
+  const kept = keptSlice(entry.txs, remaining, keep);
   const bySignature = new Map<string, ParsedEventEntry>();
   for (const p of entry.parsed) bySignature.set(p.signature, p);
   const inputs: NormalizeInput[] = kept.map((tx) => ({ tx, parsed: bySignature.get(tx.transaction.signatures[0] as string) ?? null }));
   const truncated = entry.txs.length > remaining || !isComplete;
+  const first = kept[0];
   const last = kept[kept.length - 1];
+  const cutStart = first === undefined ? bucket.end : first.blockTime;
   const cutEnd = last === undefined ? bucket.start : last.blockTime;
+  const isRecentCut = truncated && keep === "recent";
+  const isOldestCut = truncated && keep === "oldest";
   return {
     inputs,
     coverage: {
       from: bucket.start,
       to: bucket.end,
       truncated,
-      windowEnd: truncated ? cutEnd : bucket.end,
+      windowStart: isRecentCut ? cutStart : bucket.start,
+      windowEnd: isOldestCut ? cutEnd : bucket.end,
       transactions: inputs.length,
       monthsFromCache: counters.fromCache ? 1 : 0,
       monthsFetched: counters.fromCache ? 0 : 1,
@@ -395,6 +421,7 @@ async function cacheMonth(cache: Cache, key: string, entry: MonthEntry, ttl: num
  */
 export async function advanceMonth(input: AdvanceMonthInput): Promise<AdvanceMonthResult> {
   const { client, cache, blobs, address, bucket, remaining } = input;
+  const keep = input.keep ?? "oldest";
   const key = monthCacheKey(address, bucket.key);
   const isFinalized = bucket.monthEnd < Math.floor(input.now() / 1000);
 
@@ -402,7 +429,7 @@ export async function advanceMonth(input: AdvanceMonthInput): Promise<AdvanceMon
     const cached = await cache.get<MonthEntry>(key);
     if (cached !== null) {
       const counters: MonthCounters = { fromCache: true, credits: 0, parsedEventsCalls: 0, malformed: 0 };
-      return { done: true, result: monthResult(bucket, cached, remaining, true, counters), stepCredits: 0 };
+      return { done: true, result: monthResult(bucket, cached, remaining, true, counters, keep), stepCredits: 0 };
     }
   }
 
@@ -430,7 +457,8 @@ export async function advanceMonth(input: AdvanceMonthInput): Promise<AdvanceMon
       endTime: bucket.end,
       limit: MAX_TRANSACTIONS_PER_CALL,
       ...(cursor.paginationToken === null ? {} : { paginationToken: cursor.paginationToken }),
-      sortOrder: "asc",
+      // Paged from the end the cut keeps, so paging stops one past the room left without reading the other end.
+      sortOrder: keep === "recent" ? "desc" : "asc",
       transactionDetails: "full",
       maxSupportedTransactionVersion: 1,
       tokenAccounts: "balanceChanged",
@@ -456,7 +484,7 @@ export async function advanceMonth(input: AdvanceMonthInput): Promise<AdvanceMon
   const earlierPages = await readBlobs<HeliusFullTransaction>(blobs, namesOf(pagesAtStart, (n) => pageBlob(bucket.key, n)));
   const sorted = [...earlierPages, ...newPages.flat()].sort(byTime);
   const isComplete = cursor.exhausted && sorted.length <= remaining;
-  const toLabel = isComplete ? sorted : sorted.slice(0, remaining);
+  const toLabel = isComplete ? sorted : keptSlice(sorted, remaining, keep);
   const signatures = toLabel.filter((tx) => isSignedByWallet(tx, address)).map((tx) => tx.transaction.signatures[0] as string);
 
   while (!cursor.labelFailed && cursor.labeledSignatures < signatures.length) {
@@ -484,7 +512,7 @@ export async function advanceMonth(input: AdvanceMonthInput): Promise<AdvanceMon
   }
   for (const name of [...namesOf(pagesAtStart, (n) => pageBlob(bucket.key, n)), ...labelNames]) await blobs.delete(name);
   const counters: MonthCounters = { fromCache: false, credits: cursor.credits, parsedEventsCalls: cursor.parsedEventsCalls, malformed: cursor.malformed };
-  return { done: true, result: monthResult(bucket, entry, remaining, isComplete, counters), stepCredits: cursor.credits - creditsAtStart };
+  return { done: true, result: monthResult(bucket, entry, remaining, isComplete, counters, keep), stepCredits: cursor.credits - creditsAtStart };
 }
 
 /** One uninterrupted pass over the window (scripts and tests). The report pipeline calls `advanceMonth` step by step. */
@@ -497,9 +525,14 @@ export async function fetchWalletTransactions(
   const from = options.from ?? HISTORY_FROM_SECONDS;
   const to = options.to ?? Math.floor(now() / 1000);
   const cap = options.maxTransactions ?? HISTORY_TX_CAP;
+  const keep = options.keep ?? HISTORY_KEEP;
+  const isRecent = keep === "recent";
 
-  const inputs: NormalizeInput[] = [];
+  // Months in reading order; each month's inputs are oldest first, so "recent" puts every later month's in front.
+  const chunks: (readonly NormalizeInput[])[] = [];
+  let kept = 0;
   let truncated = false;
+  let windowStart = from;
   let windowEnd = to;
   let monthsFromCache = 0;
   let monthsFetched = 0;
@@ -508,14 +541,17 @@ export async function fetchWalletTransactions(
   let unlabeledMonths = 0;
   let malformed = 0;
 
-  for (const bucket of monthBuckets(from, to)) {
+  const buckets = monthBuckets(from, to);
+  const ordered = isRecent ? [...buckets].reverse() : buckets;
+  for (const bucket of ordered) {
     const step = await advanceMonth({
       client: deps.client,
       cache: deps.cache,
       blobs: createMemoryBlobStore(),
       address,
       bucket,
-      remaining: cap - inputs.length,
+      remaining: cap - kept,
+      keep,
       now,
       cursor: null,
       shouldYield: () => false,
@@ -523,8 +559,11 @@ export async function fetchWalletTransactions(
     });
     if (!step.done) throw new Error("advanceMonth yielded without being asked to");
     const month = step.result;
-    const previousLast = inputs[inputs.length - 1]?.tx.blockTime;
-    inputs.push(...month.inputs);
+    const previousChunk = chunks[chunks.length - 1];
+    // The kept transaction nearest the month just read: the earliest so far ("recent"), or the latest ("oldest").
+    const previousEdge = isRecent ? previousChunk?.[0]?.tx.blockTime : previousChunk?.[previousChunk.length - 1]?.tx.blockTime;
+    chunks.push(month.inputs);
+    kept += month.inputs.length;
     monthsFromCache += month.coverage.monthsFromCache;
     monthsFetched += month.coverage.monthsFetched;
     credits += month.coverage.credits;
@@ -533,19 +572,22 @@ export async function fetchWalletTransactions(
     malformed += month.coverage.malformed;
     if (month.coverage.truncated) {
       truncated = true;
-      // A month cut before its own first transaction ends the window at the last transaction kept before it.
+      // A month cut before its own first kept transaction bounds the window at the nearest transaction kept before it.
       const hasOwn = month.inputs.length > 0;
-      windowEnd = hasOwn ? month.coverage.windowEnd : (previousLast ?? from);
+      if (isRecent) windowStart = hasOwn ? month.coverage.windowStart : (previousEdge ?? to);
+      else windowEnd = hasOwn ? month.coverage.windowEnd : (previousEdge ?? from);
       break;
     }
   }
 
+  const inputs = (isRecent ? [...chunks].reverse() : chunks).flat();
   return {
     inputs,
     coverage: {
       from,
       to,
       truncated,
+      windowStart,
       windowEnd,
       transactions: inputs.length,
       monthsFromCache,

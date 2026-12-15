@@ -212,6 +212,28 @@ describe("moving average cost basis", () => {
     expect(l.provenance.realizedPnl.notes).toContain("opening balance valued at Jan 1");
   });
 
+  it("a window that starts late (a cut that kept the newest transactions) values the opening balance on its first day", () => {
+    // Bought in March, before the window; the window reads from Oct 2. The basis is the Oct 2 close, not Jan 1's.
+    const series = makeSeries(WIF, [["2026-01-01", 3, 1e6], ["2026-03-10", 2, 1e6], ["2026-10-02", 0.5, 1e6], ["2026-10-20", 0.8, 1e6]]);
+    const events = [sell(WIF, 100, 80, "2026-10-20T12:00:00Z", "late")];
+    const late = computeLedger(events, inputs({ series: new Map([[WIF, series]]), openingDay: "2026-10-02" }), ASOF);
+    expect(late.realizations[0]).toMatchObject({ basisKind: "opening", basisUsd: 50, pnlUsd: 30 });
+    expect(late.realizations[0]?.openingPrice).toMatchObject({ kind: "exact", day: "2026-10-02" });
+    expect(late.provenance.realizedPnl.notes).toContain("opening balance valued at 2026-10-02");
+    expect(late.provenance.realizedPnl.notes).not.toContain("opening balance valued at Jan 1");
+    // Without openingDay (every uncut report, and every cut stored oldest first) nothing changes: Jan 1, a 220 loss.
+    const year = computeLedger(events, inputs({ series: new Map([[WIF, series]]) }), ASOF);
+    expect(year.realizations[0]).toMatchObject({ basisUsd: 300, pnlUsd: -220 });
+    expect(year.provenance.realizedPnl.notes).toContain("opening balance valued at Jan 1");
+  });
+
+  it("a late window with no candle on its first day takes the next one within 30 days and names it", () => {
+    const series = makeSeries(WIF, [["2026-01-01", 3, 1e6], ["2026-10-05", 0.4, 1e6]]);
+    const l = computeLedger([sell(WIF, 10, 8, "2026-10-20T12:00:00Z", "s")], inputs({ series: new Map([[WIF, series]]), openingDay: "2026-10-02" }), ASOF);
+    expect(l.realizations[0]?.openingPrice).toMatchObject({ kind: "substitute", substituteDay: "2026-10-05" });
+    expect(l.provenance.realizedPnl.notes).toContain("opening price taken from the first available candle (2026-10-05) where 2026-10-02 had none");
+  });
+
   it("uses the first candle after Jan 1 and says so when Jan 1 has no candle (HOMELESS)", () => {
     const h = fixtureSeries(HOMELESS, ["ohlcv-day-dead-HOMELESS.json"]);
     const l = computeLedger([sell(HOMELESS, 1_000_000, 4, "2026-01-17T12:00:00Z", "H")], inputs({ series: new Map([[HOMELESS, h]]) }), ASOF);

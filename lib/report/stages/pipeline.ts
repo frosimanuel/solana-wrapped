@@ -17,7 +17,7 @@ import { sanitizeLabel } from "@/lib/report/sanitize";
 import type { Stage, StageContext, StageName, StageOutput } from "@/lib/report/types";
 import { toSlideViewModel } from "@/lib/slides/view-model";
 import { classifyAddress } from "./classify";
-import { HISTORY_FROM_SECONDS, HISTORY_TX_CAP, advanceMonth, monthBuckets, type BlobStore, type MonthCursor } from "./helius-fetch";
+import { HISTORY_FROM_SECONDS, HISTORY_KEEP, HISTORY_TX_CAP, advanceMonth, monthBuckets, type BlobStore, type HistoryKeep, type MonthCursor } from "./helius-fetch";
 import { normalizeTransactions } from "./normalize";
 import { toPnlEvents } from "./pnl-adapter";
 import { assembleReport, writeLedgerAfterAssemble, type AssembleInput } from "./assemble";
@@ -112,6 +112,19 @@ function windowEndFor(
   return lastKeptBlockTime ?? monthStart;
 }
 
+/** The "recent" mirror of `windowEndFor`: where the kept window starts after a month that hit the cap. */
+function windowStartFor(
+  truncated: boolean,
+  previousStart: number,
+  cut: { readonly hasInputs: boolean; readonly windowStart: number },
+  earliestKeptBlockTime: number | null,
+  monthEnd: number,
+): number {
+  if (!truncated) return previousStart;
+  if (cut.hasInputs) return cut.windowStart;
+  return earliestKeptBlockTime ?? monthEnd;
+}
+
 /**
  * The moment a cut report values its holdings: the end (UTC) of the day the transaction cap cut the window, or null for
  * a report that read the whole window (or a cut on the request day, which is today's price anyway).
@@ -122,6 +135,18 @@ export function valuationCutoff(fetched: Pick<FetchState, "truncated" | "windowE
   const end = new Date(`${cutDay}T23:59:59.000Z`);
   const isBeforeRequestDay = cutDay < new Date(nowMs).toISOString().slice(0, 10);
   return isBeforeRequestDay ? end : null;
+}
+
+/**
+ * The day units with no purchase in the window are valued at. A cut that kept the newest transactions starts late: a
+ * holding bought before its first kept day is an opening balance on that day (D-013's basis concern). Otherwise undefined,
+ * and the ledger keeps January 1.
+ */
+export function openingDayFor(fetched: Pick<FetchState, "truncated" | "keep" | "windowStart">): string | undefined {
+  const start = fetched.windowStart;
+  const isRecentCut = fetched.truncated && fetched.keep === "recent" && start !== undefined;
+  if (!isRecentCut) return undefined;
+  return new Date(start * 1000).toISOString().slice(0, 10);
 }
 
 // ---- classify ----
@@ -146,8 +171,14 @@ export interface FetchState {
   readonly monthIndex: number;
   readonly kept: number;
   readonly truncated: boolean;
+  /** Which end a cut keeps. Absent on jobs started before newest-first reading: those finish reading oldest first. */
+  readonly keep?: HistoryKeep;
+  /** Where a "recent" cut starts the window. Absent on jobs started before newest-first reading (then `from`). */
+  readonly windowStart?: number;
   readonly windowEnd: number;
   readonly lastBlockTime: number | null;
+  /** Earliest kept blockTime ("recent" reading goes backwards, so this is the edge next to the month being read). */
+  readonly earliestBlockTime?: number | null;
   readonly months: readonly string[];
   readonly monthsFromCache: number;
   readonly monthsFetched: number;
@@ -177,8 +208,11 @@ function fetchStage(deps: StageDeps): Stage {
           monthIndex: 0,
           kept: 0,
           truncated: false,
+          keep: HISTORY_KEEP,
+          windowStart: HISTORY_FROM_SECONDS,
           windowEnd: Math.floor(ctx.now() / 1000),
           lastBlockTime: null,
+          earliestBlockTime: null,
           months: [],
           monthsFromCache: 0,
           monthsFetched: 0,
@@ -191,7 +225,11 @@ function fetchStage(deps: StageDeps): Stage {
           complete: false,
           cursor: null,
         };
+      const keep: HistoryKeep = st.keep ?? "oldest";
+      const isRecent = keep === "recent";
       const buckets = monthBuckets(st.from, st.to);
+      // "recent" reads the newest month first; `monthIndex` counts months read either way.
+      const ordered = isRecent ? [...buckets].reverse() : buckets;
       const deadline = ctx.now() + deps.stepBudgetMs;
       let credits = 0;
       // Paid calls this step. The time budget is checked before every call, inside a month too, so a step never runs
@@ -207,7 +245,7 @@ function fetchStage(deps: StageDeps): Stage {
       await counted(ctx, "fetch-events", [helius.budget], async () => {
         while (st.monthIndex < buckets.length && !st.truncated) {
           if (outOfTime()) return;
-          const bucket = buckets[st.monthIndex] as (typeof buckets)[number];
+          const bucket = ordered[st.monthIndex] as (typeof buckets)[number];
           const step = await advanceMonth({
             client: helius,
             cache: ctx.cache,
@@ -215,6 +253,7 @@ function fetchStage(deps: StageDeps): Stage {
             address: ctx.address,
             bucket,
             remaining: HISTORY_TX_CAP - st.kept,
+            keep,
             now: ctx.now,
             cursor: st.cursor ?? null,
             shouldYield: outOfTime,
@@ -233,16 +272,23 @@ function fetchStage(deps: StageDeps): Stage {
           const cov = result.coverage;
           const lastInput = result.inputs[result.inputs.length - 1];
           const lastBlockTime = lastInput === undefined ? st.lastBlockTime : lastInput.tx.blockTime;
+          const firstInput = result.inputs[0];
+          const earliestBlockTime = firstInput === undefined ? (st.earliestBlockTime ?? null) : firstInput.tx.blockTime;
+          const hasInputs = lastInput !== undefined;
+          const cutStart = windowStartFor(cov.truncated, st.windowStart ?? st.from, { hasInputs, windowStart: cov.windowStart }, st.earliestBlockTime ?? null, bucket.end);
+          const cutEnd = windowEndFor(cov.truncated, st.windowEnd, { hasInputs, windowEnd: cov.windowEnd }, st.lastBlockTime, bucket.start);
           st = {
             ...st,
             cursor: null,
             monthIndex: st.monthIndex + 1,
             kept: st.kept + cov.transactions,
             truncated: cov.truncated,
-            // The per-month call knows no earlier month, so an empty cut falls back to the last kept transaction.
-            windowEnd: windowEndFor(cov.truncated, st.windowEnd, { hasInputs: lastInput !== undefined, windowEnd: cov.windowEnd }, st.lastBlockTime, bucket.start),
+            // The per-month call knows no other month, so an empty cut falls back to the nearest kept transaction.
+            ...(isRecent ? { windowStart: cutStart } : { windowEnd: cutEnd }),
             lastBlockTime,
-            months: [...st.months, bucket.key],
+            ...(isRecent ? { earliestBlockTime } : {}),
+            // Kept oldest first whichever way the months were read.
+            months: isRecent ? [bucket.key, ...st.months] : [...st.months, bucket.key],
             monthsFromCache: st.monthsFromCache + cov.monthsFromCache,
             monthsFetched: st.monthsFetched + cov.monthsFetched,
             parsedEventsCalls: st.parsedEventsCalls + cov.parsedEventsCalls,
@@ -255,7 +301,7 @@ function fetchStage(deps: StageDeps): Stage {
         }
       });
 
-      const complete = st.truncated || st.monthIndex >= buckets.length;
+      const complete = st.truncated || st.monthIndex >= ordered.length;
       st = { ...st, complete };
       return { data: st as unknown as Record<string, unknown>, repeat: !complete, credits: { helius: credits } };
     },
@@ -469,7 +515,8 @@ function priceStage(deps: StageDeps): Stage {
       // A cut report values what it still holds at the cut day: lots sold after the cut are unseen (handoff item 3).
       const fetchedState = previous<FetchState>(ctx, "fetch-events");
       const cutoff = fetchedState === null ? null : valuationCutoff(fetchedState, ctx.now());
-      const priced = priceAndMeasure(toPnlEvents(events), { sol, series, currentPrices }, asOfRequest, cutoff ?? undefined);
+      const openingDay = fetchedState === null ? undefined : openingDayFor(fetchedState);
+      const priced = priceAndMeasure(toPnlEvents(events), { sol, series, currentPrices, openingDay }, asOfRequest, cutoff ?? undefined);
 
       const swappedMints = new Set<string>();
       for (const e of events) {

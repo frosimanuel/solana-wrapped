@@ -56,6 +56,12 @@ export interface PricingInputs {
   readonly currentPrices: ReadonlyMap<Mint, number | null>;
   /** When the report was requested; decides current price vs. as-of candle. Defaults to asOf. */
   readonly requestTime?: Date;
+  /**
+   * First day of the window read (ISO). Units sold with no purchase in the window are valued at this day's close. Absent =
+   * January 1. A cut that kept the newest transactions sets it to where they reach back to: a holding bought before then
+   * is an opening balance on that day, not on January 1.
+   */
+  readonly openingDay?: string;
 }
 
 export type NotCountedKind =

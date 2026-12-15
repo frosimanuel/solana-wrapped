@@ -117,6 +117,8 @@ export function computeLedger(events: readonly PnlEvent[], inputs: PricingInputs
   const sells: SellRecord[] = [];
   const buys: BuyRecord[] = [];
   const realizedNotes = new Set<string>();
+  const openingDay = inputs.openingDay ?? YEAR_START_DAY;
+  const openingLabel = openingDay === YEAR_START_DAY ? "Jan 1" : openingDay;
   let feeLamportsTotal = 0;
   let feesPaidUsd = 0;
   let transfersOutUsd = 0;
@@ -175,7 +177,7 @@ export function computeLedger(events: readonly PnlEvent[], inputs: PricingInputs
     }
     if (rest <= 0 || unitPx === null) return;
 
-    const opening = openingPrice(inputs.series.get(state.mint), inputs.sol);
+    const opening = openingPrice(inputs.series.get(state.mint), inputs.sol, openingDay);
     if (opening.kind === "unpriced") {
       coverage.add(
         entry({
@@ -206,9 +208,9 @@ export function computeLedger(events: readonly PnlEvent[], inputs: PricingInputs
     state.realizations.push(r);
     realizations.push(r);
     state.realized += r.pnlUsd;
-    realizedNotes.add("opening balance valued at Jan 1");
+    realizedNotes.add(`opening balance valued at ${openingLabel}`);
     if (opening.kind === "substitute") {
-      realizedNotes.add(`opening price taken from the first available candle (${opening.substituteDay}) where Jan 1 had none`);
+      realizedNotes.add(`opening price taken from the first available candle (${opening.substituteDay}) where ${openingLabel} had none`);
     }
   }
 

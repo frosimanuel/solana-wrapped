@@ -67,8 +67,13 @@ export const coverageSchema = z.object({
   /** Report window as unix seconds. */
   from: z.number(),
   to: z.number(),
-  /** The transaction cap cut the history; the newest transactions are missing. */
+  /**
+   * The transaction cap cut the history. With `windowStart` set the oldest transactions are missing (newest-first
+   * reading, from Dec 15 2026); without it the newest are, and `windowEnd` is the cut.
+   */
   truncated: z.boolean(),
+  /** Unix seconds from which history is complete, set only when a newest-first cut dropped the oldest transactions. */
+  windowStart: z.number().optional(),
   /** Unix seconds up to which history is complete. */
   windowEnd: z.number(),
   transactions: z.number().int().nonnegative(),

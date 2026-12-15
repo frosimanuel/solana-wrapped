@@ -56,12 +56,15 @@ export function solUsd(sol: DailySeries | null, day: string): PriceLookup {
   return closeUsd(sol, day, null);
 }
 
-/** Spec 4.1. Jan 1 2026 close, else the first candle after it within 30 days (flagged with substituteDay). */
-export function openingPrice(series: DailySeries | null | undefined, sol: DailySeries | null): OpeningPrice {
+/**
+ * Spec 4.1. Jan 1 2026 close, else the first candle after it within 30 days (flagged with substituteDay). `startDay` is the
+ * first day of the window read: January 1, or the day a cut that kept the newest transactions reaches back to.
+ */
+export function openingPrice(series: DailySeries | null | undefined, sol: DailySeries | null, startDay: string = YEAR_START_DAY): OpeningPrice {
   if (series === null || series === undefined) return { kind: "unpriced", reason: "no-series" };
   if (series.denomination === "unresolved") return { kind: "unpriced", reason: "denomination-unresolved" };
   for (let ahead = 0; ahead <= OPENING_MAX_FORWARD_DAYS; ahead += 1) {
-    const day = addDays(YEAR_START_DAY, ahead);
+    const day = addDays(startDay, ahead);
     const candle = series.candles.get(day);
     if (candle === undefined) continue;
     const usd = candleUsd(series, candle, sol);
