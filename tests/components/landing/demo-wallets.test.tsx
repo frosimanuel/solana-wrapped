@@ -42,7 +42,7 @@ function hrefsOf(container: HTMLElement, selector: string): (string | null)[] {
 describe("landing demo pool follows the served demo list (RS3 handoff item 8, D-085)", () => {
   it("with DEMO_WALLETS unset, all four baked wallets are served", () => {
     expect(servedDemoWallets({})).toEqual([...BAKED_DEMO_WALLETS]);
-    expect(servedDemoWallets({})).toHaveLength(4);
+    expect(servedDemoWallets({})).toHaveLength(8);
   });
 
   it("with DEMO_WALLETS set to the old three, all four are still served", () => {

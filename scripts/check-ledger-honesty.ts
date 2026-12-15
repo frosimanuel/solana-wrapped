@@ -204,8 +204,8 @@ function main(): void {
     firstReport ??= report;
     run(file.replace(/\.json$/, ""), buildLedger(report), report);
   }
-  if (files.length !== 4) {
-    console.log(`FAIL expected 4 baked fixtures, found ${files.length}`);
+  if (files.length !== 8) {
+    console.log(`FAIL expected 8 baked fixtures, found ${files.length}`);
     failures += 1;
   }
   if (firstReport !== null) run("synthetic pricing-ledger seed", syntheticSeeded(firstReport), firstReport);

@@ -10,7 +10,16 @@ import { EXAMPLE_WALLET_ADDRESS } from "@/lib/slides/demo";
 import { toSlideViewModel } from "@/lib/slides/view-model";
 
 const MIHAO = "5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ";
-const BAKED = [MIHAO, "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND", "28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K"] as const;
+const BAKED = [
+  MIHAO,
+  "FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND",
+  "28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K",
+  // Heavy wallets added 2026-12-15 (6rq8, 3YNc, HEHu, 5anm).
+  "6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe",
+  "3YNcxtK6X1yfRRtrvXNeUgit2dNLg3qziWn6ikSrBB3N",
+  "HEHuAEtncBvNrojE3UBUpnWN8R6UWfqBTbra8vjXpmpb",
+  "5anmkDHciDB9uVfMVNy1pckYyow3pe7wyhV5bWzwCG6J",
+] as const;
 
 function load(address: string): Report {
   const file = path.resolve(process.cwd(), "fixtures/report", `${address}.json`);
@@ -44,7 +53,7 @@ describe.each(BAKED)("baked demo report %s", (address) => {
     // 5FZf 12, FKey 12, 28K7 12 (R1-07: the receipt owns fees and failed, so the small print drops; R2-07: 28K7's DOA
     // folds into the graveyard, whose stones already say "Quiet after your trade"). The exact key lists
     // are pinned in tests/lib/slides/deck-real.test.ts.
-    const deckLength: Record<string, number> = { "5FZf": 12, FKey: 12, "28K7": 12 };
+    const deckLength: Record<string, number> = { "5FZf": 12, FKey: 12, "28K7": 12, "6rq8": 14, "3YNc": 12, HEHu: 13, "5anm": 12 };
     expect(keys).toHaveLength(deckLength[address.slice(0, 4)] ?? -1);
   });
 

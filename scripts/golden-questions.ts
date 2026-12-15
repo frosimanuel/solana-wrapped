@@ -20,7 +20,7 @@ globalThis.fetch = (() => {
 }) as typeof fetch;
 
 const FIXTURES = path.join(process.cwd(), "fixtures/report");
-const EXPECTED_FIXTURES = 4;
+const EXPECTED_FIXTURES = 8;
 const QUESTION_COUNT = 12;
 
 interface Fixture {
