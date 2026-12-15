@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { clipSolYear, effectiveDeathDate, mostTradedToken, reconcileReport } from "@/lib/report/consistency";
+import { clipSolYear, isTradedAfterDeath, mostTradedToken, reconcileReport, walletTradeDays } from "@/lib/report/consistency";
 import { computeSolYear } from "@/lib/report/stages/wave-extras";
 import { reportSchema, type Report } from "@/lib/report/types";
 
@@ -47,15 +47,24 @@ describe("most traded means most swaps (one ranking)", () => {
   });
 });
 
-describe("a death date is never before a day the wallet traded the token", () => {
-  it("5FZf DOOD: candle death May 3, but the wallet bought May 4 and sold May 5, so it died May 5", () => {
+describe("a token the wallet traded after its death date is not dead for this wallet", () => {
+  // Judge pass Dec 15: the deck used to move DOOD's death to May 5; /autopsy excludes it ("death-date-before-a-wallet-trade").
+  it("5FZf DOOD: candle death May 3, but the wallet bought May 4 and sold May 5, so it leaves the graveyard", () => {
     const raw = fixture(F5);
     const dood = "4pzuXZwn4N2oGzrjnTv57FkD31eSqwnhx4w96uH1pump";
     if (raw.extras === undefined) throw new Error("no extras");
-    expect(effectiveDeathDate(raw.extras, dood, "2026-05-03")).toBe("2026-05-05");
+    expect(isTradedAfterDeath(raw.extras, dood, "2026-05-03")).toBe(true);
+    expect(isTradedAfterDeath(raw.extras, dood, "2026-05-05")).toBe(false);
     const r = reconcileReport(raw);
-    expect(graveyardOf(r).find((t) => t.mint === dood)?.deathDate).toBe("2026-05-05");
-    expect(r.extras?.graveyardDetails.find((d) => d.mint === dood)?.livedDays).toBe(1);
+    expect(graveyardOf(r).some((t) => t.mint === dood)).toBe(false);
+    expect(r.extras?.graveyardDetails.some((d) => d.mint === dood)).toBe(false);
+    // The other three stones keep their candle dates.
+    expect(graveyardOf(r).map((t) => [t.symbol, t.deathDate])).toEqual([
+      ["CHIMP", "2026-10-01"],
+      ["PLTR", "2026-09-10"],
+      ["MANDO", "2026-11-04"],
+    ]);
+    // The dodged row still never dies before its sale.
     const dodged = r.extras?.counterfactuals.find((c) => c.token.mint === dood);
     expect(dodged?.diedAt).toBe("2026-05-05");
   });
@@ -66,7 +75,8 @@ describe("a death date is never before a day the wallet traded the token", () =>
       const extras = r.extras;
       if (extras === undefined) continue;
       for (const t of graveyardOf(r)) {
-        expect(effectiveDeathDate(extras, t.mint, t.deathDate)).toBe(t.deathDate);
+        expect(isTradedAfterDeath(extras, t.mint, t.deathDate)).toBe(false);
+        expect(walletTradeDays(extras, t.mint).every((d) => d <= t.deathDate)).toBe(true);
         const d = extras.graveyardDetails.find((g) => g.mint === t.mint);
         expect(d === undefined || d.firstTradedAt <= t.deathDate).toBe(true);
       }

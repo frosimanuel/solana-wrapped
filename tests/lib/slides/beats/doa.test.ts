@@ -66,12 +66,13 @@ describe("buildDoa", () => {
     expect(beat?.sentence).toBe("Quickest: DOOD, quiet from the day you first traded it. Slowest: PLTR, dead 6 months after your first trade.");
   });
 
-  it("5FZf reconciled (what the deck shows): DOOD died the day after the first trade, the day 5FZf sold it", () => {
+  it("5FZf reconciled (what the deck shows): DOOD is gone (5FZf sold it after its death date), MANDO is the quickest", () => {
     const r = reconcileReport(W5FZF);
     const beat = buildDoa({ dead: deadTokensOf(r), checkedCount: 25, extras: extrasOf(r) });
-    expect(beat?.hero).toBe("1 DAY");
+    expect(beat?.hero).toBe("2 DAYS");
     expect(beat?.setup).toBe("Gone fast.");
-    expect(beat?.sentence).toBe("Quickest: DOOD, dead 1 day after your first trade. Slowest: PLTR, dead 6 months after your first trade.");
+    expect(beat?.context).toBe("3 of the 25 tokens we checked have stopped trading.");
+    expect(beat?.sentence).toBe("Quickest: MANDO, dead 2 days after your first trade. Slowest: PLTR, dead 6 months after your first trade.");
   });
 
   it("leaves the context out when the checked count is unknown", () => {

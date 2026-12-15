@@ -96,9 +96,9 @@ describe("assembleReport", () => {
     expect(report.extras?.totals.topToken).toBeUndefined();
   });
 
-  it("states the death rule, own trades included, in the graveyard's Method line", () => {
+  it("states the death rule, own trades after the death excluded, in the graveyard's Method line", () => {
     const report = reportSchema.parse(assembleReport(input()));
     const g = report.sections.find((s) => s.kind === "graveyard");
-    expect(g?.provenance.method).toBe("last day with $100+ volume, or your own last trade if later");
+    expect(g?.provenance.method).toBe("last day with $100+ volume; a token you traded after that day is not counted");
   });
 });

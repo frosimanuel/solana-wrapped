@@ -6,10 +6,12 @@
  * 1. "Most traded" means most swaps. The one ranking is `extras.topTokens` (swap count, the Top five screen). The top
  *    token is its strict leader, or none on a tie. `busiest.topToken` in reports baked before this lane was the year's
  *    top token by dollars, not the busiest day's, so it is never read; `busiest.dayTopToken` replaces it.
- * 2. A token's death date is never before a day this wallet traded it. The rule stays "last day candle with $100+
- *    volume" (lib/report/graveyard/death.ts), but the wallet's own swap proves the token traded that day, so the death
- *    date is the later of the two. A token the wallet traded fewer than DEATH_SILENCE_DAYS before the report date is
- *    not dead. The life span is counted from the wallet's first trade, so it is never negative.
+ * 2. A token whose death date precedes a trade this wallet made in it is not dead for this wallet. The rule stays
+ *    "last day candle with $100+ volume" (lib/report/graveyard/death.ts), but the wallet's own swap after that day
+ *    contradicts it, so the token leaves the graveyard instead of having its date moved: the same exclusion /autopsy
+ *    applies ("death-date-before-a-wallet-trade", lib/autopsy/derive.ts). Judge pass Dec 15: mihao's DOOD (candle
+ *    death May 3, sold ~$3.3K May 5) was listed as dead on May 5. The life span is counted from the wallet's first
+ *    trade, so it is never negative.
  *
  * 3. SOL's year starts on the window's first day (January 1), never on a lookback candle from the year before: the
  *    pricing lookback fetches late-December SOL closes, and reports baked before this rule drew SOL from December 24.
@@ -29,7 +31,7 @@ import type { Report, Slide } from "./types";
 type TopTokenRow = NonNullable<ReportExtras["topTokens"]>[number];
 
 /** The death rule as the Method drawer states it (lib/report/graveyard/status.ts, rule 2 above). */
-export const GRAVEYARD_METHOD = "last day with $100+ volume, or your own last trade if later";
+export const GRAVEYARD_METHOD = "last day with $100+ volume; a token you traded after that day is not counted";
 
 /** The strict leader by swap count; undefined on a tie for first or an empty list. */
 export function mostTradedToken(topTokens: readonly TopTokenRow[] | undefined): TokenRef | undefined {
@@ -62,9 +64,10 @@ export function walletTradeDays(extras: ReportExtras, mint: string): string[] {
   return days;
 }
 
-/** The later of the candle death date and the last day the report proves the wallet traded the token. */
-export function effectiveDeathDate(extras: ReportExtras, mint: string, candleDeath: string): string {
-  return walletTradeDays(extras, mint).reduce((acc, d) => later(acc, d), candleDeath.slice(0, 10));
+/** True when the report proves the wallet traded `mint` on a day after `deathDate` (rule 2: not dead for this wallet). */
+export function isTradedAfterDeath(extras: ReportExtras, mint: string, deathDate: string): boolean {
+  const death = deathDate.slice(0, 10);
+  return walletTradeDays(extras, mint).some((d) => d > death);
 }
 
 type TradeHalfExtras = NonNullable<ReportExtras["win"]> | NonNullable<ReportExtras["loss"]>;
@@ -104,9 +107,9 @@ export function reconcileReport(report: Report): Report {
   const sections = report.sections.map((s): Slide => {
     if (s.kind !== "graveyard") return s;
     const tokens = s.tokens.flatMap((t) => {
-      const death = effectiveDeathDate(extras, t.mint, t.deathDate);
+      const death = t.deathDate.slice(0, 10);
       const isStillDead = diffDays(death, asOf) >= DEATH_SILENCE_DAYS;
-      if (!isStillDead) return [];
+      if (!isStillDead || isTradedAfterDeath(extras, t.mint, death)) return [];
       deaths.set(t.mint, death);
       return [{ ...t, deathDate: death }];
     });

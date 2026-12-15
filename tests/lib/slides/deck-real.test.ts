@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { walletTradeDays } from "@/lib/report/consistency";
 import { BAKED_DEMO_WALLETS } from "@/lib/report/constants";
 import { reportSchema } from "@/lib/report/types";
 import { DECK_FLOOR } from "@/lib/slides/deck-shape";
@@ -97,5 +98,38 @@ describe("RHYTHM carries the calendar (N1)", () => {
     // Counted from the first trade (lib/report/consistency.ts): all five stopped trading the day 28K7 first traded them.
     const notes = graveyard?.provenance.notes ?? [];
     expect(notes.filter((n) => n === "All 5 had no $100 day after the day you first traded them.")).toHaveLength(1);
+  });
+});
+
+// Judge pass, Dec 15: the mihao (5FZf) graveyard listed DOOD as "stopped trading" on May 3 (moved to May 5), yet the
+// wallet bought it May 4 and sold ~$3.3K of it May 5. /autopsy (lib/autopsy/derive.ts) excludes a token whose death
+// date precedes a trade the wallet made in it ("death-date-before-a-wallet-trade"); the deck applies the same rule.
+describe("the graveyard never buries a token the wallet traded after its death date", () => {
+  const DOOD = "4pzuXZwn4N2oGzrjnTv57FkD31eSqwnhx4w96uH1pump";
+
+  it("5FZf (mihao): DOOD is not a stone, the other three stay as they were, the count reads 3 of 25", () => {
+    const grave = bakedModel(HEAVY).slides.find((s) => s.key === "graveyard");
+    const data = grave?.key === "graveyard" ? grave.data : null;
+    const stones = data?.tombstones ?? [];
+    expect(stones.some((t) => t.token.mint === DOOD)).toBe(false);
+    expect(stones.map((t) => [t.token.symbol, t.firstTraded, t.lastActive, t.livedShort])).toEqual([
+      ["PLTR", "March 4", "September 10", "Dead after 190 days"],
+      ["CHIMP", "May 5", "October 1", "Dead after 149 days"],
+      ["MANDO", "November 2", "November 4", "Dead after 2 days"],
+    ]);
+    expect(data?.hero).toBe("3 of 25");
+    expect(grave?.hero).toMatchObject({ text: "3 of 25", countTo: 3 });
+  });
+
+  it.each([HEAVY, FKEY, DEGEN])("%s: every stone died on or after the last day the report proves the wallet traded it", (address) => {
+    const report = reportSchema.parse(JSON.parse(readFileSync(path.resolve(process.cwd(), "fixtures/report", `${address}.json`), "utf8")));
+    const raw = report.sections.find((s) => s.kind === "graveyard");
+    const candleDeath = new Map((raw?.kind === "graveyard" ? raw.tokens : []).map((t) => [t.mint, t.deathDate.slice(0, 10)]));
+    const grave = bakedModel(address).slides.find((s) => s.key === "graveyard");
+    for (const stone of grave?.key === "graveyard" ? (grave.data?.tombstones ?? []) : []) {
+      const death = candleDeath.get(stone.token.mint ?? "");
+      expect(death).toBeDefined();
+      expect(walletTradeDays(report.extras!, stone.token.mint!).filter((d) => d > death!)).toEqual([]);
+    }
   });
 });
