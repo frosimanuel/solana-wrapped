@@ -15,7 +15,7 @@ export function sharePosterPath(shareId: string): string {
   return `${sharePagePath(shareId)}/poster-image`;
 }
 
-/** W1.4: the receipt file of one wallet's report (`app/api/receipt/[address]/route.ts`, PR #7): markdown or JSON. */
+/** W1.4: the receipt file of one wallet's report (`app/api/receipt/[address]/route.ts`): markdown or JSON. */
 export function receiptPath(address: string, format: "md" | "json"): string {
   return `/api/receipt/${encodeURIComponent(address)}?format=${format}`;
 }

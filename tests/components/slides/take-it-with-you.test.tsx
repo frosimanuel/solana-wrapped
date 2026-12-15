@@ -76,52 +76,97 @@ describe("TakeItWithYou (W1.4)", () => {
     expect(block.outerHTML).not.toMatch(/\b(transition|animate-|duration-)/);
   });
 
-  it("copies the exact prompt buildPrompt makes from the receipt JSON", async () => {
+  it("copies the exact prompt buildPrompt makes from the receipt JSON, synchronously inside the tap", async () => {
     const fetchImpl = okFetchMock();
     const writeText = vi.fn<(text: string) => Promise<void>>(async () => undefined);
     render(<TakeItWithYou address={ADDRESS} fetchImpl={fetchImpl} clipboard={{ writeText }} />);
     openPrompt();
     // Opening the row already asked for the receipt, so the copy tap finds it ready.
     expect(fetchImpl).toHaveBeenCalledWith(`/api/receipt/${ADDRESS}?format=json`);
-    fireEvent.click(screen.getByRole("button", { name: "Copy the prompt" }));
-    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const copyButton = await screen.findByRole("button", { name: "Copy the prompt" });
+    fireEvent.click(copyButton);
+    // No waitFor: writeText must already have run when the click handler returned, i.e. inside the user activation.
+    expect(writeText).toHaveBeenCalledTimes(1);
     const copied = writeText.mock.calls[0]?.[0] ?? "";
     expect(copied).toBe(buildPrompt(receipt));
     expect(copied.startsWith(PROMPT_PREAMBLE)).toBe(true);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(await screen.findByText(/prompt copied/i)).toBeTruthy();
+    expect(document.querySelector("[data-slot=receipt-prompt-text]")).toBeNull();
   });
 
-  it("says the receipt could not load, copies nothing, and asks again on the next tap", async () => {
-    const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ error: { code: "RECEIPT_EXPIRED" } }), { status: 404 }));
-    const writeText = vi.fn(async () => undefined);
-    render(<TakeItWithYou address={ADDRESS} fetchImpl={fetchImpl as unknown as typeof fetch} clipboard={{ writeText }} />);
+  it("keeps Copy disabled while the receipt loads, so a tap never waits on the network", () => {
+    const fetchImpl = vi.fn<typeof fetch>(() => new Promise<Response>(() => undefined));
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => undefined);
+    render(<TakeItWithYou address={ADDRESS} fetchImpl={fetchImpl} clipboard={{ writeText }} />);
     openPrompt();
-    fireEvent.click(screen.getByRole("button", { name: "Copy the prompt" }));
-    expect(await screen.findByText(/could not load your receipt/i)).toBeTruthy();
+    const copyButton = document.querySelector("[data-slot=receipt-prompt-copy]") as HTMLButtonElement;
+    expect(copyButton.disabled).toBe(true);
+    expect(copyButton.textContent).toBe("Getting your receipt...");
+    fireEvent.click(copyButton);
     expect(writeText).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Copy the prompt" }));
+  });
+
+  it("says the receipt could not load, copies nothing, and asks again on Try again", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ error: { code: "RECEIPT_EXPIRED" } }), { status: 404 }));
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => undefined);
+    render(<TakeItWithYou address={ADDRESS} fetchImpl={fetchImpl} clipboard={{ writeText }} />);
+    openPrompt();
+    expect(await screen.findByText(/could not load your receipt/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(writeText).not.toHaveBeenCalled();
     await waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(2));
   });
 
   it("refuses a body that is not a v1 receipt", async () => {
-    const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ receipt: 99 }), { status: 200 }));
-    const writeText = vi.fn(async () => undefined);
-    render(<TakeItWithYou address={ADDRESS} fetchImpl={fetchImpl as unknown as typeof fetch} clipboard={{ writeText }} />);
+    const fetchImpl = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ receipt: 99 }), { status: 200 }));
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => undefined);
+    render(<TakeItWithYou address={ADDRESS} fetchImpl={fetchImpl} clipboard={{ writeText }} />);
     openPrompt();
-    fireEvent.click(screen.getByRole("button", { name: "Copy the prompt" }));
     expect(await screen.findByText(/could not load your receipt/i)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Copy the prompt" })).toBeNull();
     expect(writeText).not.toHaveBeenCalled();
   });
 
-  it("says so when the browser will not copy", async () => {
-    const writeText = vi.fn(async () => {
-      throw new Error("denied");
+  function expectSelectedFallback(): void {
+    const box = document.querySelector("[data-slot=receipt-prompt-text]") as HTMLTextAreaElement | null;
+    expect(box).not.toBeNull();
+    expect(box?.readOnly).toBe(true);
+    expect(box?.value).toBe(buildPrompt(receipt));
+    expect(document.activeElement).toBe(box);
+    expect(box?.selectionStart).toBe(0);
+    expect(box?.selectionEnd).toBe(buildPrompt(receipt).length);
+  }
+
+  it("shows the prompt preselected in a text box when the clipboard rejects", async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => {
+      throw new Error("NotAllowedError");
     });
     render(<TakeItWithYou address={ADDRESS} fetchImpl={okFetch()} clipboard={{ writeText }} />);
     openPrompt();
-    fireEvent.click(screen.getByRole("button", { name: "Copy the prompt" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Copy the prompt" }));
+    expect(writeText).toHaveBeenCalledTimes(1);
     expect(await screen.findByText(/did not let us copy/i)).toBeTruthy();
+    expectSelectedFallback();
+  });
+
+  it("falls back the same way when writeText throws before returning a promise", async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>(() => {
+      throw new Error("SecurityError");
+    });
+    render(<TakeItWithYou address={ADDRESS} fetchImpl={okFetch()} clipboard={{ writeText }} />);
+    openPrompt();
+    fireEvent.click(await screen.findByRole("button", { name: "Copy the prompt" }));
+    expect(await screen.findByText(/did not let us copy/i)).toBeTruthy();
+    expectSelectedFallback();
+  });
+
+  it("falls back the same way when the browser has no clipboard API", async () => {
+    render(<TakeItWithYou address={ADDRESS} fetchImpl={okFetch()} clipboard={null} />);
+    openPrompt();
+    fireEvent.click(await screen.findByRole("button", { name: "Copy the prompt" }));
+    expect(await screen.findByText(/did not let us copy/i)).toBeTruthy();
+    expectSelectedFallback();
   });
 
   // Honesty: the small print may only claim what the receipt holds. The receipt header prints coverage counts that no
