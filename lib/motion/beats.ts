@@ -195,6 +195,7 @@ export function beatsFor(slideId: string): (typeof BEATS)[keyof typeof BEATS] | 
     case "persona":
     case "narr":
     case "when":
+    case "utility":
       return BEATS.story;
     default:
       return null;

@@ -1,0 +1,136 @@
+{
+  "kind": "solana-wrapped/ask-transcripts",
+  "version": 1,
+  "address": "5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ",
+  "capturedOn": "2026-12-15",
+  "receiptFormatVersion": 1,
+  "mcpServer": "https://solana-wrapped-rosy.vercel.app/api/mcp",
+  "client": {
+    "name": "Claude Code",
+    "version": "2.1.322",
+    "mode": "headless (claude -p), fresh session per question, no project files, no memory"
+  },
+  "editing": "None. Prompts, tool calls and answers are copied verbatim from the session's stream-json output. Tool results are summarised (size, sha256, first 240 characters) because a full receipt is up to 100 KB.",
+  "transcripts": [
+    {
+      "id": "money",
+      "question": "Where did my money go in 2026?",
+      "prompt": "My Solana wallet is 5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ. Where did my money go in 2026?",
+      "startedAt": "2026-12-15T18:57:07Z",
+      "model": "claude-opus-5-5",
+      "toolsAvailable": [
+        "mcp__solana-wrapped__explain_field",
+        "mcp__solana-wrapped__get_autopsy",
+        "mcp__solana-wrapped__get_receipt",
+        "mcp__solana-wrapped__list_demo_wallets"
+      ],
+      "steps": [
+        {
+          "kind": "tool_call",
+          "id": "toolu_01LQmM4EyF138Dhf1RCR9BE8",
+          "name": "mcp__solana-wrapped__get_receipt",
+          "input": {
+            "address": "5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ"
+          },
+          "result": {
+            "isError": false,
+            "chars": 34230,
+            "sha256": "90509d284ddd9a0a8b0b85ecbbee89c36963fe94aa183727b08487f11d709e30",
+            "head": "# Solana Wrapped receipt\n\n- Wallet: `5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ`\n- Window: 2026-01-01 to 2026-11-13, UTC (2026 so far)\n- Report generated: 2026-12-04T17:54:10.257Z\n- Coverage: 5,000 transactions read, 60 of 161 tokens pric"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "Your trading for the period this report covers made money overall. The receipt can't tell you whether money left the wallet in other ways.\n\n**Coverage:** the report runs from Jan 1 to Nov 13, 2026. It stopped reading at 5,000 transactions (`truncated`), so nothing from Nov 13 to today is included. Only 60 of 161 tokens have prices (`pricingBudgetHit`).\n\n## Trading\n- **Activity:** 640 trades (`sections[0].tradeCount`) across 133 tokens (`extras.totals.tokenCount`), moving $68,315.48 (`extras.totals.volumeUsd`).\n- **Profit on what you sold:** +$5,779.34 (`sections[0].realizedPnlUsd`).\n- **Profit including what you still hold:** +$4,552.10 (`extras.pnlTotalUsd`). That's about $1,227 less than the figure above. The receipt doesn't explain the gap.\n- **Win rate:** 43.6% of priced sales were above what you paid (`extras.sellStats.winRate`). That's fewer than half, but the winners were bigger than the losers.\n- **Best trade:** mihao, +$5,666.07 at 13.87x, held 9 days (`extras.win.*`). This one trade accounts for almost all of your realized profit.\n- **Worst trade:** Hypurr, −$1,751.96, bought and sold the same day (`extras.loss.*`).\n\n## Missed gains (not actual losses)\n- **Sold before a rise:** $32,526.12 (`extras.sellStats.missedTotalUsd`). This is how much more you'd have had if you'd sold at the peak within 30 days instead. mihao alone accounts for $9,671.54 from one sale (`extras.counterfactuals[41].missedUsd`).\n- **Sold before a fall:** $12,843.56 (`extras.sellStats.savedTotalUsd`). Hypurr (−98.85%, $3,872.92) and dood ($3,299.08) are the biggest.\n\n## Fees\n- **Network fees:** only $4.16 (`extras.fees.usd`), plus 13 failed transactions.\n- **Swap and pump.fun fees** aren't listed separately (`extras.fees.swapFeesUsd` is null). They're already included in your profit and loss.\n- **Jito tips** weren't measured (`extras.fees.tipsUsd`).\n\n## When you traded\nAlmost all of it happened between Oct 26 and Nov 13. The busiest day was Nov 1, with 94 swaps and $10,628.55 moved (`extras.busiest.*`). Before that you traded a few times a month.\n\n## What the receipt can't tell you\n- **Transfers:** it doesn't track SOL or tokens you sent out (to exchanges, other wallets, etc.) or your starting and ending balance. If your balance is lower than you expected, that's the likeliest place to look, and it isn't covered here.\n- **Anything after Nov 13.**\n- **Unpriced trades:** 282 trades with no known purchase price (`noBasis`), 97 tokens with no price history (`noPriceHistory`) and 12 tokens you still hold with no price (`unpricedHoldings`). These are all left out of the profit figures, so the +$5.8k is incomplete.\n- **Comparison with just holding SOL:** left out (`extras.solStory`). For context, SOL itself fell 42% over the period.\n\nTo see where your money physically went, you'd need a transfer history (outgoing SOL and token sends) from a block explorer like Solscan. This receipt doesn't include one."
+        }
+      ],
+      "answer": "Your trading for the period this report covers made money overall. The receipt can't tell you whether money left the wallet in other ways.\n\n**Coverage:** the report runs from Jan 1 to Nov 13, 2026. It stopped reading at 5,000 transactions (`truncated`), so nothing from Nov 13 to today is included. Only 60 of 161 tokens have prices (`pricingBudgetHit`).\n\n## Trading\n- **Activity:** 640 trades (`sections[0].tradeCount`) across 133 tokens (`extras.totals.tokenCount`), moving $68,315.48 (`extras.totals.volumeUsd`).\n- **Profit on what you sold:** +$5,779.34 (`sections[0].realizedPnlUsd`).\n- **Profit including what you still hold:** +$4,552.10 (`extras.pnlTotalUsd`). That's about $1,227 less than the figure above. The receipt doesn't explain the gap.\n- **Win rate:** 43.6% of priced sales were above what you paid (`extras.sellStats.winRate`). That's fewer than half, but the winners were bigger than the losers.\n- **Best trade:** mihao, +$5,666.07 at 13.87x, held 9 days (`extras.win.*`). This one trade accounts for almost all of your realized profit.\n- **Worst trade:** Hypurr, −$1,751.96, bought and sold the same day (`extras.loss.*`).\n\n## Missed gains (not actual losses)\n- **Sold before a rise:** $32,526.12 (`extras.sellStats.missedTotalUsd`). This is how much more you'd have had if you'd sold at the peak within 30 days instead. mihao alone accounts for $9,671.54 from one sale (`extras.counterfactuals[41].missedUsd`).\n- **Sold before a fall:** $12,843.56 (`extras.sellStats.savedTotalUsd`). Hypurr (−98.85%, $3,872.92) and dood ($3,299.08) are the biggest.\n\n## Fees\n- **Network fees:** only $4.16 (`extras.fees.usd`), plus 13 failed transactions.\n- **Swap and pump.fun fees** aren't listed separately (`extras.fees.swapFeesUsd` is null). They're already included in your profit and loss.\n- **Jito tips** weren't measured (`extras.fees.tipsUsd`).\n\n## When you traded\nAlmost all of it happened between Oct 26 and Nov 13. The busiest day was Nov 1, with 94 swaps and $10,628.55 moved (`extras.busiest.*`). Before that you traded a few times a month.\n\n## What the receipt can't tell you\n- **Transfers:** it doesn't track SOL or tokens you sent out (to exchanges, other wallets, etc.) or your starting and ending balance. If your balance is lower than you expected, that's the likeliest place to look, and it isn't covered here.\n- **Anything after Nov 13.**\n- **Unpriced trades:** 282 trades with no known purchase price (`noBasis`), 97 tokens with no price history (`noPriceHistory`) and 12 tokens you still hold with no price (`unpricedHoldings`). These are all left out of the profit figures, so the +$5.8k is incomplete.\n- **Comparison with just holding SOL:** left out (`extras.solStory`). For context, SOL itself fell 42% over the period.\n\nTo see where your money physically went, you'd need a transfer history (outgoing SOL and token sends) from a block explorer like Solscan. This receipt doesn't include one.",
+      "numTurns": 2,
+      "durationMs": 17328
+    },
+    {
+      "id": "costliest-sale",
+      "question": "Which sale cost me the most, and how do you know?",
+      "prompt": "My Solana wallet is 5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ. Which sale cost me the most, and how do you know?",
+      "startedAt": "2026-12-15T18:57:07Z",
+      "model": "claude-opus-5-5",
+      "toolsAvailable": [
+        "mcp__solana-wrapped__explain_field",
+        "mcp__solana-wrapped__get_autopsy",
+        "mcp__solana-wrapped__get_receipt",
+        "mcp__solana-wrapped__list_demo_wallets"
+      ],
+      "steps": [
+        {
+          "kind": "tool_call",
+          "id": "toolu_01HXZs4apw2TPhhC89jxudti",
+          "name": "mcp__solana-wrapped__get_receipt",
+          "input": {
+            "address": "5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ"
+          },
+          "result": {
+            "isError": false,
+            "chars": 34230,
+            "sha256": "90509d284ddd9a0a8b0b85ecbbee89c36963fe94aa183727b08487f11d709e30",
+            "head": "# Solana Wrapped receipt\n\n- Wallet: `5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ`\n- Window: 2026-01-01 to 2026-11-13, UTC (2026 so far)\n- Report generated: 2026-12-04T17:54:10.257Z\n- Coverage: 5,000 transactions read, 60 of 161 tokens pric"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "There are two ways to read \"cost me the most,\" and the receipt gives a different sale for each.\n\n## Biggest actual loss: Hypurr, sold 2026-10-29\n\n- **Loss: $1,751.96** (`extras.loss.lossUsd`)\n- **Days held: 0** (`extras.loss.holdDays`). You bought and sold it on the same day.\n- Mint: `FSsgh7o8SvBDuZcxnShESZ175UWhwE4h2DgCLKvfpump`\n\nThe receipt calls this your \"toughest trade.\" The loss is what you got for the sale minus what you'd paid, using a **moving-average cost basis**. Both sides are priced at the **CoinGecko daily close** on the trade day, and your trades come from Helius `getTransactionsForAddress`.\n\nHypurr kept falling after you sold. The same day's sales show up as \"sold before a fall\": **$3,872.92** saved with a **98.85%** drop (`extras.counterfactuals[7]`), plus **$154.99** saved with a 96.48% drop (`extras.counterfactuals[8]`). So the sale lost money, but holding on would have lost more.\n\n## Most money left behind: mihao, sold 2026-11-10\n\n- **Left behind: $9,671.54** (`extras.counterfactuals[41].missedUsd`)\n- It peaked at **12.20×** your sale price (`extras.counterfactuals[41].multiple`), **5 days** after the sale (`extras.counterfactuals[41].daysBetween`).\n\nThis is the \"$9,672 left behind by selling too early\" on the What-if slide. It's a missed gain, not a realized loss. It's what you sold valued at the highest daily close in the 30 days after the sale, minus what you got for it. Two other mihao sales also left a lot behind: **$6,834.79** on 11-09 (`[35]`) and **$3,688.64** on 11-07 (`[33]`). mihao was also your best trade: **$5,666.07** profit at **13.87×** (`extras.win.profitUsd`, `extras.win.multiple`).\n\n## What could change this answer\n\n- **Not every token has a price.** Only 60 of 161 tokens are priced (`pricingBudgetHit`), and 97 cases had no price history (`noPriceHistory`). An unpriced token could hide a bigger loss.\n- **Some purchase prices are unknown.** In 282 cases the receipt couldn't see what you paid (`noBasis`), so those sales are left out of profit and loss.\n- **The window is cut short.** It covers January 1 to November 13 only, because reading stops at 5,000 transactions (`truncated`). Sales after November 13 aren't counted.\n\n**Summary:** Among the sales the receipt could price, Hypurr on October 29 is your biggest realized loss at $1,751.96. If you count what you missed by selling early, mihao on November 10 cost you the most at $9,671.54."
+        }
+      ],
+      "answer": "There are two ways to read \"cost me the most,\" and the receipt gives a different sale for each.\n\n## Biggest actual loss: Hypurr, sold 2026-10-29\n\n- **Loss: $1,751.96** (`extras.loss.lossUsd`)\n- **Days held: 0** (`extras.loss.holdDays`). You bought and sold it on the same day.\n- Mint: `FSsgh7o8SvBDuZcxnShESZ175UWhwE4h2DgCLKvfpump`\n\nThe receipt calls this your \"toughest trade.\" The loss is what you got for the sale minus what you'd paid, using a **moving-average cost basis**. Both sides are priced at the **CoinGecko daily close** on the trade day, and your trades come from Helius `getTransactionsForAddress`.\n\nHypurr kept falling after you sold. The same day's sales show up as \"sold before a fall\": **$3,872.92** saved with a **98.85%** drop (`extras.counterfactuals[7]`), plus **$154.99** saved with a 96.48% drop (`extras.counterfactuals[8]`). So the sale lost money, but holding on would have lost more.\n\n## Most money left behind: mihao, sold 2026-11-10\n\n- **Left behind: $9,671.54** (`extras.counterfactuals[41].missedUsd`)\n- It peaked at **12.20×** your sale price (`extras.counterfactuals[41].multiple`), **5 days** after the sale (`extras.counterfactuals[41].daysBetween`).\n\nThis is the \"$9,672 left behind by selling too early\" on the What-if slide. It's a missed gain, not a realized loss. It's what you sold valued at the highest daily close in the 30 days after the sale, minus what you got for it. Two other mihao sales also left a lot behind: **$6,834.79** on 11-09 (`[35]`) and **$3,688.64** on 11-07 (`[33]`). mihao was also your best trade: **$5,666.07** profit at **13.87×** (`extras.win.profitUsd`, `extras.win.multiple`).\n\n## What could change this answer\n\n- **Not every token has a price.** Only 60 of 161 tokens are priced (`pricingBudgetHit`), and 97 cases had no price history (`noPriceHistory`). An unpriced token could hide a bigger loss.\n- **Some purchase prices are unknown.** In 282 cases the receipt couldn't see what you paid (`noBasis`), so those sales are left out of profit and loss.\n- **The window is cut short.** It covers January 1 to November 13 only, because reading stops at 5,000 transactions (`truncated`). Sales after November 13 aren't counted.\n\n**Summary:** Among the sales the receipt could price, Hypurr on October 29 is your biggest realized loss at $1,751.96. If you count what you missed by selling early, mihao on November 10 cost you the most at $9,671.54.",
+      "numTurns": 2,
+      "durationMs": 11792
+    },
+    {
+      "id": "dead-tokens",
+      "question": "Which of my tokens died, and when?",
+      "prompt": "My Solana wallet is 5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ. Which of my tokens died, and when?",
+      "startedAt": "2026-12-15T18:57:07Z",
+      "model": "claude-opus-5-5",
+      "toolsAvailable": [
+        "mcp__solana-wrapped__explain_field",
+        "mcp__solana-wrapped__get_autopsy",
+        "mcp__solana-wrapped__get_receipt",
+        "mcp__solana-wrapped__list_demo_wallets"
+      ],
+      "steps": [
+        {
+          "kind": "tool_call",
+          "id": "toolu_013Dw7QKk9TbTHsLHioNGY9f",
+          "name": "mcp__solana-wrapped__get_receipt",
+          "input": {
+            "address": "5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ"
+          },
+          "result": {
+            "isError": false,
+            "chars": 34230,
+            "sha256": "90509d284ddd9a0a8b0b85ecbbee89c36963fe94aa183727b08487f11d709e30",
+            "head": "# Solana Wrapped receipt\n\n- Wallet: `5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ`\n- Window: 2026-01-01 to 2026-11-13, UTC (2026 so far)\n- Report generated: 2026-12-04T17:54:10.257Z\n- Coverage: 5,000 transactions read, 60 of 161 tokens pric"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "id": "toolu_01VuwcDvHq6T4aSCTdbAyM62",
+          "name": "mcp__solana-wrapped__get_autopsy",
+          "input": {},
+          "result": {
+            "isError": false,
+            "chars": 9160,
+            "sha256": "074141cf5338cc1e543cecb36bde210a9cdc76d719cd3a4bdea7a50d13acbd1d",
+            "head": "{\n  \"page\": \"https://solana-wrapped-rosy.vercel.app/autopsy\",\n  \"data\": \"https://solana-wrapped-rosy.vercel.app/data/token-deaths.v1.json\",\n  \"schema\": \"https://solana-wrapped-rosy.vercel.app/data/token-deaths.v1.schema.json\",\n  \"method\": \""
+          }
+        },
+        {
+          "kind": "text",
+          "text": "According to your receipt, **3 of your 25 most-traded tokens stopped trading** (graveyard slide). By the app's rule, a token dies on its last day with at least $100 of trading volume, using CoinGecko daily data, and stays dead if 30 quiet days follow.\n\n| Token | Mint | Died (last trading day) | Lived after your first trade | Field |\n| --- | --- | --- | ---: | --- |\n| **MANDO** | `FAqiaGmr…Mypump` | 2026-11-04 | 2 days | `extras.graveyardDetails[2].livedDays` |\n| **CHIMP** | `4XTaitDj…wdVpump` | 2026-10-01 | 149 days | `extras.graveyardDetails[0].livedDays` |\n| **PLTR** | `2yfYzpFx…cs6dpump` | 2026-09-10 | 190 days | `extras.graveyardDetails[1].livedDays` |\n\nThe death dates match the `lastTradingDay` values in the public Autopsy dataset. That dataset also gives your first trades as 2026-11-02 for MANDO, 2026-05-05 for CHIMP and 2026-03-04 for PLTR.\n\n**You sold two of them before the crash:**\n- **PLTR:** you sold on 2026-03-05, before a 97.55% drop. That saved you $206.49 (`extras.counterfactuals[0].dropPct`, `.savedUsd`).\n- **MANDO:** you sold on 2026-11-02, before drops of about 99%. Your two sales that day saved $266.04 and $45.91 (`extras.counterfactuals[23]`, `[24]`). MANDO is the token the deck describes as dying \"2 days after your first trade.\"\n- **CHIMP:** the receipt has no sale figures for it.\n\n**Limits on this list:**\n- **Only your top 25 were checked.** You traded 133 tokens (`extras.totals.tokenCount`). The other 108 were never tested, so more of them may have died.\n- **dood** (`4pzuXZ…pump`) was left out on purpose. It met the death rule, but you traded it after its death date, so the app doesn't count it as dead. The Autopsy lists it under the `death-date-before-a-wallet-trade` exclusion.\n- **The history stops early.** The receipt only covers 2026-01-01 to 2026-11-13, because it stops after 5,000 transactions (`truncated`). Anything you traded after Nov 13 isn't included.\n- **\"Dead\" was judged on 2026-12-04,** when the report was built. A token could have started trading again since then, and the receipt wouldn't show it."
+        }
+      ],
+      "answer": "According to your receipt, **3 of your 25 most-traded tokens stopped trading** (graveyard slide). By the app's rule, a token dies on its last day with at least $100 of trading volume, using CoinGecko daily data, and stays dead if 30 quiet days follow.\n\n| Token | Mint | Died (last trading day) | Lived after your first trade | Field |\n| --- | --- | --- | ---: | --- |\n| **MANDO** | `FAqiaGmr…Mypump` | 2026-11-04 | 2 days | `extras.graveyardDetails[2].livedDays` |\n| **CHIMP** | `4XTaitDj…wdVpump` | 2026-10-01 | 149 days | `extras.graveyardDetails[0].livedDays` |\n| **PLTR** | `2yfYzpFx…cs6dpump` | 2026-09-10 | 190 days | `extras.graveyardDetails[1].livedDays` |\n\nThe death dates match the `lastTradingDay` values in the public Autopsy dataset. That dataset also gives your first trades as 2026-11-02 for MANDO, 2026-05-05 for CHIMP and 2026-03-04 for PLTR.\n\n**You sold two of them before the crash:**\n- **PLTR:** you sold on 2026-03-05, before a 97.55% drop. That saved you $206.49 (`extras.counterfactuals[0].dropPct`, `.savedUsd`).\n- **MANDO:** you sold on 2026-11-02, before drops of about 99%. Your two sales that day saved $266.04 and $45.91 (`extras.counterfactuals[23]`, `[24]`). MANDO is the token the deck describes as dying \"2 days after your first trade.\"\n- **CHIMP:** the receipt has no sale figures for it.\n\n**Limits on this list:**\n- **Only your top 25 were checked.** You traded 133 tokens (`extras.totals.tokenCount`). The other 108 were never tested, so more of them may have died.\n- **dood** (`4pzuXZ…pump`) was left out on purpose. It met the death rule, but you traded it after its death date, so the app doesn't count it as dead. The Autopsy lists it under the `death-date-before-a-wallet-trade` exclusion.\n- **The history stops early.** The receipt only covers 2026-01-01 to 2026-11-13, because it stops after 5,000 transactions (`truncated`). Anything you traded after Nov 13 isn't included.\n- **\"Dead\" was judged on 2026-12-04,** when the report was built. A token could have started trading again since then, and the receipt wouldn't show it.",
+      "numTurns": 3,
+      "durationMs": 13137
+    }
+  ]
+}

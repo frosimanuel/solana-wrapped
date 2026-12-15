@@ -97,7 +97,7 @@ describe("quiz question by shape", () => {
 describe("planDeck", () => {
   it("zero trades keeps the empty state", () => {
     const plan = planDeck({ ...BASE, tradeCount: 0, available: new Set(["quiz", "day1"]) });
-    expect(plan.keys).toEqual(["intro", "totals", "card"]);
+    expect(plan.keys).toEqual(["intro", "totals", "card", "utility"]);
   });
   it("the Phase 5 screens never appear, even when listed as available", () => {
     const plan = planDeck({ ...BASE, available: new Set(["narr", "when"]) });
@@ -106,6 +106,6 @@ describe("planDeck", () => {
   });
   it("the keys are in master order", () => {
     const plan = planDeck({ ...BASE, available: new Set(["quiz", "trades", "percentile", "rhythm", "day1"]) });
-    expect(plan.keys).toEqual(["intro", "quiz", "totals", "day1", "rhythm", "trades", "percentile", "persona", "card"]);
+    expect(plan.keys).toEqual(["intro", "quiz", "totals", "day1", "rhythm", "trades", "percentile", "persona", "card", "utility"]);
   });
 });

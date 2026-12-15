@@ -4,6 +4,13 @@
 
 Built for Long Tail, a CoinGecko API hackathon on Solana (Consumer Apps track). The site only reads public on-chain data. It never asks for a private key.
 
+## What a person can do with their year
+
+- Ask any AI about it: through the MCP server below (one command for Claude Code), or by downloading the receipt and pasting it with the instruction in "How to answer questions from a receipt".
+- [Duel a friend](/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND): `/vs/<address>/<address>`, two wallets compared round by round (mihao against FKey ends 5 rounds to 1).
+- [Read the receipt](/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt): `/w/<address>/receipt`, every number next to its source, method and window, then what the report could not see and the CoinGecko and Helius endpoints used. Spanish with `?lang=es`.
+- [Open the books](/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books): `/w/<address>/books`, the most traded tokens with swap counts and volume, and dead tokens with first-traded and death dates. [Ledger as JSON](/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books/ledger.json). On the eight demo wallets the saved report has no per-swap price, so the books show no profit per token.
+
 ## The receipt
 
 - [Receipt endpoint](/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ): `GET /api/receipt/<address>?format=md|json`. `md` is the default. The response is a download (`Content-Disposition: attachment; filename="receipt-<first 4>-<last 4>.md|json"`).
@@ -12,19 +19,27 @@ Built for Long Tail, a CoinGecko API hackathon on Solana (Consumer Apps track). 
 
 The endpoint reads only a report that already exists. It makes no provider call and starts no job. When there is no report for the address, it answers HTTP 404 with `{"error":{"code":"RECEIPT_EXPIRED","message":"This report expired; reopen your year."}}`. Opening `/w/<address>` in the app builds the report again. The same report always gives the same bytes.
 
-Four wallets are always available, with no expiry:
+Eight wallets are always available, with no expiry (`list_demo_wallets` returns the same list):
 
 - `5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ` (mihao: a sale five days before a 12x; history cut on 2026-11-13)
 - `FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND`
 - `28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K`
 - `HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS` (a thin wallet: 11 trades, one token)
+- `6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe` (let go of ZCAT too early)
+- `3YNcxtK6X1yfRRtrvXNeUgit2dNLg3qziWn6ikSrBB3N` (let go of TESTICLE too early)
+- `HEHuAEtncBvNrojE3UBUpnWN8R6UWfqBTbra8vjXpmpb`
+- `5anmkDHciDB9uVfMVNy1pckYyow3pe7wyhV5bWzwCG6J` (sold MOGZ before it fell)
 
 ## MCP server (one step from any AI app)
 
 - [MCP endpoint](/api/mcp): a remote MCP server, Streamable HTTP, stateless, JSON answers, no sign-in. Add it to Claude Code with `claude mcp add --transport http solana-wrapped https://solana-wrapped-rosy.vercel.app/api/mcp`; any app that adds an MCP server by URL can use the same URL.
 - Tools, all read-only:
-  - `get_receipt(address, format: md|json, lang: en|es)`: the receipt above, byte for byte the same as the download.
-  - `list_demo_wallets()`: the four always-available wallets, with links to each deck and receipt.
+  - `get_receipt(address, format: md|json, lang: en|es, view: summary|full, section, page)`: the receipt above.
+    - Default `view: summary`: every section and every figure that is not part of a list, the 5 largest entries of each long list (the biggest missed and saved sales), no dated tables, and a closing note that names what was left out. It is under 20 KB as Markdown (30 KB as JSON) for every demo wallet, so a client reads it in one call. A busy wallet's full receipt is 100 KB or more, over what clients such as Claude Code pass to the model at once.
+    - `section`: one part only. It takes a deck section key from the summary's note (`what-if`, `graveyard`, `trades`, `top5`, `totals`, ...), `amounts` for every named amount, or `daily` for the dated tables. `page` steps through long sections, 100 amounts a page.
+    - `view: full`: the whole receipt, byte for byte the same as the download.
+    - Cut views as JSON are compact and wrapped as `{"view","note",…,"receipt"}`. Their rows are the receipt's own rows, unchanged.
+  - `list_demo_wallets()`: the eight always-available wallets, with links to each deck and receipt.
   - `explain_field(path)`: what a receipt JSON field means, from the JSON Schema (for example `window.truncatedAt` or `amounts[].unit`).
   - `get_autopsy()`: the public token-death dataset behind [/autopsy](/autopsy), with its rule, sources and what was left out.
 - Like the receipt endpoint, it serves only reports that already exist. It never starts a report and never calls CoinGecko or Helius. For a wallet with no report, `get_receipt` returns a tool error that says to open `/w/<address>` in the app first.
@@ -59,7 +74,7 @@ Then:
 
 ## Known limits
 
-- The window is calendar 2026, UTC. Reports for wallets other than the four above expire 7 days after they were built (or last reopened).
+- The window is calendar 2026, UTC. Reports for wallets other than the eight above expire 7 days after they were built (or last reopened).
 - History is capped at 5,000 transactions per wallet. A busier wallet's report stops early, and `window.truncatedAt` says on which day.
 - Prices are daily closing prices from CoinGecko's on-chain OHLCV. A trade in a token with no CoinGecko price history has no dollar value. The `unpricedSwaps`, `noPriceHistory` and `tokensFailed` limits count these trades.
 - When CoinGecko's token OHLCV (its most liquid pool today) has no candle for a day the wallet traded, such as a pump.fun token's days before graduation, that day is priced from the token's launch pool through CoinGecko's pool OHLCV. Counterfactual provenance names that pool, and `tokensPoolFilled` counts the tokens. Pool days never replace token OHLCV days.

@@ -1,8 +1,8 @@
 # Superteam Earn submission: Solana Wrapped
 
 Copy for the Earn form, Long Tail: a CoinGecko API Hackathon on Solana, Consumer Apps track. Deadline
-**2026-12-15 23:59 UTC**. Pass 2 (2026-12-15): every claim below was checked against a local production build of `dev`
-63fad61 (`pnpm build && pnpm start`). Production is not redeployed yet; recheck each link there after the deploy. If
+**2026-12-15 23:59 UTC**. Wave 3 (2026-12-15): every claim below was checked on production
+(https://solana-wrapped-rosy.vercel.app, `main` a678c18). If
 a line here stops being true in the app, delete it from the form; do not soften it.
 
 The form's real field names and character limits are not recorded yet (`docs/WAITING-ON-CUBE.md`, "Open the Earn
@@ -27,8 +27,8 @@ did: paste any Solana wallet, priced day by day with the CoinGecko API.
 ## 3. Description (60 words, for the listing)
 
 Not another 2026 Wrapped. Find the sale that cost you the most: paste any Solana wallet and see what selling early
-cost it, drawn from the token's daily closes. Then every token it held that died, with the day it did, and a head to
-head against a friend. Every dollar is a CoinGecko price, and every number has a receipt.
+cost it, then every token it held that died, with the date. Then use your year: ask any AI about it, duel a
+friend, check the receipt behind every number, open your books. Every dollar is a CoinGecko price.
 
 ## 4. Longer description (if the form has a free-text field)
 
@@ -64,17 +64,41 @@ screen carries "Powered by CoinGecko API" and a Method drawer naming its endpoin
 **How Solana is used.** Paste any address or `name.sns` (SNS read over plain RPC), or connect a wallet through
 Wallet Standard (`@solana/kit`). The wallet's 2026 transactions are read from Solana mainnet through Helius, and
 CoinGecko prices them. Why both APIs, with measured coverage, is in `docs/research/why-both.md`. Optional: mint your
-card as a Metaplex Core asset on **devnet**, recorded end to end on 2026-12-15
-(https://explorer.solana.com/address/8DpVdGo8k98GbEMssWudxWDDR7LAy9XgKoogBQNSYDeb?cluster=devnet).
+card as a Metaplex Core asset on **devnet**, recorded end to end from the live site on 2026-12-15
+(https://explorer.solana.com/address/HAgixuVgw4A7V55Aa3mVbVg4P361Ce2ULX2UNsydFzek?cluster=devnet).
 
-**The receipt is the proof.** Every number in the deck has a receipt: `/w/<address>/receipt` (also in Spanish)
-shows each figure next to its source, method and window, and ends with the CoinGecko and Helius endpoints used for
-that wallet. It downloads as Markdown or JSON with a versioned schema, `/llms.txt` tells an AI agent how to read
-it, and a read-only MCP server (`/api/mcp`) hands it to Claude. The Autopsy (`/autopsy`) lists 12 tokens that
-stopped trading under one stated rule.
+**What you can do with your year.** The deck is the hook; the year is also useful after it ends.
+- *Ask any AI about it.* One command, `claude mcp add --transport http solana-wrapped https://solana-wrapped-rosy.vercel.app/api/mcp`,
+  connects Claude to a read-only MCP server. Ask why mihao's year stops on November 13 and the receipt it hands over
+  answers with its field: "we stop reading a wallet at 5,000 transactions (`truncated`)". No MCP? Download the
+  receipt and paste it into any assistant with a one-line prompt.
+- *Duel a friend.* mihao against FKey ends 5 rounds to 1 (one round: $9,672 left on the table against $0), and
+  the score goes out with "Send the duel" or on X.
+- *The receipt, with every source.* `/w/<address>/receipt` (also in Spanish) puts each figure next to its source,
+  method and window: the $9,672 is `extras.counterfactuals[41].missedUsd`, priced from CoinGecko onchain OHLCV. It
+  ends with what the report could not see and the CoinGecko and Helius endpoints used, and downloads as Markdown or
+  JSON with a versioned schema that `/llms.txt` explains to AI agents.
+- *Your books.* `/w/<address>/books`: the most traded tokens (mihao: MIHAO, 50 swaps, $12,565 moved) and the
+  graveyard with first-traded and death dates, with a JSON ledger to download.
+
+The Autopsy (`/autopsy`) lists 12 tokens that stopped trading under one stated rule.
 
 **Honest limits.** Daily prices, not swap prices. Busy wallets end at 5,000 transactions, oldest first. No rank is
 shown: our wallet sample (59) is below the 100 we require.
+
+## 4b. Judges' quick tour (five minutes, no keys)
+
+1. **The hook.** Open mihao's deck: https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ. Answer the quick guess; the next screen is the $9,672 sale with
+   MIHAO's daily closes, then the graveyard (PLTR, CHIMP, MANDO, with dates). One tap moves on.
+2. **Ask an AI about it.** Run `claude mcp add --transport http solana-wrapped https://solana-wrapped-rosy.vercel.app/api/mcp` and ask Claude
+   "Why does 5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ's 2026 stop on November 13?" Or download
+   https://solana-wrapped-rosy.vercel.app/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ and paste it into any assistant.
+3. **Check a number.** The receipt page, https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt, shows where each figure came from.
+4. **Duel.** https://solana-wrapped-rosy.vercel.app/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND (5 rounds to 1), or the heavyweights
+   https://solana-wrapped-rosy.vercel.app/vs/6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe/3YNcxtK6X1yfRRtrvXNeUgit2dNLg3qziWn6ikSrBB3N (5 rounds to 2: a 167x best trade against 1.7x).
+5. **The books.** https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books, with the JSON ledger.
+6. **Your own wallet.** Paste any address or `name.sns` on the landing. A wallet the app has never seen takes about a
+   minute; "Surprise me" opens a sample wallet instantly.
 
 ## 5. What is new since Dec 1 (required by the rules)
 
@@ -114,15 +138,18 @@ These exist in the code or the docs but are not shown working in the live app, s
 
 - **A rank or percentile.** The screen is hidden (sample of 59, floor 100). The GitHub repo description no longer
   mentions it (changed 2026-12-15, checklist item 8).
-- **"Your books" with buys, sells and profit per token.** `/w/<address>/books` is live, but on all eight baked wallets
-  those columns are dashes (the saved reports keep only headline tokens and swap counts). Do not show it as a
-  ledger, in the form or the video.
-- **The devnet mint on a real phone wallet.** Recorded end to end on devnet on 2026-12-15 (asset `8DpV…eb`), but the
-  signer was a test Wallet Standard wallet in an automated browser, from a local server. Say "devnet", never
-  "mainnet" or "production", and do not claim it was signed in Phantom.
-- **mihao against holding SOL.** `/vs` shows a "+$9,533 against holding SOL" round for mihao, while mihao's receipt
-  leaves that comparison out (its trades stop on November 13, the comparison is valued on December 4). Do not quote
-  that number.
+- **"Your books" with buys, sells and profit per token.** `/w/<address>/books` is live and shows swap counts,
+  volume and death dates, but on all eight baked wallets it says it cannot show what was paid, got back or held (the
+  saved reports keep no per-swap price). Claim the counts, the graveyard and the ledger download, never profit per
+  token.
+- **The devnet mint on a real phone wallet.** Recorded end to end on devnet from the live site on 2026-12-15 (asset
+  `HAgi…Fzek`), but the signer was a test Wallet Standard wallet in an automated browser. Say "devnet", never
+  "mainnet", and do not claim it was signed in Phantom.
+- **mihao against holding SOL.** mihao's receipt leaves that comparison out (its trades stop on November 13, the
+  comparison is valued on December 4), and on production `/vs` now leaves the round out too for mihao against FKey.
+  Do not quote a vs-SOL figure for mihao.
+- **The ask page (`/w/<address>/ask`).** Not on production yet (404 on a678c18). Add it to the tour only after it
+  merges and deploys.
 
 ## 8. Pre-submit checklist
 

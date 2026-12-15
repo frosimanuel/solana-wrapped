@@ -389,3 +389,33 @@
   font-size: 13px;
   color: var(--receipt-quiet);
 }
+
+/* "Ask an AI about this receipt": one quiet card under the header, pointing to /w/<address>/ask. */
+.receipt-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--receipt-rule);
+  border-radius: 12px;
+}
+
+.receipt-ask-link {
+  align-self: flex-start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* A figure link from /ask lands on its row: mark the row it points to. */
+.receipt-line:target {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 4px;
+  scroll-margin-top: 24px;
+}

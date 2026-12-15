@@ -1,0 +1,170 @@
+/* /w/<address>/ask: reuses the receipt page's tokens (receipt.css) and adds the chat. Phone first; no motion. */
+
+.ask-inline-link {
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding-block: 10px;
+}
+
+.ask-ways {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  list-style: none;
+  padding: 0;
+}
+
+.ask-way {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ask-way code,
+.ask-tools code {
+  font-family: var(--font-space-mono), ui-monospace, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.ask-exchange {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.ask-exchange + .ask-exchange {
+  margin-top: 24px;
+}
+
+.ask-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--receipt-rule);
+  border-radius: 16px;
+  min-width: 0;
+}
+
+.ask-question {
+  align-self: flex-end;
+  max-width: 85%;
+  background: color-mix(in srgb, var(--ink) 10%, var(--field));
+  border-bottom-right-radius: 4px;
+}
+
+.ask-answer {
+  border-bottom-left-radius: 4px;
+}
+
+.ask-who {
+  font-family: var(--font-space-mono), ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--receipt-quiet);
+}
+
+.ask-answer .receipt-prose,
+.ask-list {
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.ask-answer-h {
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1.2;
+  margin-top: 4px;
+}
+
+.ask-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 20px;
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+}
+
+ul.ask-list {
+  list-style: disc;
+}
+
+ol.ask-list {
+  list-style: decimal;
+}
+
+.ask-field {
+  font-family: var(--font-space-mono), ui-monospace, monospace;
+  font-size: 0.8em;
+  overflow-wrap: anywhere;
+  color: var(--receipt-quiet);
+}
+
+.ask-field-link .ask-field,
+.ask-figure {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.ask-figure {
+  font-weight: 600;
+}
+
+.ask-tools {
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--receipt-quiet);
+  padding-left: 4px;
+}
+
+.ask-tools summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.ask-tools ol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 20px;
+  list-style: decimal;
+}
+
+.ask-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.ask-table {
+  border-collapse: collapse;
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  min-width: 100%;
+}
+
+.ask-table th,
+.ask-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px 10px 6px 0;
+  border-bottom: 1px solid var(--receipt-rule);
+}
+
+.ask-table th {
+  font-weight: 700;
+}
+
+.ask-table [data-numeric] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

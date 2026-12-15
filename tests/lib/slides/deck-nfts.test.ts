@@ -48,7 +48,7 @@ describe("nfts in the deck plan", () => {
   it("a wallet with no swaps gets it, after held", () => {
     const keys = planDeck({ ...FACTS, tradeCount: 0, available: new Set(["held", "nfts", "solyear"]) }).keys;
     expect(NO_SWAP_SCREENS).toContain("nfts");
-    expect(keys).toEqual(["intro", "totals", "held", "nfts", "solyear", "card"]);
+    expect(keys).toEqual(["intro", "totals", "held", "nfts", "solyear", "card", "utility"]);
   });
   it("is not a reserve screen and counts toward the floor like any wallet screen", () => {
     expect(RESERVE_ORDER).not.toContain("nfts");

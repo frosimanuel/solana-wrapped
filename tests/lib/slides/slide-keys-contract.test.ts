@@ -5,10 +5,11 @@ import { SETUP_LINES, SLIDE_COPY } from "@/lib/slides/copy";
 // Contract for Wave C (docs/plans/wave-c.md 2.2): every slide key has its copy, its setup line and a stable place in the master order.
 describe("slide keys contract", () => {
   // 24 keys since the NFT slide (components/slides/NftsSlide.tsx): "nfts" sits right after "held". Deliberate update of the pinned list.
-  it("lists the 24 keys in master order", () => {
+  // 25 keys since the wave 3 utility screen (components/slides/UtilitySlide.tsx): "utility" closes the deck after "card".
+  it("lists the 25 keys in master order", () => {
     expect([...SLIDE_KEYS]).toEqual([
       "intro", "quiz", "totals", "day1", "busiest", "rhythm", "top5", "held", "nfts", "ticker", "fees", "narr", "solyear",
-      "when", "solmoments", "trades", "longhold", "graveyard", "doa", "survivors", "what-if", "percentile", "persona", "card",
+      "when", "solmoments", "trades", "longhold", "graveyard", "doa", "survivors", "what-if", "percentile", "persona", "card", "utility",
     ]);
   });
   it.each([...SLIDE_KEYS])("%s has copy with every field filled", (key) => {

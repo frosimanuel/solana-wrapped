@@ -26,6 +26,7 @@ import { buildSolYear } from "@/lib/slides/beats/solyear";
 import { buildSurvivors } from "@/lib/slides/beats/survivors";
 import { buildTicker } from "@/lib/slides/beats/ticker";
 import { buildTop5 } from "@/lib/slides/beats/top5";
+import { buildUtility, type UtilityBeat, type UtilityInput } from "@/lib/slides/beats/utility";
 import { assignFields, type DeckField } from "@/lib/slides/field-order";
 import type { SlideMetrics } from "@/lib/slides/metrics";
 
@@ -571,6 +572,9 @@ export interface PersonaData {
 }
 export type PersonaSlide = Common<"persona"> & { readonly data: PersonaData | null };
 
+/** Wave 3 (deck-utility): the screen after the card, four doors with one line each from this report. Always has data. */
+export type UtilitySlide = Common<"utility"> & { readonly data: UtilityBeat };
+
 /** Keys added in Wave C, each with its own view type above. */
 export type NewSlideKey = Exclude<SlideKey, "intro" | "totals" | "trades" | "graveyard" | "what-if" | "percentile" | "card">;
 
@@ -598,7 +602,8 @@ export type SlideView =
   | WhatIfSlide
   | PercentileSlide
   | PersonaSlide
-  | CardSlide;
+  | CardSlide
+  | UtilitySlide;
 
 export interface Banners {
   readonly sharingOff: boolean;
@@ -1277,6 +1282,7 @@ function streakAddsNews(streak: DayRun | undefined, activeDays: number): boolean
 }
 
 const CUT_SUBLINES: Readonly<Partial<Record<SlideKey, string>>> = CUT_COPY.sublines;
+const CUT_HEADLINES: Readonly<Partial<Record<SlideKey, string>>> = { totals: CUT_COPY.totalsHeadline, utility: CUT_COPY.utilityHeadline };
 
 export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): SlideViewModel {
   // One report, one story (lib/report/consistency.ts): one "most traded", and no death before the wallet's own trade.
@@ -1360,8 +1366,9 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     // A cut report covers a stretch, never the year (fourth lead): the In numbers headline and a few sublines say so.
     const isCut = truncatedAt !== null;
     const cutSubline: string | undefined = isCut ? CUT_SUBLINES[key] : undefined;
-    const headline = isCut && key === "totals" ? CUT_COPY.totalsHeadline : copy.headline;
-    const withWindow = key === "card" ? copy.source : `${sourceText ?? copy.source} ${windowOverride ?? windowText}`;
+    const cutHeadline: string | undefined = isCut ? CUT_HEADLINES[key] : undefined;
+    const headline = cutHeadline ?? copy.headline;
+    const withWindow = key === "card" || key === "utility" ? copy.source : `${sourceText ?? copy.source} ${windowOverride ?? windowText}`;
     return {
       key,
       label: copy.label,
@@ -2227,9 +2234,30 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     data: isZeroActivity ? null : { archetype, why: personaWhy(archetype.why) },
   };
 
+  // Wave 3 (deck-utility): after the card, what you can do with your year. Every example line is a string a screen or the
+  // receipt already shows (lib/slides/beats/utility.ts), read from the same facts the planned screens used.
+  // The books line names the Top five's number one with its count, as that screen said it; without the Top five, the
+  // card chip's "Most traded" token and no count (a count is repeated only where a screen already showed it).
+  const top5First = planHas("top5") ? top5Beat?.rows[0] : undefined;
+  const cardTopToken = extras?.totals.topToken;
+  const chipLabel = topTokenLabelFor(extras?.totals.tokenCount ?? 0);
+  let utilityTopToken: UtilityInput["topToken"] = null;
+  if (top5First !== undefined) utilityTopToken = { chip: chipLabel, label: top5First.label, swaps: top5First.swaps };
+  else if (cardTopToken) utilityTopToken = { chip: chipLabel, label: label(cardTopToken, TOKEN_CHIP_MAX), swaps: null };
+  const utilityBeat = buildUtility({
+    address: report.address,
+    showsSale: shownSales.length > 0,
+    showsDead: isGraveyardShown && (graveyardSlide.data?.tombstones.length ?? 0) > 0,
+    personaTitle: planHas("persona") && persona.data !== null ? persona.data.archetype.title : null,
+    coverage: report.coverage === undefined ? null : report.coverage,
+    topToken: utilityTopToken,
+  });
+  const utility: UtilitySlide = { ...common("utility", pricedEntries, true), data: utilityBeat };
+
   built.set(intro.key, intro);
   built.set(persona.key, persona);
   built.set(card.key, card);
+  built.set(utility.key, utility);
 
   // One owner per fact (D-058): when What if shows the held-SOL rows, SOL's year keeps SOL's own story only.
   // R3-02: with a sale to look at the slide leaves the rows out (the dollars are its hero), so SOL's year carries them.

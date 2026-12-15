@@ -33,6 +33,7 @@ export const PREFERRED_DECK_FIELD: Readonly<Record<SlideKey, DeckField>> = {
   percentile: "pink",
   persona: "ultraviolet",
   card: "sun",
+  utility: "night",
 };
 
 /**

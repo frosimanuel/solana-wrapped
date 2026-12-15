@@ -256,7 +256,7 @@ describe("a wallet with no swaps gets a short, true deck (R3: staker, dormant)",
 
   it("staker-like (36 transactions, no swap): what we read, SOL's year, and an honest no-card line", () => {
     const vm = toSlideViewModel(noSwap(36, 0));
-    expect(vm.slides.map((s) => s.key)).toEqual(["intro", "totals", "solyear", "card"]);
+    expect(vm.slides.map((s) => s.key)).toEqual(["intro", "totals", "solyear", "card", "utility"]);
     expect(slide(vm, "intro")?.data?.teaser).toBe(NO_SWAP_COPY.introActive.replace("{period}", "2026 so far"));
     const totals = slide(vm, "totals");
     expect(totals?.hero).toMatchObject({ text: "36", unit: "transactions", tag: "transactions, none of them a swap" });

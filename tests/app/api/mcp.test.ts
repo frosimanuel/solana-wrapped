@@ -133,11 +133,11 @@ describe("POST /api/mcp: lifecycle", () => {
 });
 
 describe("POST /api/mcp: tools", () => {
-  it.each(BAKED_DEMO_WALLETS)("get_receipt serves the baked wallet %s byte-equal to the receipt download", async (address) => {
-    const md = await callTool("get_receipt", { address });
+  it.each(BAKED_DEMO_WALLETS)("get_receipt view=full serves the baked wallet %s byte-equal to the receipt download", async (address) => {
+    const md = await callTool("get_receipt", { address, view: "full" });
     expect(md.isError).toBeUndefined();
     expect(md.content[0]?.text).toBe(await receiptBytes(address, ""));
-    const json = await callTool("get_receipt", { address, format: "json" });
+    const json = await callTool("get_receipt", { address, format: "json", view: "full" });
     expect(json.content[0]?.text).toBe(await receiptBytes(address, "?format=json"));
     expect(JSON.parse(json.content[0]?.text ?? "{}")).toMatchObject({ receipt: 1, address });
   });
@@ -148,7 +148,7 @@ describe("POST /api/mcp: tools", () => {
   });
 
   it("get_receipt honours lang=es", async () => {
-    const es = await callTool("get_receipt", { address: DEMO, lang: "es" });
+    const es = await callTool("get_receipt", { address: DEMO, lang: "es", view: "full" });
     expect(es.content[0]?.text).toBe(await receiptBytes(DEMO, "?lang=es"));
   });
 
@@ -158,7 +158,7 @@ describe("POST /api/mcp: tools", () => {
     writes = [];
     const res = await callTool("get_receipt", { address: LIVE, format: "json" });
     expect(res.isError).toBeUndefined();
-    expect(JSON.parse(res.content[0]?.text ?? "{}")).toMatchObject({ address: LIVE });
+    expect(JSON.parse(res.content[0]?.text ?? "{}")).toMatchObject({ view: "summary", receipt: { address: LIVE } });
   });
 
   it("get_receipt on an unknown wallet points to the app and to the demo wallets", async () => {
@@ -203,6 +203,124 @@ describe("POST /api/mcp: tools", () => {
     expect(body.rule).toBe(deaths.rule.statement);
     expect(body.page).toBe("http://localhost/autopsy");
     expect(body.attribution).toContain("Powered by CoinGecko API");
+  });
+});
+
+/**
+ * What one tool answer may hold so a client passes it to the model inline: Claude Code caps MCP output at 25,000 tokens,
+ * and these stay near or under 10,000 tokens (markdown ~3.5 characters a token, compact JSON ~3).
+ */
+const SUMMARY_BUDGET_MD_CHARS = 24_000;
+const SUMMARY_BUDGET_JSON_CHARS = 32_000;
+const BUSY = "6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe";
+
+function textOf(result: ToolCallResult): string {
+  return result.content[0]?.text ?? "";
+}
+
+/** The receipt part of a cut markdown view: everything before its closing note. */
+function beforeNote(md: string): string {
+  const at = md.indexOf("\n## About this view\n");
+  return at === -1 ? md : md.slice(0, at);
+}
+
+/** Markdown table rows of the named-amounts table (they start with a backticked field path). */
+function amountRows(md: string): string[] {
+  return md.split("\n").filter((line) => /^\| `[a-z]/.test(line));
+}
+
+interface CutJson {
+  readonly view: string;
+  readonly note: string;
+  readonly page?: number;
+  readonly pages?: number;
+  readonly receipt: { readonly amounts: readonly unknown[]; readonly sections: readonly { readonly key: string }[]; readonly series: readonly unknown[] };
+}
+
+describe("POST /api/mcp: get_receipt views", () => {
+  it.each(BAKED_DEMO_WALLETS)("the default summary of %s fits in one answer in md and json, en and es", async (address) => {
+    for (const format of ["md", "json"]) {
+      for (const lang of ["en", "es"]) {
+        const res = await callTool("get_receipt", { address, format, lang });
+        expect(res.isError).toBeUndefined();
+        expect(textOf(res).length).toBeLessThan(format === "md" ? SUMMARY_BUDGET_MD_CHARS : SUMMARY_BUDGET_JSON_CHARS);
+      }
+    }
+  });
+
+  it.each(BAKED_DEMO_WALLETS)("the summary of %s prints no line the full receipt does not, and keeps every section and limit", async (address) => {
+    const full = await receiptBytes(address, "");
+    const fullLines = new Set(full.split("\n"));
+    const summary = textOf(await callTool("get_receipt", { address }));
+    const head = beforeNote(summary);
+    expect(head.split("\n").filter((line) => !fullLines.has(line))).toEqual([]);
+    const fullHeadings = full.split("\n").filter((line) => line.startsWith("### ") || line.startsWith("- ") );
+    const summaryLines = new Set(head.split("\n"));
+    expect(fullHeadings.filter((line) => !summaryLines.has(line))).toEqual([]);
+    expect(summary).toContain("Powered by CoinGecko API");
+    expect(summary).toContain("## About this view");
+  });
+
+  it("the summary of the busiest wallet keeps its largest missed and saved sales and names what it left out", async () => {
+    const full = await receiptBytes(BUSY, "");
+    const summary = textOf(await callTool("get_receipt", { address: BUSY }));
+    const dollars = (row: string): number => Number((/\| -?\$([\d,.]+) \|/.exec(row)?.[1] ?? "0").replace(/,/g, ""));
+    for (const field of ["missedUsd", "savedUsd"]) {
+      const rows = amountRows(full).filter((row) => row.includes(`].${field}\``));
+      const largest = [...rows].sort((a, b) => dollars(b) - dollars(a))[0] as string;
+      expect(summary).toContain(largest);
+    }
+    expect(amountRows(summary).length).toBeLessThan(amountRows(full).length);
+    expect(summary).toMatch(/`extras\.counterfactuals\[\]`: \d+ of \d+ entries shown/);
+    expect(summary).toContain('view: "full"');
+    expect(summary).toContain("what-if (");
+  });
+
+  it("section=amounts pages through every named amount of the busiest wallet, in order, each page fitting in one answer", async () => {
+    const fullRows = amountRows(await receiptBytes(BUSY, ""));
+    const first = await callTool("get_receipt", { address: BUSY, section: "amounts" });
+    const pages = Number(/page 1 of (\d+)/.exec(textOf(first))?.[1]);
+    expect(pages).toBeGreaterThan(1);
+    const seen: string[] = [];
+    for (let page = 1; page <= pages; page += 1) {
+      const res = await callTool("get_receipt", { address: BUSY, section: "amounts", page });
+      expect(res.isError).toBeUndefined();
+      expect(textOf(res).length).toBeLessThan(SUMMARY_BUDGET_MD_CHARS);
+      seen.push(...amountRows(beforeNote(textOf(res))));
+    }
+    expect(seen).toEqual(fullRows);
+  });
+
+  it("a deck section returns that screen and its own amounts only", async () => {
+    const res = await callTool("get_receipt", { address: BUSY, section: "graveyard", format: "json" });
+    const body = JSON.parse(textOf(res)) as CutJson;
+    expect(body.view).toBe("section");
+    expect(body.receipt.sections.map((s) => s.key)).toEqual(["graveyard"]);
+    expect(body.receipt.amounts.every((a) => (a as { section: string }).section === "graveyard")).toBe(true);
+    expect(body.receipt.series).toEqual([]);
+    const daily = JSON.parse(textOf(await callTool("get_receipt", { address: BUSY, section: "daily", format: "json" }))) as CutJson;
+    expect(daily.receipt.series.length).toBeGreaterThan(0);
+    expect(daily.receipt.amounts).toEqual([]);
+  });
+
+  it("the json summary is marked as a cut view around receipt v1 rows", async () => {
+    const body = JSON.parse(textOf(await callTool("get_receipt", { address: BUSY, format: "json" }))) as CutJson;
+    const full = JSON.parse(await receiptBytes(BUSY, "?format=json")) as CutJson["receipt"];
+    expect(body.view).toBe("summary");
+    expect(body.note).toContain("summary view");
+    const fullAmounts = new Set(full.amounts.map((a) => JSON.stringify(a)));
+    expect(body.receipt.amounts.every((a) => fullAmounts.has(JSON.stringify(a)))).toBe(true);
+    expect(body.receipt.sections).toEqual(full.sections);
+  });
+
+  it("rejects an unknown section, a page out of range and an unknown view as tool errors", async () => {
+    const section = await callTool("get_receipt", { address: BUSY, section: "lottery" });
+    expect(section.isError).toBe(true);
+    expect(textOf(section)).toContain("what-if");
+    const page = await callTool("get_receipt", { address: BUSY, section: "graveyard", page: 99 });
+    expect(page.isError).toBe(true);
+    const view = await callTool("get_receipt", { address: BUSY, view: "everything" });
+    expect(view.isError).toBe(true);
   });
 });
 
