@@ -6,6 +6,7 @@ import { resetCacheForTesting, setCacheForTesting } from "@/lib/cache";
 import { createMemoryCache } from "@/lib/cache/memory";
 import type { Cache } from "@/lib/cache/types";
 import { BAKED_DEMO_WALLETS, reportKey } from "@/lib/report/constants";
+import { tokensOf } from "@/lib/receipt/honesty";
 
 const DEMO = BAKED_DEMO_WALLETS[0] as string;
 // A valid address that is not a baked wallet: its report can only come from the cache.
@@ -80,6 +81,33 @@ describe("GET /api/receipt/[address]", () => {
       const first = await (await call(DEMO, query)).text();
       const second = await (await call(DEMO, query)).text();
       expect(second).toBe(first);
+    }
+  });
+
+  it("serves the Spanish receipt for lang=es, with the same numbers and its own filename", async () => {
+    const en = await (await call(DEMO, "?format=md")).text();
+    const res = await call(DEMO, "?format=md&lang=es");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-disposition")).toBe(
+      `attachment; filename="receipt-${DEMO.slice(0, 4)}-${DEMO.slice(-4)}-es.md"`,
+    );
+    const es = await res.text();
+    expect(es).toContain("# Recibo de Solana Wrapped");
+    expect(es).toContain("- Cobertura: ");
+    expect(tokensOf(es)).toEqual(tokensOf(en));
+
+    const json = (await (await call(DEMO, "?format=json&lang=es")).json()) as { amounts: { label: string; value: number }[] };
+    const enJson = (await (await call(DEMO, "?format=json")).json()) as { amounts: { label: string; value: number }[] };
+    expect(json.amounts.map((a) => a.value)).toEqual(enJson.amounts.map((a) => a.value));
+    expect(json.amounts.map((a) => a.label)).not.toEqual(enJson.amounts.map((a) => a.label));
+  });
+
+  it("answers in English for a missing or unknown lang, byte for byte", async () => {
+    const plain = await (await call(DEMO, "?format=md")).text();
+    for (const query of ["?format=md&lang=en", "?format=md&lang=fr", "?format=md&lang=ES"]) {
+      const res = await call(DEMO, query);
+      expect(await res.text(), query).toBe(plain);
+      expect(res.headers.get("content-disposition"), query).not.toContain("-es.");
     }
   });
 

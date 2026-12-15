@@ -5,7 +5,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { buildReceipt } from "@/lib/receipt/build";
-import { checkJsonSchema, checkLimitSentences, checkMarkdownNumbers, checkTraceability, localReceiptJsonSchema } from "@/lib/receipt/honesty";
+import { checkJsonSchema, checkLimitSentences, checkMarkdownNumbers, checkTraceability, localReceiptJsonSchema, tokensOf } from "@/lib/receipt/honesty";
+import { LOCALES, type Locale } from "@/lib/receipt/i18n";
 import { toMarkdown } from "@/lib/receipt/markdown";
 import { reportSchema, type Report } from "@/lib/report/types";
 
@@ -29,25 +30,42 @@ function withFlagsForced(report: Report): Report {
 }
 
 function checkOne(report: Report): string[] {
-  const problems: string[] = [];
-  const receipt = buildReceipt(report, report.generatedAt);
-  const json = JSON.stringify(receipt, null, 2);
-  const md = toMarkdown(receipt);
-  const again = buildReceipt(structuredClone(report), report.generatedAt);
-  if (JSON.stringify(again, null, 2) !== json) problems.push("receipt.json is not byte-stable");
-  if (toMarkdown(again) !== md) problems.push("receipt.md is not byte-stable");
+  return [...LOCALES.flatMap((locale) => checkLocale(report, locale)), ...checkSameFigures(report)];
+}
 
-  problems.push(...checkMarkdownNumbers(md, report).map((p) => `(a) ${p}`));
-  problems.push(...checkLimitSentences(receipt, md).map((p) => `(b) ${p}`));
+/** Checks (a) to (d) on one locale's render. Labels and limit sentences carry the locale's words; everything checked is shared. */
+function checkLocale(report: Report, locale: Locale): string[] {
+  const tag = locale === "en" ? "" : ` [${locale}]`;
+  const problems: string[] = [];
+  const receipt = buildReceipt(report, report.generatedAt, locale);
+  const json = JSON.stringify(receipt, null, 2);
+  const md = toMarkdown(receipt, locale);
+  const again = buildReceipt(structuredClone(report), report.generatedAt, locale);
+  if (JSON.stringify(again, null, 2) !== json) problems.push(`receipt.json is not byte-stable${tag}`);
+  if (toMarkdown(again, locale) !== md) problems.push(`receipt.md is not byte-stable${tag}`);
+
+  problems.push(...checkMarkdownNumbers(md, report).map((p) => `(a)${tag} ${p}`));
+  problems.push(...checkLimitSentences(receipt, md).map((p) => `(b)${tag} ${p}`));
   const forced = withFlagsForced(report);
-  const forcedReceipt = buildReceipt(forced, forced.generatedAt);
-  const forcedMd = toMarkdown(forcedReceipt);
-  problems.push(...checkLimitSentences(forcedReceipt, forcedMd).map((p) => `(b, flags forced) ${p}`));
-  problems.push(...checkMarkdownNumbers(forcedMd, forced).map((p) => `(a, flags forced) ${p}`));
+  const forcedReceipt = buildReceipt(forced, forced.generatedAt, locale);
+  const forcedMd = toMarkdown(forcedReceipt, locale);
+  problems.push(...checkLimitSentences(forcedReceipt, forcedMd).map((p) => `(b, flags forced)${tag} ${p}`));
+  problems.push(...checkMarkdownNumbers(forcedMd, forced).map((p) => `(a, flags forced)${tag} ${p}`));
 
   const schema = existsSync(SCHEMA_FILE) ? (JSON.parse(readFileSync(SCHEMA_FILE, "utf8")) as Record<string, unknown>) : localReceiptJsonSchema();
-  problems.push(...checkJsonSchema(JSON.parse(json), schema).map((p) => `(c) ${p}`));
-  problems.push(...checkTraceability(receipt, report).map((p) => `(d) ${p}`));
+  problems.push(...checkJsonSchema(JSON.parse(json), schema).map((p) => `(c)${tag} ${p}`));
+  problems.push(...checkTraceability(receipt, report).map((p) => `(d)${tag} ${p}`));
+  return problems;
+}
+
+/** (e) The Spanish receipt carries exactly the English one's numbers, dates and ids, in the same order. */
+function checkSameFigures(report: Report): string[] {
+  const en = tokensOf(toMarkdown(buildReceipt(report, report.generatedAt, "en"), "en"));
+  const es = tokensOf(toMarkdown(buildReceipt(report, report.generatedAt, "es"), "es"));
+  const problems: string[] = [];
+  for (const kind of ["numbers", "dates", "ids"] as const) {
+    if (JSON.stringify(en[kind]) !== JSON.stringify(es[kind])) problems.push(`(e) the es receipt.md ${kind} differ from the en ones`);
+  }
   return problems;
 }
 

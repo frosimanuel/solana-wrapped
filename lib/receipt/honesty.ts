@@ -17,7 +17,8 @@ const URL_RE = /https?:\/\/[^\s)]+/g;
 const FIELD_PATH_RE = /`(?:extras|sections)(?:\.[A-Za-z]+|\[\d+\])+`/g;
 const BASE58_RE = /[1-9A-HJ-NP-Za-km-z]{32,44}/g;
 /** A number not glued to a word or a decimal point on its left ("v1" and "0.5" inner digits are not separate numbers). */
-const NUMBER_RE = /(?<![A-Za-z0-9_.])\d[\d,]*(?:\.\d+)?/g;
+// Thousands separators: a comma (English) or U+202F NARROW NO-BREAK SPACE (Spanish, lib/receipt/i18n.ts).
+const NUMBER_RE = /(?<![A-Za-z0-9_.])\d[\d,\u202F]*(?:\.\d+)?/g;
 const MAX_DECIMALS = 4;
 
 export interface Tokens {
@@ -39,7 +40,7 @@ export function tokensOf(text: string): Tokens {
     ids.push(m);
     return " ";
   });
-  const numbers = [...rest.matchAll(NUMBER_RE)].map((m) => m[0].replace(/,+$/, "").replaceAll(",", ""));
+  const numbers = [...rest.matchAll(NUMBER_RE)].map((m) => m[0].replace(/[,\u202F]+$/, "").replace(/[,\u202F]/g, ""));
   return { numbers, dates, ids };
 }
 

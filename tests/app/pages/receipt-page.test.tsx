@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { GET as getReceipt } from "@/app/api/receipt/[address]/route";
-import ReceiptPage from "@/app/w/[address]/receipt/page";
+import ReceiptPage, { generateMetadata } from "@/app/w/[address]/receipt/page";
 import ReceiptGone from "@/app/w/[address]/receipt/not-found";
 import { resetCacheForTesting, setCacheForTesting } from "@/lib/cache";
 import { createMemoryCache } from "@/lib/cache/memory";
@@ -65,8 +65,12 @@ function fixtureReceipt(address: string): ReturnType<typeof buildReceipt> {
   return buildReceipt(report, report.generatedAt);
 }
 
-async function renderPage(address: string): Promise<ReturnType<typeof render>> {
-  const element = await ReceiptPage({ params: Promise.resolve({ address }) });
+function pageProps(address: string, lang?: string): Parameters<typeof ReceiptPage>[0] {
+  return { params: Promise.resolve({ address }), searchParams: Promise.resolve(lang === undefined ? {} : { lang }) };
+}
+
+async function renderPage(address: string, lang?: string): Promise<ReturnType<typeof render>> {
+  const element = await ReceiptPage(pageProps(address, lang));
   return render(element);
 }
 
@@ -228,7 +232,7 @@ describe("receipt page: structure", () => {
   });
 
   it("shows the expired state when the report is gone, without writing", async () => {
-    await expect(ReceiptPage({ params: Promise.resolve({ address: OTHER_WALLET }) })).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(ReceiptPage(pageProps(OTHER_WALLET))).rejects.toThrow("NEXT_NOT_FOUND");
     expect(writes).toEqual([]);
     render(<ReceiptGone />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("This report expired.");
@@ -236,7 +240,7 @@ describe("receipt page: structure", () => {
   });
 
   it("rejects an address that is not a wallet", async () => {
-    await expect(ReceiptPage({ params: Promise.resolve({ address: "not-a-wallet" }) })).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(ReceiptPage(pageProps("not-a-wallet"))).rejects.toThrow("NEXT_NOT_FOUND");
   });
 
   it("renders a cached (non-baked) report the same way", async () => {
@@ -249,5 +253,96 @@ describe("receipt page: structure", () => {
     await renderPage(other);
     expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
     expect(recorded.writes).toEqual([]);
+  });
+});
+
+describe("receipt page: ?lang=es", () => {
+  const NNBSP = "\u202F";
+  const truncated = BAKED.find((a) => fixtureReceipt(a).window.truncatedAt !== null);
+
+  it("defaults to English and links to the Spanish page; an unknown lang is English", async () => {
+    const { container } = await renderPage(firstBaked(), "fr");
+    expect(container.querySelector("main")?.getAttribute("lang")).toBe("en");
+    const link = screen.getByRole("link", { name: "Leer en español" });
+    expect(link.getAttribute("href")).toBe(`/w/${firstBaked()}/receipt?lang=es`);
+    expect(link.getAttribute("hreflang")).toBe("es");
+    expect(link.getAttribute("lang")).toBe("es");
+    expect(container.querySelector("[lang=en]:not(main)")).toBeNull();
+  });
+
+  it("names the tab in the page's language", async () => {
+    expect((await generateMetadata({ searchParams: Promise.resolve({ lang: "es" }) })).title).toBe("Tu año en Solana, el recibo");
+    expect((await generateMetadata({ searchParams: Promise.resolve({}) })).title).toBe("Your Solana year, the receipt");
+    expect((await generateMetadata({ searchParams: Promise.resolve({ lang: "es" }) })).robots).toEqual({ index: false, follow: false });
+  });
+
+  it("prints the cut wallet's header in Spanish, with the same figures", async () => {
+    expect(truncated).toBeDefined();
+    if (truncated === undefined) return;
+    const { container } = await renderPage(truncated, "es");
+    expect(container.querySelector("main")?.getAttribute("lang")).toBe("es");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Tu año, con recibos.");
+    expect(container.querySelector("[data-slot=receipt-coverage]")?.textContent).toBe(
+      `Precios: cierre diario de CoinGecko · Operaciones: Helius · 60 de 161 tokens con precio · el historial termina el 13 nov (tope de 5${NNBSP}000 transacciones)`,
+    );
+    expect(container.querySelector(".receipt-meta")?.textContent).toContain("1 ene – 13 nov 2026");
+    expect(container.querySelector("[data-slot=receipt-stamp]")?.textContent).toMatch(/^RECIBO · v1 · \w{4}…\w{4} · 1 ene – 13 nov 2026 · generado \d{4}-\d{2}-\d{2}$/);
+    const back = screen.getByRole("link", { name: "Read in English" });
+    expect(back.getAttribute("href")).toBe(`/w/${truncated}/receipt`);
+    expect(back.getAttribute("hreflang")).toBe("en");
+  });
+
+  describe.each(BAKED)("%s", (address) => {
+    it("prints the same amounts, same paths, same digits as the English page", async () => {
+      const read = (container: HTMLElement): string[][] =>
+        Array.from(container.querySelectorAll(".receipt-line"))
+          .filter((el) => el.querySelector("dt code.receipt-path") !== null)
+          .map((el) => [el.querySelector("dt code")?.textContent ?? "", (el.querySelector("dd")?.textContent ?? "").replace(/[^\d.\-]/g, "")]);
+      const en = read((await renderPage(address)).container);
+      cleanup();
+      const es = read((await renderPage(address, "es")).container);
+      expect(en.length).toBeGreaterThan(5);
+      expect(es).toEqual(en);
+    });
+
+    it("names the screens in Spanish and marks the deck's English prose as English", async () => {
+      const receipt = fixtureReceipt(address);
+      const { container } = await renderPage(address, "es");
+      for (const s of receipt.sections) {
+        const section = container.querySelector(`section[data-section="${s.key}"]`) as HTMLElement;
+        const heading = within(section).getByRole("heading", { level: 2 }).textContent ?? "";
+        expect(heading.length).toBeGreaterThan(0);
+        if (s.key !== "nfts") expect(heading).not.toBe(s.label);
+        expect(section.querySelector(".receipt-prose")?.getAttribute("lang")).toBe("en");
+        expect(section.querySelector(".receipt-source")?.getAttribute("lang")).toBe("en");
+      }
+    });
+
+    it("closes with the Spanish prompt, button and downloads", async () => {
+      const { container } = await renderPage(address, "es");
+      expect(container.querySelector("[data-slot=receipt-prompt]")?.textContent?.startsWith("Respondé solo a partir de este recibo.")).toBe(true);
+      expect(screen.getByRole("button", { name: "Copiar el prompt" })).toBeTruthy();
+      expect(screen.getByRole("link", { name: /Markdown/ }).getAttribute("href")).toBe(`/api/receipt/${address}?format=md&lang=es`);
+      expect(screen.getByRole("link", { name: /JSON/ }).getAttribute("href")).toBe(`/api/receipt/${address}?format=json&lang=es`);
+      expect(container.querySelector("a[data-slot=landing-attribution]")).not.toBeNull();
+      expect(writes).toEqual([]);
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it("the Spanish download links resolve on the receipt endpoint and come back in Spanish", async () => {
+      await renderPage(address, "es");
+      const params = { params: Promise.resolve({ address }) };
+      const mdHref = screen.getByRole("link", { name: /Markdown/ }).getAttribute("href") ?? "";
+      const md = await getReceipt(new Request(`http://localhost${mdHref}`), params);
+      expect(md.status).toBe(200);
+      expect(md.headers.get("content-disposition")).toMatch(/-es\.md"$/);
+      expect((await md.text()).startsWith("# Recibo de Solana Wrapped")).toBe(true);
+
+      const jsonHref = screen.getByRole("link", { name: /JSON/ }).getAttribute("href") ?? "";
+      const es = await getReceipt(new Request(`http://localhost${jsonHref}`), params);
+      const en = await getReceipt(new Request(`http://localhost${jsonHref.replace("&lang=es", "")}`), params);
+      expect(es.headers.get("content-disposition")).toMatch(/-es\.json"$/);
+      expect(await es.text()).not.toBe(await en.text());
+    });
   });
 });

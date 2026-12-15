@@ -45,7 +45,7 @@ function hint(container: HTMLElement): string {
 
 function table(): React.JSX.Element {
   return (
-    <TableScroll labelledBy="cap" rowCount={62}>
+    <TableScroll labelledBy="cap" rowsText="62 rows" scrollText="scroll inside the table">
       <table>
         <caption id="cap">Days</caption>
         <tbody>

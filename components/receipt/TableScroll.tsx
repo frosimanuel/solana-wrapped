@@ -18,15 +18,20 @@ function measure(el: HTMLElement): Overflow {
 /**
  * The scroll box around one dated table. The bottom fade and the "scroll inside the table" hint show only while the box
  * really overflows and is not scrolled to its end, so they never cover a row at rest. The server render carries neither:
- * nothing is faded before the first measure.
+ * nothing is faded before the first measure. The page passes the hint's words in its locale (lib/receipt/i18n.ts), so the
+ * client bundle carries no dictionary.
  */
 export function TableScroll({
   labelledBy,
-  rowCount,
+  rowsText,
+  scrollText,
   children,
 }: {
   readonly labelledBy: string;
-  readonly rowCount: number;
+  /** "62 rows": always shown. */
+  readonly rowsText: string;
+  /** "scroll inside the table": shown only while the box overflows. */
+  readonly scrollText: string;
   readonly children: React.ReactNode;
 }): React.JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
@@ -67,7 +72,7 @@ export function TableScroll({
         {children}
       </div>
       <p className="receipt-scroll-hint" aria-hidden="true" data-slot="receipt-scroll-hint">
-        {`${rowCount} rows${scrollable ? " · scroll inside the table" : ""}`}
+        {scrollable ? `${rowsText} · ${scrollText}` : rowsText}
       </p>
     </>
   );
