@@ -6,6 +6,8 @@ import type { FetchImpl } from "@/lib/clients/fetch-with-budget";
 import { createHeliusClient } from "@/lib/clients/helius";
 import { DEFAULT_LIMITS } from "@/lib/report/constants";
 import { getJob, startJob, stepJob, type JobDeps } from "@/lib/report/job";
+import { MAX_CACHE_REQUEST_BYTES } from "@/lib/cache/errors";
+import { LABEL_CONCURRENCY, MAX_FETCH_CALLS_PER_STEP, MAX_HISTORY_TX_CAP } from "@/lib/report/stages/helius-fetch";
 import { createStages, defaultStageDeps } from "@/lib/report/stages/pipeline";
 import type { JobState } from "@/lib/report/types";
 
@@ -124,12 +126,15 @@ interface Run {
   readonly januaryEvents: unknown;
   /** Month page and label blobs still in the cache after the stage (they must be cleaned up). */
   readonly fetchBlobsLeft: number;
+  /** Helius calls (pages plus parses) made by each fetch-events step. */
+  readonly callsPerStep: readonly number[];
 }
 
 async function runFetchEvents(
   txCount: number,
   templates: readonly Record<string, unknown>[],
   stepBudgetMs: number = defaultStageDeps.stepBudgetMs,
+  extraEnv: Readonly<Record<string, string>> = {},
 ): Promise<Run> {
   const clock: Clock = { ms: NOW };
   const helius = fakeHelius(busyMonth(txCount, templates), clock);
@@ -137,7 +142,7 @@ async function runFetchEvents(
   const deps: JobDeps = {
     cache,
     mode: "memory",
-    env: { HELIUS_API_KEY: "test-key", COINGECKO_API_KEY: "test-key", NODE_ENV: "development" },
+    env: { HELIUS_API_KEY: "test-key", COINGECKO_API_KEY: "test-key", NODE_ENV: "development", ...extraEnv },
     now: () => clock.ms,
     stages: createStages({
       ...defaultStageDeps,
@@ -151,16 +156,19 @@ async function runFetchEvents(
   const { jobId } = await startJob(WALLET, deps);
   let state = (await getJob(jobId, deps)) as JobState;
   const stepMs: { stage: string; ms: number }[] = [];
-  for (let i = 0; i < 40 && state.status === "running" && state.nextStage <= 1; i += 1) {
+  const callsPerStep: number[] = [];
+  for (let i = 0; i < 80 && state.status === "running" && state.nextStage <= 1; i += 1) {
     const before = clock.ms;
+    const callsBefore = helius.pages + helius.parses;
     const stage = state.progress.current ?? "?";
     state = await stepJob(jobId, deps);
     stepMs.push({ stage, ms: clock.ms - before });
+    if (stage === "fetch-events") callsPerStep.push(helius.pages + helius.parses - callsBefore);
   }
   const januaryEvents = await cache.get(`job:${jobId}:events:2026-01`);
   let fetchBlobsLeft = 0;
   for (const key of sizes.keys()) if (key.includes(":fetch:") && (await cache.get(key)) !== null) fetchBlobsLeft += 1;
-  return { state, sizes, stepMs, calls: { pages: helius.pages, parses: helius.parses }, januaryEvents, fetchBlobsLeft };
+  return { state, sizes, stepMs, calls: { pages: helius.pages, parses: helius.parses }, januaryEvents, fetchBlobsLeft, callsPerStep };
 }
 
 function largest(sizes: Map<string, number>): { key: string; bytes: number } {
@@ -215,3 +223,71 @@ describe("busy wallet: what fetch-events stores per step", () => {
     expect(split.fetchBlobsLeft).toBe(0);
   }, 60_000);
 });
+
+describe("busy wallet: the raised cap (D-091)", () => {
+  function fetched(state: JobState): Record<string, unknown> {
+    return state.outputs["fetch-events"] as Record<string, unknown>;
+  }
+
+  it("without BUSY_WALLET_TX_CAP a 6,000-transaction month still stops at 5,000, oldest first", async () => {
+    const run = await runFetchEvents(6_000, MIXED_TEMPLATES);
+    expect(run.state.error).toBeUndefined();
+    expect(fetched(run.state).kept).toBe(5_000);
+    expect(fetched(run.state).truncated).toBe(true);
+    expect(fetched(run.state).cap).toBe(5_000);
+  }, 60_000);
+
+  it("BUSY_WALLET_TX_CAP=10000 reads a 10,000-transaction month whole: steps under 45 s and 150 calls, values under the limit", async () => {
+    const run = await runFetchEvents(10_000, SIGNED_TEMPLATES, defaultStageDeps.stepBudgetMs, { BUSY_WALLET_TX_CAP: "10000" });
+    const top = largest(run.sizes);
+    const slowest = Math.max(...run.stepMs.map((s) => s.ms));
+    console.info(
+      `[busy-wallet] 10,000 tx month, cap 10,000: largest cache value ${top.bytes} bytes (${top.key.replace(WALLET, "<wallet>")}); ` +
+        `steps ${run.stepMs.map((s) => `${s.stage}:${s.ms}ms`).join(", ")}; calls ${run.calls.pages} pages + ${run.calls.parses} parses; per step ${run.callsPerStep.join(",")}`,
+    );
+    expect(run.state.error).toBeUndefined();
+    expect(run.state.nextStage).toBeGreaterThan(1);
+    expect(fetched(run.state).cap).toBe(10_000);
+    expect(fetched(run.state).kept).toBe(10_000);
+    expect(fetched(run.state).truncated).toBe(false);
+    expect(slowest).toBeLessThanOrEqual(STEP_CEILING_MS);
+    expect(Math.max(...run.callsPerStep)).toBeLessThanOrEqual(MAX_FETCH_CALLS_PER_STEP + LABEL_CONCURRENCY);
+    // The shared month cache may be refused for size (cacheMonth skips it, the month is fetched again next time). The
+    // job's own blobs may not: a refused write there fails the stage.
+    const jobBlobs = new Map([...run.sizes].filter(([key]) => key.startsWith("job:")));
+    const topJob = largest(jobBlobs);
+    console.info(`[busy-wallet] 10,000 tx month: largest job blob ${topJob.bytes} bytes (${topJob.key.replace(/job:[^:]+:/, "job:<id>:")})`);
+    expect(topJob.bytes).toBeLessThan(MAX_CACHE_REQUEST_BYTES * 0.8);
+    expect(run.fetchBlobsLeft).toBe(0);
+  }, 120_000);
+
+  it("at the highest cap (15,000) with no time limit, the call ceiling splits the month and every job blob stays small", async () => {
+    const run = await runFetchEvents(15_000, SIGNED_TEMPLATES, 10 * 60_000, { BUSY_WALLET_TX_CAP: "99999" });
+    const jobBlobs = new Map([...run.sizes].filter(([key]) => key.startsWith("job:")));
+    const topJob = largest(jobBlobs);
+    console.info(
+      `[busy-wallet] 15,000 tx month, cap 15,000: largest job blob ${topJob.bytes} bytes (${topJob.key.replace(/job:[^:]+:/, "job:<id>:")}); ` +
+        `calls ${run.calls.pages} pages + ${run.calls.parses} parses; per step ${run.callsPerStep.join(",")}`,
+    );
+    expect(run.state.error).toBeUndefined();
+    expect(fetched(run.state).cap).toBe(MAX_HISTORY_TX_CAP);
+    expect(fetched(run.state).kept).toBe(15_000);
+    expect(run.callsPerStep.length).toBeGreaterThan(1);
+    expect(Math.max(...run.callsPerStep)).toBeLessThanOrEqual(MAX_FETCH_CALLS_PER_STEP + LABEL_CONCURRENCY);
+    expect(topJob.bytes).toBeLessThan(MAX_CACHE_REQUEST_BYTES * 0.8);
+    expect(run.fetchBlobsLeft).toBe(0);
+  }, 180_000);
+
+  it("a raised cap keeps the old cap's events: the first 5,000 transactions read the same either way", async () => {
+    const old = await runFetchEvents(6_000, MIXED_TEMPLATES);
+    const raised = await runFetchEvents(6_000, MIXED_TEMPLATES, defaultStageDeps.stepBudgetMs, { BUSY_WALLET_TX_CAP: "20000" });
+    expect(fetched(raised.state).kept).toBe(6_000);
+    expect(fetched(raised.state).truncated).toBe(false);
+    const oldEvents = old.januaryEvents as readonly { readonly signature: string }[];
+    const raisedEvents = raised.januaryEvents as readonly { readonly signature: string }[];
+    const oldSignatures = new Set(oldEvents.map((e) => e.signature));
+    expect(oldEvents.length).toBeGreaterThan(0);
+    expect(raisedEvents.filter((e) => oldSignatures.has(e.signature))).toEqual(oldEvents);
+  }, 120_000);
+});
+

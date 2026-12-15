@@ -30,7 +30,7 @@ export const FIELD_DESCRIPTIONS: Readonly<Record<string, string>> = {
     "Last day covered, YYYY-MM-DD, UTC. When the history was cut (see `truncatedAt`), this is the cut day, not the day the report was built.",
   "window.label": "The deck's own name for the period, such as \"2026 so far\" or \"Your stretch\".",
   "window.truncatedAt":
-    "YYYY-MM-DD when the 5,000-transaction cap cut the history, so later trades are missing. Null when the history is complete for the window.",
+    "YYYY-MM-DD when the per-wallet transaction cap (5,000 unless BUSY_WALLET_TX_CAP raises it) cut the history, so later trades are missing. Null when the history is complete for the window.",
 
   coverage:
     "How much of the wallet the report could see, copied verbatim from the report. Null on reports built before this record existed; the `limits` list then says so with the code `coverageMissing`.",
