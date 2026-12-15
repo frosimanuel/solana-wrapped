@@ -263,6 +263,8 @@ export interface CardModelOptions {
   readonly percentileMethod?: string;
   /** Swap dollar figures for ratios and percentages (and drop the dollar lines). Default false. */
   readonly hideAmounts?: boolean;
+  /** The wallet's primary SNS name (toly.sns), looked up server side; shown instead of the short address. Display only. */
+  readonly handleName?: string | null;
 }
 
 /** A moment worth leading with: the big figure and the sentence under it. */
@@ -548,7 +550,7 @@ export function buildCardModel(payload: SharePayload, options: CardModelOptions 
   if (!isUsablePayload(payload)) return genericCardModel();
 
   const hideAmounts = options.hideAmounts ?? false;
-  const handle = shortHandle(payload.address);
+  const handle = options.handleName ?? shortHandle(payload.address);
   const swaps = isCount(payload.tradeCount) ? payload.tradeCount : undefined;
   const graveCount = isCount(payload.graveyard.count) ? payload.graveyard.count : 0;
   const tokens = tokenSymbols(payload.graveyard.symbols);
