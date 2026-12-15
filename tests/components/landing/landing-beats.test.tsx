@@ -30,7 +30,7 @@ describe("landing first paint", () => {
 
   it("keeps one h1 that still reads as the one sentence", () => {
     render(<Landing />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Find the sale that cost you the most.");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Your Solana trades, priced. All of it yours.");
   });
 
   it("keeps the attribution out of the staging: it is there from the first frame", () => {

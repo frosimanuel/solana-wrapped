@@ -4,7 +4,8 @@ vi.mock("next/font/local", () => ({ default: () => ({ variable: "font-test", cla
 import { metadata } from "@/app/layout";
 import Image, { alt, contentType, size } from "@/app/opengraph-image";
 import TwitterImage, { size as twitterSize } from "@/app/twitter-image";
-import { LANDING_OG_SUBLINE, LandingOgTree } from "@/lib/landing-og/render";
+import { LANDING_OG_ALT, LANDING_OG_HEADLINE, LANDING_OG_SUBLINE, LandingOgTree } from "@/lib/landing-og/render";
+import { LANDING_HEADLINE, LANDING_KICKER, LANDING_SUBLINE } from "@/components/landing/subline";
 import { FIELDS } from "@/lib/design/fields";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
@@ -20,12 +21,26 @@ describe("landing Open Graph and Twitter tags (D-035)", () => {
     expect(metadata.twitter?.description).toBeTruthy();
   });
 
-  // Wave 2 (landing-hook): the tags keep both ideas, the owner's positioning as the title and the finding first.
-  it("titles the share as the positioning line and leads the description with what the app finds", () => {
+  // Wave 4 (landing-rebrand): the owner's positioning stays the title; the description leads with the landing's headline
+  // and carries its subline's two sources, so a shared link says what the first screen says.
+  it("titles the share as the positioning line and leads the description with the landing's headline", () => {
     expect(metadata.openGraph?.title).toBe("Not another 2026 Wrapped");
     expect(metadata.twitter?.title).toBe("Not another 2026 Wrapped");
-    expect(String(metadata.description)).toMatch(/^Find the sale that cost you the most, and every token you held that died/);
+    expect(LANDING_KICKER).toBe(`${String(metadata.openGraph?.title)}.`);
+    const description = String(metadata.description);
+    expect(description.startsWith(LANDING_HEADLINE)).toBe(true);
+    expect(description).toContain("Helius shows what you did. CoinGecko shows what it was worth, before and after.");
+    expect(description).not.toMatch(/sale that cost you the most|died/);
     expect(metadata.openGraph?.description).toBe(metadata.description);
+    expect(metadata.twitter?.description).toBe(metadata.description);
+  });
+
+  it("puts the landing's lines on the image, not \"wrapped\"", () => {
+    expect(LANDING_HEADLINE.startsWith(LANDING_OG_HEADLINE)).toBe(true);
+    expect(LANDING_OG_HEADLINE).toBe("Your Solana trades, priced.");
+    expect(LANDING_SUBLINE.startsWith(LANDING_OG_SUBLINE.slice(0, 80))).toBe(true);
+    expect(LANDING_OG_SUBLINE).toContain("All of it yours");
+    expect(`${LANDING_OG_HEADLINE} ${LANDING_OG_SUBLINE} ${LANDING_OG_ALT}`).not.toMatch(/wrapped,|year, wrapped/i);
   });
 
   it("resolves absolute URLs through metadataBase with no required env var", () => {

@@ -57,7 +57,7 @@ describe("Landing on the night field (direction section 8, Landing)", () => {
     const scribble = container.querySelector('h1 img.kit-scribble[src^="/art/kit/"]');
     expect(scribble).not.toBeNull();
     expect(scribble?.getAttribute("aria-hidden")).toBe("true");
-    expect(container.querySelector("h1")?.textContent).toBe("Find the sale that cost you the most.");
+    expect(container.querySelector("h1")?.textContent).toBe("Your Solana trades, priced. All of it yours.");
   });
 
   it("keeps both Solana paths: the paste form and the wallet connect area (no wallet in this test browser)", () => {
@@ -73,8 +73,9 @@ describe("Landing on the night field (direction section 8, Landing)", () => {
     expect(DEMO_POOL.map((e) => `/w/${e.address}`)).toContain(example?.getAttribute("href"));
     expect(container.querySelector("[data-slot=demo-surprise]")).not.toBeNull();
     const allWalletLinks = Array.from(container.querySelectorAll("a[href^='/w/']")).map((a) => a.getAttribute("href"));
-    // The ask tile below the fold links `/w/<pool wallet>/ask`; the address must still be a pool wallet.
-    for (const href of allWalletLinks) expect(BAKED_DEMO_WALLETS.map((a) => `/w/${a}`)).toContain(href?.replace(/\/ask$/, ""));
+    // The ask tile below the fold links `/w/<pool wallet>/ask` and the discovery row `/w/<pool wallet>/export`; the
+    // address must still be a pool wallet.
+    for (const href of allWalletLinks) expect(BAKED_DEMO_WALLETS.map((a) => `/w/${a}`)).toContain(href?.replace(/\/(ask|export)$/, ""));
     expect(BAKED_DEMO_WALLETS).toHaveLength(8);
     for (const address of BAKED_DEMO_WALLETS) expect(parseWalletAddress(address).ok).toBe(true);
   });

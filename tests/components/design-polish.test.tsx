@@ -21,7 +21,8 @@ vi.mock("next/font/local", () => ({
 
 import AutopsyPage from "@/app/autopsy/page";
 import ReceiptShortcut from "@/app/receipt/page";
-import { DISCOVERY_LINKS, DiscoveryLinks, FOOTER_DISCOVERY_LINKS } from "@/components/landing/DiscoveryLinks";
+import { DISCOVERY_LINKS, DiscoveryLinks, discoveryLinks, EXPORT_EVERYTHING_HREF, FOOTER_DISCOVERY_LINKS } from "@/components/landing/DiscoveryLinks";
+import { BAKED_DEMO_WALLETS } from "@/lib/report/constants";
 import { Landing } from "@/components/landing/Landing";
 import { Stage } from "@/components/stage/Stage";
 import { VersusView } from "@/components/versus/VersusView";
@@ -44,14 +45,33 @@ function loadReport(address: string): Report {
 }
 
 describe("landing discovery row", () => {
-  it("links the receipt of the example wallet as \"How the numbers are made\", nothing that starts a paid job", () => {
-    render(<DiscoveryLinks />);
+  // Wave 4 (landing-rebrand): the product is the data, so the row leads with the export, then the brand page.
+  it("links \"Export everything\" (the example wallet's export) and \"Why not a Wrapped\", nothing that starts a paid job", () => {
+    render(<DiscoveryLinks exampleServed />);
     const nav = screen.getByRole("navigation", { name: "More to explore" });
     const links = within(nav).getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/receipt"]);
-    expect(links.map((a) => a.textContent)).toEqual(["How the numbers are made"]);
-    expect(DISCOVERY_LINKS).toHaveLength(1);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([`/w/${EXAMPLE_WALLET_ADDRESS}/export`, "/why"]);
+    expect(links.map((a) => a.textContent)).toEqual(["Export everything →", "Why not a Wrapped →"]);
+    expect(DISCOVERY_LINKS).toHaveLength(2);
+    expect(EXPORT_EVERYTHING_HREF).toBe("/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/export");
+    // A baked pool wallet: the export page reads the saved report, it never starts a job (D-085).
+    expect(BAKED_DEMO_WALLETS).toContain(EXAMPLE_WALLET_ADDRESS);
     expect(EXAMPLE_RECEIPT_HREF).toBe(`/w/${EXAMPLE_WALLET_ADDRESS}/receipt`);
+  });
+
+  it("drops the export link while the example wallet is not served, so the landing links no /w/ address (D-085)", () => {
+    expect(discoveryLinks(false).map((l) => l.href)).toEqual(["/why"]);
+    expect(discoveryLinks(true)).toEqual(DISCOVERY_LINKS);
+  });
+
+  it("keeps \"How the numbers are made\" on the landing, one scroll down as the receipt tile", () => {
+    const { container } = render(<Landing />);
+    const main = container.querySelector('[data-slot="landing-main"]');
+    const utility = container.querySelector('[data-slot="landing-utility"]');
+    const receipt = Array.from(container.querySelectorAll('a[href="/receipt"]'));
+    expect(receipt).toHaveLength(1);
+    expect(utility?.contains(receipt[0] as Node)).toBe(true);
+    expect(main?.contains(receipt[0] as Node)).toBe(false);
   });
 
   it("sends /receipt to the example wallet's baked receipt", () => {
@@ -89,6 +109,16 @@ describe("landing discovery row", () => {
     const landing = css("components/landing/landing.css");
     expect(landing).toMatch(/\.landing-discover-link:focus-visible\s*\{[^}]*outline:\s*2px/);
     expect(landing).toMatch(/@media \(max-height: ?820px\)[\s\S]*landing-poster/);
+  });
+
+  // Wave 4 (landing-rebrand): measured fit at 375x667 and 1280x800 (report w4-landing-rebrand). The longer subline only
+  // fits there with the poster aside and the sentence a step smaller; taller screens keep both.
+  it("gives the longer subline the full column on the two tightest screens", () => {
+    const landing = css("components/landing/landing.css");
+    const tight = /@media \(max-width: 767px\) and \(max-height: 700px\), \(min-width: 1024px\) and \(max-height: 820px\) \{([^@]*)\}/g;
+    const blocks = Array.from(landing.matchAll(tight)).map((m) => m[1] ?? "").join("\n");
+    expect(blocks).toMatch(/\[data-slot="landing-poster"\]\s*\{\s*display:\s*none;/);
+    expect(blocks).toMatch(/\[data-slot="landing-subline"\]\s*\{\s*max-width:\s*none;\s*font-size:\s*15px;/);
   });
 });
 
