@@ -141,7 +141,9 @@ export function DeathTable({ tokens }: DeathTableProps): React.JSX.Element {
               </th>
               <td className="py-2 pr-1.5 whitespace-nowrap tabular-nums sm:pr-3">{t.lastTradingDay}</td>
               <td className="py-2 pr-1.5 text-right tabular-nums sm:pr-3">{t.daysLived}</td>
-              <td className="py-2 pr-1.5 text-right whitespace-nowrap tabular-nums sm:pr-3">{formatPeak(t)}</td>
+              <td data-missing={t.peakVolumeUsd === null ? "true" : undefined} className="py-2 pr-1.5 text-right whitespace-nowrap tabular-nums sm:pr-3">
+                {formatPeak(t)}
+              </td>
               <td className="py-2 text-right tabular-nums">{t.observedIn}</td>
             </tr>
           ))}

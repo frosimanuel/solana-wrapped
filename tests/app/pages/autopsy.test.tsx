@@ -44,7 +44,7 @@ describe("/autopsy", () => {
   it("says how many tokens were left out and why", () => {
     render(<AutopsyPage />);
     expect(exclusionSentence(parsed)).toBe(
-      "5 tokens were left out: 1 a demo wallet traded it after its death date; 3 placeholder tokens from our demo deck, not real; 1 still trading when the candles were saved.",
+      "5 tokens were left out: 1 was traded by a demo wallet after its death date; 3 were stand-in addresses from a design mock-up, not real Solana tokens; 1 was still trading when we saved its price history.",
     );
     expect(document.body.textContent).toContain(exclusionSentence(parsed));
   });

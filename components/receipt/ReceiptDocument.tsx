@@ -3,9 +3,11 @@ import { asStyle } from "@/components/landing/beat-style";
 import { settleDelays, atStyle } from "@/lib/motion/delays";
 import { DEFAULT_LOCALE, receiptStrings, sectionLabel, type Locale, type ReceiptStrings } from "@/lib/receipt/i18n";
 import { buildPrompt } from "@/lib/receipt/prompt";
+import { resolveSiteUrl } from "@/lib/site-url";
 import type { Receipt, ReceiptAmount, ReceiptSection, ReceiptSeries } from "@/lib/receipt/types";
 import { CopyPromptButton } from "./CopyPromptButton";
 import { CoverageBlock, CoverageLimits } from "./CoverageBlock";
+import { McpSnippet } from "./McpSnippet";
 import { Stamp } from "./Stamp";
 import { TableScroll } from "./TableScroll";
 import { amountLabel, amountText, methodTag, seriesValueText, shortAddress, windowInWords } from "./receipt-format";
@@ -169,7 +171,16 @@ function switchHref(address: string, locale: Locale): string {
  * `locale` picks the page's words (lib/receipt/i18n.ts). The deck's own prose stays in English and is marked `lang="en"`
  * when the page is in another language, so a screen reader switches voice instead of reading English with Spanish rules.
  */
-export function ReceiptDocument({ receipt, locale = DEFAULT_LOCALE }: { readonly receipt: Receipt; readonly locale?: Locale }): React.JSX.Element {
+export function ReceiptDocument({
+  receipt,
+  locale = DEFAULT_LOCALE,
+  siteOrigin = resolveSiteUrl(process.env).origin,
+}: {
+  readonly receipt: Receipt;
+  readonly locale?: Locale;
+  /** Origin for the MCP command (the deployment's public URL, as in metadataBase). */
+  readonly siteOrigin?: string;
+}): React.JSX.Element {
   const t = receiptStrings(locale);
   const p = t.page;
   const proseLang = locale === DEFAULT_LOCALE ? undefined : DEFAULT_LOCALE;
@@ -257,6 +268,8 @@ export function ReceiptDocument({ receipt, locale = DEFAULT_LOCALE }: { readonly
           </li>
         </ul>
       </section>
+
+      <McpSnippet siteOrigin={siteOrigin} p={p} />
 
       <footer className="receipt-footer">
         <Attribution />

@@ -1483,7 +1483,47 @@ the hook. (2) Production `/autopsy` threw #418 on every load: `DeathTable` (a cl
 output varies by engine (compact notation, locale collation for display); plain digit grouping with an explicit
 `"en-US"` stays allowed.
 
-## D-091 · 2026-12-15 · Wallet names through SNS `.sns`; the primary name is display only; the Blink waits (solana-native lane)
+## D-091 · 2026-12-15 · Busy wallets: keep oldest first, let a flag raise the cap to 15,000, label three batches at a time (busy-wallets)
+
+**Problem.** A judge's busy wallet (about 66 kept transactions a day) gets "January 1 to March 16": D-013 stops reading at
+5,000 transactions, oldest first.
+
+**Options weighed.** (1) Raise the cap, faster fetching. (2) Newest first, positions held at the window start valued at
+that day's CoinGecko close. (3) Two-ended: the oldest slice plus the newest. Chosen: **(1)**. Why:
+- It keeps D-013's basis correct by construction. A raised cap only moves the cut later: every transaction before the old
+  cut is read exactly as before (`busy-wallet.test.ts` asserts the first 5,000 give the same events), so no number can
+  change for a wallet under 5,000 transactions, and the four baked wallets are served from fixtures anyway.
+- (2) changes the cost basis for every position opened before the window (an assumed buy at the window-start close), a
+  new method on submission day with no real-run verification; cube closed PR #24 today calling newest-first "the right
+  post-submission fix, but not today".
+- (3) leaves a gap in the middle that every metric (moving-average basis, graveyard, counterfactuals) would have to
+  understand. Too much surface for a freeze day.
+
+**What changed.**
+- `BUSY_WALLET_TX_CAP` (env) sets the cap for new reports, clamped to 5,000..15,000; unset keeps 5,000 (**off by
+  default**: not yet verified on a real busy wallet with the new code). The cap is fixed in the job's fetch state at its
+  first step, so changing the env mid-job cannot move a running report's cut. 15,000 is a size bound: 10,000 signed
+  transactions in one month normalize to a 3.7 MB events blob, 15,000 to 5.6 MB, under the 8 MB cache-request guard.
+- Parsed Events batches go `LABEL_CONCURRENCY = 3` at a time inside a month. Same 60-signature batches, same calls, same
+  labels in the same order; the Helius limiter (5 a second) still bounds the rate. One failed batch in a group drops the
+  month's labels exactly as before. This speeds every new wallet, cap or not.
+- fetch-events yields after `MAX_FETCH_CALLS_PER_STEP = 150` calls as well as after 40 s (the client refuses call 201),
+  and labels go to a blob every 1,800 entries so one step never builds one oversized value.
+- Copy needs no change: the cut line reads the report's own count ("we stop reading a wallet at 10,000 transactions").
+  The receipt JSON schema's description no longer says "5,000".
+
+**Cost and time (estimates, not measured with the new code).** Prod run of today's code on a 3,088-transaction wallet:
+73 s total, fetch-events 27.3 s for 78 Helius calls (13 pages, 65 Parsed Events), price 39.7 s (118 CoinGecko calls at
+3 a second, bounded by 60 priced mints, so it does not grow with the cap). With three batches in flight the fetch is
+limiter-bound at about 5 calls a second: a 5,000-transaction wallet about 110 calls / 22 s, a 10,000-transaction wallet
+about 220 calls / 45 s, so roughly 65 s and 90 s end to end. 15,000 would be about 115 s; that is why the recommended
+setting is **10,000**, not the maximum. Each 10,000-transaction report spends about 220 of the 2,000 daily Helius breaker
+calls.
+
+**To turn it on:** set `BUSY_WALLET_TX_CAP=10000` on Vercel production, run one busy wallet, check the job diagnostics
+(fetch-events ms, Helius calls, no error) and the deck's cut line. Listed in `docs/WAITING-ON-CUBE.md`.
+
+## D-092 · 2026-12-15 · Wallet names through SNS `.sns`; the primary name is display only; the Blink waits (solana-native lane)
 
 **Names in.** The landing input takes `name.sns` and, for typed `.sol`, looks up the same label under `.sns`. SNS moved
 every existing `.sol` name to `.sns` in 2026 with the same accounts and owners, paused `.sol` resolution at slot

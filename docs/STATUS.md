@@ -6,6 +6,12 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
+**Dec 15, busy wallets (D-091), local only until PR merge and deploy, branch `fix/busy-wallets`.** Oldest first kept;
+`BUSY_WALLET_TX_CAP` (off by default, clamp 5,000..15,000, recommended 10,000) raises the per-wallet cap for new reports;
+Parsed Events batches go three at a time (every new wallet's fetch gets faster); fetch-events also yields at 150 calls a
+step. Baked wallets unchanged (served from fixtures; `check:receipt` and pinned deck tests pass). Turning the flag on is
+cube's (WAITING-ON-CUBE › Busy wallets). Report: `/home/dev/reports/busy-wallets.md`.
+
 **Dec 15, DOOD graveyard and hydration #418 (D-090), local only until PR merge and deploy, branch
 `fix/graveyard-hydration`.** The deck drops a token the wallet traded after its death date (same exclusion as
 `/autopsy`): mihao's graveyard loses DOOD, hero 4 of 25 → 3 of 25, DOA quickest MANDO 2 days. #418 had two causes:

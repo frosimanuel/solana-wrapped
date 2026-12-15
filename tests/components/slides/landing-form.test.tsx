@@ -85,8 +85,7 @@ describe("LandingForm", () => {
     expect(hrefs).toHaveLength(SERVED.filter((p) => p.featured).length);
     expect(hrefs).toContain(EXAMPLE_WALLET_HREF);
     for (const href of hrefs) expect(href).not.toContain("demo=1");
-    expect(screen.getByText("or connect a wallet")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Phantom" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Connect wallet" })).toBeTruthy();
   });
 
   // R3-04: the wallet connect shares the submit row (above the fold at 375x667); the demo chips follow.
@@ -96,7 +95,7 @@ describe("LandingForm", () => {
     expect(chip.getAttribute("data-slot")).toBe("demo-chip");
     expect(chip.getAttribute("class")).toMatch(/min-h-11/);
     const submitBtn = screen.getByRole("button", { name: /show my year/i });
-    const connect = screen.getByText("or connect a wallet");
+    const connect = screen.getByRole("button", { name: "Connect wallet" });
     const row = container.querySelector("[data-slot='landing-actions']");
     expect(row?.contains(submitBtn)).toBe(true);
     expect(row?.contains(connect)).toBe(true);
@@ -107,7 +106,7 @@ describe("LandingForm", () => {
 
   it("never lets a wallet button submit the address form", () => {
     render(<LandingForm demoPool={SERVED} />);
-    expect(screen.getByRole("button", { name: "Phantom" }).getAttribute("type")).toBe("button");
+    expect(screen.getByRole("button", { name: "Connect wallet" }).getAttribute("type")).toBe("button");
   });
 
   it("is built on Input and Button: hairline input, ink submit, no box, radius, mono or red", () => {

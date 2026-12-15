@@ -68,7 +68,8 @@ async function connectFlow(chains: readonly string[]) {
     </WalletProvider>
   );
   const view = render(ui);
-  fireEvent.click(await screen.findByRole("button", { name: "FakeWallet" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Connect wallet" }));
+  fireEvent.click(await screen.findByRole("button", { name: /FakeWallet/ }));
   await screen.findByText("9WzD...AWWM");
   return { fake, view, ui };
 }
@@ -133,7 +134,8 @@ describe("ConnectButton while disconnected", () => {
       </WalletProvider>,
     );
     // The wallet is registered but never connected: the button offers to connect.
-    await screen.findByRole("button", { name: "FakeWallet" });
+    fireEvent.click(await screen.findByRole("button", { name: "Connect wallet" }));
+    await screen.findByRole("button", { name: /FakeWallet/ });
     // Let any mount effects settle before asserting.
     await act(async () => {
       await Promise.resolve();
@@ -143,33 +145,110 @@ describe("ConnectButton while disconnected", () => {
   });
 });
 
+describe("ConnectButton reads the Wallet Standard registry", () => {
+  it("two registered Solana wallets become two picker rows with their icons; a non-Solana wallet is left out", async () => {
+    const backpack = { ...fakeWallet(["solana:mainnet"]).wallet, name: "Backpack", icon: "data:image/svg+xml;base64,QkFDSw==" } as Wallet;
+    const glow = { ...fakeWallet(["solana:mainnet"]).wallet, name: "Glow", icon: "data:image/svg+xml;base64,R0xPVw==" } as Wallet;
+    const evmOnly = { ...fakeWallet(["eip155:1"]).wallet, name: "EvmOnly", chains: ["eip155:1"] } as unknown as Wallet;
+    const offs = [backpack, glow, evmOnly].map((w) => getWallets().register(w));
+    try {
+      render(
+        <WalletProvider>
+          <ConnectButton />
+        </WalletProvider>,
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "Connect wallet" }));
+      const rows = await screen.findAllByRole("button", { name: /Detected/ });
+      expect(rows.map((row) => row.textContent)).toEqual(["BackpackDetected", "GlowDetected"]);
+      expect(rows.map((row) => row.querySelector("img")?.getAttribute("src"))).toEqual([backpack.icon, glow.icon]);
+      expect(screen.queryByText("EvmOnly")).toBeNull();
+      // The detected wallets drop out of the install list; the other three catalog wallets stay as install links.
+      expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
+        "PPhantomInstall",
+        "SSolflareInstall",
+        "NNightlyInstall",
+      ]);
+    } finally {
+      offs.forEach((off) => off());
+    }
+  });
+});
+
 describe("ConnectButton without a wallet", () => {
-  it("on a phone: offers Phantom and Solflare in-app browser links for the current page", async () => {
+  it("on a phone: the dialog offers Phantom and Solflare in-app browser links for the current page", async () => {
     setUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148");
     render(
       <WalletProvider>
         <ConnectButton />
       </WalletProvider>,
     );
-    const phantom = await screen.findByRole("link", { name: "Phantom" });
-    const solflare = screen.getByRole("link", { name: "Solflare" });
+    fireEvent.click(await screen.findByRole("button", { name: "Connect wallet" }));
+    const phantom = await screen.findByRole("link", { name: /Phantom/ });
+    const solflare = screen.getByRole("link", { name: /Solflare/ });
     const page = encodeURIComponent(window.location.href);
     const ref = encodeURIComponent(window.location.origin);
     expect(phantom.getAttribute("href")).toBe(`https://phantom.com/ul/browse/${page}?ref=${ref}`);
     expect(solflare.getAttribute("href")).toBe(`https://solflare.com/ul/v1/browse/${page}?ref=${ref}`);
-    expect(screen.getByText(/paste an address/i)).toBeTruthy();
-    expect(screen.queryByText("Get Phantom")).toBeNull();
+    expect(screen.getByRole("link", { name: /Backpack/ }).getAttribute("href")).toBe("https://backpack.app");
+    expect(screen.getByText(/no wallet found/i)).toBeTruthy();
+    expect(screen.getByText(/paste any address/i)).toBeTruthy();
   });
 
-  it("on a desktop: keeps the Connect wallet link to Phantom and no deep links", async () => {
+  it("on a desktop: the dialog lists install links only, no deep links", async () => {
     setUserAgent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130 Safari/537.36");
     render(
       <WalletProvider>
         <ConnectButton />
       </WalletProvider>,
     );
-    const link = await screen.findByRole("link", { name: "Connect wallet" });
-    expect(link.getAttribute("href")).toBe("https://phantom.app");
-    expect(screen.queryByRole("link", { name: "Solflare" })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Connect wallet" }));
+    const phantom = await screen.findByRole("link", { name: /Phantom/ });
+    expect(phantom.getAttribute("href")).toBe("https://phantom.com");
+    expect(screen.getAllByRole("link")).toHaveLength(5);
+  });
+});
+
+describe("ConnectButton connection states", () => {
+  it("a rejected connection shows an alert naming the wallet, re-enables the buttons and does not navigate", async () => {
+    const fake = fakeWallet(["solana:mainnet"]);
+    (fake.wallet.features as Record<string, { connect: () => Promise<unknown> }>)["standard:connect"]!.connect = () =>
+      Promise.reject(new Error("User rejected"));
+    install(fake.wallet);
+    render(
+      <WalletProvider>
+        <ConnectButton />
+      </WalletProvider>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Connect wallet" }));
+    fireEvent.click(await screen.findByRole("button", { name: /FakeWallet/ }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("FakeWallet didn't connect");
+    expect(alert.textContent).toContain("Nothing was shared");
+    await waitFor(() => expect((screen.getByRole("button", { name: /FakeWallet/ }) as HTMLButtonElement).disabled).toBe(false));
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("while the wallet prompt is pending the row is aria-busy and every wallet button is disabled", async () => {
+    const fake = fakeWallet(["solana:mainnet"]);
+    let release: (value: unknown) => void = () => undefined;
+    (fake.wallet.features as Record<string, { connect: () => Promise<unknown> }>)["standard:connect"]!.connect = () =>
+      new Promise((resolve) => {
+        release = resolve;
+      });
+    install(fake.wallet);
+    render(
+      <WalletProvider>
+        <ConnectButton />
+      </WalletProvider>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Connect wallet" }));
+    fireEvent.click(await screen.findByRole("button", { name: /FakeWallet/ }));
+    const row = await screen.findByRole("button", { name: /Connecting/ });
+    expect(row.getAttribute("aria-busy")).toBe("true");
+    expect((row as HTMLButtonElement).disabled).toBe(true);
+    await act(async () => {
+      release({ accounts: [{ address: A, publicKey: new Uint8Array(32), chains: ["solana:mainnet"], features: [] }] });
+    });
+    await waitFor(() => expect(push).toHaveBeenCalledWith(`/w/${A}`));
   });
 });

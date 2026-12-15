@@ -47,7 +47,7 @@
               "type": "null"
             }
           ],
-          "description": "YYYY-MM-DD when the 5,000-transaction cap cut the history, so later trades are missing. Null when the history is complete for the window."
+          "description": "YYYY-MM-DD when the per-wallet transaction cap (5,000 unless BUSY_WALLET_TX_CAP raises it) cut the history, so later trades are missing. Null when the history is complete for the window."
         }
       },
       "required": [

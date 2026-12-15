@@ -146,6 +146,12 @@ export interface PageStrings {
   readonly copyFailed: string;
   readonly downloadMarkdown: string;
   readonly downloadJson: string;
+  /** The "use it from an AI app" block: the /api/mcp server (lib/mcp/tools.ts). */
+  readonly mcpHeading: string;
+  readonly mcpBody: string;
+  readonly mcpCommandLabel: string;
+  readonly mcpCopyIdle: string;
+  readonly mcpOtherApps: string;
   readonly tradesThroughHelius: string;
   readonly coverageSources: string;
   readonly coverageNotRecorded: string;
@@ -353,6 +359,12 @@ const en: ReceiptStrings = {
     copyFailed: "Copy failed: select the text above",
     downloadMarkdown: "Download the receipt (Markdown)",
     downloadJson: "Download the receipt (JSON)",
+    mcpHeading: "Use it from Claude or another AI app",
+    mcpBody:
+      "Connect this site once, then ask your assistant about this wallet's year by its address. It reads finished reports only and changes nothing.",
+    mcpCommandLabel: "Command to add this site to Claude Code",
+    mcpCopyIdle: "Copy the command",
+    mcpOtherApps: "Apps that add an MCP server by its URL:",
     tradesThroughHelius: "Trades read from Solana through Helius.",
     coverageSources: "Prices: CoinGecko daily close · Trades: Helius",
     coverageNotRecorded: "coverage not recorded for this report",
@@ -591,6 +603,12 @@ const es: ReceiptStrings = {
     copyFailed: "No se pudo copiar: seleccioná el texto de arriba",
     downloadMarkdown: "Descargar el recibo (Markdown)",
     downloadJson: "Descargar el recibo (JSON)",
+    mcpHeading: "Usalo desde Claude u otra app de IA",
+    mcpBody:
+      "Conectá este sitio una vez y preguntale a tu asistente por el año de esta billetera con su dirección. Solo lee reportes terminados y no cambia nada.",
+    mcpCommandLabel: "Comando para sumar este sitio a Claude Code",
+    mcpCopyIdle: "Copiar el comando",
+    mcpOtherApps: "Apps que suman un servidor MCP por su URL:",
     tradesThroughHelius: "Operaciones leídas de Solana a través de Helius.",
     coverageSources: "Precios: cierre diario de CoinGecko · Operaciones: Helius",
     coverageNotRecorded: "cobertura no registrada para este reporte",
