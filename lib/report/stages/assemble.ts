@@ -16,7 +16,7 @@ export interface AssembleInput {
   readonly fetch: FetchState;
   readonly summary: PricingSummary;
   readonly metrics: MetricsState;
-  readonly pricing: { readonly requested: number; readonly priced: number; readonly failed: number; readonly budgetHit: boolean };
+  readonly pricing: { readonly requested: number; readonly priced: number; readonly failed: number; readonly budgetHit: boolean; readonly poolFilled?: number };
   /** D-014: a placeholder percentile sample must never be shown in production. */
   readonly hidePlaceholderPercentile: boolean;
   /** `info` facts for the looked-up tokens (D2 supplies them from coingecko.ts; max 12 kept). Categories are today's tags. */
@@ -60,6 +60,7 @@ function buildCoverage(input: AssembleInput): ReportCoverage {
     tokensPriced: pricing.priced,
     tokensFailed: pricing.failed,
     pricingBudgetHit: pricing.budgetHit,
+    ...(pricing.poolFilled === undefined ? {} : { tokensPoolFilled: pricing.poolFilled }),
     droppedDust: fetch.droppedDust,
     droppedUntouched: fetch.droppedUntouched,
     ...(fetch.perpsTxCount === undefined ? {} : { perpsTxCount: fetch.perpsTxCount }),

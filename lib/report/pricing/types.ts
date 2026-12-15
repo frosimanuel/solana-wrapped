@@ -32,6 +32,18 @@ export interface DailySeries {
   /** Exact path for provenance. */
   readonly endpoint: string;
   readonly coingeckoCoinId: string | null;
+  /** Set when days before the token series start were filled from the launch pool's OHLCV. */
+  readonly poolFill?: PoolFill;
+}
+
+export interface PoolFill {
+  readonly pool: string;
+  readonly dexId: string | null;
+  readonly days: number;
+  readonly firstDay: string;
+  readonly lastDay: string;
+  /** onchain/networks/solana/pools/{pool}/ohlcv/day */
+  readonly endpoint: string;
 }
 
 export type UnpricedReason = "no-series" | "no-candle-in-lookback" | "denomination-unresolved" | "non-positive";

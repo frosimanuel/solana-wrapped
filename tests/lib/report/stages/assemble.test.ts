@@ -42,6 +42,13 @@ describe("assembleReport", () => {
     expect(graveyard?.kind === "graveyard" && graveyard.tokens[0]?.symbol).toBe("WSOL");
   });
 
+  it("coverage.tokensPoolFilled mirrors pricing.poolFilled (0 is kept) and is absent when the input lacks it", () => {
+    const withFill = reportSchema.parse(assembleReport(input({ pricing: { requested: 80, priced: 60, failed: 3, budgetHit: true, poolFilled: 0 } })));
+    expect(withFill.coverage?.tokensPoolFilled).toBe(0);
+    expect(reportSchema.parse(assembleReport(input({ pricing: { requested: 80, priced: 60, failed: 3, budgetHit: true, poolFilled: 4 } }))).coverage?.tokensPoolFilled).toBe(4);
+    expect(reportSchema.parse(assembleReport(input())).coverage?.tokensPoolFilled).toBeUndefined();
+  });
+
   it("passes the per-buy SOL hold result through instead of recomputing the aggregate (D-021)", () => {
     // boughtUsd 500 * (150/100 - 1) = 250 is the old aggregate; the summary's per-buy figure is 42.
     const report = reportSchema.parse(assembleReport(input()));

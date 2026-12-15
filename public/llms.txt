@@ -51,6 +51,7 @@ Then:
 - The window is calendar 2026, UTC. Reports for wallets other than the four above expire 7 days after they were built (or last reopened).
 - History is capped at 5,000 transactions per wallet. A busier wallet's report stops early, and `window.truncatedAt` says on which day.
 - Prices are daily closing prices from CoinGecko's on-chain OHLCV. A trade in a token with no CoinGecko price history has no dollar value. The `unpricedSwaps`, `noPriceHistory` and `tokensFailed` limits count these trades.
+- When CoinGecko's token OHLCV (its most liquid pool today) has no candle for a day the wallet traded, such as a pump.fun token's days before graduation, that day is priced from the token's launch pool through CoinGecko's pool OHLCV. Counterfactual provenance names that pool, and `tokensPoolFilled` counts the tokens. Pool days never replace token OHLCV days.
 - Profit uses a moving-average cost basis. Tokens that arrived without a swap have no known purchase price and are left out of profit (`noBasis`).
 - Jupiter Perpetuals activity is counted as transactions, not as trades (`perpsTxCount`).
 - No percentile rank is shown: the sampled wallet set is below the app's 100-wallet floor.

@@ -15,6 +15,7 @@ export const DENOM_TOLERANCE = 0.25;
 export const DUST_USD = 1;
 export const MIRROR_MIN_DROP = 0.5;
 export const COUNTERFACTUAL_TOKEN_CAP = 25;
+export const POOL_OHLCV_METHOD = "CoinGecko onchain · pool OHLCV daily close";
 export const YEAR_START_DAY = "2026-01-01";
 export const YEAR_END_ISO = "2026-12-31T23:59:59Z";
 

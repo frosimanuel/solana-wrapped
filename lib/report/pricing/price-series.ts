@@ -1,7 +1,7 @@
 import { DENOM_TOLERANCE, WSOL_MINT } from "./constants";
 import { dayOfUnix, diffDays } from "./dates";
 import { solUsd } from "./lookup";
-import type { Candle, DailySeries, Denomination, Mint } from "./types";
+import type { Candle, DailySeries, Denomination, Mint, PoolFill } from "./types";
 
 export interface RawCandleLike {
   readonly timestamp: number;
@@ -114,6 +114,7 @@ export interface OnchainSeriesInput {
     readonly candles: readonly RawCandleLike[];
     readonly coingeckoCoinId: string | null;
     readonly endpoint: string;
+    readonly poolFill?: PoolFill;
   };
   readonly reference: ReferencePrice | null;
   readonly sol: DailySeries | null;
@@ -133,6 +134,7 @@ export function buildOnchainSeries(input: OnchainSeriesInput): DailySeries {
     origin: "onchain/ohlcv/day",
     endpoint: input.history.endpoint,
     coingeckoCoinId: input.history.coingeckoCoinId,
+    ...(input.history.poolFill === undefined ? {} : { poolFill: input.history.poolFill }),
   };
 }
 

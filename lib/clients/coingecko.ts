@@ -12,6 +12,8 @@ const marketChartRangeSchema = z.object({
   prices: z.array(z.tuple([z.number(), z.number()])),
 });
 
+const numberishEarly = z.union([z.string(), z.number(), z.null()]).optional();
+
 const ohlcvSchema = z.object({
   data: z.object({
     attributes: z.object({
@@ -19,6 +21,26 @@ const ohlcvSchema = z.object({
     }),
   }),
   meta: z.object({ base: z.object({ coingecko_coin_id: z.string().nullable().optional() }).optional() }).optional(),
+});
+
+const tokenPoolsSchema = z.object({
+  data: z.array(
+    z.object({
+      id: z.string().optional(),
+      attributes: z.object({
+        address: z.string(),
+        pool_created_at: z.string().nullable().optional(),
+        reserve_in_usd: numberishEarly,
+      }),
+      relationships: z
+        .object({
+          base_token: z.object({ data: z.object({ id: z.string() }).nullable().optional() }).optional(),
+          quote_token: z.object({ data: z.object({ id: z.string() }).nullable().optional() }).optional(),
+          dex: z.object({ data: z.object({ id: z.string() }).nullable().optional() }).optional(),
+        })
+        .optional(),
+    }),
+  ),
 });
 
 const launchpadSchema = z
@@ -136,6 +158,18 @@ export interface CandleHistory {
   readonly pages: number;
 }
 
+export interface TokenPool {
+  readonly address: string;
+  /** Relationship id of the DEX, e.g. "pump-fun", "raydium". */
+  readonly dexId: string | null;
+  /** Unix seconds; null when CoinGecko has no creation time. */
+  readonly createdAtUnix: number | null;
+  readonly reserveUsd: number | null;
+  /** Mint ids with the "solana_" prefix stripped. */
+  readonly baseMint: string | null;
+  readonly quoteMint: string | null;
+}
+
 export interface TopTrader {
   readonly address: string;
   readonly realizedPnlUsd: number | null;
@@ -204,6 +238,10 @@ export interface CoinGeckoClient {
   getTokenDayCandles(mint: string, options: { readonly beforeTimestamp?: number; readonly includeInactive?: boolean }): Promise<CandlePage>;
   /** Pages back with before_timestamp until a candle at or before windowStartUnix, an empty page or maxPages. */
   getTokenDayCandleHistory(mint: string, options: { readonly windowStartUnix: number; readonly maxPages?: number }): Promise<CandleHistory>;
+  /** onchain/networks/solana/tokens/{mint}/pools, every pool of the token (launch pool included). Cached per token and UTC day. A 404 is an empty list. */
+  getTokenPools(mint: string): Promise<readonly TokenPool[]>;
+  /** onchain/networks/solana/pools/{pool}/ohlcv/day priced in USD for `tokenMint`; pages like getTokenDayCandleHistory. A 404 is empty candles. */
+  getPoolDayCandleHistory(pool: string, tokenMint: string, options: { readonly windowStartUnix: number; readonly maxPages?: number }): Promise<CandleHistory>;
   /** onchain/networks/solana/tokens/{mint}/info. Null when CoinGecko does not know the token (404). */
   getTokenInfo(mint: string): Promise<TokenInfo | null>;
   /** C1: onchain/networks/solana/tokens/{mint}/top_traders sorted by realized PnL. Cached per token and UTC day. A 404 is an empty list. */
@@ -215,6 +253,11 @@ export interface CoinGeckoClient {
   /** onchain/simple/networks/solana/token_price/{addresses}, 100 per call. */
   getTokenPrices(mints: readonly string[]): Promise<TokenPrices>;
   readonly budget: BudgetedFetch;
+}
+
+function stripNetwork(id: string | undefined): string | null {
+  if (id === undefined) return null;
+  return id.startsWith("solana_") ? id.slice("solana_".length) : id;
 }
 
 const MINT_SEGMENT = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -333,17 +376,17 @@ export function createCoinGeckoClient(options: CoinGeckoClientOptions = {}): Coi
     });
   }
 
-  async function getTokenDayCandleHistory(
-    mint: string,
+  async function pageHistory(
+    fetchPage: (before: number | undefined) => Promise<CandlePage>,
     opts: { readonly windowStartUnix: number; readonly maxPages?: number },
-  ): Promise<CandleHistory> {
+  ): Promise<{ readonly candles: readonly RawCandle[]; readonly coingeckoCoinId: string | null; readonly pages: number }> {
     const maxPages = opts.maxPages ?? DEFAULT_MAX_HISTORY_PAGES;
     const byTimestamp = new Map<number, RawCandle>();
     let coingeckoCoinId: string | null = null;
     let before: number | undefined;
     let pages = 0;
     while (pages < maxPages) {
-      const page = await getTokenDayCandles(mint, { beforeTimestamp: before, includeInactive: true });
+      const page = await fetchPage(before);
       pages += 1;
       coingeckoCoinId = coingeckoCoinId ?? page.coingeckoCoinId;
       if (page.candles.length === 0) break;
@@ -358,7 +401,79 @@ export function createCoinGeckoClient(options: CoinGeckoClientOptions = {}): Coi
       before = oldest - DAY_SECONDS;
     }
     const candles = [...byTimestamp.values()].sort((a, b) => a.timestamp - b.timestamp);
-    return { mint, candles, coingeckoCoinId, endpoint: ohlcvEndpoint(mint), pages };
+    return { candles, coingeckoCoinId, pages };
+  }
+
+  async function getTokenDayCandleHistory(
+    mint: string,
+    opts: { readonly windowStartUnix: number; readonly maxPages?: number },
+  ): Promise<CandleHistory> {
+    const h = await pageHistory((before) => getTokenDayCandles(mint, { beforeTimestamp: before, includeInactive: true }), opts);
+    return { mint, ...h, endpoint: ohlcvEndpoint(mint) };
+  }
+
+  function poolOhlcvEndpoint(pool: string): string {
+    return `onchain/networks/solana/pools/${pool}/ohlcv/day`;
+  }
+
+  async function getPoolDayCandles(pool: string, tokenMint: string, before: number | null): Promise<CandlePage> {
+    const key =
+      before === null
+        ? `cg:pool_ohlcv:day:${pool}:${tokenMint}:latest:${todayKey()}`
+        : `cg:pool_ohlcv:day:${pool}:${tokenMint}:before:${before}`;
+    const ttl = before === null ? LIVE_TTL_SECONDS : IMMUTABLE_TTL_SECONDS;
+    return cached(key, ttl, async () => {
+      const params = new URLSearchParams({ limit: "1000", currency: "usd", token: tokenMint });
+      if (before !== null) params.set("before_timestamp", String(before));
+      const endpoint = poolOhlcvEndpoint(pool);
+      const response = await getJson(`${endpoint}?${params.toString()}`);
+      if (response.status === 404) return { mint: tokenMint, beforeTimestamp: before, candles: [], coingeckoCoinId: null, endpoint };
+      if (!response.ok) throw new ProviderHttpError("coingecko", response.status);
+      const parsed = ohlcvSchema.safeParse(await response.json());
+      if (!parsed.success) throw new ProviderShapeError("coingecko", "pools/ohlcv/day");
+      const candles = parsed.data.data.attributes.ohlcv_list.map(([timestamp, open, high, low, close, volumeUsd]) => ({
+        timestamp,
+        open,
+        high,
+        low,
+        close,
+        volumeUsd,
+      }));
+      return { mint: tokenMint, beforeTimestamp: before, candles, coingeckoCoinId: null, endpoint };
+    });
+  }
+
+  async function getPoolDayCandleHistory(
+    pool: string,
+    tokenMint: string,
+    opts: { readonly windowStartUnix: number; readonly maxPages?: number },
+  ): Promise<CandleHistory> {
+    const h = await pageHistory((before) => getPoolDayCandles(pool, tokenMint, before ?? null), opts);
+    return { mint: tokenMint, ...h, endpoint: poolOhlcvEndpoint(pool) };
+  }
+
+  async function getTokenPools(mint: string): Promise<readonly TokenPool[]> {
+    return cached(`cg:token_pools:${mint}:${todayKey()}`, LIVE_TTL_SECONDS * 6, async () => {
+      const response = await getJson(`onchain/networks/solana/tokens/${mint}/pools?page=1&sort=h24_volume_usd_liquidity_desc`);
+      if (response.status === 404) return [];
+      if (!response.ok) throw new ProviderHttpError("coingecko", response.status);
+      const parsed = tokenPoolsSchema.safeParse(await response.json());
+      if (!parsed.success) throw new ProviderShapeError("coingecko", "tokens/pools");
+      return parsed.data.data.map((item): TokenPool => {
+        const created = item.attributes.pool_created_at ?? null;
+        const createdMs = created === null ? Number.NaN : Date.parse(created);
+        const reserve = item.attributes.reserve_in_usd === null || item.attributes.reserve_in_usd === undefined ? Number.NaN : Number(item.attributes.reserve_in_usd);
+        const rel = item.relationships;
+        return {
+          address: item.attributes.address,
+          dexId: rel?.dex?.data?.id ?? null,
+          createdAtUnix: Number.isFinite(createdMs) ? Math.floor(createdMs / 1000) : null,
+          reserveUsd: Number.isFinite(reserve) ? reserve : null,
+          baseMint: stripNetwork(rel?.base_token?.data?.id),
+          quoteMint: stripNetwork(rel?.quote_token?.data?.id),
+        };
+      });
+    });
   }
 
   async function getTokenInfo(mint: string): Promise<TokenInfo | null> {
@@ -495,6 +610,8 @@ export function createCoinGeckoClient(options: CoinGeckoClientOptions = {}): Coi
     getCoinDailyUsd: marketChartRange,
     getTokenDayCandles,
     getTokenDayCandleHistory,
+    getPoolDayCandleHistory,
+    getTokenPools,
     getTokenInfo,
     getTopTraders,
     getWalletBalances,

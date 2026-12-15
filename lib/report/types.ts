@@ -89,6 +89,12 @@ export const coverageSchema = z.object({
   tokensPriced: z.number().int().nonnegative(),
   /** Tokens CoinGecko has no price history for (404, dead or unknown). Older reports omit it. */
   tokensFailed: z.number().int().nonnegative().default(0),
+  /**
+   * Tokens with at least one day priced from a single pool's daily candles (CoinGecko onchain pool OHLCV), because the
+   * token OHLCV endpoint (most liquid pool today) had no candle for days the wallet traded: pre-graduation pump.fun days,
+   * or a token with no token-level series. Reports baked before 2026-12-15 omit it.
+   */
+  tokensPoolFilled: z.number().int().nonnegative().optional(),
   /** The CoinGecko call budget stopped pricing before every token was done. */
   pricingBudgetHit: z.boolean(),
   droppedDust: z.number().int().nonnegative(),
