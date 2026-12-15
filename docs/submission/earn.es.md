@@ -9,6 +9,11 @@ lo que leen los jueces). Ola 3 (2026-12-15): todo lo de abajo se verificó en pr
 **En una línea:** Not another 2026 Wrapped. Encontrá la venta que más te costó, y cada token que tuviste que murió,
 con el día en que murió: pegás cualquier billetera de Solana, con precios diarios de la API de CoinGecko.
 
+**La idea:** Helius nos dice qué hizo la billetera: cada swap, sus montos, su hora. CoinGecko nos dice cuánto valía
+cada token cada día, antes y después, incluidos los tokens de cola larga (con el OHLCV onchain del token y de su pool),
+y el día en que murió cada uno. Juntos dicen lo que ninguna de las dos APIs dice sola: la venta que más te costó,
+cuánto te habría dejado quedarte con SOL, y cuándo murieron tus tokens.
+
 **Descripción:** Not another 2026 Wrapped. Encontrá la venta que más te costó: pegá cualquier billetera de Solana y
 mirá cuánto le costó vender temprano, dibujado con los cierres diarios del token. Después, cada token que tuvo y que
 murió, con el día en que pasó. Después, usá tu año: preguntale a cualquier IA, desafiá a un amigo, revisá el recibo
