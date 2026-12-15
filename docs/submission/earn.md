@@ -26,15 +26,20 @@ did: paste any Solana wallet, priced day by day with the CoinGecko API.
 
 ## 3. Description (60 words, for the listing)
 
-Not another 2026 Wrapped. Find the sale that cost you the most: paste any Solana wallet and see what selling early
-cost it, then every token it held that died, with the date. Then use your year: ask any AI about it, duel a
-friend, check the receipt behind every number, open your books. Every dollar is a CoinGecko price.
+Not another 2026 Wrapped. Find the sale that cost you the most. Helius says what a Solana wallet did; CoinGecko says
+what each token was worth every day, long tail included, and when it died. Joined: what selling early cost, what
+holding SOL would have left, every dead token dated. Then ask any AI, duel a friend, check receipts.
 
 ## 4. Longer description (if the form has a free-text field)
 
 **Not another 2026 Wrapped. Find the sale that cost you the most.** A year in review for any Solana wallet, calendar
 2026 in UTC, that opens on the finding instead of a pile of totals. Paste an address or a `name.sns` (read-only, no
 sign-up) or press "Connect wallet".
+
+**The core idea.** Helius tells us what the wallet did: every swap, its amounts, its timestamp. CoinGecko tells us
+what each token was worth every day before and after, long-tail coins included through its onchain token and pool
+OHLCV, and the day each one died. Joined, they say what neither API says on its own: the sale that cost you the most,
+what just holding SOL would have left you, and when your tokens died.
 
 **Try this first.** The example wallet mihao (`5FZf…ftiJ`) opens instantly, with no keys and no wait:
 https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ
