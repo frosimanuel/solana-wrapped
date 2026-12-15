@@ -21,6 +21,12 @@ The brief named `/home/dev/reports/elevator-pitch.md` and `/home/dev/reports/wav
 
 ## 0. What is live, and what each shot depends on
 
+**Update 2026-12-15 (production at `main` 1e69eb0):** every surface below answers 200, books included. **Shots
+13–15 are CUT** anyway: on mihao, and on all four baked wallets, the books table shows a dash for bought, sold, PnL
+and held (the saved report keeps only headline tokens and swap counts), so shot 13's line "what you bought, what you
+sold, the profit" would narrate numbers the app does not display. Record without them (2:16, section 3, "[BOOKS]
+missing"). The table below is the 2026-12-14 state, kept for the record.
+
 Checked on 2026-12-14 against `https://solana-wrapped-rosy.vercel.app` (HTTP status of each path):
 
 | Surface | Where it comes from | State on 2026-12-14 | Shots |

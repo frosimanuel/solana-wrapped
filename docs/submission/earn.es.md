@@ -24,7 +24,7 @@ reusó código de proyectos anteriores (solo la lista de versiones de librerías
 
 **Track:** Consumer Apps. **Links:** app https://solana-wrapped-rosy.vercel.app · repo
 https://github.com/frosimanuel/solana-wrapped · video `<LINK DEL VIDEO>` · formato
-https://solana-wrapped-rosy.vercel.app/schema/receipt.v1.json
+https://solana-wrapped-rosy.vercel.app/schema/receipt.v1.json · autopsia https://solana-wrapped-rosy.vercel.app/autopsy
 
 **No lo afirmes** (no se puede mostrar en la app hoy): ranking o percentil, "tus libros" con compras y ganancias por
 token (en las billeteras demo son guiones), el mint en devnet, y la cifra de mihao contra holdear SOL.
