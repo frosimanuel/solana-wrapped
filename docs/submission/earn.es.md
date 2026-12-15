@@ -1,18 +1,18 @@
 # Postulación en Superteam Earn: versión corta en español
 
 Para pegar. La versión completa, con el checklist y los riesgos, está en `docs/submission/earn.md` (en inglés, que es
-lo que leen los jueces). Todo lo de abajo se verificó en la app en producción el 2026-12-15.
+lo que leen los jueces). Pasada 2 (2026-12-15): todo lo de abajo se verificó en un build local de `dev` 63fad61;
+producción todavía no está desplegada, así que hay que revisar los links ahí después del deploy.
 
-**Título:** Solana Wrapped: tu 2026, con recibos
+**Título:** Solana Wrapped: Not another 2026 Wrapped
 
-**En una línea:** Pegás cualquier dirección de Solana y ves tu 2026 en un deck corto: la venta que te costó cara, los
-tokens que dejaron de operar y el día en que pasó, con precios diarios de CoinGecko, y un recibo descargable donde
-cada número dice de dónde sale.
+**En una línea:** Not another 2026 Wrapped. Encontrá la venta que más te costó, y cada token que tuviste que murió,
+con el día en que murió: pegás cualquier billetera de Solana, con precios diarios de la API de CoinGecko.
 
-**Descripción:** Pegá cualquier billetera de Solana y mirá tu 2026 en pantallas cortas: operaciones, tu día más
-activo, tu mejor y tu peor trade, los tokens que dejaron de operar con el último día que tuvieron volumen real, y la
-venta que hiciste demasiado temprano, si la hubo. Cada dólar es un precio diario de CoinGecko. Descargá el año como
-un recibo que cita la fuente de cada número.
+**Descripción:** Not another 2026 Wrapped. Encontrá la venta que más te costó: pegá cualquier billetera de Solana y
+mirá cuánto le costó vender temprano, dibujado con los cierres diarios del token. Después, cada token que tuvo y que
+murió, con el día en que pasó, y un cara a cara contra un amigo. Cada dólar es un precio de CoinGecko, y cada número
+tiene su recibo.
 
 **Probalo primero:** la billetera de ejemplo mihao abre al instante, sin claves:
 https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ. Vendió $864 de MIHAO el 10
@@ -27,4 +27,5 @@ https://github.com/frosimanuel/solana-wrapped · video `<LINK DEL VIDEO>` · for
 https://solana-wrapped-rosy.vercel.app/schema/receipt.v1.json · autopsia https://solana-wrapped-rosy.vercel.app/autopsy
 
 **No lo afirmes** (no se puede mostrar en la app hoy): ranking o percentil, "tus libros" con compras y ganancias por
-token (en las billeteras demo son guiones), el mint en devnet, y la cifra de mihao contra holdear SOL.
+token (en las billeteras demo son guiones), el mint en mainnet o firmado con Phantom (solo está grabado en devnet,
+con una billetera de prueba), y la cifra de mihao contra holdear SOL.

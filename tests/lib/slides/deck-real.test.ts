@@ -70,8 +70,8 @@ describe("the real deck, from the baked reports", () => {
   });
 
   // The four heavy wallets baked 2026-12-15 (BUSY_WALLET_TX_CAP=15000, whole year, not cut). Newer bakes carry
-  // extras.nfts, so their decks show the NFT screen; 6rq8 also keeps two new small-print facts, so it gets the ticker. Since the
-  // deck-open change (06e884d) what-if and the graveyard follow the quiz, as on the other baked decks.
+  // extras.nfts, so their decks show the NFT screen; 6rq8 also keeps two new small-print facts, so it gets the ticker.
+  // deck-open arc (#40): intro, quiz, What if, graveyard, then the rest of the year in master order, persona, card.
   it.each([
     [HEAVY_6RQ8, ["intro", "quiz", "what-if", "graveyard", "totals", "busiest", "rhythm", "top5", "nfts", "ticker", "solyear", "trades", "persona", "card"]],
     [HEAVY_3YNC, ["intro", "quiz", "what-if", "totals", "busiest", "rhythm", "top5", "nfts", "solyear", "trades", "persona", "card"]],

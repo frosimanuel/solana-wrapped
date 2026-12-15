@@ -119,6 +119,11 @@ Ready when: `sampler-run-300` and `wallet-scout` have reported (see `docs/resear
 
 ## Design and product
 Ready when: the six-slide deck is on production (slide-model-7 plus the deck visual pass in `docs/plans/next-lanes.md`).
+- [ ] **Positioning call (Dec 15, wave 2): the deck is the product, the receipt is the proof.** Texts now lead with
+  the finding (the costliest sale with its chart, the dead tokens with their dates, head to head). The receipt, schema,
+  `llms.txt` and MCP get one short section lower down instead of the opening. This shifts emphasis away from the earlier
+  "the receipt is the house" line. "Not another 2026 Wrapped" stays as the kicker (cube, Dec 15, in `docs/VISION.md`).
+  Confirm the receipt-as-proof emphasis, and it goes into `docs/VISION.md`.
 - [ ] Confirm D-023: the seven slides and their order in `docs/design/screens.md` section 1.
 - [ ] Share card amounts: dollar figures are shown by default; `hideAmounts` exists, default false (D-027). Flip it?
 - [ ] Tone on the graveyard and what-if slides (screens.md section 8): deadpan as written, or softer.

@@ -1548,3 +1548,47 @@ the short cache. No number moves; none of the four baked wallets has a primary n
 **Blink held.** `actions.json` and GET/POST `/api/actions/mint/[shareId]` (devnet, reusing `buildMintTransaction`
 unedited) pass their tests and a devnet simulation with a funded payer, but no signed mint went through: the devnet RPC
 faucet is closed and no funded key exists on the box. Branch `solana/blink`; `docs/WAITING-ON-CUBE.md` lists what ships it.
+
+## D-093 · 2026-12-15 · The deck opens on the finding: intro, quiz, What if, graveyard, then the rest (wave-2 deck-open, PR #40)
+**Supersedes** D-023's slide order, the wave-c / story-arc order per shape (`docs/plans/wave-c.md` 2.1,
+`docs/design/story-arc.md` §4–5: receipt first, the peak near the end) and D-053's "build then peak" arc. Also D-076
+item 1's wording: the cut-report share pill "Share your stretch" is now "Share" (still never "year").
+**Decision.** Every shape runs intro → quiz → What if → graveyard → the rest of the year in master order → percentile,
+persona, card (`DECK_ORDER` in `lib/slides/deck-shape.ts`). Thin and holder decks have no What if and open intro → quiz →
+graveyard (HfzG keeps intro → quiz → totals, because it has no graveyard). The quiz asks about the sale the next screen
+answers: mihao gets the regret quiz ($9,672), 28K7 the saved quiz ($339), FKey and HfzG the trades quiz.
+**Why.** cube's 2026-12-15 positioning (VISION): lead with the finding, "Find the sale that cost you the most." The old
+order put What if and the graveyard at screens 9–10, past where most readers stop.
+**Holds.** Only order and copy changed. No deck number moved, and `git diff` on `tests/lib/golden` and `fixtures` was
+empty. The read-through checked that no line refers to a screen not yet shown. The heavy-wallet pins (PR #35) were
+written before this order landed and are realigned in PR #43.
+
+## D-094 · 2026-12-15 · One tap settles and advances; the quiz keeps its gate; heroes never count up (wave-2 one-tap, PR #42)
+**Supersedes** D-040's two-step tap ("first tap settles, next tap advances", `docs/design/motion.md` §5.1) and D-040's
+"count to value" on hero numbers.
+**Decision.**
+1. A tap, Space, Enter or ArrowRight settles the current screen and moves on in the same gesture (`StoryShell.forward()`).
+   The mid-transition queue, the back tap, the swipe and Previous/Next are unchanged.
+2. The quiz keeps its gate (`WAITS_FOR_ANSWER`): an unanswered quiz would otherwise be skipped without its reveal, so the
+   first press reveals and the next moves on. Under reduced motion the quiz mounts settled and one press moves on.
+3. `WrappedHero` and `HeroNumber` render the final string and never count up, so no screen ever shows a zero or a
+   partial number (before this, mihao's hero read "19" or "3" at 600 ms).
+4. `?still=1` forces the reduced-motion path for that page view (`components/stage/use-motion-preference.ts`), for
+   screenshots and captures. It is not persisted. The OS `prefers-reduced-motion` setting is untouched and still wins.
+**Why.** The wave-2 brief made every press move the story forward, with nothing to wait through. A hero that counts up
+can be seen or captured mid-count. The beats and the wipe stay as they were.
+**Tests.** `tests/components/stage/one-tap.test.tsx`: single-press advance for keys and taps, a whole deck at one press
+per screen, the queue, the quiz gate, the last screen, `data-slide-key`/`data-settled`, `?still=1`.
+
+## D-095 · 2026-12-15 · A missed-sale card leads with the dollars left behind (wave-2 share-loop, PR #39)
+**Supersedes** D-072 for `missed` cards only. Other card kinds keep D-072's rules.
+**Decision.** On a card whose lead is a missed sale, the hero is the dollar figure: mihao reads "$9,672" / "left behind" /
+"Sold part of MIHAO 5 days before it went 12x." The multiple appears once, in that line. "part of" because the sale is
+split, as on the What if screen (D-037). The days come from the report's `daysBetween`, which is optional, so old `/s`
+payloads still render. One model drives the slide, the poster and the `/s` preview image.
+The last screen carries three actions, all working with no wallet connected and no job running: Share (the poster file
+through the phone's share sheet, else the link, else copy with "Link copied"), Post on X (a draft with the card's own
+numbers) and Challenge a friend (opens head to head). Pasted `/w/<address>` and `/s/<id>` links unfurl with the card.
+**Why.** The dollar figure is what a reader screenshots. D-072's rule that a card points only at what a screen showed
+still holds: the figure is the What if hero two screens earlier.
+**Holds.** No deck number moved: headline, label and rows are unchanged.
