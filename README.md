@@ -32,7 +32,7 @@ Swap `<address>` for any wallet with a finished report (the four above always ha
 |---|---|
 | `/w/<address>` | The deck. |
 | [`/w/<address>/receipt`](https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt) | The year as one page, screen by screen, each number next to its source, method and window. `?lang=es` for Spanish. |
-| [`/w/<address>/books`](https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books) | A token table: swap counts and which tokens stopped trading, sorted with `s`, filtered with `/`, exported as `/w/<address>/books/ledger.json`. On the four baked wallets the bought, sold, PnL and held columns show a dash, because the saved reports keep only headline tokens and swap counts; the page says so. |
+| [`/w/<address>/books`](https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books) | Per-token books, exported as `/w/<address>/books/ledger.json`. On the four baked wallets the saved report keeps no per-swap amount or price, so the page says in one sentence that it cannot show bought, sold, PnL or held, then lists what the report did keep: the most-traded tokens (swaps, volume), the graveyard (first traded, died) and any other token it names. A full ledger (`LEDGER_V1=1` runs) adds the sortable table with those columns. |
 | [`/api/receipt/<address>?format=md\|json`](https://solana-wrapped-rosy.vercel.app/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ) | The receipt as a download: Markdown (default) or JSON. Reads finished reports only, never calls a provider. |
 | [`public/schema/receipt.v1.json`](public/schema/receipt.v1.json) | JSON Schema for the JSON receipt, served at `/schema/receipt.v1.json`. |
 | [`public/llms.txt`](public/llms.txt) | What the site is and how an AI agent should read a receipt, served at `/llms.txt`. |
@@ -359,8 +359,8 @@ copy or rounding change instead of a re-bake.
 - Wallet connect has not been checked on a real phone or with Phantom on a device.
 - The mint runs on devnet only, needs devnet SOL from a faucet, and has been tested against encoded bytes and a
   mocked wallet, not yet recorded end to end on devnet.
-- On the four baked wallets the books page shows a dash for bought, sold, PnL and held: their saved reports keep
-  only headline tokens and swap counts.
+- On the four baked wallets the books page cannot show bought, sold, PnL or held: their saved reports keep no
+  per-swap amount or price. The page says so at the top and shows only what the reports kept.
 - Head to head only compares finished reports; a new wallet runs its own report first, and both need the API keys.
 - The daily call breaker can stop new wallets; baked wallets always open.
 

@@ -1,6 +1,7 @@
 import { Attribution } from "@/components/landing/Attribution";
-import { bookRows, footerFacts, sourceNote } from "@/lib/ledger/books";
+import { bookGroups, bookRows, footerFacts, limitsNote, sourceNote } from "@/lib/ledger/books";
 import type { Ledger } from "@/lib/ledger/types";
+import { BookGroups } from "./BookGroups";
 import { BooksFooter } from "./BooksFooter";
 import { TokenTable } from "./TokenTable";
 
@@ -18,6 +19,8 @@ function shortAddress(address: string): string {
  */
 export function BooksView({ ledger }: BooksViewProps): React.JSX.Element {
   const exportHref = `/w/${ledger.address}/books/ledger.json`;
+  /** Set only for a report-only ledger: it has no per-token money, so it shows what the wrap kept instead of the table. */
+  const limits = limitsNote(ledger);
   return (
     <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-6 px-4 py-8">
       <header className="flex flex-col gap-2">
@@ -32,10 +35,18 @@ export function BooksView({ ledger }: BooksViewProps): React.JSX.Element {
           </a>
         </p>
       </header>
-      {/* A report-only ledger has no PnL per token: open on the column it does have. */}
-      <TokenTable rows={bookRows(ledger)} initialSort={ledger.source === "report" ? "swaps" : "pnlUsd"} />
+      {limits === null ? (
+        <TokenTable rows={bookRows(ledger)} initialSort="pnlUsd" />
+      ) : (
+        <>
+          <p className="max-w-3xl border-l-2 border-rule pl-3 text-meta" data-slot="books-limits">
+            {limits}
+          </p>
+          <BookGroups groups={bookGroups(ledger)} />
+        </>
+      )}
       <footer className="flex flex-col gap-3">
-        <BooksFooter facts={footerFacts(ledger)} note={sourceNote(ledger)} method={ledger.costBasisMethod} />
+        <BooksFooter facts={footerFacts(ledger)} note={sourceNote(ledger)} method={limits === null ? ledger.costBasisMethod : null} />
         <Attribution />
         <p className="type-footer">Public on-chain data. Not financial advice.</p>
       </footer>

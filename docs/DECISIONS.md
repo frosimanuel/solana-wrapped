@@ -1440,3 +1440,17 @@ controls appear with the card, and the public actions are available during image
 The new motion uses transforms and opacity, with 160, 320 and 640 ms steps and the deck's existing
 deceleration curve. Reduced motion renders the final presentation with no new animations. The
 existing WAAPI deck transition and all report figures and windows carry through.
+
+## D-089 · 2026-12-15 · "Your books" from a saved wrap: say what it cannot compute, show only what it kept (books-real)
+
+A judge pass found `/w/5FZf…/books` on production rendering Bought, Sold, PnL and Held as dashes for every row. Every
+production books page today is built from the committed report alone (`source: "report"`): no stored ledger exists for
+the demo wallets, the price stage's seed is kept only on `LEDGER_V1=1` runs, and there is no provider cache on disk. The
+report keeps swap count and volume for its top five tokens, death and first-trade dates for the graveyard, and single
+sales (win, loss, counterfactuals), never per-token buy and sell totals. Computing the four columns would need the
+per-swap amount and price, which means new provider calls. So we take the honest path: a report-only ledger opens with
+one sentence naming what it cannot compute and the missing field ("the amount and price of each swap"), then shows three
+fully populated lists (most traded, graveyard, also in your wrap) with no money column at all. A missing cell says why
+("not kept"; "no price" or "no swap" on a full ledger), never a bare dash. A full ledger (`pricing-ledger`) keeps the
+sortable table. `pnpm ledger:check` enforces all of it: no bare dash, no money column on a report-only ledger, the
+limits sentence present and verbatim, every position on screen.
