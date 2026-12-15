@@ -79,10 +79,12 @@ function windowOf(report: Report, model: SlideViewModel): Receipt["window"] {
   const yearStart = `${report.year}-01-01`;
   const yearEnd = `${report.year}-12-31`;
   const truncatedAt = report.extras?.coverage.truncatedAt ?? null;
-  const from = report.coverage === undefined ? yearStart : isoDayOf(report.coverage.from);
+  const from = report.coverage === undefined ? yearStart : isoDayOf(report.coverage.windowStart ?? report.coverage.from);
   const reportDay = report.generatedAt.slice(0, ISO_DAY_LENGTH);
   const uncutEnd = reportDay > yearEnd ? yearEnd : reportDay;
-  return { from, to: truncatedAt ?? uncutEnd, label: model.period, truncatedAt };
+  // A cut that kept the newest transactions ends on the report day and is cut where the window starts.
+  const recentCutFrom = report.coverage?.windowStart === undefined ? null : isoDayOf(report.coverage.windowStart);
+  return { from, to: truncatedAt ?? uncutEnd, label: model.period, truncatedAt: recentCutFrom ?? truncatedAt };
 }
 
 function isoDayOf(unixSeconds: number): string {
@@ -281,7 +283,9 @@ function limitsOf(report: Report, model: SlideViewModel, t: ReceiptStrings): Rec
     if (text !== null) out.push({ code, text });
   };
   const truncatedAt = report.extras?.coverage.truncatedAt;
-  if (c.truncated) push("truncated", say.truncated(model.banners.truncatedLine, truncatedAt, c.transactions, report.year));
+  // Set only when the cut kept the newest transactions: the report starts that day instead of January 1.
+  const cutFrom = c.windowStart === undefined ? undefined : isoDayOf(c.windowStart);
+  if (c.truncated) push("truncated", say.truncated(model.banners.truncatedLine, truncatedAt, c.transactions, report.year, cutFrom));
   if (c.pricingBudgetHit) push("pricingBudgetHit", say.pricingBudgetHit(c.tokensPriced, c.tokensRequested));
   if (c.parserOutage) push("parserOutage", say.parserOutage);
   if (c.unlabeledMonths > 0) push("unlabeledMonths", say.unlabeledMonths(c.unlabeledMonths));
@@ -298,7 +302,7 @@ function limitsOf(report: Report, model: SlideViewModel, t: ReceiptStrings): Rec
   if (report.extras?.holdings?.truncated === true) out.push({ code: "extras.holdings.truncated", text: say.holdingsTruncated });
   if (report.extras?.solStory !== undefined && truncatedAt !== undefined) {
     const valuedOn = report.generatedAt.slice(0, ISO_DAY_LENGTH);
-    out.push({ code: "extras.solStory", text: say.solStoryDropped(truncatedAt, valuedOn) });
+    out.push({ code: "extras.solStory", text: say.solStoryDropped(truncatedAt, valuedOn, cutFrom) });
   }
   if (report.extras?.fees !== undefined && !isTipsMeasured(report)) {
     out.push({ code: "extras.fees.tipsUsd", text: say.tipsUnmeasured });

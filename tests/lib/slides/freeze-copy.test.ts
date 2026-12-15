@@ -47,7 +47,7 @@ describe("must-fix 5: the card names the period the report covers", () => {
     expect(slide(toSlideViewModel(mihao), "intro").data?.period).toBe("January 1 to November 13");
   });
   it("the slide 2 notice uses one date form, the same as slide 1", () => {
-    expect(TRUNCATED_NOTICE.replace("{date}", "November 13")).toBe("This report covers January 1 to November 13 only, because the wallet has a very long history.");
+    expect(TRUNCATED_NOTICE.replace("{from}", "January 1").replace("{date}", "November 13")).toBe("This report covers January 1 to November 13 only, because the wallet has a very long history.");
   });
   it("a complete report keeps the year wording", () => {
     const card = slide(toSlideViewModel(fkey), "card").data;

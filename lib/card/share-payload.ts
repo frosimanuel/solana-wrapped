@@ -5,6 +5,7 @@ import type { TokenRef } from "@/lib/report/extras-schema";
 import { reconcileReport } from "@/lib/report/consistency";
 import { MAX_LABEL_LENGTH, sanitizeLabel } from "@/lib/report/sanitize";
 import { topTokenLabelFor } from "@/lib/slides/copy";
+import { isRecentCut } from "@/lib/slides/beats/shared";
 import type { Report } from "@/lib/report/types";
 
 /** The moments the share card can lead with (lib/card/model.ts picks one). All optional: a thin report has few. */
@@ -58,8 +59,10 @@ export interface SharePayload {
   readonly graveyard: { readonly count: number; readonly symbols: readonly string[] };
   readonly percentile?: { readonly metric: string; readonly percentile: number; readonly sampleSize: number };
   readonly counterfactual?: { readonly peakMultiple: number; readonly soldAt: string };
-  /** History cap reached: the report covers January 1 to this day (ISO date). Absent for a complete report. */
+  /** History cap reached: the report covers `truncatedFrom` (else January 1) to this day (ISO date). Absent for a complete report. */
   readonly truncatedAt?: string;
+  /** First day a cut report covers when the cut kept the newest transactions (ISO date). Absent: it starts January 1. */
+  readonly truncatedFrom?: string;
   /** Text of the best-moment punchline, the same one the slides show. */
   readonly bestMoment: string | null;
   /** The percentile sample's method ("placeholder" or the real one). Null when no percentile is shared. */
@@ -260,6 +263,7 @@ export function buildSharePayload(reportArg: Report, now: number): SharePayload 
     ...(percentile === undefined ? {} : { percentile }),
     ...(counterfactual === undefined ? {} : { counterfactual }),
     ...(report.extras?.coverage?.truncatedAt === undefined ? {} : { truncatedAt: report.extras.coverage.truncatedAt }),
+    ...(report.extras !== undefined && isRecentCut(report.extras) ? { truncatedFrom: report.extras.coverage.windowStart } : {}),
     bestMoment: report.bestMoment?.text ?? null,
     percentileMethod,
     topToken,

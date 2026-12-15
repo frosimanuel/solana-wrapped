@@ -359,13 +359,14 @@ export const RECEIPT_FAILED_LABEL = "Failed, fee paid";
 export const RESULT_LABEL = "Your 2026 result, sold plus still held";
 
 /** Same label for a report cut short by a long history: it names the last day it covers, in the short form so it stays on one line at 375px (freeze review 5). */
-export function resultLabelThrough(date: string): string {
+export function resultLabelThrough(date: string, from?: string): string {
+  if (from !== undefined) return `Result ${from} to ${date}, sold plus still held`;
   return `Result to ${date}, sold plus still held`;
 }
 
 /** What-if window line for a truncated report: sales stop at the cut-off, prices run 30 days past each sale. */
-export function whatIfWindowTruncated(date: string): string {
-  return `Sales from January 1 to ${date}. Prices up to 30 days after each sale.`;
+export function whatIfWindowTruncated(date: string, from = "January 1"): string {
+  return `Sales from ${from} to ${date}. Prices up to 30 days after each sale.`;
 }
 
 /** Rank is phrased "Top X%" only up to this X; above it a "top" would read as praise for a low rank. */
@@ -410,7 +411,7 @@ export const LOADING_NOTE =
 export const PARTIAL_NOTICE = "We priced the top {N} tokens. Smaller ones are left out of the dollar numbers.";
 export const SHARING_OFF_NOTICE =
   "Sharing is off right now, so there is no link to copy. Take a screenshot of this slide to keep it.";
-export const TRUNCATED_NOTICE = "This report covers January 1 to {date} only, because the wallet has a very long history.";
+export const TRUNCATED_NOTICE = "This report covers {from} to {date} only, because the wallet has a very long history.";
 
 export interface ErrorCopy {
   readonly title: string;

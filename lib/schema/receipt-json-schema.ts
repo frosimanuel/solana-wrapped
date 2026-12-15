@@ -27,16 +27,17 @@ export const FIELD_DESCRIPTIONS: Readonly<Record<string, string>> = {
   window: "The stretch of time the receipt covers.",
   "window.from": "First day covered, YYYY-MM-DD, UTC.",
   "window.to":
-    "Last day covered, YYYY-MM-DD, UTC. When the history was cut (see `truncatedAt`), this is the cut day, not the day the report was built.",
+    "Last day covered, YYYY-MM-DD, UTC. When the history was cut keeping the oldest transactions (reports built before December 15 2026, see `truncatedAt`), this is the cut day, not the day the report was built.",
   "window.label": "The deck's own name for the period, such as \"2026 so far\" or \"Your stretch\".",
   "window.truncatedAt":
-    "YYYY-MM-DD when the 5,000-transaction cap cut the history, so later trades are missing. Null when the history is complete for the window.",
+    "YYYY-MM-DD where the 5,000-transaction cap cut the history. Equal to `from` when the newest transactions were kept, so earlier trades are missing; equal to `to` when the oldest were kept (reports built before December 15 2026), so later trades are missing. Null when the history is complete for the window.",
 
   coverage:
     "How much of the wallet the report could see, copied verbatim from the report. Null on reports built before this record existed; the `limits` list then says so with the code `coverageMissing`.",
   "coverage.from": "Start of the report window, unix seconds.",
   "coverage.to": "End of the report window, unix seconds.",
-  "coverage.truncated": "True when the transaction cap cut the history and the newest transactions are missing.",
+  "coverage.truncated": "True when the transaction cap cut the history. With `coverage.windowStart` set the oldest transactions are missing; without it the newest are.",
+  "coverage.windowStart": "Unix seconds from which the history is complete. Present only when the transaction cap kept the newest transactions.",
   "coverage.windowEnd": "Unix seconds up to which the history is complete.",
   "coverage.transactions": "Transactions read for this wallet (Helius).",
   "coverage.monthsFromCache": "Months of history answered from the app's cache instead of a fresh Helius call.",

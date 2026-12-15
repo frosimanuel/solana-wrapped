@@ -16,7 +16,7 @@ export interface MethodBeat {
 const TRADES_ENTRY: DrawerEntry = {
   source: "helius",
   endpoint: "getTransactionsForAddress (full) and /v1/parsed-events/transactions",
-  window: "Jan 1 of the year to the end of your window",
+  window: "Jan 1 of the year to the end of your window. Past 5,000 transactions we keep the newest 5,000, so the window starts where they reach back to",
 };
 
 const OHLCV_ENDPOINT = "onchain/networks/solana/tokens/{mint}/ohlcv/day";

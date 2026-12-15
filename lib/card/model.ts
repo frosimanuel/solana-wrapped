@@ -133,7 +133,7 @@ function yearLabel(generatedAt: string): string {
 /** Short month names, so the card's footer ("5FZf…ftiJ · JAN 1 TO NOV 13") stays on one line at 375 (R1: an orphan "13"). */
 function periodLabel(payload: SharePayload): string {
   const isCut = payload.truncatedAt !== undefined && !Number.isNaN(Date.parse(payload.truncatedAt));
-  if (isCut && payload.truncatedAt !== undefined) return `Jan 1 to ${formatDateShort(payload.truncatedAt, PERIOD_YEAR)}`;
+  if (isCut && payload.truncatedAt !== undefined) return `${cutStartShort(payload)} to ${formatDateShort(payload.truncatedAt, PERIOD_YEAR)}`;
   return yearLabel(payload.generatedAt);
 }
 
@@ -343,11 +343,18 @@ function winLead(w: ShareMoments["win"], hideAmounts: boolean): Lead | null {
   return { moment: "win", headline: formatMultiple(w.multiple), label: `${who}, your best trade, sold at ${formatMultiple(w.multiple)} what you paid` };
 }
 
+/** First day a cut report covers, short form: "Jan 1", or the day a newest-first cut starts ("Oct 2"). */
+function cutStartShort(payload: SharePayload): string {
+  const from = payload.truncatedFrom;
+  const hasLateStart = from !== undefined && !Number.isNaN(Date.parse(from));
+  return hasLateStart ? formatDateShort(from, PERIOD_YEAR) : "Jan 1";
+}
+
 /** The window a cut report covers, as the tail of a label ("from Jan 1 to Jan 4"); null for an uncut report. */
 function cutSpan(payload: SharePayload): string | null {
   const isCut = payload.truncatedAt !== undefined && !Number.isNaN(Date.parse(payload.truncatedAt));
   if (!isCut || payload.truncatedAt === undefined) return null;
-  return `from Jan 1 to ${formatDateShort(payload.truncatedAt, PERIOD_YEAR)}`;
+  return `from ${cutStartShort(payload)} to ${formatDateShort(payload.truncatedAt, PERIOD_YEAR)}`;
 }
 
 /** A cut report names the tokens it read in its window, never "your wallet's year" (R2). */

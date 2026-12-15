@@ -31,7 +31,7 @@
         "to": {
           "type": "string",
           "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-          "description": "Last day covered, YYYY-MM-DD, UTC. When the history was cut (see `truncatedAt`), this is the cut day, not the day the report was built."
+          "description": "Last day covered, YYYY-MM-DD, UTC. When the history was cut keeping the oldest transactions (reports built before December 15 2026, see `truncatedAt`), this is the cut day, not the day the report was built."
         },
         "label": {
           "type": "string",
@@ -47,7 +47,7 @@
               "type": "null"
             }
           ],
-          "description": "YYYY-MM-DD when the 5,000-transaction cap cut the history, so later trades are missing. Null when the history is complete for the window."
+          "description": "YYYY-MM-DD where the 5,000-transaction cap cut the history. Equal to `from` when the newest transactions were kept, so earlier trades are missing; equal to `to` when the oldest were kept (reports built before December 15 2026), so later trades are missing. Null when the history is complete for the window."
         }
       },
       "required": [
@@ -74,7 +74,11 @@
             },
             "truncated": {
               "type": "boolean",
-              "description": "True when the transaction cap cut the history and the newest transactions are missing."
+              "description": "True when the transaction cap cut the history. With `coverage.windowStart` set the oldest transactions are missing; without it the newest are."
+            },
+            "windowStart": {
+              "type": "number",
+              "description": "Unix seconds from which the history is complete. Present only when the transaction cap kept the newest transactions."
             },
             "windowEnd": {
               "type": "number",

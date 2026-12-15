@@ -58,10 +58,26 @@ export function hasSolStakes(story: { readonly yourResultUsd: number; readonly h
   return Math.abs(story.yourResultUsd) >= 0.005 || Math.abs(story.holdSolResultUsd) >= 0.005;
 }
 
+/**
+ * True for a report cut at the transaction cap that kept the newest transactions: it starts after January 1
+ * (`windowStart`) and ends on its report day (`truncatedAt`). A report cut oldest first starts January 1.
+ */
+export function isRecentCut(extras: ReportExtras): boolean {
+  const start = extras.coverage.windowStart;
+  const isCut = extras.coverage.truncatedAt !== undefined;
+  return isCut && start !== undefined && start > `${start.slice(0, 4)}-01-01`;
+}
+
+/** First day a cut report covers, long form: "January 1", or the day a newest-first cut starts ("October 2"). */
+export function cutStartLong(extras: ReportExtras | undefined): string {
+  if (extras === undefined || !isRecentCut(extras)) return "January 1";
+  return longDay(extras.coverage.windowStart as string);
+}
+
 export function windowNote(extras: ReportExtras): string | null {
   const end = extras.coverage.truncatedAt;
   if (end === undefined) return null;
-  return `January 1 to ${longDay(end)}`;
+  return `${cutStartLong(extras)} to ${longDay(end)}`;
 }
 
 /** FNV-1a, 32 bit. Stable across runs and machines. */

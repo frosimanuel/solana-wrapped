@@ -66,8 +66,11 @@ export interface AmountLabels {
 /** One sentence per coverage gap, keyed by the field that sets it. Each takes the counts it names. */
 export interface LimitSentences {
   readonly coverageMissing: string;
-  /** `deckLine` is the deck's own banner line; `truncatedAt` the ISO day the history stops; `year` the report's year. */
-  readonly truncated: (deckLine: string | null, truncatedAt: string | undefined, transactions: number, year: number) => string;
+  /**
+   * `deckLine` is the deck's own banner line; `truncatedAt` the ISO day the covered stretch ends; `year` the report's year;
+   * `cutFrom` the ISO day it starts when the cut kept the newest transactions (absent: it starts January 1).
+   */
+  readonly truncated: (deckLine: string | null, truncatedAt: string | undefined, transactions: number, year: number, cutFrom?: string) => string;
   readonly pricingBudgetHit: (priced: number, requested: number) => string;
   readonly parserOutage: string;
   readonly unlabeledMonths: (count: number) => string;
@@ -82,7 +85,8 @@ export interface LimitSentences {
   readonly droppedDust: (count: number) => string;
   readonly droppedUntouched: (count: number) => string;
   readonly holdingsTruncated: string;
-  readonly solStoryDropped: (truncatedAt: string, valuedOn: string) => string;
+  /** `cutFrom` set: the report kept the newest transactions and starts that day, so the reason is the missing start. */
+  readonly solStoryDropped: (truncatedAt: string, valuedOn: string, cutFrom?: string) => string;
   readonly tipsUnmeasured: string;
 }
 
@@ -260,7 +264,11 @@ const en: ReceiptStrings = {
   },
   limits: {
     coverageMissing: "This report was made before we kept a coverage record, so its gaps are not listed.",
-    truncated: (deckLine) => deckLine ?? "This wallet has more history than we read: the newest transactions are not in this receipt.",
+    truncated: (deckLine, _truncatedAt, _transactions, _year, cutFrom) => {
+      if (deckLine !== null) return deckLine;
+      const missing = cutFrom === undefined ? "newest" : "oldest";
+      return `This wallet has more history than we read: the ${missing} transactions are not in this receipt.`;
+    },
     pricingBudgetHit: (priced, requested) =>
       `We reached our limit of CoinGecko price lookups for this report: ${enCount(priced)} of ${enCount(requested)} tokens have prices, and the other tokens have no price in this report.`,
     parserOutage: "The service that names which app a trade went through was down, so trades are not labeled by app. Amounts are still exact.",
@@ -277,8 +285,10 @@ const en: ReceiptStrings = {
     droppedUntouched: (c) =>
       `${enCount(c)} ${plural(c, "transaction", "transactions")} listed this address without moving its balances, so ${plural(c, "it is", "they are")} not counted.`,
     holdingsTruncated: "The balance list we can read was cut, so what you hold now shows the top tokens we could see.",
-    solStoryDropped: (truncatedAt, valuedOn) =>
-      `The comparison with simply holding SOL is left out. Your trades stop on ${truncatedAt}, but both sides of that comparison are valued on ${valuedOn}, outside this window.`,
+    solStoryDropped: (truncatedAt, valuedOn, cutFrom) =>
+      cutFrom === undefined
+        ? `The comparison with simply holding SOL is left out. Your trades stop on ${truncatedAt}, but both sides of that comparison are valued on ${valuedOn}, outside this window.`
+        : `The comparison with simply holding SOL is left out. This report starts on ${cutFrom}, so what you bought before then is not in it.`,
     tipsUnmeasured: "Tips paid to Jito validators were not measured, so this receipt has no figure for them. Network and priority fees are counted.",
   },
   unmeasured: {
@@ -392,9 +402,13 @@ function esDate(iso: string, year: number): string {
   return d.getUTCFullYear() === year ? base : `${base} de ${d.getUTCFullYear()}`;
 }
 
-function esTruncated(truncatedAt: string | undefined, transactions: number, year: number): string {
-  if (truncatedAt === undefined) return "Esta billetera tiene más historial del que leímos: las transacciones más nuevas no están en este recibo.";
-  const span = `Cubre del 1 de enero al ${esDate(truncatedAt, year)}`;
+function esTruncated(truncatedAt: string | undefined, transactions: number, year: number, cutFrom: string | undefined): string {
+  if (truncatedAt === undefined) {
+    const missing = cutFrom === undefined ? "más nuevas" : "más viejas";
+    return `Esta billetera tiene más historial del que leímos: las transacciones ${missing} no están en este recibo.`;
+  }
+  const start = cutFrom === undefined ? "1 de enero" : esDate(cutFrom, year);
+  const span = `Cubre del ${start} al ${esDate(truncatedAt, year)}`;
   if (transactions <= 0) return `${span} nada más: esta billetera tiene más historial del que leímos.`;
   return `${span}: dejamos de leer una billetera al llegar a ${esCount(transactions)} transacciones.`;
 }
@@ -486,7 +500,7 @@ const es: ReceiptStrings = {
   },
   limits: {
     coverageMissing: "Este reporte se hizo antes de que guardáramos un registro de cobertura, así que sus faltantes no están listados.",
-    truncated: (_deckLine, truncatedAt, transactions, year) => esTruncated(truncatedAt, transactions, year),
+    truncated: (_deckLine, truncatedAt, transactions, year, cutFrom) => esTruncated(truncatedAt, transactions, year, cutFrom),
     pricingBudgetHit: (priced, requested) =>
       `Llegamos a nuestro límite de consultas de precios a CoinGecko para este reporte: ${esCount(priced)} de ${esCount(requested)} tokens tienen precio, y los demás no tienen precio en este reporte.`,
     parserOutage:
@@ -515,8 +529,10 @@ const es: ReceiptStrings = {
     droppedUntouched: (c) =>
       `${esCount(c)} ${plural(c, "transacción nombraba", "transacciones nombraban")} esta dirección sin mover sus saldos, así que no ${plural(c, "se cuenta", "se cuentan")}.`,
     holdingsTruncated: "La lista de saldos que podemos leer vino cortada, así que lo que tenés hoy muestra los tokens principales que pudimos ver.",
-    solStoryDropped: (truncatedAt, valuedOn) =>
-      `La comparación con quedarte con SOL queda afuera. Tus operaciones terminan el ${truncatedAt}, pero los dos lados de esa comparación están valuados el ${valuedOn}, fuera de esta ventana.`,
+    solStoryDropped: (truncatedAt, valuedOn, cutFrom) =>
+      cutFrom === undefined
+        ? `La comparación con quedarte con SOL queda afuera. Tus operaciones terminan el ${truncatedAt}, pero los dos lados de esa comparación están valuados el ${valuedOn}, fuera de esta ventana.`
+        : `La comparación con quedarte con SOL queda afuera. Este reporte empieza el ${cutFrom}, así que lo que compraste antes no está en él.`,
     tipsUnmeasured: "Las propinas a los validadores de Jito no se midieron, así que este recibo no tiene una cifra para ellas. Las comisiones de red y de prioridad sí se cuentan.",
   },
   unmeasured: {

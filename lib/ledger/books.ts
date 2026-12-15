@@ -163,7 +163,9 @@ export function footerFacts(ledger: Ledger): readonly FooterFact[] {
   const end = c.truncated ? c.windowEnd : c.to;
   facts.push(
     { path: "coverage.transactions", value: c.transactions, text: `${formatCount(c.transactions)} transactions` },
-    { path: "coverage.from", value: c.from, text: `from ${isoDayOfUnix(c.from)}` },
+    c.windowStart === undefined
+      ? { path: "coverage.from", value: c.from, text: `from ${isoDayOfUnix(c.from)}` }
+      : { path: "coverage.windowStart", value: c.windowStart, text: `from ${isoDayOfUnix(c.windowStart)}` },
     { path: c.truncated ? "coverage.windowEnd" : "coverage.to", value: end, text: `to ${isoDayOfUnix(end)}` },
     { path: "coverage.unpricedSwaps", value: c.unpricedSwaps, text: `${formatCount(c.unpricedSwaps)} swaps without a price` },
     { path: "coverage.tokensPriced", value: c.tokensPriced, text: `${formatCount(c.tokensPriced)} tokens priced` },

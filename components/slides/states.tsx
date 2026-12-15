@@ -265,6 +265,6 @@ export function PartialNotice({ count }: { readonly count: number }): React.JSX.
   return <Notice>{PARTIAL_NOTICE.replace("{N}", formatCount(count))}</Notice>;
 }
 
-export function TruncatedNotice({ date }: { readonly date: string }): React.JSX.Element {
-  return <Notice>{TRUNCATED_NOTICE.replace("{date}", date)}</Notice>;
+export function TruncatedNotice({ date, from = "January 1" }: { readonly date: string; readonly from?: string }): React.JSX.Element {
+  return <Notice>{TRUNCATED_NOTICE.replace("{from}", from).replace("{date}", date)}</Notice>;
 }

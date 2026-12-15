@@ -1,7 +1,7 @@
 /** SOLYEAR: what SOL did, and (when honest) what holding it would have done next to you. Pure; null means skip. */
 import { formatMoney } from "@/lib/content/format";
 import type { ReportExtras } from "@/lib/report/extras-schema";
-import { hasSolStakes, shortDay, signedMoney, windowNote } from "./shared";
+import { hasSolStakes, isRecentCut, longDay, shortDay, signedMoney, windowNote } from "./shared";
 
 export interface SolYearComparison {
   readonly plainSol: string;
@@ -32,8 +32,10 @@ function heroOf(from: number, to: number): string {
 
 export function buildSolYear(extras: ReportExtras | undefined): SolYearBeat | null {
   if (extras === undefined) return null;
-  const window = windowNote(extras);
-  const isWhole = window === null;
+  const end = extras.coverage.truncatedAt;
+  const isWhole = end === undefined;
+  // SOL's line always starts January 1 (consistency rule 3); a newest-first cut ends it on the report day.
+  const window = isRecentCut(extras) && end !== undefined ? `January 1 to ${longDay(end)}` : windowNote(extras);
   const story = extras.solStory;
   // solToUsd is the price at bake time: it only matches the story when the window was not cut.
   let comparison: SolYearComparison | null = null;

@@ -97,6 +97,7 @@ function allowedFor(report: Report, model: SlideViewModel): Allowed {
     allowed.dates.add(isoDayOf(report.coverage.from));
     allowed.dates.add(isoDayOf(report.coverage.to));
     allowed.dates.add(isoDayOf(report.coverage.windowEnd));
+    if (report.coverage.windowStart !== undefined) allowed.dates.add(isoDayOf(report.coverage.windowStart));
   }
   return allowed;
 }
@@ -317,10 +318,13 @@ export function checkTraceability(receipt: Receipt, storedReport: Report): strin
 function traceWindow(receipt: Receipt, report: Report, model: SlideViewModel): string[] {
   const problems: string[] = [];
   const truncatedAt = report.extras?.coverage.truncatedAt ?? null;
-  if (receipt.window.truncatedAt !== truncatedAt) problems.push("window.truncatedAt is not extras.coverage.truncatedAt");
+  // A cut that kept the newest transactions (coverage.windowStart set) starts late and is cut where it starts.
+  const recentCutFrom = report.coverage?.windowStart === undefined ? null : isoDayOf(report.coverage.windowStart);
+  if (receipt.window.truncatedAt !== (recentCutFrom ?? truncatedAt)) problems.push("window.truncatedAt is neither coverage.windowStart nor extras.coverage.truncatedAt");
   if (receipt.window.label !== model.period) problems.push("window.label is not the deck's period");
-  const from = report.coverage === undefined ? `${report.year}-01-01` : isoDayOf(report.coverage.from);
-  if (receipt.window.from !== from) problems.push("window.from is not coverage.from");
+  const coveredFrom = report.coverage === undefined ? `${report.year}-01-01` : isoDayOf(report.coverage.from);
+  const from = recentCutFrom ?? coveredFrom;
+  if (receipt.window.from !== from) problems.push("window.from is neither coverage.windowStart nor coverage.from");
   const day = report.generatedAt.slice(0, 10);
   const yearEnd = `${report.year}-12-31`;
   const to = truncatedAt ?? (day > yearEnd ? yearEnd : day);

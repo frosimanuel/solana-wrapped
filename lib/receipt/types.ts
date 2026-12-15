@@ -108,11 +108,11 @@ export const ReceiptSchema = z.object({
   window: z.object({
     /** First day covered, UTC. */
     from: isoDay,
-    /** Last day covered, UTC: the truncation day when the history was cut, else the report day. */
+    /** Last day covered, UTC: the truncation day when the history was cut oldest first, else the report day. */
     to: isoDay,
     /** The deck's own period label ("2026 so far"). */
     label: z.string(),
-    /** Set when the transaction cap cut the history (`extras.coverage.truncatedAt`). */
+    /** Set when the transaction cap cut the history: `from` when the newest were kept, `to` when the oldest were. */
     truncatedAt: isoDay.nullable(),
   }),
   /** `report.coverage`, verbatim. Null on reports baked before coverage existed. */

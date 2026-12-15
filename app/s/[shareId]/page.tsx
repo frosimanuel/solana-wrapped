@@ -46,7 +46,7 @@ const SCOPE = FIELDS[FIELD].dark ? "dark" : "";
 
 const EXPLAINER_TAIL = "of one Solana wallet's trading: what it sold, what it missed, what died.";
 
-/** A cut report covers January 1 to the cut day, so its page names that stretch, never "a year" (fourth lead). */
+/** A cut report covers a stretch (January 1 to the cut day, or its newest 5,000 transactions), so its page names that stretch, never "a year" (fourth lead). */
 function explainerFor(isCut: boolean, period: string): string {
   return isCut ? `${period} ${EXPLAINER_TAIL}` : `A year ${EXPLAINER_TAIL}`;
 }

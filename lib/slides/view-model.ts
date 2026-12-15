@@ -20,7 +20,7 @@ import { buildNfts } from "@/lib/slides/beats/nfts";
 import { buildLongHold } from "@/lib/slides/beats/longhold";
 import { buildQuiz, type QuizKind } from "@/lib/slides/beats/quiz";
 import { buildRhythm } from "@/lib/slides/beats/rhythm";
-import { hasSolStakes, labelPool, longDay, shortDay } from "@/lib/slides/beats/shared";
+import { cutStartLong, hasSolStakes, isRecentCut, labelPool, longDay, shortDay } from "@/lib/slides/beats/shared";
 import { buildSolMoments } from "@/lib/slides/beats/solmoments";
 import { buildSolYear } from "@/lib/slides/beats/solyear";
 import { buildSurvivors } from "@/lib/slides/beats/survivors";
@@ -655,13 +655,13 @@ function deadRefsOf(report: Report): TokenRef[] {
 
 /**
  * The Top five tag line. One token's screen (R2-08) is no "top five", and a three-row list says "Top three" so the tag
- * counts what the screen shows; a cut window names its end.
+ * counts what the screen shows; a cut window names its edge: "to Nov 13" (cut oldest first), "since Oct 2" (newest first).
  */
-function top5Basis(isOneToken: boolean, rowCount: number, truncatedAtShort: string | null): string {
-  if (isOneToken && truncatedAtShort !== null) return `Most traded to ${truncatedAtShort}`;
+function top5Basis(isOneToken: boolean, rowCount: number, cutTail: string | null): string {
+  if (isOneToken && cutTail !== null) return `Most traded ${cutTail}`;
   if (isOneToken) return "Most traded";
   const label = rowCount === 3 ? "Top three" : "Top five";
-  return truncatedAtShort === null ? label : `${label} to ${truncatedAtShort}`;
+  return cutTail === null ? label : `${label} ${cutTail}`;
 }
 
 function tradesSetup(hasWin: boolean, hasLoss: boolean): string {
@@ -763,10 +763,13 @@ export function noBasisNoteFor(count: number): string | null {
   return `${times} we could not see what you paid: the tokens arrived without a swap, or we had no price for them. Those amounts are left out of profit.`;
 }
 
-/** Says why a report stops early: the transaction cap. Without a count it still names the cut. */
-export function truncatedLineFor(truncatedAt: string, transactions: number | null): string {
-  if (transactions === null || transactions <= 0) return `Covers January 1 to ${truncatedAt} only: this wallet has more history than we read.`;
-  return `Covers January 1 to ${truncatedAt}: we stop reading a wallet at ${formatCount(transactions)} transactions.`;
+/**
+ * Says why a report stops short: the transaction cap. Without a count it still names the cut. `from` is where the
+ * covered stretch starts: January 1, or the day a cut that kept the newest transactions reaches back to.
+ */
+export function truncatedLineFor(truncatedAt: string, transactions: number | null, from = "January 1"): string {
+  if (transactions === null || transactions <= 0) return `Covers ${from} to ${truncatedAt} only: this wallet has more history than we read.`;
+  return `Covers ${from} to ${truncatedAt}: we stop reading a wallet at ${formatCount(transactions)} transactions.`;
 }
 
 function windowLine(endLabel: string): string {
@@ -1295,12 +1298,21 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   const truncatedAt = coverage?.truncatedAt ? date(coverage.truncatedAt) : null;
   const endIso = windowEndIso(report.generatedAt, coverage?.truncatedAt ? coverage.truncatedAt : null);
   const windowText = windowLine(date(endIso));
-  const entryWindow = `Jan 1 to ${dateShort(endIso)}, UTC`;
+  // A cut that kept the newest transactions starts late ("October 2"); every other report starts January 1.
+  const isLateStart = extras !== undefined && isRecentCut(extras);
+  const cutStart = cutStartLong(extras);
+  const cutStartShort = isLateStart ? dateShort(extras.coverage.windowStart as string) : "Jan 1";
+  // SOL's own line always starts January 1 (consistency rule 3), whatever the wallet's window.
+  const solEntryWindow = `Jan 1 to ${dateShort(endIso)}, UTC`;
+  const entryWindow = `${cutStartShort} to ${dateShort(endIso)}, UTC`;
   const fallbackEntries = defaultEntries(entryWindow);
-  const whatIfWindowText = truncatedAt === null ? windowText : whatIfWindowTruncated(truncatedAt);
-  const periodShown = truncatedAt === null ? period : `January 1 to ${truncatedAt}`;
+  const whatIfWindowText = truncatedAt === null ? windowText : whatIfWindowTruncated(truncatedAt, cutStart);
+  const periodShown = truncatedAt === null ? period : `${cutStart} to ${truncatedAt}`;
   const truncatedAtShort = coverage?.truncatedAt ? dateShort(coverage.truncatedAt) : null;
-  const cardPeriod = truncatedAtShort === null ? period : `Jan 1 to ${truncatedAtShort}`;
+  const cardPeriod = truncatedAtShort === null ? period : `${cutStartShort} to ${truncatedAtShort}`;
+  const oldestCutTail = truncatedAtShort === null ? null : `to ${truncatedAtShort}`;
+  const top5CutTail = isLateStart ? `since ${cutStartShort}` : oldestCutTail;
+  const lateStartShort = isLateStart ? cutStartShort : undefined;
 
   const tradeCount = totals?.tradeCount ?? 0;
   const isZeroActivity = totals !== undefined && tradeCount === 0;
@@ -1479,7 +1491,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   const tradesEntries: readonly DrawerEntry[] = [
     ...tradesBase,
     ...(priceEntry === undefined || hasTradeOhlcv ? [] : [priceEntry]),
-    ...(hasTradeSol ? [] : [{ source: "coingecko" as const, endpoint: "coins/solana/market_chart/range", method: SOL_PROVENANCE_LINE, window: entryWindow }]),
+    ...(hasTradeSol ? [] : [{ source: "coingecko" as const, endpoint: "coins/solana/market_chart/range", method: SOL_PROVENANCE_LINE, window: solEntryWindow }]),
   ];
   // R1: "282 of 640 trades have no cost basis" was never said. The count is the pricing engine's own (coverage.noBasis).
   const noBasisNote = noBasisNoteFor(report.coverage?.noBasis ?? 0);
@@ -1615,7 +1627,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   else if (itemKind === "dodged") whatIfSource = `${WHAT_IF_SOURCE.dodged} ${pricesSentence}`;
   else whatIfSource = `${SOL_PROVENANCE_LINE}.`;
   const solEntries: readonly DrawerEntry[] = whatIfSol
-    ? [{ source: "coingecko", endpoint: "coins/solana/market_chart/range", method: SOL_PROVENANCE_LINE, window: entryWindow }, ...baseEntries]
+    ? [{ source: "coingecko", endpoint: "coins/solana/market_chart/range", method: SOL_PROVENANCE_LINE, window: solEntryWindow }, ...baseEntries]
     : baseEntries;
   const whatIfEntries = [...entriesFrom(cfSection?.provenance), ...(whatIfSol ? solEntries : [])];
   const hasWhatIf = items.length > 0 || sol !== null;
@@ -1674,7 +1686,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   // beat means the key is simply absent from `built` (never padded). NARR and WHEN are Phase 5 and have no builder.
   const gDead = graveyard ? graveyard.tokens.map((t) => ({ mint: t.mint, symbol: t.symbol, deathDate: t.deathDate })) : null;
   const gInput = { dead: gDead, checkedCount: tokenCount === null ? null : Math.min(tokenCount, GRAVEYARD_TOKEN_CAP), extras };
-  const solEntryList: readonly DrawerEntry[] = [{ source: "coingecko", endpoint: "coins/solana/market_chart/range", method: SOL_PROVENANCE_LINE, window: entryWindow }, ...baseEntries];
+  const solEntryList: readonly DrawerEntry[] = [{ source: "coingecko", endpoint: "coins/solana/market_chart/range", method: SOL_PROVENANCE_LINE, window: solEntryWindow }, ...baseEntries];
   const hasWallet = extras !== undefined && !isZeroActivity;
   function tok(symbol: string, mint?: string): TokenView {
     return mint === undefined ? { symbol } : { symbol, mint };
@@ -1777,7 +1789,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
       data: {
         rows: top5Beat.rows.map((r) => ({ rank: r.rank, token: tok(r.label), swaps: r.swaps, volume: r.volumeUsd === undefined ? null : formatMoney(r.volumeUsd) })),
         // Swap counts cover every token in the window; only a cut window changes what "top five" covers.
-        basis: top5Basis(top5Beat.oneTokenLine !== null, top5Beat.rows.length, truncatedAtShort),
+        basis: top5Basis(top5Beat.oneTokenLine !== null, top5Beat.rows.length, top5CutTail),
         oneTokenLine: top5Beat.oneTokenLine,
       },
     });
@@ -2168,7 +2180,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
             shortAddress: short,
             period: cardPeriod,
             archetype,
-            result: result === undefined ? null : { label: truncatedAtShort === null ? RESULT_LABEL : resultLabelThrough(truncatedAtShort), value: signed(result), isGain: result >= 0 },
+            result: result === undefined ? null : { label: truncatedAtShort === null ? RESULT_LABEL : resultLabelThrough(truncatedAtShort, lateStartShort), value: signed(result), isGain: result >= 0 },
           }
         : null,
   };
@@ -2209,7 +2221,7 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
       sharingOff: coverage?.sharingOff ?? false,
       pricedTopTokens: coverage?.pricedTopTokens ?? null,
       truncatedAt,
-      truncatedLine: truncatedAt === null ? null : truncatedLineFor(truncatedAt, report.coverage?.transactions ?? null),
+      truncatedLine: truncatedAt === null ? null : truncatedLineFor(truncatedAt, report.coverage?.transactions ?? null, cutStart),
     },
     metrics: derived.metrics,
     bestMoment: moment,
