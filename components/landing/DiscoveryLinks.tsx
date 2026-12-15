@@ -13,6 +13,8 @@ interface DiscoveryLink {
  */
 export const DISCOVERY_LINKS: readonly DiscoveryLink[] = [
   { href: "/receipt", label: "How the numbers are made", slot: "receipt" },
+  // why-page: what the product is and why it is not another Wrapped. A static page, so it starts no paid job either.
+  { href: "/why", label: "Why Solwrap", slot: "why" },
 ];
 
 /** The token autopsy: off the first screen, kept as small text in the landing footer. */

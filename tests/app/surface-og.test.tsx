@@ -6,6 +6,8 @@ import * as booksOg from "@/app/w/[address]/books/opengraph-image";
 import * as booksTw from "@/app/w/[address]/books/twitter-image";
 import * as receiptOg from "@/app/w/[address]/receipt/opengraph-image";
 import * as receiptTw from "@/app/w/[address]/receipt/twitter-image";
+import * as whyOg from "@/app/why/opengraph-image";
+import * as whyTw from "@/app/why/twitter-image";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 import { SurfaceCardTree } from "@/lib/og/surface-card";
 
@@ -13,6 +15,7 @@ const ROUTES = [
   { name: "receipt", og: receiptOg, tw: receiptTw },
   { name: "books", og: booksOg, tw: booksTw },
   { name: "autopsy", og: autopsyOg, tw: autopsyTw },
+  { name: "why", og: whyOg, tw: whyTw },
 ] as const;
 
 describe("surface Open Graph and Twitter images", () => {
