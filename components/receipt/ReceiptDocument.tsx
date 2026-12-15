@@ -1,5 +1,6 @@
 import { Attribution } from "@/components/landing/Attribution";
 import { asStyle } from "@/components/landing/beat-style";
+import { amountAnchorId } from "@/lib/receipt/anchor";
 import { settleDelays, atStyle } from "@/lib/motion/delays";
 import { DEFAULT_LOCALE, receiptStrings, sectionLabel, type Locale, type ReceiptStrings } from "@/lib/receipt/i18n";
 import { buildPrompt } from "@/lib/receipt/prompt";
@@ -44,7 +45,12 @@ function DefinitionList({ lines }: { readonly lines: readonly Line[] }): React.J
   return (
     <dl className="receipt-lines">
       {lines.map((line) => (
-        <div key={line.key} className="receipt-line" lang={line.lang}>
+        <div
+          key={line.key}
+          id={line.path === undefined ? undefined : amountAnchorId(line.path)}
+          className="receipt-line"
+          lang={line.lang}
+        >
           <dt>
             {line.label}
             {line.path === undefined ? null : <code className="receipt-path">{line.path}</code>}
@@ -215,6 +221,12 @@ export function ReceiptDocument({
             {p.switchLabel}
           </a>
         </p>
+        <aside className="receipt-ask" data-slot="receipt-ask" aria-label={p.askLink.replace(/\s*→$/, "")}>
+          <p className="receipt-prose">{p.askBody}</p>
+          <a href={`/w/${receipt.address}/ask`} className="receipt-ask-link" data-slot="receipt-ask-link">
+            {p.askLink}
+          </a>
+        </aside>
       </header>
 
       {receipt.sections.map((section, i) => (
