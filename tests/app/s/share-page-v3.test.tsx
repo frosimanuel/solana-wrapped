@@ -8,7 +8,9 @@ vi.mock("next/font/local", () => ({ default: () => ({ variable: "font-var", clas
 const loadSharePayload = vi.fn();
 vi.mock("@/lib/card/load", () => ({ loadSharePayload: (id: string) => loadSharePayload(id) }));
 
-import SharePage from "@/app/s/[shareId]/page";
+import SharePage, { generateMetadata } from "@/app/s/[shareId]/page";
+import { xPostText } from "@/lib/card/copy";
+import { buildCardModel, shareDescription } from "@/lib/card/model";
 
 afterEach(() => {
   cleanup();
@@ -80,5 +82,22 @@ describe("share page on the lime field (B7, direction section 8)", () => {
     const link = screen.getByRole("link", { name: "Get the receipt" });
     expect(link.getAttribute("href")).toBe(`/w/${PAYLOAD.address}?at=card`);
     expect(line?.contains(link)).toBe(true);
+  });
+});
+
+describe("wave 2: the /s unfurl text", () => {
+  it("og:description and twitter:description are the Post on X sentence; the page description is unchanged", async () => {
+    loadSharePayload.mockResolvedValue(PAYLOAD);
+    const meta = await generateMetadata({ params: Promise.resolve({ shareId: "abc" }) });
+    const model = buildCardModel(PAYLOAD);
+    expect(meta.description).toBe(shareDescription(model));
+    expect(meta.openGraph?.description).toBe(xPostText(model));
+    expect(meta.twitter?.description).toBe(xPostText(model));
+  });
+
+  it("an unknown id keeps the plain title and no unfurl text", async () => {
+    loadSharePayload.mockResolvedValue(null);
+    const meta = await generateMetadata({ params: Promise.resolve({ shareId: "nope" }) });
+    expect(meta.openGraph).toBeUndefined();
   });
 });

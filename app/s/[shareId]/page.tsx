@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Attribution } from "@/components/landing/Attribution";
 import { Button } from "@/components/ui/button";
 import { loadSharePayload } from "@/lib/card/load";
+import { xPostText } from "@/lib/card/copy";
 import { buildCardModel, shareDescription, type CardModel } from "@/lib/card/model";
 import { cardScreenPath, shareOgImagePath, sharePosterPath } from "@/lib/card/paths";
 import { retentionCopy } from "@/lib/card/retention";
@@ -32,11 +33,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const model = buildCardModel(payload);
   const title = titleFor(model);
   const description = shareDescription(model);
+  // Wave 2: the unfurl under the card reads as the Post on X sentence ("Sold MIHAO 5 days before it went 12x. $9,672
+  // left behind. What did you leave?"), built only from strings on the card; the page's own description stays.
+  const unfurl = xPostText(model);
   return {
     title,
     description,
-    openGraph: { title, description, type: "website" },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { title, description: unfurl, type: "website" },
+    twitter: { card: "summary_large_image", title, description: unfurl },
   };
 }
 
