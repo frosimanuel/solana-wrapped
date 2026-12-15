@@ -4,8 +4,10 @@ import { fontVariables } from "@/lib/slides/fonts";
 import { Providers } from "./providers";
 import "./globals.css";
 
+// Wave 4 (landing-rebrand): the landing's headline and subline, then the one thing to do. Kept in step with
+// components/landing/subline.ts by tests/app/landing-og.test.tsx.
 const DESCRIPTION =
-  "Find the sale that cost you the most, and every token you held that died, with the day it did. Paste any Solana wallet to see its year.";
+  "Your Solana trades, priced. All of it yours. Helius shows what you did. CoinGecko shows what it was worth, before and after. Paste any wallet and take the data anywhere.";
 const SOCIAL_TITLE = "Not another 2026 Wrapped";
 
 // D-035: the image comes from app/opengraph-image.tsx and app/twitter-image.tsx (file convention). metadataBase makes

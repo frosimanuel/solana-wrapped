@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { servedDemoPool } from "@/components/landing/demo-wallets";
+import { EXAMPLE_WALLET_ADDRESS } from "@/lib/slides/demo";
 import { SampleLine } from "@/components/landing/SampleLine";
 import { LANDING_HEADLINE, LANDING_KICKER, LANDING_SUBLINE } from "@/components/landing/subline";
 import { SurpriseMe } from "@/components/landing/SurpriseMe";
@@ -14,7 +15,7 @@ import { UtilitySection } from "./UtilitySection";
 import "./landing.css";
 import "./night-controls.css";
 
-/** The headline's last two words carry the scribble underline ("the most."). Split from the one constant, never retyped. */
+/** The headline's last two words carry the scribble underline ("it yours."). Split from the one constant, never retyped. */
 const HEADLINE_WORDS = LANDING_HEADLINE.split(" ");
 const HEADLINE_LEAD = HEADLINE_WORDS.slice(0, -2).join(" ");
 const HEADLINE_TAIL = HEADLINE_WORDS.slice(-2).join(" ");
@@ -22,6 +23,7 @@ const HEADLINE_TAIL = HEADLINE_WORDS.slice(-2).join(" ");
 export function Landing(): React.JSX.Element {
   const demoPool = servedDemoPool();
   const hasPool = demoPool.length > 0;
+  const exampleServed = demoPool.some((pick) => pick.address === EXAMPLE_WALLET_ADDRESS);
   return (
     <Stage field="night">
       <div
@@ -106,7 +108,7 @@ export function Landing(): React.JSX.Element {
               <SurpriseMe pool={demoPool} />
             </nav>
           ) : null}
-          <DiscoveryLinks />
+          <DiscoveryLinks exampleServed={exampleServed} />
         </main>
         {/* Below the fold (wave 3): `landing-main` is at least the column's height, so this starts past the first screen. */}
         <UtilitySection pool={demoPool} />
