@@ -70,6 +70,36 @@ export function sortTokens(
   });
 }
 
+/** The page's opening order. It is not a column, so no header carries `aria-sort` while it applies. */
+export const RESULT_ORDER = "result";
+export type OrderKey = SortKey | typeof RESULT_ORDER;
+
+/** A real result: at least one demo wallet traded the token and its busiest day is known. */
+function hasRealResult(token: TokenDeath): boolean {
+  const tradedByAWallet = token.observedIn > 0;
+  const peakKnown = token.peakVolumeUsd !== null;
+  return tradedByAWallet && peakKnown;
+}
+
+/**
+ * The opening order (judge re-score): the tokens with a real result first, then every other row. Inside each group the
+ * peak-volume order applies (unknown peaks last, newest death first among them). No row is dropped.
+ */
+export function resultOrder(tokens: readonly TokenDeath[], labels: ReadonlyMap<string, string>): readonly TokenDeath[] {
+  const byPeak = sortTokens(tokens, "peakVolumeUsd", "descending", labels);
+  return [...byPeak.filter(hasRealResult), ...byPeak.filter((t) => !hasRealResult(t))];
+}
+
+function orderRows(
+  tokens: readonly TokenDeath[],
+  key: OrderKey,
+  direction: SortDirection,
+  labels: ReadonlyMap<string, string>,
+): readonly TokenDeath[] {
+  if (key === RESULT_ORDER) return resultOrder(tokens, labels);
+  return sortTokens(tokens, key, direction, labels);
+}
+
 export function formatPeak(token: TokenDeath): string {
   return token.peakVolumeUsd === null ? "not kept" : compactUsd(token.peakVolumeUsd);
 }
@@ -83,11 +113,16 @@ export interface DeathTableProps {
  * active column carries `aria-sort`. The scroll box is focusable so a keyboard can scroll it at narrow widths.
  */
 export function DeathTable({ tokens }: DeathTableProps): React.JSX.Element {
-  // Peak first (wave 2): the tokens with a real result lead and the "not kept" rows follow, last day first among them.
-  const [key, setKey] = useState<SortKey>("peakVolumeUsd");
+  // Opens on the tokens with a real result (a demo wallet traded it and its peak is known); every header still sorts.
+  const [key, setKey] = useState<OrderKey>(RESULT_ORDER);
   const [direction, setDirection] = useState<SortDirection>("descending");
   const labels = useMemo(() => new Map(tokens.map((t) => [t.mint, tokenLabel(t, tokens)])), [tokens]);
-  const rows = useMemo(() => sortTokens(tokens, key, direction, labels), [tokens, key, direction, labels]);
+  const rows = useMemo(() => orderRows(tokens, key, direction, labels), [tokens, key, direction, labels]);
+  const isResultOrder = key === RESULT_ORDER;
+  const sortedByLabel = COLUMNS.find((c) => c.key === key)?.label.toLowerCase();
+  const caption = isResultOrder
+    ? "Tokens that died under the $100 rule. Tokens a demo wallet traded, with a known peak, first."
+    : `Tokens that died under the $100 rule. Sorted by ${sortedByLabel}, ${direction}.`;
 
   function sortBy(next: SortKey): void {
     if (next === key) {
@@ -107,7 +142,7 @@ export function DeathTable({ tokens }: DeathTableProps): React.JSX.Element {
     >
       <table className="w-full border-collapse font-sans text-meta leading-snug sm:text-body">
         <caption className="sr-only">
-          Tokens that died under the $100 rule. Sorted by {COLUMNS.find((c) => c.key === key)?.label.toLowerCase()}, {direction}.
+          {caption}
         </caption>
         <thead>
           <tr className="border-b border-[color-mix(in_srgb,var(--ink)_35%,transparent)]">

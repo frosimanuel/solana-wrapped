@@ -6,7 +6,8 @@ import { Attribution } from "@/components/landing/Attribution";
 import "@/components/landing/night-controls.css";
 import "@/components/autopsy/autopsy.css";
 import { Stage } from "@/components/stage/Stage";
-import { exclusionSentence, METHOD_URL, NOT_KEPT_NOTE, plural } from "@/lib/autopsy/copy";
+import { exclusionSentence, METHOD_URL, NOT_KEPT_NOTE, plural, walletSource } from "@/lib/autopsy/copy";
+import { DEMO_POOL } from "@/lib/report/demo-pool";
 import { TOKEN_DEATHS_DATA_PATH, TOKEN_DEATHS_SCHEMA_PATH, tokenDeathsSchema } from "@/lib/autopsy/schema";
 import { fontVariables } from "@/lib/slides/fonts";
 import rawDataset from "@/public/data/token-deaths.v1.json";
@@ -38,8 +39,8 @@ export default function AutopsyPage(): React.JSX.Element {
             <h1 className="type-display-word text-[clamp(44px,14cqi,88px)] leading-[0.88]">The Autopsy</h1>
           </header>
           <p className="type-sentence relative z-10 max-w-[44ch]">
-            {plural(tokens.length, "Solana token", "Solana tokens")} that stopped trading, found through our{" "}
-            {plural(dataset.source.demoWallets, "demo wallet", "demo wallets")} and saved CoinGecko daily candles: a token dies on
+            {plural(tokens.length, "Solana token", "Solana tokens")} that stopped trading, found through{" "}
+            {walletSource(dataset.source.demoWallets, DEMO_POOL.length)} and saved CoinGecko daily candles: a token dies on
             its last day with at least ${rule.volumeThresholdUsd} of trading, once {rule.silenceDays} quiet days follow. It is far
             too small to say how often Solana tokens die.{" "}
             <a href={METHOD_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
