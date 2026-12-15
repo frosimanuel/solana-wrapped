@@ -100,9 +100,10 @@
 /*
  * Short viewports (a 1280x800 laptop, a 375x667 phone): UIUX-01. The column is pinned to the viewport height, so
  * anything past it is cut with no scrollbar to hint at it: at 800 the fourth example chip and the sample line were
- * clipped. These are spacing and one art size, no reflow of the hierarchy, and they only fire under 820px tall.
+ * clipped. These are spacing and one art size, no reflow of the hierarchy. They fire under 820px tall, and on the framed
+ * desktop column (1024px and wider), which is short whatever the window: at 1440x900 the frame gives the column 684px.
  */
-@media (max-height: 820px) {
+@media (max-height: 820px), (min-width: 1024px) {
   [data-slot="landing-main"] {
     row-gap: 0.375rem;
     padding-top: 0.5rem;
@@ -111,17 +112,9 @@
   [data-slot="landing-poster"] {
     width: 4rem;
   }
-
-  [data-slot="demo-chips"] ul {
-    row-gap: 0.375rem;
-  }
-
-  [data-slot="landing-sample"] {
-    padding-top: 0.5rem;
-  }
 }
 
-/* Keep the sample in view when the pick reserves two lines on a short phone or a framed laptop. */
+/* Keep the example in view when "Surprise me" reserves two lines on a short phone or a framed laptop. */
 @media (max-width: 767px) and (max-height: 700px), (min-width: 1024px) and (max-height: 820px) {
   [data-slot="landing-poster"] {
     width: 3.125rem;
@@ -129,9 +122,29 @@
 }
 
 /*
- * Discovery row (design-polish): the receipt, the autopsy and head to head, one quiet line under the form. Mono caps at
- * the tag size, underlined on a thin rule so it reads as links and not as a second call to action. Each target is at
- * least 24 px tall (WCAG 2.2 target size). It takes the sample block's top rule, so the column grows by one line only.
+ * The real example (wave 2, landing-hook): one wallet's sentence at reading size, the cream text colour, on an accent
+ * rule so it reads as a quote you can open, not as another button.
+ */
+.landing-example {
+  border-left: 2px solid var(--accent-2);
+}
+
+.landing-example:hover [data-slot="landing-sample"] {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--accent-2);
+}
+
+.landing-example:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/*
+ * Discovery row (design-polish): "How the numbers are made", one quiet line under the example (the autopsy is in the
+ * footer). Mono caps at the tag size, underlined on a thin rule so it reads as a link and not as a second call to
+ * action. Each target is at least 24 px tall (WCAG 2.2 target size).
  */
 [data-slot="landing-discover"] {
   padding-top: 0.25rem;
@@ -157,13 +170,9 @@
   outline-offset: 2px;
 }
 
-@media (max-height: 820px) {
+@media (max-height: 820px), (min-width: 1024px) {
   [data-slot="landing-discover"] {
     padding-top: 0;
-  }
-
-  [data-slot="landing-sample-block"] {
-    padding-top: 0.375rem;
   }
 }
 
@@ -171,7 +180,7 @@
  * Pays for the discovery row on short viewports: the poster keeps its size but hangs into the empty right side of the
  * "Solana wallet" label row below it (never into the input), so the subline row is as tall as its text, not the art.
  */
-@media (max-height: 820px) {
+@media (max-height: 820px), (min-width: 1024px) {
   [data-slot="landing-poster"] {
     margin-bottom: -1.75rem;
   }

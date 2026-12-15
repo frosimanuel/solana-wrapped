@@ -55,11 +55,11 @@ describe("landing demo pool follows the served demo list (RS3 handoff item 8, D-
     expect(servedDemoWallets({ DEMO_WALLETS: EXTRA })).toEqual([...BAKED_DEMO_WALLETS]);
   });
 
-  it("renders the featured chips only, and every /w/ link is a pool address, even with the stale env", () => {
+  it("renders the example and Surprise me only, and every /w/ link is a pool address, even with the stale env", () => {
     vi.stubEnv("DEMO_WALLETS", OLD_THREE.join(","));
     const { container } = render(<Landing />);
-    const featured = DEMO_POOL.filter((e) => e.featured).map((e) => `/w/${e.address}`);
-    expect(hrefsOf(container, "[data-slot=demo-chip]")).toEqual(featured);
+    expect(hrefsOf(container, "[data-slot=demo-chip]")).toEqual([]);
+    expect(hrefsOf(container, "[data-testid=landing-example]")).toEqual([`/w/${EXAMPLE_WALLET_ADDRESS}`]);
     const poolHrefs = new Set(BAKED_DEMO_WALLETS.map((a) => `/w/${a}`));
     const wallet = hrefsOf(container, "a[href^='/w/']");
     expect(wallet.length).toBeGreaterThan(0);
@@ -70,7 +70,7 @@ describe("landing demo pool follows the served demo list (RS3 handoff item 8, D-
     const { container } = render(<Landing />);
     const first = container.querySelector("a[href^='/w/']");
     expect(first?.getAttribute("href")).toBe(`/w/${EXAMPLE_WALLET_ADDRESS}`);
-    expect(first?.getAttribute("data-slot")).toBe("demo-surprise");
+    expect(first?.getAttribute("data-testid")).toBe("landing-example");
   });
 
   it("renders no chip block at all when no fixture is served", () => {
@@ -78,6 +78,8 @@ describe("landing demo pool follows the served demo list (RS3 handoff item 8, D-
     const { container } = render(<Landing />);
     expect(container.querySelector("[data-slot=demo-chips]")).toBeNull();
     expect(screen.queryByRole("link", { name: /head to head/i })).toBeNull();
+    // No served pool wallet, so no example link either (D-085): the landing links no /w/ address at all.
+    expect(container.querySelector("a[href^='/w/']")).toBeNull();
   });
 });
 

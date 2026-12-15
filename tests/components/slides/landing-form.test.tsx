@@ -9,10 +9,7 @@ vi.mock("@/components/wallet/WalletProvider", () => ({
 }));
 
 import { LandingForm } from "@/components/slides/LandingForm";
-import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
-import { poolPicks } from "../landing/pool-fixtures";
 
-const SERVED = poolPicks();
 const VALID = "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
 
 afterEach(() => {
@@ -24,12 +21,12 @@ afterEach(() => {
 
 function submit(value: string): void {
   fireEvent.change(screen.getByLabelText(/^solana wallet$/i), { target: { value } });
-  fireEvent.click(screen.getByRole("button", { name: /show my year/i }));
+  fireEvent.click(screen.getByRole("button", { name: /show me mine/i }));
 }
 
 describe("LandingForm", () => {
   it("routes a valid address to its report", () => {
-    render(<LandingForm demoPool={SERVED} />);
+    render(<LandingForm />);
     submit(`  ${VALID}  `);
     expect(push).toHaveBeenCalledWith(`/w/${VALID}`);
     expect(screen.queryByRole("alert")).toBeNull();
@@ -40,7 +37,7 @@ describe("LandingForm", () => {
     push.mockReturnValueOnce(new Promise<void>((resolve) => {
       finish = resolve;
     }));
-    render(<LandingForm demoPool={SERVED} />);
+    render(<LandingForm />);
 
     submit(VALID);
     const message = screen.getByRole("status");
@@ -53,7 +50,7 @@ describe("LandingForm", () => {
   });
 
   it("shows the plain-language error and does not navigate on an invalid address", () => {
-    render(<LandingForm demoPool={SERVED} />);
+    render(<LandingForm />);
     submit("hello");
     expect(push).not.toHaveBeenCalled();
     expect(screen.getByRole("alert").textContent).toBe("That is not a valid Solana address.");
@@ -61,7 +58,7 @@ describe("LandingForm", () => {
   });
 
   it("explains an Ethereum address and an empty field", () => {
-    render(<LandingForm demoPool={SERVED} />);
+    render(<LandingForm />);
     submit("0x" + "a".repeat(40));
     expect(screen.getByRole("alert").textContent).toContain("Ethereum");
     submit("");
@@ -71,7 +68,7 @@ describe("LandingForm", () => {
   // Layout lane (2026-12-09): the error line was inserted under the field and pushed the button down 18 to 36 px. The
   // space for a two-line message is held from the first frame; the message fills it.
   it("holds the message space before any error, so showing one moves nothing", () => {
-    render(<LandingForm demoPool={SERVED} />);
+    render(<LandingForm />);
     const space = document.querySelector<HTMLElement>("[data-slot='input-message-space']");
     expect(space).not.toBeNull();
     expect(space!.className).toContain("min-h-");
@@ -79,41 +76,36 @@ describe("LandingForm", () => {
     expect(screen.getByRole("alert").parentElement).toBe(space);
   });
 
-  it("offers Surprise me, head to head and one chip per featured wallet (never ?demo=1), and the wallet connect", () => {
-    render(<LandingForm demoPool={SERVED} />);
-    const hrefs = screen.getAllByRole("link", { name: /example wallet/i }).map((a) => a.getAttribute("href"));
-    expect(hrefs).toHaveLength(SERVED.filter((p) => p.featured).length);
-    expect(hrefs).toContain(EXAMPLE_WALLET_HREF);
-    for (const href of hrefs) expect(href).not.toContain("demo=1");
+  // Wave 2 (landing-hook): the demo pool's ways in moved out of the form, under the landing's real example.
+  it("keeps the demo pool out of the form: no wallet link, no Surprise me, no head to head; the wallet connect stays", () => {
+    const { container } = render(<LandingForm />);
+    expect(container.querySelector("a[href^='/w/']")).toBeNull();
+    expect(container.querySelector("[data-slot=demo-surprise]")).toBeNull();
+    expect(screen.queryByRole("link", { name: /head to head/i })).toBeNull();
     expect(screen.getByRole("button", { name: "Connect wallet" })).toBeTruthy();
   });
 
-  // R3-04: the wallet connect shares the submit row (above the fold at 375x667); the demo chips follow.
-  it("puts the wallet connect in the submit row and the demo chips after it", () => {
-    const { container } = render(<LandingForm demoPool={SERVED} />);
-    const chip = screen.getAllByRole("link", { name: /example wallet/i })[0] as HTMLElement;
-    expect(chip.getAttribute("data-slot")).toBe("demo-chip");
-    expect(chip.getAttribute("class")).toMatch(/min-h-11/);
-    const submitBtn = screen.getByRole("button", { name: /show my year/i });
+  // R3-04: the wallet connect shares the submit row (above the fold at 375x667).
+  it("puts the wallet connect in the submit row, after the one submit button", () => {
+    const { container } = render(<LandingForm />);
+    const submitBtn = screen.getByRole("button", { name: /show me mine/i });
     const connect = screen.getByRole("button", { name: "Connect wallet" });
     const row = container.querySelector("[data-slot='landing-actions']");
     expect(row?.contains(submitBtn)).toBe(true);
     expect(row?.contains(connect)).toBe(true);
-    const after = Node.DOCUMENT_POSITION_FOLLOWING;
-    expect(submitBtn.compareDocumentPosition(connect) & after).toBeTruthy();
-    expect(connect.compareDocumentPosition(chip) & after).toBeTruthy();
+    expect(submitBtn.compareDocumentPosition(connect) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("never lets a wallet button submit the address form", () => {
-    render(<LandingForm demoPool={SERVED} />);
+    render(<LandingForm />);
     expect(screen.getByRole("button", { name: "Connect wallet" }).getAttribute("type")).toBe("button");
   });
 
   it("is built on Input and Button: hairline input, ink submit, no box, radius, mono or red", () => {
-    const { container } = render(<LandingForm demoPool={SERVED} />);
+    const { container } = render(<LandingForm />);
     const input = screen.getByLabelText(/^solana wallet$/i);
     expect(input.getAttribute("data-slot")).toBe("input");
-    const submit = screen.getByRole("button", { name: /show my year/i });
+    const submit = screen.getByRole("button", { name: /show me mine/i });
     expect(submit.getAttribute("data-slot")).toBe("button");
     expect(submit.getAttribute("data-variant")).toBe("default");
     const classes = Array.from(container.querySelectorAll("*")).map((el) => el.getAttribute("class") ?? "").join(" ");
@@ -121,7 +113,7 @@ describe("LandingForm", () => {
   });
 
   it("shows the error as a meta line under the rule, tied to the input, never a red border", () => {
-    render(<LandingForm demoPool={SERVED} />);
+    render(<LandingForm />);
     submit("hello");
     const alert = screen.getByRole("alert");
     expect(alert.getAttribute("data-slot")).toBe("input-message");
@@ -131,26 +123,26 @@ describe("LandingForm", () => {
   });
 
   it("keeps the typed value after an error", () => {
-    render(<LandingForm demoPool={SERVED} />);
+    render(<LandingForm />);
     submit("hello");
     expect((screen.getByLabelText(/^solana wallet$/i) as HTMLInputElement).value).toBe("hello");
   });
 
   it("focuses the address field when the page is opened with ?focus=address (Try another wallet)", () => {
     window.history.replaceState({}, "", "/?focus=address");
-    render(<LandingForm demoPool={SERVED} />);
+    render(<LandingForm />);
     expect(document.activeElement).toBe(screen.getByLabelText(/^solana wallet$/i));
   });
 
   it("leaves focus alone on a plain visit", () => {
-    render(<LandingForm demoPool={SERVED} />);
+    render(<LandingForm />);
     expect(document.activeElement).not.toBe(screen.getByLabelText(/^solana wallet$/i));
   });
 
   // UIUX-04: the reserved message space is never blank. A reader new to crypto learns where the address comes from and
   // what one looks like, in the same room an error takes, so showing the hint moves nothing either.
   it("shows where to copy an address before any error, described by the field", () => {
-    render(<LandingForm demoPool={SERVED} />);
+    render(<LandingForm />);
     const space = document.querySelector<HTMLElement>("[data-slot='input-message-space']");
     const hint = space?.querySelector("[data-slot='input-message']");
     expect(hint?.textContent).toContain("Phantom");
@@ -175,7 +167,7 @@ describe("LandingForm", () => {
 
     it("looks up a .sns name on the server and opens the wallet it points at", async () => {
       const fetchMock = answer({ kind: "found", address: TOLY, name: "toly.sns", typed: "toly.sns", moved: false });
-      render(<LandingForm demoPool={SERVED} />);
+      render(<LandingForm />);
       submit(" Toly.SNS ");
       await waitFor(() => expect(push).toHaveBeenCalledWith(`/w/${TOLY}`));
       expect(fetchMock).toHaveBeenCalledWith("/api/sns/resolve?name=toly.sns", expect.anything());
@@ -186,7 +178,7 @@ describe("LandingForm", () => {
       vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((resolve) => {
         reply = resolve;
       })));
-      render(<LandingForm demoPool={SERVED} />);
+      render(<LandingForm />);
       submit("toly.sns");
       expect(screen.getByRole("status").textContent).toBe("Looking up toly.sns…");
       await act(async () => reply(new Response(JSON.stringify({ kind: "not-found" }), { status: 404 })));
@@ -196,17 +188,17 @@ describe("LandingForm", () => {
 
     it("explains the .sol to .sns move before opening, and opens on the second press", async () => {
       answer({ kind: "found", address: TOLY, name: "toly.sns", typed: "toly.sol", moved: true });
-      render(<LandingForm demoPool={SERVED} />);
+      render(<LandingForm />);
       submit("toly.sol");
       await waitFor(() => expect(screen.getByText(/SNS moved \.sol names to \.sns in 2026\. toly\.sns is 86xC…2MMY/)).toBeTruthy());
       expect(push).not.toHaveBeenCalled();
-      fireEvent.click(screen.getByRole("button", { name: /show my year/i }));
+      fireEvent.click(screen.getByRole("button", { name: /show me mine/i }));
       expect(push).toHaveBeenCalledWith(`/w/${TOLY}`);
     });
 
     it("refuses a name owned by a program and says so", async () => {
       answer({ kind: "not-a-wallet", name: "jup.sns" }, 422);
-      render(<LandingForm demoPool={SERVED} />);
+      render(<LandingForm />);
       submit("jup.sns");
       await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("jup.sns belongs to a program, not a person's wallet."));
       expect(push).not.toHaveBeenCalled();
@@ -216,7 +208,7 @@ describe("LandingForm", () => {
       vi.stubGlobal("fetch", vi.fn(async () => {
         throw new TypeError("network");
       }));
-      render(<LandingForm demoPool={SERVED} />);
+      render(<LandingForm />);
       submit("toly.sns");
       await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Paste the wallet address instead."));
     });

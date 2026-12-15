@@ -21,7 +21,7 @@ vi.mock("next/font/local", () => ({
 
 import AutopsyPage from "@/app/autopsy/page";
 import ReceiptShortcut from "@/app/receipt/page";
-import { DISCOVERY_LINKS, DiscoveryLinks } from "@/components/landing/DiscoveryLinks";
+import { DISCOVERY_LINKS, DiscoveryLinks, FOOTER_DISCOVERY_LINKS } from "@/components/landing/DiscoveryLinks";
 import { Landing } from "@/components/landing/Landing";
 import { Stage } from "@/components/stage/Stage";
 import { VersusView } from "@/components/versus/VersusView";
@@ -44,12 +44,13 @@ function loadReport(address: string): Report {
 }
 
 describe("landing discovery row", () => {
-  it("links the receipt of the example wallet and the autopsy, nothing that starts a paid job", () => {
+  it("links the receipt of the example wallet as \"How the numbers are made\", nothing that starts a paid job", () => {
     render(<DiscoveryLinks />);
     const nav = screen.getByRole("navigation", { name: "More to explore" });
     const links = within(nav).getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/receipt", "/autopsy"]);
-    expect(DISCOVERY_LINKS).toHaveLength(2);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/receipt"]);
+    expect(links.map((a) => a.textContent)).toEqual(["How the numbers are made"]);
+    expect(DISCOVERY_LINKS).toHaveLength(1);
     expect(EXAMPLE_RECEIPT_HREF).toBe(`/w/${EXAMPLE_WALLET_ADDRESS}/receipt`);
   });
 
@@ -68,6 +69,15 @@ describe("landing discovery row", () => {
     expect(form!.compareDocumentPosition(row!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(row!.querySelectorAll("button")).toHaveLength(0);
     expect(container.querySelectorAll("button[type=submit]")).toHaveLength(1);
+  });
+
+  it("moves the autopsy off the first screen into the footer as small text, without deleting it", () => {
+    const { container } = render(<Landing />);
+    const footer = container.querySelector('[data-slot="landing-footer"]');
+    const autopsy = container.querySelectorAll('a[href="/autopsy"]');
+    expect(autopsy).toHaveLength(1);
+    expect(footer?.contains(autopsy[0] as Node)).toBe(true);
+    expect(FOOTER_DISCOVERY_LINKS.map((l) => l.href)).toEqual(["/autopsy"]);
   });
 
   it("has a visible keyboard focus style and pays for its height on short screens", () => {

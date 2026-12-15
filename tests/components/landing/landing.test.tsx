@@ -14,6 +14,7 @@ import {
   ATTRIBUTION_TEXT,
   ATTRIBUTION_URL,
 } from "@/lib/content/attribution";
+import { LANDING_HEADLINE, LANDING_KICKER, LANDING_SUBLINE } from "@/components/landing/subline";
 import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 
 afterEach(cleanup);
@@ -23,7 +24,7 @@ describe("Landing", () => {
     const { container } = render(<Landing />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(container.querySelectorAll("button[type=submit]")).toHaveLength(1);
-    expect(screen.getByRole("button", { name: /show my year/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /show me mine/i })).toBeTruthy();
   });
 
   it("links the CoinGecko attribution with the logo, from the shared constants", () => {
@@ -35,27 +36,39 @@ describe("Landing", () => {
     expect(link.contains(logo)).toBe(true);
   });
 
-  it("offers the example wallet among the two featured demo chips", () => {
-    render(<Landing />);
-    const hrefs = screen.getAllByRole("link", { name: /example wallet/i }).map((a) => a.getAttribute("href"));
-    expect(hrefs).toContain(EXAMPLE_WALLET_HREF);
-    expect(hrefs).toHaveLength(2);
+  it("opens the real example's deck from one block directly under the form, then offers head to head and Surprise me", () => {
+    const { container } = render(<Landing />);
+    const example = container.querySelector("[data-testid=landing-example]");
+    expect(example?.getAttribute("href")).toBe(EXAMPLE_WALLET_HREF);
+    expect(example?.textContent).toMatch(/^A real wallet/i);
+    const form = container.querySelector("[data-slot=landing-form]");
+    const secondary = container.querySelector("[data-slot=landing-secondary]");
+    const after = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(form?.nextElementSibling).toBe(example);
+    expect((example as Node).compareDocumentPosition(secondary as Node) & after).toBeTruthy();
+    const links = Array.from((secondary as HTMLElement).querySelectorAll("a"));
+    expect(links).toHaveLength(2);
+    expect(links[0]?.getAttribute("href")).toBe("/vs");
+    expect(links[0]?.getAttribute("aria-label")).toBe("Head to head: you vs a friend");
+    expect(links[1]?.getAttribute("data-slot")).toBe("demo-surprise");
+    // The featured persona chips are gone from the first screen: the example is the one real wallet shown.
+    expect(container.querySelector("[data-slot=demo-chip]")).toBeNull();
   });
 
-  // W1.7: the whole sentence runs past two lines beside the poster at 375 px, so the subline keeps the lead and the rest
-  // opens the sample block under the form. Together they are the brief's exact sentence.
-  it("leads with the positioning line and keeps the rest of the sentence in the sample block", () => {
+  // Wave 2 (landing-hook): the first screen says what the product finds. The owner's positioning line stays as a kicker.
+  it("says what it finds: kicker, headline, subline; the receipts sentence is off the first screen", () => {
     const { container } = render(<Landing />);
-    expect(container.querySelector("[data-slot=landing-subline]")?.textContent).toBe("Not another 2026 Wrapped.");
-    const receipts = container.querySelector("[data-slot=landing-receipts]");
-    expect(receipts?.textContent).toBe("Your year, with receipts — every number sourced, and yours to keep as a file.");
-    expect(`${container.querySelector("[data-slot=landing-subline]")?.textContent} ${receipts?.textContent}`).toBe(
-      "Not another 2026 Wrapped. Your year, with receipts — every number sourced, and yours to keep as a file.",
-    );
-    // The receipts line sits above the example wallet's line, inside the same block.
-    const block = container.querySelector("[data-slot=landing-sample-block]");
-    expect(block?.firstElementChild).toBe(receipts);
-    expect(block?.querySelector("[data-slot=landing-sample]")).not.toBeNull();
+    const kicker = container.querySelector("[data-slot=landing-kicker]");
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(kicker?.textContent).toBe(LANDING_KICKER);
+    expect(LANDING_KICKER).toBe("Not another 2026 Wrapped.");
+    expect(h1.textContent).toBe(LANDING_HEADLINE);
+    expect(LANDING_HEADLINE).toBe("Find the sale that cost you the most.");
+    expect(container.querySelector("[data-slot=landing-subline]")?.textContent).toBe(LANDING_SUBLINE);
+    expect(LANDING_SUBLINE).toBe("And every token you held that died, with the day it did.");
+    expect((kicker as Node).compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.querySelector("[data-slot=landing-receipts]")).toBeNull();
+    expect(container.textContent).not.toContain("Your year, with receipts");
   });
 
   it("never says Spotify or first Wrapped", () => {

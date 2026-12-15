@@ -2,8 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
-import { DemoChips } from "@/components/landing/DemoChips";
-import type { DemoPick } from "@/components/landing/demo-wallets";
 import { Button } from "@/components/ui/button";
 import { Input, InputLabel, InputMessage } from "@/components/ui/input";
 import { ConnectButton } from "@/components/wallet/ConnectButton";
@@ -30,12 +28,9 @@ function hintText(input: { readonly isOpening: boolean; readonly resolving: stri
   return ADDRESS_HINT;
 }
 
-export function LandingForm({
-  demoPool,
-}: {
-  /** The served demo pool (server side, `servedDemoPool`): "Surprise me" and the featured chips. */
-  readonly demoPool: readonly DemoPick[];
-}): React.JSX.Element {
+/** The paste form and the wallet connect. The demo pool's ways in ("Surprise me", head to head) sit under the landing's
+ * example, outside the form (wave 2, landing-hook). */
+export function LandingForm(): React.JSX.Element {
   const router = useRouter();
   const inputId = useId();
   const errorId = useId();
@@ -140,11 +135,10 @@ export function LandingForm({
         </div>
         {/* The connect control sits in the submit row so it stays above the fold at 375x667. Its buttons are type="button". */}
         <div data-slot="landing-actions" className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Button type="submit">Show my year</Button>
+          <Button type="submit">Show me mine</Button>
           <ConnectButton />
         </div>
       </form>
-      <DemoChips pool={demoPool} />
     </div>
   );
 }

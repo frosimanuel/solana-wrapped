@@ -24,13 +24,13 @@ describe("landing first paint", () => {
     expect(container.querySelector("header[data-m]")).toBeNull();
     expect(screen.getByLabelText(/^solana wallet$/i).closest("[data-m]")).toBeNull();
     expect(screen.getByText("Not another 2026 Wrapped.").closest("[data-m]")).toBeNull();
-    expect(container.querySelector("[data-slot=landing-receipts]")?.closest("[data-m]")).toBeNull();
+    expect(container.querySelector("[data-testid=landing-example]")?.closest("[data-m]")).toBeNull();
     expect(container.querySelector("[data-slot=landing-underline]")).not.toBeNull();
   });
 
   it("keeps one h1 that still reads as the one sentence", () => {
     render(<Landing />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Your Solana year");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Find the sale that cost you the most.");
   });
 
   it("keeps the attribution out of the staging: it is there from the first frame", () => {
@@ -58,12 +58,21 @@ describe("the sample line", () => {
   const card = vm.slides.find((s) => s.key === "card");
   const moment = card?.data !== null && card?.data !== undefined && "moment" in card.data ? card.data.moment : "";
 
-  it("is the baked example wallet's own card moment, with the wallet's short address", () => {
+  it("is the baked example wallet's own card moment, reworded only by its leading \"You\", with the short address", () => {
     const line = sampleLineFor(report);
     expect(moment.length).toBeGreaterThan(0);
-    expect(line?.text).toContain(moment);
-    expect(line?.text).toContain(vm.shortAddress);
-    expect(line?.text).not.toMatch(/Spotify/i);
+    expect(moment).toMatch(/^You /);
+    const text = line?.text ?? "";
+    expect(`You ${text.charAt(0).toLowerCase()}${text.slice(1)}`).toBe(moment);
+    expect(line?.shortAddress).toBe(vm.shortAddress);
+    expect(text).not.toMatch(/Spotify/i);
+  });
+
+  it("types no figure in the landing sources: every number comes from the baked report", () => {
+    for (const file of ["Landing.tsx", "SampleLine.tsx", "sample-line.ts", "subline.ts"]) {
+      const source = readFileSync(`components/landing/${file}`, "utf8");
+      expect(source).not.toMatch(/MIHAO|9,672|\b12x\b|5 days/);
+    }
   });
 
   it("carries its provenance in the title attribute: wallet, window, and where the figure comes from", () => {
@@ -73,12 +82,19 @@ describe("the sample line", () => {
     expect(line?.title).toMatch(/baked|saved/i);
   });
 
-  it("renders in the landing immediately", () => {
+  it("renders in the landing immediately, at reading size, as a link to that wallet's deck", () => {
     const { container } = render(<Landing />);
-    const el = container.querySelector<HTMLElement>("[data-slot=landing-sample]");
+    const el = container.querySelector<HTMLElement>("[data-testid=landing-example]");
     expect(el?.closest("[data-m]")).toBeNull();
+    expect(el?.tagName).toBe("A");
+    expect(el?.getAttribute("href")).toBe(`/w/${EXAMPLE_WALLET_ADDRESS}`);
     expect(el?.getAttribute("title")).toBe(sampleLineFor(report)?.title);
     expect(el?.textContent).toContain(vm.shortAddress);
+    const sentence = el?.querySelector("[data-slot=landing-sample]");
+    expect(sentence?.textContent).toContain(sampleLineFor(report)?.text ?? "never");
+    // Reading size, not the 11 px mono footer type: the 17 px sentence style.
+    expect(sentence?.className).toContain("type-sentence");
+    expect(sentence?.className).not.toContain("type-footer");
   });
 
   it("is left out, not faked, when the report has no card moment", () => {
