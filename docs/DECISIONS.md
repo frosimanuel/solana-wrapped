@@ -1523,3 +1523,28 @@ calls.
 **To turn it on:** set `BUSY_WALLET_TX_CAP=10000` on Vercel production, run one busy wallet, check the job diagnostics
 (fetch-events ms, Helius calls, no error) and the deck's cut line. Listed in `docs/WAITING-ON-CUBE.md`.
 
+## D-092 · 2026-12-15 · Wallet names through SNS `.sns`; the primary name is display only; the Blink waits (solana-native lane)
+
+**Names in.** The landing input takes `name.sns` and, for typed `.sol`, looks up the same label under `.sns`. SNS moved
+every existing `.sol` name to `.sns` in 2026 with the same accounts and owners, paused `.sol` resolution at slot
+452,825,395, and keeps newly registered `.sol` names on a new registry no SDK resolves yet. So a typed `.sol` says so
+("SNS moved .sol names to .sns in 2026. toly.sns is 86xC…2MMY. Press Show my year again to open it.") and opens on the
+second press; a `.sol` with no `.sns` twin says newer `.sol` names cannot be read yet. Not found, owned by a program
+(not a wallet) and lookup failure each have their own sentence; none of them guesses an address.
+
+**No SDK dependency.** `@solana-name-service/sns-sdk-kit` 1.0.1 does not run on our `@solana/kit` 8.4, so the reads are
+a hand port (`lib/solana/sns.ts`, 272 lines), pinned against the SDK run on kit 6.9 for 10 names (bonfida, toly,
+solana, raj, phantom, a, sol, mihao not found, jup and mert not wallets) and one primary name. The landing bundle only
+gains the fetch helper (~2.4 KB minified); the chain reads run server side (`/api/sns/resolve`, `/api/sns/primary/[address]`)
+on the Helius key when set, the public mainnet RPC otherwise, cached (1 h found, 10 min miss, 6 h primary) and limited to
+240 lookups per IP per hour.
+
+**Primary name: display only.** The cover tag and the card show the wallet's SNS primary name when it has one, in place
+of the short address on the card. The deck asks once with a 1.5 s ceiling in parallel with the report and renders
+without it; a stale primary (the name no longer owned by the wallet) is treated as none. The share PNG looks the name up
+server side from the stored share's own address, never from the client; a failed lookup renders the short address with
+the short cache. No number moves; none of the four baked wallets has a primary name today.
+
+**Blink held.** `actions.json` and GET/POST `/api/actions/mint/[shareId]` (devnet, reusing `buildMintTransaction`
+unedited) pass their tests and a devnet simulation with a funded payer, but no signed mint went through: the devnet RPC
+faucet is closed and no funded key exists on the box. Branch `solana/blink`; `docs/WAITING-ON-CUBE.md` lists what ships it.

@@ -26,6 +26,11 @@ export interface RespondDeps {
   readonly hideAmounts?: boolean;
   /** "og" (1200x630, the default) or "poster" (1080x1350, 4:5). */
   readonly variant?: CardVariant;
+  /**
+   * The wallet's primary SNS name, shown instead of the short address (display only). Resolves null when it has none;
+   * rejects when the lookup failed, which renders without the name on the short cache. Omitted in tests that do not need it.
+   */
+  readonly loadHandleName?: (address: string) => Promise<string | null>;
 }
 
 const SIZES: Readonly<Record<CardVariant, { readonly width: number; readonly height: number }>> = {
@@ -49,10 +54,10 @@ export function renderCardResponse(
   });
 }
 
-function safeModel(payload: SharePayload | null, hideAmounts: boolean): { model: CardModel; known: boolean } {
+function safeModel(payload: SharePayload | null, hideAmounts: boolean, handleName: string | null): { model: CardModel; known: boolean } {
   if (payload === null) return { model: genericCardModel(), known: false };
   try {
-    const model = buildCardModel(payload, { hideAmounts });
+    const model = buildCardModel(payload, { hideAmounts, handleName });
     return { model, known: model.kind === "report" };
   } catch {
     return { model: genericCardModel(), known: false };
@@ -71,7 +76,17 @@ export async function respondWithCard(shareId: string, deps: RespondDeps): Promi
     loadFailed = true;
     return null;
   });
-  const { model, known } = safeModel(payload, deps.hideAmounts ?? false);
+  const { loadHandleName } = deps;
+  let nameFailed = false;
+  const hasAddress = payload !== null && typeof payload.address === "string";
+  const handleName =
+    loadHandleName === undefined || !hasAddress
+      ? null
+      : await loadHandleName(payload.address).catch(() => {
+          nameFailed = true;
+          return null;
+        });
+  const { model, known } = safeModel(payload, deps.hideAmounts ?? false, handleName);
   const fonts = await deps.loadFonts().catch(() => null);
   const logoSrc = deps.loadLogo === undefined ? undefined : await deps.loadLogo().catch(() => null);
   const variant = deps.variant ?? "og";
@@ -79,7 +94,7 @@ export async function respondWithCard(shareId: string, deps: RespondDeps): Promi
   const { loadArt } = deps;
   const { archetypeId } = model;
   const artSrc = loadArt === undefined || archetypeId === null ? undefined : await loadArt(archetypeId, variant).catch(() => null);
-  const isDegraded = fonts === null || logoSrc === null || artSrc === null;
+  const isDegraded = fonts === null || logoSrc === null || artSrc === null || nameFailed;
   const isLongCacheOk = known && !isDegraded;
   const isUnknownId = payload === null && !loadFailed && !isDegraded;
   let cacheControl = FALLBACK_CACHE_CONTROL;
