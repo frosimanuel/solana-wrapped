@@ -74,9 +74,14 @@ describe("landing discovery row", () => {
   it("moves the autopsy off the first screen into the footer as small text, without deleting it", () => {
     const { container } = render(<Landing />);
     const footer = container.querySelector('[data-slot="landing-footer"]');
-    const autopsy = container.querySelectorAll('a[href="/autopsy"]');
-    expect(autopsy).toHaveLength(1);
-    expect(footer?.contains(autopsy[0] as Node)).toBe(true);
+    const main = container.querySelector('[data-slot="landing-main"]');
+    const utility = container.querySelector('[data-slot="landing-utility"]');
+    const autopsy = Array.from(container.querySelectorAll('a[href="/autopsy"]'));
+    // Two links since wave 3: the footer's small text, and its tile below the fold. Neither is on the first screen.
+    expect(autopsy).toHaveLength(2);
+    expect(autopsy.filter((a) => footer?.contains(a))).toHaveLength(1);
+    expect(autopsy.filter((a) => utility?.contains(a))).toHaveLength(1);
+    for (const a of autopsy) expect(main?.contains(a)).toBe(false);
     expect(FOOTER_DISCOVERY_LINKS.map((l) => l.href)).toEqual(["/autopsy"]);
   });
 

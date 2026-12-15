@@ -10,6 +10,7 @@ import { Stage } from "@/components/stage/Stage";
 import { Nav, NavItem, NavLink, NavList } from "@/components/ui/nav";
 import { Attribution } from "./Attribution";
 import { DiscoveryLinks, FooterDiscoveryLinks } from "./DiscoveryLinks";
+import { UtilitySection } from "./UtilitySection";
 import "./landing.css";
 import "./night-controls.css";
 
@@ -50,7 +51,7 @@ export function Landing(): React.JSX.Element {
           </Nav>
         </header>
 
-        <main id="main" data-slot="landing-main" className="relative z-10 flex flex-1 flex-col gap-3 pt-5">
+        <main id="main" data-slot="landing-main" className="relative z-10 flex min-h-full flex-1 flex-col gap-3 pt-5">
           <p data-slot="landing-kicker" className="type-tag">
             {LANDING_KICKER}
           </p>
@@ -107,6 +108,8 @@ export function Landing(): React.JSX.Element {
           ) : null}
           <DiscoveryLinks />
         </main>
+        {/* Below the fold (wave 3): `landing-main` is at least the column's height, so this starts past the first screen. */}
+        <UtilitySection pool={demoPool} />
       </div>
       <footer
         data-slot="landing-footer"
