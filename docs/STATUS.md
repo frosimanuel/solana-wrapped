@@ -6,6 +6,14 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
+**Dec 15, DOOD graveyard and hydration #418 (D-090), local only until PR merge and deploy, branch
+`fix/graveyard-hydration`.** The deck drops a token the wallet traded after its death date (same exclusion as
+`/autopsy`): mihao's graveyard loses DOOD, hero 4 of 25 → 3 of 25, DOA quickest MANDO 2 days. #418 had two causes:
+`useMotionPreference` read `matchMedia`/`localStorage` during render (Aura `data-motion` mismatch on `/` and `/w/…` with
+reduced motion on), and `/autopsy`'s `DeathTable` used ICU compact notation (`$88K` on Vercel, `$88.0K` in Chrome). Both
+fixed at the source, with regression tests. README "Honesty and provenance" and `docs/submission/earn.md` risk 3 updated.
+Report: `/home/dev/reports/dood-hydration.md`.
+
 **Dec 15, "your books" made honest (D-089), PR #22 open, local only until merge and deploy, branch `books/real`.**
 A report-only ledger (all four baked wallets) now leads with one sentence naming what it cannot compute (bought, sold,
 PnL, held: the saved wrap keeps no per-swap amount or price) and shows three fully populated lists (most traded,

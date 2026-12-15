@@ -285,10 +285,11 @@ devnet mint, the receipt (page, download, schema and `llms.txt`), the books page
   "No price history for this token". Prices are daily candles, not the exact swap price. Multi-hop swaps are merged
   into one event. A token CoinGecko cannot price is left out of money totals and labelled. When a cap applies the
   report says "truncated".
-- **A death date can move to the wallet's last trade.** The deck never shows a death date before the wallet's own
-  last trade in that token (`lib/report/consistency.ts`). In mihao's graveyard, DOOD is dated May 5, mihao's last
-  trade in it, which is later than its last $100 day in CoinGecko's candles. The Autopsy never applies that
-  adjustment, so it leaves DOOD out ("a demo wallet traded it after its death date").
+- **A token you traded after its death date is not dead for you.** If the wallet traded a token after its last $100
+  day in CoinGecko's candles, the deck leaves it out of the graveyard instead of claiming it stopped trading
+  (`lib/report/consistency.ts`). The Autopsy applies the same rule ("a demo wallet traded it after its death date").
+  Example: mihao sold DOOD on May 5, two days after its last $100 day, so neither mihao's graveyard nor the Autopsy
+  lists DOOD; mihao's graveyard shows 3 of 25.
 - Baked reports are produced by the real pipeline on real wallets. Nothing in them is typed by hand.
 - **Built during the hackathon.** The first commit is dated 2026-12-01. Nothing is reused from older projects
   beyond generic config.

@@ -169,24 +169,29 @@ describe("review findings on PR #6: the receipt states only what we measured, in
     expect(whole.limits.map((l) => l.code)).not.toContain("extras.solStory");
   });
 
-  it("(2) graveyard rows use the deck's corrected death date and never print a zero-day life", () => {
+  it("(2) graveyard rows follow the deck: no token the wallet traded after its death date, never a zero-day life", () => {
     const report = loadReport(MIHAO);
     const { receipt, md } = rendered(report);
-    const dood = receipt.amounts.find((a) => a.section === "graveyard" && a.token === "dood");
-    expect(dood?.date).toBe("2026-05-05");
-    expect(dood?.value).toBeGreaterThan(0);
-    expect(md).not.toMatch(/\| dood \| 2026-05-03 \|/);
+    // Judge pass Dec 15: DOOD (candle death May 3, sold May 5) is not dead for this wallet, as on the deck and /autopsy.
+    expect(receipt.amounts.find((a) => a.section === "graveyard" && a.token === "dood")).toBeUndefined();
+    // DOOD's only row left is the dodged sale (a fact about the sale, not a death claim).
+    expect(md.split("\n").filter((l) => l.includes("| dood |")).every((l) => l.includes("`extras.counterfactuals["))).toBe(true);
+    expect(md).not.toMatch(/\| dood \| 2026-05-0[35] \| [0-9]+ days?/);
+    const mando = receipt.amounts.find((a) => a.section === "graveyard" && a.token === "MANDO");
+    expect(mando?.date).toBe("2026-11-04");
+    expect(mando?.value).toBeGreaterThan(0);
     const lifespans = receipt.amounts.filter((a) => a.path.endsWith(".livedDays"));
+    expect(lifespans.length).toBeGreaterThan(0);
     expect(lifespans.every((a) => Math.round(a.value) > 0)).toBe(true);
     expect(checkTraceability(receipt, report)).toEqual([]);
 
-    // First traded on the day it died: the corrected life is 0 days, so the row is left out.
+    // First traded on the day it died: the life is 0 days, so the row is left out.
     const details = report.extras?.graveyardDetails ?? [];
-    const doodMint = details.find((g) => g.livedDays === 0)?.mint;
-    expect(doodMint).toBeDefined();
-    const sameDay = withExtras(report, { graveyardDetails: details.map((g) => (g.mint === doodMint ? { ...g, firstTradedAt: "2026-05-05" } : g)) });
-    expect(buildReceipt(sameDay, sameDay.generatedAt).amounts.find((a) => a.section === "graveyard" && a.token === "dood")).toBeUndefined();
-    const zero = { ...receipt, amounts: receipt.amounts.map((a) => (a === dood ? { ...a, value: 0 } : a)) };
+    const mandoMint = "FAqiaGmrSdx2Z5qZmSRUkbyYCF2dFCUTfYVwP4Mypump";
+    expect(details.some((g) => g.mint === mandoMint)).toBe(true);
+    const sameDay = withExtras(report, { graveyardDetails: details.map((g) => (g.mint === mandoMint ? { ...g, firstTradedAt: "2026-11-04" } : g)) });
+    expect(buildReceipt(sameDay, sameDay.generatedAt).amounts.find((a) => a.section === "graveyard" && a.token === "MANDO")).toBeUndefined();
+    const zero = { ...receipt, amounts: receipt.amounts.map((a) => (a === mando ? { ...a, value: 0 } : a)) };
     expect(checkTraceability(zero, report)).toEqual(expect.arrayContaining([expect.stringContaining("zero-day lifespan")]));
   });
 

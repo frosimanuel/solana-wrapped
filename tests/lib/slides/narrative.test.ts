@@ -171,7 +171,7 @@ describe("R1 copy items, on the baked decks", () => {
   it("5FZf: the cut says why, the graveyard says what its 25 is, the Top five names its window", () => {
     const vm = toSlideViewModel(fixture(F5));
     expect(vm.banners.truncatedLine).toBe("Covers January 1 to November 13: we stop reading a wallet at 5,000 transactions.");
-    expect(slide(vm, "graveyard")?.hero).toMatchObject({ text: "4 of 25", tag: "stopped trading, of your 25 most traded" });
+    expect(slide(vm, "graveyard")?.hero).toMatchObject({ text: "3 of 25", tag: "stopped trading, of your 25 most traded" });
     expect(slide(vm, "top5")?.data?.basis).toBe("Top five to Nov 13");
     expect(slide(vm, "top5")?.setup).toBe("The tokens you traded most often.");
   });

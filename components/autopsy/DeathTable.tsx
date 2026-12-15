@@ -21,7 +21,26 @@ const COLUMNS: readonly Column[] = [
   { key: "observedIn", label: "Wallets", numeric: true },
 ];
 
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
+const COMPACT_STEPS: readonly (readonly [number, string])[] = [
+  [1e9, "B"],
+  [1e6, "M"],
+  [1e3, "K"],
+];
+
+/**
+ * `$88K`, `$8.4K`, `$1.4M`: one decimal, a trailing `.0` dropped. Plain arithmetic on purpose: this table renders on the
+ * server and again in the browser, and `Intl.NumberFormat` compact notation printed `$88K` on Vercel but `$88.0K` in
+ * Chrome for the same number, which broke hydration (React #418).
+ */
+function compactUsd(value: number): string {
+  const isUnderAThousand = Math.round(value) < 1000;
+  if (isUnderAThousand) return `$${Math.round(value)}`;
+  for (const [step, suffix] of COMPACT_STEPS) {
+    const scaled = Math.round((value / step) * 10) / 10;
+    if (scaled >= 1) return `$${scaled.toFixed(1).replace(/\.0$/, "")}${suffix}`;
+  }
+  return `$${Math.round(value)}`;
+}
 
 /** Null sorts last in both directions: an unknown peak is never "the smallest". */
 function compare(a: TokenDeath, b: TokenDeath, key: SortKey, labels: ReadonlyMap<string, string>): number {
@@ -49,7 +68,7 @@ export function sortTokens(
 }
 
 export function formatPeak(token: TokenDeath): string {
-  return token.peakVolumeUsd === null ? "not kept" : usd.format(token.peakVolumeUsd);
+  return token.peakVolumeUsd === null ? "not kept" : compactUsd(token.peakVolumeUsd);
 }
 
 export interface DeathTableProps {

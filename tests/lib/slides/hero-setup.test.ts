@@ -78,7 +78,8 @@ describe("hero, per slide, on the three baked wallets", () => {
     expect(slide(m, "totals").hero).toMatchObject({ text: "$68,315" });
     expect(slide(m, "trades").hero).toMatchObject({ text: "14x" });
     expect(slide(m, "trades").data?.loss?.hero).toMatchObject({ text: "-$1,752" });
-    expect(slide(m, "graveyard").hero).toMatchObject({ text: "4 of 25", countTo: 4 });
+    // DOOD left the graveyard (judge pass Dec 15: the wallet sold it after its candle death date).
+    expect(slide(m, "graveyard").hero).toMatchObject({ text: "3 of 25", countTo: 3 });
     expect(slide(m, "what-if").hero).toMatchObject({ text: "$9,672", countTo: null });
   });
   it("FKey (thin)", () => {

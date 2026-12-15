@@ -84,6 +84,40 @@ describe("/autopsy", () => {
     expect(formatPeak(missing)).toBe("not kept");
   });
 
+  // React #418 on production /autopsy: the table is a client component, so its cells render on Vercel's server and
+  // again in the browser. `Intl.NumberFormat` compact notation printed `$88K` on Vercel and `$88.0K` in Chrome 131 for
+  // the same 88,011, and hydration failed on that text. The peak must be plain arithmetic, the same in every engine.
+  it("formats peaks the same in every engine: no ICU compact notation", () => {
+    const peak = (peakVolumeUsd: number): string => formatPeak({ ...parsed.tokens[0]!, peakVolumeUsd });
+    const cases: readonly (readonly [number, string])[] = [
+      [88_011.40590359953, "$88K"],
+      [8_396.45089226034, "$8.4K"],
+      [1_370_085.3860464664, "$1.4M"],
+      [950, "$950"],
+      [999_960, "$1M"],
+      [2_340_000_000, "$2.3B"],
+    ];
+    const realNumberFormat = Intl.NumberFormat;
+    const notCalled = vi.fn(() => {
+      throw new Error("Intl.NumberFormat formats differently on the server and in the browser");
+    });
+    vi.stubGlobal("Intl", { ...Intl, NumberFormat: notCalled });
+    try {
+      for (const [value, expected] of cases) expect(peak(value), String(value)).toBe(expected);
+      expect(notCalled).not.toHaveBeenCalled();
+    } finally {
+      vi.stubGlobal("Intl", { ...Intl, NumberFormat: realNumberFormat });
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("every published peak renders as plain arithmetic in the page", () => {
+    const { container } = render(<AutopsyPage />);
+    const cells = [...container.querySelectorAll("tbody td")].map((cell) => cell.textContent);
+    expect(cells).toContain("$88K");
+    expect(cells).not.toContain("$88.0K");
+  });
+
   it("the table's scroll box is keyboard reachable and the page has no motion of its own", () => {
     const { container } = render(<AutopsyPage />);
     const region = screen.getByRole("region", { name: "Token deaths table" });

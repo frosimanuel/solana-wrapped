@@ -1454,3 +1454,31 @@ fully populated lists (most traded, graveyard, also in your wrap) with no money 
 ("not kept"; "no price" or "no swap" on a full ledger), never a bare dash. A full ledger (`pricing-ledger`) keeps the
 sortable table. `pnpm ledger:check` enforces all of it: no bare dash, no money column on a report-only ledger, the
 limits sentence present and verbatim, every position on screen.
+
+## D-090 · 2026-12-15 · A token the wallet traded after its death date is not dead for this wallet; hydration must not depend on the engine (dood-hydration lead)
+
+**Graveyard.** Rule 2 of `lib/report/consistency.ts` used to move a stone's death date forward to the wallet's last trade
+when the wallet traded the token after its candle death (DOOD on 5FZf: died May 3, sold ~$3.3K on May 5, so the stone
+read "May 4 → May 5, Dead after 1 day"). That claimed a token "stopped trading" on a day the wallet itself traded it,
+and it disagreed with `/autopsy`, which excludes exactly that case (`death-date-before-a-wallet-trade`). Now the token
+leaves the graveyard instead, in both places that decide it: `reconcileReport` (baked reports, deck, card, receipt) and
+`tokenStatus` in `lib/report/graveyard/status.ts` (live pipeline returns `alive`). A trade on the death day itself
+still counts as dead. The Method line says so: "last day with $100+ volume; a token you traded after that day is not
+counted". The dodged-sale counterfactual keeps its own clamp (`diedAt` 2026-05-05), unchanged.
+
+Deliberate pinned changes on 5FZf, nothing else moves: graveyard hero "4 of 25" → "3 of 25"; DOA quickest DOOD 1 day →
+MANDO 2 days; gy-quick punchline "1 day" → "2 days" (`pnpm demo:rerender`, zero calls, one line); the receipt drops
+DOOD's graveyard row (no `lib/receipt/*` edit). `/autopsy`'s published data is byte-identical (rebuilt, only
+`generatedAt` differed, reverted).
+
+**Hydration (#418).** Two causes, both fixed at the source. (1) `useMotionPreference` read `matchMedia` and
+`localStorage` in `useState` initializers, so with reduced motion on (device or the Method drawer) the Aura's
+`data-motion` was "live" on the server and "still" on the first client render, on `/` and `/w/<address>`. It is now
+`useSyncExternalStore` with a `false` server snapshot, the repo's existing pattern (ConnectButton, WalletProvider); a
+client-only mount (the deck) still reads the real value on its first render, and one toggle now reaches every user of
+the hook. (2) Production `/autopsy` threw #418 on every load: `DeathTable` (a client component) formatted the peak with
+`Intl.NumberFormat` compact notation, which printed `$88K` in Vercel's server runtime and `$88.0K` in Chrome for the same
+88,011. The peak is now plain arithmetic, one decimal with a trailing `.0` dropped (the product's `trimDecimal` rule):
+`$8.4K`, `$88K`, `$1.4M`. Rule going forward: text in an SSR'd client component never goes through ICU features whose
+output varies by engine (compact notation, locale collation for display); plain digit grouping with an explicit
+`"en-US"` stays allowed.

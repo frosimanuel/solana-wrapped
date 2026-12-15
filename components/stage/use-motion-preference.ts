@@ -1,23 +1,69 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 export const REDUCE_MOTION_KEY = "sw:reduce-motion";
 
+const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
+
+/**
+ * Set only when the browser refuses the write (blocked storage): the choice then lasts for this visit only. Null means
+ * storage is the source of truth.
+ */
+let userOffWithoutStorage: boolean | null = null;
+const userOffListeners = new Set<() => void>();
+
 function readOsReduce(): boolean {
   try {
-    return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return typeof window.matchMedia === "function" && window.matchMedia(REDUCE_QUERY).matches;
   } catch {
     return false;
   }
 }
 
 function readUserOff(): boolean {
+  if (userOffWithoutStorage !== null) return userOffWithoutStorage;
   try {
     return window.localStorage.getItem(REDUCE_MOTION_KEY) === "1";
   } catch {
     return false;
   }
+}
+
+function subscribeOsReduce(onChange: () => void): () => void {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const query = window.matchMedia(REDUCE_QUERY);
+  query.addEventListener?.("change", onChange);
+  return () => query.removeEventListener?.("change", onChange);
+}
+
+function subscribeUserOff(onChange: () => void): () => void {
+  userOffListeners.add(onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    userOffListeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function writeUserOff(next: boolean): void {
+  try {
+    window.localStorage.setItem(REDUCE_MOTION_KEY, next ? "1" : "0");
+    userOffWithoutStorage = null;
+  } catch {
+    userOffWithoutStorage = next;
+  }
+  for (const listener of userOffListeners) listener();
+}
+
+/**
+ * The server cannot see the device setting or the saved choice, so it renders "motion on". Hydration renders that same
+ * value first and then switches, which keeps the server HTML and the first client render identical (React #418 was
+ * the Aura's `data-motion` disagreeing when reduced motion was on). A tree that mounts on the client without hydrating,
+ * like the deck, reads the real value on its first render.
+ */
+function serverSnapshot(): boolean {
+  return false;
 }
 
 export interface MotionPreference {
@@ -31,29 +77,11 @@ export interface MotionPreference {
 }
 
 export function useMotionPreference(): MotionPreference {
-  const [osReduce, setOsReduce] = useState<boolean>(readOsReduce);
-  const [userOff, setUserOff] = useState<boolean>(readUserOff);
-
-  useEffect(() => {
-    if (typeof window.matchMedia !== "function") return;
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function onChange(): void {
-      setOsReduce(query.matches);
-    }
-    query.addEventListener?.("change", onChange);
-    return () => query.removeEventListener?.("change", onChange);
-  }, []);
+  const osReduce = useSyncExternalStore(subscribeOsReduce, readOsReduce, serverSnapshot);
+  const userOff = useSyncExternalStore(subscribeUserOff, readUserOff, serverSnapshot);
 
   const toggle = useCallback((): void => {
-    setUserOff((current) => {
-      const next = !current;
-      try {
-        window.localStorage.setItem(REDUCE_MOTION_KEY, next ? "1" : "0");
-      } catch {
-        // Storage can be blocked; the choice then lasts for this visit only.
-      }
-      return next;
-    });
+    writeUserOff(!readUserOff());
   }, []);
 
   return { osReduce, userOff, reduced: osReduce || userOff, toggle };

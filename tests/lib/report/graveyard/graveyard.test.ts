@@ -162,14 +162,14 @@ describe("rankCandidates and dead-token percent", () => {
   });
 });
 
-describe("tokenStatus: the wallet's own last trade proves the token traded that day (data-consistency lane)", () => {
+describe("tokenStatus: a wallet trade after the death date means not dead for this wallet (judge pass Dec 15, same rule as /autopsy)", () => {
   const c = [candle("2026-05-01", 500), candle("2026-05-03", 500)];
 
-  it("a death before the wallet's last trade moves to that trade's day", () => {
+  it("a death before the wallet's last trade: not dead, no death date", () => {
     const s = tokenStatus({ candles: c, asOf: AS_OF, firstInteraction: new Date("2026-05-04T10:00:00Z"), lastInteraction: new Date("2026-05-05T09:00:00Z") });
-    expect(s.status).toBe("dead");
-    expect(s.diedOn).toBe("2026-05-05");
-    expect(s.daysDead).toBe(210);
+    expect(s.status).toBe("alive");
+    expect(s.diedOn).toBeNull();
+    expect(s.daysDead).toBeNull();
   });
 
   it("a wallet trade fewer than 30 days before asOf means the token is not dead", () => {
@@ -180,6 +180,10 @@ describe("tokenStatus: the wallet's own last trade proves the token traded that 
 
   it("a last trade on or before the candle death changes nothing", () => {
     const s = tokenStatus({ candles: c, asOf: AS_OF, firstInteraction: new Date("2026-05-01T10:00:00Z"), lastInteraction: new Date("2026-05-02T09:00:00Z") });
+    expect(s.status).toBe("dead");
     expect(s.diedOn).toBe("2026-05-03");
+    const sameDay = tokenStatus({ candles: c, asOf: AS_OF, firstInteraction: new Date("2026-05-01T10:00:00Z"), lastInteraction: new Date("2026-05-03T23:00:00Z") });
+    expect(sameDay.status).toBe("dead");
+    expect(sameDay.diedOn).toBe("2026-05-03");
   });
 });

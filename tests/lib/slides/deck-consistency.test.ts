@@ -59,10 +59,11 @@ describe("1. one 'most traded': the receipt, the quiz answer, the Top five and t
 });
 
 describe("2. death dates never contradict a trade, and the life span says what it counts", () => {
-  it("5FZf: DOOD is not 'gone the same day' before it was bought; it stopped trading May 5, 1 day after the first trade", () => {
+  it("5FZf: DOOD (candle death May 3, bought May 4, sold May 5) is not a stone; the wallet's own trades contradict the death", () => {
     const vm = toSlideViewModel(fixture(F5));
-    const stone = slide(vm.slides, "graveyard")?.data?.tombstones.find((t) => t.token.symbol === "DOOD");
-    expect(stone).toMatchObject({ firstTraded: "May 4", lastActive: "May 5", lived: "dead 1 day after your first trade" });
+    const stones = slide(vm.slides, "graveyard")?.data?.tombstones ?? [];
+    expect(stones.find((t) => t.token.symbol === "DOOD")).toBeUndefined();
+    expect(stones.map((t) => t.token.symbol)).toEqual(["PLTR", "CHIMP", "MANDO"]);
   });
 
   it("28K7: the card and What if word the T*RD sale the same way (it fell), never 'before it stopped trading'", () => {
