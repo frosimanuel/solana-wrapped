@@ -1,15 +1,17 @@
-# Solana Wrapped
+# Solwrap
 
-> A year in review for any Solana wallet, covering calendar 2026 in UTC. Paste an address and get a short deck: trades, the best and toughest trade, tokens that stopped trading and the day each one did, a comparison with holding SOL, and moments where a sale was followed by a big move. Prices, price history and token facts come from the CoinGecko API; the wallet's transaction list comes from Helius. Every finished report can be downloaded as a receipt: a plain file with the same facts and the source of each number.
+> The data layer under a Solana wallet's trading year (calendar 2026, UTC): Helius × CoinGecko, joined, and yours to take out. Helius gives what the wallet did: every swap, token, amount and time. The CoinGecko API gives what each token was worth every day before and after, long-tail pump.fun coins included (onchain token and pool OHLCV), and the day each token died. Joined, they answer what neither API can alone: what the wallet's sales cost it, how it did against just holding SOL, and when its tokens died. Every finished year comes out as files (a receipt in Markdown or JSON with the source of each number, a ledger in JSON and CSV), a published schema, this file, and a read-only MCP server. A short deck is one view of the same data; it opens on the sale that cost the wallet the most.
 
-Built for Long Tail, a CoinGecko API hackathon on Solana (Consumer Apps track). The site only reads public on-chain data. It never asks for a private key.
+Built for Long Tail, a CoinGecko API hackathon on Solana (Consumer Apps track). The site only reads public on-chain data. It never asks for a private key. What it is and why it is not another Wrapped: [/why](/why).
 
-## What a person can do with their year
+## Take it all out
 
-- Ask any AI about it: through the MCP server below (one command for Claude Code), or by downloading the receipt and pasting it with the instruction in "How to answer questions from a receipt".
+- [Export page](/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/export): `/w/<address>/export`, every file below for one wallet, what each holds, and "Download everything" as one zip with a README.txt naming each file's source.
+- [Receipt](/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ): `GET /api/receipt/<address>?format=md|json`, every number the deck states next to its source, method and window, then what the report could not see. Page view: [/w/<address>/receipt](/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt), Spanish with `?lang=es`. Details in "The receipt" below.
+- [Books](/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books): `/w/<address>/books`, the most traded tokens with swap counts and volume, and dead tokens with first-traded and death dates. [Ledger as JSON](/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books/ledger.json) (per token: swaps, volume, first and last activity, death date, status; per day: swaps and SOL's price; the year against holding SOL; provenance for trades, prices and death dates), also as CSV from the export page. On the eight demo wallets the saved report has counts and volume per token, not per-swap amounts, so the books, the ledger and the CSV show no price paid and no profit per token.
+- [JSON Schema](/schema/receipt.v1.json) for the receipt, and this file.
+- The MCP server below: ask any AI about a year. Real, unedited Claude sessions about one wallet: [/w/<address>/ask](/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/ask).
 - [Duel a friend](/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND): `/vs/<address>/<address>`, two wallets compared round by round (mihao against FKey ends 5 rounds to 1).
-- [Read the receipt](/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt): `/w/<address>/receipt`, every number next to its source, method and window, then what the report could not see and the CoinGecko and Helius endpoints used. Spanish with `?lang=es`.
-- [Open the books](/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books): `/w/<address>/books`, the most traded tokens with swap counts and volume, and dead tokens with first-traded and death dates. [Ledger as JSON](/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books/ledger.json). On the eight demo wallets the saved report has no per-swap price, so the books show no profit per token.
 
 ## The receipt
 
