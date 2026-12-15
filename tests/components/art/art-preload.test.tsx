@@ -30,7 +30,7 @@ describe("art preloader (A1, wave-c 5.1 step 4)", () => {
 
   it("requests nothing for the last screen", () => {
     const log: string[] = [];
-    createArtPreloader(fakeImage(log))("card");
+    createArtPreloader(fakeImage(log))("utility");
     expect(log).toEqual([]);
   });
 

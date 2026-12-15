@@ -53,7 +53,8 @@ describe.each(BAKED)("baked demo report %s", (address) => {
     // 5FZf 12, FKey 12, 28K7 12 (R1-07: the receipt owns fees and failed, so the small print drops; R2-07: 28K7's DOA
     // folds into the graveyard, whose stones already say "Quiet after your trade"). The exact key lists
     // are pinned in tests/lib/slides/deck-real.test.ts.
-    const deckLength: Record<string, number> = { "5FZf": 12, FKey: 12, "28K7": 12, "6rq8": 14, "3YNc": 12, HEHu: 13, "5anm": 12 };
+    // Wave 3 (deck-utility): every deck gained the utility screen after the card, so each count is one more.
+    const deckLength: Record<string, number> = { "5FZf": 13, FKey: 13, "28K7": 13, "6rq8": 15, "3YNc": 13, HEHu: 14, "5anm": 13 };
     expect(keys).toHaveLength(deckLength[address.slice(0, 4)] ?? -1);
   });
 

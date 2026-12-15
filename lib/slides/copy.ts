@@ -107,6 +107,8 @@ export const INTRO_CUT = {
 export const CUT_COPY = {
   sharePill: "Share",
   totalsHeadline: "Your stretch in numbers",
+  /** The utility screen's headline (wave 3) without "year". */
+  utilityHeadline: "Your report doesn't end here.",
   /** SETUP_LINES.totalsAfterFinding without "year" (R4b). */
   totalsAfterFinding: "The rest of your stretch.",
   totalsTrades: "trades in this stretch",
@@ -346,6 +348,15 @@ export const SLIDE_COPY: Readonly<Record<SlideKey, SlideCopy>> = {
     empty: "A quiet year is a clean slate. See you in the next one.",
     source: "The same numbers as the slides. Powered by CoinGecko API.",
   },
+  utility: {
+    label: "What's next",
+    headline: "Your year doesn't end here.",
+    subline: "Four ways to keep using your report.",
+    drawer:
+      "Each line under a link is copied from your report: a question from the receipt's AI prompt, your type from the persona screen, the receipt's coverage line and your most-traded token as the Top five or your card shows it. Nothing new is computed on this screen.",
+    empty: "Your receipt and your books open from here.",
+    source: "The same numbers as the slides. Powered by CoinGecko API.",
+  },
 };
 
 /** What-if variants: the on-slide source line follows what the slide shows (D-018 for the SOL one). */
@@ -574,6 +585,7 @@ export const SETUP_LINES = {
   doa: "Dead on arrival",
   survivors: "Still alive",
   persona: "So, who were you this year?",
+  utility: "What now?",
 } as const;
 
 /**

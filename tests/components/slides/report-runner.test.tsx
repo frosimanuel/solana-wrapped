@@ -160,6 +160,8 @@ describe("ReportRunner", () => {
     render(<ReportRunner address={ADDRESS} />);
     await waitFor(() => expect(screen.getByTestId("slide-body")).toBeTruthy());
     fireEvent.keyDown(window, { key: "End" });
+    // Wave 3 (deck-utility): the utility screen is last now; the card is one step back.
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
     expect(screen.getByRole("region", { name: "Your card" })).toBeTruthy();
     window.localStorage.clear();
   });

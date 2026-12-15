@@ -29,10 +29,10 @@ const [HEAVY_6RQ8, HEAVY_3YNC, HEAVY_HEHU, HEAVY_5ANM] = ["6rq8", "3YNc", "HEHu"
 // R1-07 (D-070): the small print shows only facts no earlier screen showed. The receipt owns the fees and the failed
 // count, and on 5FZf the busiest screen owns its day: 5FZf, FKey and 28K7 keep under two new facts, so no ticker.
 const KEYS: Readonly<Record<string, readonly string[]>> = {
-  heavy: ["intro", "quiz", "what-if", "graveyard", "totals", "busiest", "rhythm", "top5", "solyear", "trades", "persona", "card"],
-  degen: ["intro", "quiz", "what-if", "graveyard", "totals", "day1", "rhythm", "top5", "solyear", "trades", "persona", "card"],
+  heavy: ["intro", "quiz", "what-if", "graveyard", "totals", "busiest", "rhythm", "top5", "solyear", "trades", "persona", "card", "utility"],
+  degen: ["intro", "quiz", "what-if", "graveyard", "totals", "day1", "rhythm", "top5", "solyear", "trades", "persona", "card", "utility"],
   // R2-07: 28K7's dead-on-arrival tokens are the graveyard's own stones ("Quiet after your trade"), so DOA folds into the graveyard.
-  graveyard: ["intro", "quiz", "what-if", "graveyard", "totals", "day1", "rhythm", "top5", "solyear", "trades", "persona", "card"],
+  graveyard: ["intro", "quiz", "what-if", "graveyard", "totals", "day1", "rhythm", "top5", "solyear", "trades", "persona", "card", "utility"],
 };
 
 describe("the real deck, from the baked reports", () => {
@@ -40,19 +40,19 @@ describe("the real deck, from the baked reports", () => {
     ["5FZf (heavy)", HEAVY, "heavy"],
     ["FKey (degen)", FKEY, "degen"],
     ["28K7 (graveyard)", DEGEN, "graveyard"],
-  ] as const)("%s: 12 or 13 screens in the planned order", (_name, address, shape) => {
+  ] as const)("%s: 13 or 14 screens (utility included) in the planned order", (_name, address, shape) => {
     const model = bakedModel(address);
     expect(model.shape).toBe(shape);
     expect(model.slides.map((s) => s.key)).toEqual(KEYS[shape]);
   });
 
-  it("HfzG (holder, 10 screens) reaches the floor without padding", () => {
+  it("HfzG (holder, 10 counted screens plus utility) reaches the floor without padding", () => {
     const model = bakedModel(THIN);
     expect(model.shape).toBe("holder");
     // R2-07: the rhythm screen names the busiest day, so the small print loses "N trades in one day", falls under two
     // facts and gives its slot to a reserve.
-    expect(model.slides.map((s) => s.key)).toEqual(["intro", "quiz", "totals", "day1", "rhythm", "held", "solyear", "solmoments", "persona", "card"]);
-    expect(model.slides.filter((s) => s.key !== "percentile").length).toBeGreaterThanOrEqual(DECK_FLOOR);
+    expect(model.slides.map((s) => s.key)).toEqual(["intro", "quiz", "totals", "day1", "rhythm", "held", "solyear", "solmoments", "persona", "card", "utility"]);
+    expect(model.slides.filter((s) => s.key !== "percentile" && s.key !== "utility").length).toBeGreaterThanOrEqual(DECK_FLOOR);
   });
 
   it.each([HEAVY, DEGEN, FKEY, THIN])("%s: every emitted view has data, no key repeats, no two neighbors share a field", (address) => {
@@ -73,10 +73,10 @@ describe("the real deck, from the baked reports", () => {
   // extras.nfts, so their decks show the NFT screen; 6rq8 also keeps two new small-print facts, so it gets the ticker.
   // deck-open arc (#40): intro, quiz, What if, graveyard, then the rest of the year in master order, persona, card.
   it.each([
-    [HEAVY_6RQ8, ["intro", "quiz", "what-if", "graveyard", "totals", "busiest", "rhythm", "top5", "nfts", "ticker", "solyear", "trades", "persona", "card"]],
-    [HEAVY_3YNC, ["intro", "quiz", "what-if", "totals", "busiest", "rhythm", "top5", "nfts", "solyear", "trades", "persona", "card"]],
-    [HEAVY_HEHU, ["intro", "quiz", "what-if", "graveyard", "totals", "busiest", "rhythm", "top5", "nfts", "solyear", "trades", "persona", "card"]],
-    [HEAVY_5ANM, ["intro", "quiz", "what-if", "totals", "busiest", "rhythm", "top5", "nfts", "solyear", "trades", "persona", "card"]],
+    [HEAVY_6RQ8, ["intro", "quiz", "what-if", "graveyard", "totals", "busiest", "rhythm", "top5", "nfts", "ticker", "solyear", "trades", "persona", "card", "utility"]],
+    [HEAVY_3YNC, ["intro", "quiz", "what-if", "totals", "busiest", "rhythm", "top5", "nfts", "solyear", "trades", "persona", "card", "utility"]],
+    [HEAVY_HEHU, ["intro", "quiz", "what-if", "graveyard", "totals", "busiest", "rhythm", "top5", "nfts", "solyear", "trades", "persona", "card", "utility"]],
+    [HEAVY_5ANM, ["intro", "quiz", "what-if", "totals", "busiest", "rhythm", "top5", "nfts", "solyear", "trades", "persona", "card", "utility"]],
   ] as const)("%s (heavy, 2026-12-15 bake): screens in the planned order", (address, keys) => {
     const model = bakedModel(address);
     expect(model.shape).toBe("heavy");

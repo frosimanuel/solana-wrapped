@@ -201,11 +201,12 @@ describe("neighbor fields (section 2, invariant 10)", () => {
     ["28K7", wallet28Json],
     ["5FZf", mihaoJson],
     ["FKey", fkeyJson],
-  ])("the real deck for %s opens with intro, quiz, What if and ends with the card", (_name, json) => {
+  ])("the real deck for %s opens with intro, quiz, What if and ends with the card, then the utility screen", (_name, json) => {
     const keys = toSlideViewModel(reportSchema.parse(json)).slides.map((s) => s.key);
     // Wave 2 (deck-open): What if follows the quiz. Loading still meets only intro, so the loading test below holds.
     expect(keys.slice(0, 3)).toEqual(["intro", "quiz", "what-if"]);
-    expect(keys[keys.length - 1]).toBe("card");
+    // Wave 3 (deck-utility): the utility screen follows the card in every deck.
+    expect(keys.slice(-2)).toEqual(["card", "utility"]);
   });
 });
 

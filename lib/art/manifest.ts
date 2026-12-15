@@ -94,6 +94,7 @@ const SLIDE_SPECS: Readonly<Record<SlideKey, SlideSpec>> = {
   percentile: { field: "pink", overlays: 0, carried: false, focal: centre },
   persona: { field: "ultraviolet", overlays: 0, carried: false, focal: centre },
   card: { field: "sun", overlays: 1, carried: true, focal: centre }, // the card shrinking into the End
+  utility: { field: "night", overlays: 0, carried: false, focal: centre },
 };
 
 const KIT_FILES: Readonly<Record<KitShape, { name: string; width: number; height: number }>> = {

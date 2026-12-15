@@ -77,6 +77,7 @@ Prompt: none. Tool: ImageMagick procedural. Date: 2026-12-04. Verdict: not art; 
 | `art/totals/ph-overlay-1.webp` | placeholder | 3928 |
 | `art/trades/ph-hero.webp` | placeholder | 3968 |
 | `art/trades/ph-overlay-1.webp` | placeholder | 3994 |
+| `art/utility/ph-hero.webp` | placeholder | 2692 |
 | `art/what-if/ph-hero.webp` | placeholder | 4596 |
 | `art/what-if/ph-overlay-1.webp` | placeholder | 3904 |
 | `art/when/ph-hero.webp` | placeholder | 2384 |

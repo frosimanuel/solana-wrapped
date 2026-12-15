@@ -25,11 +25,11 @@ describe("deck order (wave 2)", () => {
     expect(DECK_ORDER.slice(at + 1, at + 1 + LEAD_SCREENS.length)).toEqual(LEAD_SCREENS);
   });
 
-  it.each(SHAPES)("%s: its screens follow DECK_ORDER, open with intro and quiz, and end with percentile, persona, card", (shape) => {
+  it.each(SHAPES)("%s: its screens follow DECK_ORDER, open with intro and quiz, and end with percentile, persona, card, utility", (shape) => {
     const keys = baseScreens(shape);
     expect(keys).toEqual(DECK_ORDER.filter((k) => keys.includes(k)));
     expect(keys.slice(0, 2)).toEqual(["intro", "quiz"]);
-    expect(keys.slice(-3)).toEqual(["percentile", "persona", "card"]);
+    expect(keys.slice(-4)).toEqual(["percentile", "persona", "card", "utility"]);
     const lead = LEAD_SCREENS.filter((k) => keys.includes(k));
     expect(keys.slice(2, 2 + lead.length)).toEqual(lead);
   });

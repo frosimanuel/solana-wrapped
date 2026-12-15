@@ -32,7 +32,7 @@ export interface DeckFacts {
    * shows the same two figures and nothing else from the data, so it is no reserve next to it.
    */
   readonly receiptShowsFees?: boolean;
-  /** Keys whose data exists. A slot not listed here is dropped, never padded. intro, totals, persona and card are implied. */
+  /** Keys whose data exists. A slot not listed here is dropped, never padded. intro, totals, persona, card and utility are implied. */
   readonly available: ReadonlySet<SlideKey>;
 }
 
@@ -63,12 +63,12 @@ export function quizKindFor(shape: DeckShape): "q1" | "q2" {
  * What if, then the graveyard, whichever the shape has; every other screen keeps its master order (SLIDE_KEYS).
  */
 const BASE: Readonly<Record<DeckShape, readonly SlideKey[]>> = {
-  heavy: ["intro", "quiz", "what-if", "graveyard", "totals", "busiest", "rhythm", "top5", "nfts", "ticker", "narr", "solyear", "when", "trades", "percentile", "persona", "card"],
-  degen: ["intro", "quiz", "what-if", "graveyard", "totals", "day1", "rhythm", "top5", "nfts", "ticker", "narr", "solyear", "when", "trades", "percentile", "persona", "card"],
-  graveyard: ["intro", "quiz", "what-if", "graveyard", "totals", "day1", "rhythm", "top5", "nfts", "ticker", "narr", "solyear", "when", "trades", "doa", "percentile", "persona", "card"],
+  heavy: ["intro", "quiz", "what-if", "graveyard", "totals", "busiest", "rhythm", "top5", "nfts", "ticker", "narr", "solyear", "when", "trades", "percentile", "persona", "card", "utility"],
+  degen: ["intro", "quiz", "what-if", "graveyard", "totals", "day1", "rhythm", "top5", "nfts", "ticker", "narr", "solyear", "when", "trades", "percentile", "persona", "card", "utility"],
+  graveyard: ["intro", "quiz", "what-if", "graveyard", "totals", "day1", "rhythm", "top5", "nfts", "ticker", "narr", "solyear", "when", "trades", "doa", "percentile", "persona", "card", "utility"],
   // Graveyard sits in every shape (narrative lane, Dec 9): the card names the dead tokens, so a screen must show them first.
-  holder: ["intro", "quiz", "graveyard", "totals", "day1", "rhythm", "held", "nfts", "ticker", "narr", "solyear", "when", "trades", "survivors", "percentile", "persona", "card"],
-  thin: ["intro", "quiz", "graveyard", "totals", "day1", "rhythm", "held", "nfts", "ticker", "solyear", "percentile", "persona", "card"],
+  holder: ["intro", "quiz", "graveyard", "totals", "day1", "rhythm", "held", "nfts", "ticker", "narr", "solyear", "when", "trades", "survivors", "percentile", "persona", "card", "utility"],
+  thin: ["intro", "quiz", "graveyard", "totals", "day1", "rhythm", "held", "nfts", "ticker", "solyear", "percentile", "persona", "card", "utility"],
 };
 
 /** The screens that open the deck right after the quiz, in this order (wave 2, deck-open). */
@@ -92,9 +92,12 @@ export const NO_SWAP_SCREENS: readonly SlideKey[] = ["held", "nfts", "solyear"];
 /** Added in this order, one at a time, until the deck has DECK_FLOOR screens. */
 export const RESERVE_ORDER: readonly SlideKey[] = ["day1", "rhythm", "solyear", "solmoments", "held", "fees", "busiest", "longhold"];
 
-const ALWAYS: ReadonlySet<SlideKey> = new Set<SlideKey>(["intro", "totals", "persona", "card"]);
-/** Never counted toward the floor: its presence depends on the sample, not on the wallet's story. */
-const NOT_COUNTED: ReadonlySet<SlideKey> = new Set<SlideKey>(["percentile"]);
+const ALWAYS: ReadonlySet<SlideKey> = new Set<SlideKey>(["intro", "totals", "persona", "card", "utility"]);
+/**
+ * Never counted toward the floor. Percentile: its presence depends on the sample, not on the wallet's story. Utility
+ * (wave 3): the closing "what you can do with your year" screen tells no fact of its own, so adding it moves no other screen.
+ */
+const NOT_COUNTED: ReadonlySet<SlideKey> = new Set<SlideKey>(["percentile", "utility"]);
 
 /** Phase 5: the keys exist but always skip until their builders land (remove from here then). */
 const PHASE_5: ReadonlySet<SlideKey> = new Set<SlideKey>(["narr", "when"]);
@@ -117,6 +120,12 @@ export function countedScreens(keys: readonly SlideKey[]): number {
   return countedLength(keys);
 }
 
+/**
+ * Screens that state no fact of the report: the closing utility screen (links to the receipt, the books, the duel and the
+ * AI page). The receipt is one section per fact screen, so these are left out of it and out of its honesty trace.
+ */
+export const NO_FACT_SCREENS: ReadonlySet<SlideKey> = new Set<SlideKey>(["utility"]);
+
 export interface DeckPlan {
   readonly shape: DeckShape;
   readonly keys: readonly SlideKey[];
@@ -127,7 +136,7 @@ export function planDeck(facts: DeckFacts): DeckPlan {
   const shape = pickShape(facts);
   // No swaps (R3: a staker, dormant wallets): the opener, what we read, and the screens that need no trade (what the
   // wallet holds now, its NFTs, SOL's year) when their data exists, then the card's honest "no card this time".
-  if (facts.tradeCount === 0) return { shape, keys: inDeckOrder(["intro", "totals", ...NO_SWAP_SCREENS.filter((k) => facts.available.has(k)), "card"]) };
+  if (facts.tradeCount === 0) return { shape, keys: inDeckOrder(["intro", "totals", ...NO_SWAP_SCREENS.filter((k) => facts.available.has(k)), "card", "utility"]) };
   const keys: SlideKey[] = BASE[shape].filter((k) => isPresent(k, facts.available));
   for (const reserve of RESERVE_ORDER) {
     if (countedLength(keys) >= DECK_FLOOR) break;

@@ -77,7 +77,8 @@ describe("art manifest (A1)", () => {
 
   it("next map: follows the master order, the last screen has none, unknown keys have none", () => {
     expect(nextSlideKey("intro")).toBe("quiz");
-    expect(nextSlideKey("card")).toBeNull();
+    expect(nextSlideKey("card")).toBe("utility");
+    expect(nextSlideKey("utility")).toBeNull();
     for (let i = 0; i < SLIDE_KEYS.length - 1; i += 1) {
       expect(nextSlideKey(SLIDE_KEYS[i] as (typeof SLIDE_KEYS)[number])).toBe(SLIDE_KEYS[i + 1]);
     }
@@ -86,6 +87,7 @@ describe("art manifest (A1)", () => {
   it("preloadIds(key) is the hero, overlays and carried element of the NEXT slide only", () => {
     const quiz = SLIDE_ART.quiz;
     expect(preloadIds("intro")).toEqual([quiz.hero, ...quiz.overlays, ...(quiz.carried ? [quiz.carried] : [])]);
-    expect(preloadIds("card")).toEqual([]);
+    expect(preloadIds("card")).toEqual([SLIDE_ART.utility.hero]);
+    expect(preloadIds("utility")).toEqual([]);
   });
 });
