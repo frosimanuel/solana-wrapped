@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { servedDemoWallets } from "@/components/landing/demo-wallets";
+import { servedDemoPool } from "@/components/landing/demo-wallets";
 import { Attribution } from "@/components/landing/Attribution";
 import "@/components/landing/night-controls.css";
 import { Stage } from "@/components/stage/Stage";
@@ -19,10 +19,7 @@ interface PageProps {
 export default async function VersusStartPage({ searchParams }: PageProps): Promise<React.JSX.Element> {
   const { a } = await searchParams;
   const initialA = typeof a === "string" ? a : "";
-  const samples = servedDemoWallets();
-  const first = samples[0];
-  const second = samples[1];
-  const samplePair: readonly [string, string] | null = first !== undefined && second !== undefined ? [first, second] : null;
+  const pool = servedDemoPool().map(({ address, title }) => ({ address, title }));
   return (
     <main id="main" className={`${fontVariables} flex flex-1 flex-col font-sans`}>
       <Stage field="night">
@@ -34,7 +31,7 @@ export default async function VersusStartPage({ searchParams }: PageProps): Prom
           <p className="type-sentence max-w-[32ch]">
             Your 2026 against a friend&apos;s. Trades, profit, the trade that got away, the graveyard. Round by round.
           </p>
-          <VersusForm initialA={initialA} samplePair={samplePair} />
+          <VersusForm initialA={initialA} pool={pool} />
           <footer className="mt-auto flex flex-col gap-1 pt-4">
             <Attribution />
             <p className="type-footer">Public on-chain data. Not financial advice.</p>
