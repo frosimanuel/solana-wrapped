@@ -41,3 +41,19 @@ describe("fitDisplayPx", () => {
     expect(figureWidthEm("$5,666", true) * px).toBeLessThanOrEqual(327);
   });
 });
+
+describe("TradesSlide end frame on a narrow screen", () => {
+  // 3YNc (2026-12-15 bake): "COPPERINU" next to "-$29,693" is wider than the 390 px column. The row wraps the figure under
+  // the chip (still right-aligned) and the grid's one column is capped at the slide width, so nothing runs off the edge.
+  it("lets each chip-and-figure row wrap, keeps the figure right-aligned, and caps the grid column at the slide width", () => {
+    const { container } = render(<TradesSlide view={tradesView()} />);
+    const rows = [...container.querySelectorAll("[data-part='pair-row']")];
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      expect(row.className).toContain("flex-wrap");
+      expect(row.querySelector("[data-part='pair-figure']")?.className).toContain("ml-auto");
+    }
+    const grid = container.querySelector("[data-part='pair']")?.parentElement;
+    expect(grid?.className).toContain("grid-cols-[minmax(0,1fr)]");
+  });
+});
