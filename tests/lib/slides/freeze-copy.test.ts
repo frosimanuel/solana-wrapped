@@ -71,7 +71,7 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
     // R1-06: the sentence says how much was sold (missedUsd / (multiple - 1)), which also says it was only part of the position.
     // R2-03: MIHAO is also the best trade the trades screen showed, so What if says so.
     expect(whatIf?.hero).toBe("Even your best trade kept running after one sale: you sold $864 of MIHAO on November 10, 5 days before it rose another 12x.");
-    expect(slide(vm, "intro").data?.teaser).toBe("That one ran after you sold it. We'll get to what it cost.");
+    expect(slide(vm, "intro").data?.teaser).toBe("That one ran after you sold it. First, guess what it cost.");
     expect(slide(vm, "card").data?.moment).toBe("You sold part of MIHAO 5 days before it went 12x. That left $9,672 behind.");
   });
   it("a wallet with no missed sale keeps the D-027 order (teaser and best moment)", () => {
@@ -94,7 +94,7 @@ describe("must-fix 7 and D-037: slide 1, slide 5 and the card name the same miss
       },
     } as Report;
     const vm = toSlideViewModel(one);
-    expect(slide(vm, "intro").data?.teaser).toBe("That one ran after you sold it. We'll get to what it cost.");
+    expect(slide(vm, "intro").data?.teaser).toBe("That one ran after you sold it. First, guess what it cost.");
     expect(slide(vm, "card").data?.moment).toBe("You sold WIF 5 days before it went 12x. That left $9,671 behind.");
     expect(slide(vm, "what-if").data?.hero).toBe("You sold $863 of WIF 5 days before it went 12x.");
   });
@@ -174,7 +174,7 @@ describe("D-036: the deck without a percentile", () => {
     for (const report of [mihao, fkey, wallet28]) {
       const vm = toSlideViewModel(withHiddenPercentile(report));
       // The 7 D-023 screens without a percentile; the Wave C screens sit between them (deck-real.test.ts pins the full lists).
-      const oldScreens = ["intro", "totals", "trades", "graveyard", "what-if", "persona", "card"];
+      const oldScreens = ["intro", "what-if", "graveyard", "totals", "trades", "persona", "card"];
       expect(vm.slides.map((s) => s.key).filter((k) => oldScreens.includes(k))).toEqual(oldScreens);
       expect(vm.slides.map((s) => s.key)).not.toContain("percentile");
       const text = JSON.stringify(vm.slides);

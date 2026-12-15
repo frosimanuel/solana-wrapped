@@ -17,11 +17,24 @@ export const INTRO_TITLE = "Your year on Solana";
 
 /**
  * The line that closes the Intro teaser when the hook is the missed sale. The Intro shows it on its own line. It never
- * promises the next tap (R1-05): the payoff is several screens later, after the quiz, so "Tap to see" read like a bug.
+ * promises the next tap (R1-05). Since wave 2 (deck-open) What if follows the quiz, so the payoff is two taps away.
  */
 export const INTRO_CTA = "We'll get to what it cost.";
 
-/** The closing lines of the other two hooks, worded like `INTRO_CTA`: a promise for later, never for the next tap. */
+/**
+ * The quiz drawer when the question is What if's lead sale (the regret and saved quizzes): its answer is What if's own
+ * figure, so it carries What if's source, never the trades quiz's "tokens from the same wallet".
+ */
+export const QUIZ_LEAD_DRAWER =
+  "The answer is the figure the What if screen shows for this sale, from CoinGecko's daily prices after you sold. The other choices are round dollar ranges.";
+
+/** `INTRO_CTA` when the quiz right after the Intro asks what the missed sale cost (the regret quiz): the next tap is that guess. */
+export const INTRO_CTA_GUESS = "First, guess what it cost.";
+
+/**
+ * The closing lines of the other two hooks, worded like `INTRO_CTA`: a promise for later, never for the next tap. Their
+ * payoff (What if, or Best and toughest) is still at least two taps away, so "We'll get to" stays true.
+ */
 const INTRO_CTA_WIN = "We'll get to how well it paid.";
 const INTRO_CTA_DODGED = "We'll get to what it saved.";
 
@@ -92,8 +105,10 @@ export const INTRO_CUT = {
  * sublines that said "your year". A cut report covers January 1 to the cut day, so none of them says "year".
  */
 export const CUT_COPY = {
-  sharePill: "Share your stretch",
+  sharePill: "Share",
   totalsHeadline: "Your stretch in numbers",
+  /** SETUP_LINES.totalsAfterFinding without "year" (R4b). */
+  totalsAfterFinding: "The rest of your stretch.",
   totalsTrades: "trades in this stretch",
   day1Tag: "your first trade of the stretch",
   sublines: {
@@ -530,6 +545,8 @@ export const CARD_PRIVACY_NOTE = "Only a short address shows on the image.";
 export const SETUP_LINES = {
   intro: "Your year",
   totals: "First, the receipt.",
+  /** The receipt when What if or the graveyard came before it (wave 2, deck-open): it opens the rest of the deck. */
+  totalsAfterFinding: "The rest of your year.",
   tradesBoth: "Two trades stood out.",
   tradesWinOnly: "One trade went right.",
   /** Thin: only the toughest trade exists. */

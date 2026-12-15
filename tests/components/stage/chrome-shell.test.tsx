@@ -228,7 +228,7 @@ describe("share pill slot", () => {
     );
     expect(screen.getByTestId("share-pill")).toBeTruthy();
   });
-  it("says 'Share your stretch' on a cut report, 'Share your year' otherwise (fourth lead)", () => {
+  it("says 'Share' on a cut report (wave 2, deck-open), 'Share your year' otherwise (fourth lead)", () => {
     const { unmount } = render(
       <ShareProvider value={async () => "job"}>
         <StoryShell slides={slides} />
@@ -241,7 +241,7 @@ describe("share pill slot", () => {
         <StoryShell slides={slides} isCut />
       </ShareProvider>,
     );
-    expect(screen.getByTestId("share-pill").textContent).toBe("Share your stretch");
+    expect(screen.getByTestId("share-pill").textContent).toBe("Share");
   });
   it("is absent without a job id (demo mode)", () => {
     render(<StoryShell slides={slides} />);

@@ -3,12 +3,12 @@
  * the address, so a reload never reshuffles it. The answer is always a real number from this wallet; the wrong chips are
  * round buckets (Q1) or the wallet's own tokens and months (Q2, Q3). No statistic about other wallets, ever.
  */
-import { formatCount } from "@/lib/content/format";
+import { formatCount, formatMoney } from "@/lib/content/format";
 import type { ReportExtras, TokenRef } from "@/lib/report/extras-schema";
 import { mostTradedToken } from "@/lib/report/consistency";
 import { HERO_MAX_CHARS, hash32, labelIn, tokenPool, windowNote } from "./shared";
 
-export type QuizKind = "trades" | "top-token" | "busiest-month";
+export type QuizKind = "regret" | "saved" | "trades" | "top-token" | "busiest-month";
 
 export interface QuizChip {
   readonly label: string;
@@ -35,9 +35,31 @@ export interface QuizInput {
   readonly extras: ReportExtras | undefined;
   /** Report tokens kept outside the extras (the dead ones), so chip labels are judged over the whole report (R4-07). */
   readonly more?: readonly TokenRef[];
+  /**
+   * The sale the What if screen leads with (the item `pickCounterfactuals` chose, never re-selected), for the regret and
+   * saved questions. Absent when the deck shows no What if screen.
+   */
+  readonly lead?: QuizLeadSale;
 }
 
+/** The What if screen's lead sale, as that screen shows it. */
+export interface QuizLeadSale {
+  readonly kind: "missed" | "dodged";
+  readonly priced: boolean;
+  /** The token label the What if screen prints. */
+  readonly symbol: string;
+  /** Dollars left behind (missed) or saved (dodged), as the report holds them. */
+  readonly usd: number | null;
+  /** The same figure as the What if hero prints it, from the same formatter ("$9,672"). */
+  readonly label: string | null;
+}
+
+/** A lead sale under this many dollars is no story to guess at: the quiz asks its usual question instead. */
+export const LEAD_QUIZ_MIN_USD = 100;
+
 const SETUP = "Before the receipt: take a guess.";
+/** The setup when the next screen is not the receipt (wave 2: What if and the graveyard come first). */
+export const SETUP_BEFORE_FINDING = "Take a guess.";
 export const TOP_TOKEN_QUESTION = "Which token did you trade most often?";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
 
@@ -91,6 +113,41 @@ function buildTrades(input: QuizInput): QuizBeat | null {
   const question = window === null ? "How many trades did you make this year?" : `How many trades did you make from ${window}?`;
   const done = finish("trades", question, chips, answerIndex);
   return { ...done, answerLabel: formatCount(value), wrongLine: `Not quite. It was ${formatCount(value)}.` };
+}
+
+/** "$2,000 to $3,000": a dollar band holds amounts from its lower edge up to, not including, its upper edge. */
+function moneyRange(from: number, toExclusive: number): string {
+  return `${formatMoney(from)} to ${formatMoney(toExclusive)}`;
+}
+
+/**
+ * The regret (missed sale) and saved (dodged sale) questions: four round dollar bands from the same ladder as the trades
+ * question, the real figure in exactly one, its position from the address. The bands say nothing about other wallets.
+ */
+function buildLeadSale(input: QuizInput, kind: "regret" | "saved"): QuizBeat | null {
+  const lead = input.lead;
+  const saleKind = kind === "regret" ? "missed" : "dodged";
+  if (lead === undefined || lead.kind !== saleKind || !lead.priced || lead.usd === null || lead.label === null) return null;
+  if (lead.usd < LEAD_QUIZ_MIN_USD) return null;
+  // Whole dollars, the precision the hero prints under $100K, so a figure a few cents under an edge sits in the band it reads as.
+  const value = Math.round(lead.usd);
+  const edges = ladder(value);
+  const atOrBelow = edges.filter((e) => e <= value).length;
+  const answerIndex = Math.min(hash32(input.address) % 4, atOrBelow);
+  const start = atOrBelow - answerIndex;
+  const [e0, e1, e2] = [edges[start], edges[start + 1], edges[start + 2]];
+  if (e0 === undefined || e1 === undefined || e2 === undefined) return null;
+
+  const chips: QuizChip[] = [
+    { label: `Under ${formatMoney(e0)}`, isAnswer: answerIndex === 0, min: 0, max: e0 },
+    { label: moneyRange(e0, e1), isAnswer: answerIndex === 1, min: e0, max: e1 },
+    { label: moneyRange(e1, e2), isAnswer: answerIndex === 2, min: e1, max: e2 },
+    { label: `${formatMoney(e2)} or more`, isAnswer: answerIndex === 3, min: e2 },
+  ];
+  const question = kind === "regret" ? `How much did selling ${lead.symbol} early cost you?` : `How much did selling ${lead.symbol} when you did save you?`;
+  const rightLine = kind === "regret" ? "Right. And you still sold." : "Right. Good timing.";
+  const done = finish(kind, question, chips, answerIndex);
+  return { ...done, setup: SETUP_BEFORE_FINDING, answerLabel: lead.label, rightLine, wrongLine: `It was ${lead.label}.` };
 }
 
 function sameToken(a: TokenRef, b: TokenRef): boolean {
@@ -153,6 +210,7 @@ function buildBusiestMonth(input: QuizInput): QuizBeat | null {
 export function buildQuiz(input: QuizInput, order: readonly QuizKind[]): QuizBeat | null {
   for (const kind of order) {
     let beat: QuizBeat | null = null;
+    if (kind === "regret" || kind === "saved") beat = buildLeadSale(input, kind);
     if (kind === "trades") beat = buildTrades(input);
     if (kind === "top-token") beat = buildTopToken(input);
     if (kind === "busiest-month") beat = buildBusiestMonth(input);

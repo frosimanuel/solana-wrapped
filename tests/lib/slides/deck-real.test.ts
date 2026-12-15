@@ -23,10 +23,10 @@ const [HEAVY, FKEY, DEGEN, THIN] = ["5FZf", "FKey", "28K7", "HfzG"].map((prefix)
 // R1-07 (D-070): the small print shows only facts no earlier screen showed. The receipt owns the fees and the failed
 // count, and on 5FZf the busiest screen owns its day: 5FZf, FKey and 28K7 keep under two new facts, so no ticker.
 const KEYS: Readonly<Record<string, readonly string[]>> = {
-  heavy: ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "solyear", "trades", "graveyard", "what-if", "persona", "card"],
-  degen: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "solyear", "trades", "graveyard", "what-if", "persona", "card"],
+  heavy: ["intro", "quiz", "what-if", "graveyard", "totals", "busiest", "rhythm", "top5", "solyear", "trades", "persona", "card"],
+  degen: ["intro", "quiz", "what-if", "graveyard", "totals", "day1", "rhythm", "top5", "solyear", "trades", "persona", "card"],
   // R2-07: 28K7's dead-on-arrival tokens are the graveyard's own stones ("Quiet after your trade"), so DOA folds into the graveyard.
-  graveyard: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "solyear", "trades", "graveyard", "what-if", "persona", "card"],
+  graveyard: ["intro", "quiz", "what-if", "graveyard", "totals", "day1", "rhythm", "top5", "solyear", "trades", "persona", "card"],
 };
 
 describe("the real deck, from the baked reports", () => {

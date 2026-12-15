@@ -44,7 +44,8 @@ const wallet28: Report = withSample(wallet28Json, 83.66666666666667, [
 ]);
 
 // Wave C deck assembly: the persona screen sits before the card for every wallet with trades.
-const SLIDE_ORDER = ["intro", "totals", "trades", "graveyard", "what-if", "percentile", "persona", "card"];
+// Wave 2 (deck-open): What if and the graveyard come right after the opener and the quiz, before the receipt.
+const SLIDE_ORDER = ["intro", "what-if", "graveyard", "totals", "trades", "percentile", "persona", "card"];
 /** The D-023 screens only: the Wave C screens now sit between them (their exact lists live in deck-real.test.ts). */
 const NEW_KEYS = ["quiz", "day1", "busiest", "rhythm", "top5", "held", "ticker", "fees", "solyear", "solmoments", "longhold", "doa", "survivors"];
 function oldKeys(vm: SlideViewModel): string[] {
@@ -403,7 +404,7 @@ describe("percentile placeholder in production (D-014)", () => {
   it("the view model drops the percentile slide and its metric when NODE_ENV is production", () => {
     vi.stubEnv("NODE_ENV", "production");
     const vm = toSlideViewModel(placeholderFkey);
-    expect(oldKeys(vm)).toEqual(["intro", "totals", "trades", "graveyard", "what-if", "persona", "card"]);
+    expect(oldKeys(vm)).toEqual(["intro", "what-if", "graveyard", "totals", "trades", "persona", "card"]);
     expect(vm.metrics["percentile.bestTopPct"]).toBeUndefined();
     expect(JSON.stringify(vm)).not.toContain("sampled");
   });
@@ -441,7 +442,7 @@ describe("percentile placeholder in production (D-014)", () => {
 describe("toSlideViewModel (missing data)", () => {
   it("drops the trades slide when there is no win and no loss", () => {
     const vm = toSlideViewModel(fkey, { ...fkey.extras!, win: undefined, loss: undefined });
-    expect(oldKeys(vm)).toEqual(["intro", "totals", "graveyard", "what-if", "percentile", "persona", "card"]);
+    expect(oldKeys(vm)).toEqual(["intro", "what-if", "graveyard", "totals", "percentile", "persona", "card"]);
   });
 
   it("drops the graveyard when nothing died and fewer than 3 tokens were touched", () => {

@@ -3,7 +3,7 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
 import { IntroSlide } from "@/components/slides/IntroSlide";
-import { INTRO_CTA } from "@/lib/slides/copy";
+import { INTRO_CTA_GUESS } from "@/lib/slides/copy";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type IntroSlide as IntroView } from "@/lib/slides/view-model";
 
@@ -19,12 +19,13 @@ describe("Intro fits 375x812 (lane F1)", () => {
   // `text-body` pins are now `type-sentence` and `type-body`.
   it("keeps mihao's hook at sentence size and puts the CTA on its own body line", () => {
     const view = intro();
-    expect(view.data?.hook?.cta).toBe(INTRO_CTA);
+    // Wave 2 (deck-open): mihao's quiz asks what the sale cost, so the CTA points at the guess.
+    expect(view.data?.hook?.cta).toBe(INTRO_CTA_GUESS);
     const { container } = render(<IntroSlide view={view} />);
     const paragraphs = Array.from(container.querySelectorAll("p"));
     const hook = paragraphs.find((p) => p.textContent === `${view.data?.hook?.before}${view.data?.hook?.after}`);
     expect(hook?.className).toContain("type-sentence");
-    const cta = paragraphs.find((p) => p.textContent === INTRO_CTA);
+    const cta = paragraphs.find((p) => p.textContent === INTRO_CTA_GUESS);
     expect(cta?.className).toContain("type-body");
     expect(cta?.className).not.toContain("type-sentence");
   });

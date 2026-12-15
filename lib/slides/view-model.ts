@@ -8,8 +8,8 @@ import type { Provenance, Report } from "@/lib/report/types";
 import { buyDateOf, reconcileReport, SOL_YEAR_START } from "@/lib/report/consistency";
 import { caveatsFor } from "@/lib/report/percentile/provenance";
 import { heldMintsOf, pickArchetype, type Archetype } from "@/lib/slides/archetype";
-import { CARD_PRIVACY_NOTE, CUT_COPY, FEES_NOT_COUNTED, HERO_TAGS, NO_SWAP_COPY, topTokenLabelFor, INTRO_CUT, INTRO_HOOKS, RECEIPT_FAILED_LABEL, INTRO_TEASERS, LOSS_AMOUNT_LABEL, perpsLine, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, SOL_COMPARISON_LABEL, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfMissedSource, whatIfWindowTruncated } from "@/lib/slides/copy";
-import { countedScreens, DECK_FLOOR, pickShape, planDeck, quizKindFor, type DeckFacts, type DeckShape } from "@/lib/slides/deck-shape";
+import { CARD_PRIVACY_NOTE, CUT_COPY, INTRO_CTA_GUESS, QUIZ_LEAD_DRAWER, FEES_NOT_COUNTED, HERO_TAGS, NO_SWAP_COPY, topTokenLabelFor, INTRO_CUT, INTRO_HOOKS, RECEIPT_FAILED_LABEL, INTRO_TEASERS, LOSS_AMOUNT_LABEL, perpsLine, PROFIT_LABELS, SETUP_LINES, SOL_NOT_YOURS, SOL_COMPARISON_LABEL, rankText, RESULT_LABEL, resultLabelThrough, SLIDE_COPY, SOL_PROVENANCE_LINE, TOP_PHRASE_MAX, WHAT_IF_PRICES, WHAT_IF_PRICES_WITH_SOL, WHAT_IF_SOURCE, whatIfMissedSource, whatIfWindowTruncated } from "@/lib/slides/copy";
+import { baseScreens, countedScreens, DECK_FLOOR, pickShape, planDeck, quizKindFor, type DeckFacts, type DeckShape } from "@/lib/slides/deck-shape";
 import type { SlideExtras, TokenRef } from "@/lib/slides/extras";
 import { buildBusiest } from "@/lib/slides/beats/busiest";
 import { buildDay1 } from "@/lib/slides/beats/day1";
@@ -18,7 +18,7 @@ import { buildFees } from "@/lib/slides/beats/fees";
 import { buildHeld } from "@/lib/slides/beats/held";
 import { buildNfts } from "@/lib/slides/beats/nfts";
 import { buildLongHold } from "@/lib/slides/beats/longhold";
-import { buildQuiz, type QuizKind } from "@/lib/slides/beats/quiz";
+import { buildQuiz, SETUP_BEFORE_FINDING, type QuizBeat, type QuizKind, type QuizLeadSale } from "@/lib/slides/beats/quiz";
 import { buildRhythm } from "@/lib/slides/beats/rhythm";
 import { hasSolStakes, labelPool, longDay, shortDay } from "@/lib/slides/beats/shared";
 import { buildSolMoments } from "@/lib/slides/beats/solmoments";
@@ -389,8 +389,8 @@ export interface DayRun {
 export interface QuizData {
   /** Q1 asks about the biggest hold or sale, Q2 about the most-traded token. */
   readonly kind: "q1" | "q2";
-  /** Which question the beat built: trades count, most-traded token or busiest month. */
-  readonly topic?: "trades" | "top-token" | "busiest-month";
+  /** Which question the beat built: what the lead sale cost or saved, trades count, most-traded token or busiest month. */
+  readonly topic?: QuizKind;
   readonly question: string;
   /** Three or four options, decoys from the wallet's own tokens, the same order for the same address. */
   readonly options: readonly string[];
@@ -1696,24 +1696,44 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
     unrealizedShare: extras?.pnlUnrealizedShare ?? null,
     hasRealizedWin: w?.realized === true,
   });
-  const quizOrder: readonly QuizKind[] = quizKindFor(shapeForQuiz) === "q2" ? ["top-token", "trades", "busiest-month"] : ["trades", "busiest-month", "top-token"];
-  const quizBeat = hasWallet ? buildQuiz({ address: report.address, tradeCount, extras, more: deadRefs }, quizOrder) : null;
-  if (quizBeat !== null) {
-    wave.push({
-      ...common("quiz", baseEntries, true),
-      setup: quizBeat.setup,
-      data: {
-        kind: quizBeat.kind === "top-token" ? "q2" : "q1",
-        topic: quizBeat.kind,
-        question: quizBeat.question,
-        options: quizBeat.chips.map((c) => c.label),
-        correctIndex: quizBeat.answerIndex,
-        answer: quizBeat.answerLabel,
-        rightLine: quizBeat.rightLine,
-        wrongLine: quizBeat.wrongLine,
-      },
-    });
+  const usualQuizOrder: readonly QuizKind[] = quizKindFor(shapeForQuiz) === "q2" ? ["top-token", "trades", "busiest-month"] : ["trades", "busiest-month", "top-token"];
+  // Wave 2 (deck-open): when What if follows the quiz, the quiz asks what its lead sale cost (or saved). The lead is the
+  // item What if already shows first (`picked`, `first`), never a second pick.
+  let quizLead: QuizLeadSale | undefined;
+  if (first !== undefined && firstCf !== undefined && itemKind !== null && baseScreens(shapeForQuiz).includes("what-if")) {
+    const isMissed = itemKind === "missed";
+    quizLead = {
+      kind: itemKind,
+      priced: first.priced,
+      symbol: first.token.symbol,
+      usd: (isMissed ? firstCf.missedUsd : firstCf.savedUsd) ?? null,
+      label: isMissed ? first.leftOnTable : first.saved,
+    };
   }
+  const quizInput = { address: report.address, tradeCount, extras, more: deadRefs, ...(quizLead === undefined ? {} : { lead: quizLead }) };
+  const quizBeat = hasWallet ? buildQuiz(quizInput, ["regret", "saved", ...usualQuizOrder]) : null;
+  function quizView(beat: QuizBeat): SlideView {
+    const isLead = beat.kind === "regret" || beat.kind === "saved";
+    const quizCommon = common("quiz", baseEntries, true);
+    // The regret and saved answers are What if's figure: they carry What if's source, entries and window.
+    const leadSource = isLead ? { source: whatIfCommon.source, provenance: { summary: QUIZ_LEAD_DRAWER, entries: whatIfCommon.provenance.entries } } : {};
+    return {
+      ...quizCommon,
+      ...leadSource,
+      setup: beat.setup,
+      data: {
+        kind: beat.kind === "top-token" ? "q2" : "q1",
+        topic: beat.kind,
+        question: beat.question,
+        options: beat.chips.map((c) => c.label),
+        correctIndex: beat.answerIndex,
+        answer: beat.answerLabel,
+        rightLine: beat.rightLine,
+        wrongLine: beat.wrongLine,
+      },
+    };
+  }
+  if (quizBeat !== null) wave.push(quizView(quizBeat));
 
   const day1Beat = hasWallet ? buildDay1(extras, deadRefs) : null;
   if (day1Beat !== null) {
@@ -2032,6 +2052,29 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   }
   // One story (narrative lane, Dec 9): the opener, the persona and the card point only at facts a planned screen shows.
   const planHas = (key: SlideKey): boolean => plan.keys.includes(key);
+  /** Whether `a` comes before `b` in the planned deck (both planned). */
+  const isPlannedBefore = (a: SlideKey, b: SlideKey): boolean => planHas(a) && planHas(b) && plan.keys.indexOf(a) < plan.keys.indexOf(b);
+  // Wave 2 (deck-open): the regret or saved quiz asks about What if's lead sale, so it needs What if right behind it.
+  // Otherwise the usual question is asked (built from the same data, so the plan does not change).
+  const isLeadQuiz = quizBeat !== null && (quizBeat.kind === "regret" || quizBeat.kind === "saved");
+  let deckQuiz: QuizBeat | null = quizBeat;
+  if (isLeadQuiz && !planHas("what-if") && hasWallet) {
+    deckQuiz = buildQuiz({ address: report.address, tradeCount, extras, more: deadRefs }, usualQuizOrder);
+    if (deckQuiz === null) built.delete("quiz");
+    else built.set("quiz", quizView(deckQuiz));
+  }
+  // Bridges: the quiz and the receipt said "Before the receipt" and "First, the receipt". With What if or the graveyard
+  // between them, the quiz is not before the receipt and the receipt is not first.
+  const afterQuiz = plan.keys[plan.keys.indexOf("quiz") + 1];
+  const plannedQuiz = built.get("quiz");
+  if (planHas("quiz") && afterQuiz !== "totals" && plannedQuiz !== undefined && plannedQuiz.setup !== SETUP_BEFORE_FINDING) {
+    built.set("quiz", { ...plannedQuiz, setup: SETUP_BEFORE_FINDING });
+  }
+  const isFindingFirst = isPlannedBefore("what-if", "totals") || isPlannedBefore("graveyard", "totals");
+  const receiptView = built.get("totals");
+  if (isFindingFirst && receiptView !== undefined) {
+    built.set("totals", { ...receiptView, setup: truncatedAt === null ? SETUP_LINES.totalsAfterFinding : CUT_COPY.totalsAfterFinding });
+  }
   const heroPick = pickCounterfactuals(extras);
   const isWhatIfShown = planHas("what-if") && whatIf.data !== null;
   /** The sales What if lists, in its order: the only sales the opener, the persona and the card may name. */
@@ -2090,9 +2133,12 @@ export function toSlideViewModel(reportArg: Report, extrasArg?: SlideExtras): Sl
   if (hasIntroData && hookToken !== null && hookCopy !== null) {
     // The label is already uppercase (D-067); a mint suffix keeps its own case (R4-07).
     introHero = makeHero(hookToken.symbol, null, { kind: "fixed" }, hookTag);
-    introHook = { before: hookCopy.before, after: hookCopy.after, cta: hookCopy.cta };
+    // Wave 2: the regret quiz right after the Intro asks what the missed sale cost, so the line invites that guess.
+    const isRegretNext = hookCopy === introHooks.missed && deckQuiz?.kind === "regret" && plan.keys[plan.keys.indexOf("intro") + 1] === "quiz";
+    const cta = isRegretNext ? INTRO_CTA_GUESS : hookCopy.cta;
+    introHook = { before: hookCopy.before, after: hookCopy.after, cta };
     introToken = hookToken;
-    introTeaser = `${hookCopy.before}${hookCopy.after} ${hookCopy.cta}`;
+    introTeaser = `${hookCopy.before}${hookCopy.after} ${cta}`;
   } else if (hasIntroData) {
     // The setup line above already says the period and the address, so the hero tag does not repeat them.
     introHero = makeHero(`${PERIOD_YEAR}`, null, { kind: "fixed" }, HERO_TAGS.introYear);

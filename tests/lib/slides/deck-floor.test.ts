@@ -99,6 +99,6 @@ describe("deck floor on the synthetic extras-rich variants", () => {
 
   it("a long deck keeps every shape screen and adds no reserve", () => {
     const plan = planDeck(factsFor("heavy"));
-    expect(plan.keys).toEqual(["intro", "quiz", "totals", "busiest", "rhythm", "top5", "ticker", "solyear", "trades", "graveyard", "what-if", "persona", "card"]);
+    expect(plan.keys).toEqual(["intro", "quiz", "what-if", "graveyard", "totals", "busiest", "rhythm", "top5", "ticker", "solyear", "trades", "persona", "card"]);
   });
 });
