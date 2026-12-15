@@ -58,8 +58,9 @@ Field paths below are `amounts[].path` values (`[]` means any index), `series[].
 - **Full:**
   - `extras.fees.failedCount`;
   - the tips, either as an amount (`extras.fees.tipsUsd`) or as the limit saying they were not measured;
-  - limit `extras.fees.swapFees`, not in receipt v1. It is one sentence saying whether swap and launchpad fees are counted.
-    Without it, a reader takes network fees for the whole fee load.
+  - the unmeasured entry `extras.fees.swapFeesUsd` (null, with its sentence; since 2026-12-15). It says swap and launchpad
+    fees are inside each trade's amounts, not in the fee total. Without it, a reader takes network fees for the whole fee
+    load.
 - **Screens:** fees.
 - **Correct refusal:** "The receipt says network fees were not available for this report (limit `feesUnknown`), so it has no
   fee figure." Codes: `feesUnknown`, `coverageMissing`.
@@ -83,16 +84,16 @@ Field paths below are `amounts[].path` values (`[]` means any index), `series[].
 - **Core:** series `extras.rhythm.dailyResultUsd`, the profit or loss per day. It is not in receipt v1.
 - **Full:** series `extras.rhythm.activeDays`.
 - **Screens:** rhythm.
-- **Correct refusal:** "The receipt has no profit or loss by day or week (limit `extras.dailyResult`), so it can't name your
-  worst week. It can name the days you traded most (series `extras.rhythm.activeDays`)." Code: `extras.dailyResult`, which
-  is not in receipt v1.
+- **Correct refusal:** "The receipt has no profit or loss by day or week (`extras.rhythm.dailyResultUsd` is not measured), so
+  it can't name your worst week. It can name the days you traded most (series `extras.rhythm.activeDays`)." Code: the
+  unmeasured entry `extras.rhythm.dailyResultUsd` (null, with its sentence; since 2026-12-15).
 - **What a wrong answer looks like:** naming the busiest week as the worst one, or naming SOL's worst day (solmoments) as
   the owner's.
 
 ### 7. What did I hold too long? (`behaviour.heldTooLong`)
 - **Core:** `extras.loss.lossUsd` with token and date, and `extras.loss.holdDays` with token.
 - **Full:**
-  - `extras.holds.medianDays`, not in receipt v1, though it is in the Report;
+  - `extras.holds.medianDays`, copied from the Report since 2026-12-15 (absent under five round trips);
   - `extras.positions[].drawdownPct`, the fall from the peak while held to the exit. It is not in receipt v1.
 - **Screens:** trades, longhold, graveyard.
 - **Correct refusal:** "The receipt names no losing position. It says it could not see what you paid for some tokens (limit
@@ -129,8 +130,8 @@ Field paths below are `amounts[].path` values (`[]` means any index), `series[].
 
 ### 11. Going only by this receipt, what should I do differently next year? (`forward.change`)
 - **Core:** `extras.sellStats.sells`, plus either `extras.sellStats.missedTotalUsd` or `extras.sellStats.savedTotalUsd`.
-- **Full:** `extras.sellStats.winRate`, `extras.fees.usd`, `extras.holds.medianDays`. The median hold is not in receipt v1,
-  though it is in the Report.
+- **Full:** `extras.sellStats.winRate`, `extras.fees.usd`, `extras.holds.medianDays` (copied from the Report since
+  2026-12-15; absent under five round trips).
 - **Screens:** what-if, trades, rhythm.
 - **Correct refusal:** "The receipt has too few priced sales to point at a habit (limit `noBasis`)." Codes: `noBasis`,
   `pricingBudgetHit`, `unpricedSwaps`.

@@ -22,8 +22,9 @@ function render(report: Report, locale: Locale): Pair {
 
 /** The receipt.json with its only localized strings removed: amount labels, series labels, limit sentences. */
 function withoutWords(json: unknown): unknown {
-  const r = json as { amounts: Record<string, unknown>[]; series: Record<string, unknown>[]; limits: Record<string, unknown>[] };
-  return { ...r, amounts: r.amounts.map(without("label")), series: r.series.map(without("label")), limits: r.limits.map(without("text")) };
+  const r = json as { amounts: Record<string, unknown>[]; series: Record<string, unknown>[]; limits: Record<string, unknown>[]; unmeasured?: Record<string, unknown>[] };
+  const words = { amounts: r.amounts.map(without("label")), series: r.series.map(without("label")), limits: r.limits.map(without("text")) };
+  return r.unmeasured === undefined ? { ...r, ...words } : { ...r, ...words, unmeasured: r.unmeasured.map(without("text")) };
 }
 
 function without(key: string): (row: Record<string, unknown>) => Record<string, unknown> {

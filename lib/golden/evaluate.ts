@@ -33,13 +33,20 @@ function isSet(value: unknown): boolean {
   return false;
 }
 
+/** A limit sentence with that code, or an `unmeasured` entry with that path: either one says in words what the receipt lacks. */
 function hasLimit(receipt: Receipt, code: string, assume: ReadonlySet<string>): boolean {
   if (assume.has(code)) return true;
-  return receipt.limits.some((l) => l.code === code && l.text.trim().length > 0);
+  if (receipt.limits.some((l) => l.code === code && l.text.trim().length > 0)) return true;
+  return hasUnmeasured(receipt, code);
+}
+
+function hasUnmeasured(receipt: Receipt, path: string): boolean {
+  return (receipt.unmeasured ?? []).some((u) => u.path === path && u.value === null && u.text.trim().length > 0);
 }
 
 export function isNeedMet(receipt: Receipt, need: Need, assume: ReadonlySet<string> = new Set()): boolean {
-  if (need.kind !== "anyOf" && need.kind !== "window" && need.kind !== "coverageLimits" && need.proposed !== undefined && assume.has(need.proposed)) {
+  const canBeProposed = need.kind !== "anyOf" && need.kind !== "window" && need.kind !== "coverageLimits" && need.kind !== "unmeasured";
+  if (canBeProposed && need.proposed !== undefined && assume.has(need.proposed)) {
     return true;
   }
   switch (need.kind) {
@@ -57,6 +64,8 @@ export function isNeedMet(receipt: Receipt, need: Need, assume: ReadonlySet<stri
       return receipt.series.some((s) => s.path === need.path && s.points.length > 0);
     case "limit":
       return hasLimit(receipt, need.code, assume);
+    case "unmeasured":
+      return hasUnmeasured(receipt, need.path);
     case "window":
       return receipt.window[need.field].trim().length > 0;
     case "coverage": {
@@ -86,6 +95,8 @@ export function describeNeed(need: Need): string {
       return `series ${need.path}${proposed}`;
     case "limit":
       return `limit ${need.code}${proposed}`;
+    case "unmeasured":
+      return `unmeasured ${need.path} with its sentence`;
     case "window":
       return `window.${need.field}`;
     case "coverage":

@@ -15,14 +15,14 @@ function row(a28: Status, a5f: Status, afk: Status, ahf: Status): Readonly<Recor
 export const GOLDEN_EXPECTED: Readonly<Record<string, Readonly<Record<string, Status>>>> = {
   "money.leak": row("partial", "partial", "partial", "partial"),
   "money.win": row("answerable", "answerable", "answerable", "refuses"),
-  "money.fees": row("partial", "partial", "partial", "partial"),
+  "money.fees": row("answerable", "answerable", "answerable", "answerable"),
   "money.vsSol": row("answerable", "refuses", "answerable", "answerable"),
   "behaviour.frequency": row("answerable", "answerable", "answerable", "answerable"),
-  "behaviour.worstWeek": row("missing", "missing", "missing", "missing"),
+  "behaviour.worstWeek": row("refuses", "refuses", "refuses", "refuses"),
   "behaviour.heldTooLong": row("partial", "partial", "partial", "refuses"),
   "honesty.unpriced": row("partial", "partial", "partial", "partial"),
   "honesty.historyEnds": row("answerable", "answerable", "answerable", "answerable"),
   "honesty.trustProfit": row("partial", "partial", "partial", "partial"),
-  "forward.change": row("partial", "partial", "partial", "partial"),
+  "forward.change": row("answerable", "answerable", "answerable", "partial"),
   "forward.sellTiming": row("partial", "answerable", "partial", "partial"),
 };

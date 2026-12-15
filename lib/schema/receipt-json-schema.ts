@@ -106,6 +106,12 @@ export const FIELD_DESCRIPTIONS: Readonly<Record<string, string>> = {
     "What the receipt could not see, one plain sentence each. An empty list means no gaps were recorded. Read this before drawing conclusions.",
   "limits[].code": "The coverage field (or report path) that set this limit, so a reader can check it, such as `truncated` or `unpricedSwaps`.",
   "limits[].text": "The limit in one plain sentence.",
+  unmeasured:
+    "Figures a full answer needs that the report behind this receipt never holds, each kept as null with one sentence saying why. Optional, added 2026-12-15: a receipt without it was built before it existed, which never means nothing is missing.",
+  "unmeasured[].path":
+    "Where the figure would sit if it were measured, such as `extras.rhythm.dailyResultUsd` (profit or loss by day). No report has this path today.",
+  "unmeasured[].value": "Always null: the figure was not measured. Never read it as zero.",
+  "unmeasured[].text": "What is missing and why, in one plain sentence.",
 };
 
 /** Calls `visit(node, path)` on each declared field, with the same paths `schemaFieldPaths` reports (minus the `?`). */

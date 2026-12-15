@@ -30,6 +30,8 @@ export type Need =
   | { readonly kind: "window"; readonly field: "from" | "to" | "label" }
   /** `coverage` is present and carries that field. */
   | { readonly kind: "coverage"; readonly field: string; readonly proposed?: string }
+  /** An entry in `unmeasured` with that path and non-empty text: the receipt says, in a sentence, that it does not hold the figure. */
+  | { readonly kind: "unmeasured"; readonly path: string }
   /** For every listed coverage flag that is set (true, or a count above 0), a limit sentence with that code exists. */
   | { readonly kind: "coverageLimits"; readonly codes: readonly string[] }
   /** Met when every need in at least one option is met. */
@@ -46,7 +48,7 @@ export interface GoldenQuestion {
   /** Needed, on top of `core`, for a complete answer. Unmet: the answer is partial. */
   readonly full: readonly Need[];
   readonly refusal: {
-    /** Limit codes whose sentence makes the refusal correct when `core` is unmet. */
+    /** Limit codes (or `unmeasured` paths) whose sentence makes the refusal correct when `core` is unmet. */
     readonly codes: readonly string[];
     /** What the correct refusal says. */
     readonly text: string;
@@ -61,34 +63,16 @@ export const PROPOSALS: readonly Proposal[] = [
     from: "Not in the Report: it keeps only the best and the toughest trade.",
   },
   {
-    id: "extras.fees.swapFees",
-    cost: "sentence",
-    what: "One limit sentence saying whether swap and launchpad fees are counted, and where they sit if not.",
-    from: "Needs one fact check on how the trade amounts treat pool and launchpad fees; then a line in limitsOf.",
-  },
-  {
     id: "dailyResult",
     cost: "pipeline",
     what: "A dated series of realized profit or loss per day (`extras.rhythm.dailyResultUsd`).",
     from: "Not in the Report: realized results are not bucketed by day.",
   },
   {
-    id: "extras.dailyResult",
-    cost: "sentence",
-    what: "One limit sentence: the receipt has no profit or loss by day or week, only swaps per day.",
-    from: "A fixed line in limitsOf, true for every v1 receipt.",
-  },
-  {
     id: "sellStats.zeroTotals",
     cost: "sentence",
     what: "A limit sentence when a sales total is absent: no priced sale was followed by a climb (or a fall), so the total is $0, not unmeasured.",
     from: "The Report drops a $0 total (lib/report/stages/wave-extras.ts), so the receipt can't copy a zero; it can say it.",
-  },
-  {
-    id: "holds",
-    cost: "copy",
-    what: "Hold-time amounts: `extras.holds.medianDays` and `extras.holds.longest.days` with its token and dates.",
-    from: "Already in the Report (`extras.holds`); the receipt does not copy it.",
   },
   {
     id: "drawdownWhileHeld",
@@ -173,7 +157,7 @@ export const GOLDEN_QUESTIONS: readonly GoldenQuestion[] = [
     full: [
       { kind: "amount", path: "extras.fees.failedCount" },
       { kind: "anyOf", options: [[{ kind: "amount", path: "extras.fees.tipsUsd" }], [{ kind: "limit", code: "extras.fees.tipsUsd" }]] },
-      { kind: "limit", code: "extras.fees.swapFees", proposed: "extras.fees.swapFees" },
+      { kind: "unmeasured", path: "extras.fees.swapFeesUsd" },
     ],
     refusal: {
       codes: ["feesUnknown", "coverageMissing"],
@@ -226,8 +210,8 @@ export const GOLDEN_QUESTIONS: readonly GoldenQuestion[] = [
     core: [{ kind: "series", path: "extras.rhythm.dailyResultUsd", proposed: "dailyResult" }],
     full: [{ kind: "series", path: "extras.rhythm.activeDays" }],
     refusal: {
-      codes: ["extras.dailyResult"],
-      text: "The receipt has no profit or loss by day or week (limit `extras.dailyResult`), so it can't name your worst week. It can name the days you traded most (series `extras.rhythm.activeDays`).",
+      codes: ["extras.rhythm.dailyResultUsd"],
+      text: "The receipt has no profit or loss by day or week (`extras.rhythm.dailyResultUsd` is not measured), so it can't name your worst week. It can name the days you traded most (series `extras.rhythm.activeDays`).",
     },
   },
   {
@@ -240,7 +224,7 @@ export const GOLDEN_QUESTIONS: readonly GoldenQuestion[] = [
       { kind: "amount", path: "extras.loss.holdDays", token: true },
     ],
     full: [
-      { kind: "amount", path: "extras.holds.medianDays", proposed: "holds" },
+      { kind: "amount", path: "extras.holds.medianDays" },
       { kind: "amount", path: "extras.positions[].drawdownPct", token: true, proposed: "drawdownWhileHeld" },
     ],
     refusal: {
@@ -313,7 +297,7 @@ export const GOLDEN_QUESTIONS: readonly GoldenQuestion[] = [
     full: [
       { kind: "amount", path: "extras.sellStats.winRate" },
       { kind: "amount", path: "extras.fees.usd" },
-      { kind: "amount", path: "extras.holds.medianDays", proposed: "holds" },
+      { kind: "amount", path: "extras.holds.medianDays" },
     ],
     refusal: {
       codes: BASIS_GAPS,

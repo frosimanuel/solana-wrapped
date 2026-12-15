@@ -107,8 +107,31 @@ describe("evaluateQuestion on the baked receipts", () => {
   it("meets a proposed need only under --what-if", () => {
     const receipt = receiptOf(A28);
     const q = question("behaviour.worstWeek");
-    expect(evaluateQuestion(receipt, q).status).toBe("missing");
-    expect(evaluateQuestion(receipt, q, { assume: new Set(["extras.dailyResult"]) }).status).toBe("refuses");
+    expect(evaluateQuestion(receipt, q).status).toBe("refuses");
     expect(evaluateQuestion(receipt, q, { assume: new Set(["dailyResult"]) }).status).toBe("answerable");
+  });
+
+  it("counts an unmeasured field only with its sentence", () => {
+    const receipt = receiptOf(A28);
+    const bare: Receipt = { ...receipt, unmeasured: [] };
+    expect(evaluateQuestion(bare, question("behaviour.worstWeek")).status).toBe("missing");
+    expect(evaluateQuestion(bare, question("money.fees")).status).toBe("partial");
+    const blank: Receipt = { ...receipt, unmeasured: (receipt.unmeasured ?? []).map((u) => ({ ...u, text: " " })) };
+    expect(evaluateQuestion(blank, question("behaviour.worstWeek")).status).toBe("missing");
+    expect(evaluateQuestion(blank, question("money.fees")).status).toBe("partial");
+  });
+
+  it.each(WALLETS)("%s: fees answerable, worst week a correct refusal", (address) => {
+    const receipt = receiptOf(address);
+    expect(evaluateQuestion(receipt, question("money.fees")).status).toBe("answerable");
+    const worst = evaluateQuestion(receipt, question("behaviour.worstWeek"));
+    expect(worst.status).toBe("refuses");
+    expect(worst.refusalCode).toBe("extras.rhythm.dailyResultUsd");
+  });
+
+  it("drops forward.change to partial without the median hold", () => {
+    const receipt = receiptOf(A28);
+    expect(evaluateQuestion(receipt, question("forward.change")).status).toBe("answerable");
+    expect(evaluateQuestion(withoutAmounts(receipt, "extras.holds."), question("forward.change")).status).toBe("partial");
   });
 });
