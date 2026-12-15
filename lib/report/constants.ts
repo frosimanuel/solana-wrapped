@@ -20,6 +20,11 @@ export const SHARE_TTL_SECONDS = 60 * 60 * 24 * 90;
 export const RATE_WINDOW_SECONDS = 60 * 60;
 /** POST /api/share per IP per hour (its own bucket). */
 export const SHARE_LIMIT_PER_HOUR = 30;
+/**
+ * POST /api/mcp per IP per hour (its own bucket). Equal to the default step budget: an MCP session is a handshake (2-3
+ * messages) plus one message per tool call, and every message only reads a report that already exists.
+ */
+export const MCP_LIMIT_PER_HOUR = 120;
 export const BREAKER_TTL_SECONDS = 60 * 60 * 48;
 
 /** The breaker holds back `judgingWeekReserve` calls per day until this instant (Dec 15 2026 00:00 UTC). */
