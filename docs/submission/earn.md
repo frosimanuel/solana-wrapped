@@ -67,8 +67,7 @@ method (moving average).
 Why both APIs, with measured coverage, is in `docs/research/why-both.md`.
 
 **Honest limits.** Daily prices, not swap prices. Busy wallets end at 5,000 transactions, oldest first. No rank is
-shown: our wallet sample (59) is below the 100 we require. A new wallet takes about a minute (47 s in our check on
-2026-12-15).
+shown: our wallet sample (59) is below the 100 we require. A new wallet takes about a minute (47 s in our check).
 
 ## 5. What is new since Dec 1 (required by the rules)
 
