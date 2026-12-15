@@ -9,6 +9,16 @@ export const METHOD_URL = "https://github.com/frosimanuel/solana-wrapped/blob/ma
 export const NOT_KEPT_NOTE =
   "\u201cNot kept\u201d means we read that token\u2019s CoinGecko daily candles when we built the demo wallets but did not save them: its last $100 day was recorded then, its busiest day was not.";
 
+/**
+ * Which demo wallets the dataset came from, against the whole pool the landing serves: "4 of our 8 demo wallets". The
+ * dataset was derived from the first wallets baked (`dataset.source.demoWallets`), the pool grew later
+ * (`DEMO_POOL.length`), so both counts are passed in and neither is a literal. Equal counts read "our 8 demo wallets".
+ */
+export function walletSource(usedWallets: number, poolWallets: number): string {
+  if (usedWallets >= poolWallets) return `our ${plural(usedWallets, "demo wallet", "demo wallets")}`;
+  return `${usedWallets} of our ${plural(poolWallets, "demo wallet", "demo wallets")}`;
+}
+
 /** Each reason reads after its count: "1 was …", "3 were …". */
 const REASON_TEXT: Readonly<Record<ExclusionReason, { readonly one: string; readonly many: string }>> = {
   "death-date-before-a-wallet-trade": {

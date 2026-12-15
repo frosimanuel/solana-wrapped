@@ -32,7 +32,7 @@ Eight wallets are always available, with no expiry (`list_demo_wallets` returns 
 
 ## MCP server (one step from any AI app)
 
-- [MCP endpoint](/api/mcp): a remote MCP server, Streamable HTTP, stateless, JSON answers, no sign-in. Add it to Claude Code with `claude mcp add --transport http solana-wrapped https://solana-wrapped-rosy.vercel.app/api/mcp`; any app that adds an MCP server by URL can use the same URL.
+- [MCP endpoint](/api/mcp): a remote MCP server, Streamable HTTP, stateless, JSON answers, no sign-in. Add it to Claude Code with `claude mcp add --transport http solana-wrapped https://solwrap.chaosorder.dev/api/mcp`; any app that adds an MCP server by URL can use the same URL.
 - Tools, all read-only:
   - `get_receipt(address, format: md|json, lang: en|es, view: summary|full, section, page)`: the receipt above.
     - Default `view: summary`: every section and every figure that is not part of a list, the 5 largest entries of each long list (the biggest missed and saved sales), no dated tables, and a closing note that names what was left out. It is under 20 KB as Markdown (30 KB as JSON) for every demo wallet, so a client reads it in one call. A busy wallet's full receipt is 100 KB or more, over what clients such as Claude Code pass to the model at once.
