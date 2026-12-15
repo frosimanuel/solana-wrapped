@@ -20,7 +20,10 @@ import { classifyAddress } from "./classify";
 import { HISTORY_FROM_SECONDS, HISTORY_TX_CAP, advanceMonth, monthBuckets, type BlobStore, type MonthCursor } from "./helius-fetch";
 import { normalizeTransactions } from "./normalize";
 import { toPnlEvents } from "./pnl-adapter";
-import { assembleReport, type AssembleInput } from "./assemble";
+import { assembleReport, writeLedgerAfterAssemble, type AssembleInput } from "./assemble";
+import { buildLedgerSeed } from "@/lib/ledger/seed";
+import type { LedgerSeed } from "@/lib/ledger/types";
+import { dollarMints } from "./sol-hold";
 import { nameUnnamed, shortMint } from "./names";
 import { fetchNftSummary } from "@/lib/report/nfts";
 import { fetchMarketExtras, tokenInfoFacts, type MarketExtras, type TokenInfoFact } from "./market-extras";
@@ -304,6 +307,8 @@ interface PriceState {
   readonly fetched: readonly string[];
   readonly failed: readonly string[];
   readonly summary?: PricingSummary;
+  /** Ledger v1 (LEDGER_V1=1 only): per-token rows from the in-memory pricing ledger, for the render stage's write. */
+  readonly ledgerSeed?: LedgerSeed;
 }
 
 interface StoredHistory {
@@ -499,7 +504,20 @@ function priceStage(deps: StageDeps): Stage {
       }
 
       const summary = summarize({ events, ledger: priced.ledger, counterfactuals: priced.counterfactuals, sol, series, graveyard, asOf: priced.asOf });
-      state = { ...state, phase: "done", summary };
+      const ledgerSeed =
+        ctx.env.LEDGER_V1 === "1"
+          ? buildLedgerSeed({
+              ledger: priced.ledger,
+              events: events
+                .filter((e) => !e.failed)
+                .map((e) => ({ blockTime: e.blockTime, isSwap: e.kind === "swap", mints: assetsOf(e).flatMap((a) => (a === null ? [] : [a.mint])) })),
+              graveyard,
+              sol,
+              asOfDay: priced.asOf.toISOString().slice(0, 10),
+              dollars: dollarMints(series),
+            })
+          : undefined;
+      state = { ...state, phase: "done", summary, ...(ledgerSeed === undefined ? {} : { ledgerSeed }) };
       return {
         data: state as unknown as Record<string, unknown>,
         credits: stepCredits(),
@@ -660,6 +678,8 @@ function renderStage(deps: StageDeps): Stage {
       const numeric: Record<string, number | boolean> = {};
       for (const [k, v] of Object.entries(vm.metrics)) if (typeof v === "number" || typeof v === "boolean") numeric[k] = v;
       const report = { ...base, metrics: numeric, punchlines, bestMoment: vm.bestMoment };
+      // Ledger v1: no-op unless LEDGER_V1=1; never throws, never fails the report.
+      await writeLedgerAfterAssemble(report, { cache: ctx.cache, env: ctx.env, seed: priceState.ledgerSeed, symbols: metrics.symbols });
       return { report, data: { sections: base.sections.length, punchlineSlides: Object.keys(punchlines).length } };
     },
   };
