@@ -6,7 +6,7 @@ import { receiptStrings } from "@/lib/receipt/i18n";
 import { num, toMarkdown } from "@/lib/receipt/markdown";
 import { BAKED_DEMO_WALLETS } from "@/lib/report/constants";
 import { reportSchema, type Report } from "@/lib/report/types";
-import { ASK_EXAMPLES, buildUtility, coverageReadLine, duelPath, UTILITY_HEADLINE, UTILITY_TITLES, type UtilityInput } from "@/lib/slides/beats/utility";
+import { ASK_EXAMPLES, buildUtility, EXPORT_EXAMPLE, coverageReadLine, duelPath, UTILITY_HEADLINE, UTILITY_TITLES, type UtilityInput } from "@/lib/slides/beats/utility";
 import { SLIDE_COPY } from "@/lib/slides/copy";
 import { baseScreens, countedScreens, NO_FACT_SCREENS, planDeck, type DeckFacts, type DeckShape } from "@/lib/slides/deck-shape";
 import { toSlideViewModel, type SlideView, type UtilitySlide } from "@/lib/slides/view-model";
@@ -34,16 +34,18 @@ const BASE: UtilityInput = {
 };
 
 describe("buildUtility", () => {
-  it("has the four links in the brief's order, with this wallet in every URL", () => {
+  it("has the five links in the brief's order, export first (wave 4), with this wallet in every URL", () => {
     const rows = buildUtility(BASE).rows;
-    expect(rows.map((r) => r.key)).toEqual(["ask", "duel", "receipt", "books"]);
+    expect(rows.map((r) => r.key)).toEqual(["export", "ask", "duel", "receipt", "books"]);
     expect(rows.map((r) => r.title)).toEqual([
+      "Take all your data",
       "Ask any AI where your money went",
       "Challenge a friend",
       "Your receipt: every number, with its source",
       "Your books, token by token",
     ]);
     expect(rows.map((r) => r.href)).toEqual([
+      `/w/${BASE.address}/export`,
       `/w/${BASE.address}/ask`,
       `/vs?a=${BASE.address}`,
       `/w/${BASE.address}/receipt`,
@@ -61,19 +63,21 @@ describe("buildUtility", () => {
     expect(rows.find((r) => r.key === "duel")?.example).toBeNull();
     expect(rows.find((r) => r.key === "receipt")?.example).toBeNull();
     expect(rows.find((r) => r.key === "books")?.example).toBeNull();
+    // The export line names files, never a figure: it always has one.
+    expect(rows.find((r) => r.key === "export")?.example).toBe(EXPORT_EXAMPLE);
     // The ask line is a question, never a figure: it always has one.
     expect(rows.find((r) => r.key === "ask")?.example).toBe(ASK_EXAMPLES.best);
   });
 
   it("the ask line follows the deck's story: a sale, else the graveyard, else the year's best and worst", () => {
-    const ask = (input: Partial<UtilityInput>): string | null => buildUtility({ ...BASE, ...input }).rows[0]?.example ?? null;
+    const ask = (input: Partial<UtilityInput>): string | null => buildUtility({ ...BASE, ...input }).rows[1]?.example ?? null;
     expect(ask({ showsSale: true, showsDead: true })).toBe(ASK_EXAMPLES.missed);
     expect(ask({ showsDead: true })).toBe(ASK_EXAMPLES.dead);
     expect(ask({})).toBe(ASK_EXAMPLES.best);
   });
 
   it("the books line repeats a count only when it is given one", () => {
-    const books = (top: UtilityInput["topToken"]): string | null => buildUtility({ ...BASE, topToken: top }).rows[3]?.example ?? null;
+    const books = (top: UtilityInput["topToken"]): string | null => buildUtility({ ...BASE, topToken: top }).rows[4]?.example ?? null;
     expect(books({ chip: "Most traded", label: "GRAND", swaps: 775 })).toBe("Most traded: GRAND, 775 trades");
     expect(books({ chip: "Only token", label: "WIF", swaps: 1 })).toBe("Only token: WIF, 1 trade");
     expect(books({ chip: "Most traded", label: "GRAND", swaps: null })).toBe("Most traded: GRAND");

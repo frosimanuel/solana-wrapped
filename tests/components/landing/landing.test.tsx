@@ -55,17 +55,20 @@ describe("Landing", () => {
     expect(container.querySelector("[data-slot=demo-chip]")).toBeNull();
   });
 
-  // Wave 2 (landing-hook): the first screen says what the product finds. The owner's positioning line stays as a kicker.
-  it("says what it finds: kicker, headline, subline; the receipts sentence is off the first screen", () => {
+  // Wave 4 (landing-rebrand): the first screen says what Solwrap is, in the owner's lines (VISION 2026-12-15 20:58 UTC).
+  // The positioning line stays as a kicker.
+  it("says what it is: kicker, headline, subline; the receipts sentence is off the first screen", () => {
     const { container } = render(<Landing />);
     const kicker = container.querySelector("[data-slot=landing-kicker]");
     const h1 = screen.getByRole("heading", { level: 1 });
     expect(kicker?.textContent).toBe(LANDING_KICKER);
     expect(LANDING_KICKER).toBe("Not another 2026 Wrapped.");
     expect(h1.textContent).toBe(LANDING_HEADLINE);
-    expect(LANDING_HEADLINE).toBe("Find the sale that cost you the most.");
+    expect(LANDING_HEADLINE).toBe("Your Solana trades, priced. All of it yours.");
     expect(container.querySelector("[data-slot=landing-subline]")?.textContent).toBe(LANDING_SUBLINE);
-    expect(LANDING_SUBLINE).toBe("And every token you held that died, with the day it did.");
+    expect(LANDING_SUBLINE).toBe(
+      "Helius shows what you did. CoinGecko shows what it was worth, before and after. We join them, and you take the data anywhere.",
+    );
     expect((kicker as Node).compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(container.querySelector("[data-slot=landing-receipts]")).toBeNull();
     expect(container.textContent).not.toContain("Your year, with receipts");

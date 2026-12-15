@@ -23,7 +23,7 @@ afterEach(() => {
 
 describe("receipt page: use it from an AI app", () => {
   it("builds the Claude Code command for a site origin", () => {
-    expect(mcpAddCommand(PROD)).toBe(`claude mcp add --transport http solana-wrapped ${PROD}/api/mcp`);
+    expect(mcpAddCommand(PROD)).toBe(`claude mcp add --transport http solwrap ${PROD}/api/mcp`);
   });
 
   it("shows the command, a copy button and the bare server URL, after the downloads", () => {

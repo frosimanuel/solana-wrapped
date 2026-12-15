@@ -20,7 +20,7 @@ function utilityView(): View {
 }
 
 describe("UtilitySlide", () => {
-  it("shows the headline and four links, each a keyboard-reachable anchor to this wallet's page", () => {
+  it("shows the headline and five links, export first, each a keyboard-reachable anchor to this wallet's page", () => {
     render(
       <SettleProvider settled>
         <UtilitySlide view={utilityView()} />
@@ -30,6 +30,7 @@ describe("UtilitySlide", () => {
     const list = screen.getByRole("list", { name: "What you can do with your report" });
     const links = within(list).getAllByRole("link");
     expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      `/w/${ADDRESS}/export`,
       `/w/${ADDRESS}/ask`,
       `/vs?a=${ADDRESS}`,
       `/w/${ADDRESS}/receipt`,
@@ -37,7 +38,8 @@ describe("UtilitySlide", () => {
     ]);
     // Anchors with an href are in the tab order; nothing on the screen sets a negative tabindex.
     for (const a of links) expect(a.getAttribute("tabindex")).toBeNull();
-    expect(links[0]?.textContent).toContain("Ask any AI where your money went");
+    expect(links[0]?.textContent).toContain("Take all your data");
+    expect(links[1]?.textContent).toContain("Ask any AI where your money went");
   });
 
   it("puts each example line under its link, as text the report already shows", () => {

@@ -13,8 +13,11 @@ import { displayFamily, loadAttributionLogo, loadCardFonts, type CardFont } from
 export const LANDING_OG_WIDTH = 1200;
 export const LANDING_OG_HEIGHT = 630;
 
-export const LANDING_OG_HEADLINE = "Your Solana year, wrapped";
-export const LANDING_OG_SUBLINE = "Paste any wallet. See the sale you made too early, the tokens that died, and what it all came to.";
+// Wave 4 (landing-rebrand): the landing's headline, split at its full stop so the first half holds the hero size, and its
+// subline closing on the second half. Pinned against components/landing/subline.ts in tests/app/landing-og.test.tsx.
+export const LANDING_OG_HEADLINE = "Your Solana trades, priced.";
+export const LANDING_OG_SUBLINE =
+  "Helius shows what you did. CoinGecko shows what it was worth, before and after. All of it yours, to take anywhere.";
 export const LANDING_OG_ALT = `Solana Wrapped: ${LANDING_OG_HEADLINE}. ${ATTRIBUTION_TEXT}.`;
 
 const NIGHT = FIELDS.night;

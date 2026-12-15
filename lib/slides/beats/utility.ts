@@ -1,6 +1,7 @@
 /**
  * UTILITY (wave 3, deck-utility): the screen after the card. The deck ends on what you can do with your year, not only on
- * a share button: four doors, each with one line from this wallet's own report. Pure; no clock, no network.
+ * a share button: five doors, each with one line from this wallet's own report (the first, wave 4's "Take all your data",
+ * says what the export page holds). Pure; no clock, no network.
  *
  * No new figure is computed here. Each example line reuses a string the deck or the receipt already shows:
  * - ask: one of the questions the receipt's AI prompt already asks (lib/receipt/i18n.ts `prompt.questions`), the one the
@@ -11,7 +12,7 @@
  * The test pins the copied strings to their sources (tests/lib/slides/deck-utility.test.ts), so a wording change there fails here.
  */
 
-export type UtilityRowKey = "ask" | "duel" | "receipt" | "books";
+export type UtilityRowKey = "export" | "ask" | "duel" | "receipt" | "books";
 
 export interface UtilityRow {
   readonly key: UtilityRowKey;
@@ -28,6 +29,7 @@ export interface UtilityBeat {
 export const UTILITY_HEADLINE = "Your year doesn't end here.";
 
 export const UTILITY_TITLES: Readonly<Record<UtilityRowKey, string>> = {
+  export: "Take all your data",
   ask: "Ask any AI where your money went",
   duel: "Challenge a friend",
   receipt: "Your receipt: every number, with its source",
@@ -85,7 +87,10 @@ function booksExample(top: UtilityInput["topToken"]): string | null {
   return `${top.chip}: ${top.label}, ${top.swaps} ${top.swaps === 1 ? "trade" : "trades"}`;
 }
 
-function walletPath(address: string, page: "ask" | "receipt" | "books"): string {
+/** The export row's line: what the export page lists, not a figure (app/w/[address]/export, lib/export/catalog.ts). */
+export const EXPORT_EXAMPLE = "Receipt, books as JSON and CSV, AI prompt, MCP. Or all of it in one zip.";
+
+function walletPath(address: string, page: "export" | "ask" | "receipt" | "books"): string {
   return `/w/${encodeURIComponent(address)}/${page}`;
 }
 
@@ -98,6 +103,7 @@ export function buildUtility(input: UtilityInput): UtilityBeat {
   const { address } = input;
   return {
     rows: [
+      { key: "export", title: UTILITY_TITLES.export, href: walletPath(address, "export"), example: EXPORT_EXAMPLE },
       { key: "ask", title: UTILITY_TITLES.ask, href: walletPath(address, "ask"), example: askExample(input) },
       { key: "duel", title: UTILITY_TITLES.duel, href: duelPath(address), example: input.personaTitle === null ? null : `You: ${input.personaTitle}` },
       { key: "receipt", title: UTILITY_TITLES.receipt, href: walletPath(address, "receipt"), example: input.coverage === null ? null : coverageReadLine(input.coverage) },
