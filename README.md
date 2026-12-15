@@ -17,12 +17,24 @@ Four real wallets, baked by the real pipeline on 2026-12-04, open instantly on t
 
 | Wallet | What it shows |
 |---|---|
-| [mihao `5FZf…ftiJ`](https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ) | Start here. It sold part of MIHAO on November 10, five days before a 12x, and left $9,672 behind. Also: 94 trades on its busiest day, a 14x best trade, 4 of its 25 most traded tokens dead. History stops on November 13 at the 5,000-transaction cap, and the deck says so. |
+| [mihao `5FZf…ftiJ`](https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ) | Start here. It sold part of MIHAO on November 10, five days before a 12x, and left $9,672 behind. Also: 94 trades on its busiest day, a 14x best trade, 3 of its 25 most traded tokens dead (PLTR, CHIMP, MANDO). History stops on November 13 at the 5,000-transaction cap, and the deck says so. |
 | [FKey `FKey…c4ND`](https://solana-wrapped-rosy.vercel.app/w/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND) | A small year ($1,199 moved): 3 of 10 tokens dead, a $59 worst trade, $77.53 saved by selling before a fall. |
 | [28K7 `28K7…RV8K`](https://solana-wrapped-rosy.vercel.app/w/28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K) | The fullest graveyard: 5 of 12 tokens dead. A 3.6x best trade, $339 saved by selling before a fall. |
 | [HfzG `HfzG…YgMS`](https://solana-wrapped-rosy.vercel.app/w/HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS) | A thin wallet: 11 trades, one token. A 10-screen deck with what it still holds ($116) and SOL's worst day. |
 
 A deploy with one API key, or none, serves these four (deck, receipt, books, head to head) with zero provider calls.
+
+## Run it
+
+Node.js 24 and pnpm 11. No keys are needed for the four wallets above.
+
+```bash
+pnpm install
+cp .env.example .env     # add both API keys only to read new wallets
+pnpm dev                 # http://localhost:3000
+```
+
+Any other address needs `COINGECKO_API_KEY` and `HELIUS_API_KEY` (see [Configuration](#configuration)).
 
 ## Where to look
 
@@ -38,18 +50,6 @@ Swap `<address>` for any wallet with a finished report (the four above always ha
 | [`public/llms.txt`](public/llms.txt) | What the site is and how an AI agent should read a receipt, served at `/llms.txt`. |
 | [`/vs/<a>/<b>`](https://solana-wrapped-rosy.vercel.app/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND) | Head to head: two wallets, eight rounds, same prices. The link is mihao against FKey. |
 | [`/autopsy`](https://solana-wrapped-rosy.vercel.app/autopsy) | 12 dead Solana tokens under one stated rule, with the data as JSON and its schema. |
-
-## Run it
-
-Node.js 24 and pnpm 11. No keys are needed for the four wallets above.
-
-```bash
-pnpm install
-cp .env.example .env     # add both API keys only to read new wallets
-pnpm dev                 # http://localhost:3000
-```
-
-Any other address needs `COINGECKO_API_KEY` and `HELIUS_API_KEY` (see [Configuration](#configuration)).
 
 ---
 
@@ -287,7 +287,7 @@ devnet mint, the receipt (page, download, schema and `llms.txt`), the books page
   report says "truncated".
 - **A token you traded after its death date is not dead for you.** If the wallet traded a token after its last $100
   day in CoinGecko's candles, the deck leaves it out of the graveyard instead of claiming it stopped trading
-  (`lib/report/consistency.ts`). The Autopsy applies the same rule ("a demo wallet traded it after its death date").
+  (`lib/report/consistency.ts`). The Autopsy applies the same rule ("traded by a demo wallet after its death date").
   Example: mihao sold DOOD on May 5, two days after its last $100 day, so neither mihao's graveyard nor the Autopsy
   lists DOOD; mihao's graveyard shows 3 of 25.
 - Baked reports are produced by the real pipeline on real wallets. Nothing in them is typed by hand.
