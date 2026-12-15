@@ -3,6 +3,7 @@
 import { Comet } from "@/components/kit";
 import { EmptyState } from "@/components/slides/states";
 import { TapHint } from "@/components/slides/TapHint";
+import { usePrimaryName } from "@/components/slides/primary-name";
 import { WrappedHero } from "@/components/slides/WrappedHero";
 import "./intro-motion.css";
 import { useBeat } from "@/components/stage/use-beat";
@@ -64,6 +65,7 @@ export function introSetupText(setup: string, windowDays: number | null): string
  */
 export function IntroSlide({ view, windowDays = null }: { readonly view: View; readonly windowDays?: number | null }): React.JSX.Element {
   const { phase, settled, active } = useBeat();
+  const primaryName = usePrimaryName();
   const d = view.data;
   if (d === null) {
     return (
@@ -86,7 +88,8 @@ export function IntroSlide({ view, windowDays = null }: { readonly view: View; r
       <div className="relative z-10 flex flex-col gap-2">
         <p className="type-tag">
           {/* The tag style uppercases; a base58 address is case-sensitive, so it keeps its own case. */}
-          {d.period} · <span className="normal-case">{d.shortAddress}</span>
+          {d.period} · {primaryName === null ? null : <span data-slot="intro-primary-name" className="normal-case">{primaryName} · </span>}
+          <span className="normal-case">{d.shortAddress}</span>
         </p>
         <p className="type-display-word">{introSetupText(view.setup, windowDays)}</p>
       </div>

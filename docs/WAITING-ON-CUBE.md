@@ -72,6 +72,12 @@ Ready when: now. Nothing in the repo depends on the order.
 
 ## Data: sample, wallets, cNFT
 Ready when: `sampler-run-300` and `wallet-scout` have reported (see `docs/research/wallet-scout.md` and the sampler doc).
+- [ ] Blink for the devnet card mint (Dec 15, solana-native lane). The code is on branch `solana/blink` (`actions.json`
+      plus GET/POST `/api/actions/mint/[shareId]`), held off `main` because it is only proven in a devnet simulation.
+      Two things only you can do: (1) fund a throwaway devnet key at https://faucet.solana.com (the RPC airdrop on
+      `api.devnet.solana.com` answers 410 "faucet is closed"), so one real signed mint proves it end to end; (2) say
+      "ship the Blink", after which it deploys and `https://dial.to/?action=solana-action:<prod>/api/actions/mint/<shareId>&cluster=devnet`
+      is checked. Unfurling on X also needs registration in the Dialect registry (https://dial.to/register).
 - [ ] Demo pool (D-085, Dec 14): the brief wanted 2 to 3 named wallets people recognise and a pool of 6 to 8. The VPS has
       no provider keys, so the pool is the four wallets already baked, none with a `.sol` name. To grow it: pick the
       wallets (for a named one, check its `.sol` name resolves to the address, e.g. `curl -s

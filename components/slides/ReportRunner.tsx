@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MotionRoot } from "@/components/motion/MotionRoot";
 import { DrawerExtraProvider } from "@/components/stage/DrawerSlot";
 import { Deck } from "@/components/slides/Deck";
+import { PrimaryNameProvider, usePrimaryNameFetch } from "@/components/slides/primary-name";
 import { effectiveRetryAfter, ErrorState, isLongRateLimit, LoadingState, StateScreen, type LoadingCounts } from "@/components/slides/states";
 import { ConnectChip } from "@/components/wallet/ConnectChip";
 import { cardModelForReport } from "@/lib/card/slide-model";
@@ -103,6 +104,8 @@ export function ReportRunner({ address, sampleWallets }: ReportRunnerProps): Rea
   const hasRealSample = sampleWallets !== undefined && sampleWallets >= MIN_SAMPLE_SIZE;
   // A URL that is not a Solana address never starts a job (no POST, no spend); it gets the landing's own message.
   const parsed = parseWalletAddress(address);
+  // Display-only primary name (toly.sns), asked for alongside the report; null until and unless it arrives in time.
+  const primaryName = usePrimaryNameFetch(parsed.ok ? parsed.address : null);
   const invalidBody = parsed.ok ? undefined : describeAddressError(parsed.reason);
   const isValid = parsed.ok;
   const [phase, setPhase] = useState<Phase>(isValid ? INITIAL : INVALID);
@@ -197,13 +200,15 @@ export function ReportRunner({ address, sampleWallets }: ReportRunnerProps): Rea
     return (
       <MotionRoot>
         <DrawerExtraProvider node={<ConnectChip reportAddress={address} />}>
-          <Deck
-            model={model}
-            getJobId={getJobId}
-            cardModel={cardModelForReport(phase.report)}
-            initialKey={phase.initialKey}
-            onSlideChange={(key) => writeScreenParam(key, key === model.slides[0]?.key)}
-          />
+          <PrimaryNameProvider name={primaryName}>
+            <Deck
+              model={model}
+              getJobId={getJobId}
+              cardModel={cardModelForReport(phase.report)}
+              initialKey={phase.initialKey}
+              onSlideChange={(key) => writeScreenParam(key, key === model.slides[0]?.key)}
+            />
+          </PrimaryNameProvider>
         </DrawerExtraProvider>
       </MotionRoot>
     );

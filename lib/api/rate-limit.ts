@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { RATE_WINDOW_SECONDS } from "@/lib/report/constants";
 import type { Cache } from "@/lib/cache/types";
 
-export type RateKind = "start" | "step" | "share" | "mcp";
+export type RateKind = "start" | "step" | "share" | "mcp" | "sns";
 
 export interface RateLimitInput {
   readonly cache: Cache;

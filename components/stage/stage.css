@@ -216,6 +216,16 @@
   mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent calc(100% - 12px));
 }
 
+/* A body that scrolls starts below the top chrome (StoryShell RESERVED_STYLE), so scrolled content is clipped at the bar's
+   edge instead of sliding under it. The clip is a 12 px fade, not a hard cut through a headline. At scroll 0 that strip is
+   the body's 16 px top pad, so a screen at rest looks exactly as before. Static masks, never animated. */
+[data-testid="slide-body"][data-reserve-foot="true"] {
+  mask-image: linear-gradient(to bottom, transparent, #000 12px);
+}
+[data-testid="slide-body"][data-reserve-foot="true"][data-fade-foot="true"] {
+  mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 64px), transparent calc(100% - 12px));
+}
+
 /* ---- Sheet frame (design-polish) ----
    Reading surfaces (the autopsy table, the head-to-head scoreboard) keep the phone frame's field, border, height and
    1.15x type, but not its 9:16 width: a table in a 375 px column cut its last column on a laptop. The sheet is up to
