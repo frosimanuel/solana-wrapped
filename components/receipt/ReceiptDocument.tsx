@@ -6,6 +6,8 @@ import { buildPrompt } from "@/lib/receipt/prompt";
 import type { Receipt, ReceiptAmount, ReceiptSection, ReceiptSeries } from "@/lib/receipt/types";
 import { CopyPromptButton } from "./CopyPromptButton";
 import { CoverageBlock, CoverageLimits } from "./CoverageBlock";
+import { DataSourcesBlock } from "./DataSourcesBlock";
+import type { DataSourceRow } from "@/lib/receipt/data-sources";
 import { Stamp } from "./Stamp";
 import { TableScroll } from "./TableScroll";
 import { amountLabel, amountText, methodTag, seriesValueText, shortAddress, windowInWords } from "./receipt-format";
@@ -169,7 +171,16 @@ function switchHref(address: string, locale: Locale): string {
  * `locale` picks the page's words (lib/receipt/i18n.ts). The deck's own prose stays in English and is marked `lang="en"`
  * when the page is in another language, so a screen reader switches voice instead of reading English with Spanish rules.
  */
-export function ReceiptDocument({ receipt, locale = DEFAULT_LOCALE }: { readonly receipt: Receipt; readonly locale?: Locale }): React.JSX.Element {
+export function ReceiptDocument({
+  receipt,
+  locale = DEFAULT_LOCALE,
+  dataSources = [],
+}: {
+  readonly receipt: Receipt;
+  readonly locale?: Locale;
+  /** Which endpoint produced what for this wallet (lib/receipt/data-sources.ts). Empty hides the block. */
+  readonly dataSources?: readonly DataSourceRow[];
+}): React.JSX.Element {
   const t = receiptStrings(locale);
   const p = t.page;
   const proseLang = locale === DEFAULT_LOCALE ? undefined : DEFAULT_LOCALE;
@@ -234,6 +245,8 @@ export function ReceiptDocument({ receipt, locale = DEFAULT_LOCALE }: { readonly
       )}
 
       <CoverageLimits receipt={receipt} locale={locale} />
+
+      {dataSources.length === 0 ? null : <DataSourcesBlock rows={dataSources} locale={locale} />}
 
       <section aria-labelledby="receipt-take" data-section="take" className="receipt-section">
         <h2 id="receipt-take" className="receipt-h2">
