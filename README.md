@@ -1,71 +1,81 @@
-# Solana Wrapped
+# Solwrap
 
 **Not another 2026 Wrapped.**
 
-### Find the sale that cost you the most.
+### Your Solana trades, priced. All of it yours.
 
-And every token you held that died, with the day it did. Paste any Solana wallet (or a `name.sns`), or connect one,
-and see its year. The deck opens on what this wallet's year was really about:
+Helius shows what you did. CoinGecko shows what it was worth, before and after. We join them, and you take the data
+anywhere.
 
-1. **The sale that cost it the most, with its chart.** This wallet (mihao, `5FZf…ftiJ`) sold $864 of MIHAO on
-   November 10, 5 days before it went 12x, and left **$9,672** behind. The line is MIHAO's daily closes from the
-   CoinGecko onchain API, from the sale to the peak.
-2. **The tokens that died, with their dates.** 3 of its 25 most traded tokens stopped trading: PLTR (September 10,
-   after 190 days), CHIMP (October 1, after 149) and MANDO (November 4, after 2).
-3. **Head to head.** Put any two wallets side by side for up to 8 rounds and send the score to a friend.
+Everyone is building a 2026 Wrapped. Solwrap is the data layer under a Solana wallet's trading year: paste any wallet
+(or a `name.sns`), or connect one, and get its year joined, priced and ready to take out.
 
-**The core idea.** Helius tells us what the wallet did: every swap, its amounts, its timestamp. CoinGecko tells us what
-each token was worth every day before and after, long-tail coins included through its onchain token and pool OHLCV,
-and the day each one died. Joined, they say what neither API says on its own: the sale that cost you the most, what
-just holding SOL would have left you, and when your tokens died. Every dollar is a CoinGecko price
-([why both APIs](#why-both-apis)).
+- **Helius: what the wallet did.** Every swap: the token, the amount, the time.
+- **CoinGecko: what it was worth.** Each token's price every day before and after the trade, long-tail pump.fun coins
+  included (CoinGecko onchain token and pool OHLCV), and the day each token died.
+- **Joined, they answer what neither API can alone:** what your sales cost you, how you did against just holding SOL,
+  and when your tokens died ([why both APIs](#why-both-apis)).
 
-| | | |
-|---|---|---|
-| ![Landing page on a phone: the kicker "Not another 2026 Wrapped.", the headline "Find the sale that cost you the most.", the line "And every token you held that died, with the day it did.", a field for an address or name.sns, Show me mine, Connect wallet, mihao's sale as an example, Head to head and Surprise me (8 real wallets), and the CoinGecko API credit](docs/media/final/landing-375.jpg) | ![mihao's What if screen: $9,672 left behind by selling too early. "You sold $864 of MIHAO on November 10, 5 days before it rose another 12x." A chart of daily closes from the sale on November 10 to the 12x peak on November 15, labelled "Daily closes from the CoinGecko onchain API"](docs/media/final/what-if-375.jpg) | ![mihao's graveyard screen: 3 of 25 stopped trading, of your 25 most traded. Three headstones: PLTR dead after 190 days, September 10; CHIMP dead after 149 days, October 1; MANDO dead after 2 days, November 4](docs/media/final/graveyard-375.jpg) |
-
-Captured at 375 px from a local build of `dev` (63fad61), 2026-12-15.
-
-- **Live app:** https://solwrap.chaosorder.dev (the same deployment also answers at https://solana-wrapped-rosy.vercel.app)
+- **Live app:** https://solwrap.chaosorder.dev (the same deployment also answers at https://solana-wrapped-rosy.vercel.app).
+  What it is and why it is not another Wrapped, on one page: [https://solwrap.chaosorder.dev/why](https://solwrap.chaosorder.dev/why)
 - **Demo:** <link> (silent with English captions; music is synthesized with ffmpeg for this video. Script:
   [docs/plans/demo-video-v5.md](docs/plans/demo-video-v5.md))
 - Built for **Long Tail: a CoinGecko API Hackathon on Solana**, Consumer Apps track.
 
-## What you can do with your year
+## Take it all out
 
-The deck is the hook. A finished year also gives you four things to do with it, with no sign-up. Each example below
-is mihao's year, as production serves it today.
+The product is the data. Every wallet's year comes out as files you keep and an API any AI can query, with no
+sign-up. [mihao's export page](https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/export) (`/w/<address>/export`) lists each one with what it holds, and
+"Download everything" bundles them in one zip with a README.txt naming each file's source. The links below are mihao's
+year (`5FZf…ftiJ`).
 
-- **Ask any AI about it.** One command connects Claude to the app's read-only MCP server:
+| Take out | What it holds | mihao's |
+|---|---|---|
+| **Receipt** (Markdown or JSON) | Every number the deck states, next to its source endpoint, method and window, then what the report could not see (here: 60 of 161 tokens priced, history cut at 5,000 transactions) and a Data sources block | [page](https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt) · [md](https://solwrap.chaosorder.dev/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ) · [json](https://solwrap.chaosorder.dev/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ?format=json) |
+| **Books** (JSON ledger, CSV) | Per token: swaps, volume, first and last activity, death date, status. Per day: swaps and SOL's price. The year's result against just holding SOL. Provenance for trades, prices and death dates | [page](https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books) · [ledger.json](https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books/ledger.json) · CSV on the export page |
+| **Schema** | The receipt format, field by field | [receipt.v1.json](https://solwrap.chaosorder.dev/schema/receipt.v1.json) |
+| **llms.txt** | How an AI should read all of the above | [llms.txt](https://solwrap.chaosorder.dev/llms.txt) |
+| **MCP server** | Read-only tools `get_receipt`, `list_demo_wallets`, `explain_field`, `get_autopsy` over finished reports; it never builds a report or spends credits | `https://solwrap.chaosorder.dev/api/mcp` |
 
-  ```bash
-  claude mcp add --transport http solana-wrapped https://solwrap.chaosorder.dev/api/mcp
-  ```
+On the eight baked wallets the saved report kept swap counts and volume per token, not per-swap amounts, so the books
+and the CSV leave what was paid and profit per token empty, and the books page says so.
 
-  Then ask "Why does 5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ's 2026 stop on November 13?". The `get_receipt` tool hands Claude the receipt, which
-  answers with its field: "Covers January 1 to November 13: we stop reading a wallet at 5,000 transactions.
-  (`truncated`)". Ask "how much did selling MIHAO early cost?" and the answer is `extras.counterfactuals[41].missedUsd`,
-  $9,671.54, a 12.20x peak 5 days after the November 10 sale. Any app that adds an MCP server by URL can use the same
-  URL. No MCP? [Download the receipt](https://solwrap.chaosorder.dev/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ) and paste it into any assistant with
-  [the one-line prompt](#the-receipt-behind-every-number) first.
-- **Duel a friend.** [mihao against FKey](https://solwrap.chaosorder.dev/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND) ends 5 rounds to 1: 640 swaps
-  against 24, $68,315 moved against $1,199, and $9,672 left on the table against $0. Pick a sample opponent or paste any address or `name.sns`, then "Send the duel" or post it on X.
-- **The receipt, with every source.** [mihao's receipt](https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt) puts every number
-  next to its source, method and window. The $9,672 is `extras.counterfactuals[41].missedUsd`, priced from CoinGecko
-  `onchain/networks/solana/tokens/{mint}/ohlcv/day`. It ends with what the report could not see (here, 60 of 161
-  tokens priced and the cut at 5,000 transactions) and a Data sources block. Also in Spanish (`?lang=es`), as Markdown or
-  JSON with a [schema](https://solwrap.chaosorder.dev/schema/receipt.v1.json).
-- **Your books.** [mihao's books](https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books) list the most traded tokens (MIHAO: 50 swaps,
-  $12,565 moved; ANAKIN: 48 swaps, $7,035) and the graveyard with first-traded and death dates (PLTR: 2026-03-04 to
-  2026-09-10), with a [JSON ledger](https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books/ledger.json) to download. On the eight
-  baked wallets the saved report kept no per-swap price, so the page says plainly that it cannot show profit per
-  token.
+**Ask any AI about it.** One command connects Claude to the MCP server:
+
+```bash
+claude mcp add --transport http solana-wrapped https://solwrap.chaosorder.dev/api/mcp
+```
+
+Then ask "Why does 5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ's 2026 stop on November 13?". The `get_receipt` tool hands Claude the receipt, which
+answers with its field: "Covers January 1 to November 13: we stop reading a wallet at 5,000 transactions.
+(`truncated`)". Ask "how much did selling MIHAO early cost?" and the answer is `extras.counterfactuals[41].missedUsd`,
+$9,671.54, a 12.20x peak 5 days after the November 10 sale. Any app that adds an MCP server by URL can use the same
+URL. No MCP? [Download the receipt](https://solwrap.chaosorder.dev/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ) and paste it into any assistant with
+[the one-line prompt](#the-receipt-behind-every-number) first. Real, unedited Claude sessions about mihao's year:
+[https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/ask](https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/ask).
+
+## The proof: one wallet's year, as a deck
+
+The deck is one view of that data. It still opens on what this wallet's year was really about:
+
+1. **The sale that cost it the most, with its chart.** mihao sold $864 of MIHAO on November 10, 5 days before it went
+   12x, and left **$9,672** behind. The line is MIHAO's daily closes from the CoinGecko onchain API, from the sale to
+   the peak. The same figure is `extras.counterfactuals[41].missedUsd` in the receipt.
+2. **The tokens that died, with their dates.** 3 of its 25 most traded tokens stopped trading: PLTR (September 10,
+   after 190 days), CHIMP (October 1, after 149) and MANDO (November 4, after 2). The books carry the same dates.
+3. **Head to head.** [mihao against FKey](https://solwrap.chaosorder.dev/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND)
+   ends 5 rounds to 1: 640 swaps against 24, $68,315 moved against $1,199, and $9,672 left on the table against $0.
+   Pick a sample opponent or paste any address or `name.sns`, then "Send the duel" or post it on X.
+
+Every dollar is a CoinGecko price. The wallet's activity comes from Helius.
 
 | | | |
 |---|---|---|
-| ![Head to head on a phone: mihao (5FZf…ftiJ, The One That Got Away, winner) against FKey (FKey…C4ND, The Token Tourist), 5:1. Rounds: 640 swaps vs 24, 62 active days vs 4, $68,315 vs $1,199 moved, +$4,552 vs −$355 made. Buttons: Send the duel, Post on X, Try another opponent, See your own year](docs/media/final/vs-mihao-fkey-390.jpg) | ![mihao's receipt on a phone: "Your year, line by line", wallet 5FZf…ftiJ, January 1 to November 13 2026, prices from CoinGecko daily closes, trades from Helius, 60 of 161 tokens priced, history ends November 13 at the 5,000-transaction cap](docs/media/final/receipt-mihao-390.jpg) | ![mihao's books on a phone: Download the ledger (JSON); a note that the saved wrap kept swap counts, volume and death dates but not what was paid or got back; most traded MIHAO 50 swaps $12,565, ANAKIN 48 swaps $7,035](docs/media/final/books-mihao-390.jpg) |
+| ![mihao's What if screen: $9,672 left behind by selling too early. "You sold $864 of MIHAO on November 10, 5 days before it rose another 12x." A chart of daily closes from the sale on November 10 to the 12x peak on November 15, labelled "Daily closes from the CoinGecko onchain API"](docs/media/final/what-if-375.jpg) | ![mihao's graveyard screen: 3 of 25 stopped trading, of your 25 most traded. Three headstones: PLTR dead after 190 days, September 10; CHIMP dead after 149 days, October 1; MANDO dead after 2 days, November 4](docs/media/final/graveyard-375.jpg) | ![Head to head on a phone: mihao (5FZf…ftiJ, The One That Got Away, winner) against FKey (FKey…C4ND, The Token Tourist), 5:1. Rounds: 640 swaps vs 24, 62 active days vs 4, $68,315 vs $1,199 moved, +$4,552 vs −$355 made. Buttons: Send the duel, Post on X, Try another opponent, See your own year](docs/media/final/vs-mihao-fkey-390.jpg) |
+| ![mihao's receipt on a phone: "Your year, line by line", wallet 5FZf…ftiJ, January 1 to November 13 2026, prices from CoinGecko daily closes, trades from Helius, 60 of 161 tokens priced, history ends November 13 at the 5,000-transaction cap](docs/media/final/receipt-mihao-390.jpg) | ![mihao's books on a phone: Download the ledger (JSON); a note that the saved wrap kept swap counts, volume and death dates but not what was paid or got back; most traded MIHAO 50 swaps $12,565, ANAKIN 48 swaps $7,035](docs/media/final/books-mihao-390.jpg) | |
 
-Captured at 390 px on production (`main` a678c18), 2026-12-15.
+The What if and graveyard screens were captured at 375 px from a local build of `dev` (63fad61); the duel, receipt and
+books at 390 px on production (`main` a678c18), all on 2026-12-15.
 
 ## Try it with no keys
 
@@ -390,7 +400,7 @@ method, use the eight baked wallets above. We have not yet run a full report on 
 The hackathon accepts only work done during the build window, which opened on December 1, 2026. An existing
 project could enter only with a clearly separate new feature, described in its README.
 
-Solana Wrapped is not an existing project with a new feature added. All of it was built in the window: the first
+Solwrap (repository `solana-wrapped`) is not an existing project with a new feature added. All of it was built in the window: the first
 commit is dated December 1, 2026, and the git history shows every change since. Nothing was carried over from
 earlier projects. The one thing taken from another project on the same machine is the list of library versions
 (decision D-007), chosen because that set was known to install cleanly. No code came with it.

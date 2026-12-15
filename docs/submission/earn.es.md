@@ -2,29 +2,45 @@
 
 Para pegar. La versión completa, con el checklist y los riesgos, está en `docs/submission/earn.md` (en inglés, que es
 lo que leen los jueces). Ola 3 (2026-12-15): todo lo de abajo se verificó en producción
-(https://solwrap.chaosorder.dev, `main` a678c18).
+(https://solwrap.chaosorder.dev, `main` a678c18), salvo dos páginas de la ola 4 que salen con este release: la de
+exportar (`/w/<address>/export`, con el CSV y "Download everything") y `/why`. Antes de pegar, confirmá que las dos
+respondan 200 en el deploy final.
 
-**Título:** Solana Wrapped: Not another 2026 Wrapped
+**Título:** Solwrap: not another 2026 Wrapped. Your Solana trades, priced, and yours to take.
 
-**En una línea:** Not another 2026 Wrapped. Encontrá la venta que más te costó, y cada token que tuviste que murió,
-con el día en que murió: pegás cualquier billetera de Solana, con precios diarios de la API de CoinGecko.
+**En una línea:** Not another 2026 Wrapped: Solwrap junta Helius (qué hizo una billetera de Solana) con la API de
+CoinGecko (cuánto valía cada token cada día, cola larga incluida) y te da el año entero, con precios, para llevártelo
+a donde quieras.
 
-**La idea:** Helius nos dice qué hizo la billetera: cada swap, sus montos, su hora. CoinGecko nos dice cuánto valía
-cada token cada día, antes y después, incluidos los tokens de cola larga (con el OHLCV onchain del token y de su pool),
-y el día en que murió cada uno. Juntos dicen lo que ninguna de las dos APIs dice sola: la venta que más te costó,
-cuánto te habría dejado quedarte con SOL, y cuándo murieron tus tokens.
+**La idea:** todos están haciendo un Wrapped de 2026; nosotros no. Solwrap es la capa de datos debajo de tu año de
+trading en Solana. Helius nos dice qué hizo la billetera: cada swap, token, monto y hora. CoinGecko nos dice cuánto
+valía cada token cada día, antes y después, incluidos los tokens de cola larga de pump.fun (con el OHLCV onchain del
+token y de su pool), y el día en que murió cada uno. Ninguna de las dos APIs sola puede decir cuánto te costaron tus
+ventas, cómo te fue contra quedarte con SOL o cuándo murieron tus tokens. Juntas, sí.
 
-**Descripción:** Not another 2026 Wrapped. Encontrá la venta que más te costó: pegá cualquier billetera de Solana y
-mirá cuánto le costó vender temprano, dibujado con los cierres diarios del token. Después, cada token que tuvo y que
-murió, con el día en que pasó. Después, usá tu año: preguntale a cualquier IA, desafiá a un amigo, revisá el recibo
-de cada número y abrí tus libros. Cada dólar es un precio de CoinGecko.
+**Descripción:** Not another 2026 Wrapped. Tus trades de Solana, con precio, y tuyos. Helius muestra qué hizo una
+billetera; CoinGecko, cuánto valía cada token cada día, cola larga incluida, y cuándo murió. Juntos: cuánto te
+costaron tus ventas y cada token muerto con su fecha. Llevate todo: recibo, ledger, CSV, schema y un servidor MCP que
+cualquier IA puede consultar.
 
-**Probalo primero:** la billetera de ejemplo mihao abre al instante, sin claves:
+**Llevate todo:** una página por billetera, https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/export, lista cada archivo con lo que trae, y
+"Download everything" los baja en un zip:
+- *Recibo* (Markdown o JSON): cada número del deck junto a su fuente, método y ventana, y lo que el reporte no pudo ver.
+- *Libros*: un ledger en JSON y un CSV. Por token: swaps, volumen, primera y última actividad, fecha de muerte. Por
+  día: swaps y precio de SOL. En las ocho billeteras demo el reporte guardado tiene cantidades y volumen, no montos
+  por swap, así que ninguno de los dos archivos muestra cuánto se pagó ni la ganancia por token.
+- *Un schema publicado* (https://solwrap.chaosorder.dev/schema/receipt.v1.json) y *llms.txt* (https://solwrap.chaosorder.dev/llms.txt).
+- *Un servidor MCP*: `claude mcp add --transport http solana-wrapped https://solwrap.chaosorder.dev/api/mcp`.
+
+Qué es Solwrap y por qué no es otro Wrapped, en una página: https://solwrap.chaosorder.dev/why
+
+**La prueba, el deck. Probalo primero:** la billetera de ejemplo mihao abre al instante, sin claves:
 https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ. Vendió $864 de MIHAO el 10
 de noviembre, cinco días antes de que se multiplicara por 12: dejó $9.672 en la mesa. 
 
-**Qué podés hacer con tu año:**
-- *Preguntarle a cualquier IA.* Un comando conecta a Claude con el servidor MCP de solo lectura:
+**Más con los mismos datos:**
+- *Preguntarle a cualquier IA.* Sesiones reales de Claude, sin editar, sobre el año de mihao:
+  https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/ask. Un comando conecta a Claude con el servidor MCP de solo lectura:
   `claude mcp add --transport http solana-wrapped https://solwrap.chaosorder.dev/api/mcp`. Preguntale por qué el año de mihao termina el 13 de
   noviembre y el recibo responde con su campo: se dejan de leer las transacciones a las 5.000 (`truncated`). ¿Sin MCP?
   Descargá el recibo (https://solwrap.chaosorder.dev/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ) y pegalo en cualquier asistente con la instrucción de una línea.
@@ -38,11 +54,10 @@ de noviembre, cinco días antes de que se multiplicara por 12: dejó $9.672 en l
 **Qué es nuevo desde el 1 de diciembre:** todo. Es un proyecto nuevo: el primer commit es del 2026-12-01 y no se
 reusó código de proyectos anteriores (solo la lista de versiones de librerías, decisión D-007).
 
-**Track:** Consumer Apps. **Links:** app https://solwrap.chaosorder.dev · repo
+**Track:** Consumer Apps. **Links:** app https://solwrap.chaosorder.dev · exportar https://solwrap.chaosorder.dev/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/export · por qué https://solwrap.chaosorder.dev/why · repo
 https://github.com/frosimanuel/solana-wrapped · video `<LINK DEL VIDEO>` · formato
 https://solwrap.chaosorder.dev/schema/receipt.v1.json · autopsia https://solwrap.chaosorder.dev/autopsy
 
 **No lo afirmes** (no se puede mostrar en la app hoy): ranking o percentil, "tus libros" con compras y ganancias por
-token (en las billeteras demo la página dice que no los puede mostrar), la página `/ask` (todavía no está en
-producción), el mint en mainnet o firmado con Phantom (solo está grabado en devnet,
+token (en las billeteras demo la página dice que no los puede mostrar), el mint en mainnet o firmado con Phantom (solo está grabado en devnet,
 con una billetera de prueba), y la cifra de mihao contra holdear SOL.
