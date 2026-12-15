@@ -106,7 +106,7 @@ export function VersusView({ result, shareUrl }: VersusViewProps): React.JSX.Ele
 
   return (
     <Stage field="night">
-      <div data-night-controls="" data-slot="versus" className="relative flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-8 pb-8">
+      <div data-night-controls="" data-slot="versus" className="relative flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-8 pb-8 [scrollbar-width:thin] [scrollbar-color:var(--color-line)_transparent]">
         <span aria-hidden="true" className="pointer-events-none absolute top-4 right-0 z-0 opacity-60">
           <RingStack size={220} seed={11} settled color="var(--accent)" highlightColor="var(--accent-2)" />
         </span>
