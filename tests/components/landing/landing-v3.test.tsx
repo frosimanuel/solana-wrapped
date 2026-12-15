@@ -73,7 +73,7 @@ describe("Landing on the night field (direction section 8, Landing)", () => {
     expect(hrefs).toEqual(DEMO_POOL.filter((e) => e.featured).map((e) => `/w/${e.address}`));
     const allWalletLinks = Array.from(container.querySelectorAll("a[href^='/w/']")).map((a) => a.getAttribute("href"));
     for (const href of allWalletLinks) expect(BAKED_DEMO_WALLETS.map((a) => `/w/${a}`)).toContain(href);
-    expect(BAKED_DEMO_WALLETS).toHaveLength(4);
+    expect(BAKED_DEMO_WALLETS).toHaveLength(8);
     for (const address of BAKED_DEMO_WALLETS) expect(parseWalletAddress(address).ok).toBe(true);
   });
 

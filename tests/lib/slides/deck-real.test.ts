@@ -20,6 +20,12 @@ const [HEAVY, FKEY, DEGEN, THIN] = ["5FZf", "FKey", "28K7", "HfzG"].map((prefix)
   return address;
 }) as [string, string, string, string];
 
+const [HEAVY_6RQ8, HEAVY_3YNC, HEAVY_HEHU, HEAVY_5ANM] = ["6rq8", "3YNc", "HEHu", "5anm"].map((prefix) => {
+  const address = BAKED_DEMO_WALLETS.find((a) => a.startsWith(prefix));
+  if (address === undefined) throw new Error(`no baked wallet starts with ${prefix}`);
+  return address;
+}) as [string, string, string, string];
+
 // R1-07 (D-070): the small print shows only facts no earlier screen showed. The receipt owns the fees and the failed
 // count, and on 5FZf the busiest screen owns its day: 5FZf, FKey and 28K7 keep under two new facts, so no ticker.
 const KEYS: Readonly<Record<string, readonly string[]>> = {
@@ -61,6 +67,28 @@ describe("the real deck, from the baked reports", () => {
   // The baked fixtures carry no extras.nfts (the field is newer than the bakes), so the NFT screen never joins their decks.
   it.each([HEAVY, FKEY, DEGEN, THIN])("%s: no NFT screen in a baked deck", (address) => {
     expect(bakedModel(address).slides.map((s) => s.key)).not.toContain("nfts");
+  });
+
+  // The four heavy wallets baked 2026-12-15 (BUSY_WALLET_TX_CAP=15000, whole year, not cut). Newer bakes carry
+  // extras.nfts, so their decks show the NFT screen; 6rq8 also keeps two new small-print facts, so it gets the ticker.
+  it.each([
+    [HEAVY_6RQ8, ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "nfts", "ticker", "solyear", "trades", "graveyard", "what-if", "persona", "card"]],
+    [HEAVY_3YNC, ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "nfts", "solyear", "trades", "what-if", "persona", "card"]],
+    [HEAVY_HEHU, ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "nfts", "solyear", "trades", "graveyard", "what-if", "persona", "card"]],
+    [HEAVY_5ANM, ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "nfts", "solyear", "trades", "what-if", "persona", "card"]],
+  ] as const)("%s (heavy, 2026-12-15 bake): screens in the planned order", (address, keys) => {
+    const model = bakedModel(address);
+    expect(model.shape).toBe("heavy");
+    expect(model.slides.map((s) => s.key)).toEqual(keys);
+  });
+
+  it.each([HEAVY_6RQ8, HEAVY_3YNC, HEAVY_HEHU, HEAVY_5ANM])("%s: every emitted view has data, no key repeats, no two neighbors share a field", (address) => {
+    const model = bakedModel(address);
+    const keys = model.slides.map((s) => s.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const view of model.slides) expect(view.data, view.key).not.toBeNull();
+    expect(model.fields).toHaveLength(model.slides.length);
+    for (let i = 1; i < model.fields.length; i += 1) expect(model.fields[i], `${keys[i - 1]} to ${keys[i]}`).not.toBe(model.fields[i - 1]);
   });
 
   it("narr and when stay out until Phase 5", () => {
@@ -121,7 +149,24 @@ describe("the graveyard never buries a token the wallet traded after its death d
     expect(grave?.hero).toMatchObject({ text: "3 of 25", countTo: 3 });
   });
 
-  it.each([HEAVY, FKEY, DEGEN])("%s: every stone died on or after the last day the report proves the wallet traded it", (address) => {
+  it("6rq8 and HEHu (2026-12-15 bakes): the graveyard reads as baked", () => {
+    const stonesOf = (address: string): unknown[] => {
+      const grave = bakedModel(address).slides.find((s) => s.key === "graveyard");
+      return (grave?.key === "graveyard" ? (grave.data?.tombstones ?? []) : []).map((t) => [t.token.symbol, t.livedShort]);
+    };
+    expect(stonesOf(HEAVY_6RQ8)).toEqual([
+      ["PIGEONS", "Dead after 30 days"],
+      ["BAG", "Dead after 55 days"],
+    ]);
+    expect(stonesOf(HEAVY_HEHU)).toEqual([
+      ["PMPR", "Dead after 23 days"],
+      ["LOLA", "Dead after 210 days"],
+      ["ADHD", "Dead after 192 days"],
+      ["CRASHOUT", "Dead after 207 days"],
+    ]);
+  });
+
+  it.each([HEAVY, FKEY, DEGEN, HEAVY_6RQ8, HEAVY_HEHU])("%s: every stone died on or after the last day the report proves the wallet traded it", (address) => {
     const report = reportSchema.parse(JSON.parse(readFileSync(path.resolve(process.cwd(), "fixtures/report", `${address}.json`), "utf8")));
     const raw = report.sections.find((s) => s.kind === "graveyard");
     const candleDeath = new Map((raw?.kind === "graveyard" ? raw.tokens : []).map((t) => [t.mint, t.deathDate.slice(0, 10)]));

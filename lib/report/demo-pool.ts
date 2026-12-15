@@ -24,9 +24,9 @@ export interface DemoPoolEntry {
  * The demo pool lives in code, not in an env var, so the landing and the report route always serve the same list
  * (D-085, superseding the override half of D-035). `DEMO_WALLETS` can only add wallets to it.
  *
- * No entry carries a `.sol` name: on 2026-12-14 none of these four addresses owned an SNS domain
- * (sdk-proxy.sns.id `/domains/<address>` returned an empty list for each). A name is a claim, so a name goes here only
- * once it is checked to resolve to the address.
+ * No entry carries a `.sol` name: on 2026-12-14 none of the first four addresses owned an SNS domain
+ * (sdk-proxy.sns.id `/domains/<address>` returned an empty list for each). The four heavy wallets added on 2026-12-15
+ * were NOT SNS-checked. A name is a claim, so a name goes here only once it is checked to resolve to the address.
  *
  * The first entry is the landing's lead example (lib/slides/demo.ts EXAMPLE_WALLET_ADDRESS, the sample line).
  */
@@ -53,6 +53,30 @@ export const DEMO_POOL: readonly DemoPoolEntry[] = [
     address: "HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS",
     persona: "quiet-one",
     line: "Every trade was one token.",
+    featured: false,
+  },
+  {
+    address: "6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe",
+    persona: "got-away",
+    line: "Let go of ZCAT too early.",
+    featured: false,
+  },
+  {
+    address: "3YNcxtK6X1yfRRtrvXNeUgit2dNLg3qziWn6ikSrBB3N",
+    persona: "got-away",
+    line: "Let go of TESTICLE too early.",
+    featured: false,
+  },
+  {
+    address: "HEHuAEtncBvNrojE3UBUpnWN8R6UWfqBTbra8vjXpmpb",
+    persona: "quiet-one",
+    line: "Busy, but none of the louder patterns fit.",
+    featured: false,
+  },
+  {
+    address: "5anmkDHciDB9uVfMVNy1pckYyow3pe7wyhV5bWzwCG6J",
+    persona: "escape-artist",
+    line: "Sold MOGZ just in time.",
     featured: false,
   },
 ];
