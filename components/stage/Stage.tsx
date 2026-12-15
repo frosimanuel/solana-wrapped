@@ -20,6 +20,12 @@ export interface StageProps {
   /** @deprecated The Backdrop is always present. Removed in Wave C. */
   readonly band?: boolean;
   readonly outside?: React.ReactNode;
+  /**
+   * "phone" (default) is the 9:16 story frame. "sheet" is for reading surfaces (autopsy, head to head): the same field,
+   * frame and type scale, but wider from 768 px so a table or a two-sided scoreboard is not squeezed into a phone column.
+   * Below 768 px both are the viewport.
+   */
+  readonly frame?: "phone" | "sheet";
   readonly children: React.ReactNode;
 }
 
@@ -36,6 +42,7 @@ export function Stage({
   transitioning = false,
   reducedMotion = false,
   outside,
+  frame = "phone",
   children,
 }: StageProps): React.JSX.Element {
   const isDark = FIELDS[field].dark;
@@ -53,6 +60,7 @@ export function Stage({
       <div
         data-testid="stage"
         data-inverted={isDark ? "true" : "false"}
+        data-frame={frame}
         className="sw-stage relative z-10 flex h-dvh w-full flex-col overflow-hidden md:h-[min(calc(100dvh-64px),900px)] md:w-[calc(min(calc(100dvh-64px),900px)*9/16)]"
       >
         {children}
