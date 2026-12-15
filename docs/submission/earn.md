@@ -39,7 +39,7 @@ https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmB
 
 It opens on a real sale: this wallet sold $864 of MIHAO on November 10, five days before it rose another 12x, and
 that left **$9,672** behind. Then 640 trades and $68,315 moved, its busiest day (94 trades on November 1), SOL's
-year, the best trade (14x on MIHAO), a graveyard where 4 of its 25 most traded tokens stopped trading, each with a
+year, the best trade (14x on MIHAO), a graveyard where 3 of its 25 most traded tokens stopped trading, each with a
 date, and a share card. The report covers January 1 to November 13 because this wallet passes our 5,000-transaction
 cap, and the first data screen says so.
 
