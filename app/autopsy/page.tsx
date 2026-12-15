@@ -17,7 +17,6 @@ export const metadata: Metadata = {
 export default function AutopsyPage(): React.JSX.Element {
   const dataset = tokenDeathsSchema.parse(rawDataset);
   const { rule, tokens } = dataset;
-  const fromCandles = tokens.filter((t) => t.evidence === "candles").length;
   return (
     <main id="main" className={`${fontVariables} flex flex-1 flex-col font-sans`}>
       <Stage field="night">
@@ -27,12 +26,13 @@ export default function AutopsyPage(): React.JSX.Element {
           </Link>
           <h1 className="type-display-word text-[clamp(36px,12cqi,56px)] leading-[0.9]">The Autopsy</h1>
           <p className="type-sentence max-w-[44ch]">
-            A token dies on its last day with at least ${rule.volumeThresholdUsd} of trading, counted in CoinGecko&apos;s daily
-            candles, once {rule.silenceDays} quiet days follow. These {plural(tokens.length, "token", "tokens")} are only the ones
-            our {plural(dataset.source.demoWallets, "demo wallet", "demo wallets")} traded, so this is not a picture of Solana as a
-            whole. Days lived counts from the first time we saw a token, so it may be older than it reads. For {fromCandles} of them we re-ran the
-            rule on saved candles; the rest are dates our December 4 demo run recorded from candles we did not keep, so their peak
-            volume is unknown.
+            {plural(tokens.length, "Solana token", "Solana tokens")} that stopped trading, found through our{" "}
+            {plural(dataset.source.demoWallets, "demo wallet", "demo wallets")} and saved CoinGecko daily candles: a token dies on
+            its last day with at least ${rule.volumeThresholdUsd} of trading, once {rule.silenceDays} quiet days follow. It is far
+            too small to say how often Solana tokens die.{" "}
+            <a href={METHOD_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+              Method and limits
+            </a>
           </p>
           <p className="type-footer">{exclusionSentence(dataset)}</p>
           <DeathTable tokens={tokens} />

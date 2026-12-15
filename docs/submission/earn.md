@@ -2,7 +2,7 @@
 
 Copy for the Earn form, Long Tail: a CoinGecko API Hackathon on Solana, Consumer Apps track. Deadline
 **2026-12-15 23:59 UTC**. Every claim below was checked on the live app on 2026-12-15 (production at the deploy of
-`main` 845b32b). If a line here stops being true in the app, delete it from the form; do not soften it.
+`main` 1e69eb0). If a line here stops being true in the app, delete it from the form; do not soften it.
 
 The form's real field names and character limits are not recorded yet (`docs/WAITING-ON-CUBE.md`, "Open the Earn
 submit form once"). Paste by meaning, and use the short version when a field is tight.
@@ -52,8 +52,9 @@ cap, and the first data screen says so.
 - **Head to head.** Two wallets, eight rounds, same rules and same prices:
   https://solana-wrapped-rosy.vercel.app/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND
 - **The Autopsy** (`/autopsy`). When tokens stopped trading, by one stated rule: the last day with at least $100 of
-  volume in CoinGecko's daily candles, once 30 quiet days follow. 12 tokens from our 4 demo wallets, with the data
-  as JSON and its schema. It says plainly that it is not a picture of Solana as a whole.
+  volume in CoinGecko's daily candles, once 30 quiet days follow. 12 tokens, found through our 4 demo wallets and
+  saved CoinGecko candles, with the data as JSON and its schema. It says plainly that it is far too small to say how
+  often Solana tokens die.
 
 **How CoinGecko is used.** CoinGecko is the source of every price and every death date: token OHLCV by day for the
 price on each trade day, the 30 days after a sale and the last day with real volume; token info for names and
@@ -66,7 +67,8 @@ method (moving average).
 Why both APIs, with measured coverage, is in `docs/research/why-both.md`.
 
 **Honest limits.** Daily prices, not swap prices. Busy wallets end at 5,000 transactions, oldest first. No rank is
-shown: our wallet sample (59) is below the 100 we require. A new wallet takes about a minute (47 s in our check).
+shown: our wallet sample (59) is below the 100 we require. A new wallet takes about a minute (47 s in our check on
+2026-12-15).
 
 ## 5. What is new since Dec 1 (required by the rules)
 
@@ -74,13 +76,14 @@ Solana Wrapped is a new project, not an existing one with a feature added. All o
 window:
 
 - The first commit is dated **2026-12-01** ("Initialize Solana Wrapped: docs, agents, CoinGecko tooling and
-  research"); `main` has 566 commits since, all inside the window, each visible on GitHub.
+  research"); every commit on `main` is dated inside the window and visible on GitHub.
 - Nothing was carried over from earlier projects. The one thing taken from another project on the same machine is
   the list of library versions (decision D-007), chosen because that set installs cleanly. No code came with it.
 - Built in the window, and live: the deck and its screens (what-if sale, graveyard with death dates, best and
   toughest trade, SOL's year, your type, share card), the downloadable receipt with its versioned JSON Schema and
-  `llms.txt`, the receipt page in English and Spanish, head to head, the Autopsy, the four baked demo wallets that
-  open with no keys, and the README that runs it from a fresh clone.
+  `llms.txt`, the receipt page in English and Spanish, head to head, the Autopsy, the books page (swap counts and
+  dead tokens per token), the four baked demo wallets that open with no keys, and the README that runs it from a
+  fresh clone.
 
 ## 6. Track, tags, links
 
@@ -93,7 +96,7 @@ window:
 - **Head to head:** https://solana-wrapped-rosy.vercel.app/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND
 - **The Autopsy:** https://solana-wrapped-rosy.vercel.app/autopsy
 - **Repo (public, MIT):** https://github.com/frosimanuel/solana-wrapped
-- **Demo video:** `<VIDEO LINK, unlisted, under 3:00>` (not recorded at the time of writing)
+- **Demo video:** `<VIDEO LINK, unlisted, under 3:00>` (fill before submitting; the README's `**Demo:** <link>` line takes the same link)
 - **File format:** receipt JSON Schema https://solana-wrapped-rosy.vercel.app/schema/receipt.v1.json, spec
   https://github.com/frosimanuel/solana-wrapped/blob/main/docs/specs/receipt-v1.md, agent notes
   https://solana-wrapped-rosy.vercel.app/llms.txt. Token deaths: https://solana-wrapped-rosy.vercel.app/data/token-deaths.v1.json
@@ -123,8 +126,8 @@ Run in this order. Each item has a check you can see.
 2. **The video shows only what the live app shows.** Drop shots 13–15 of `docs/plans/demo-video-v5.md` ("your
    books": the mihao table is all dashes), do not linger on the card's "DOOD" (risk 3), and do not quote mihao's
    vs-SOL round. Every number on screen matches this file.
-3. **README up to date on `main` and deployed.** "Demo video: Not recorded yet" replaced with the link, the script
-   pointer moved from v4 to v5, `git status -sb` shows nothing ahead, and the Vercel deployment for that hash is Ready.
+3. **README up to date on `main` and deployed.** The `**Demo:** <link>` line at the top of the README filled with
+   the video link, `git status -sb` shows nothing ahead, and the Vercel deployment for that hash is Ready.
 4. **README runs clean from a fresh clone, with no keys.** `git clone`, `pnpm install`, `cp .env.example .env`,
    `pnpm dev`; the four baked wallets, their receipts, `/vs`, `/autopsy` and `/w/<mihao>/books` answer 200.
    Done on 2026-12-15 at 845b32b on Node 22.23.5 (the README says 24; 22 also works).
@@ -153,26 +156,26 @@ Ranked by how likely each is to cost points, times how many points. Each has a m
    record one 2-minute screen take of the live app instead: landing, paste mihao, five deck screens, the receipt
    page, the schema, `/autopsy`. Captions only, no voice. Upload unlisted and put the link in the README and the form.
    Replace it later only if the rules allow edits.
-2. **A claim the judge can contradict in the app.** Three exist today: the v5 video narrates "what you bought, what
-   you sold, the profit" over a books table of dashes; the repo description promises a "real percentile" that the
-   app hides; `/vs` shows a vs-SOL figure for mihao that mihao's own receipt declines to give. The rules disqualify
-   fabricated results, and a judge who finds one stops trusting the rest. *Mitigation (15 min):* cut video shots
-   13–15, run the `gh repo edit` in checklist item 8, and submit only the claims in this file.
+2. **A claim the judge can contradict in the app.** Two remain: the repo description still promises a "real
+   percentile" that the app hides (checked 2026-12-15); `/vs` shows a vs-SOL figure for mihao that mihao's own receipt
+   declines to give. A third, the v5 video narrating "what you bought, what you sold, the profit" over a books table
+   of dashes, is cut: shots 13–15 are marked CUT in `docs/plans/demo-video-v5.md`. The rules disqualify fabricated
+   results, and a judge who finds one stops trusting the rest. *Mitigation (15 min):* run the `gh repo edit` in
+   checklist item 8, record without shots 13–15, and submit only the claims in this file.
 3. **The graveyard disowns one of its own dead tokens.** mihao's graveyard screen and share card list DOOD as dead
    (CoinGecko death date May 3), yet mihao sold about $3,300 of it on May 5, and `/autopsy` leaves DOOD out for
    exactly that reason ("a demo wallet traded it after its death date"). The graveyard is our most CoinGecko-specific
-   feature, and a CoinGecko judge is the one most likely to cross-check it. *Mitigation (15 min):* add one line to
-   the README's "Where it is approximate": "One token in mihao's graveyard (DOOD) was traded after its death date;
-   the Autopsy leaves it out." In the video and the form, name PLTR, CHIMP and MANDO, never DOOD. A real fix (apply
-   the Autopsy's exclusion to the deck) is a code change and a re-render, not a 15-minute job.
+   feature, and a CoinGecko judge is the one most likely to cross-check it. *Mitigation (done in the README):*
+   "Honesty and provenance" now says the deck dates DOOD to mihao's last trade in it (May 5) and the Autopsy leaves it
+   out. In the video and the form, name PLTR, CHIMP and MANDO, never DOOD. A real fix (apply the Autopsy's exclusion
+   to the deck) is a code change and a re-render, not a 15-minute job.
 4. **A judge pastes their own busy wallet and gets a short or empty year.** The 5,000-transaction cap reads oldest
    first. A busy wallet ends early: in today's check, a wallet active this month came back as "January 1 to
    March 16" with no swaps. A tripped daily breaker would stop new wallets entirely. *Mitigation (15 min):* lead the
    form and the README with the four baked wallets (instant, no keys); confirm on production that the breaker has
    room for the week; keep the first-screen line "Covers January 1 to …" that already explains the cut.
-5. **The README is long and hides the best surfaces.** 383 lines before a judge reaches the three run commands;
-   `/w/<address>/receipt`, `/autopsy` and the books page are not linked from the deck or the landing, and the README
-   never names `/autopsy` or the books page. New wallets need two keys, and a free Helius key is untested.
-   *Mitigation (15 min):* add a six-line "Judges: start here" block at the top of the README: the live example
-   wallet, its receipt page, the head-to-head match, `/autopsy`, and `pnpm install && cp .env.example .env && pnpm dev`
-   (no keys needed for the four demo wallets; Node 22 or later).
+5. **A judge cannot find the best surfaces.** `/w/<address>/receipt`, `/autopsy` and the books page are not linked
+   from the landing. New wallets need two keys, and a free Helius key is untested. *Mitigation (done):* the README's
+   first 60 lines now hold the live link, the demo line, the four no-key wallets with what each shows, a table of
+   every surface (deck, receipt page, books, receipt download, schema, `llms.txt`, head to head, `/autopsy`) and the
+   three run commands.
