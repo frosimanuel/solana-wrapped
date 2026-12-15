@@ -4,6 +4,7 @@ import { isPersonaArtId, personaStillSrc } from "@/lib/card/persona-art";
 import type { ArchetypeId } from "@/lib/slides/archetype";
 import type { CardSlide as CardView } from "@/lib/slides/view-model";
 import { usePrimaryName } from "@/components/slides/primary-name";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 /**
  * The face takes the column's full width (R2-04: a 4:5 box at 375x667 was 253 px wide, left-aligned, with a dead band
@@ -166,7 +167,7 @@ export function CardFace({ data, model = null }: CardFaceProps): React.JSX.Eleme
     <section aria-label="Your card" className="h-full w-full">
       {/* The share images draw the card on the night field and its accent; the face scopes the same field, so the figure is one colour on screen and in the PNG. */}
       <div className="card-v4" data-field="night" data-persona={personaId ?? undefined}>
-        <p className="type-tag card-v4-kicker">Solana Wrapped</p>
+        <p className="type-tag card-v4-kicker">{BRAND_NAME}</p>
         {personaId === null ? null : (
           <div aria-hidden="true" className="card-v4-art" data-testid="card-persona-art">
             {/* eslint-disable-next-line @next/next/no-img-element */}

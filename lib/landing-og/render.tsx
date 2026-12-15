@@ -4,6 +4,7 @@ import { ATTRIBUTION_LOGO_ALT, ATTRIBUTION_PREFIX, ATTRIBUTION_TEXT } from "@/li
 import { FIELDS } from "@/lib/design/fields";
 import { fontFamily, fontWeights } from "@/lib/design/tokens";
 import { displayFamily, loadAttributionLogo, loadCardFonts, type CardFont } from "@/lib/card/fonts";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 /**
  * The image behind the landing's og:image and twitter:image (D-035, restyled for Wave B lane B7). The night field,
@@ -18,7 +19,7 @@ export const LANDING_OG_HEIGHT = 630;
 export const LANDING_OG_HEADLINE = "Your Solana trades, priced.";
 export const LANDING_OG_SUBLINE =
   "Helius shows what you did. CoinGecko shows what it was worth, before and after. All of it yours, to take anywhere.";
-export const LANDING_OG_ALT = `Solana Wrapped: ${LANDING_OG_HEADLINE}. ${ATTRIBUTION_TEXT}.`;
+export const LANDING_OG_ALT = `${BRAND_NAME}: ${LANDING_OG_HEADLINE}. ${ATTRIBUTION_TEXT}.`;
 
 const NIGHT = FIELDS.night;
 const LOGO_HEIGHT = 36;

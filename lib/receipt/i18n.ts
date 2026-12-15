@@ -6,6 +6,7 @@ import type { SlideKey } from "@/lib/content/types";
 import { noBasisNoteFor } from "@/lib/slides/view-model";
 import { perpsLine } from "@/lib/slides/copy";
 import type { ReceiptSeries, ReceiptUnit } from "./types";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 export const LOCALES = ["en", "es"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -389,7 +390,7 @@ const en: ReceiptStrings = {
   },
   page: {
     metadataTitle: "Your Solana year, the receipt",
-    eyebrow: "Solana Wrapped · the receipt",
+    eyebrow: `${BRAND_NAME} · the receipt`,
     title: "Your year, line by line",
     walletPrefix: "Wallet ",
     methodLabel: "Method",
@@ -659,7 +660,7 @@ const es: ReceiptStrings = {
   },
   page: {
     metadataTitle: "Tu año en Solana, el recibo",
-    eyebrow: "Solana Wrapped · el recibo",
+    eyebrow: `${BRAND_NAME} · el recibo`,
     title: "Tu año, con recibos.",
     walletPrefix: "Billetera ",
     methodLabel: "Método",

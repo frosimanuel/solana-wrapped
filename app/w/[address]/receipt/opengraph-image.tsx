@@ -1,11 +1,12 @@
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 import { shortAddress } from "@/lib/slides/view-model";
 import { renderSurfaceImage, SURFACE_IMAGE_SIZE } from "@/lib/og/surface-image";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 export const runtime = "nodejs";
 export const size = SURFACE_IMAGE_SIZE;
 export const contentType = "image/png";
-export const alt = `Solana Wrapped receipt. ${ATTRIBUTION_TEXT}.`;
+export const alt = `${BRAND_NAME} receipt. ${ATTRIBUTION_TEXT}.`;
 
 /** Always an image, for any address string: an invalid one just prints shortened. */
 export default async function Image({ params }: { params: Promise<{ address: string }> }): Promise<Response> {

@@ -3,6 +3,7 @@ import { ATTRIBUTION_LOGO_RATIO, ATTRIBUTION_PREFIX, ATTRIBUTION_TEXT } from "@/
 import { FIELDS } from "@/lib/design/fields";
 import { fontFamily, fontWeights } from "@/lib/design/tokens";
 import { displayFamily } from "@/lib/card/fonts";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 export const SURFACE_IMAGE_WIDTH = 1200;
 export const SURFACE_IMAGE_HEIGHT = 630;
@@ -37,7 +38,7 @@ export function SurfaceCardTree({ title, subtitle, lines = [], logoSrc }: Surfac
         fontWeight: fontWeights.extrabold,
       }}
     >
-      <div style={{ display: "flex", fontSize: 22, letterSpacing: 3, textTransform: "uppercase", color: INK_SOFT }}>Solana Wrapped</div>
+      <div style={{ display: "flex", fontSize: 22, letterSpacing: 3, textTransform: "uppercase", color: INK_SOFT }}>{BRAND_NAME}</div>
 
       <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "center" }}>
         <div style={{ display: "flex", fontFamily: displayFamily, fontWeight: 400, fontSize: 168, lineHeight: 1, textTransform: "uppercase", color: INK }}>{title}</div>

@@ -4,6 +4,7 @@ import { FIELDS } from "@/lib/design/fields";
 import { fontFamily, fontWeights } from "@/lib/design/tokens";
 import { displayFamily } from "@/lib/card/fonts";
 import type { RoundId, Side, VersusResult } from "./compare";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 export const VERSUS_IMAGE_WIDTH = 1200;
 export const VERSUS_IMAGE_HEIGHT = 630;
@@ -87,7 +88,7 @@ export function VersusTree({ result, handles, logoSrc }: { readonly result: Vers
         fontWeight: fontWeights.extrabold,
       }}
     >
-      <div style={{ display: "flex", fontSize: 22, letterSpacing: 3, textTransform: "uppercase", color: INK_SOFT }}>Solana Wrapped 2026 · Head to head</div>
+      <div style={{ display: "flex", fontSize: 22, letterSpacing: 3, textTransform: "uppercase", color: INK_SOFT }}>{`${BRAND_NAME} 2026 · Head to head`}</div>
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 40 }}>
         <PlayerBlock handle={result?.a.handle ?? handles[0]} persona={result?.a.persona ?? null} align="flex-start" isWinner={result?.winner === "a"} />

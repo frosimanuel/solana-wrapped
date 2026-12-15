@@ -13,6 +13,7 @@ import { fontVariables } from "@/lib/slides/fonts";
 import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 import { FIELDS } from "@/lib/design/fields";
 import "@/components/landing/night-controls.css";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 interface PageProps {
   readonly params: Promise<{ shareId: string }>;
@@ -81,7 +82,7 @@ export default async function SharePage({ params }: PageProps): Promise<React.JS
         {/* R4-13: on phones the portrait poster fills the first screen, so the action also sits in the top row. */}
         <div className="flex items-center justify-between gap-4">
           <Link href="/" className="type-tag w-fit hover:underline hover:underline-offset-4">
-            Solana Wrapped
+            {BRAND_NAME}
           </Link>
           <Button asChild size="sm" className="w-fit md:hidden" data-slot="share-top-cta">
             <Link href="/">Make yours</Link>

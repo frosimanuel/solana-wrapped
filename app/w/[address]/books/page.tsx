@@ -3,9 +3,10 @@ import { BooksView } from "@/components/books/BooksView";
 import { loadBooks } from "@/lib/ledger/load";
 import { fontVariables } from "@/lib/slides/fonts";
 import "@/components/books/books.css";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 export const metadata: Metadata = {
-  title: "Your books · Solana Wrapped",
+  title: `Your books · ${BRAND_NAME}`,
   description: "Every token you traded this year: bought, sold, profit and loss, what you still hold.",
 };
 

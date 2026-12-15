@@ -9,6 +9,7 @@ import { parseMarkdown, type Block, type Inline } from "@/lib/ask/markdown";
 import { toolCalls, toolCallSummary, type AskTranscript, type AskTranscripts } from "@/lib/ask/transcripts";
 import "@/components/receipt/receipt.css";
 import "./ask.css";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 const REPO_FIXTURES = "https://github.com/frosimanuel/solana-wrapped/blob/main/fixtures/ask";
 
@@ -36,7 +37,7 @@ export function AskView({ address, siteOrigin, receipt, transcripts }: AskViewPr
   return (
     <article className="receipt-doc" data-slot="ask-document">
       <header className="receipt-header">
-        <p className="type-tag receipt-eyebrow">Solana Wrapped · your receipt, asked</p>
+        <p className="type-tag receipt-eyebrow">{BRAND_NAME} · your receipt, asked</p>
         <h1 className="receipt-h1">Ask any AI about your year</h1>
         <p className="receipt-meta">
           <span className="receipt-chip" title={address}>

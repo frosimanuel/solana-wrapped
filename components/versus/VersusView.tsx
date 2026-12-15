@@ -11,6 +11,7 @@ import { atStyle, listStyle } from "@/lib/motion/delays";
 import { cn } from "@/lib/utils";
 import type { RoundWinner, VersusPlayer, VersusResult, VersusRound } from "@/lib/versus/compare";
 import { duelLabel, duelShareText, postOnXHref } from "@/lib/versus/share-text";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 /** The source line under the rounds. Every dollar figure in a round is priced with CoinGecko (README, provenance). */
 export const VERSUS_SOURCE_LINE = "Activity read from Solana via Helius. Every dollar figure priced with CoinGecko.";
@@ -169,7 +170,7 @@ export function VersusView({ result, shareUrl }: VersusViewProps): React.JSX.Ele
         </span>
         <header className="relative z-10 flex flex-col gap-2">
           <Link href="/" className="type-tag">
-            Solana Wrapped
+            {BRAND_NAME}
           </Link>
           <h1 data-m="fade" style={asStyle(atStyle(0, SHARED.headerLabelFadeMs))} className="type-display-word text-[clamp(40px,13cqi,88px)] leading-[0.88]">
             Head to head

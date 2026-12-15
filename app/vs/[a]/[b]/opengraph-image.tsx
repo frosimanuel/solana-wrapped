@@ -5,11 +5,12 @@ import { shortAddress } from "@/lib/slides/view-model";
 import { compareReports, type VersusResult } from "@/lib/versus/compare";
 import { loadFinishedReport } from "@/lib/versus/load";
 import { VERSUS_IMAGE_HEIGHT, VERSUS_IMAGE_WIDTH, VersusTree } from "@/lib/versus/render";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 export const runtime = "nodejs";
 export const size = { width: VERSUS_IMAGE_WIDTH, height: VERSUS_IMAGE_HEIGHT };
 export const contentType = "image/png";
-export const alt = `Solana Wrapped head to head. ${ATTRIBUTION_TEXT}.`;
+export const alt = `${BRAND_NAME} head to head. ${ATTRIBUTION_TEXT}.`;
 
 /** Always an image: a match whose reports are not finished yet draws the empty "VS" card with a short cache. */
 export default async function Image({ params }: { params: Promise<{ a: string; b: string }> }): Promise<Response> {

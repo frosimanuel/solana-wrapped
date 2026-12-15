@@ -5,6 +5,7 @@ import { formatDate, formatDateShort, formatDropPct, formatMoney, formatMultiple
 import { displayLabel, fitLabel } from "@/lib/content/token-label";
 import type { ArchetypeId } from "@/lib/slides/archetype";
 import { MISSED_HERO_LABEL, missedHeroLine } from "./copy";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 export type LineTone = "gain" | "loss" | "neutral";
 
@@ -190,7 +191,7 @@ function dateOrNull(iso: string): string | null {
 }
 
 function altText(handle: string, headline: string, label: string): string {
-  const who = handle === "" ? "Solana Wrapped card" : `Solana Wrapped card for ${handle}`;
+  const who = handle === "" ? `${BRAND_NAME} card` : `${BRAND_NAME} card for ${handle}`;
   return `${who}: ${headline} ${label}. ${ATTRIBUTION_TEXT}.`.replace(/\s+/g, " ");
 }
 

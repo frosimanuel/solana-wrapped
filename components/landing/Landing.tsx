@@ -14,6 +14,7 @@ import { DiscoveryLinks, FooterDiscoveryLinks } from "./DiscoveryLinks";
 import { UtilitySection } from "./UtilitySection";
 import "./landing.css";
 import "./night-controls.css";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 /** The headline's last two words carry the scribble underline ("it yours."). Split from the one constant, never retyped. */
 const HEADLINE_WORDS = LANDING_HEADLINE.split(" ");
@@ -39,11 +40,11 @@ export function Landing(): React.JSX.Element {
         </span>
 
         <header className="relative z-10">
-          <Nav aria-label="Solana Wrapped">
+          <Nav aria-label={BRAND_NAME}>
             <NavList>
               <NavItem>
                 <NavLink href="/" className="type-tag">
-                  Solana Wrapped
+                  {BRAND_NAME}
                 </NavLink>
               </NavItem>
               <NavItem>

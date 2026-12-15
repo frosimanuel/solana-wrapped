@@ -9,6 +9,7 @@ import { fontVariables } from "@/lib/slides/fonts";
 import { resolveSiteUrl } from "@/lib/site-url";
 import { parseWalletAddress } from "@/lib/solana/address";
 import { findReceiptReport } from "../receipt/load-report";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 interface PageProps {
   readonly params: Promise<{ address: string }>;
@@ -16,7 +17,7 @@ interface PageProps {
 
 /** A wallet's page is reachable by its link; it has no business in a search index. */
 export const metadata: Metadata = {
-  title: "Ask any AI about your year · Solana Wrapped",
+  title: `Ask any AI about your year · ${BRAND_NAME}`,
   robots: { index: false, follow: false },
 };
 

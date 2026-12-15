@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EXAMPLE_WALLET_ADDRESS } from "@/lib/slides/demo";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 interface DiscoveryLink {
   readonly href: string;
@@ -54,7 +55,7 @@ export function DiscoveryLinks({ exampleServed }: { readonly exampleServed: bool
 /** The footer's small links (the autopsy). Same underline treatment as the discovery row, footer type. */
 export function FooterDiscoveryLinks(): React.JSX.Element {
   return (
-    <nav aria-label="Also on Solana Wrapped" data-slot="landing-footer-links" className="type-footer flex flex-wrap gap-x-4">
+    <nav aria-label={`Also on ${BRAND_NAME}`} data-slot="landing-footer-links" className="type-footer flex flex-wrap gap-x-4">
       {FOOTER_DISCOVERY_LINKS.map((link) => (
         <Link key={link.slot} href={link.href} data-slot={`landing-discover-${link.slot}`} className="landing-discover-link">
           {link.label}

@@ -11,6 +11,7 @@ import { DEMO_POOL } from "@/lib/report/demo-pool";
 import { TOKEN_DEATHS_DATA_PATH, TOKEN_DEATHS_SCHEMA_PATH, tokenDeathsSchema } from "@/lib/autopsy/schema";
 import { fontVariables } from "@/lib/slides/fonts";
 import rawDataset from "@/public/data/token-deaths.v1.json";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 export const metadata: Metadata = {
   title: "The Autopsy: when Solana tokens stopped trading",
@@ -34,7 +35,7 @@ export default function AutopsyPage(): React.JSX.Element {
           </span>
           <header className="relative z-10 flex flex-col gap-3">
             <Link href="/" className="type-tag self-start underline-offset-4 hover:underline">
-              Solana Wrapped
+              {BRAND_NAME}
             </Link>
             <h1 className="type-display-word text-[clamp(44px,14cqi,88px)] leading-[0.88]">The Autopsy</h1>
           </header>

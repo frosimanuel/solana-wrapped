@@ -74,7 +74,7 @@ describe("CardTree", () => {
   it("contains the attribution from the constant and the archetype title, or the headline when there is none (replaces headline-only)", () => {
     expect(all).toContain(ATTRIBUTION_TEXT);
     expect(all).toContain(model.archetype ?? model.headline);
-    expect(all.join("|").toUpperCase()).toContain("SOLANA WRAPPED");
+    expect(all.join("|").toUpperCase()).toContain("SOLWRAP");
   });
   it("shows only the shortened address, never the full one", () => {
     const joined = all.join("|");

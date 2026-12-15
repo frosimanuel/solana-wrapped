@@ -7,6 +7,7 @@ import { Input, InputLabel, InputMessage } from "@/components/ui/input";
 import { Nav, NavItem, NavLink, NavList } from "@/components/ui/nav";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 // Dev-only gallery of the parts (docs/design/parts.md). 404 in production.
 const rows = [
@@ -24,7 +25,7 @@ export default function PartsPage(): React.JSX.Element {
         <NavList>
           <NavItem>
             <NavLink href="/" active>
-              Solana Wrapped
+              {BRAND_NAME}
             </NavLink>
           </NavItem>
           <NavItem>

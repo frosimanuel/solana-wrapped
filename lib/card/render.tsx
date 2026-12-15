@@ -4,6 +4,7 @@ import { FIELDS } from "@/lib/design/fields";
 import { fontFamily, fontWeights } from "@/lib/design/tokens";
 import { displayFamily } from "./fonts";
 import { heroDisplay, type CardModel, type HeroParts } from "./model";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 /** The OG / Twitter size. */
 export const CARD_WIDTH = 1200;
@@ -150,11 +151,11 @@ function Attribution({ model, logoSrc, layout }: { readonly model: CardModel; re
   );
 }
 
-/** "SOLANA WRAPPED", top-left in the tag face: short, so it never reaches the object at the top of the poster. */
+/** The brand ("SOLWRAP"), top-left in the tag face: short, so it never reaches the object at the top of the poster. */
 function Kicker({ layout }: { readonly layout: Layout }): ReactElement {
   return (
     <div style={{ display: "flex", fontFamily, fontWeight: fontWeights.extrabold, fontSize: layout.tagPx, lineHeight: 1.2, color: INK, textTransform: "uppercase", letterSpacing: "0.08em" }}>
-      Solana Wrapped
+      {BRAND_NAME}
     </div>
   );
 }

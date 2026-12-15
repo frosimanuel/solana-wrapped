@@ -3,6 +3,7 @@ import { resolveSiteUrl } from "@/lib/site-url";
 import { fontVariables } from "@/lib/slides/fonts";
 import { Providers } from "./providers";
 import "./globals.css";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 // Wave 4 (landing-rebrand): the landing's headline and subline, then the one thing to do. Kept in step with
 // components/landing/subline.ts by tests/app/landing-og.test.tsx.
@@ -14,9 +15,9 @@ const SOCIAL_TITLE = "Not another 2026 Wrapped";
 // its URL absolute from NEXT_PUBLIC_SITE_URL or Vercel's VERCEL_URL, so no new env var is required.
 export const metadata: Metadata = {
   metadataBase: resolveSiteUrl(process.env),
-  title: "Solana Wrapped",
+  title: BRAND_NAME,
   description: DESCRIPTION,
-  openGraph: { type: "website", siteName: "Solana Wrapped", title: SOCIAL_TITLE, description: DESCRIPTION },
+  openGraph: { type: "website", siteName: BRAND_NAME, title: SOCIAL_TITLE, description: DESCRIPTION },
   twitter: { card: "summary_large_image", title: SOCIAL_TITLE, description: DESCRIPTION },
 };
 

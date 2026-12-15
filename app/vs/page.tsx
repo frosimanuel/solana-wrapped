@@ -6,6 +6,7 @@ import "@/components/landing/night-controls.css";
 import { Stage } from "@/components/stage/Stage";
 import { VersusForm } from "@/components/versus/VersusForm";
 import { fontVariables } from "@/lib/slides/fonts";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 export const metadata: Metadata = {
   title: "Head to head: your Solana year vs a friend's",
@@ -25,7 +26,7 @@ export default async function VersusStartPage({ searchParams }: PageProps): Prom
       <Stage field="night">
         <div data-night-controls="" className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-8 pb-8">
           <Link href="/" className="type-tag">
-            Solana Wrapped
+            {BRAND_NAME}
           </Link>
           <h1 className="type-display-word text-[clamp(36px,12cqi,56px)] leading-[0.9]">Head to head</h1>
           <p className="type-sentence max-w-[32ch]">

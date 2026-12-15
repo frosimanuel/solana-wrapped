@@ -33,6 +33,7 @@ import {
   whyExamples,
   whyTakeOut,
 } from "@/lib/why/content";
+import { BRAND_NAME } from "@/lib/content/brand";
 
 export const metadata: Metadata = {
   title: WHY_TITLE,
@@ -67,7 +68,7 @@ export default function WhyPage(): React.JSX.Element {
           <div className="mx-auto flex w-full max-w-[600px] flex-col gap-12">
             <header className="flex flex-col gap-6">
               <Link href="/" className="type-tag self-start underline-offset-4 hover:underline">
-                Solana Wrapped
+                {BRAND_NAME}
               </Link>
               <div className="flex flex-col gap-3">
                 <p data-slot="why-kicker" className="type-tag text-[color:var(--accent-2)]">
