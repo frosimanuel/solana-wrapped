@@ -1,9 +1,10 @@
 import { CopyPromptButton } from "@/components/receipt/CopyPromptButton";
+import { solwrapMcpCommand } from "@/lib/export/catalog";
 import type { PageStrings } from "@/lib/receipt/i18n";
 
-/** The shell line that adds the /api/mcp server to Claude Code. */
+/** The shell line that adds the /api/mcp server to Claude Code; one wording for the receipt, the landing and the export page. */
 export function mcpAddCommand(siteOrigin: string): string {
-  return `claude mcp add --transport http solana-wrapped ${siteOrigin}/api/mcp`;
+  return solwrapMcpCommand(siteOrigin);
 }
 
 /**

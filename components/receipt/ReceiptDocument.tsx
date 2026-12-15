@@ -227,6 +227,9 @@ export function ReceiptDocument({
             {p.askLink}
           </a>
         </aside>
+        <a href={`/w/${receipt.address}/export`} className="receipt-ask-link" data-slot="receipt-export-link">
+          {p.exportLink}
+        </a>
       </header>
 
       {receipt.sections.map((section, i) => (

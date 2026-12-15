@@ -34,6 +34,10 @@ const nextConfig: NextConfig = {
     "/api/receipt/[address]": ["./fixtures/report/**/*"],
     "/w/[address]/receipt": ["./fixtures/report/**/*"],
     "/api/mcp": ["./fixtures/report/**/*"],
+    // The export zip reads the report fixtures (as the receipt does) and two published files from public/.
+    "/w/[address]/export/everything.zip": ["./fixtures/report/**/*", "./public/llms.txt", "./public/schema/**/*"],
+    "/w/[address]/export": ["./fixtures/report/**/*"],
+    "/w/[address]/books/ledger.csv": ["./fixtures/report/**/*"],
   },
   async headers() {
     return [{ source: "/:path*", headers: [...SECURITY_HEADERS] }];
