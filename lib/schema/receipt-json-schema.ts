@@ -53,6 +53,8 @@ export const FIELD_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "coverage.tokensRequested": "Tokens whose daily price history was requested from CoinGecko.",
   "coverage.tokensPriced": "Tokens whose daily price history came back usable.",
   "coverage.tokensFailed": "Tokens CoinGecko has no price history for at all (dead or unknown). 0 on reports built before the count existed.",
+  "coverage.tokensPoolFilled":
+    "Tokens with at least one trade day priced from a single pool's daily candles (CoinGecko onchain pool OHLCV) because the token-level series had no candle that day, such as pump.fun days before graduation. Absent on older reports.",
   "coverage.pricingBudgetHit": "True when the CoinGecko call budget stopped pricing before every token was done.",
   "coverage.droppedDust": "Tiny unsolicited token transfers skipped as spam.",
   "coverage.droppedUntouched": "Transactions that listed this address without moving its balances; not counted.",

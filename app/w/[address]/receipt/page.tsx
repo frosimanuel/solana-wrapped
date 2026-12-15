@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ReceiptDocument } from "@/components/receipt/ReceiptDocument";
 import { buildReceipt } from "@/lib/receipt/build";
+import { buildDataSources } from "@/lib/receipt/data-sources";
 import { localeOf, receiptStrings } from "@/lib/receipt/i18n";
 import { fontVariables } from "@/lib/slides/fonts";
 import { parseWalletAddress } from "@/lib/solana/address";
@@ -39,7 +40,7 @@ export default async function ReceiptPage({ params, searchParams }: PageProps): 
       data-field="night"
       className={`${fontVariables} dark receipt-page flex w-full flex-1 flex-col font-sans`}
     >
-      <ReceiptDocument receipt={receipt} locale={locale} />
+      <ReceiptDocument receipt={receipt} locale={locale} dataSources={buildDataSources(report, locale)} />
     </main>
   );
 }
