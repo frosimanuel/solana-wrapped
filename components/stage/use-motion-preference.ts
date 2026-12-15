@@ -30,6 +30,23 @@ function readUserOff(): boolean {
   }
 }
 
+/**
+ * `?still=1` on the page URL: this page view takes the reduced-motion path, so every screen is final at first paint
+ * (for captures). Read from the URL each time, never stored, so it has no effect without the parameter.
+ */
+function readStill(): boolean {
+  try {
+    return new URLSearchParams(window.location.search).get("still") === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** The URL does not change under a mounted deck without a navigation, which remounts it. */
+function subscribeStill(): () => void {
+  return () => {};
+}
+
 function subscribeOsReduce(onChange: () => void): () => void {
   if (typeof window.matchMedia !== "function") return () => {};
   const query = window.matchMedia(REDUCE_QUERY);
@@ -71,7 +88,9 @@ export interface MotionPreference {
   readonly osReduce: boolean;
   /** The viewer turned motion off in the Method drawer. */
   readonly userOff: boolean;
-  /** Either one: the shell cuts and every screen mounts settled. */
+  /** `?still=1` on the URL: this page view only, never saved. */
+  readonly still: boolean;
+  /** Any of the three: the shell cuts and every screen mounts settled. */
   readonly reduced: boolean;
   readonly toggle: () => void;
 }
@@ -79,10 +98,11 @@ export interface MotionPreference {
 export function useMotionPreference(): MotionPreference {
   const osReduce = useSyncExternalStore(subscribeOsReduce, readOsReduce, serverSnapshot);
   const userOff = useSyncExternalStore(subscribeUserOff, readUserOff, serverSnapshot);
+  const still = useSyncExternalStore(subscribeStill, readStill, serverSnapshot);
 
   const toggle = useCallback((): void => {
     writeUserOff(!readUserOff());
   }, []);
 
-  return { osReduce, userOff, reduced: osReduce || userOff, toggle };
+  return { osReduce, userOff, still, reduced: osReduce || userOff || still, toggle };
 }

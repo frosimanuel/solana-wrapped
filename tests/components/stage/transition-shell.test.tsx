@@ -155,20 +155,20 @@ describe("StoryShell reduced motion", () => {
 });
 
 describe("StoryShell tap hook (data-no-advance)", () => {
-  it("a tap on a marked element does not settle or advance, an unmarked tap on the body does", () => {
+  it("a tap on a marked element does not settle or advance, an unmarked tap on the body advances", () => {
     render(<StoryShell slides={slides} />);
     fireEvent.click(screen.getByTestId("no-advance-intro"));
     expect(body().getAttribute("data-settled")).toBe("false");
     expect(body().textContent).toContain("heading intro");
     fireEvent.click(body(), { clientX: 300 });
-    expect(body().getAttribute("data-settled")).toBe("true");
+    expect(body().textContent).toContain("heading totals");
   });
 });
 
 // R4a: once the quiz is answered its options cover most of the screen, and a tap on one did nothing. A spent control
 // marks itself `data-advance-tap`: the shell then reads the tap like a tap on bare body space.
 describe("StoryShell tap hook (data-advance-tap)", () => {
-  it("a tap on a button marked data-advance-tap settles, then advances, like the body", () => {
+  it("a tap on a button marked data-advance-tap advances in one tap, like the body", () => {
     const spent: readonly StorySlide[] = slides.map((s) => ({
       ...s,
       children: (
@@ -181,8 +181,6 @@ describe("StoryShell tap hook (data-advance-tap)", () => {
       ),
     }));
     render(<StoryShell slides={spent} />);
-    fireEvent.click(screen.getByTestId("spent-intro"), { clientX: 300 });
-    expect(body().getAttribute("data-settled")).toBe("true");
     fireEvent.click(screen.getByTestId("spent-intro"), { clientX: 300 });
     expect(body().textContent).toContain("heading totals");
   });

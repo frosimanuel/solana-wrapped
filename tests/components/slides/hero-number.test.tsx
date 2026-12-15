@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
+import { SettleProvider } from "@/components/stage/SettleProvider";
 import { afterEach, describe, expect, it } from "vitest";
 import { HeroNumber, heroSizeFor } from "@/components/slides/HeroNumber";
 
@@ -85,5 +86,19 @@ describe("HeroNumber", () => {
     expect(glyph?.className).toContain("text-[0.6em]");
     expect(glyph?.className).toContain("self-center");
     expect(glyph?.className).not.toMatch(/align-\[/);
+  });
+});
+
+// Wave 2 one-tap: the figure never counts up; it is the final string from the frame the screen becomes active.
+describe("HeroNumber on a live screen", () => {
+  it("shows the final figure, not a count, the moment the screen is active", () => {
+    const { container } = render(
+      <SettleProvider active>
+        <HeroNumber value="Top 3%" a11yLabel="x" />
+      </SettleProvider>,
+    );
+    const slot = container.querySelector<HTMLElement>("[aria-hidden='true']");
+    expect(container.querySelector("[data-count-live]")?.textContent).toBe("Top 3%");
+    expect(slot?.style.opacity).toBe("");
   });
 });
