@@ -16,7 +16,7 @@ import { MCP_LIMIT_PER_HOUR } from "@/lib/report/constants";
  * /api/mcp: a remote MCP server (Streamable HTTP, stateless, JSON answers, no auth) over the reports that already exist.
  * Read-only: it never starts a report job and never calls CoinGecko or Helius (lib/mcp/tools.ts).
  *
- *   claude mcp add --transport http solana-wrapped https://<host>/api/mcp
+ *   claude mcp add --transport http solwrap https://<host>/api/mcp
  */
 export const dynamic = "force-dynamic";
 

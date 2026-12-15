@@ -62,7 +62,7 @@ describe("ask page", () => {
     const c = await renderAsk(address);
     expect(c.querySelector("h1")?.textContent).toBe("Ask any AI about your year");
     expect(c.querySelector("[data-slot=ask-way-mcp] pre")?.textContent).toMatch(
-      /^claude mcp add --transport http solana-wrapped https?:\/\/[^ ]+\/api\/mcp$/,
+      /^claude mcp add --transport http solwrap https?:\/\/[^ ]+\/api\/mcp$/,
     );
     expect(c.querySelector("[data-slot=ask-download-md]")?.getAttribute("href")).toBe(`/api/receipt/${address}?format=md`);
     expect(c.querySelector("[data-slot=ask-download-json]")?.getAttribute("href")).toBe(`/api/receipt/${address}?format=json`);

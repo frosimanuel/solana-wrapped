@@ -33,6 +33,14 @@ export function BooksView({ ledger }: BooksViewProps): React.JSX.Element {
           <a href={exportHref} className="underline underline-offset-4">
             Download the ledger (JSON)
           </a>
+          {" · "}
+          <a href={`/w/${ledger.address}/books/ledger.csv`} className="underline underline-offset-4" data-slot="books-csv">
+            CSV
+          </a>
+          {" · "}
+          <a href={`/w/${ledger.address}/export`} className="underline underline-offset-4" data-slot="books-export">
+            Take all your data
+          </a>
         </p>
       </header>
       {limits === null ? (

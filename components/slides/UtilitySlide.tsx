@@ -12,7 +12,7 @@ const ROW_LINK_CLASS = `type-row flex min-h-16 w-full items-center justify-betwe
 const END_ITEM_CLASS = `type-tag inline-flex h-11 items-center underline underline-offset-4 hover:no-underline ${FOCUS_RING}`;
 
 /**
- * Wave 3 (deck-utility): the last screen, after the card. Four large rows, each a door to something you can do with your
+ * Wave 3 (deck-utility): the last screen, after the card. Five large rows (export first, wave 4), each a door to something you can do with your
  * year, with one line from this report under it (built in lib/slides/beats/utility.ts, never computed here). It hosts the
  * end row (Replay, Try another wallet) the way the card's More panel does, so the shell's footer row, whose third link is
  * "Challenge a friend", does not repeat a row of this screen. Under reduced motion the screen arrives settled, so the
