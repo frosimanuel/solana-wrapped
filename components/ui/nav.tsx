@@ -33,7 +33,7 @@ function NavLink({ className, ...props }: React.ComponentProps<typeof NavPrimiti
       data-slot="nav-link"
       className={cn(
         labelClass,
-        "rounded-none text-foreground underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[active]:underline",
+        "rounded-none text-foreground underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring data-[active]:underline",
         className
       )}
       {...props}

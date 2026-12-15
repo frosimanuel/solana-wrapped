@@ -45,6 +45,8 @@
   text-transform: uppercase;
   font-size: clamp(40px, 11vw, 64px);
   line-height: 0.95;
+  /* Two even lines, not "YOUR YEAR, LINE BY / LINE" at 375. */
+  text-wrap: balance;
 }
 
 .receipt-h2 {

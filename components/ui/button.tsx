@@ -7,7 +7,7 @@ import { labelClass } from "./label-style"
 // Primary: an ink block with paper label text. Every other variant is a bare word with a 1px ink underline.
 // Hover underlines (blocks) or thickens the underline (words); nothing darkens, nothing glows.
 const buttonVariants = cva(
-  `${labelClass} inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-none border-0 shadow-none transition-opacity outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none`,
+  `${labelClass} inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-none border-0 shadow-none transition-opacity outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none`,
   {
     variants: {
       variant: {

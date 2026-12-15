@@ -15,7 +15,7 @@ function DialogTrigger({ className, ...props }: React.ComponentProps<typeof Dial
   return (
     <DialogPrimitive.Trigger
       data-slot="dialog-trigger"
-      className={cn("text-body underline decoration-1 underline-offset-4 outline-none hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring", className)}
+      className={cn("text-body underline decoration-1 underline-offset-4 outline-none hover:decoration-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring", className)}
       {...props}
     />
   )
@@ -25,7 +25,7 @@ function DialogClose({ className, ...props }: React.ComponentProps<typeof Dialog
   return (
     <DialogPrimitive.Close
       data-slot="dialog-close"
-      className={cn(labelClass, "underline decoration-1 underline-offset-4 outline-none hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring", className)}
+      className={cn(labelClass, "underline decoration-1 underline-offset-4 outline-none hover:decoration-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring", className)}
       {...props}
     />
   )

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DESKTOP_HINT_CLASS } from "@/components/slides/hint-classes";
 import { Input } from "@/components/ui/input";
 import { BOOK_COLUMNS, BOOK_HEADERS, type BookCell, type BookField, type BookRow } from "@/lib/ledger/books";
 
@@ -96,7 +97,9 @@ export function TokenTable({ rows, initialSort = "pnlUsd" }: TokenTableProps): R
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
         <label className="flex min-w-0 flex-1 basis-56 flex-col">
-          <span className="text-meta text-ink-2">Filter tokens (press /)</span>
+          <span className="text-meta text-ink-2">
+            Filter tokens<span data-hint="keys" className={DESKTOP_HINT_CLASS}> (press /)</span>
+          </span>
           <Input
             ref={filterRef}
             type="search"
@@ -117,12 +120,13 @@ export function TokenTable({ rows, initialSort = "pnlUsd" }: TokenTableProps): R
             setActive(0);
           }}
         >
-          Sorted by {BOOK_HEADERS[sortField]} (press s)
+          Sorted by {BOOK_HEADERS[sortField]}
+          <span data-hint="keys" className={DESKTOP_HINT_CLASS}> (press s)</span>
         </button>
       </div>
       <p className="text-meta text-ink-2" aria-live="polite">
         <span data-count="visible">{visible.length === rows.length ? "All tokens" : "Filtered"}</span>
-        {" · j/k to move"}
+        <span data-hint="keys" className={DESKTOP_HINT_CLASS}>{" · j/k to move"}</span>
       </p>
       <div className="max-w-full overflow-x-auto border-y border-rule" role="region" aria-label="Your books" tabIndex={0}>
         <table id="books-table" className="w-full min-w-[640px] border-collapse text-left text-meta tabular-nums">
@@ -151,7 +155,7 @@ export function TokenTable({ rows, initialSort = "pnlUsd" }: TokenTableProps): R
                 aria-selected={i === activeIndex}
                 data-mint={row.mint}
                 onFocus={() => setActive(i)}
-                className="border-b border-rule last:border-b-0 outline-none focus-visible:bg-accent aria-selected:bg-muted"
+                className="border-b border-rule last:border-b-0 outline-none focus-visible:bg-accent focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring aria-selected:bg-muted"
               >
                 {row.cells.map((cell) => (
                   <td
