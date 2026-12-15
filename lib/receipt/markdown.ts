@@ -1,5 +1,5 @@
 // toMarkdown: the receipt as the document a person reads. Header, the deck's sections in order with a method tag each, the
-// named amounts, the two dated tables, then the limits in plain sentences. Every number printed here is a Report value or a
+// named amounts, the two dated tables, then the limits and the unmeasured figures in plain sentences. Every number printed here is a Report value or a
 // view-model string, never a new figure: scripts/check-receipt-honesty.ts holds the file to that. The words come from
 // lib/receipt/i18n.ts, one dictionary per locale; the figures are the same in every locale.
 import { ATTRIBUTION_TEXT, ATTRIBUTION_URL } from "@/lib/content/attribution";
@@ -51,7 +51,8 @@ function coverageLine(r: Receipt, t: ReceiptStrings): string {
   if (c === null) return m.coverageNotRecorded;
   const read = m.coverageRead(num(c.transactions, t.lang), num(c.tokensPriced, t.lang), num(c.tokensRequested, t.lang));
   const cut = r.window.truncatedAt === null ? m.historyComplete : m.historyCut(r.window.truncatedAt);
-  const gaps = r.limits.length === 0 ? m.noGaps : m.gapsAtEnd;
+  const hasGaps = r.limits.length > 0 || (r.unmeasured ?? []).length > 0;
+  const gaps = hasGaps ? m.gapsAtEnd : m.noGaps;
   return `${read}. ${cut} ${gaps}`;
 }
 
@@ -97,10 +98,14 @@ function seriesTable(s: ReceiptSeries, t: ReceiptStrings): string {
   return [`## ${s.label}`, "", from, "", `| ${t.markdown.date} | ${t.seriesValueHeader[s.unit]} |`, "| --- | ---: |", ...rows].join("\n");
 }
 
+/** The limits, then the figures the Report never holds, each tagged so a null never reads as zero. */
 function limitsBlock(r: Receipt, t: ReceiptStrings): string {
   const heading = `## ${t.markdown.limitsHeading}`;
-  if (r.limits.length === 0) return `${heading}\n\n${t.markdown.limitsNone}`;
-  return [heading, "", ...r.limits.map((l) => `- ${l.text} (\`${l.code}\`)`)].join("\n");
+  const unmeasured = r.unmeasured ?? [];
+  if (r.limits.length === 0 && unmeasured.length === 0) return `${heading}\n\n${t.markdown.limitsNone}`;
+  const limitLines = r.limits.map((l) => `- ${l.text} (\`${l.code}\`)`);
+  const unmeasuredLines = unmeasured.map((u) => `- ${u.text} (\`${u.path}\`, ${t.markdown.notMeasured})`);
+  return [heading, "", ...limitLines, ...unmeasuredLines].join("\n");
 }
 
 /**

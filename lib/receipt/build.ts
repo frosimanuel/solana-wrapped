@@ -6,7 +6,7 @@ import type { Report, ReportCoverage } from "@/lib/report/types";
 import { toSlideViewModel, type SlideView, type SlideViewModel } from "@/lib/slides/view-model";
 import { hasSolStakes } from "@/lib/slides/beats/shared";
 import { DEFAULT_LOCALE, receiptStrings, type Locale, type ReceiptStrings } from "./i18n";
-import { RECEIPT_VERSION, type Receipt, type ReceiptAmount, type ReceiptLimit, type ReceiptSection, type ReceiptSeries, type ReceiptUnit } from "./types";
+import { RECEIPT_VERSION, type Receipt, type ReceiptAmount, type ReceiptLimit, type ReceiptSection, type ReceiptSeries, type ReceiptUnit, type ReceiptUnmeasured } from "./types";
 
 const ISO_DAY_LENGTH = 10;
 
@@ -32,6 +32,7 @@ export function buildReceipt(report: Report, generatedAt: string, locale: Locale
     series: seriesOf(source, deckKeys, t),
     amounts: amountsOf(source, deckKeys, t),
     limits: limitsOf(source, model, t),
+    unmeasured: unmeasuredOf(source, t),
   };
 }
 
@@ -176,6 +177,14 @@ function amountsOf(report: Report, deckKeys: ReadonlySet<SlideKey>, t: ReceiptSt
     a.add({ path: "extras.loss.holdDays", label: t.amounts.lossHoldDays, unit: "days", value: x.loss.holdDays, token, mint, date, section: "trades" });
   }
 
+  // Hold times: first buy to last sale per token, copied from the Report. The median is absent under five round trips
+  // (MIN_TRIPS_FOR_MEDIAN, lib/report/stages/wave-extras.ts), and an absent value gets no row.
+  if (x.holds !== undefined) {
+    a.add({ path: "extras.holds.medianDays", label: t.amounts.holdsMedianDays, unit: "days", value: x.holds.medianDays, section: "longhold" });
+    const { token, mint } = tokenFields(x.holds.longest.token);
+    a.add({ path: "extras.holds.longest.days", label: t.amounts.holdsLongestDays, unit: "days", value: x.holds.longest.days, token, mint, date: x.holds.longest.to, section: "longhold" });
+  }
+
   x.counterfactuals.forEach((cf, i) => {
     const base = `extras.counterfactuals[${i}]`;
     const { token, mint } = tokenFields(cf.token);
@@ -294,5 +303,18 @@ function limitsOf(report: Report, model: SlideViewModel, t: ReceiptStrings): Rec
   if (report.extras?.fees !== undefined && !isTipsMeasured(report)) {
     out.push({ code: "extras.fees.tipsUsd", text: say.tipsUnmeasured });
   }
+  return out;
+}
+
+/**
+ * Figures no v1 Report holds, each kept as null with its sentence. Swap and launchpad fees: a trade's amounts are the wallet's
+ * own balance changes with only the network fee added back (lib/report/stages/normalize.ts), so pool, launchpad and app fees
+ * sit inside what was paid and received and are never split out. Result by day: realized profit is summed for the year,
+ * never bucketed by day (`extras.rhythm` holds swap counts only).
+ */
+function unmeasuredOf(report: Report, t: ReceiptStrings): ReceiptUnmeasured[] {
+  const out: ReceiptUnmeasured[] = [];
+  if (report.extras?.fees !== undefined) out.push({ path: "extras.fees.swapFeesUsd", value: null, text: t.unmeasured.swapFeesUsd });
+  out.push({ path: "extras.rhythm.dailyResultUsd", value: null, text: t.unmeasured.dailyResultUsd });
   return out;
 }

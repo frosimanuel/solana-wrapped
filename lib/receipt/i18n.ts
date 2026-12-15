@@ -32,6 +32,8 @@ export interface AmountLabels {
   readonly winHoldDays: string;
   readonly lossUsd: string;
   readonly lossHoldDays: string;
+  readonly holdsMedianDays: string;
+  readonly holdsLongestDays: string;
   readonly missedUsd: string;
   readonly missedMultiple: string;
   readonly missedDaysBetween: string;
@@ -112,6 +114,8 @@ export interface MarkdownStrings {
   readonly date: string;
   readonly limitsHeading: string;
   readonly limitsNone: string;
+  /** Tag after an unmeasured sentence: the field is null, not zero. */
+  readonly notMeasured: string;
   readonly data: string;
   readonly tradesThroughHelius: string;
 }
@@ -180,6 +184,8 @@ export interface ReceiptStrings {
   readonly period: ((year: string, isYearOver: boolean) => string) | null;
   readonly amounts: AmountLabels;
   readonly limits: LimitSentences;
+  /** One sentence per figure the Report never holds (`ReceiptUnmeasured`, keyed by the last part of its path). */
+  readonly unmeasured: { readonly swapFeesUsd: string; readonly dailyResultUsd: string };
   readonly markdown: MarkdownStrings;
   readonly prompt: { readonly preamble: string; readonly questions: readonly string[] };
   readonly page: PageStrings;
@@ -222,6 +228,8 @@ const en: ReceiptStrings = {
     winHoldDays: "Best trade: days held",
     lossUsd: "Toughest trade: loss",
     lossHoldDays: "Toughest trade: days held",
+    holdsMedianDays: "Typical hold: median days from first buy to last sale",
+    holdsLongestDays: "Longest hold: days from first buy to last sale",
     missedUsd: "Sold, then it climbed: dollars left behind",
     missedMultiple: "Sold, then it climbed: peak over sale price",
     missedDaysBetween: "Sold, then it climbed: days from sale to peak",
@@ -273,6 +281,12 @@ const en: ReceiptStrings = {
       `The comparison with simply holding SOL is left out. Your trades stop on ${truncatedAt}, but both sides of that comparison are valued on ${valuedOn}, outside this window.`,
     tipsUnmeasured: "Tips paid to Jito validators were not measured, so this receipt has no figure for them. Network and priority fees are counted.",
   },
+  unmeasured: {
+    swapFeesUsd:
+      "Swap and launchpad fees (pool, pump.fun and app fees) are not in the fee total. They are already inside what you paid and received on each trade, so they show up in your profit or loss and are not split out.",
+    dailyResultUsd:
+      "This receipt has no profit or loss by day or by week, only how many swaps you made each day. It can't name your best or worst week.",
+  },
   markdown: {
     title: "Solana Wrapped receipt",
     wallet: "Wallet",
@@ -299,6 +313,7 @@ const en: ReceiptStrings = {
     date: "Date",
     limitsHeading: "What this receipt does not cover",
     limitsNone: "No gaps were recorded for this report.",
+    notMeasured: "not measured: the field is null, not zero",
     data: "Data",
     tradesThroughHelius: "Trades read from Solana through Helius.",
   },
@@ -439,6 +454,8 @@ const es: ReceiptStrings = {
     winHoldDays: "Mejor operación: días que la tuviste",
     lossUsd: "Operación más dura: pérdida",
     lossHoldDays: "Operación más dura: días que la tuviste",
+    holdsMedianDays: "Tenencia típica: mediana de días de la primera compra a la última venta",
+    holdsLongestDays: "Tenencia más larga: días de la primera compra a la última venta",
     missedUsd: "Vendiste y después subió: dólares que quedaron en la mesa",
     missedMultiple: "Vendiste y después subió: pico sobre el precio de venta",
     missedDaysBetween: "Vendiste y después subió: días de la venta al pico",
@@ -502,6 +519,12 @@ const es: ReceiptStrings = {
       `La comparación con quedarte con SOL queda afuera. Tus operaciones terminan el ${truncatedAt}, pero los dos lados de esa comparación están valuados el ${valuedOn}, fuera de esta ventana.`,
     tipsUnmeasured: "Las propinas a los validadores de Jito no se midieron, así que este recibo no tiene una cifra para ellas. Las comisiones de red y de prioridad sí se cuentan.",
   },
+  unmeasured: {
+    swapFeesUsd:
+      "Las comisiones de swap y de launchpad (del pool, de pump.fun y de las apps) no están en el total de comisiones. Ya están dentro de lo que pagaste y recibiste en cada operación, así que se ven en tu ganancia o pérdida y no se separan.",
+    dailyResultUsd:
+      "Este recibo no tiene ganancia o pérdida por día ni por semana, solo cuántos swaps hiciste cada día. No puede decir cuál fue tu mejor o tu peor semana.",
+  },
   markdown: {
     title: "Recibo de Solana Wrapped",
     wallet: "Billetera",
@@ -528,6 +551,7 @@ const es: ReceiptStrings = {
     date: "Fecha",
     limitsHeading: "Lo que este recibo no cubre",
     limitsNone: "No se registraron faltantes para este reporte.",
+    notMeasured: "no medido: el campo es null, no cero",
     data: "Datos",
     tradesThroughHelius: "Operaciones leídas de Solana a través de Helius.",
   },

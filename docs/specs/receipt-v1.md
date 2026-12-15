@@ -18,6 +18,8 @@ mean the same thing when it is read in March. So:
 - The schema lives at a URL with the version in it, `/schema/receipt.v1.json`. Its `$id` is that URL.
 - **Additive changes stay in v1**: a new optional field, a new screen key, a new limit code, a new amount path.
   A v1 reader skips what it does not know.
+- **Additions so far (all v1):** 2026-12-15, the amount paths `extras.holds.medianDays` and `extras.holds.longest.days`,
+  and the optional `unmeasured[]` array. No field was removed or changed meaning, so `receipt` stays `1`.
 - **Breaking changes make v2**: removing or renaming a field, changing a field's type or unit, or changing what a
   field means. A v2 ships at `/schema/receipt.v2.json`, and v1 stays published.
 - The schema is generated from `ReceiptSchema`, not written by hand (`pnpm schema:receipt`,
@@ -53,6 +55,7 @@ mean the same thing when it is read in March. So:
 | `series[]` | Two dated tables: swaps per day traded (`activeDays`) and SOL's weekly USD close (`solWeekly`). |
 | `amounts[]` | Every number the receipt states, with its exact value, unit and the report field it was copied from. A row about one token carries its `mint` (identity) and `token` (symbol, display only). |
 | `limits[]` | What the report could not see, one plain sentence each, with the coverage field or report path that set it (`unpricedSwaps`, `extras.solStory`). |
+| `unmeasured[]` | Optional, added 2026-12-15. Figures a full answer needs that no report holds, each as `{ path, value: null, text }`: `extras.fees.swapFeesUsd` (swap and launchpad fees sit inside the trade amounts) and `extras.rhythm.dailyResultUsd` (no profit or loss by day). A null here is never zero. In the markdown they close the "does not cover" list, tagged "not measured". |
 
 Every field's definition is in the schema's `description`s.
 

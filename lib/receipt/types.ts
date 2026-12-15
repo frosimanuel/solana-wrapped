@@ -84,6 +84,22 @@ export const receiptLimitSchema = z.object({
   text: z.string().min(1),
 });
 
+/**
+ * The fields a full answer needs that the Report never holds. Each names where the figure would sit if a later pipeline
+ * measured it; until then it stays here as `value: null` with one plain sentence saying what is missing. Never a guess, never 0.
+ */
+export const UNMEASURED_PATHS = ["extras.fees.swapFeesUsd", "extras.rhythm.dailyResultUsd"] as const;
+
+/**
+ * A figure this receipt cannot give: `value` is always null, `text` says why in one sentence. Added in v1 (2026-12-15) as an
+ * optional field: a receipt built before it has no `unmeasured`, and that never means "nothing is missing".
+ */
+export const receiptUnmeasuredSchema = z.object({
+  path: z.enum(UNMEASURED_PATHS),
+  value: z.null(),
+  text: z.string().min(1),
+});
+
 export const ReceiptSchema = z.object({
   receipt: z.literal(RECEIPT_VERSION),
   address: z.string().min(1),
@@ -105,6 +121,8 @@ export const ReceiptSchema = z.object({
   series: z.array(receiptSeriesSchema),
   amounts: z.array(receiptAmountSchema),
   limits: z.array(receiptLimitSchema),
+  /** Figures the Report does not hold, each null with its reason. Optional: receipts built before 2026-12-15 lack it. */
+  unmeasured: z.array(receiptUnmeasuredSchema).optional(),
 });
 
 export type Receipt = z.infer<typeof ReceiptSchema>;
@@ -112,4 +130,5 @@ export type ReceiptSection = z.infer<typeof receiptSectionSchema>;
 export type ReceiptSeries = z.infer<typeof receiptSeriesSchema>;
 export type ReceiptAmount = z.infer<typeof receiptAmountSchema>;
 export type ReceiptLimit = z.infer<typeof receiptLimitSchema>;
+export type ReceiptUnmeasured = z.infer<typeof receiptUnmeasuredSchema>;
 export type ReceiptUnit = ReceiptAmount["unit"];
