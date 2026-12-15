@@ -20,6 +20,14 @@ describe("landing Open Graph and Twitter tags (D-035)", () => {
     expect(metadata.twitter?.description).toBeTruthy();
   });
 
+  // Wave 2 (landing-hook): the tags keep both ideas, the owner's positioning as the title and the finding first.
+  it("titles the share as the positioning line and leads the description with what the app finds", () => {
+    expect(metadata.openGraph?.title).toBe("Not another 2026 Wrapped");
+    expect(metadata.twitter?.title).toBe("Not another 2026 Wrapped");
+    expect(String(metadata.description)).toMatch(/^Find the sale that cost you the most, and every token you held that died/);
+    expect(metadata.openGraph?.description).toBe(metadata.description);
+  });
+
   it("resolves absolute URLs through metadataBase with no required env var", () => {
     expect(metadata.metadataBase).toBeInstanceOf(URL);
   });

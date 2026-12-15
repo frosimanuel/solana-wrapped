@@ -63,7 +63,8 @@ describe("landing page", () => {
     render(<Home />);
     expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
     expect(screen.getByLabelText(/^solana wallet$/i)).toBeTruthy();
-    expect(screen.getAllByRole("link", { name: /example wallet/i }).map((a) => a.getAttribute("href"))).toContain(EXAMPLE_WALLET_HREF);
+    // Wave 2 (landing-hook): the demo link is the real example under the form, named by its visible eyebrow.
+    expect(screen.getAllByRole("link", { name: /^a real wallet/i }).map((a) => a.getAttribute("href"))).toContain(EXAMPLE_WALLET_HREF);
     expect(screen.getByLabelText(ATTRIBUTION_TEXT)).toBeTruthy();
   });
 });

@@ -54,7 +54,7 @@ describe("lookupName", () => {
 describe("describeMovedName", () => {
   it("says what was looked up instead and whose wallet it is", () => {
     expect(describeMovedName({ name: "toly.sns", address: TOLY })).toBe(
-      "SNS moved .sol names to .sns in 2026. toly.sns is 86xC…2MMY. Press Show my year again to open it.",
+      "SNS moved .sol names to .sns in 2026. toly.sns is 86xC…2MMY. Press Show me mine again to open it.",
     );
   });
 });

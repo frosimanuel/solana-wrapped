@@ -20,7 +20,7 @@ const MOVED_NOTE = "SNS moved .sol names to .sns in 2026.";
 
 /** The line shown before opening a typed `.sol`: what we looked up instead, and whose wallet it is. */
 export function describeMovedName(found: { readonly name: string; readonly address: string }): string {
-  return `${MOVED_NOTE} ${found.name} is ${shortAddress(found.address)}. Press Show my year again to open it.`;
+  return `${MOVED_NOTE} ${found.name} is ${shortAddress(found.address)}. Press Show me mine again to open it.`;
 }
 
 interface ResolveBody {

@@ -57,7 +57,7 @@ describe("Landing on the night field (direction section 8, Landing)", () => {
     const scribble = container.querySelector('h1 img.kit-scribble[src^="/art/kit/"]');
     expect(scribble).not.toBeNull();
     expect(scribble?.getAttribute("aria-hidden")).toBe("true");
-    expect(container.querySelector("h1")?.textContent).toBe("Your Solana year");
+    expect(container.querySelector("h1")?.textContent).toBe("Find the sale that cost you the most.");
   });
 
   it("keeps both Solana paths: the paste form and the wallet connect area (no wallet in this test browser)", () => {
@@ -67,10 +67,11 @@ describe("Landing on the night field (direction section 8, Landing)", () => {
     expect(screen.queryByText(/no wallet found/i)).toBeNull();
   });
 
-  it("links the two featured pool wallets as chips and no address outside the four-wallet pool", () => {
+  it("links the real example and Surprise me, and no address outside the four-wallet pool", () => {
     const { container } = render(<Landing />);
-    const hrefs = Array.from(container.querySelectorAll("[data-slot=demo-chip]")).map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(DEMO_POOL.filter((e) => e.featured).map((e) => `/w/${e.address}`));
+    const example = container.querySelector("[data-testid=landing-example]");
+    expect(DEMO_POOL.map((e) => `/w/${e.address}`)).toContain(example?.getAttribute("href"));
+    expect(container.querySelector("[data-slot=demo-surprise]")).not.toBeNull();
     const allWalletLinks = Array.from(container.querySelectorAll("a[href^='/w/']")).map((a) => a.getAttribute("href"));
     for (const href of allWalletLinks) expect(BAKED_DEMO_WALLETS.map((a) => `/w/${a}`)).toContain(href);
     expect(BAKED_DEMO_WALLETS).toHaveLength(4);

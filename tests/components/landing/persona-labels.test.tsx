@@ -57,11 +57,12 @@ describe("landing sample chips carry the persona (R3-04)", () => {
     expect(container.querySelector("[data-slot=demo-chips] p")?.textContent).toBe("Or try a real wallet");
   });
 
-  it("the landing renders one titled chip per featured wallet, one poster with a fixed size, and keeps the paste field", () => {
+  // Wave 2 (landing-hook): the featured chips left the first screen; the real example is the one wallet shown by name.
+  it("the landing shows no persona chip, one poster with a fixed size, and keeps the paste field", () => {
     const { container } = render(<Landing />);
     const featured = servedDemoPool({}).filter((p) => p.featured);
     expect(featured).toHaveLength(2);
-    expect(container.querySelectorAll("[data-slot=demo-chip-persona]").length).toBe(featured.length);
+    expect(container.querySelectorAll("[data-slot=demo-chip-persona]")).toHaveLength(0);
     const poster = container.querySelector("[data-slot=landing-poster]");
     expect(poster?.getAttribute("width")).toBe("240");
     expect(poster?.getAttribute("height")).toBe("360");
