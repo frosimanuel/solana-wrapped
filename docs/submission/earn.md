@@ -164,10 +164,10 @@ Ranked by how likely each is to cost points, times how many points. Each has a m
 3. **The graveyard disowns one of its own dead tokens.** mihao's graveyard screen and share card list DOOD as dead
    (CoinGecko death date May 3), yet mihao sold about $3,300 of it on May 5, and `/autopsy` leaves DOOD out for
    exactly that reason ("a demo wallet traded it after its death date"). The graveyard is our most CoinGecko-specific
-   feature, and a CoinGecko judge is the one most likely to cross-check it. *Mitigation (done in the README):*
-   "Honesty and provenance" now says the deck dates DOOD to mihao's last trade in it (May 5) and the Autopsy leaves it
-   out. In the video and the form, name PLTR, CHIMP and MANDO, never DOOD. A real fix (apply the Autopsy's exclusion
-   to the deck) is a code change and a re-render, not a 15-minute job.
+   feature, and a CoinGecko judge is the one most likely to cross-check it. *Fixed (D-090, branch
+   `fix/graveyard-hydration`, live only once merged and deployed):* the deck now applies the Autopsy's exclusion, so
+   mihao's graveyard drops DOOD and reads 3 of 25; the README's "Honesty and provenance" says so. Until it is live,
+   name PLTR, CHIMP and MANDO in the video and the form, never DOOD.
 4. **A judge pastes their own busy wallet and gets a short or empty year.** The 5,000-transaction cap reads oldest
    first. A busy wallet ends early: in today's check, a wallet active this month came back as "January 1 to
    March 16" with no swaps. A tripped daily breaker would stop new wallets entirely. *Mitigation (15 min):* lead the
