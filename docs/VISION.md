@@ -458,3 +458,8 @@ critique to make the best product possible."
 a deck fact that earns emphasis, and the share poster. Use motion to communicate a change or a result.
 Keep input responsive and figures immediately readable, respect reduced motion, and measure at 375×812
 and 1280×800. Stack the work on PR #3. The deck's facts and reporting windows are fixed.
+
+### 2026-12-15 — Positioning kicker kept (relayed by the wave-2 captain)
+cube keeps "Not another 2026 Wrapped" as the positioning. It stays as the title or kicker above the landing's line
+"Find the sale that cost you the most." Texts (README first screen, Earn description, repo description) lead with the
+finding, with the "Not another" line kept as title or kicker.

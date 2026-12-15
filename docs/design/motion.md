@@ -67,6 +67,7 @@ The progress segment of the current slide fills on arrival (`scaleX 0 to 1`, 240
 Curves: `E_IO = cubic-bezier(0.65, 0, 0.35, 1)`, `E_OUT = cubic-bezier(0.16, 1, 0.3, 1)`, `E_IN = cubic-bezier(0.55, 0, 1, 0.45)`, `E_FACE = cubic-bezier(0, 0.55, 0.45, 1)`. All are I.
 
 ### 4.1 Count to value (g-1)
+- Since D-094 (one tap), hero numbers (`WrappedHero`, `HeroNumber`) do not count: they render the final string. The curve below applies to the other counts.
 - Curve: `lib/motion/count-curve.ts` (lane 33). Hold at zero 0 to 240 (M). Near-linear steps 240 to 1,460 (M). Ease-out over the last 300, no overshoot (M, easing I). Lands exactly at 1,760 (M, spot-checked: 20 at 1,760).
 - Property: text content only. No transform. The slot keeps its final width (`phase: 'idle'` text is already final at opacity 0).
 - Caption fades in at T0 + 2,140, 400 ms, `linear` opacity (M).
@@ -120,13 +121,16 @@ Curves: `E_IO = cubic-bezier(0.65, 0, 0.35, 1)`, `E_OUT = cubic-bezier(0.16, 1, 
 - The outgoing screen stays fully settled while it leaves. If it was mid-beat, it is jumped to settled in the same frame the wipe starts. So two different numbers can never overlap (rule 1).
 - `will-change: transform` is set on both screens for the 400 ms only.
 
-### 5.1 Interrupts
-- **Tap, Space, Enter or ArrowRight while beats run** (counts, staged text, halves): settle the whole screen at once (counts jump to final, staged text to opacity 1, halves open, rows at 1). It does not advance. The next tap advances.
-- **Tap during a wipe**: finish the wipe now, settle the new screen. It does not advance. The next tap advances.
-- **Second tap on a settled screen**: advances. It starts a wipe straight away.
-- **Swipe, Next button, progress segment, End, Home**: always move. A running wipe finishes in one frame first. Never queue more than one move.
-- Taps on `a, button, input, summary` keep their own click (unchanged, `StoryShell.tsx:74`).
-- Settling sets `data-settled="true"` on the Screen. CSS rule: `[data-settled="true"] [data-m] { animation: none; transition: none; opacity: 1; transform: none; }`. Counts read the same flag through `settle()` from `useCountTo`.
+### 5.1 Interrupts (one tap, D-094; supersedes the two-step tap of D-040)
+- **One tap moves on.** A tap, Space, Enter or ArrowRight settles the current screen and advances in the same gesture (`StoryShell.forward()`). It does not matter whether beats are still running (counts, staged text, halves): the screen is marked settled and the wipe starts. There is no "first tap settles, next tap advances".
+- **The quiz keeps its gate** (`WAITS_FOR_ANSWER`). An unanswered quiz would be skipped without its reveal, so on the quiz the first press reveals and the next press moves on. Under reduced motion the quiz mounts settled and one press moves on.
+- **Heroes never count up.** `WrappedHero` and `HeroNumber` render the final string from the first frame they show (landing at reveal, 400 ms, `LAND_MS` 120). No hero ever shows a zero or a partial number. Section 4.1 still applies to non-hero counts.
+- **Tap during a wipe**: the press is queued, not dropped. Never more than one move is queued.
+- **Swipe, Previous/Next buttons, progress segment, End, Home**: always move. A running wipe finishes in one frame first.
+- Taps on `a, button, input, summary` keep their own click.
+- Settling sets `data-settled="true"` (and `data-slide-key`) on `[data-testid="slide-body"]`. CSS rule: `[data-settled="true"] [data-m] { animation: none; transition: none; opacity: 1; transform: none; }`. Counts read the same flag through `settle()` from `useCountTo`.
+- **`?still=1`** on the page URL forces the reduced-motion path for that page view (`components/stage/use-motion-preference.ts`; not persisted), so every screen is final at first paint, for screenshots and captures. The OS `prefers-reduced-motion` setting is untouched and still wins.
+- Tests: `tests/components/stage/one-tap.test.tsx`.
 
 ### 5.2 Back and keyboard
 - Back (ArrowLeft, left 35% tap, Previous, a lower progress segment): the wipe runs down. Outgoing `translateY(0 to 100%)`, incoming `translateY(-100% to 0)`. 400 ms.
@@ -336,7 +340,7 @@ Interface V2 to V6 code against, frozen by V1's first commit: `<Stage inverted? 
 
 ## 13. Choices without a source (C), for cube to overrule
 
-Stage sizing rule at 1280. Scroll over shrink at 375, the "More" cue and footer layout. Band tone values, stripe count, 12 s and 24 px drift. Wipe direction on back. Seen screens mount settled. Tap settles first, next tap advances. Mid-wipe tap settles. Halves hold 900 ms. Row dim 0.7. Intro title copy and rim frames on the intro. "Tap to continue" hint. `ConnectChip` into the drawer. 4:5 card face as DOM. Share image width 960. Landing sample line. Low-end rule. Progress fill 240 ms. All eases are I, not read from code.
+Stage sizing rule at 1280. Scroll over shrink at 375, the "More" cue and footer layout. Band tone values, stripe count, 12 s and 24 px drift. Wipe direction on back. Seen screens mount settled. (One tap settles and advances: decided in D-094, no longer a choice without a source.) Halves hold 900 ms. Row dim 0.7. Intro title copy and rim frames on the intro. "Tap to continue" hint. `ConnectChip` into the drawer. 4:5 card face as DOM. Share image width 960. Landing sample line. Low-end rule. Progress fill 240 ms. All eases are I, not read from code.
 
 ## 14. Known conflicts this file resolves
 
