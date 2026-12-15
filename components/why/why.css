@@ -1,0 +1,77 @@
+/*
+ * /why (why-page): a quiet reading column. Sections are separated by whitespace and one thin rule; links share the
+ * landing's underline-on-a-thin-rule treatment; the one call to action is the ink slab the landing's submit uses.
+ */
+.why-section {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  padding-top: 1.25rem;
+}
+
+.why-table th,
+.why-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.why-table th {
+  padding-top: 0;
+}
+
+.why-example {
+  border-left: 2px solid var(--accent-2);
+}
+
+.why-link,
+.why-example-line {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  transition: text-decoration-color 160ms var(--arrival-ease, ease-out);
+}
+
+.why-link {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+}
+
+.why-link:hover,
+.why-example-line:hover {
+  text-decoration-color: var(--accent-2);
+}
+
+.why-cta {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1.25rem;
+  background: var(--ink);
+  color: var(--field);
+  font-family: var(--font-space-mono), ui-monospace, monospace;
+  font-weight: 700;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.why-cta:hover {
+  background: color-mix(in srgb, var(--ink) 88%, var(--accent-2));
+}
+
+.why-link:focus-visible,
+.why-example-line:focus-visible,
+.why-cta:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Paths and the MCP command: mono, allowed to break anywhere so a long command never widens the column. */
+.why-code {
+  font-family: var(--font-space-mono), ui-monospace, monospace;
+  overflow-wrap: anywhere;
+  opacity: 0.85;
+}

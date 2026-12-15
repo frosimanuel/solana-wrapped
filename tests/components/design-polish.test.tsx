@@ -44,13 +44,13 @@ function loadReport(address: string): Report {
 }
 
 describe("landing discovery row", () => {
-  it("links the receipt of the example wallet as \"How the numbers are made\", nothing that starts a paid job", () => {
+  it("links the receipt of the example wallet as \"How the numbers are made\" and the /why page, nothing that starts a paid job", () => {
     render(<DiscoveryLinks />);
     const nav = screen.getByRole("navigation", { name: "More to explore" });
     const links = within(nav).getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/receipt"]);
-    expect(links.map((a) => a.textContent)).toEqual(["How the numbers are made"]);
-    expect(DISCOVERY_LINKS).toHaveLength(1);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/receipt", "/why"]);
+    expect(links.map((a) => a.textContent)).toEqual(["How the numbers are made", "Why Solwrap"]);
+    expect(DISCOVERY_LINKS).toHaveLength(2);
     expect(EXAMPLE_RECEIPT_HREF).toBe(`/w/${EXAMPLE_WALLET_ADDRESS}/receipt`);
   });
 
