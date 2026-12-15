@@ -63,7 +63,8 @@ describe("landing demo pool follows the served demo list (RS3 handoff item 8, D-
     const poolHrefs = new Set(BAKED_DEMO_WALLETS.map((a) => `/w/${a}`));
     const wallet = hrefsOf(container, "a[href^='/w/']");
     expect(wallet.length).toBeGreaterThan(0);
-    for (const href of wallet) expect(poolHrefs.has(href as string)).toBe(true);
+    // The one sub-page link (wave 3, "Ask any AI", below the fold) still names a pool wallet: the address is what D-085 pins.
+    for (const href of wallet) expect(poolHrefs.has((href as string).replace(/\/ask$/, ""))).toBe(true);
   });
 
   it("puts the example wallet first among the /w/ links in DOM order (prod honesty check 2)", () => {

@@ -185,3 +185,34 @@
     margin-bottom: -1.75rem;
   }
 }
+
+/*
+ * Below the fold (wave 3, landing-utility): `landing-main` is at least the column's height, so "More than a Wrapped"
+ * starts past the first screen. The column now scrolls; its scrollbar is hidden so it takes no width from the column
+ * (the headline is sized in `cqi` of this column, and a classic scrollbar would shrink it and change the first screen).
+ * Wheel, touch and keyboard scrolling are unchanged.
+ */
+[data-slot="landing-scroll"] {
+  scrollbar-width: none;
+}
+
+[data-slot="landing-scroll"]::-webkit-scrollbar {
+  display: none;
+}
+
+.landing-utility-tile:hover .type-tag {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--accent-2);
+}
+
+.landing-utility-tile:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* The command is one long token: it wraps anywhere instead of pushing the column sideways. */
+.landing-utility-command {
+  overflow-wrap: anywhere;
+}

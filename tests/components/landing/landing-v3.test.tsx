@@ -73,7 +73,8 @@ describe("Landing on the night field (direction section 8, Landing)", () => {
     expect(DEMO_POOL.map((e) => `/w/${e.address}`)).toContain(example?.getAttribute("href"));
     expect(container.querySelector("[data-slot=demo-surprise]")).not.toBeNull();
     const allWalletLinks = Array.from(container.querySelectorAll("a[href^='/w/']")).map((a) => a.getAttribute("href"));
-    for (const href of allWalletLinks) expect(BAKED_DEMO_WALLETS.map((a) => `/w/${a}`)).toContain(href);
+    // The ask tile below the fold links `/w/<pool wallet>/ask`; the address must still be a pool wallet.
+    for (const href of allWalletLinks) expect(BAKED_DEMO_WALLETS.map((a) => `/w/${a}`)).toContain(href?.replace(/\/ask$/, ""));
     expect(BAKED_DEMO_WALLETS).toHaveLength(8);
     for (const address of BAKED_DEMO_WALLETS) expect(parseWalletAddress(address).ok).toBe(true);
   });
