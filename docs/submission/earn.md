@@ -39,8 +39,8 @@ https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmB
 
 It opens on a real sale: this wallet sold $864 of MIHAO on November 10, five days before it rose another 12x, and
 that left **$9,672** behind. Then 640 trades and $68,315 moved, its busiest day (94 trades on November 1), SOL's
-year, the best trade (14x on MIHAO), a graveyard where 4 of its 25 most traded tokens stopped trading, each with a
-date, and a share card. The report covers January 1 to November 13 because this wallet passes our 5,000-transaction
+year, the best trade (14x on MIHAO), a graveyard where 3 of its 25 most traded tokens stopped trading (PLTR, CHIMP
+and MANDO), each with a date, and a share card. The report covers January 1 to November 13 because this wallet passes our 5,000-transaction
 cap, and the first data screen says so.
 
 **What makes it more than a Wrapped.**
@@ -105,8 +105,8 @@ window:
 
 These exist in the code or the docs but are not shown working in the live app, so they stay out of the form:
 
-- **A rank or percentile.** The screen is hidden (sample of 59, floor 100). The GitHub repo description still says
-  "real percentile": change it before submitting (checklist item 8).
+- **A rank or percentile.** The screen is hidden (sample of 59, floor 100). The GitHub repo description no longer
+  mentions it (changed 2026-12-15, checklist item 8).
 - **"Your books" with buys, sells and profit per token.** `/w/<address>/books` is live, but on all four baked wallets
   those columns are dashes (the saved reports keep only headline tokens and swap counts). Do not show it as a
   ledger, in the form or the video.
@@ -123,8 +123,8 @@ Run in this order. Each item has a check you can see.
 1. **Video uploaded, unlisted link works.** Under 3:00. The link opens logged out, in a private window, and on a
    phone; the burned-in English captions survived the platform's re-encode.
 2. **The video shows only what the live app shows.** Drop shots 13–15 of `docs/plans/demo-video-v5.md` ("your
-   books": the mihao table is all dashes), do not linger on the card's "DOOD" (risk 3), and do not quote mihao's
-   vs-SOL round. Every number on screen matches this file.
+   books": the mihao table is all dashes) and do not quote mihao's vs-SOL round. The graveyard is PLTR, CHIMP and
+   MANDO, 3 of 25; never name DOOD as dead (risk 3). Every number on screen matches this file.
 3. **README up to date on `main` and deployed.** The `**Demo:** <link>` line at the top of the README filled with
    the video link, `git status -sb` shows nothing ahead, and the Vercel deployment for that hash is Ready.
 4. **README runs clean from a fresh clone, with no keys.** `git clone`, `pnpm install`, `cp .env.example .env`,
@@ -137,8 +137,10 @@ Run in this order. Each item has a check you can see.
    `/vs`.
 7. **No key anywhere.** `bash scripts/secret-scan.sh` clean on the submitted commit; `git ls-files .env` prints
    nothing; `.env.example` holds names only.
-8. **Repo metadata matches the app.** Change the GitHub description, which still says "real percentile", to the
-   one-line pitch above (`gh repo edit frosimanuel/solana-wrapped --description "…"`). The homepage URL is already set.
+8. **Repo metadata matches the app.** Done 2026-12-15: the GitHub description no longer says "real percentile"; it
+   now reads "Not another 2026 Wrapped: a year in review for any Solana wallet, with receipts. Every dollar priced
+   with the CoinGecko API, the whole year as a file any AI can read. Long Tail hackathon, Consumer Apps." Check with
+   `gh repo view frosimanuel/solana-wrapped --json description`. The homepage URL is already set.
 9. **A wallet the app has never seen still works, and so does Connect.** Paste one new address on production and
    reach its deck (47 s in today's check), and confirm the CoinGecko daily breaker has headroom for judging week.
    Press "Connect wallet" with Phantom on desktop and see the address appear; if it fails, keep "paste" as the only
@@ -155,19 +157,20 @@ Ranked by how likely each is to cost points, times how many points. Each has a m
    record one 2-minute screen take of the live app instead: landing, paste mihao, five deck screens, the receipt
    page, the schema, `/autopsy`. Captions only, no voice. Upload unlisted and put the link in the README and the form.
    Replace it later only if the rules allow edits.
-2. **A claim the judge can contradict in the app.** Two remain: the repo description still promises a "real
-   percentile" that the app hides (checked 2026-12-15); `/vs` shows a vs-SOL figure for mihao that mihao's own receipt
+2. **A claim the judge can contradict in the app.** One remains: `/vs` shows a vs-SOL figure for mihao that mihao's own receipt
    declines to give. A third, the v5 video narrating "what you bought, what you sold, the profit" over a books table
    of dashes, is cut: shots 13–15 are marked CUT in `docs/plans/demo-video-v5.md`. The rules disqualify fabricated
    results, and a judge who finds one stops trusting the rest. *Mitigation (15 min):* run the `gh repo edit` in
-   checklist item 8, record without shots 13–15, and submit only the claims in this file.
-3. **The graveyard disowns one of its own dead tokens.** mihao's graveyard screen and share card list DOOD as dead
+   checklist item 8 (done 2026-12-15: the description no longer promises a percentile), record without shots 13–15,
+   and submit only the claims in this file.
+3. **The graveyard disowned one of its own dead tokens.** mihao's graveyard screen and share card listed DOOD as dead
    (CoinGecko death date May 3), yet mihao sold about $3,300 of it on May 5, and `/autopsy` leaves DOOD out for
-   exactly that reason ("a demo wallet traded it after its death date"). The graveyard is our most CoinGecko-specific
-   feature, and a CoinGecko judge is the one most likely to cross-check it. *Fixed (D-090, branch
-   `fix/graveyard-hydration`, live only once merged and deployed):* the deck now applies the Autopsy's exclusion, so
-   mihao's graveyard drops DOOD and reads 3 of 25; the README's "Honesty and provenance" says so. Until it is live,
-   name PLTR, CHIMP and MANDO in the video and the form, never DOOD.
+   exactly that reason ("traded by a demo wallet after its death date"). The graveyard is our most CoinGecko-specific
+   feature, and a CoinGecko judge is the one most likely to cross-check it. *Fixed and live (D-090, PR #23, `main`
+   fd86b2f, Vercel Ready; checked on production 2026-12-15):* the deck applies the Autopsy's exclusion, so mihao's
+   graveyard reads 3 of 25 (PLTR, CHIMP, MANDO), the card says "3 dead tokens", and the receipt has no graveyard row
+   for DOOD; the README's "Honesty and provenance" says so. Name PLTR, CHIMP and MANDO in the video and the form,
+   never DOOD.
 4. **A judge pastes their own busy wallet and gets a short or empty year.** The 5,000-transaction cap reads oldest
    first. A busy wallet ends early: in today's check, a wallet active this month came back as "January 1 to
    March 16" with no swaps. A tripped daily breaker would stop new wallets entirely. *Mitigation (15 min):* lead the
