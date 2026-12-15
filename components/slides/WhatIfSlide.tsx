@@ -3,8 +3,12 @@
 import { Halves } from "@/components/slides/Halves";
 import { WrappedHero } from "@/components/slides/WrappedHero";
 import { RingStack } from "@/components/kit";
+import { RegretChart } from "@/components/kit/RegretChart";
 import { useBeat } from "@/components/stage/use-beat";
+import { formatDate } from "@/lib/content/format";
+import { REPORT_YEAR } from "@/lib/report/constants";
 import { SOL_PROVENANCE_LINE } from "@/lib/slides/copy";
+import type { RegretChartView } from "@/lib/slides/regret-chart";
 import type { Hero, SolCard, WhatIfItem, WhatIfSlide as View } from "@/lib/slides/view-model";
 
 const RISE_MS = 320;
@@ -12,6 +16,32 @@ const SENTENCE_DELAY_MS = 250;
 const ROW_FIRST_DELAY_MS = 500;
 const ROW_STEP_MS = 250;
 const RING_SIZE = 210;
+const CHART_DELAY_MS = SENTENCE_DELAY_MS + 150;
+
+/**
+ * The chart is drawn only beside the sale it was checked against: same token, same kind, same sale day, and the same
+ * end day the slide already names. Anything else and the slide renders as it did before.
+ */
+function chartFits(chart: RegretChartView, item: WhatIfItem): boolean {
+  const isSameSale = item.token.mint === chart.mint && item.soldOn === formatDate(chart.saleDate, REPORT_YEAR);
+  if (!isSameSale) return false;
+  if (item.kind === "missed") return chart.direction === "up" && chart.peakDate !== null && item.peakOn === formatDate(chart.peakDate, REPORT_YEAR);
+  if (chart.direction === "down") return item.drop !== null;
+  return chart.direction === "stopped" && item.diedOn !== null;
+}
+
+/** The end label's lead, from the view's own strings: the rise ("12x"), the fall, or the stop. */
+function endLabelOf(item: WhatIfItem): string {
+  if (item.kind === "missed") return item.rise ?? "";
+  if (item.drop !== null) return `Fell ${item.drop}`;
+  return "Stopped trading";
+}
+
+/** The long-tail line: a token with no CoinGecko coin page still has its pool's daily closes. */
+export function regretSourceLine(chart: RegretChartView): string {
+  if (chart.coinId === null) return `${chart.symbol} has no CoinGecko coin page. This is its pool, day by day, from the CoinGecko onchain API.`;
+  return "Daily closes from the CoinGecko onchain API.";
+}
 
 interface RiseProps {
   readonly shown: boolean;
@@ -111,7 +141,13 @@ function SolRows({ sol, shown, settled, withDifference }: SolRowsProps): React.J
  * sentence, then the SOL rows when the SOL comparison is complete, then the method line. Every figure comes from the view model. The
  * container is transparent so the backdrop shows through; chrome and attribution belong to the shell.
  */
-export function WhatIfSlide({ view }: { readonly view: View }): React.JSX.Element | null {
+export interface WhatIfSlideProps {
+  readonly view: View;
+  /** The lead sale's daily closes, already checked against the stored counterfactual (lib/slides/regret-chart.ts). */
+  readonly regretChart?: RegretChartView | null;
+}
+
+export function WhatIfSlide({ view, regretChart = null }: WhatIfSlideProps): React.JSX.Element | null {
   const { phase, settled, active } = useBeat();
   const d = view.data;
   if (d === null) return null;
@@ -127,6 +163,7 @@ export function WhatIfSlide({ view }: { readonly view: View }): React.JSX.Elemen
   const keepsSourceLine = hasItems || (view.source ?? "").includes(SOL_PROVENANCE_LINE);
   const sentence = d.hero;
   const ringsStatic = !revealed || settled;
+  const chart = first !== undefined && regretChart !== null && chartFits(regretChart, first) ? regretChart : null;
   // R4-14: on desktop the frame is taller than the content, so the block sits in the middle (as quiz and DOA do)
   // instead of leaving the lower half empty. Phones keep the top-aligned layout.
   return (
@@ -157,10 +194,19 @@ export function WhatIfSlide({ view }: { readonly view: View }): React.JSX.Elemen
             {sentence}
           </Rise>
         )}
-        {first ? (
+        {/* With the chart, its "You sold · Nov 10" label says the sale; the tag line would repeat it. */}
+        {first && chart === null ? (
           <Rise shown={revealed} settled={settled} delayMs={SENTENCE_DELAY_MS} className="type-tag relative">
             {saleLine(first)}
           </Rise>
+        ) : null}
+        {first && chart ? (
+          <div data-testid="regret-chart-block" className="relative flex flex-col gap-1.5">
+            <RegretChart chart={chart} ariaLabel={sentence} endLabel={endLabelOf(first)} shown={revealed} settled={settled} />
+            <Rise shown={revealed} settled={settled} delayMs={CHART_DELAY_MS} className="text-label leading-snug opacity-80">
+              {regretSourceLine(chart)}
+            </Rise>
+          </div>
         ) : null}
         {d.sol && !hasItems ? <SolRows sol={d.sol} shown={revealed} settled={settled} withDifference={!solOnly} /> : null}
         {keepsSourceLine ? (

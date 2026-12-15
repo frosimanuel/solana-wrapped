@@ -1,6 +1,7 @@
 import type { WalletEvent } from "@/lib/events/types";
 import { LAMPORTS_PER_SOL } from "@/lib/events/types";
 import type { Counterfactuals, SellCounterfactual } from "@/lib/report/pricing";
+import type { RegretSeries } from "@/lib/report/extras-schema";
 import { dayOfUnix, diffDays } from "@/lib/report/pricing/dates";
 import { closeUsd, solUsd } from "@/lib/report/pricing/lookup";
 import type { DailySeries, Ledger, Mint } from "@/lib/report/pricing/types";
@@ -59,6 +60,8 @@ export interface PricingSummary {
   readonly counterfactuals: readonly CounterfactualRow[];
   readonly headline: { readonly mint: Mint; readonly soldAt: string; readonly peakMultiple: number } | null;
   readonly graveyard: readonly GraveyardRow[];
+  /** The lead counterfactual's daily closes (regret chart); the symbol is a placeholder that assemble replaces. */
+  readonly regretSeries?: RegretSeries;
   readonly tokens: readonly TokenFacts[];
   readonly topToken: Mint | null;
   readonly busiestVolumeUsd: number;
