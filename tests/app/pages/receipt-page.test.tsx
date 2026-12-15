@@ -10,6 +10,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
+import { GET as getReceipt } from "@/app/api/receipt/[address]/route";
 import ReceiptPage from "@/app/w/[address]/receipt/page";
 import ReceiptGone from "@/app/w/[address]/receipt/not-found";
 import { resetCacheForTesting, setCacheForTesting } from "@/lib/cache";
@@ -153,6 +154,25 @@ describe("receipt page: every baked fixture", () => {
       expect(screen.getByRole("button", { name: "Copy the prompt" })).toBeTruthy();
       expect(screen.getByRole("link", { name: /Markdown/ }).getAttribute("href")).toBe(`/api/receipt/${address}?format=md`);
       expect(screen.getByRole("link", { name: /JSON/ }).getAttribute("href")).toBe(`/api/receipt/${address}?format=json`);
+    });
+
+    it("both download links resolve on the receipt endpoint: md and json, as attachments, for this wallet", async () => {
+      await renderPage(address);
+      for (const [name, type] of [
+        [/Markdown/, "text/markdown"],
+        [/JSON/, "application/json"],
+      ] as const) {
+        const href = screen.getByRole("link", { name }).getAttribute("href") ?? "";
+        const segment = /^\/api\/receipt\/([^/?]+)\?format=(md|json)$/.exec(href)?.[1];
+        expect(segment).toBe(address);
+        const res = await getReceipt(new Request(`http://localhost${href}`), {
+          params: Promise.resolve({ address: segment ?? "" }),
+        });
+        expect(res.status).toBe(200);
+        expect(res.headers.get("content-type")).toContain(type);
+        expect(res.headers.get("content-disposition")).toContain("attachment");
+        expect(await res.text()).toContain(address);
+      }
     });
 
     it("stamps the header and attributes the data", async () => {

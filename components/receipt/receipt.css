@@ -227,12 +227,17 @@
   gap: 8px;
 }
 
-/* The table scrolls in its own box so the sticky header row has a box to stick to; the fade says there is more. */
+/* The table scrolls in its own box so the sticky header row has a box to stick to. The fade says there is more, so it is
+   on only while TableScroll measures rows below the fold (`data-more`); short tables and a box scrolled to its end show
+   every row unmasked. */
 .receipt-table-scroll {
   max-height: 22rem;
   overflow: auto;
   border-top: 1px solid var(--receipt-rule);
   border-bottom: 1px solid var(--receipt-rule);
+}
+
+.receipt-table-scroll[data-more="true"] {
   mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
 }
 
