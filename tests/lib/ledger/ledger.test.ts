@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryCache } from "@/lib/cache/memory";
 import type { Cache } from "@/lib/cache/types";
-import { BOOK_COLUMNS, bookRow, EMPTY_CELL, footerFacts, formatSignedMoney } from "@/lib/ledger/books";
+import { BOOK_COLUMNS, bookRow, footerFacts, formatSignedMoney, NO_PRICE, NOT_KEPT } from "@/lib/ledger/books";
 import { buildLedger } from "@/lib/ledger/build";
 import { buildLedgerSeed, type SeedInput } from "@/lib/ledger/seed";
 import { getLedger, LEDGER_TTL_SECONDS, ledgerKey, readLedger, writeLedger } from "@/lib/ledger/store";
@@ -225,10 +225,13 @@ describe("books row model", () => {
     expect(row.cells.find((c) => c.field === "pnlUsd")?.text).toBe(formatSignedMoney(55));
   });
 
-  it("renders null as a dash, never as zero", () => {
+  it("renders null as the reason it is missing, never as zero or a bare dash", () => {
     const p = buildLedger(fixture(MIHAO)).positions[0];
     if (p === undefined) throw new Error("missing position");
-    expect(bookRow(p).cells.find((c) => c.field === "boughtUsd")?.text).toBe(EMPTY_CELL);
+    expect(bookRow(p).cells.find((c) => c.field === "boughtUsd")?.text).toBe(NOT_KEPT);
+    const seeded = ledger.positions.find((x) => x.mint === MINT);
+    if (seeded === undefined) throw new Error("missing position");
+    expect(bookRow({ ...seeded, holdingValueUsd: null }).cells.find((c) => c.field === "holdingValueUsd")?.text).toBe(NO_PRICE);
   });
 
   it("signs PnL", () => {
