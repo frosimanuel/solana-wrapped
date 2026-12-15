@@ -18,6 +18,13 @@ sent to the coordinator).**
 2. ~~**A billed key for `GEMINI_API_KEY`**~~ (superseded by "art via OpenAI", Dec 9) (first item of the next group). Unblocks the moving 3D objects (D-064).
 3. **Vercel `DEMO_WALLETS`** (Design and product group). Needed before the Wave C push serves the fourth demo wallet.
 
+## Newest-first history cap (Dec 15, PR `fix/recent-window`)
+Ready when: the PR is open (it is).
+- [ ] **Approve or reject reversing D-013 E7 and D-073 rule 1.** At the 5,000-transaction cap the fetch now keeps the
+  newest transactions, so a busy wallet's deck reads "Covers <day> to <today>" instead of "January 1 to March 16". The
+  PR body has the proposed D-entry and the one-constant revert (`HISTORY_KEEP = "oldest"`).
+- [ ] With the Helius key: re-bake one busy wallet after merge and confirm the deck's window ends today.
+
 ## Accounts, spend and keys
 Ready when: now. Nothing in the repo depends on the order.
 - [x] **Done (Dec 9): free Upstash space.** The coordinator deleted the 164 `helius:txs:v1:*` keys from the Mac. Dec 9: cube approved deleting `helius:txs:v1:*` only; the VPS has no

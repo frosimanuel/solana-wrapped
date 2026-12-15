@@ -6,6 +6,14 @@ Master plan: `docs/plans/2026-12-02-finish-map.md` (D-014). Freeze Dec 11, submi
 
 ## Now
 
+**Dec 15, a pasted busy wallet shows its newest history, PR open, local only until merge and deploy, branch
+`fix/recent-window`.** At the 5,000-transaction cap the fetch now keeps the newest transactions (`HISTORY_KEEP = "recent"`,
+one-constant revert). The window runs from the oldest kept transaction to the report day, and every surface says so
+("Covers October 2 to December 4: …"). Units sold without a purchase in the window are valued at the window's first-day
+close, not January 1. **Reverses D-013 E7 and D-073 rule 1**: the PR proposes the new D-entry for cube. Baked fixtures and
+all their rendered surfaces are byte-identical. Not verified live: no Helius key on the VPS. Report:
+`/home/dev/reports/recent-window.md`.
+
 **Dec 15, "your books" made honest (D-089), PR #22 open, local only until merge and deploy, branch `books/real`.**
 A report-only ledger (all four baked wallets) now leads with one sentence naming what it cannot compute (bought, sold,
 PnL, held: the saved wrap keeps no per-swap amount or price) and shows three fully populated lists (most traded,
