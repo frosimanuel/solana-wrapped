@@ -34,6 +34,7 @@ what-if|#FFD400|#FFEC8A|#F5A300|1|0
 percentile|#FF8FC7|#FFC0E0|#F26BB0|0|0
 persona|#2B1BD6|#6A4DFF|#1B0FA0|0|0
 card|#FFD400|#FFEC8A|#F5A300|1|1
+utility|#0E0B14|#3A2672|#241552|0|0
 "
 
 hero() { # key base a b

@@ -259,7 +259,8 @@
               "what-if",
               "percentile",
               "persona",
-              "card"
+              "card",
+              "utility"
             ],
             "description": "The screen's stable key in the deck, such as `totals`, `graveyard` or `what-if`. Use it to find a screen; the order can change between wallets."
           },
@@ -463,7 +464,8 @@
                   "what-if",
                   "percentile",
                   "persona",
-                  "card"
+                  "card",
+                  "utility"
                 ]
               },
               {
@@ -575,7 +577,8 @@
                   "what-if",
                   "percentile",
                   "persona",
-                  "card"
+                  "card",
+                  "utility"
                 ]
               },
               {

@@ -31,6 +31,7 @@ export const SLIDE_KEYS = [
   "percentile",
   "persona",
   "card",
+  "utility",
 ] as const;
 export type SlideKey = (typeof SLIDE_KEYS)[number];
 

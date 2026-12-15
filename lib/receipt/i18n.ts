@@ -503,6 +503,7 @@ const es: ReceiptStrings = {
     percentile: "Cómo te comparás",
     persona: "Tu tipo",
     card: "Tu tarjeta",
+    utility: "Qué sigue",
   },
   period: (year, isYearOver) => (isYearOver ? year : `${year} hasta ahora`),
   amounts: {

@@ -3,6 +3,7 @@
 import type { SlideKey } from "@/lib/content/types";
 import { reconcileReport } from "@/lib/report/consistency";
 import type { Report, ReportCoverage } from "@/lib/report/types";
+import { NO_FACT_SCREENS } from "@/lib/slides/deck-shape";
 import { toSlideViewModel, type SlideView, type SlideViewModel } from "@/lib/slides/view-model";
 import { hasSolStakes } from "@/lib/slides/beats/shared";
 import { DEFAULT_LOCALE, receiptStrings, type Locale, type ReceiptStrings } from "./i18n";
@@ -28,7 +29,8 @@ export function buildReceipt(report: Report, generatedAt: string, locale: Locale
     generatedAt,
     window: windowOf(source, model),
     coverage: source.coverage ?? null,
-    sections: model.slides.map(sectionOf),
+    // The utility screen (wave 3) links out and states no fact: it has no section (NO_FACT_SCREENS).
+    sections: model.slides.filter((s) => !NO_FACT_SCREENS.has(s.key)).map(sectionOf),
     series: seriesOf(source, deckKeys, t),
     amounts: amountsOf(source, deckKeys, t),
     limits: limitsOf(source, model, t),

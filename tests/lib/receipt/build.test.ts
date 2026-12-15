@@ -3,6 +3,7 @@ import { buildReceipt } from "@/lib/receipt/build";
 import { reconcileReport } from "@/lib/report/consistency";
 import { ReceiptSchema } from "@/lib/receipt/types";
 import { toSlideViewModel } from "@/lib/slides/view-model";
+import { NO_FACT_SCREENS } from "@/lib/slides/deck-shape";
 import { loadReport, MIHAO, WALLETS } from "./fixtures";
 
 afterEach(() => {
@@ -16,7 +17,8 @@ describe("buildReceipt", () => {
     expect(ReceiptSchema.safeParse(receipt).success).toBe(true);
     expect(receipt.receipt).toBe(1);
     expect(receipt.address).toBe(report.address);
-    expect(receipt.sections.map((s) => s.key)).toEqual(toSlideViewModel(report).slides.map((s) => s.key));
+    // The utility screen states no fact, so it has no section (NO_FACT_SCREENS); every other screen does, in deck order.
+    expect(receipt.sections.map((s) => s.key)).toEqual(toSlideViewModel(report).slides.map((s) => s.key).filter((k) => !NO_FACT_SCREENS.has(k)));
   });
 
   it.each(WALLETS)("%s: byte-stable, whatever the clock says", (address) => {

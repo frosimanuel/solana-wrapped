@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { extrasRich, type RichShape } from "@/tests/fixtures/extras-rich";
-import { availableFrom, DECK_FLOOR, planDeck, type DeckFacts } from "@/lib/slides/deck-shape";
+import { availableFrom, countedScreens, DECK_FLOOR, planDeck, type DeckFacts } from "@/lib/slides/deck-shape";
 import type { SlideKey } from "@/lib/content/types";
 
 // Synthetic extras-rich variants (one per shape). Trade and dead counts live in the report, not the extras, so each
@@ -40,7 +40,7 @@ function factsFor(name: RichShape, tradeCount?: number): DeckFacts {
   };
 }
 
-const ALWAYS: readonly SlideKey[] = ["intro", "totals", "persona", "card"];
+const ALWAYS: readonly SlideKey[] = ["intro", "totals", "persona", "card", "utility"];
 
 describe("deck floor on the synthetic extras-rich variants", () => {
   it.each([
@@ -57,14 +57,17 @@ describe("deck floor on the synthetic extras-rich variants", () => {
 
   it("the thin variant lands on exactly 10, filled from the reserve in order", () => {
     const plan = planDeck(factsFor("thin"));
-    expect(plan.keys).toEqual(["intro", "quiz", "totals", "day1", "held", "fees", "solyear", "solmoments", "persona", "card"]);
-    expect(plan.keys).toHaveLength(DECK_FLOOR);
+    expect(plan.keys).toEqual(["intro", "quiz", "totals", "day1", "held", "fees", "solyear", "solmoments", "persona", "card", "utility"]);
+    // Wave 3: the utility screen closes every deck but is not counted (NOT_COUNTED), so 11 screens, 10 of them counted.
+    expect(plan.keys).toHaveLength(DECK_FLOOR + 1);
+    expect(countedScreens(plan.keys)).toBe(DECK_FLOOR);
   });
 
   it("a one-swap wallet cannot honestly reach 10: the deck is 9 and nothing pads it", () => {
     const plan = planDeck(factsFor("thin", 1));
-    expect(plan.keys).toEqual(["intro", "totals", "day1", "held", "fees", "solyear", "solmoments", "persona", "card"]);
-    expect(plan.keys).toHaveLength(DECK_FLOOR - 1);
+    expect(plan.keys).toEqual(["intro", "totals", "day1", "held", "fees", "solyear", "solmoments", "persona", "card", "utility"]);
+    expect(plan.keys).toHaveLength(DECK_FLOOR);
+    expect(countedScreens(plan.keys)).toBe(DECK_FLOOR - 1);
   });
 
   it.each(["heavy", "degen", "graveyard-heavy", "holder", "thin"] as const)("%s never lists a screen without data (always-on screens aside)", (name) => {
@@ -94,11 +97,12 @@ describe("deck floor on the synthetic extras-rich variants", () => {
     const withPct: DeckFacts = { ...facts, available: new Set([...facts.available, "percentile"]) };
     const plan = planDeck(withPct);
     expect(plan.keys).toContain("percentile");
-    expect(plan.keys.filter((k) => k !== "percentile")).toHaveLength(DECK_FLOOR);
+    expect(plan.keys.filter((k) => k !== "percentile" && k !== "utility")).toHaveLength(DECK_FLOOR);
+    expect(countedScreens(plan.keys)).toBe(DECK_FLOOR);
   });
 
   it("a long deck keeps every shape screen and adds no reserve", () => {
     const plan = planDeck(factsFor("heavy"));
-    expect(plan.keys).toEqual(["intro", "quiz", "what-if", "graveyard", "totals", "busiest", "rhythm", "top5", "ticker", "solyear", "trades", "persona", "card"]);
+    expect(plan.keys).toEqual(["intro", "quiz", "what-if", "graveyard", "totals", "busiest", "rhythm", "top5", "ticker", "solyear", "trades", "persona", "card", "utility"]);
   });
 });

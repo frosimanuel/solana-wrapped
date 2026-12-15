@@ -8,6 +8,7 @@ import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import type { Report } from "@/lib/report/types";
 import { reconcileReport } from "@/lib/report/consistency";
+import { NO_FACT_SCREENS } from "@/lib/slides/deck-shape";
 import { toSlideViewModel, type SlideViewModel } from "@/lib/slides/view-model";
 import { ReceiptSchema, type Receipt, type ReceiptAmount } from "./types";
 
@@ -330,9 +331,11 @@ function traceWindow(receipt: Receipt, report: Report, model: SlideViewModel): s
 
 function traceSections(receipt: Receipt, model: SlideViewModel): string[] {
   const problems: string[] = [];
-  if (receipt.sections.length !== model.slides.length) problems.push(`sections: ${receipt.sections.length}, deck: ${model.slides.length}`);
+  // The deck's fact screens, in order: a screen that states no fact (the closing utility screen) has no section.
+  const factSlides = model.slides.filter((s) => !NO_FACT_SCREENS.has(s.key));
+  if (receipt.sections.length !== factSlides.length) problems.push(`sections: ${receipt.sections.length}, deck: ${factSlides.length}`);
   receipt.sections.forEach((s, i) => {
-    const slide = model.slides[i];
+    const slide = factSlides[i];
     if (slide === undefined || slide.key !== s.key) {
       problems.push(`section ${i} (${s.key}) is not the deck's screen ${i}`);
       return;
