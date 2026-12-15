@@ -39,3 +39,31 @@
 [data-reduced-motion="true"] [data-slot="state-content"] {
   animation: none;
 }
+
+/* ---- Loading screen in the deck's type (design-polish) ----
+   The rings are placeholder art and render nothing (D-066), which left a 200 px hole above a small centered line. With
+   no art the screen is type on the aura, like every error screen: the stage line reads as the headline, left-aligned,
+   and the bar is a visible rule in the second accent. Copy and numbers are untouched. */
+[data-slot="loading-rings"]:empty {
+  display: none;
+}
+div:has(> [data-slot="loading-line"]) {
+  align-items: flex-start;
+  padding-block: 0;
+}
+[data-slot="loading-line"] {
+  min-height: 3lh;
+  text-align: left;
+  font-size: clamp(26px, 7.5vw, 34px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+[role="progressbar"]:has(> [data-slot="loading-bar"]) {
+  height: 4px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+[data-slot="loading-bar"] {
+  background: var(--accent-2);
+}
