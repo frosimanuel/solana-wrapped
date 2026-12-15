@@ -130,6 +130,22 @@
   color: var(--accent);
 }
 
+/* Wave 2: the sale and its multiple under a missed sale's dollars ("Sold MIHAO 5 days before it went 12x."). */
+/* Wave 2: a dollar figure ("$9,672") has a comma whose tail drops below Anton's 0.92 line box into "left behind". */
+.card-v4-figure:has(~ .card-v4-line) {
+  padding-bottom: 0.1em;
+}
+
+.card-v4-line {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.86em;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+  opacity: 0.88;
+}
+
 .card-v4-sentence {
   display: block;
   font-family: var(--font-anton, "Anton"), Impact, sans-serif;

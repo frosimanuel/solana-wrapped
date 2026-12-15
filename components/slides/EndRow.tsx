@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 
 export interface EndRowProps {
@@ -30,9 +30,71 @@ function readNoChallengeHref(): string {
   return "/vs";
 }
 
-export function EndRow({ onWatchAgain, watchAgainRef, onMethod }: EndRowProps): React.JSX.Element {
+/**
+ * Wave 2 share-loop: the card screen's "More" hosts the end row (Replay, Try another wallet), so the three share actions
+ * and the card fit one phone screen. The shell still renders <EndRow> in its footer (its contract is untouched): the row
+ * publishes its Replay here, and steps aside while a card hosts it. With no card host (any other last slide, the shell's
+ * own tests) the row renders as before.
+ */
+export interface EndHandoff {
+  readonly onWatchAgain: () => void;
+  readonly watchAgainRef?: React.Ref<HTMLButtonElement>;
+}
+
+let handoff: EndHandoff | null = null;
+let hosts = 0;
+const listeners = new Set<() => void>();
+
+function emit(): void {
+  for (const listener of listeners) listener();
+}
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+function readHandoff(): EndHandoff | null {
+  return handoff;
+}
+function readNoHandoff(): EndHandoff | null {
+  return null;
+}
+function readIsHosted(): boolean {
+  return hosts > 0;
+}
+function readNotHosted(): boolean {
+  return false;
+}
+
+/** The end row's Replay as the shell gave it, or null when no end row is on screen. */
+export function useEndHandoff(): EndHandoff | null {
+  return useSyncExternalStore(subscribe, readHandoff, readNoHandoff);
+}
+
+/** A card screen that shows Replay and Try another wallet itself calls this while mounted; the footer row then steps aside. */
+export function useHostEndRow(): void {
+  useEffect(() => {
+    hosts += 1;
+    emit();
+    return () => {
+      hosts -= 1;
+      emit();
+    };
+  }, []);
+}
+
+export function EndRow({ onWatchAgain, watchAgainRef, onMethod }: EndRowProps): React.JSX.Element | null {
   // The server render and the first client render agree on "/vs"; the browser's path is read after hydration.
   const challenge = useSyncExternalStore(subscribeNever, readChallengeHref, readNoChallengeHref);
+  const isHosted = useSyncExternalStore(subscribe, readIsHosted, readNotHosted);
+  useEffect(() => {
+    handoff = { onWatchAgain, watchAgainRef };
+    emit();
+    return () => {
+      handoff = null;
+      emit();
+    };
+  }, [onWatchAgain, watchAgainRef]);
+  if (isHosted) return null;
   return (
     <div
       data-testid="end-actions"

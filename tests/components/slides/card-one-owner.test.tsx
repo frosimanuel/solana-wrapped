@@ -60,7 +60,9 @@ describe("the card on screen shows exactly what Share renders", () => {
       const shown = Array.from(container.querySelectorAll(".card-v3-row")).map((li) => li.textContent);
       // R2-04: the hero row reads as its big figure and short label (the model's split); the others are the rows verbatim.
       const hero = heroDisplay(model);
-      const heroText = hero === null ? "" : `${hero.figure === null ? "" : `${hero.figure} `}${hero.rest}`;
+      // Wave 2: a missed sale's hero adds its line ("Sold MIHAO 5 days before it went 12x.") under the label.
+      const heroLine = hero?.line === undefined ? "" : ` ${hero.line}`;
+      const heroText = hero === null ? "" : `${hero.figure === null ? "" : `${hero.figure} `}${hero.rest}${heroLine}`;
       expect(shown).toEqual(model.rows.map((text, i) => `0${i + 1}${i === model.heroIndex ? heroText : text}`));
       expect(container.querySelector(".kit-card-title")?.textContent).toBe(model.archetype);
       expect(container.querySelector(".card-v3-meta")?.textContent).toBe(`${model.handle} · ${model.period}`);

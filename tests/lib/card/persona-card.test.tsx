@@ -171,20 +171,27 @@ describe("the hero line is one of the existing rows", () => {
     expect(heroRow(model)).toContain("WIF rose 12x after you sold it");
   });
 
-  it("R2-04: a missed-sale hero is the big multiple over a short label made of the row's own facts", () => {
+  // Wave 2 share-loop (supersedes D-072 for `missed`): the dollars lead, the multiple moves to the line under them.
+  it("wave 2: a missed-sale hero is the left-behind dollars, then the sale and its multiple in one line", () => {
     const base = { ...buildSharePayload(demo, NOW), tradeCount: 40, graveyard: { count: 0, symbols: [] } };
-    const whole = buildCardModel({ ...base, moments: { missed: { symbol: "WIF", multiple: 12, soldAt: "2026-10-03T00:00:00Z", missedUsd: 9672 } } });
-    expect(whole.hero).toEqual({ figure: "12x", rest: "after you sold WIF on October 3, about $9,672 more" });
+    const whole = buildCardModel({ ...base, moments: { missed: { symbol: "WIF", multiple: 12, soldAt: "2026-10-03T00:00:00Z", missedUsd: 9672, daysBetween: 5 } } });
+    expect(whole.hero).toEqual({ figure: "$9,672", rest: "left behind", line: "Sold WIF 5 days before it went 12x." });
     expect(heroRow(whole)).toBe("WIF rose 12x after you sold it on October 3, about $9,672 more");
-    const part = buildCardModel({ ...base, moments: { missed: { symbol: "WIF", multiple: 12, soldAt: "2026-10-03T00:00:00Z", missedUsd: 9672, split: true } } });
-    expect(part.hero).toEqual({ figure: "12x", rest: "after you sold part of your WIF on October 3, about $9,672 more" });
+    const part = buildCardModel({ ...base, moments: { missed: { symbol: "WIF", multiple: 12, soldAt: "2026-10-03T00:00:00Z", missedUsd: 9672, split: true, daysBetween: 0 } } });
+    expect(part.hero).toEqual({ figure: "$9,672", rest: "left behind", line: "Sold part of WIF the same day it went 12x." });
+    // A share stored before Dec 15 has no days: the line still reads, without a count.
+    const old = buildCardModel({ ...base, moments: { missed: { symbol: "WIF", multiple: 12, soldAt: "2026-10-03T00:00:00Z", missedUsd: 9672 } } });
+    expect(old.hero?.line).toBe("Sold WIF before it went 12x.");
+    // Amounts hidden: no dollars to lead with, so the multiple keeps the hero (D-072 unchanged there).
     const hidden = buildCardModel({ ...base, moments: { missed: { symbol: "WIF", multiple: 12, soldAt: "2026-10-03T00:00:00Z", missedUsd: 9672 } } }, { hideAmounts: true });
     expect(hidden.hero).toEqual({ figure: "12x", rest: "after you sold WIF on October 3" });
-    // Every word of the label is in the row, or is the row's own date or sale (D-072): no new figure appears.
+    // No new figure: every figure the hero sets is already in its row, and the multiple appears once.
     const figuresOf = (text: string): string[] => text.match(/\$?\d+(?:,\d{3})*(?:\.\d+)?x?/g) ?? [];
     for (const m of [whole, part]) {
       const row = heroRow(m) ?? "";
-      for (const fig of figuresOf(`${m.hero?.figure ?? ""} ${m.hero?.rest ?? ""}`)) expect(row).toContain(fig);
+      const shown = `${m.hero?.figure ?? ""} ${m.hero?.rest ?? ""} ${m.hero?.line ?? ""}`;
+      for (const fig of figuresOf(shown).filter((f) => !/^\d+$/.test(f))) expect(row).toContain(fig);
+      expect(shown.match(/12x/g)).toHaveLength(1);
     }
   });
 

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import mihaoJson from "@/fixtures/report/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ.json";
 import { CardSlide } from "@/components/slides/CardSlide";
@@ -46,31 +46,47 @@ describe("CardSlide on the lime field", () => {
     expect(container.textContent).not.toContain("Only a short address");
   });
 
-  // W1.4 + W1.7: under the face, the closing line, then the receipt block, then Share one rank below the file rows.
-  it("closes the card with the receipt line and hands over the file before Share", () => {
+  // Wave 2 share-loop: under the face, three actions (Share, Post on X, Challenge a friend), then "More", which holds
+  // the closing line, the receipt block and everything else that used to sit under the card. Nothing is removed.
+  it("puts the three actions right under the card and keeps the receipt and closing line under More", () => {
     const { container } = render(
       <ShareProvider value={async () => "job"}>
         <CardSlide view={view} model={model} />
       </ShareProvider>,
     );
+    const card = container.querySelector("[data-slot=card-arrival]");
+    const share = screen.getByTestId("share-primary");
+    const follows = (a: Node | null | undefined, b: Node): boolean => a !== null && a !== undefined && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    expect(follows(card, share)).toBe(true);
+    expect(follows(share, screen.getByTestId("post-on-x"))).toBe(true);
+    expect(follows(screen.getByTestId("post-on-x"), screen.getByTestId("challenge-friend"))).toBe(true);
+    expect(container.querySelector("[data-slot=take-it-with-you]")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /More/ }));
     const closing = container.querySelector("[data-slot=card-closing]");
     expect(closing?.textContent).toBe("That's the story. Your receipt is next door.");
     const block = container.querySelector("[data-slot=take-it-with-you]");
     expect(block).not.toBeNull();
-    const card = container.querySelector("[data-slot=card-arrival]");
     expect(card?.contains(block)).toBe(false);
-    const share = screen.getByRole("button", { name: "Share" });
-    const follows = (a: Node | null | undefined, b: Node): boolean => a !== null && a !== undefined && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-    expect(follows(card, closing as Node)).toBe(true);
-    expect(follows(closing, block as Node)).toBe(true);
-    expect(follows(block, share)).toBe(true);
+    expect(follows(share, block as Node)).toBe(true);
     expect(screen.getByRole("link", { name: /download the file/i }).getAttribute("href")).toBe(`/api/receipt/${report.address}?format=md`);
+    expect(screen.getByRole("link", { name: "Try another wallet" }).getAttribute("href")).toBe("/?focus=address");
   });
 
-  it("shows the receipt block in demo mode too, where there is nothing to share", () => {
+  it("offers Share in demo mode too, with no job: the deck link", () => {
     const { container } = render(<CardSlide view={view} model={model} />);
+    expect(screen.getByTestId("share-primary")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /More/ }));
     expect(container.querySelector("[data-slot=take-it-with-you]")).not.toBeNull();
-    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+  });
+
+  it("the mihao card leads with the dollars: $9,672 left behind, 12x once in the line under it", () => {
+    const { container } = render(<CardSlide view={view} model={model} />);
+    const hero = container.querySelector(".card-v3-row[data-hero=true]");
+    expect(hero?.querySelector(".card-v4-figure")?.textContent).toBe("$9,672");
+    expect(hero?.querySelector(".card-v4-rest")?.textContent).toBe("left behind");
+    const line = hero?.querySelector("[data-testid=card-hero-line]")?.textContent ?? "";
+    expect(line).toMatch(/^Sold .*MIHAO .* before it went 12x\.$/);
+    expect(hero?.textContent?.match(/12x/g)).toHaveLength(1);
   });
 
   it("with no data shows the empty sentence, with no card", () => {
