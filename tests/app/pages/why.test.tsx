@@ -96,7 +96,7 @@ describe("/why", () => {
     const items = whyTakeOut("https://example.test");
     expect(items.map((i) => i.name)).toEqual(["Receipt", "Ledger", "For any AI."]);
     expect(container.querySelector('[data-slot="why-takeout-note"]')?.textContent).toBe(WHY_TAKE_OUT_NOTE);
-    expect(items.at(-1)!.where).toBe("claude mcp add --transport http solana-wrapped https://example.test/api/mcp");
+    expect(items.at(-1)!.where).toBe("claude mcp add --transport http solwrap https://example.test/api/mcp");
     expect(container.querySelectorAll('[data-slot="why-takeout"]')).toHaveLength(items.length);
     const exportLink = container.querySelector('[data-slot="why-export-link"]');
     expect(WHY_EXPORT_HREF).toBe(`/w/${WHY_EXAMPLE_ADDRESSES[0]}/export`);
