@@ -1,8 +1,7 @@
 "use client";
 
 import { useBeat } from "@/components/stage/use-beat";
-import { useCountTo } from "@/lib/motion/use-count-to";
-import { heroFormatter, type Hero } from "@/lib/slides/view-model";
+import { type Hero } from "@/lib/slides/view-model";
 import { cn } from "@/lib/utils";
 import { splitMintSuffix } from "@/components/kit/TokenLabel";
 
@@ -15,7 +14,8 @@ export interface WrappedHeroProps {
   readonly immediate?: boolean;
 }
 
-const LAND_MS = 200;
+/** Short enough that a hero landing at the reveal (400 ms) is fully opaque by about 520 ms (wave 2 one-tap: by 600). */
+const LAND_MS = 120;
 
 /** The fit assumes 0.47 em a character. Anton's widest glyphs, measured at 100 px: "%" 1.06 em, "M" 0.75 em. */
 const WIDE_GLYPH_CHARS: Readonly<Record<string, number>> = { "%": 2.25, M: 1.6 };
@@ -43,26 +43,17 @@ export function tagRepeatsUnit(unit: string | undefined, tag: string): boolean {
 
 /**
  * The big number of a Wrapped screen (direction section 4 and 6). The final text is always in the DOM, so the width is
- * reserved: hidden through setup and beat, it lands at reveal (opacity and a small rise, nothing else) and counts from
- * zero when `countTo` is set. Settled (tap, seen screen, reduced motion) and inactive screens never count.
- * Reduced motion arrives as `settled` from the shell; the count hook also reads the OS query as a second guard.
- * Screen readers get one string (number, unit, tag); the animated span is aria-hidden so they never hear the count.
+ * reserved: hidden through setup and beat, it lands at reveal (opacity and a small rise, nothing else), already the
+ * final value, so it is whole by about 520 ms. It never counts up: wave 2 one-tap found the count read as "0 days", then
+ * "3 days", for a real 62, on the frame a judge saw. Settled (tap, seen screen, reduced motion) shows it at once.
+ * Screen readers get one string (number, unit, tag); the visual copy is aria-hidden.
  * The unit uses `.type-headline` so it reads as part of the number, not as a caption.
  */
 export function WrappedHero({ hero, showTag = true, className, immediate = false }: WrappedHeroProps): React.JSX.Element {
-  const { phase, settled, active } = useBeat();
-  // A multiple lands whole: counted from 0x it passes through values under 1x, which read as a loss (R4a: "0.9x" next
-  // to "Profit $19").
-  const isMultiple = hero.format.kind === "multiple";
-  const counts = hero.countTo !== null && !isMultiple;
-  // The clock moves `phase` to "settled" at 1,500 ms on its own; only a tap or reduced motion sets `settled`. A clock
-  // settle keeps the hero shown and lets a running count finish (it ends about 1,400 ms).
-  const revealed = phase === "reveal" || phase === "settled";
-  const counting = !immediate && counts && active && revealed && !settled;
-  const count = useCountTo({ target: hero.countTo ?? 0, format: heroFormatter(hero), active: counting });
-  const showsCount = counting && count.phase === "counting";
-  const text = showsCount ? count.text : hero.text;
-  const visible = immediate || settled || revealed;
+  const { phase, settled } = useBeat();
+  // The clock moves `phase` on its own; only a tap, a seen screen or reduced motion sets `settled`.
+  const landed = phase === "reveal" || phase === "settled";
+  const visible = immediate || settled || landed;
   const lands: React.CSSProperties = {
     opacity: visible ? 1 : 0,
     transform: visible ? "translateY(0)" : "translateY(0.06em)",
@@ -84,7 +75,7 @@ export function WrappedHero({ hero, showTag = true, className, immediate = false
     <div className={cn(className)} style={{ containerType: "inline-size" }}>
       <div aria-hidden="true">
         <p className="type-hero tabular-nums" style={numberStyle}>
-          {text}
+          {hero.text}
         </p>
         {hero.unit === undefined ? null : (
           <p className="type-headline mt-1" style={lands}>

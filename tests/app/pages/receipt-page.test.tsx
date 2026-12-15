@@ -92,7 +92,7 @@ afterEach(() => {
 
 describe("receipt page: every baked fixture", () => {
   it("has the four baked fixtures to render", () => {
-    expect(BAKED).toHaveLength(4);
+    expect(BAKED).toHaveLength(8);
   });
 
   describe.each(BAKED)("%s", (address) => {

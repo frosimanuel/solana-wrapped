@@ -11,7 +11,7 @@ vi.mock("next/font/local", () => ({
 
 import AutopsyPage from "@/app/autopsy/page";
 import { formatPeak, sortTokens } from "@/components/autopsy/DeathTable";
-import { exclusionSentence } from "@/lib/autopsy/copy";
+import { exclusionSentence, NOT_KEPT_NOTE } from "@/lib/autopsy/copy";
 import { tokenDeathsSchema } from "@/lib/autopsy/schema";
 
 afterEach(cleanup);
@@ -44,9 +44,37 @@ describe("/autopsy", () => {
   it("says how many tokens were left out and why", () => {
     render(<AutopsyPage />);
     expect(exclusionSentence(parsed)).toBe(
-      "5 tokens were left out: 1 a demo wallet traded it after its death date; 3 placeholder tokens from our demo deck, not real; 1 still trading when the candles were saved.",
+      "5 tokens were left out: 1 was traded by a demo wallet after its death date; 3 were stand-in addresses from a design mock-up, not real Solana tokens; 1 was still trading when we saved its price history.",
     );
     expect(document.body.textContent).toContain(exclusionSentence(parsed));
+  });
+
+  // Wave 2 (two judges: the page "leads with apologies"): the tokens with a real result come first, and the disclosure of
+  // what was left out and what "not kept" means sits below the table, word for word. Nothing is removed.
+  it("leads with the tokens that have a real peak, and puts the disclosure below the table", () => {
+    render(<AutopsyPage />);
+    const known = parsed.tokens.filter((t) => t.peakVolumeUsd !== null).sort((a, b) => b.peakVolumeUsd! - a.peakVolumeUsd!);
+    const unknown = parsed.tokens.filter((t) => t.peakVolumeUsd === null);
+    expect(known.length).toBeGreaterThan(0);
+    const peaks = bodyRows().map((row) => within(row).getAllByRole("cell")[2]!.textContent);
+    expect(peaks.slice(0, known.length)).toEqual(known.map((t) => formatPeak(t)));
+    expect(peaks.slice(known.length).every((p) => p === "not kept")).toBe(true);
+    // Among unknown peaks, the most recent death first.
+    const days = bodyRows()
+      .slice(known.length)
+      .map((row) => within(row).getAllByRole("cell")[0]!.textContent ?? "");
+    expect(days).toEqual([...days].sort().reverse());
+    expect(unknown).toHaveLength(peaks.length - known.length);
+
+    const table = screen.getByRole("table");
+    const exclusions = document.querySelector('[data-slot="autopsy-exclusions"]')!;
+    const notKept = document.querySelector('[data-slot="autopsy-not-kept"]')!;
+    expect(exclusions.textContent).toBe(exclusionSentence(parsed));
+    expect(notKept.textContent).toBe(NOT_KEPT_NOTE);
+    expect(notKept.textContent).toMatch(/did not save/);
+    for (const el of [exclusions, notKept]) {
+      expect(table.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
   });
 
   it("masks slur tickers on screen while the data keeps the source ticker (D-061)", () => {
@@ -59,7 +87,8 @@ describe("/autopsy", () => {
     render(<AutopsyPage />);
     const header = screen.getByRole("columnheader", { name: /Days lived/ });
     expect(header.getAttribute("aria-sort")).toBe("none");
-    expect(screen.getByRole("columnheader", { name: /Last \$100 day/ }).getAttribute("aria-sort")).toBe("descending");
+    expect(screen.getByRole("columnheader", { name: /Last \$100 day/ }).getAttribute("aria-sort")).toBe("none");
+    expect(screen.getByRole("columnheader", { name: /Peak day volume/ }).getAttribute("aria-sort")).toBe("descending");
 
     const button = within(header).getByRole("button");
     expect(button.tagName).toBe("BUTTON");

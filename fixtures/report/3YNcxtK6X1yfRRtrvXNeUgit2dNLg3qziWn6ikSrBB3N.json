@@ -1,0 +1,4188 @@
+{
+  "address": "3YNcxtK6X1yfRRtrvXNeUgit2dNLg3qziWn6ikSrBB3N",
+  "year": 2026,
+  "generatedAt": "2026-12-15T15:03:48.167Z",
+  "sections": [
+    {
+      "kind": "totals",
+      "provenance": {
+        "source": "helius",
+        "endpoint": "getTransactionsForAddress",
+        "method": "moving-average cost basis",
+        "window": "Jan 1 2026 to 2026-12-15"
+      },
+      "tradeCount": 799,
+      "realizedPnlUsd": -106283.8500538807
+    },
+    {
+      "kind": "counterfactual",
+      "provenance": {
+        "source": "coingecko",
+        "endpoint": "onchain/networks/solana/tokens/{mint}/ohlcv/day",
+        "method": "daily close after sale",
+        "window": "Jan 1 2026 to 2026-12-15"
+      },
+      "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump",
+      "soldAt": "2026-01-03",
+      "peakMultiple": 39.75160088802748
+    }
+  ],
+  "extras": {
+    "regretSeries": {
+      "kind": "missed",
+      "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump",
+      "symbol": "TESTICLE",
+      "pool": null,
+      "coinId": "testicle",
+      "currency": "usd",
+      "source": "coingecko-onchain-ohlcv-day",
+      "saleDate": "2026-01-03",
+      "peakDate": "2026-01-10",
+      "windowEnd": "2026-02-02",
+      "closes": [
+        [
+          "2025-12-24",
+          0.0002083215735889911
+        ],
+        [
+          "2025-12-25",
+          0.00020348299257857112
+        ],
+        [
+          "2025-12-26",
+          0.0008795486217876018
+        ],
+        [
+          "2025-12-27",
+          0.0008581395811682611
+        ],
+        [
+          "2025-12-28",
+          0.0013473602872687744
+        ],
+        [
+          "2025-12-29",
+          0.00075399409905291
+        ],
+        [
+          "2025-12-30",
+          0.0006073394874460659
+        ],
+        [
+          "2025-12-31",
+          0.0007316856379056459
+        ],
+        [
+          "2026-01-01",
+          0.00043630637280713447
+        ],
+        [
+          "2026-01-02",
+          0.0005923426804455032
+        ],
+        [
+          "2026-01-03",
+          0.00045197312228963105
+        ],
+        [
+          "2026-01-04",
+          0.0008144460088462722
+        ],
+        [
+          "2026-01-05",
+          0.0006109292783951317
+        ],
+        [
+          "2026-01-06",
+          0.0011182673377644525
+        ],
+        [
+          "2026-01-07",
+          0.0022812056411807965
+        ],
+        [
+          "2026-01-08",
+          0.004267756154871861
+        ],
+        [
+          "2026-01-09",
+          0.007421207044363174
+        ],
+        [
+          "2026-01-10",
+          0.017966655169373052
+        ],
+        [
+          "2026-01-11",
+          0.012668475849719751
+        ],
+        [
+          "2026-01-12",
+          0.013882265777890195
+        ],
+        [
+          "2026-01-13",
+          0.015274116714474649
+        ],
+        [
+          "2026-01-14",
+          0.009654371548839991
+        ],
+        [
+          "2026-01-15",
+          0.011351396639517746
+        ],
+        [
+          "2026-01-16",
+          0.010709553361446907
+        ],
+        [
+          "2026-01-17",
+          0.017643076724666747
+        ],
+        [
+          "2026-01-18",
+          0.016744417796102046
+        ],
+        [
+          "2026-01-19",
+          0.014942254798968465
+        ],
+        [
+          "2026-01-20",
+          0.011181204760832038
+        ],
+        [
+          "2026-01-21",
+          0.015561444262475776
+        ],
+        [
+          "2026-01-22",
+          0.016072381095113327
+        ],
+        [
+          "2026-01-23",
+          0.017493805131260445
+        ],
+        [
+          "2026-01-24",
+          0.015078680753974802
+        ],
+        [
+          "2026-01-25",
+          0.012087185511978283
+        ],
+        [
+          "2026-01-26",
+          0.0083534268222963
+        ],
+        [
+          "2026-01-27",
+          0.008980154558398257
+        ],
+        [
+          "2026-01-28",
+          0.006639569745534586
+        ],
+        [
+          "2026-01-29",
+          0.006082780817818675
+        ],
+        [
+          "2026-01-30",
+          0.004053922074871561
+        ],
+        [
+          "2026-01-31",
+          0.006467803416071078
+        ],
+        [
+          "2026-02-01",
+          0.0053755548953230425
+        ],
+        [
+          "2026-02-02",
+          0.007491466450705445
+        ]
+      ],
+      "fetchedAt": "2026-12-15T16:55:58.869Z"
+    },
+    "totals": {
+      "tokenCount": 127,
+      "volumeUsd": 2429279.2390839015,
+      "activeDays": 169,
+      "topToken": {
+        "symbol": "mihao",
+        "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+      }
+    },
+    "busiest": {
+      "date": "2026-05-23",
+      "swaps": 24,
+      "volumeUsd": 69817.43726666666,
+      "busiestHourUtc": 20,
+      "dayTopToken": {
+        "symbol": "Bank",
+        "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+      }
+    },
+    "win": {
+      "token": {
+        "symbol": "testicle",
+        "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+      },
+      "boughtAt": "2026-01-30",
+      "soldAt": "2026-01-31",
+      "holdDays": 1,
+      "profitUsd": 19076.79048692831,
+      "multiple": 1.6916665137486744,
+      "realized": true
+    },
+    "loss": {
+      "token": {
+        "symbol": "COPPERINU",
+        "mint": "61Wj56QgGyyB966T7YsMzEAKRLcMvJpDbPzjkrCZc4Bi"
+      },
+      "boughtAt": "2026-02-01",
+      "soldAt": "2026-02-05",
+      "holdDays": 4,
+      "lossUsd": 29693.394622640953,
+      "realized": true
+    },
+    "counterfactuals": [
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "FKH",
+          "mint": "BCXpjsHYmgVpRKdv4EQv1RARhYagnnwPkJjYbvM6bonk"
+        },
+        "soldAt": "2026-01-01",
+        "salePriceUsd": 0.019047799791423535,
+        "lowAt": "2026-01-31",
+        "dropPct": 98.4807260625777,
+        "savedUsd": 7554.575076902588,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "FKH",
+          "mint": "BCXpjsHYmgVpRKdv4EQv1RARhYagnnwPkJjYbvM6bonk"
+        },
+        "soldAt": "2026-01-01",
+        "salePriceUsd": 0.01877246881,
+        "lowAt": "2026-01-31",
+        "dropPct": 98.45844326171249,
+        "savedUsd": 1848.3080552116526,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "FKH",
+          "mint": "BCXpjsHYmgVpRKdv4EQv1RARhYagnnwPkJjYbvM6bonk"
+        },
+        "soldAt": "2026-01-02",
+        "salePriceUsd": 0.013710161568973258,
+        "lowAt": "2026-01-31",
+        "dropPct": 97.88924254154398,
+        "savedUsd": 932.9594704062754,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "FKH",
+          "mint": "BCXpjsHYmgVpRKdv4EQv1RARhYagnnwPkJjYbvM6bonk"
+        },
+        "soldAt": "2026-01-02",
+        "salePriceUsd": 0.013710161568973258,
+        "lowAt": "2026-01-31",
+        "dropPct": 97.88924254154398,
+        "savedUsd": 1279.4872737000348,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-03",
+        "peakAt": "2026-01-10",
+        "daysBetween": 7,
+        "multiple": 39.75160088802748,
+        "missedUsd": 123407.48013999275,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "WhiteWhale",
+          "mint": "a3W4qutoEJA4232T2gwZUfgYJTetr96pU4SJMwppump"
+        },
+        "soldAt": "2026-01-03",
+        "peakAt": "2026-01-10",
+        "daysBetween": 7,
+        "multiple": 3.264627744885655,
+        "missedUsd": 34226.97800489572,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "LMAO!",
+          "mint": "H74CYmXgMkYHYuSRsZt6RJb4NYp2u72Vw8BS5huApump"
+        },
+        "soldAt": "2026-01-07",
+        "peakAt": "2026-01-13",
+        "daysBetween": 6,
+        "multiple": 1.3854577050027541,
+        "missedUsd": 2732.393093739364,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "fish",
+          "mint": "CmgJ1PobhUqB7MEa8qDkiG2TUpMTskWj8d9JeZWSpump"
+        },
+        "soldAt": "2026-01-08",
+        "salePriceUsd": 0.008171942351596084,
+        "lowAt": "2026-02-04",
+        "dropPct": 98.69400923811116,
+        "savedUsd": 3656.7115385987527,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "fish",
+          "mint": "CmgJ1PobhUqB7MEa8qDkiG2TUpMTskWj8d9JeZWSpump"
+        },
+        "soldAt": "2026-01-08",
+        "salePriceUsd": 0.008171942351596084,
+        "lowAt": "2026-02-04",
+        "dropPct": 98.69400923811116,
+        "savedUsd": 4023.416983464003,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-08",
+        "peakAt": "2026-01-10",
+        "daysBetween": 2,
+        "multiple": 4.350317594940675,
+        "missedUsd": 12176.288206048286,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-08",
+        "peakAt": "2026-01-10",
+        "daysBetween": 2,
+        "multiple": 4.280553196809276,
+        "missedUsd": 13769.381045373053,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-08",
+        "peakAt": "2026-01-10",
+        "daysBetween": 2,
+        "multiple": 3.7706505298857005,
+        "missedUsd": 13263.408395422499,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fish",
+          "mint": "CmgJ1PobhUqB7MEa8qDkiG2TUpMTskWj8d9JeZWSpump"
+        },
+        "soldAt": "2026-01-09",
+        "peakAt": "2026-01-10",
+        "daysBetween": 1,
+        "multiple": 1.3395660994317282,
+        "missedUsd": 737.3572404364456,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-09",
+        "peakAt": "2026-01-10",
+        "daysBetween": 1,
+        "multiple": 2.4209882653819426,
+        "missedUsd": 7761.346181378369,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fish",
+          "mint": "CmgJ1PobhUqB7MEa8qDkiG2TUpMTskWj8d9JeZWSpump"
+        },
+        "soldAt": "2026-01-09",
+        "peakAt": "2026-01-10",
+        "daysBetween": 1,
+        "multiple": 1.3395660994317282,
+        "missedUsd": 2532.956285940967,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-09",
+        "peakAt": "2026-01-10",
+        "daysBetween": 1,
+        "multiple": 2.420988265381942,
+        "missedUsd": 15039.15134407047,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "LMAO!",
+          "mint": "H74CYmXgMkYHYuSRsZt6RJb4NYp2u72Vw8BS5huApump"
+        },
+        "soldAt": "2026-01-09",
+        "peakAt": "2026-01-13",
+        "daysBetween": 4,
+        "multiple": 1.4314640643660006,
+        "missedUsd": 3414.4696498175263,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fish",
+          "mint": "CmgJ1PobhUqB7MEa8qDkiG2TUpMTskWj8d9JeZWSpump"
+        },
+        "soldAt": "2026-01-09",
+        "peakAt": "2026-01-10",
+        "daysBetween": 1,
+        "multiple": 1.3395660994317282,
+        "missedUsd": 2352.614376505189,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-09",
+        "peakAt": "2026-01-10",
+        "daysBetween": 1,
+        "multiple": 1.9565507313988955,
+        "missedUsd": 8072.886682837839,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "LMAO!",
+          "mint": "H74CYmXgMkYHYuSRsZt6RJb4NYp2u72Vw8BS5huApump"
+        },
+        "soldAt": "2026-01-09",
+        "peakAt": "2026-01-13",
+        "daysBetween": 4,
+        "multiple": 1.4314640643660006,
+        "missedUsd": 3424.9382551935123,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fish",
+          "mint": "CmgJ1PobhUqB7MEa8qDkiG2TUpMTskWj8d9JeZWSpump"
+        },
+        "soldAt": "2026-01-09",
+        "peakAt": "2026-01-10",
+        "daysBetween": 1,
+        "multiple": 1.3395660994317282,
+        "missedUsd": 2388.1412653484917,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-10",
+        "peakAt": "2026-01-17",
+        "daysBetween": 7,
+        "multiple": 1.4322582810885407,
+        "missedUsd": 5486.284138690709,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "fish",
+          "mint": "CmgJ1PobhUqB7MEa8qDkiG2TUpMTskWj8d9JeZWSpump"
+        },
+        "soldAt": "2026-01-10",
+        "salePriceUsd": 0.006331921313793103,
+        "lowAt": "2026-02-04",
+        "dropPct": 98.31449560268155,
+        "savedUsd": 7189.200304587997,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "fish",
+          "mint": "CmgJ1PobhUqB7MEa8qDkiG2TUpMTskWj8d9JeZWSpump"
+        },
+        "soldAt": "2026-01-10",
+        "salePriceUsd": 0.00639768734,
+        "lowAt": "2026-02-04",
+        "dropPct": 98.33182200837707,
+        "savedUsd": 3131.676247839654,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "fish",
+          "mint": "CmgJ1PobhUqB7MEa8qDkiG2TUpMTskWj8d9JeZWSpump"
+        },
+        "soldAt": "2026-01-10",
+        "salePriceUsd": 0.006232743368907685,
+        "lowAt": "2026-02-04",
+        "dropPct": 98.28767517188132,
+        "savedUsd": 6123.386012261486,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "fish",
+          "mint": "CmgJ1PobhUqB7MEa8qDkiG2TUpMTskWj8d9JeZWSpump"
+        },
+        "soldAt": "2026-01-11",
+        "salePriceUsd": 0.006136507756211822,
+        "lowAt": "2026-02-10",
+        "dropPct": 98.40987337210515,
+        "savedUsd": 7367.494005076107,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-11",
+        "peakAt": "2026-01-17",
+        "daysBetween": 6,
+        "multiple": 1.392675562076952,
+        "missedUsd": 2683.1473014380977,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "fish",
+          "mint": "CmgJ1PobhUqB7MEa8qDkiG2TUpMTskWj8d9JeZWSpump"
+        },
+        "soldAt": "2026-01-12",
+        "salePriceUsd": 0.0043823098217723126,
+        "lowAt": "2026-02-10",
+        "dropPct": 97.7733604463663,
+        "savedUsd": 4191.218534867207,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-12",
+        "peakAt": "2026-01-17",
+        "daysBetween": 5,
+        "multiple": 1.2709075742351992,
+        "missedUsd": 1715.38496028336,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "fish",
+          "mint": "CmgJ1PobhUqB7MEa8qDkiG2TUpMTskWj8d9JeZWSpump"
+        },
+        "soldAt": "2026-01-12",
+        "salePriceUsd": 0.0043823098217723126,
+        "lowAt": "2026-02-10",
+        "dropPct": 97.7733604463663,
+        "savedUsd": 4276.753607007355,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "fish",
+          "mint": "CmgJ1PobhUqB7MEa8qDkiG2TUpMTskWj8d9JeZWSpump"
+        },
+        "soldAt": "2026-01-12",
+        "salePriceUsd": 0.0043823098217723126,
+        "lowAt": "2026-02-10",
+        "dropPct": 97.7733604463663,
+        "savedUsd": 7218.955138747724,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Mia",
+          "mint": "FyPDfX92B4uEk4zZouy96d1Kk1LgnCznBpzAFSsZpump"
+        },
+        "soldAt": "2026-01-14",
+        "salePriceUsd": 0.0047646720927536235,
+        "lowAt": "2026-02-07",
+        "dropPct": 95.16320197256918,
+        "savedUsd": 5897.9517766613635,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Mia",
+          "mint": "FyPDfX92B4uEk4zZouy96d1Kk1LgnCznBpzAFSsZpump"
+        },
+        "soldAt": "2026-01-14",
+        "salePriceUsd": 0.0037749282568591645,
+        "lowAt": "2026-02-07",
+        "dropPct": 93.89504779654804,
+        "savedUsd": 3973.8024583939723,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Mia",
+          "mint": "FyPDfX92B4uEk4zZouy96d1Kk1LgnCznBpzAFSsZpump"
+        },
+        "soldAt": "2026-01-14",
+        "salePriceUsd": 0.0037749282568591645,
+        "lowAt": "2026-02-07",
+        "dropPct": 93.89504779654804,
+        "savedUsd": 3284.1342631355146,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Mia",
+          "mint": "FyPDfX92B4uEk4zZouy96d1Kk1LgnCznBpzAFSsZpump"
+        },
+        "soldAt": "2026-01-14",
+        "salePriceUsd": 0.0037749282568591645,
+        "lowAt": "2026-02-07",
+        "dropPct": 93.89504779654804,
+        "savedUsd": 3295.2929410146558,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "PsyopAnime",
+          "mint": "2nP9yKQNSGQy851iyawDvBkzkK2R2aqKArQCKc2gpump"
+        },
+        "soldAt": "2026-01-15",
+        "peakAt": "2026-01-17",
+        "daysBetween": 2,
+        "multiple": 1.2916869139664886,
+        "missedUsd": 3710.9834956214713,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "GAS",
+          "mint": "7pskt3A1Zsjhngazam7vHWjWHnfgiRump916Xj7ABAGS"
+        },
+        "soldAt": "2026-01-17",
+        "salePriceUsd": 0.014679202963348353,
+        "lowAt": "2026-02-14",
+        "dropPct": 99.55803160070612,
+        "savedUsd": 12864.956790434853,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "PsyopAnime",
+          "mint": "2nP9yKQNSGQy851iyawDvBkzkK2R2aqKArQCKc2gpump"
+        },
+        "soldAt": "2026-01-19",
+        "peakAt": "2026-02-14",
+        "daysBetween": 26,
+        "multiple": 1.415768189470088,
+        "missedUsd": 2282.141356891555,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "WhiteWhale",
+          "mint": "a3W4qutoEJA4232T2gwZUfgYJTetr96pU4SJMwppump"
+        },
+        "soldAt": "2026-01-19",
+        "peakAt": "2026-02-06",
+        "daysBetween": 18,
+        "multiple": 3.765969440298325,
+        "missedUsd": 30607.281085185634,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-21",
+        "peakAt": "2026-01-23",
+        "daysBetween": 2,
+        "multiple": 1.2098326540868807,
+        "missedUsd": 1140.948653559178,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-23",
+        "salePriceUsd": 0.017493805131260445,
+        "lowAt": "2026-02-18",
+        "dropPct": 85.25349782004167,
+        "savedUsd": 6502.727199512892,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-23",
+        "salePriceUsd": 0.017493805131260445,
+        "lowAt": "2026-02-18",
+        "dropPct": 85.25349782004167,
+        "savedUsd": 5662.896912668529,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-23",
+        "salePriceUsd": 0.017493805131260445,
+        "lowAt": "2026-02-18",
+        "dropPct": 85.25349782004167,
+        "savedUsd": 7221.205441947286,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-25",
+        "salePriceUsd": 0.012087185511978283,
+        "lowAt": "2026-02-18",
+        "dropPct": 78.6573611161796,
+        "savedUsd": 3965.82445603719,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-25",
+        "salePriceUsd": 0.012087185511978285,
+        "lowAt": "2026-02-18",
+        "dropPct": 78.65736111617962,
+        "savedUsd": 4082.025910645514,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "PENGUIN",
+          "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump"
+        },
+        "soldAt": "2026-01-27",
+        "salePriceUsd": 0.1008165474588309,
+        "lowAt": "2026-02-26",
+        "dropPct": 93.75610134957346,
+        "savedUsd": 5123.0742111652135,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "PENGUIN",
+          "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump"
+        },
+        "soldAt": "2026-01-27",
+        "salePriceUsd": 0.1008165474588309,
+        "lowAt": "2026-02-26",
+        "dropPct": 93.75610134957346,
+        "savedUsd": 4726.083220632116,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "PENGUIN",
+          "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump"
+        },
+        "soldAt": "2026-01-27",
+        "salePriceUsd": 0.10081654745883088,
+        "lowAt": "2026-02-26",
+        "dropPct": 93.75610134957346,
+        "savedUsd": 2063.407934127981,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "PENGUIN",
+          "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump"
+        },
+        "soldAt": "2026-01-27",
+        "salePriceUsd": 0.10046684038088194,
+        "lowAt": "2026-02-26",
+        "dropPct": 93.7343674566415,
+        "savedUsd": 25.426428480367207,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "PENGUIN",
+          "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump"
+        },
+        "soldAt": "2026-01-27",
+        "salePriceUsd": 0.1008165474588309,
+        "lowAt": "2026-02-26",
+        "dropPct": 93.75610134957346,
+        "savedUsd": 10113.818092152727,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "COPPERINU",
+          "mint": "61Wj56QgGyyB966T7YsMzEAKRLcMvJpDbPzjkrCZc4Bi"
+        },
+        "soldAt": "2026-01-27",
+        "salePriceUsd": 0.013337885773677484,
+        "lowAt": "2026-01-30",
+        "dropPct": 72.58983703111139,
+        "savedUsd": 5393.313162943594,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "PENGUIN",
+          "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump"
+        },
+        "soldAt": "2026-01-27",
+        "salePriceUsd": 0.1008165474588309,
+        "lowAt": "2026-02-26",
+        "dropPct": 93.75610134957346,
+        "savedUsd": 6925.602351514302,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "PENGUIN",
+          "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump"
+        },
+        "soldAt": "2026-01-27",
+        "salePriceUsd": 0.1008165474588309,
+        "lowAt": "2026-02-26",
+        "dropPct": 93.75610134957346,
+        "savedUsd": 4726.083220632116,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "PENGUIN",
+          "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump"
+        },
+        "soldAt": "2026-01-27",
+        "salePriceUsd": 0.1008165474588309,
+        "lowAt": "2026-02-26",
+        "dropPct": 93.75610134957346,
+        "savedUsd": 4726.083220632116,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "PENGUIN",
+          "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump"
+        },
+        "soldAt": "2026-01-27",
+        "salePriceUsd": 0.1008165474588309,
+        "lowAt": "2026-02-26",
+        "dropPct": 93.75610134957346,
+        "savedUsd": 4725.799655638878,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "PENGUIN",
+          "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump"
+        },
+        "soldAt": "2026-01-27",
+        "salePriceUsd": 0.1008165474588309,
+        "lowAt": "2026-02-26",
+        "dropPct": 93.75610134957346,
+        "savedUsd": 4726.152663146875,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "COPPERINU",
+          "mint": "61Wj56QgGyyB966T7YsMzEAKRLcMvJpDbPzjkrCZc4Bi"
+        },
+        "soldAt": "2026-01-28",
+        "peakAt": "2026-02-11",
+        "daysBetween": 14,
+        "multiple": 1.3876138254527797,
+        "missedUsd": 3282.6925520440323,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "PENGUIN",
+          "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump"
+        },
+        "soldAt": "2026-01-28",
+        "salePriceUsd": 0.09441728755954915,
+        "lowAt": "2026-02-27",
+        "dropPct": 94.33488732986406,
+        "savedUsd": 8434.67228104918,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "COPPERINU",
+          "mint": "61Wj56QgGyyB966T7YsMzEAKRLcMvJpDbPzjkrCZc4Bi"
+        },
+        "soldAt": "2026-01-28",
+        "peakAt": "2026-02-11",
+        "daysBetween": 14,
+        "multiple": 1.3876138254527797,
+        "missedUsd": 2416.9274833730788,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "COPPERINU",
+          "mint": "61Wj56QgGyyB966T7YsMzEAKRLcMvJpDbPzjkrCZc4Bi"
+        },
+        "soldAt": "2026-01-28",
+        "peakAt": "2026-02-11",
+        "daysBetween": 14,
+        "multiple": 1.6865788833493527,
+        "missedUsd": 7894.700780909627,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-01-29",
+        "peakAt": "2026-02-02",
+        "daysBetween": 4,
+        "multiple": 1.2315857952271134,
+        "missedUsd": 1492.7169430100712,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "PENGUIN",
+          "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump"
+        },
+        "soldAt": "2026-01-29",
+        "salePriceUsd": 0.08304789232195618,
+        "lowAt": "2026-02-28",
+        "dropPct": 93.83731206175094,
+        "savedUsd": 10299.996188689049,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "PENGUIN",
+          "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump"
+        },
+        "soldAt": "2026-01-29",
+        "salePriceUsd": 0.08304789232195618,
+        "lowAt": "2026-02-28",
+        "dropPct": 93.83731206175094,
+        "savedUsd": 7792.874172509782,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "COPPERINU",
+          "mint": "61Wj56QgGyyB966T7YsMzEAKRLcMvJpDbPzjkrCZc4Bi"
+        },
+        "soldAt": "2026-01-30",
+        "peakAt": "2026-02-11",
+        "daysBetween": 12,
+        "multiple": 3.5323161356860053,
+        "missedUsd": 19816.63751649135,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "COPPERINU",
+          "mint": "61Wj56QgGyyB966T7YsMzEAKRLcMvJpDbPzjkrCZc4Bi"
+        },
+        "soldAt": "2026-02-01",
+        "peakAt": "2026-02-11",
+        "daysBetween": 10,
+        "multiple": 1.508196313269318,
+        "missedUsd": 3133.0282319135395,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "COPPERINU",
+          "mint": "61Wj56QgGyyB966T7YsMzEAKRLcMvJpDbPzjkrCZc4Bi"
+        },
+        "soldAt": "2026-02-01",
+        "peakAt": "2026-02-11",
+        "daysBetween": 10,
+        "multiple": 1.357821743809207,
+        "missedUsd": 3391.779512072807,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "COPPERINU",
+          "mint": "61Wj56QgGyyB966T7YsMzEAKRLcMvJpDbPzjkrCZc4Bi"
+        },
+        "soldAt": "2026-02-01",
+        "salePriceUsd": 0.013396406417775664,
+        "lowAt": "2026-02-05",
+        "dropPct": 70.89159025212386,
+        "savedUsd": 7799.522689331936,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "COPPERINU",
+          "mint": "61Wj56QgGyyB966T7YsMzEAKRLcMvJpDbPzjkrCZc4Bi"
+        },
+        "soldAt": "2026-02-05",
+        "peakAt": "2026-02-11",
+        "daysBetween": 6,
+        "multiple": 3.3117030065200774,
+        "missedUsd": 10370.600845571802,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-06",
+        "salePriceUsd": 0.004941865808605747,
+        "lowAt": "2026-03-07",
+        "dropPct": 90.83306432367058,
+        "savedUsd": 4072.2541201748018,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "COPPERINU",
+          "mint": "61Wj56QgGyyB966T7YsMzEAKRLcMvJpDbPzjkrCZc4Bi"
+        },
+        "soldAt": "2026-02-06",
+        "peakAt": "2026-02-11",
+        "daysBetween": 5,
+        "multiple": 2.7346727098024157,
+        "missedUsd": 11941.804463322947,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-10",
+        "peakAt": "2026-02-13",
+        "daysBetween": 3,
+        "multiple": 1.351823460038752,
+        "missedUsd": 2722.5635839532692,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-10",
+        "peakAt": "2026-02-13",
+        "daysBetween": 3,
+        "multiple": 1.351823460038752,
+        "missedUsd": 1494.6393767900265,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-02-10",
+        "peakAt": "2026-02-13",
+        "daysBetween": 3,
+        "multiple": 1.3125273600326919,
+        "missedUsd": 920.884121022247,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-02-10",
+        "peakAt": "2026-02-13",
+        "daysBetween": 3,
+        "multiple": 1.3125273600326919,
+        "missedUsd": 708.3724007863439,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-02-10",
+        "peakAt": "2026-02-13",
+        "daysBetween": 3,
+        "multiple": 1.3125273600326919,
+        "missedUsd": 708.3724007863439,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-02-10",
+        "peakAt": "2026-02-13",
+        "daysBetween": 3,
+        "multiple": 1.3125273600326919,
+        "missedUsd": 708.3724007863439,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "soldAt": "2026-02-10",
+        "peakAt": "2026-02-13",
+        "daysBetween": 3,
+        "multiple": 1.3125273600326919,
+        "missedUsd": 710.9604752231784,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-13",
+        "salePriceUsd": 0.0028739011838352342,
+        "lowAt": "2026-03-11",
+        "dropPct": 89.70075596131288,
+        "savedUsd": 5400.185872385625,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-16",
+        "salePriceUsd": 0.002306135759774763,
+        "lowAt": "2026-03-11",
+        "dropPct": 87.16510530226469,
+        "savedUsd": 1468.409739250991,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-16",
+        "salePriceUsd": 0.002306135759774763,
+        "lowAt": "2026-03-11",
+        "dropPct": 87.16510530226469,
+        "savedUsd": 1292.2005705408721,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-16",
+        "salePriceUsd": 0.002306135759774763,
+        "lowAt": "2026-03-11",
+        "dropPct": 87.16510530226469,
+        "savedUsd": 978.9398261673273,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-16",
+        "salePriceUsd": 0.002306135759774763,
+        "lowAt": "2026-03-11",
+        "dropPct": 87.16510530226469,
+        "savedUsd": 978.9398261673273,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-16",
+        "salePriceUsd": 0.002306135759774763,
+        "lowAt": "2026-03-11",
+        "dropPct": 87.16510530226469,
+        "savedUsd": 489.46991308366364,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-16",
+        "salePriceUsd": 0.002306135759774763,
+        "lowAt": "2026-03-11",
+        "dropPct": 87.16510530226469,
+        "savedUsd": 489.46991308366364,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-17",
+        "peakAt": "2026-02-18",
+        "daysBetween": 1,
+        "multiple": 1.240586235445977,
+        "missedUsd": 518.2552728452574,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-17",
+        "peakAt": "2026-02-18",
+        "daysBetween": 1,
+        "multiple": 1.240586235445977,
+        "missedUsd": 401.74827352345534,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-17",
+        "peakAt": "2026-02-18",
+        "daysBetween": 1,
+        "multiple": 1.240586235445977,
+        "missedUsd": 401.74827352345534,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-17",
+        "peakAt": "2026-02-18",
+        "daysBetween": 1,
+        "multiple": 1.240586235445977,
+        "missedUsd": 200.87413676172767,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-17",
+        "peakAt": "2026-02-18",
+        "daysBetween": 1,
+        "multiple": 1.240586235445977,
+        "missedUsd": 200.87413676172767,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-17",
+        "peakAt": "2026-02-18",
+        "daysBetween": 1,
+        "multiple": 1.240586235445977,
+        "missedUsd": 200.87413676172767,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-18",
+        "salePriceUsd": 0.0020716205036563676,
+        "lowAt": "2026-03-20",
+        "dropPct": 89.10156087822844,
+        "savedUsd": 461.4615510578103,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-18",
+        "salePriceUsd": 0.0020716205036563676,
+        "lowAt": "2026-03-20",
+        "dropPct": 89.10156087822844,
+        "savedUsd": 461.4615510578103,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-18",
+        "salePriceUsd": 0.0020716205036563676,
+        "lowAt": "2026-03-20",
+        "dropPct": 89.10156087822844,
+        "savedUsd": 922.9231021156206,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-18",
+        "salePriceUsd": 0.0020716205036563676,
+        "lowAt": "2026-03-20",
+        "dropPct": 89.10156087822844,
+        "savedUsd": 922.9231021156206,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "BigTrout",
+          "mint": "EKwF2HD6X4rHHr4322EJeK9QBGkqhpHZQSanSUmWkecG"
+        },
+        "soldAt": "2026-02-18",
+        "salePriceUsd": 0.002071620503656367,
+        "lowAt": "2026-03-20",
+        "dropPct": 89.10156087822844,
+        "savedUsd": 1851.8311362947593,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Lobstar",
+          "mint": "AVF9F4C4j8b1Kh4BmNHqybDaHgnZpJ7W7yLvL7hUpump"
+        },
+        "soldAt": "2026-02-23",
+        "salePriceUsd": 0.012345874931308193,
+        "lowAt": "2026-02-27",
+        "dropPct": 84.2566518938661,
+        "savedUsd": 1096.8765995743158,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "Lobstar",
+          "mint": "AVF9F4C4j8b1Kh4BmNHqybDaHgnZpJ7W7yLvL7hUpump"
+        },
+        "soldAt": "2026-02-25",
+        "peakAt": "2026-03-19",
+        "daysBetween": 22,
+        "multiple": 1.4978476785094084,
+        "missedUsd": 360.20610565041824,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "Lobstar",
+          "mint": "AVF9F4C4j8b1Kh4BmNHqybDaHgnZpJ7W7yLvL7hUpump"
+        },
+        "soldAt": "2026-03-18",
+        "peakAt": "2026-03-19",
+        "daysBetween": 1,
+        "multiple": 1.3451425543294317,
+        "missedUsd": 809.7344753904886,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Lobstar",
+          "mint": "AVF9F4C4j8b1Kh4BmNHqybDaHgnZpJ7W7yLvL7hUpump"
+        },
+        "soldAt": "2026-03-19",
+        "salePriceUsd": 0.006835243739498494,
+        "lowAt": "2026-04-18",
+        "dropPct": 67.34336988021973,
+        "savedUsd": 1916.8508948206124,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Lobstar",
+          "mint": "AVF9F4C4j8b1Kh4BmNHqybDaHgnZpJ7W7yLvL7hUpump"
+        },
+        "soldAt": "2026-03-21",
+        "salePriceUsd": 0.00693218476743325,
+        "lowAt": "2026-04-20",
+        "dropPct": 74.23660339231563,
+        "savedUsd": 1908.6609361112628,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "Lobstar",
+          "mint": "AVF9F4C4j8b1Kh4BmNHqybDaHgnZpJ7W7yLvL7hUpump"
+        },
+        "soldAt": "2026-03-25",
+        "peakAt": "2026-03-28",
+        "daysBetween": 3,
+        "multiple": 1.2043952996519782,
+        "missedUsd": 138.05579727993117,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "Lobstar",
+          "mint": "AVF9F4C4j8b1Kh4BmNHqybDaHgnZpJ7W7yLvL7hUpump"
+        },
+        "soldAt": "2026-03-25",
+        "peakAt": "2026-03-28",
+        "daysBetween": 3,
+        "multiple": 1.2043952996519782,
+        "missedUsd": 89.51873769934586,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "Lobstar",
+          "mint": "AVF9F4C4j8b1Kh4BmNHqybDaHgnZpJ7W7yLvL7hUpump"
+        },
+        "soldAt": "2026-03-25",
+        "peakAt": "2026-03-28",
+        "daysBetween": 3,
+        "multiple": 1.2043952996519782,
+        "missedUsd": 486.59873914272373,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "Lobstar",
+          "mint": "AVF9F4C4j8b1Kh4BmNHqybDaHgnZpJ7W7yLvL7hUpump"
+        },
+        "soldAt": "2026-04-15",
+        "peakAt": "2026-04-16",
+        "daysBetween": 1,
+        "multiple": 1.2383049279665943,
+        "missedUsd": 58.12668395269088,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-19",
+        "peakAt": "2026-04-25",
+        "daysBetween": 6,
+        "multiple": 1.2878104641157997,
+        "missedUsd": 180.79598414722508,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-19",
+        "salePriceUsd": 0.0009237817087514065,
+        "lowAt": "2026-04-21",
+        "dropPct": 96.05912677497565,
+        "savedUsd": 1353.7116400492898,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-20",
+        "peakAt": "2026-04-25",
+        "daysBetween": 5,
+        "multiple": 8.160873146753788,
+        "missedUsd": 1079.6381431177185,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-21",
+        "peakAt": "2026-04-25",
+        "daysBetween": 4,
+        "multiple": 15.015538544800618,
+        "missedUsd": 2095.3739452092614,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-22",
+        "peakAt": "2026-04-25",
+        "daysBetween": 3,
+        "multiple": 5.543929015600229,
+        "missedUsd": 2093.441314399246,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-22",
+        "peakAt": "2026-04-25",
+        "daysBetween": 3,
+        "multiple": 5.4738292567550655,
+        "missedUsd": 2676.3332052652017,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-22",
+        "peakAt": "2026-04-25",
+        "daysBetween": 3,
+        "multiple": 4.55248351933489,
+        "missedUsd": 3590.065115350881,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-22",
+        "peakAt": "2026-04-25",
+        "daysBetween": 3,
+        "multiple": 2.924312536039287,
+        "missedUsd": 1921.4231154588745,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-22",
+        "peakAt": "2026-04-25",
+        "daysBetween": 3,
+        "multiple": 2.7357187925148136,
+        "missedUsd": 1162.8091887744592,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-23",
+        "peakAt": "2026-04-25",
+        "daysBetween": 2,
+        "multiple": 2.3067862347482935,
+        "missedUsd": 1040.3303382850709,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-23",
+        "peakAt": "2026-04-25",
+        "daysBetween": 2,
+        "multiple": 2.0434595921908176,
+        "missedUsd": 934.9081301711691,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-23",
+        "peakAt": "2026-04-25",
+        "daysBetween": 2,
+        "multiple": 2.5274532317385514,
+        "missedUsd": 1472.2830374545306,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-23",
+        "peakAt": "2026-04-25",
+        "daysBetween": 2,
+        "multiple": 2.5274532317385514,
+        "missedUsd": 1285.611346324707,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-24",
+        "peakAt": "2026-04-25",
+        "daysBetween": 1,
+        "multiple": 2.338236869265261,
+        "missedUsd": 2301.7739207572104,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-25",
+        "salePriceUsd": 0.0009182143338115581,
+        "lowAt": "2026-05-19",
+        "dropPct": 91.15205005874155,
+        "savedUsd": 3896.1985607998618,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-25",
+        "salePriceUsd": 0.0009182143338115582,
+        "lowAt": "2026-05-19",
+        "dropPct": 91.15205005874157,
+        "savedUsd": 2029.2700837499283,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-25",
+        "salePriceUsd": 0.0006788929224696865,
+        "lowAt": "2026-05-19",
+        "dropPct": 88.03299579062353,
+        "savedUsd": 2135.0021006497113,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-25",
+        "salePriceUsd": 0.0006674175619040951,
+        "lowAt": "2026-05-19",
+        "dropPct": 87.82723901101352,
+        "savedUsd": 1402.2781539812704,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-25",
+        "salePriceUsd": 0.0006351078110701808,
+        "lowAt": "2026-05-19",
+        "dropPct": 87.20797584394238,
+        "savedUsd": 1319.091025656793,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-26",
+        "salePriceUsd": 0.0006949238010540853,
+        "lowAt": "2026-05-19",
+        "dropPct": 88.30905712455468,
+        "savedUsd": 1803.7934445145415,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-27",
+        "salePriceUsd": 0.0003979948577283752,
+        "lowAt": "2026-05-27",
+        "dropPct": 81.37325289914456,
+        "savedUsd": 1619.3068105245068,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-27",
+        "salePriceUsd": 0.0003979948577283752,
+        "lowAt": "2026-05-27",
+        "dropPct": 81.37325289914456,
+        "savedUsd": 1195.1236164730128,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-04-27",
+        "salePriceUsd": 0.0003979948577283752,
+        "lowAt": "2026-05-27",
+        "dropPct": 81.37325289914456,
+        "savedUsd": 985.6715446581277,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-05-01",
+        "peakAt": "2026-05-04",
+        "daysBetween": 3,
+        "multiple": 1.563598484094094,
+        "missedUsd": 78.42011824400424,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-05-02",
+        "peakAt": "2026-05-04",
+        "daysBetween": 2,
+        "multiple": 1.523521449528966,
+        "missedUsd": 787.1442335438448,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-05-05",
+        "peakAt": "2026-05-07",
+        "daysBetween": 2,
+        "multiple": 1.229107187215045,
+        "missedUsd": 70.97927976487463,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-05-05",
+        "peakAt": "2026-05-07",
+        "daysBetween": 2,
+        "multiple": 1.229107187215045,
+        "missedUsd": 66.09146296426529,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-05-05",
+        "peakAt": "2026-05-07",
+        "daysBetween": 2,
+        "multiple": 1.229107187215045,
+        "missedUsd": 66.28173012674522,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-05-05",
+        "peakAt": "2026-05-07",
+        "daysBetween": 2,
+        "multiple": 1.229107187215045,
+        "missedUsd": 61.74819088182757,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-05-11",
+        "peakAt": "2026-05-30",
+        "daysBetween": 19,
+        "multiple": 1.3466653886710602,
+        "missedUsd": 354.1759756426131,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "soldAt": "2026-05-11",
+        "peakAt": "2026-05-30",
+        "daysBetween": 19,
+        "multiple": 1.3466653886710602,
+        "missedUsd": 269.6959534246939,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-21",
+        "peakAt": "2026-05-22",
+        "daysBetween": 1,
+        "multiple": 3.2339804763696787,
+        "missedUsd": 2690.28264111035,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-21",
+        "peakAt": "2026-05-22",
+        "daysBetween": 1,
+        "multiple": 3.2593812318772106,
+        "missedUsd": 3181.42864164893,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-21",
+        "peakAt": "2026-05-22",
+        "daysBetween": 1,
+        "multiple": 9.426249539391556,
+        "missedUsd": 8777.476989162227,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-21",
+        "peakAt": "2026-05-22",
+        "daysBetween": 1,
+        "multiple": 6.902515931379298,
+        "missedUsd": 7204.143287080593,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-22",
+        "peakAt": "2026-05-23",
+        "daysBetween": 1,
+        "multiple": 1.586167911723604,
+        "missedUsd": 1016.4497569035509,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-22",
+        "salePriceUsd": 0.00129817928570345,
+        "lowAt": "2026-06-20",
+        "dropPct": 97.29080102247705,
+        "savedUsd": 3870.701414829929,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-22",
+        "salePriceUsd": 0.001256156825190092,
+        "lowAt": "2026-06-20",
+        "dropPct": 97.20016965800666,
+        "savedUsd": 3073.257593767238,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-23",
+        "salePriceUsd": 0.0013500085690982659,
+        "lowAt": "2026-06-22",
+        "dropPct": 97.7192461744425,
+        "savedUsd": 4051.2078729546465,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-23",
+        "salePriceUsd": 0.001653224242439857,
+        "lowAt": "2026-06-22",
+        "dropPct": 98.13755621925664,
+        "savedUsd": 3257.7978947837005,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-23",
+        "salePriceUsd": 0.0018141778020833333,
+        "lowAt": "2026-06-22",
+        "dropPct": 98.30279192867953,
+        "savedUsd": 3424.10386559668,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-23",
+        "salePriceUsd": 0.0018121508960763433,
+        "lowAt": "2026-06-22",
+        "dropPct": 98.30089358718803,
+        "savedUsd": 1778.7517322294673,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-23",
+        "salePriceUsd": 0.0019725395763191228,
+        "lowAt": "2026-06-22",
+        "dropPct": 98.43904921073779,
+        "savedUsd": 3252.2141108039386,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-23",
+        "salePriceUsd": 0.001279908983,
+        "lowAt": "2026-06-22",
+        "dropPct": 97.59433112088232,
+        "savedUsd": 2498.2372218298747,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-23",
+        "salePriceUsd": 0.0009218220322289953,
+        "lowAt": "2026-06-22",
+        "dropPct": 96.6598355204626,
+        "savedUsd": 3857.888688231835,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-23",
+        "salePriceUsd": 0.0007586317751088326,
+        "lowAt": "2026-06-22",
+        "dropPct": 95.94132844216215,
+        "savedUsd": 1789.6508409064388,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-23",
+        "salePriceUsd": 0.0010063811902646302,
+        "lowAt": "2026-06-22",
+        "dropPct": 96.94048613160523,
+        "savedUsd": 2165.3398570460663,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-24",
+        "peakAt": "2026-05-25",
+        "daysBetween": 1,
+        "multiple": 1.595288027892819,
+        "missedUsd": 1046.1522195820762,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "soldAt": "2026-05-25",
+        "salePriceUsd": 0.0006473703942380729,
+        "lowAt": "2026-06-23",
+        "dropPct": 96.43444302565997,
+        "savedUsd": 1289.4135970736481,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "ANSEM",
+          "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump"
+        },
+        "soldAt": "2026-09-16",
+        "peakAt": "2026-09-25",
+        "daysBetween": 9,
+        "multiple": 1.4360520653190567,
+        "missedUsd": 459.1707823104545,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fone",
+          "mint": "CTPoyCwkjMvoJwU4xvZZqoD8tiYk6yDchySiN5gGpump"
+        },
+        "soldAt": "2026-09-20",
+        "peakAt": "2026-09-27",
+        "daysBetween": 7,
+        "multiple": 1.5711304774801402,
+        "missedUsd": 2124.940402767109,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fone",
+          "mint": "CTPoyCwkjMvoJwU4xvZZqoD8tiYk6yDchySiN5gGpump"
+        },
+        "soldAt": "2026-09-21",
+        "peakAt": "2026-09-27",
+        "daysBetween": 6,
+        "multiple": 1.7064807440927316,
+        "missedUsd": 3348.13570723996,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fone",
+          "mint": "CTPoyCwkjMvoJwU4xvZZqoD8tiYk6yDchySiN5gGpump"
+        },
+        "soldAt": "2026-09-23",
+        "peakAt": "2026-09-27",
+        "daysBetween": 4,
+        "multiple": 2.275080419400313,
+        "missedUsd": 4293.798668140991,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fone",
+          "mint": "CTPoyCwkjMvoJwU4xvZZqoD8tiYk6yDchySiN5gGpump"
+        },
+        "soldAt": "2026-09-23",
+        "peakAt": "2026-09-27",
+        "daysBetween": 4,
+        "multiple": 2.275080419400313,
+        "missedUsd": 1038.2904092218484,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fone",
+          "mint": "CTPoyCwkjMvoJwU4xvZZqoD8tiYk6yDchySiN5gGpump"
+        },
+        "soldAt": "2026-09-23",
+        "peakAt": "2026-09-27",
+        "daysBetween": 4,
+        "multiple": 2.275080419400313,
+        "missedUsd": 478.9493780574526,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fone",
+          "mint": "CTPoyCwkjMvoJwU4xvZZqoD8tiYk6yDchySiN5gGpump"
+        },
+        "soldAt": "2026-09-23",
+        "peakAt": "2026-09-27",
+        "daysBetween": 4,
+        "multiple": 2.275080419400313,
+        "missedUsd": 478.9493780574526,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fone",
+          "mint": "CTPoyCwkjMvoJwU4xvZZqoD8tiYk6yDchySiN5gGpump"
+        },
+        "soldAt": "2026-09-23",
+        "peakAt": "2026-09-27",
+        "daysBetween": 4,
+        "multiple": 2.2750804194003136,
+        "missedUsd": 1436.8526459281834,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fone",
+          "mint": "CTPoyCwkjMvoJwU4xvZZqoD8tiYk6yDchySiN5gGpump"
+        },
+        "soldAt": "2026-09-25",
+        "peakAt": "2026-09-27",
+        "daysBetween": 2,
+        "multiple": 2.0645448643437327,
+        "missedUsd": 932.809016057638,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fone",
+          "mint": "CTPoyCwkjMvoJwU4xvZZqoD8tiYk6yDchySiN5gGpump"
+        },
+        "soldAt": "2026-09-26",
+        "peakAt": "2026-09-27",
+        "daysBetween": 1,
+        "multiple": 1.2742768121491592,
+        "missedUsd": 808.6241973955981,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "swordcat",
+          "mint": "5tCju6YNxHq5zrA6tGndr6F7TK42mpUFmeE31cSFpump"
+        },
+        "soldAt": "2026-09-28",
+        "peakAt": "2026-10-13",
+        "daysBetween": 15,
+        "multiple": 5.445779031842818,
+        "missedUsd": 15396.2382876512,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fone",
+          "mint": "CTPoyCwkjMvoJwU4xvZZqoD8tiYk6yDchySiN5gGpump"
+        },
+        "soldAt": "2026-09-28",
+        "peakAt": "2026-09-30",
+        "daysBetween": 2,
+        "multiple": 1.220722663758075,
+        "missedUsd": 535.558545142816,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "swordcat",
+          "mint": "5tCju6YNxHq5zrA6tGndr6F7TK42mpUFmeE31cSFpump"
+        },
+        "soldAt": "2026-09-29",
+        "peakAt": "2026-10-13",
+        "daysBetween": 14,
+        "multiple": 16.486832820555197,
+        "missedUsd": 16836.96163436346,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fone",
+          "mint": "CTPoyCwkjMvoJwU4xvZZqoD8tiYk6yDchySiN5gGpump"
+        },
+        "soldAt": "2026-09-29",
+        "peakAt": "2026-09-30",
+        "daysBetween": 1,
+        "multiple": 1.2970615567006243,
+        "missedUsd": 529.9791919247614,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "swordcat",
+          "mint": "5tCju6YNxHq5zrA6tGndr6F7TK42mpUFmeE31cSFpump"
+        },
+        "soldAt": "2026-09-29",
+        "peakAt": "2026-10-13",
+        "daysBetween": 14,
+        "multiple": 4.7301510565792775,
+        "missedUsd": 14282.440507664718,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fone",
+          "mint": "CTPoyCwkjMvoJwU4xvZZqoD8tiYk6yDchySiN5gGpump"
+        },
+        "soldAt": "2026-09-29",
+        "peakAt": "2026-09-30",
+        "daysBetween": 1,
+        "multiple": 1.2970615567006243,
+        "missedUsd": 1063.4971826299864,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "swordcat",
+          "mint": "5tCju6YNxHq5zrA6tGndr6F7TK42mpUFmeE31cSFpump"
+        },
+        "soldAt": "2026-09-29",
+        "peakAt": "2026-10-13",
+        "daysBetween": 14,
+        "multiple": 16.486832820555197,
+        "missedUsd": 21597.40257317423,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fone",
+          "mint": "CTPoyCwkjMvoJwU4xvZZqoD8tiYk6yDchySiN5gGpump"
+        },
+        "soldAt": "2026-09-29",
+        "peakAt": "2026-09-30",
+        "daysBetween": 1,
+        "multiple": 1.297061556700624,
+        "missedUsd": 670.7331122679287,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "fone",
+          "mint": "CTPoyCwkjMvoJwU4xvZZqoD8tiYk6yDchySiN5gGpump"
+        },
+        "soldAt": "2026-09-29",
+        "peakAt": "2026-09-30",
+        "daysBetween": 1,
+        "multiple": 1.297061556700624,
+        "missedUsd": 670.7331122679287,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "swordcat",
+          "mint": "5tCju6YNxHq5zrA6tGndr6F7TK42mpUFmeE31cSFpump"
+        },
+        "soldAt": "2026-09-30",
+        "peakAt": "2026-10-13",
+        "daysBetween": 13,
+        "multiple": 5.6141324427136805,
+        "missedUsd": 15245.266547474961,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "swordcat",
+          "mint": "5tCju6YNxHq5zrA6tGndr6F7TK42mpUFmeE31cSFpump"
+        },
+        "soldAt": "2026-09-30",
+        "peakAt": "2026-10-13",
+        "daysBetween": 13,
+        "multiple": 5.6141324427136805,
+        "missedUsd": 6356.773204716353,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "swordcat",
+          "mint": "5tCju6YNxHq5zrA6tGndr6F7TK42mpUFmeE31cSFpump"
+        },
+        "soldAt": "2026-09-30",
+        "peakAt": "2026-10-13",
+        "daysBetween": 13,
+        "multiple": 5.6141324427136805,
+        "missedUsd": 12819.558650461558,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "swordcat",
+          "mint": "5tCju6YNxHq5zrA6tGndr6F7TK42mpUFmeE31cSFpump"
+        },
+        "soldAt": "2026-10-01",
+        "peakAt": "2026-10-13",
+        "daysBetween": 12,
+        "multiple": 13.588224350805923,
+        "missedUsd": 28667.477238296782,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "swordcat",
+          "mint": "5tCju6YNxHq5zrA6tGndr6F7TK42mpUFmeE31cSFpump"
+        },
+        "soldAt": "2026-10-01",
+        "peakAt": "2026-10-13",
+        "daysBetween": 12,
+        "multiple": 13.588224350805923,
+        "missedUsd": 8694.815420271047,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "fone",
+          "mint": "CTPoyCwkjMvoJwU4xvZZqoD8tiYk6yDchySiN5gGpump"
+        },
+        "soldAt": "2026-10-21",
+        "salePriceUsd": 0.0032853304062913586,
+        "lowAt": "2026-11-20",
+        "dropPct": 81.96357350909146,
+        "savedUsd": 7347.983913230848,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "SI",
+          "mint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP"
+        },
+        "soldAt": "2026-10-24",
+        "peakAt": "2026-10-28",
+        "daysBetween": 4,
+        "multiple": 1.4633759197798353,
+        "missedUsd": 2184.604791702536,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "pill",
+          "mint": "DvdmEnztCmXwBnAbedD48XVGZJSxq31zNvnyftXdpump"
+        },
+        "soldAt": "2026-10-25",
+        "salePriceUsd": 0.0012352606313912728,
+        "lowAt": "2026-11-20",
+        "dropPct": 72.10934967161305,
+        "savedUsd": 618.583598476408,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "pill",
+          "mint": "DvdmEnztCmXwBnAbedD48XVGZJSxq31zNvnyftXdpump"
+        },
+        "soldAt": "2026-10-25",
+        "salePriceUsd": 0.0012352606313912728,
+        "lowAt": "2026-11-20",
+        "dropPct": 72.10934967161305,
+        "savedUsd": 421.84048546167617,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "pill",
+          "mint": "DvdmEnztCmXwBnAbedD48XVGZJSxq31zNvnyftXdpump"
+        },
+        "soldAt": "2026-10-25",
+        "salePriceUsd": 0.0012352606313912728,
+        "lowAt": "2026-11-20",
+        "dropPct": 72.10934967161305,
+        "savedUsd": 421.84048546086046,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "pill",
+          "mint": "DvdmEnztCmXwBnAbedD48XVGZJSxq31zNvnyftXdpump"
+        },
+        "soldAt": "2026-10-25",
+        "salePriceUsd": 0.0012352606313912728,
+        "lowAt": "2026-11-20",
+        "dropPct": 72.10934967161305,
+        "savedUsd": 370.9685999597934,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "soldAt": "2026-11-18",
+        "salePriceUsd": 0.008723299013144802,
+        "lowAt": "2026-12-05",
+        "dropPct": 71.54309927486206,
+        "savedUsd": 5141.162955820366,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "soldAt": "2026-11-18",
+        "salePriceUsd": 0.009707994509355795,
+        "lowAt": "2026-12-05",
+        "dropPct": 74.42952261937073,
+        "savedUsd": 5956.3720261250155,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "soldAt": "2026-11-19",
+        "salePriceUsd": 0.010646106790508734,
+        "lowAt": "2026-12-05",
+        "dropPct": 76.68273868583906,
+        "savedUsd": 3682.989711557249,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "soldAt": "2026-11-19",
+        "salePriceUsd": 0.010682173493937139,
+        "lowAt": "2026-12-05",
+        "dropPct": 76.76146580528322,
+        "savedUsd": 3702.151212396329,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "soldAt": "2026-11-19",
+        "salePriceUsd": 0.013144610662715482,
+        "lowAt": "2026-12-05",
+        "dropPct": 81.11484163491586,
+        "savedUsd": 4479.720828285022,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "soldAt": "2026-11-19",
+        "salePriceUsd": 0.0130024623694415,
+        "lowAt": "2026-12-05",
+        "dropPct": 80.90838127736738,
+        "savedUsd": 4412.199057147411,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "soldAt": "2026-11-20",
+        "peakAt": "2026-11-22",
+        "daysBetween": 2,
+        "multiple": 1.2646765447055264,
+        "missedUsd": 1721.1944595651191,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "soldAt": "2026-11-22",
+        "salePriceUsd": 0.008859300162440726,
+        "lowAt": "2026-12-05",
+        "dropPct": 71.97994768648113,
+        "savedUsd": 2371.9161751264064,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "soldAt": "2026-11-22",
+        "salePriceUsd": 0.008880510421971514,
+        "lowAt": "2026-12-05",
+        "dropPct": 72.04687093226276,
+        "savedUsd": 2381.6934580938273,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "soldAt": "2026-11-22",
+        "salePriceUsd": 0.008017690039214716,
+        "lowAt": "2026-12-05",
+        "dropPct": 69.0387065602914,
+        "savedUsd": 2539.143225188905,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "soldAt": "2026-11-23",
+        "salePriceUsd": 0.008567883013535452,
+        "lowAt": "2026-12-05",
+        "dropPct": 71.02690902518259,
+        "savedUsd": 2361.4905773720147,
+        "priced": true
+      },
+      {
+        "kind": "dodged",
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "soldAt": "2026-11-23",
+        "salePriceUsd": 0.008436376888292916,
+        "lowAt": "2026-12-05",
+        "dropPct": 70.57527688725796,
+        "savedUsd": 2297.513339148195,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "soldAt": "2026-11-24",
+        "peakAt": "2026-11-28",
+        "daysBetween": 4,
+        "multiple": 1.359321039213445,
+        "missedUsd": 1749.6050739803156,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "soldAt": "2026-11-25",
+        "peakAt": "2026-11-28",
+        "daysBetween": 3,
+        "multiple": 1.335235233914232,
+        "missedUsd": 820.0171995840475,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "soldAt": "2026-11-25",
+        "peakAt": "2026-11-28",
+        "daysBetween": 3,
+        "multiple": 1.3686594968474917,
+        "missedUsd": 883.3220230509589,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "soldAt": "2026-11-27",
+        "peakAt": "2026-11-28",
+        "daysBetween": 1,
+        "multiple": 1.2024748523300546,
+        "missedUsd": 1154.2247122580945,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "ANSEM",
+          "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump"
+        },
+        "soldAt": "2026-12-04",
+        "peakAt": "2026-12-09",
+        "daysBetween": 5,
+        "multiple": 1.4521908029742965,
+        "missedUsd": 4282.5285298921135,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "ANSEM",
+          "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump"
+        },
+        "soldAt": "2026-12-04",
+        "peakAt": "2026-12-09",
+        "daysBetween": 5,
+        "multiple": 1.4521908029742965,
+        "missedUsd": 4282.5285298921135,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "STONK",
+          "mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx"
+        },
+        "soldAt": "2026-12-05",
+        "peakAt": "2026-12-09",
+        "daysBetween": 4,
+        "multiple": 1.5049645298640246,
+        "missedUsd": 5359.907812409025,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "STONK",
+          "mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx"
+        },
+        "soldAt": "2026-12-05",
+        "peakAt": "2026-12-09",
+        "daysBetween": 4,
+        "multiple": 1.5049645298640246,
+        "missedUsd": 5359.907812409025,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "STONK",
+          "mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx"
+        },
+        "soldAt": "2026-12-07",
+        "peakAt": "2026-12-09",
+        "daysBetween": 2,
+        "multiple": 1.4555825310652424,
+        "missedUsd": 3555.052490149455,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "STONK",
+          "mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx"
+        },
+        "soldAt": "2026-12-07",
+        "peakAt": "2026-12-09",
+        "daysBetween": 2,
+        "multiple": 1.4555825310652424,
+        "missedUsd": 3555.052490149455,
+        "priced": true
+      },
+      {
+        "kind": "missed",
+        "token": {
+          "symbol": "ALONE",
+          "mint": "8AdsF2QXFA8QkFuQ9TrQW6nEyM4E6yT4AwqgZ5cTpump"
+        },
+        "soldAt": "2026-01-26",
+        "priced": false
+      }
+    ],
+    "graveyardDetails": [],
+    "percentileBars": [],
+    "airdrops": {
+      "count": 124,
+      "valueUsd": 0
+    },
+    "fees": {
+      "usd": 136.81862791018753,
+      "sol": 1.5761004590000065,
+      "failedCount": 6,
+      "tipsUsd": 0
+    },
+    "solStory": {
+      "solFromUsd": 124.52107166245452,
+      "solToUsd": 55.850606232505456,
+      "yourResultUsd": -107577.08801431632,
+      "holdSolResultUsd": -20259.81462664824
+    },
+    "firstSwap": {
+      "date": "2026-01-01",
+      "token": {
+        "symbol": "FKH",
+        "mint": "BCXpjsHYmgVpRKdv4EQv1RARhYagnnwPkJjYbvM6bonk"
+      }
+    },
+    "lastSwap": {
+      "date": "2026-12-15",
+      "token": {
+        "symbol": "TWO",
+        "mint": "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump"
+      }
+    },
+    "rhythm": {
+      "activeDays": [
+        {
+          "date": "2026-01-01",
+          "swaps": 4
+        },
+        {
+          "date": "2026-01-02",
+          "swaps": 2
+        },
+        {
+          "date": "2026-01-03",
+          "swaps": 8
+        },
+        {
+          "date": "2026-01-04",
+          "swaps": 2
+        },
+        {
+          "date": "2026-01-05",
+          "swaps": 2
+        },
+        {
+          "date": "2026-01-07",
+          "swaps": 1
+        },
+        {
+          "date": "2026-01-08",
+          "swaps": 6
+        },
+        {
+          "date": "2026-01-09",
+          "swaps": 10
+        },
+        {
+          "date": "2026-01-10",
+          "swaps": 7
+        },
+        {
+          "date": "2026-01-11",
+          "swaps": 2
+        },
+        {
+          "date": "2026-01-12",
+          "swaps": 4
+        },
+        {
+          "date": "2026-01-13",
+          "swaps": 2
+        },
+        {
+          "date": "2026-01-14",
+          "swaps": 5
+        },
+        {
+          "date": "2026-01-15",
+          "swaps": 1
+        },
+        {
+          "date": "2026-01-17",
+          "swaps": 6
+        },
+        {
+          "date": "2026-01-19",
+          "swaps": 3
+        },
+        {
+          "date": "2026-01-20",
+          "swaps": 1
+        },
+        {
+          "date": "2026-01-21",
+          "swaps": 4
+        },
+        {
+          "date": "2026-01-22",
+          "swaps": 1
+        },
+        {
+          "date": "2026-01-23",
+          "swaps": 8
+        },
+        {
+          "date": "2026-01-24",
+          "swaps": 2
+        },
+        {
+          "date": "2026-01-25",
+          "swaps": 2
+        },
+        {
+          "date": "2026-01-26",
+          "swaps": 3
+        },
+        {
+          "date": "2026-01-27",
+          "swaps": 18
+        },
+        {
+          "date": "2026-01-28",
+          "swaps": 4
+        },
+        {
+          "date": "2026-01-29",
+          "swaps": 4
+        },
+        {
+          "date": "2026-01-30",
+          "swaps": 1
+        },
+        {
+          "date": "2026-01-31",
+          "swaps": 1
+        },
+        {
+          "date": "2026-02-01",
+          "swaps": 6
+        },
+        {
+          "date": "2026-02-05",
+          "swaps": 1
+        },
+        {
+          "date": "2026-02-06",
+          "swaps": 2
+        },
+        {
+          "date": "2026-02-09",
+          "swaps": 2
+        },
+        {
+          "date": "2026-02-10",
+          "swaps": 7
+        },
+        {
+          "date": "2026-02-12",
+          "swaps": 4
+        },
+        {
+          "date": "2026-02-13",
+          "swaps": 3
+        },
+        {
+          "date": "2026-02-15",
+          "swaps": 1
+        },
+        {
+          "date": "2026-02-16",
+          "swaps": 8
+        },
+        {
+          "date": "2026-02-17",
+          "swaps": 8
+        },
+        {
+          "date": "2026-02-18",
+          "swaps": 6
+        },
+        {
+          "date": "2026-02-19",
+          "swaps": 2
+        },
+        {
+          "date": "2026-02-21",
+          "swaps": 1
+        },
+        {
+          "date": "2026-02-23",
+          "swaps": 6
+        },
+        {
+          "date": "2026-02-24",
+          "swaps": 5
+        },
+        {
+          "date": "2026-02-25",
+          "swaps": 1
+        },
+        {
+          "date": "2026-02-26",
+          "swaps": 4
+        },
+        {
+          "date": "2026-02-27",
+          "swaps": 2
+        },
+        {
+          "date": "2026-03-02",
+          "swaps": 3
+        },
+        {
+          "date": "2026-03-03",
+          "swaps": 1
+        },
+        {
+          "date": "2026-03-04",
+          "swaps": 3
+        },
+        {
+          "date": "2026-03-05",
+          "swaps": 1
+        },
+        {
+          "date": "2026-03-07",
+          "swaps": 3
+        },
+        {
+          "date": "2026-03-08",
+          "swaps": 3
+        },
+        {
+          "date": "2026-03-09",
+          "swaps": 1
+        },
+        {
+          "date": "2026-03-11",
+          "swaps": 1
+        },
+        {
+          "date": "2026-03-12",
+          "swaps": 2
+        },
+        {
+          "date": "2026-03-13",
+          "swaps": 3
+        },
+        {
+          "date": "2026-03-14",
+          "swaps": 3
+        },
+        {
+          "date": "2026-03-17",
+          "swaps": 1
+        },
+        {
+          "date": "2026-03-18",
+          "swaps": 2
+        },
+        {
+          "date": "2026-03-19",
+          "swaps": 3
+        },
+        {
+          "date": "2026-03-21",
+          "swaps": 3
+        },
+        {
+          "date": "2026-03-22",
+          "swaps": 3
+        },
+        {
+          "date": "2026-03-23",
+          "swaps": 5
+        },
+        {
+          "date": "2026-03-24",
+          "swaps": 7
+        },
+        {
+          "date": "2026-03-25",
+          "swaps": 10
+        },
+        {
+          "date": "2026-03-26",
+          "swaps": 2
+        },
+        {
+          "date": "2026-03-27",
+          "swaps": 4
+        },
+        {
+          "date": "2026-03-29",
+          "swaps": 4
+        },
+        {
+          "date": "2026-03-30",
+          "swaps": 5
+        },
+        {
+          "date": "2026-03-31",
+          "swaps": 1
+        },
+        {
+          "date": "2026-04-03",
+          "swaps": 1
+        },
+        {
+          "date": "2026-04-08",
+          "swaps": 1
+        },
+        {
+          "date": "2026-04-09",
+          "swaps": 1
+        },
+        {
+          "date": "2026-04-10",
+          "swaps": 5
+        },
+        {
+          "date": "2026-04-11",
+          "swaps": 1
+        },
+        {
+          "date": "2026-04-12",
+          "swaps": 9
+        },
+        {
+          "date": "2026-04-13",
+          "swaps": 4
+        },
+        {
+          "date": "2026-04-14",
+          "swaps": 2
+        },
+        {
+          "date": "2026-04-15",
+          "swaps": 2
+        },
+        {
+          "date": "2026-04-16",
+          "swaps": 2
+        },
+        {
+          "date": "2026-04-17",
+          "swaps": 7
+        },
+        {
+          "date": "2026-04-18",
+          "swaps": 9
+        },
+        {
+          "date": "2026-04-19",
+          "swaps": 6
+        },
+        {
+          "date": "2026-04-20",
+          "swaps": 3
+        },
+        {
+          "date": "2026-04-21",
+          "swaps": 2
+        },
+        {
+          "date": "2026-04-22",
+          "swaps": 9
+        },
+        {
+          "date": "2026-04-23",
+          "swaps": 10
+        },
+        {
+          "date": "2026-04-24",
+          "swaps": 5
+        },
+        {
+          "date": "2026-04-25",
+          "swaps": 8
+        },
+        {
+          "date": "2026-04-26",
+          "swaps": 4
+        },
+        {
+          "date": "2026-04-27",
+          "swaps": 12
+        },
+        {
+          "date": "2026-04-28",
+          "swaps": 5
+        },
+        {
+          "date": "2026-04-29",
+          "swaps": 2
+        },
+        {
+          "date": "2026-05-01",
+          "swaps": 5
+        },
+        {
+          "date": "2026-05-02",
+          "swaps": 10
+        },
+        {
+          "date": "2026-05-03",
+          "swaps": 2
+        },
+        {
+          "date": "2026-05-04",
+          "swaps": 4
+        },
+        {
+          "date": "2026-05-05",
+          "swaps": 14
+        },
+        {
+          "date": "2026-05-06",
+          "swaps": 1
+        },
+        {
+          "date": "2026-05-07",
+          "swaps": 2
+        },
+        {
+          "date": "2026-05-09",
+          "swaps": 3
+        },
+        {
+          "date": "2026-05-10",
+          "swaps": 5
+        },
+        {
+          "date": "2026-05-11",
+          "swaps": 9
+        },
+        {
+          "date": "2026-05-12",
+          "swaps": 12
+        },
+        {
+          "date": "2026-05-13",
+          "swaps": 7
+        },
+        {
+          "date": "2026-05-14",
+          "swaps": 4
+        },
+        {
+          "date": "2026-05-15",
+          "swaps": 5
+        },
+        {
+          "date": "2026-05-16",
+          "swaps": 2
+        },
+        {
+          "date": "2026-05-17",
+          "swaps": 7
+        },
+        {
+          "date": "2026-05-18",
+          "swaps": 5
+        },
+        {
+          "date": "2026-05-19",
+          "swaps": 1
+        },
+        {
+          "date": "2026-05-21",
+          "swaps": 10
+        },
+        {
+          "date": "2026-05-22",
+          "swaps": 10
+        },
+        {
+          "date": "2026-05-23",
+          "swaps": 24
+        },
+        {
+          "date": "2026-05-24",
+          "swaps": 3
+        },
+        {
+          "date": "2026-05-25",
+          "swaps": 5
+        },
+        {
+          "date": "2026-05-26",
+          "swaps": 9
+        },
+        {
+          "date": "2026-05-27",
+          "swaps": 3
+        },
+        {
+          "date": "2026-05-28",
+          "swaps": 3
+        },
+        {
+          "date": "2026-09-16",
+          "swaps": 4
+        },
+        {
+          "date": "2026-09-20",
+          "swaps": 1
+        },
+        {
+          "date": "2026-09-21",
+          "swaps": 5
+        },
+        {
+          "date": "2026-09-23",
+          "swaps": 10
+        },
+        {
+          "date": "2026-09-25",
+          "swaps": 3
+        },
+        {
+          "date": "2026-09-26",
+          "swaps": 3
+        },
+        {
+          "date": "2026-09-27",
+          "swaps": 1
+        },
+        {
+          "date": "2026-09-28",
+          "swaps": 8
+        },
+        {
+          "date": "2026-09-29",
+          "swaps": 21
+        },
+        {
+          "date": "2026-09-30",
+          "swaps": 7
+        },
+        {
+          "date": "2026-10-01",
+          "swaps": 11
+        },
+        {
+          "date": "2026-10-19",
+          "swaps": 1
+        },
+        {
+          "date": "2026-10-20",
+          "swaps": 2
+        },
+        {
+          "date": "2026-10-21",
+          "swaps": 4
+        },
+        {
+          "date": "2026-10-22",
+          "swaps": 1
+        },
+        {
+          "date": "2026-10-23",
+          "swaps": 8
+        },
+        {
+          "date": "2026-10-24",
+          "swaps": 9
+        },
+        {
+          "date": "2026-10-25",
+          "swaps": 12
+        },
+        {
+          "date": "2026-10-26",
+          "swaps": 5
+        },
+        {
+          "date": "2026-10-27",
+          "swaps": 15
+        },
+        {
+          "date": "2026-10-28",
+          "swaps": 1
+        },
+        {
+          "date": "2026-10-29",
+          "swaps": 1
+        },
+        {
+          "date": "2026-11-16",
+          "swaps": 3
+        },
+        {
+          "date": "2026-11-18",
+          "swaps": 11
+        },
+        {
+          "date": "2026-11-19",
+          "swaps": 14
+        },
+        {
+          "date": "2026-11-20",
+          "swaps": 2
+        },
+        {
+          "date": "2026-11-21",
+          "swaps": 1
+        },
+        {
+          "date": "2026-11-22",
+          "swaps": 6
+        },
+        {
+          "date": "2026-11-23",
+          "swaps": 4
+        },
+        {
+          "date": "2026-11-24",
+          "swaps": 3
+        },
+        {
+          "date": "2026-11-25",
+          "swaps": 7
+        },
+        {
+          "date": "2026-11-26",
+          "swaps": 1
+        },
+        {
+          "date": "2026-11-27",
+          "swaps": 5
+        },
+        {
+          "date": "2026-11-28",
+          "swaps": 2
+        },
+        {
+          "date": "2026-11-29",
+          "swaps": 3
+        },
+        {
+          "date": "2026-11-30",
+          "swaps": 1
+        },
+        {
+          "date": "2026-12-01",
+          "swaps": 15
+        },
+        {
+          "date": "2026-12-02",
+          "swaps": 22
+        },
+        {
+          "date": "2026-12-03",
+          "swaps": 5
+        },
+        {
+          "date": "2026-12-04",
+          "swaps": 3
+        },
+        {
+          "date": "2026-12-05",
+          "swaps": 2
+        },
+        {
+          "date": "2026-12-06",
+          "swaps": 2
+        },
+        {
+          "date": "2026-12-07",
+          "swaps": 5
+        },
+        {
+          "date": "2026-12-08",
+          "swaps": 2
+        },
+        {
+          "date": "2026-12-09",
+          "swaps": 1
+        },
+        {
+          "date": "2026-12-10",
+          "swaps": 5
+        },
+        {
+          "date": "2026-12-12",
+          "swaps": 1
+        },
+        {
+          "date": "2026-12-13",
+          "swaps": 1
+        },
+        {
+          "date": "2026-12-14",
+          "swaps": 3
+        },
+        {
+          "date": "2026-12-15",
+          "swaps": 4
+        }
+      ],
+      "longestStreak": {
+        "days": 23,
+        "from": "2026-11-18",
+        "to": "2026-12-10"
+      },
+      "longestBreak": {
+        "days": 110,
+        "from": "2026-05-29",
+        "to": "2026-09-15"
+      },
+      "monthly": [
+        {
+          "month": "2026-01",
+          "swaps": 114
+        },
+        {
+          "month": "2026-02",
+          "swaps": 69
+        },
+        {
+          "month": "2026-03",
+          "swaps": 74
+        },
+        {
+          "month": "2026-04",
+          "swaps": 110
+        },
+        {
+          "month": "2026-05",
+          "swaps": 165
+        },
+        {
+          "month": "2026-09",
+          "swaps": 63
+        },
+        {
+          "month": "2026-10",
+          "swaps": 70
+        },
+        {
+          "month": "2026-11",
+          "swaps": 63
+        },
+        {
+          "month": "2026-12",
+          "swaps": 71
+        }
+      ]
+    },
+    "topTokens": [
+      {
+        "token": {
+          "symbol": "mihao",
+          "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump"
+        },
+        "swaps": 75,
+        "volumeUsd": 379562.4266021838
+      },
+      {
+        "token": {
+          "symbol": "assface",
+          "mint": "BnXWvsVZYgBxTUDyDqHZjvFbQGvEZeipY4ZdmqCbpump"
+        },
+        "swaps": 53,
+        "volumeUsd": 71491.1170782449
+      },
+      {
+        "token": {
+          "symbol": "Bank",
+          "mint": "2jCt3hj9vd7YpV7Sr3VA5nk3tdSpJtZezeoJXW4Xpump"
+        },
+        "swaps": 37,
+        "volumeUsd": 93336.57537849939
+      },
+      {
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "swaps": 35,
+        "volumeUsd": 344129.1549715695
+      },
+      {
+        "token": {
+          "symbol": "CLAUDIA",
+          "mint": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM"
+        },
+        "swaps": 21,
+        "volumeUsd": 183312.41181457677
+      }
+    ],
+    "holds": {
+      "longest": {
+        "token": {
+          "symbol": "LMAO!",
+          "mint": "H74CYmXgMkYHYuSRsZt6RJb4NYp2u72Vw8BS5huApump"
+        },
+        "days": 295,
+        "from": "2026-01-05",
+        "to": "2026-10-27"
+      },
+      "medianDays": 1,
+      "fastest": {
+        "token": {
+          "symbol": "SOP",
+          "mint": "FeawgLw6u8bVVdwDm5ZnJTFtfqRW9CDhJPBDgrL7pump"
+        },
+        "days": 0,
+        "multiple": 1.0476391426155518
+      }
+    },
+    "moves": {
+      "biggestBuy": {
+        "token": {
+          "symbol": "COPPERINU",
+          "mint": "61Wj56QgGyyB966T7YsMzEAKRLcMvJpDbPzjkrCZc4Bi"
+        },
+        "usd": 15643.960222
+      },
+      "biggestSale": {
+        "token": {
+          "symbol": "testicle",
+          "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+        },
+        "usd": 19840.358371
+      }
+    },
+    "sellStats": {
+      "sells": 525,
+      "winRate": 0.4225352112676056,
+      "missedTotalUsd": 609688.787999343,
+      "savedTotalUsd": 328415.3098657319
+    },
+    "pumpShare": {
+      "labeled": 799,
+      "pumpfun": 9
+    },
+    "solYear": {
+      "first": {
+        "date": "2026-01-01",
+        "usd": 124.52107166245452
+      },
+      "last": {
+        "date": "2026-12-15",
+        "usd": 55.850606232505456
+      },
+      "high": {
+        "date": "2026-01-15",
+        "usd": 146.51080044413305
+      },
+      "low": {
+        "date": "2026-12-15",
+        "usd": 55.850606232505456
+      },
+      "worstDay": {
+        "date": "2026-12-05",
+        "pct": -16.35892010252969
+      },
+      "points": [
+        [
+          "2026-01-01",
+          124.52107166245452
+        ],
+        [
+          "2026-01-08",
+          136.19851494230633
+        ],
+        [
+          "2026-01-15",
+          146.51080044413305
+        ],
+        [
+          "2026-01-22",
+          129.72621773671372
+        ],
+        [
+          "2026-01-29",
+          125.36504185209182
+        ],
+        [
+          "2026-02-05",
+          92.0568681732404
+        ],
+        [
+          "2026-02-12",
+          79.55930152154403
+        ],
+        [
+          "2026-02-19",
+          81.75815785366494
+        ],
+        [
+          "2026-02-26",
+          88.07924459617706
+        ],
+        [
+          "2026-03-05",
+          91.07299801568064
+        ],
+        [
+          "2026-03-12",
+          86.5581504342351
+        ],
+        [
+          "2026-03-19",
+          90.115544198641
+        ],
+        [
+          "2026-03-26",
+          91.79638934133811
+        ],
+        [
+          "2026-04-02",
+          81.21202678364425
+        ],
+        [
+          "2026-04-09",
+          82.52857912633098
+        ],
+        [
+          "2026-04-16",
+          84.96031849144572
+        ],
+        [
+          "2026-04-23",
+          86.93158314182028
+        ],
+        [
+          "2026-04-30",
+          83.03560020545386
+        ],
+        [
+          "2026-05-07",
+          89.16544229478262
+        ],
+        [
+          "2026-05-14",
+          91.1181109418428
+        ],
+        [
+          "2026-05-21",
+          86.05865859618997
+        ],
+        [
+          "2026-05-28",
+          82.33899213379455
+        ],
+        [
+          "2026-06-04",
+          71.5436851656655
+        ],
+        [
+          "2026-06-11",
+          63.18212175433404
+        ],
+        [
+          "2026-06-18",
+          71.98435089991071
+        ],
+        [
+          "2026-06-25",
+          67.94878023470052
+        ],
+        [
+          "2026-07-02",
+          77.36147682738353
+        ],
+        [
+          "2026-07-09",
+          77.78886312209272
+        ],
+        [
+          "2026-07-16",
+          77.23864761387213
+        ],
+        [
+          "2026-07-23",
+          77.93926390412061
+        ],
+        [
+          "2026-07-30",
+          73.61124492942123
+        ],
+        [
+          "2026-08-06",
+          73.98563070196333
+        ],
+        [
+          "2026-08-13",
+          75.5587764536576
+        ],
+        [
+          "2026-08-20",
+          85.33310287519124
+        ],
+        [
+          "2026-08-27",
+          102.04890414405412
+        ],
+        [
+          "2026-09-03",
+          100.39064957766638
+        ],
+        [
+          "2026-09-10",
+          101.56828258356754
+        ],
+        [
+          "2026-09-17",
+          98.5424205832789
+        ],
+        [
+          "2026-09-24",
+          114.98536485451598
+        ],
+        [
+          "2026-10-01",
+          118.04003762291576
+        ],
+        [
+          "2026-10-08",
+          116.22612495367973
+        ],
+        [
+          "2026-10-15",
+          104.19383948553488
+        ],
+        [
+          "2026-10-22",
+          106.93833186470637
+        ],
+        [
+          "2026-10-29",
+          102.31685347539148
+        ],
+        [
+          "2026-11-05",
+          95.5135174804595
+        ],
+        [
+          "2026-11-12",
+          83.24287362653438
+        ],
+        [
+          "2026-11-19",
+          73.55720706519735
+        ],
+        [
+          "2026-11-26",
+          70.38040686158284
+        ],
+        [
+          "2026-12-03",
+          70.45647147376495
+        ],
+        [
+          "2026-12-10",
+          62.36208739019258
+        ],
+        [
+          "2026-12-15",
+          55.850606232505456
+        ]
+      ],
+      "windowEnd": "2026-12-15"
+    },
+    "tokenFacts": [
+      {
+        "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump",
+        "categories": [
+          "Pump Fun"
+        ],
+        "holders": 13234,
+        "graduatedAt": "2025-12-21T11:52:58.000Z"
+      },
+      {
+        "mint": "61Wj56QgGyyB966T7YsMzEAKRLcMvJpDbPzjkrCZc4Bi",
+        "categories": [
+          "Inu",
+          "Commodities",
+          "Meme",
+          "Dog"
+        ],
+        "holders": 8618,
+        "graduatedAt": "2026-01-26T17:42:39.000Z"
+      },
+      {
+        "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
+        "categories": [
+          "Pump Fun",
+          "Animal"
+        ],
+        "holders": 48197,
+        "graduatedAt": "2026-10-25T16:43:14.000Z"
+      },
+      {
+        "mint": "BCXpjsHYmgVpRKdv4EQv1RARhYagnnwPkJjYbvM6bonk",
+        "categories": [
+          "Meme",
+          "Animal",
+          "Bonk Flippers"
+        ],
+        "holders": 4163,
+        "graduatedAt": "2025-11-25T11:03:18.000Z"
+      }
+    ],
+    "peerBest": {
+      "token": {
+        "symbol": "testicle",
+        "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump"
+      },
+      "bestPeerPnlUsd": 475175.88478403684,
+      "yourPnlUsd": 19076.79048692831
+    },
+    "nfts": {
+      "count": 176,
+      "compressed": 175,
+      "topCollection": {
+        "id": "B1UHtujAv4qozQQEfMG9DyyWGpcUCGCaS224A8hjsStL",
+        "name": "$NEIRO AIRDROP",
+        "count": 6
+      },
+      "collections": 117,
+      "largestCollection": 6,
+      "asOf": "2026-12-15T15:03:48.505Z"
+    },
+    "pnlTotalUsd": -107577.08801431632,
+    "pnlUnrealizedShare": 0.012021499970918711,
+    "coverage": {
+      "pricedTopTokens": 60,
+      "sharingOff": false,
+      "windowStart": "2026-01-01"
+    }
+  },
+  "metrics": {
+    "totals.swaps": 799,
+    "totals.volumeUsd": 2429279.2390839015,
+    "totals.activeDays": 169,
+    "busiest.swaps": 24,
+    "pnl.totalUsd": -107577.08801431632,
+    "pnl.unrealizedShare": 0.012021499970918711,
+    "pnl.vsSolUsd": -87317,
+    "win.usd": 19076.79048692831,
+    "win.multiple": 1.6916665137486744,
+    "win.holdDays": 1,
+    "loss.exists": true,
+    "loss.usd": 29693.394622640953,
+    "counterfactual.sellCount": 205,
+    "counterfactual.missedUsd": 123407.48013999275,
+    "counterfactual.daysEarly": 7,
+    "counterfactual.sellToPeakDays": 7,
+    "counterfactual.multiple": 39.75160088802748,
+    "counterfactual.sellMultipleOfPeak": 0.025156219565013373,
+    "airdrops.count": 124,
+    "airdrops.valueUsd": 0,
+    "fees.usd": 136.81862791018753,
+    "fees.failedCount": 6
+  },
+  "punchlines": {
+    "intro": [],
+    "quiz": [],
+    "totals": [
+      {
+        "id": "totals-huge-volume",
+        "text": "You moved $2.4M. That is a lot of trading for one year.",
+        "tone": "roast",
+        "priority": 3,
+        "isFallback": false,
+        "pool": "totals"
+      }
+    ],
+    "busiest": [],
+    "rhythm": [],
+    "top5": [],
+    "nfts": [
+      {
+        "id": "nfts-some-of-them",
+        "text": "6 of the 176 NFTs here are $NEIRO AIRDROP. The rest keep them company.",
+        "tone": "neutral",
+        "priority": 1,
+        "isFallback": false,
+        "pool": "nfts"
+      }
+    ],
+    "solyear": [],
+    "trades": [
+      {
+        "id": "win-big-usd",
+        "text": "Your best trade made $19,077. Go ahead and screenshot it.",
+        "tone": "warm",
+        "priority": 3,
+        "isFallback": false,
+        "pool": "biggest-win"
+      },
+      {
+        "id": "loss-big",
+        "text": "Your toughest trade cost $29,693. Everyone on this chain has one like it.",
+        "tone": "warm",
+        "priority": 3,
+        "isFallback": false,
+        "pool": "biggest-loss"
+      }
+    ],
+    "what-if": [
+      {
+        "id": "pnl-lost-to-sol",
+        "text": "Keeping that SOL until each sale would have left you $87,317 better off.",
+        "tone": "roast",
+        "priority": 2,
+        "isFallback": false,
+        "pool": "pnl"
+      }
+    ],
+    "persona": [],
+    "card": []
+  },
+  "bestMoment": {
+    "id": "close-best-win",
+    "text": "Your best moment: $19,077 on a single trade. Take a bow.",
+    "tone": "warm",
+    "priority": 3,
+    "isFallback": false,
+    "pool": "closing"
+  },
+  "coverage": {
+    "from": 1767225600,
+    "to": 1797346964,
+    "truncated": false,
+    "windowEnd": 1797346964,
+    "transactions": 6226,
+    "monthsFromCache": 0,
+    "monthsFetched": 12,
+    "parsedEventsCalls": 20,
+    "unlabeledMonths": 0,
+    "parserOutage": false,
+    "malformed": 0,
+    "unpricedSwaps": 35,
+    "noBasis": 197,
+    "unpricedHoldings": 7,
+    "noPriceHistory": 168,
+    "feesUnknown": false,
+    "tokensRequested": 228,
+    "tokensPriced": 60,
+    "tokensFailed": 0,
+    "pricingBudgetHit": true,
+    "droppedDust": 1051,
+    "droppedUntouched": 367,
+    "perpsTxCount": 0
+  }
+}

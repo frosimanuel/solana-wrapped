@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BooksView } from "@/components/books/BooksView";
 import { loadBooks } from "@/lib/ledger/load";
 import { fontVariables } from "@/lib/slides/fonts";
+import "@/components/books/books.css";
 
 export const metadata: Metadata = {
   title: "Your books · Solana Wrapped",
@@ -19,8 +20,10 @@ export default async function BooksPage({ params }: PageProps): Promise<React.JS
   return (
     <main id="main" className={`${fontVariables} flex flex-1 flex-col bg-background font-sans text-foreground`}>
       {books === null ? (
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-8">
-          <h1 className="text-[clamp(28px,8vw,44px)] leading-tight font-semibold">No books yet</h1>
+        <div data-slot="books" className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8">
+          <header data-slot="books-masthead" className="flex flex-col gap-2">
+            <h1 className="type-display-word">No books yet</h1>
+          </header>
           <p className="text-meta">This wallet has no finished wrap to read from. Open its wrap first, then come back.</p>
           <a href={`/w/${encodeURIComponent(address)}`} className="type-tag self-start underline underline-offset-4">
             Open the wrap

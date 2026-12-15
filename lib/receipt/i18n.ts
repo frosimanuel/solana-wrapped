@@ -120,6 +120,30 @@ export interface MarkdownStrings {
   readonly tradesThroughHelius: string;
 }
 
+/** The "Data sources" block: one sentence per endpoint, each taking the counts it names (already formatted by the caller). */
+export interface DataSourceStrings {
+  readonly heading: string;
+  readonly intro: string;
+  readonly coingeckoHeading: string;
+  readonly heliusHeading: string;
+  readonly solPrice: (points: string) => string;
+  readonly currentPrices: string;
+  readonly priceHistory: (priced: string, requested: string) => string;
+  readonly priceFailed: (count: string) => string;
+  readonly budgetNote: (count: string) => string;
+  readonly counterfactuals: (count: string) => string;
+  readonly graveyard: (count: string) => string;
+  readonly poolLookup: (count: string) => string;
+  readonly poolHistory: (count: string) => string;
+  readonly tokenInfo: (count: string) => string;
+  readonly peerBest: (symbol: string) => string;
+  readonly balances: (count: string) => string;
+  readonly transactions: (count: string) => string;
+  readonly transactionsCut: (count: string) => string;
+  readonly parsedEvents: (count: string) => string;
+  readonly nfts: (count: string) => string;
+}
+
 /** The words of the receipt page around the figures. */
 export interface PageStrings {
   readonly metadataTitle: string;
@@ -146,6 +170,12 @@ export interface PageStrings {
   readonly copyFailed: string;
   readonly downloadMarkdown: string;
   readonly downloadJson: string;
+  /** The "use it from an AI app" block: the /api/mcp server (lib/mcp/tools.ts). */
+  readonly mcpHeading: string;
+  readonly mcpBody: string;
+  readonly mcpCommandLabel: string;
+  readonly mcpCopyIdle: string;
+  readonly mcpOtherApps: string;
   readonly tradesThroughHelius: string;
   readonly coverageSources: string;
   readonly coverageNotRecorded: string;
@@ -189,6 +219,7 @@ export interface ReceiptStrings {
   readonly markdown: MarkdownStrings;
   readonly prompt: { readonly preamble: string; readonly questions: readonly string[] };
   readonly page: PageStrings;
+  readonly dataSources: DataSourceStrings;
 }
 
 function plural(count: number, one: string, many: string): string {
@@ -329,6 +360,28 @@ const en: ReceiptStrings = {
       "Going only by this receipt, what is one thing I should do differently next year?",
     ],
   },
+  dataSources: {
+    heading: "Data sources",
+    intro: "Where this receipt's numbers come from, endpoint by endpoint, with what each one gave this wallet. Every count is read from the report.",
+    coingeckoHeading: "CoinGecko",
+    heliusHeading: "Helius",
+    solPrice: (points) => `The price of SOL in dollars across the year (${points} weekly points), used to value SOL and to compare with simply holding it.`,
+    currentPrices: "Today's price of the tokens we priced, used to value what you still hold.",
+    priceHistory: (priced, requested) => `Daily price history for ${priced} of ${requested} tokens. Each swap is priced at that day's close; the same history finds the sales that came before a rise and the tokens that stopped trading.`,
+    priceFailed: (count) => `${count} tokens have no price history on CoinGecko (dead or unknown).`,
+    budgetNote: (count) => `${count} more tokens were not looked up because of our per-wallet call budget.`,
+    counterfactuals: (count) => `${count} sold tokens checked against the days after the sale (a rise you missed or a fall you dodged).`,
+    graveyard: (count) => `${count} tokens in the graveyard, each with a death date taken from the last day it traded with real volume.`,
+    poolLookup: (count) => `Finds the pool a token traded in, for ${count} tokens whose own history had gaps.`,
+    poolHistory: (count) => `Fills the missing days from that pool's daily candles, for ${count} tokens (for example days before a pump.fun token graduated).`,
+    tokenInfo: (count) => `Name, today's category tags and holder count for ${count} tokens.`,
+    peerBest: (symbol) => `The best realized profit of other traders in ${symbol}, to set against yours.`,
+    balances: (count) => `What the wallet holds now: ${count} tokens, valued today.`,
+    transactions: (count) => `${count} transactions read from the chain: the list of your swaps.`,
+    transactionsCut: (count) => `${count} transactions read from the chain, then stopped at the transaction cap: the list of your swaps.`,
+    parsedEvents: (count) => `Labels for the swaps (which app, such as Jupiter or pump.fun) in ${count} calls.`,
+    nfts: (count) => `${count} NFTs the wallet holds now.`,
+  },
   page: {
     metadataTitle: "Your Solana year, the receipt",
     eyebrow: "Solana Wrapped · the receipt",
@@ -353,6 +406,12 @@ const en: ReceiptStrings = {
     copyFailed: "Copy failed: select the text above",
     downloadMarkdown: "Download the receipt (Markdown)",
     downloadJson: "Download the receipt (JSON)",
+    mcpHeading: "Use it from Claude or another AI app",
+    mcpBody:
+      "Connect this site once, then ask your assistant about this wallet's year by its address. It reads finished reports only and changes nothing.",
+    mcpCommandLabel: "Command to add this site to Claude Code",
+    mcpCopyIdle: "Copy the command",
+    mcpOtherApps: "Apps that add an MCP server by its URL:",
     tradesThroughHelius: "Trades read from Solana through Helius.",
     coverageSources: "Prices: CoinGecko daily close · Trades: Helius",
     coverageNotRecorded: "coverage not recorded for this report",
@@ -567,6 +626,28 @@ const es: ReceiptStrings = {
       "Mirando solo este recibo, ¿qué es una cosa que debería hacer distinto el año que viene?",
     ],
   },
+  dataSources: {
+    heading: "Fuentes de datos",
+    intro: "De dónde salen los números de este recibo, endpoint por endpoint, con lo que cada uno aportó a esta billetera. Cada cantidad sale del reporte.",
+    coingeckoHeading: "CoinGecko",
+    heliusHeading: "Helius",
+    solPrice: (points) => `El precio de SOL en dólares durante el año (${points} puntos semanales), para valuar SOL y compararlo con simplemente tenerlo.`,
+    currentPrices: "El precio de hoy de los tokens con precio, para valuar lo que todavía tenés.",
+    priceHistory: (priced, requested) => `Historial diario de precios de ${priced} de ${requested} tokens. Cada swap se valúa al cierre de ese día; el mismo historial encuentra las ventas previas a una suba y los tokens que dejaron de operar.`,
+    priceFailed: (count) => `${count} tokens no tienen historial de precios en CoinGecko (muertos o desconocidos).`,
+    budgetNote: (count) => `${count} tokens más no se consultaron por el presupuesto de llamadas por billetera.`,
+    counterfactuals: (count) => `${count} tokens vendidos revisados contra los días posteriores a la venta (una suba que te perdiste o una caída que esquivaste).`,
+    graveyard: (count) => `${count} tokens en el cementerio, cada uno con una fecha de muerte tomada del último día que operó con volumen real.`,
+    poolLookup: (count) => `Encuentra el pool donde operó un token, para ${count} tokens cuyo historial tenía huecos.`,
+    poolHistory: (count) => `Completa los días faltantes con las velas diarias de ese pool, para ${count} tokens (por ejemplo días antes de que un token de pump.fun se graduara).`,
+    tokenInfo: (count) => `Nombre, etiquetas de categoría de hoy y cantidad de holders de ${count} tokens.`,
+    peerBest: (symbol) => `La mayor ganancia realizada de otros traders en ${symbol}, para ponerla al lado de la tuya.`,
+    balances: (count) => `Lo que tiene la billetera ahora: ${count} tokens, valuados hoy.`,
+    transactions: (count) => `${count} transacciones leídas de la cadena: la lista de tus swaps.`,
+    transactionsCut: (count) => `${count} transacciones leídas de la cadena, y ahí se cortó por el tope de transacciones: la lista de tus swaps.`,
+    parsedEvents: (count) => `Etiquetas de los swaps (qué app, como Jupiter o pump.fun) en ${count} llamadas.`,
+    nfts: (count) => `${count} NFTs que tiene la billetera ahora.`,
+  },
   page: {
     metadataTitle: "Tu año en Solana, el recibo",
     eyebrow: "Solana Wrapped · el recibo",
@@ -591,6 +672,12 @@ const es: ReceiptStrings = {
     copyFailed: "No se pudo copiar: seleccioná el texto de arriba",
     downloadMarkdown: "Descargar el recibo (Markdown)",
     downloadJson: "Descargar el recibo (JSON)",
+    mcpHeading: "Usalo desde Claude u otra app de IA",
+    mcpBody:
+      "Conectá este sitio una vez y preguntale a tu asistente por el año de esta billetera con su dirección. Solo lee reportes terminados y no cambia nada.",
+    mcpCommandLabel: "Comando para sumar este sitio a Claude Code",
+    mcpCopyIdle: "Copiar el comando",
+    mcpOtherApps: "Apps que suman un servidor MCP por su URL:",
     tradesThroughHelius: "Operaciones leídas de Solana a través de Helius.",
     coverageSources: "Precios: cierre diario de CoinGecko · Operaciones: Helius",
     coverageNotRecorded: "cobertura no registrada para este reporte",

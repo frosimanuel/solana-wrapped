@@ -3,6 +3,7 @@ import { heroDisplay, heroParts, type CardModel, type HeroParts } from "@/lib/ca
 import { isPersonaArtId, personaStillSrc } from "@/lib/card/persona-art";
 import type { ArchetypeId } from "@/lib/slides/archetype";
 import type { CardSlide as CardView } from "@/lib/slides/view-model";
+import { usePrimaryName } from "@/components/slides/primary-name";
 
 /**
  * The face takes the column's full width (R2-04: a 4:5 box at 375x667 was 253 px wide, left-aligned, with a dead band
@@ -120,13 +121,24 @@ export function cardFaceContent(data: CardData, model: CardModel | null | undefi
   };
 }
 
-/** The hero: the figure in the display face and accent, the short label under it; a figure-less hero set whole. */
+/**
+ * The hero: the figure in the display face and accent, the short label under it, and (a missed sale, wave 2) the line
+ * that names the sale and its multiple; a figure-less hero set whole.
+ */
 function HeroText({ hero }: { readonly hero: HeroParts }): React.JSX.Element {
-  const { figure, rest } = hero;
+  const { figure, rest, line } = hero;
   if (figure === null) return <span className="card-v4-sentence">{rest}</span>;
   return (
     <>
       <span className="card-v4-figure">{figure}</span> <span className="card-v4-rest">{rest}</span>
+      {line === undefined ? null : (
+        <>
+          {" "}
+          <span className="card-v4-line" data-testid="card-hero-line">
+            {line}
+          </span>
+        </>
+      )}
     </>
   );
 }
@@ -147,6 +159,9 @@ export interface CardFaceProps {
  */
 export function CardFace({ data, model = null }: CardFaceProps): React.JSX.Element {
   const { title, rows, heroIndex, hero, personaId, handle, period } = cardFaceContent(data, model);
+  // The wallet's primary name (toly.sns) when the deck has one, as the shared PNG renders it (lib/card/handle-name.ts).
+  const primaryName = usePrimaryName();
+  const shownHandle = primaryName ?? handle;
   return (
     <section aria-label="Your card" className="h-full w-full">
       {/* The share images draw the card on the night field and its accent; the face scopes the same field, so the figure is one colour on screen and in the PNG. */}
@@ -177,7 +192,7 @@ export function CardFace({ data, model = null }: CardFaceProps): React.JSX.Eleme
           </ol>
           <p className="type-tag card-v3-meta">
             {/* The tag style uppercases; a base58 address is case-sensitive, so it keeps its own case. */}
-            <span className="normal-case">{handle}</span> · {period}
+            <span className="normal-case">{shownHandle}</span> · {period}
           </p>
         </div>
       </div>

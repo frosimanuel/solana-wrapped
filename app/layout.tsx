@@ -5,8 +5,8 @@ import { Providers } from "./providers";
 import "./globals.css";
 
 const DESCRIPTION =
-  "Paste any Solana wallet and see its year: the sale you made too early, the tokens that died, and what it all came to.";
-const SOCIAL_TITLE = "Your Solana year, wrapped";
+  "Find the sale that cost you the most, and every token you held that died, with the day it did. Paste any Solana wallet to see its year.";
+const SOCIAL_TITLE = "Not another 2026 Wrapped";
 
 // D-035: the image comes from app/opengraph-image.tsx and app/twitter-image.tsx (file convention). metadataBase makes
 // its URL absolute from NEXT_PUBLIC_SITE_URL or Vercel's VERCEL_URL, so no new env var is required.

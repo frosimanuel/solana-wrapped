@@ -4,7 +4,8 @@ import type { LedgerSeed } from "@/lib/ledger/types";
 import type { Cache } from "@/lib/cache/types";
 import { diffDays } from "@/lib/report/pricing/dates";
 import { GRAVEYARD_METHOD, mostTradedToken } from "@/lib/report/consistency";
-import { reportExtrasSchema, type ReportExtras, type TokenRef } from "@/lib/report/extras-schema";
+import { reportExtrasSchema, type RegretSeries, type ReportExtras, type TokenRef } from "@/lib/report/extras-schema";
+import { seriesMatchesCounterfactual, type StoredCounterfactual } from "@/lib/slides/regret-chart";
 import { reportSchema, type Report, type ReportCoverage, type Slide } from "@/lib/report/types";
 import type { FetchState, MetricsState } from "./pipeline";
 import type { PricingSummary } from "./summarize";
@@ -16,7 +17,7 @@ export interface AssembleInput {
   readonly fetch: FetchState;
   readonly summary: PricingSummary;
   readonly metrics: MetricsState;
-  readonly pricing: { readonly requested: number; readonly priced: number; readonly failed: number; readonly budgetHit: boolean };
+  readonly pricing: { readonly requested: number; readonly priced: number; readonly failed: number; readonly budgetHit: boolean; readonly poolFilled?: number };
   /** D-014: a placeholder percentile sample must never be shown in production. */
   readonly hidePlaceholderPercentile: boolean;
   /** `info` facts for the looked-up tokens (D2 supplies them from coingecko.ts; max 12 kept). Categories are today's tags. */
@@ -60,6 +61,7 @@ function buildCoverage(input: AssembleInput): ReportCoverage {
     tokensPriced: pricing.priced,
     tokensFailed: pricing.failed,
     pricingBudgetHit: pricing.budgetHit,
+    ...(pricing.poolFilled === undefined ? {} : { tokensPoolFilled: pricing.poolFilled }),
     droppedDust: fetch.droppedDust,
     droppedUntouched: fetch.droppedUntouched,
     ...(fetch.perpsTxCount === undefined ? {} : { perpsTxCount: fetch.perpsTxCount }),
@@ -166,6 +168,34 @@ function buildWaveExtras(input: AssembleInput, coverage: ReportCoverage): Record
   };
 }
 
+/**
+ * The price stage's regret series, kept only when it reproduces the counterfactual stored for the same token, sale day and
+ * kind (lib/slides/regret-chart.ts). The symbol is the one the counterfactual shows. An inconsistent series is dropped.
+ */
+function guardedRegretSeries(summary: PricingSummary, metrics: MetricsState): RegretSeries | undefined {
+  const series = summary.regretSeries;
+  if (series === undefined) return undefined;
+  const symbol = ref(series.mint, metrics).symbol;
+  const row = summary.counterfactuals.find((c) => c.priced && c.mint === series.mint && c.soldAt === series.saleDate && c.kind === series.kind);
+  if (row === undefined) return undefined;
+  const stored: StoredCounterfactual = {
+    kind: row.kind,
+    token: { symbol, mint: row.mint },
+    soldAt: row.soldAt,
+    peakAt: row.peakAt ?? undefined,
+    daysBetween: row.daysBetween ?? undefined,
+    multiple: row.multiple ?? undefined,
+    missedUsd: row.missedUsd ?? undefined,
+    salePriceUsd: row.salePriceUsd,
+    lowAt: row.lowAt ?? undefined,
+    diedAt: row.diedAt ?? undefined,
+    dropPct: row.dropPct ?? undefined,
+    savedUsd: row.savedUsd,
+    priced: row.priced,
+  };
+  return seriesMatchesCounterfactual(series, stored).ok ? { ...series, symbol } : undefined;
+}
+
 function buildExtras(input: AssembleInput, coverage: ReportCoverage): ReportExtras {
   const { summary, metrics } = input;
   const percentileHidden = metrics.percentile?.placeholder === true && input.hidePlaceholderPercentile;
@@ -223,6 +253,7 @@ function buildExtras(input: AssembleInput, coverage: ReportCoverage): ReportExtr
       priced: c.priced,
     })),
     graveyardDetails,
+    regretSeries: guardedRegretSeries(summary, metrics),
     percentileBars: percentileHidden ? [] : metrics.bars,
     percentileCollectedAt: percentileHidden ? undefined : metrics.percentile?.collectedAt.slice(0, 10),
     airdrops:

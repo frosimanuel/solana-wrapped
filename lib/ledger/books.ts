@@ -1,4 +1,5 @@
 import { formatCount, formatMoney } from "@/lib/content/format";
+import { displayTicker } from "@/lib/content/ticker-guard";
 import type { Ledger, LedgerPosition, LedgerSource } from "./types";
 
 /**
@@ -69,9 +70,24 @@ function presentText(field: BookField, value: string | number): string {
   return formatMoney(value);
 }
 
+/** The short-mint name the ledger falls back to when no symbol is known ("5FZf…ftiJ", lib/ledger/build.ts). */
+function isShortMintName(p: LedgerPosition): boolean {
+  return p.symbol === `${p.mint.slice(0, 4)}…${p.mint.slice(-4)}`;
+}
+
+/**
+ * A token's name as the deck shows it: the ticker uppercased (D-067) and slur-masked (D-061) by the deck's own
+ * `displayTicker`. Display only: the ledger field and its export keep the source casing. A short-mint fallback keeps
+ * its base58 casing, which is part of the address.
+ */
+export function displaySymbol(p: LedgerPosition): string {
+  return isShortMintName(p) ? p.symbol : displayTicker(p.symbol);
+}
+
 /** One cell: the ledger field it shows, that field's raw value, and the text on screen. */
 export function bookCell(p: LedgerPosition, field: BookField, source: LedgerSource = p.source): BookCell {
   const value = p[field];
+  if (field === "symbol") return { field, value, text: displaySymbol(p) };
   const text = value === null ? missingText(field, source) : presentText(field, value);
   return { field, value, text };
 }
@@ -136,12 +152,21 @@ export function bookGroups(ledger: Ledger): readonly BookGroup[] {
 }
 
 /**
- * The one sentence at the top of a report-only ledger: what the page cannot compute and the missing field that stops it.
- * Null for a full ledger, which computes all of it.
+ * The first line of a report-only ledger: what the saved wrap kept, which is what the tables below show (wave 2: the page
+ * leads with what it shows, not with what it cannot). Null for a full ledger, whose table speaks for itself.
+ */
+export function keptNote(ledger: Ledger): string | null {
+  if (ledger.source !== "report") return null;
+  return "Your saved wrap kept swap counts, volume and death dates.";
+}
+
+/**
+ * The second line of a report-only ledger, still above the tables: what the page cannot compute and the missing field
+ * that stops it. Null for a full ledger, which computes all of it.
  */
 export function limitsNote(ledger: Ledger): string | null {
   if (ledger.source !== "report") return null;
-  return "We can't show what you paid, what you got back, your profit or loss, or what you still hold for any token here: your saved wrap kept swap counts, volume and death dates, but not the amount and price of each swap, and that math needs both.";
+  return "We can't show what you paid, what you got back, your profit or loss, or what you still hold for any token here: the wrap did not keep the amount and price of each swap, and that math needs both.";
 }
 
 /** One footer fact: the text shown and the ledger path it comes from. */

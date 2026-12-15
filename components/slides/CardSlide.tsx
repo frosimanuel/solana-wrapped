@@ -84,14 +84,16 @@ export function CardSlide({
             <CardFace data={d} settled={settled} model={model} />
           </CardArrival>
         </div>
-        {closing === null ? null : (
-          <p data-slot="card-closing" className="type-sentence">
-            {closing}
-          </p>
-        )}
+        {/* Wave 2: three actions under the card; the closing line and the collectible sit in "More" with the receipt. */}
         <div className="empty:hidden">
-          <ShareActions initiallyOff={sharingOff} address={model?.address ?? null} />
-          {sharingOff ? null : <OnchainCollectible />}
+          <ShareActions initiallyOff={sharingOff} address={model?.address ?? null} model={model}>
+            {closing === null ? null : (
+              <p data-slot="card-closing" className="type-sentence">
+                {closing}
+              </p>
+            )}
+            {sharingOff ? null : <OnchainCollectible />}
+          </ShareActions>
         </div>
       </div>
     </div>

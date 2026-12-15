@@ -224,6 +224,7 @@ function evaluateSell(sell: SellRecord, series: DailySeries, window: Window): Se
     provenance: counterfactualProvenance({
       seriesEndpoint: series.endpoint,
       seriesOrigin: series.origin,
+      poolFill: series.poolFill,
       windowStart: window.start,
       windowEnd: window.end,
       peakDay: peak === null ? null : peak.day,
@@ -270,6 +271,7 @@ function evaluateStoppedTrading(sell: SellRecord, series: DailySeries, bounds: {
     provenance: counterfactualProvenance({
       seriesEndpoint: series.endpoint,
       seriesOrigin: series.origin,
+      poolFill: series.poolFill,
       windowStart: bounds.start,
       windowEnd: bounds.end,
       peakDay: null,
@@ -308,6 +310,7 @@ function evaluateBuy(buy: BuyRecord, series: DailySeries, window: Window): BuyCo
     provenance: counterfactualProvenance({
       seriesEndpoint: series.endpoint,
       seriesOrigin: series.origin,
+      poolFill: series.poolFill,
       windowStart: window.start,
       windowEnd: window.end,
       peakDay: trough.day,

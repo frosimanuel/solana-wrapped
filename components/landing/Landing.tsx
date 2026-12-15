@@ -1,17 +1,26 @@
 import Image from "next/image";
+import Link from "next/link";
 import { servedDemoPool } from "@/components/landing/demo-wallets";
 import { SampleLine } from "@/components/landing/SampleLine";
-import { LANDING_RECEIPTS_LINE, LANDING_SUBLINE } from "@/components/landing/subline";
+import { LANDING_HEADLINE, LANDING_KICKER, LANDING_SUBLINE } from "@/components/landing/subline";
+import { SurpriseMe } from "@/components/landing/SurpriseMe";
 import { LandingForm } from "@/components/slides/LandingForm";
 import { Comet, RingStack, Scribble } from "@/components/kit";
 import { Stage } from "@/components/stage/Stage";
 import { Nav, NavItem, NavLink, NavList } from "@/components/ui/nav";
 import { Attribution } from "./Attribution";
+import { DiscoveryLinks, FooterDiscoveryLinks } from "./DiscoveryLinks";
 import "./landing.css";
 import "./night-controls.css";
 
+/** The headline's last two words carry the scribble underline ("the most."). Split from the one constant, never retyped. */
+const HEADLINE_WORDS = LANDING_HEADLINE.split(" ");
+const HEADLINE_LEAD = HEADLINE_WORDS.slice(0, -2).join(" ");
+const HEADLINE_TAIL = HEADLINE_WORDS.slice(-2).join(" ");
+
 export function Landing(): React.JSX.Element {
   const demoPool = servedDemoPool();
+  const hasPool = demoPool.length > 0;
   return (
     <Stage field="night">
       <div
@@ -42,15 +51,18 @@ export function Landing(): React.JSX.Element {
         </header>
 
         <main id="main" data-slot="landing-main" className="relative z-10 flex flex-1 flex-col gap-3 pt-5">
+          <p data-slot="landing-kicker" className="type-tag">
+            {LANDING_KICKER}
+          </p>
           <h1 data-slot="landing-marquee" className="-mx-6 overflow-hidden px-6 pb-2">
             <span
               data-slot="landing-marquee-text"
-              style={{ fontSize: "clamp(40px, 14.6cqi, 62px)" }}
-              className="type-display-word block leading-[0.9] whitespace-nowrap"
+              style={{ fontSize: "clamp(34px, 10.6cqi, 50px)" }}
+              className="type-display-word block leading-[0.95] text-balance"
             >
-              Your Solana{" "}
+              {HEADLINE_LEAD}{" "}
               <span className="relative inline-block">
-                year
+                {HEADLINE_TAIL}
                 <span aria-hidden="true" data-slot="landing-underline" className="absolute inset-x-0 -bottom-2 block h-4 text-[color:var(--accent-2)]">
                   <Scribble settled width="100%" height="100%" seed={3} color="currentColor" strokeWidth={5} />
                 </span>
@@ -74,16 +86,36 @@ export function Landing(): React.JSX.Element {
             />
           </div>
           <div data-slot="landing-form" className="w-full max-w-[480px]">
-            <LandingForm demoPool={demoPool} />
+            <LandingForm />
           </div>
-          <SampleLine lead={LANDING_RECEIPTS_LINE} />
+          <SampleLine pool={demoPool} />
+          {/* The second thing to do: head to head, then "Surprise me" exactly as it was. Both open baked pages only, so the
+              row needs the served pool; no pool, no row. */}
+          {hasPool ? (
+            <nav aria-label="Other ways in" data-slot="landing-secondary" className="grid w-full max-w-[480px] grid-cols-2 gap-2">
+              <Link
+                href="/vs"
+                aria-label="Head to head: you vs a friend"
+                data-slot="landing-versus"
+                className="type-footer flex min-h-11 w-full flex-col justify-center gap-0.5 border-2 border-ink px-3 py-1.5 hover:underline hover:underline-offset-4"
+              >
+                <span className="type-tag">Head to head</span>
+                <span>You vs a friend</span>
+              </Link>
+              <SurpriseMe pool={demoPool} />
+            </nav>
+          ) : null}
+          <DiscoveryLinks />
         </main>
       </div>
       <footer
         data-slot="landing-footer"
         className="relative z-10 flex shrink-0 flex-col gap-1 px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
       >
-        <Attribution />
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <Attribution />
+          <FooterDiscoveryLinks />
+        </div>
         <p className="type-footer">Public on-chain data. Not financial advice.</p>
       </footer>
     </Stage>

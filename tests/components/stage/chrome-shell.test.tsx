@@ -91,8 +91,7 @@ describe("field follows the slide (section 3)", () => {
 describe("transition direction (D-042) and no flood (R2-17)", () => {
   it("passes forward and back to the plan, as a crossfade with no flood node", () => {
     render(<StoryShell slides={slides} initialIndex={2} />);
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    // trades is not settled yet: the first press settles, a second moves on.
+    // One press moves on, settled or not (wave 2 one-tap, supersedes D-040).
     fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(wipes[wipes.length - 1]?.options.dir).toBe("fwd");
     expect(screen.queryByTestId("flood")).toBeNull();
@@ -229,7 +228,7 @@ describe("share pill slot", () => {
     );
     expect(screen.getByTestId("share-pill")).toBeTruthy();
   });
-  it("says 'Share your stretch' on a cut report, 'Share your year' otherwise (fourth lead)", () => {
+  it("says 'Share' on a cut report (wave 2, deck-open), 'Share your year' otherwise (fourth lead)", () => {
     const { unmount } = render(
       <ShareProvider value={async () => "job"}>
         <StoryShell slides={slides} />
@@ -242,7 +241,7 @@ describe("share pill slot", () => {
         <StoryShell slides={slides} isCut />
       </ShareProvider>,
     );
-    expect(screen.getByTestId("share-pill").textContent).toBe("Share your stretch");
+    expect(screen.getByTestId("share-pill").textContent).toBe("Share");
   });
   it("is absent without a job id (demo mode)", () => {
     render(<StoryShell slides={slides} />);

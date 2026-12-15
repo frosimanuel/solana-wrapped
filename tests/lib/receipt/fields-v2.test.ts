@@ -20,7 +20,7 @@ function amountAt(receipt: Receipt, path: string): ReceiptAmount | undefined {
 
 describe("receipt fields v2", () => {
   it("covers the four baked wallets", () => {
-    expect(WALLETS).toHaveLength(4);
+    expect(WALLETS).toHaveLength(8);
   });
 
   it.each(WALLETS)("%s: extras.holds.medianDays is report.extras.holds.medianDays, and absent when the Report has none", (address) => {

@@ -189,9 +189,11 @@ function PairHalf({ half, role }: { readonly half: TradeHalf; readonly role: Pan
   return (
     <section data-half={role} className="flex flex-col gap-2">
       <p className="type-tag">{tag}</p>
-      <div className="flex items-center justify-between gap-3">
+      {/* A long symbol next to a wide figure ("COPPERINU" and "-$29,693" on 3YNc) does not fit one 390 px row: the figure
+          wraps under the chip and stays right-aligned instead of pushing the column past the screen edge. */}
+      <div data-part="pair-row" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <TokenChip symbol={half.token.symbol} mint={half.token.mint} logoUrl={half.token.logoUrl} dead={half.dead} />
-        <p data-part="pair-figure" className="type-pair-figure">
+        <p data-part="pair-figure" className="type-pair-figure ml-auto">
           {figure}
         </p>
       </div>
@@ -247,7 +249,8 @@ export function TradesSlide({ view }: { readonly view: View }): React.JSX.Elemen
       <p data-part="setup" className="type-sentence relative z-10">
         {view.setup}
       </p>
-      <div className="relative z-10 grid">
+      {/* minmax(0,1fr): the one column never grows past the slide to fit a panel's min-content width. */}
+      <div className="relative z-10 grid grid-cols-[minmax(0,1fr)]">
         <div aria-hidden="true" className="pointer-events-none absolute -top-6 right-0 z-0 w-20 -rotate-6">
           <ArtLayer id="trades.overlay-1" className="w-full" />
         </div>

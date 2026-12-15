@@ -1,4 +1,6 @@
+import { POOL_OHLCV_METHOD } from "./constants";
 import type { Provenance } from "./provenance-types";
+import type { PoolFill } from "./types";
 
 export const WINDOW_START = "2026-01-01";
 
@@ -43,15 +45,22 @@ export function counterfactualProvenance(args: {
   readonly peakDay: string | null;
   readonly isComplete: boolean;
   readonly isMirror: boolean;
+  readonly poolFill?: PoolFill;
 }): Provenance {
   const method = args.isMirror
     ? "min daily close in the 30 days after the buy vs. the price you bought at (window D+1..D+30 UTC, complete|partial)"
     : "max daily close in the 30 days after the sale vs. the price you sold at (window D+1..D+30 UTC, complete|partial)";
   const notes = [`window ${args.isComplete ? "complete" : "partial"}`, `series origin ${args.seriesOrigin}`];
   if (args.peakDay !== null) notes.push(`${args.isMirror ? "trough" : "peak"} day ${args.peakDay}`);
+  const fill = args.poolFill;
+  if (fill !== undefined) {
+    notes.push(`pool OHLCV fill: ${fill.days} days ${fill.firstDay}..${fill.lastDay} from ${fill.dexId ?? "unknown"} pool ${fill.pool}`);
+    notes.push(POOL_OHLCV_METHOD);
+  }
+  const hasBothEndpoints = fill !== undefined && fill.endpoint !== args.seriesEndpoint;
   return {
     source: "coingecko",
-    endpoint: args.seriesEndpoint,
+    endpoint: hasBothEndpoints ? `${args.seriesEndpoint} + ${fill.endpoint}` : args.seriesEndpoint,
     method,
     window: `${args.windowStart}..${args.windowEnd}`,
     notes,

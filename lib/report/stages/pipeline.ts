@@ -1,7 +1,8 @@
 import "server-only";
+import { regretSeriesFromPricing } from "@/lib/report/regret-series";
 import { ApiError } from "@/lib/api/errors";
 import type { Cache } from "@/lib/cache/types";
-import { createCoinGeckoClient, type CoinGeckoClient, type RawCandle, type SolPricePoint, type TokenInfo } from "@/lib/clients/coingecko";
+import { createCoinGeckoClient, type CoinGeckoClient, type RawCandle, type SolPricePoint, type TokenPool, type TokenInfo } from "@/lib/clients/coingecko";
 import { CapReachedError, ProviderHttpError } from "@/lib/clients/errors";
 import { createHeliusClient, type HeliusClient } from "@/lib/clients/helius";
 import { SOL_MINT, type AssetAmount, type WalletEvent } from "@/lib/events/types";
@@ -12,12 +13,22 @@ import { loadSample, rankAgainstSample, type LoadSampleResult, type PercentileSa
 import { priceAndMeasure } from "@/lib/report/pricing";
 import { isCashMint } from "@/lib/report/pricing/swap-price";
 import { buildOnchainSeries, buildSolSeries } from "@/lib/report/pricing/price-series";
-import type { DailySeries, Mint } from "@/lib/report/pricing/types";
+import { dayOfUnix } from "@/lib/report/pricing/dates";
+import type { DailySeries, Mint, PoolFill } from "@/lib/report/pricing/types";
 import { sanitizeLabel } from "@/lib/report/sanitize";
 import type { Stage, StageContext, StageName, StageOutput } from "@/lib/report/types";
 import { toSlideViewModel } from "@/lib/slides/view-model";
 import { classifyAddress } from "./classify";
-import { HISTORY_FROM_SECONDS, HISTORY_TX_CAP, advanceMonth, monthBuckets, type BlobStore, type MonthCursor } from "./helius-fetch";
+import {
+  HISTORY_FROM_SECONDS,
+  HISTORY_TX_CAP,
+  MAX_FETCH_CALLS_PER_STEP,
+  advanceMonth,
+  monthBuckets,
+  readHistoryTxCap,
+  type BlobStore,
+  type MonthCursor,
+} from "./helius-fetch";
 import { normalizeTransactions } from "./normalize";
 import { toPnlEvents } from "./pnl-adapter";
 import { assembleReport, writeLedgerAfterAssemble, type AssembleInput } from "./assemble";
@@ -39,10 +50,13 @@ export interface StageDeps {
   readonly stepBudgetMs: number;
   /** Most mints whose daily history is fetched per report (CoinGecko call budget). */
   readonly maxPricedMints: number;
+  /** Most mints per report that may try the launch-pool OHLCV fallback (1 pools call + up to 3 candle calls each). 0 disables. */
+  readonly maxPoolFallbackMints: number;
 }
 
 export const STEP_BUDGET_MS = 40_000;
 export const MAX_PRICED_MINTS = 60;
+export const MAX_POOL_FALLBACK_MINTS = 20;
 const PRICE_LOOKBACK_SECONDS = 8 * 86400;
 const SYMBOL_LOOKUP_CAP = 12;
 const PRICE_BATCH = 100;
@@ -53,6 +67,7 @@ export const defaultStageDeps: StageDeps = {
   loadSample: () => loadSample(),
   stepBudgetMs: STEP_BUDGET_MS,
   maxPricedMints: MAX_PRICED_MINTS,
+  maxPoolFallbackMints: MAX_POOL_FALLBACK_MINTS,
 };
 
 function blobKey(jobId: string, name: string): string {
@@ -161,6 +176,8 @@ export interface FetchState {
   readonly complete: boolean;
   /** A month split across steps (busy wallets). Absent on jobs started before resumable months. */
   readonly cursor?: MonthCursor | null;
+  /** The transaction cap this job runs with, fixed at its first step (D-091). Absent on older jobs: HISTORY_TX_CAP. */
+  readonly cap?: number;
 }
 
 function fetchStage(deps: StageDeps): Stage {
@@ -190,14 +207,20 @@ function fetchStage(deps: StageDeps): Stage {
           perpsTxCount: 0,
           complete: false,
           cursor: null,
+          cap: readHistoryTxCap(ctx.env),
         };
+      const cap = st.cap ?? HISTORY_TX_CAP;
       const buckets = monthBuckets(st.from, st.to);
       const deadline = ctx.now() + deps.stepBudgetMs;
       let credits = 0;
-      // Paid calls this step. The time budget is checked before every call, inside a month too, so a step never runs
-      // more than one call past the budget; at least one call always runs, so every step moves forward.
+      // Paid calls this step. The time and call budgets are checked before every call (every group of Parsed Events
+      // batches), inside a month too, so a step never runs more than one group past them; at least one call always runs,
+      // so every step moves forward.
       let unitsThisStep = 0;
-      const outOfTime = (): boolean => ctx.now() >= deadline && unitsThisStep > 0;
+      const outOfTime = (): boolean => {
+        const isSpent = ctx.now() >= deadline || unitsThisStep >= MAX_FETCH_CALLS_PER_STEP;
+        return isSpent && unitsThisStep > 0;
+      };
       const blobs: BlobStore = {
         get: (name) => ctx.cache.get(blobKey(ctx.jobId, name)),
         set: (name, value) => writeBlob(ctx, name, value),
@@ -214,7 +237,7 @@ function fetchStage(deps: StageDeps): Stage {
             blobs,
             address: ctx.address,
             bucket,
-            remaining: HISTORY_TX_CAP - st.kept,
+            remaining: cap - st.kept,
             now: ctx.now,
             cursor: st.cursor ?? null,
             shouldYield: outOfTime,
@@ -306,6 +329,10 @@ interface PriceState {
   readonly dead: readonly string[];
   readonly fetched: readonly string[];
   readonly failed: readonly string[];
+  /** Mints whose early days came from the launch pool (absent in jobs started by older code). */
+  readonly poolFilled?: readonly string[];
+  /** Pool fallback attempts spent so far (absent in jobs started by older code). */
+  readonly poolAttempts?: number;
   readonly summary?: PricingSummary;
   /** Ledger v1 (LEDGER_V1=1 only): per-token rows from the in-memory pricing ledger, for the render stage's write. */
   readonly ledgerSeed?: LedgerSeed;
@@ -315,6 +342,23 @@ interface StoredHistory {
   readonly candles: readonly RawCandle[];
   readonly coingeckoCoinId: string | null;
   readonly endpoint: string;
+  readonly poolFill?: PoolFill;
+}
+
+/** Launch pool: the candidate pool that holds `mint` with the earliest creation time. Null when none. */
+export function pickLaunchPool(pools: readonly TokenPool[], mint: string): TokenPool | null {
+  let best: TokenPool | null = null;
+  for (const pool of pools) {
+    if (pool.baseMint !== mint && pool.quoteMint !== mint) continue;
+    if (best === null) {
+      best = pool;
+      continue;
+    }
+    const poolTime = pool.createdAtUnix ?? Number.POSITIVE_INFINITY;
+    const bestTime = best.createdAtUnix ?? Number.POSITIVE_INFINITY;
+    if (poolTime < bestTime) best = pool;
+  }
+  return best;
 }
 
 /** SOL/USD at the point nearest to `blockTime` (seconds). Null when there are no points. */
@@ -388,6 +432,36 @@ function tupleCandles(candles: readonly RawCandle[]): GraveCandle[] {
   return candles.map((c) => [c.timestamp, c.open, c.high, c.low, c.close, c.volumeUsd] as const);
 }
 
+/**
+ * Fills the days before the token series starts from the launch pool's own OHLCV (pump.fun bonding curve before graduation).
+ * Never overrides a token-OHLCV day. Null when there is no launch pool or it adds no day.
+ */
+async function fillFromLaunchPool(
+  cg: CoinGeckoClient,
+  mint: string,
+  tokenCandles: readonly RawCandle[],
+  windowStart: number,
+): Promise<{ candles: readonly RawCandle[]; poolFill: PoolFill } | null> {
+  const pools = await cg.getTokenPools(mint);
+  const launch = pickLaunchPool(pools, mint);
+  if (launch === null) return null;
+  const poolHistory = await cg.getPoolDayCandleHistory(launch.address, mint, { windowStartUnix: windowStart, maxPages: 3 });
+  const oldestToken = tokenCandles[0];
+  const added = poolHistory.candles.filter((c) => oldestToken === undefined || dayOfUnix(c.timestamp) < dayOfUnix(oldestToken.timestamp));
+  const first = added[0];
+  const last = added[added.length - 1];
+  if (first === undefined || last === undefined) return null;
+  const poolFill: PoolFill = {
+    pool: launch.address,
+    dexId: launch.dexId,
+    days: added.length,
+    firstDay: dayOfUnix(first.timestamp),
+    lastDay: dayOfUnix(last.timestamp),
+    endpoint: poolHistory.endpoint,
+  };
+  return { candles: [...added, ...tokenCandles], poolFill };
+}
+
 function priceStage(deps: StageDeps): Stage {
   return {
     name: "price",
@@ -402,6 +476,11 @@ function priceStage(deps: StageDeps): Stage {
       // Credits are this step's calls only: `counted` adds the same calls to `calls`, and `runStage` sums
       // credits across steps, so every return below carries its own step's delta.
       const callsAtStart = cg.budget.stats().calls;
+      // First event that touches each mint (the same rule the graveyard uses further down).
+      const firstTouch = new Map<string, number>();
+      for (const e of events) {
+        for (const a of assetsOf(e)) if (a !== null && !firstTouch.has(a.mint)) firstTouch.set(a.mint, e.blockTime);
+      }
       const stepCredits = (): { coingecko: number } => ({ coingecko: cg.budget.stats().calls - callsAtStart });
 
       await counted(ctx, "price", [cg.budget], async () => {
@@ -416,7 +495,7 @@ function priceStage(deps: StageDeps): Stage {
             Object.assign(current, prices.prices);
             dead.push(...prices.dead);
           }
-          st = { phase: "tokens", mints: chosen.mints, requested: chosen.requested, nextMint: 0, current, dead, fetched: [], failed: [] };
+          st = { phase: "tokens", mints: chosen.mints, requested: chosen.requested, nextMint: 0, current, dead, fetched: [], failed: [], poolFilled: [], poolAttempts: 0 };
         }
         let state = st as PriceState;
         let doneThisStep = 0;
@@ -425,13 +504,28 @@ function priceStage(deps: StageDeps): Stage {
           const mint = state.mints[state.nextMint] as string;
           try {
             const history = await cg.getTokenDayCandleHistory(mint, { windowStartUnix: windowStart, maxPages: 3 });
-            if (history.candles.length === 0) {
+            let stored: StoredHistory | null =
+              history.candles.length === 0 ? null : { candles: history.candles, coingeckoCoinId: history.coingeckoCoinId, endpoint: history.endpoint };
+            const firstDay = dayOfUnix(firstTouch.get(mint) ?? nowSeconds);
+            const oldest = history.candles[0];
+            const hasGap = oldest === undefined || dayOfUnix(oldest.timestamp) > firstDay;
+            const attempts = state.poolAttempts ?? 0;
+            if (hasGap && attempts < deps.maxPoolFallbackMints) {
+              state = { ...state, poolAttempts: attempts + 1 };
+              const filled = await fillFromLaunchPool(cg, mint, history.candles, windowStart);
+              if (filled !== null) {
+                const coingeckoCoinId = history.coingeckoCoinId;
+                const endpoint = stored === null ? filled.poolFill.endpoint : history.endpoint;
+                stored = { candles: filled.candles, coingeckoCoinId, endpoint, poolFill: filled.poolFill };
+              }
+            }
+            if (stored === null) {
               // The client turns a 404 into empty candles: a dead or unknown token, legitimately unpriced.
               state = { ...state, nextMint: state.nextMint + 1, failed: [...state.failed, mint] };
             } else {
-              const stored: StoredHistory = { candles: history.candles, coingeckoCoinId: history.coingeckoCoinId, endpoint: history.endpoint };
               await writeBlob(ctx, `candles:${mint}`, stored);
-              state = { ...state, nextMint: state.nextMint + 1, fetched: [...state.fetched, mint] };
+              const poolFilled = stored.poolFill === undefined ? (state.poolFilled ?? []) : [...(state.poolFilled ?? []), mint];
+              state = { ...state, nextMint: state.nextMint + 1, fetched: [...state.fetched, mint], poolFilled };
             }
           } catch (err) {
             // Only a per-mint 404 is "unpriced". A 429, 5xx, budget or network error would mark every
@@ -478,10 +572,6 @@ function priceStage(deps: StageDeps): Stage {
       }
       const tradedByMint = [...priced.ledger.perToken.values()].map((t) => ({ mint: t.mint, usdTraded: t.tradedUsd }));
       const ranked = rankCandidates(onlySwapped(tradedByMint, swappedMints));
-      const firstTouch = new Map<string, number>();
-      for (const e of events) {
-        for (const a of assetsOf(e)) if (a !== null && !firstTouch.has(a.mint)) firstTouch.set(a.mint, e.blockTime);
-      }
       // The wallet's own last swap of a token proves it traded that day: the death date is never before it.
       const lastTrade = new Map<string, number>();
       for (const e of events) {
@@ -503,7 +593,8 @@ function priceStage(deps: StageDeps): Stage {
         graveyard.push({ mint: t.mint, status: status.status, diedOn: status.diedOn, firstTradedAt: new Date(touch * 1000).toISOString().slice(0, 10) });
       }
 
-      const summary = summarize({ events, ledger: priced.ledger, counterfactuals: priced.counterfactuals, sol, series, graveyard, asOf: priced.asOf });
+      const regret = regretSeriesFromPricing({ headline: priced.counterfactuals.headline, series, sol, symbol: priced.counterfactuals.headline?.item.mint ?? "", asOfDay: priced.asOf.toISOString().slice(0, 10), fetchedAt: priced.asOf.toISOString() });
+      const summary = { ...summarize({ events, ledger: priced.ledger, counterfactuals: priced.counterfactuals, sol, series, graveyard, asOf: priced.asOf }), ...(regret === null ? {} : { regretSeries: regret }) };
       const ledgerSeed =
         ctx.env.LEDGER_V1 === "1"
           ? buildLedgerSeed({
@@ -651,7 +742,7 @@ function renderStage(deps: StageDeps): Stage {
         fetch: fetched,
         summary,
         metrics,
-        pricing: { requested: priceState.requested, priced: priceState.fetched.length, failed: priceState.failed.length, budgetHit: priceState.requested > priceState.mints.length },
+        pricing: { requested: priceState.requested, priced: priceState.fetched.length, failed: priceState.failed.length, budgetHit: priceState.requested > priceState.mints.length, poolFilled: (priceState.poolFilled ?? []).length },
         tokenInfo: metrics.tokenInfo,
         holdings: metrics.holdings,
         peerBest: metrics.peerBest,

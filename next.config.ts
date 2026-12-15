@@ -33,6 +33,7 @@ const nextConfig: NextConfig = {
     "/api/share": ["./fixtures/report/**/*"],
     "/api/receipt/[address]": ["./fixtures/report/**/*"],
     "/w/[address]/receipt": ["./fixtures/report/**/*"],
+    "/api/mcp": ["./fixtures/report/**/*"],
   },
   async headers() {
     return [{ source: "/:path*", headers: [...SECURITY_HEADERS] }];

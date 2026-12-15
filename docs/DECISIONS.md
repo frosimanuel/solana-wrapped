@@ -1482,3 +1482,113 @@ the hook. (2) Production `/autopsy` threw #418 on every load: `DeathTable` (a cl
 `$8.4K`, `$88K`, `$1.4M`. Rule going forward: text in an SSR'd client component never goes through ICU features whose
 output varies by engine (compact notation, locale collation for display); plain digit grouping with an explicit
 `"en-US"` stays allowed.
+
+## D-091 · 2026-12-15 · Busy wallets: keep oldest first, let a flag raise the cap to 15,000, label three batches at a time (busy-wallets)
+
+**Problem.** A judge's busy wallet (about 66 kept transactions a day) gets "January 1 to March 16": D-013 stops reading at
+5,000 transactions, oldest first.
+
+**Options weighed.** (1) Raise the cap, faster fetching. (2) Newest first, positions held at the window start valued at
+that day's CoinGecko close. (3) Two-ended: the oldest slice plus the newest. Chosen: **(1)**. Why:
+- It keeps D-013's basis correct by construction. A raised cap only moves the cut later: every transaction before the old
+  cut is read exactly as before (`busy-wallet.test.ts` asserts the first 5,000 give the same events), so no number can
+  change for a wallet under 5,000 transactions, and the four baked wallets are served from fixtures anyway.
+- (2) changes the cost basis for every position opened before the window (an assumed buy at the window-start close), a
+  new method on submission day with no real-run verification; cube closed PR #24 today calling newest-first "the right
+  post-submission fix, but not today".
+- (3) leaves a gap in the middle that every metric (moving-average basis, graveyard, counterfactuals) would have to
+  understand. Too much surface for a freeze day.
+
+**What changed.**
+- `BUSY_WALLET_TX_CAP` (env) sets the cap for new reports, clamped to 5,000..15,000; unset keeps 5,000 (**off by
+  default**: not yet verified on a real busy wallet with the new code). The cap is fixed in the job's fetch state at its
+  first step, so changing the env mid-job cannot move a running report's cut. 15,000 is a size bound: 10,000 signed
+  transactions in one month normalize to a 3.7 MB events blob, 15,000 to 5.6 MB, under the 8 MB cache-request guard.
+- Parsed Events batches go `LABEL_CONCURRENCY = 3` at a time inside a month. Same 60-signature batches, same calls, same
+  labels in the same order; the Helius limiter (5 a second) still bounds the rate. One failed batch in a group drops the
+  month's labels exactly as before. This speeds every new wallet, cap or not.
+- fetch-events yields after `MAX_FETCH_CALLS_PER_STEP = 150` calls as well as after 40 s (the client refuses call 201),
+  and labels go to a blob every 1,800 entries so one step never builds one oversized value.
+- Copy needs no change: the cut line reads the report's own count ("we stop reading a wallet at 10,000 transactions").
+  The receipt JSON schema's description no longer says "5,000".
+
+**Cost and time (estimates, not measured with the new code).** Prod run of today's code on a 3,088-transaction wallet:
+73 s total, fetch-events 27.3 s for 78 Helius calls (13 pages, 65 Parsed Events), price 39.7 s (118 CoinGecko calls at
+3 a second, bounded by 60 priced mints, so it does not grow with the cap). With three batches in flight the fetch is
+limiter-bound at about 5 calls a second: a 5,000-transaction wallet about 110 calls / 22 s, a 10,000-transaction wallet
+about 220 calls / 45 s, so roughly 65 s and 90 s end to end. 15,000 would be about 115 s; that is why the recommended
+setting is **10,000**, not the maximum. Each 10,000-transaction report spends about 220 of the 2,000 daily Helius breaker
+calls.
+
+**To turn it on:** set `BUSY_WALLET_TX_CAP=10000` on Vercel production, run one busy wallet, check the job diagnostics
+(fetch-events ms, Helius calls, no error) and the deck's cut line. Listed in `docs/WAITING-ON-CUBE.md`.
+
+## D-092 · 2026-12-15 · Wallet names through SNS `.sns`; the primary name is display only; the Blink waits (solana-native lane)
+
+**Names in.** The landing input takes `name.sns` and, for typed `.sol`, looks up the same label under `.sns`. SNS moved
+every existing `.sol` name to `.sns` in 2026 with the same accounts and owners, paused `.sol` resolution at slot
+452,825,395, and keeps newly registered `.sol` names on a new registry no SDK resolves yet. So a typed `.sol` says so
+("SNS moved .sol names to .sns in 2026. toly.sns is 86xC…2MMY. Press Show my year again to open it.") and opens on the
+second press; a `.sol` with no `.sns` twin says newer `.sol` names cannot be read yet. Not found, owned by a program
+(not a wallet) and lookup failure each have their own sentence; none of them guesses an address.
+
+**No SDK dependency.** `@solana-name-service/sns-sdk-kit` 1.0.1 does not run on our `@solana/kit` 8.4, so the reads are
+a hand port (`lib/solana/sns.ts`, 272 lines), pinned against the SDK run on kit 6.9 for 10 names (bonfida, toly,
+solana, raj, phantom, a, sol, mihao not found, jup and mert not wallets) and one primary name. The landing bundle only
+gains the fetch helper (~2.4 KB minified); the chain reads run server side (`/api/sns/resolve`, `/api/sns/primary/[address]`)
+on the Helius key when set, the public mainnet RPC otherwise, cached (1 h found, 10 min miss, 6 h primary) and limited to
+240 lookups per IP per hour.
+
+**Primary name: display only.** The cover tag and the card show the wallet's SNS primary name when it has one, in place
+of the short address on the card. The deck asks once with a 1.5 s ceiling in parallel with the report and renders
+without it; a stale primary (the name no longer owned by the wallet) is treated as none. The share PNG looks the name up
+server side from the stored share's own address, never from the client; a failed lookup renders the short address with
+the short cache. No number moves; none of the four baked wallets has a primary name today.
+
+**Blink held.** `actions.json` and GET/POST `/api/actions/mint/[shareId]` (devnet, reusing `buildMintTransaction`
+unedited) pass their tests and a devnet simulation with a funded payer, but no signed mint went through: the devnet RPC
+faucet is closed and no funded key exists on the box. Branch `solana/blink`; `docs/WAITING-ON-CUBE.md` lists what ships it.
+
+## D-093 · 2026-12-15 · The deck opens on the finding: intro, quiz, What if, graveyard, then the rest (wave-2 deck-open, PR #40)
+**Supersedes** D-023's slide order, the wave-c / story-arc order per shape (`docs/plans/wave-c.md` 2.1,
+`docs/design/story-arc.md` §4–5: receipt first, the peak near the end) and D-053's "build then peak" arc. Also D-076
+item 1's wording: the cut-report share pill "Share your stretch" is now "Share" (still never "year").
+**Decision.** Every shape runs intro → quiz → What if → graveyard → the rest of the year in master order → percentile,
+persona, card (`DECK_ORDER` in `lib/slides/deck-shape.ts`). Thin and holder decks have no What if and open intro → quiz →
+graveyard (HfzG keeps intro → quiz → totals, because it has no graveyard). The quiz asks about the sale the next screen
+answers: mihao gets the regret quiz ($9,672), 28K7 the saved quiz ($339), FKey and HfzG the trades quiz.
+**Why.** cube's 2026-12-15 positioning (VISION): lead with the finding, "Find the sale that cost you the most." The old
+order put What if and the graveyard at screens 9–10, past where most readers stop.
+**Holds.** Only order and copy changed. No deck number moved, and `git diff` on `tests/lib/golden` and `fixtures` was
+empty. The read-through checked that no line refers to a screen not yet shown. The heavy-wallet pins (PR #35) were
+written before this order landed and are realigned in PR #43.
+
+## D-094 · 2026-12-15 · One tap settles and advances; the quiz keeps its gate; heroes never count up (wave-2 one-tap, PR #42)
+**Supersedes** D-040's two-step tap ("first tap settles, next tap advances", `docs/design/motion.md` §5.1) and D-040's
+"count to value" on hero numbers.
+**Decision.**
+1. A tap, Space, Enter or ArrowRight settles the current screen and moves on in the same gesture (`StoryShell.forward()`).
+   The mid-transition queue, the back tap, the swipe and Previous/Next are unchanged.
+2. The quiz keeps its gate (`WAITS_FOR_ANSWER`): an unanswered quiz would otherwise be skipped without its reveal, so the
+   first press reveals and the next moves on. Under reduced motion the quiz mounts settled and one press moves on.
+3. `WrappedHero` and `HeroNumber` render the final string and never count up, so no screen ever shows a zero or a
+   partial number (before this, mihao's hero read "19" or "3" at 600 ms).
+4. `?still=1` forces the reduced-motion path for that page view (`components/stage/use-motion-preference.ts`), for
+   screenshots and captures. It is not persisted. The OS `prefers-reduced-motion` setting is untouched and still wins.
+**Why.** The wave-2 brief made every press move the story forward, with nothing to wait through. A hero that counts up
+can be seen or captured mid-count. The beats and the wipe stay as they were.
+**Tests.** `tests/components/stage/one-tap.test.tsx`: single-press advance for keys and taps, a whole deck at one press
+per screen, the queue, the quiz gate, the last screen, `data-slide-key`/`data-settled`, `?still=1`.
+
+## D-095 · 2026-12-15 · A missed-sale card leads with the dollars left behind (wave-2 share-loop, PR #39)
+**Supersedes** D-072 for `missed` cards only. Other card kinds keep D-072's rules.
+**Decision.** On a card whose lead is a missed sale, the hero is the dollar figure: mihao reads "$9,672" / "left behind" /
+"Sold part of MIHAO 5 days before it went 12x." The multiple appears once, in that line. "part of" because the sale is
+split, as on the What if screen (D-037). The days come from the report's `daysBetween`, which is optional, so old `/s`
+payloads still render. One model drives the slide, the poster and the `/s` preview image.
+The last screen carries three actions, all working with no wallet connected and no job running: Share (the poster file
+through the phone's share sheet, else the link, else copy with "Link copied"), Post on X (a draft with the card's own
+numbers) and Challenge a friend (opens head to head). Pasted `/w/<address>` and `/s/<id>` links unfurl with the card.
+**Why.** The dollar figure is what a reader screenshots. D-072's rule that a card points only at what a screen showed
+still holds: the figure is the What if hero two screens earlier.
+**Holds.** No deck number moved: headline, label and rows are unchanged.

@@ -30,7 +30,7 @@ export const FIELD_DESCRIPTIONS: Readonly<Record<string, string>> = {
     "Last day covered, YYYY-MM-DD, UTC. When the history was cut (see `truncatedAt`), this is the cut day, not the day the report was built.",
   "window.label": "The deck's own name for the period, such as \"2026 so far\" or \"Your stretch\".",
   "window.truncatedAt":
-    "YYYY-MM-DD when the 5,000-transaction cap cut the history, so later trades are missing. Null when the history is complete for the window.",
+    "YYYY-MM-DD when the per-wallet transaction cap (5,000 unless BUSY_WALLET_TX_CAP raises it) cut the history, so later trades are missing. Null when the history is complete for the window.",
 
   coverage:
     "How much of the wallet the report could see, copied verbatim from the report. Null on reports built before this record existed; the `limits` list then says so with the code `coverageMissing`.",
@@ -53,6 +53,8 @@ export const FIELD_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "coverage.tokensRequested": "Tokens whose daily price history was requested from CoinGecko.",
   "coverage.tokensPriced": "Tokens whose daily price history came back usable.",
   "coverage.tokensFailed": "Tokens CoinGecko has no price history for at all (dead or unknown). 0 on reports built before the count existed.",
+  "coverage.tokensPoolFilled":
+    "Tokens with at least one trade day priced from a single pool's daily candles (CoinGecko onchain pool OHLCV) because the token-level series had no candle that day, such as pump.fun days before graduation. Absent on older reports.",
   "coverage.pricingBudgetHit": "True when the CoinGecko call budget stopped pricing before every token was done.",
   "coverage.droppedDust": "Tiny unsolicited token transfers skipped as spam.",
   "coverage.droppedUntouched": "Transactions that listed this address without moving its balances; not counted.",

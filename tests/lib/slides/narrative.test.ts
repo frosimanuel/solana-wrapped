@@ -73,7 +73,8 @@ describe("the opener names only a token the deck pays off, and never a crumb", (
 
   it("5FZf: the missed sale opens (a cut report says 'in this stretch', R4b), without punctuation glued to the token slab", () => {
     const intro = slide(toSlideViewModel(fixture(F5)), "intro");
-    expect(intro?.data?.hook).toEqual({ before: "That one ran after you sold it.", after: "", cta: "We'll get to what it cost." });
+    // Wave 2: the regret quiz is the next tap, so the line invites the guess.
+    expect(intro?.data?.hook).toEqual({ before: "That one ran after you sold it.", after: "", cta: "First, guess what it cost." });
   });
 
   it("HfzG: nothing to open on, so the year opens with the holder line and the tag does not repeat the address", () => {

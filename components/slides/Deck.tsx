@@ -13,6 +13,7 @@ import { WhatIfSlide } from "@/components/slides/WhatIfSlide";
 import type { CardModel } from "@/lib/card/model";
 import { formatCount } from "@/lib/content/format";
 import { PARTIAL_NOTICE } from "@/lib/slides/copy";
+import type { RegretChartView } from "@/lib/slides/regret-chart";
 import type { Banners, ProvenanceView, SlideView, SlideViewModel } from "@/lib/slides/view-model";
 
 function moodFor(view: SlideView): Mood {
@@ -50,7 +51,14 @@ export function cutWindowDays(model: Pick<SlideViewModel, "slides" | "banners">)
   return Math.round((Date.UTC(CUT_YEAR, month, Number(match[2])) - Date.UTC(CUT_YEAR, 0, 1)) / DAY_MS) + 1;
 }
 
-function renderSlide(view: SlideView, sharingOff: boolean, banners: Banners, cardModel: CardModel | null, windowDays: number | null): React.ReactNode {
+function renderSlide(
+  view: SlideView,
+  sharingOff: boolean,
+  banners: Banners,
+  cardModel: CardModel | null,
+  windowDays: number | null,
+  regretChart: RegretChartView | null,
+): React.ReactNode {
   switch (view.key) {
     case "intro":
       return <IntroSlide view={view} windowDays={windowDays} />;
@@ -61,7 +69,7 @@ function renderSlide(view: SlideView, sharingOff: boolean, banners: Banners, car
     case "graveyard":
       return <GraveyardSlide view={view} />;
     case "what-if":
-      return <WhatIfSlide view={view} />;
+      return <WhatIfSlide view={view} regretChart={regretChart} />;
     case "percentile":
       return <PercentileSlide view={view} />;
     case "card":
@@ -81,6 +89,8 @@ export interface DeckProps {
   readonly initialKey?: string;
   /** Called with the key of the screen the deck moved to. */
   readonly onSlideChange?: (key: string) => void;
+  /** The what-if slide's chart (`regretChartFor(report.extras)`); null or absent draws none. */
+  readonly regretChart?: RegretChartView | null;
 }
 
 /** The "priced the top N tokens" caveat lives in the Method drawer, not on the Totals slide (it overflowed 375x812). */
@@ -91,7 +101,7 @@ function provenanceFor(view: SlideView, banners: Banners): ProvenanceView {
   return { ...view.provenance, notes: [...(view.provenance.notes ?? []), note] };
 }
 
-export function Deck({ model, getJobId, cardModel = null, initialKey, onSlideChange }: DeckProps): React.JSX.Element {
+export function Deck({ model, getJobId, cardModel = null, initialKey, onSlideChange, regretChart = null }: DeckProps): React.JSX.Element {
   const { banners } = model;
   const windowDays = cutWindowDays(model);
   const slides: StorySlide[] = model.slides.map((view) => {
@@ -104,7 +114,7 @@ export function Deck({ model, getJobId, cardModel = null, initialKey, onSlideCha
       provenance: provenanceFor(view, banners),
       // The card shows Share only when it has a face to share; the pill must not lead to a card without one.
       shareable: view.key !== "card" || view.data !== null,
-      children: renderSlide(view, banners.sharingOff, banners, cardModel, windowDays),
+      children: renderSlide(view, banners.sharingOff, banners, cardModel, windowDays, regretChart),
     };
   });
   const personaView = model.slides.find((view) => view.key === "persona");

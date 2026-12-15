@@ -58,14 +58,33 @@ export function quizKindFor(shape: DeckShape): "q1" | "q2" {
   return "q1";
 }
 
+/**
+ * Each shape's screens in deck order (DECK_ORDER). Wave 2 (deck-open): the finding by slide 3. Right after the quiz come
+ * What if, then the graveyard, whichever the shape has; every other screen keeps its master order (SLIDE_KEYS).
+ */
 const BASE: Readonly<Record<DeckShape, readonly SlideKey[]>> = {
-  heavy: ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "nfts", "ticker", "narr", "solyear", "when", "trades", "graveyard", "what-if", "percentile", "persona", "card"],
-  degen: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "nfts", "ticker", "narr", "solyear", "when", "trades", "graveyard", "what-if", "percentile", "persona", "card"],
-  graveyard: ["intro", "quiz", "totals", "day1", "rhythm", "top5", "nfts", "ticker", "narr", "solyear", "when", "trades", "graveyard", "doa", "what-if", "percentile", "persona", "card"],
+  heavy: ["intro", "quiz", "what-if", "graveyard", "totals", "busiest", "rhythm", "top5", "nfts", "ticker", "narr", "solyear", "when", "trades", "percentile", "persona", "card"],
+  degen: ["intro", "quiz", "what-if", "graveyard", "totals", "day1", "rhythm", "top5", "nfts", "ticker", "narr", "solyear", "when", "trades", "percentile", "persona", "card"],
+  graveyard: ["intro", "quiz", "what-if", "graveyard", "totals", "day1", "rhythm", "top5", "nfts", "ticker", "narr", "solyear", "when", "trades", "doa", "percentile", "persona", "card"],
   // Graveyard sits in every shape (narrative lane, Dec 9): the card names the dead tokens, so a screen must show them first.
-  holder: ["intro", "quiz", "totals", "day1", "rhythm", "held", "nfts", "ticker", "narr", "solyear", "when", "trades", "graveyard", "survivors", "percentile", "persona", "card"],
-  thin: ["intro", "quiz", "totals", "day1", "rhythm", "held", "nfts", "ticker", "solyear", "graveyard", "percentile", "persona", "card"],
+  holder: ["intro", "quiz", "graveyard", "totals", "day1", "rhythm", "held", "nfts", "ticker", "narr", "solyear", "when", "trades", "survivors", "percentile", "persona", "card"],
+  thin: ["intro", "quiz", "graveyard", "totals", "day1", "rhythm", "held", "nfts", "ticker", "solyear", "percentile", "persona", "card"],
 };
+
+/** The screens that open the deck right after the quiz, in this order (wave 2, deck-open). */
+export const LEAD_SCREENS: readonly SlideKey[] = ["what-if", "graveyard"];
+
+/** SLIDE_KEYS with LEAD_SCREENS moved to directly after the quiz. Every deck is a subset of this list, in this order. */
+export const DECK_ORDER: readonly SlideKey[] = (() => {
+  const rest = SLIDE_KEYS.filter((k) => !LEAD_SCREENS.includes(k));
+  const at = rest.indexOf("quiz") + 1;
+  return [...rest.slice(0, at), ...LEAD_SCREENS, ...rest.slice(at)];
+})();
+
+/** A shape's screen list (deck order), for tests and docs. */
+export function baseScreens(shape: DeckShape): readonly SlideKey[] {
+  return BASE[shape];
+}
 
 /** The only screens a wallet with no swaps can fill: none needs a trade. */
 export const NO_SWAP_SCREENS: readonly SlideKey[] = ["held", "nfts", "solyear"];
@@ -85,8 +104,8 @@ function isPresent(key: SlideKey, available: ReadonlySet<SlideKey>): boolean {
   return ALWAYS.has(key) || available.has(key);
 }
 
-function inMasterOrder(keys: readonly SlideKey[]): SlideKey[] {
-  return SLIDE_KEYS.filter((k) => keys.includes(k));
+function inDeckOrder(keys: readonly SlideKey[]): SlideKey[] {
+  return DECK_ORDER.filter((k) => keys.includes(k));
 }
 
 function countedLength(keys: readonly SlideKey[]): number {
@@ -108,7 +127,7 @@ export function planDeck(facts: DeckFacts): DeckPlan {
   const shape = pickShape(facts);
   // No swaps (R3: a staker, dormant wallets): the opener, what we read, and the screens that need no trade (what the
   // wallet holds now, its NFTs, SOL's year) when their data exists, then the card's honest "no card this time".
-  if (facts.tradeCount === 0) return { shape, keys: inMasterOrder(["intro", "totals", ...NO_SWAP_SCREENS.filter((k) => facts.available.has(k)), "card"]) };
+  if (facts.tradeCount === 0) return { shape, keys: inDeckOrder(["intro", "totals", ...NO_SWAP_SCREENS.filter((k) => facts.available.has(k)), "card"]) };
   const keys: SlideKey[] = BASE[shape].filter((k) => isPresent(k, facts.available));
   for (const reserve of RESERVE_ORDER) {
     if (countedLength(keys) >= DECK_FLOOR) break;
@@ -119,7 +138,7 @@ export function planDeck(facts: DeckFacts): DeckPlan {
     if (reserve === "fees" && isFeesRepeat) continue;
     keys.push(reserve);
   }
-  return { shape, keys: inMasterOrder(keys) };
+  return { shape, keys: inDeckOrder(keys) };
 }
 
 export interface AvailabilityInput {

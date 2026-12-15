@@ -19,6 +19,17 @@ Four wallets are always available, with no expiry:
 - `28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K`
 - `HfzGPZXFHfu1qfp73yAhiyY5J4Ah2UR9WoLXPSRpYgMS` (a thin wallet: 11 trades, one token)
 
+## MCP server (one step from any AI app)
+
+- [MCP endpoint](/api/mcp): a remote MCP server, Streamable HTTP, stateless, JSON answers, no sign-in. Add it to Claude Code with `claude mcp add --transport http solana-wrapped https://solana-wrapped-rosy.vercel.app/api/mcp`; any app that adds an MCP server by URL can use the same URL.
+- Tools, all read-only:
+  - `get_receipt(address, format: md|json, lang: en|es)`: the receipt above, byte for byte the same as the download.
+  - `list_demo_wallets()`: the four always-available wallets, with links to each deck and receipt.
+  - `explain_field(path)`: what a receipt JSON field means, from the JSON Schema (for example `window.truncatedAt` or `amounts[].unit`).
+  - `get_autopsy()`: the public token-death dataset behind [/autopsy](/autopsy), with its rule, sources and what was left out.
+- Like the receipt endpoint, it serves only reports that already exist. It never starts a report and never calls CoinGecko or Helius. For a wallet with no report, `get_receipt` returns a tool error that says to open `/w/<address>` in the app first.
+- Limit: 120 messages per IP per hour (HTTP 429 with `Retry-After` past that).
+
 ## How to answer questions from a receipt
 
 Use this instruction, verbatim, before the receipt:
@@ -51,6 +62,7 @@ Then:
 - The window is calendar 2026, UTC. Reports for wallets other than the four above expire 7 days after they were built (or last reopened).
 - History is capped at 5,000 transactions per wallet. A busier wallet's report stops early, and `window.truncatedAt` says on which day.
 - Prices are daily closing prices from CoinGecko's on-chain OHLCV. A trade in a token with no CoinGecko price history has no dollar value. The `unpricedSwaps`, `noPriceHistory` and `tokensFailed` limits count these trades.
+- When CoinGecko's token OHLCV (its most liquid pool today) has no candle for a day the wallet traded, such as a pump.fun token's days before graduation, that day is priced from the token's launch pool through CoinGecko's pool OHLCV. Counterfactual provenance names that pool, and `tokensPoolFilled` counts the tokens. Pool days never replace token OHLCV days.
 - Profit uses a moving-average cost basis. Tokens that arrived without a swap have no known purchase price and are left out of profit (`noBasis`).
 - Jupiter Perpetuals activity is counted as transactions, not as trades (`perpsTxCount`).
 - No percentile rank is shown: the sampled wallet set is below the app's 100-wallet floor.

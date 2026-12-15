@@ -10,8 +10,8 @@ import { toSlideViewModel } from "@/lib/slides/view-model";
 import { SOL_COMPARISON_LABEL, SOL_PROVENANCE_LINE } from "@/lib/slides/copy";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 
-// The shell's first key press on a screen with beats settles it instead of moving on (motion.md 5.1). These tests
-// walk the deck, so they run in the motion-off mode, where every screen is already settled.
+// These tests walk the deck in the motion-off mode, where every screen is already settled and one press moves on.
+// Since wave 2 one-tap that holds with motion on too, except on an unanswered quiz.
 beforeEach(() => window.localStorage.setItem("sw:reduce-motion", "1"));
 afterEach(() => {
   cleanup();
@@ -29,8 +29,9 @@ describe("Deck (demo wallet)", () => {
       expect(screen.getByTestId("slide-body").textContent?.length).toBeGreaterThan(0);
       fireEvent.keyDown(window, { key: "ArrowRight" });
     }
-    // The old eight keep their order; the Wave C screens the demo extras can build sit between them (deck-real.test.ts pins the baked decks).
-    const oldEight = ["intro", "totals", "trades", "graveyard", "what-if", "percentile", "persona", "card"];
+    // The old eight in deck order (wave 2, deck-open: What if and the graveyard right after the quiz); the Wave C screens the
+    // demo extras can build sit between them (deck-real.test.ts pins the baked decks).
+    const oldEight = ["intro", "what-if", "graveyard", "totals", "trades", "percentile", "persona", "card"];
     expect(model.slides.map((x) => x.key).filter((k) => oldEight.includes(k))).toEqual(oldEight);
   });
 

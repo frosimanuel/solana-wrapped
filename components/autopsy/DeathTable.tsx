@@ -62,6 +62,9 @@ export function sortTokens(
     const aMissing = isPeak && a.peakVolumeUsd === null;
     const bMissing = isPeak && b.peakVolumeUsd === null;
     if (aMissing !== bMissing) return aMissing ? 1 : -1;
+    // Two unknown peaks have nothing to compare: the most recent death first, as the old default order had them.
+    const bothMissing = aMissing && bMissing;
+    if (bothMissing) return b.lastTradingDay.localeCompare(a.lastTradingDay) || a.mint.localeCompare(b.mint);
     const primary = compare(a, b, key, labels) * sign;
     return primary !== 0 ? primary : a.mint.localeCompare(b.mint);
   });
@@ -80,7 +83,8 @@ export interface DeathTableProps {
  * active column carries `aria-sort`. The scroll box is focusable so a keyboard can scroll it at narrow widths.
  */
 export function DeathTable({ tokens }: DeathTableProps): React.JSX.Element {
-  const [key, setKey] = useState<SortKey>("lastTradingDay");
+  // Peak first (wave 2): the tokens with a real result lead and the "not kept" rows follow, last day first among them.
+  const [key, setKey] = useState<SortKey>("peakVolumeUsd");
   const [direction, setDirection] = useState<SortDirection>("descending");
   const labels = useMemo(() => new Map(tokens.map((t) => [t.mint, tokenLabel(t, tokens)])), [tokens]);
   const rows = useMemo(() => sortTokens(tokens, key, direction, labels), [tokens, key, direction, labels]);
@@ -141,7 +145,9 @@ export function DeathTable({ tokens }: DeathTableProps): React.JSX.Element {
               </th>
               <td className="py-2 pr-1.5 whitespace-nowrap tabular-nums sm:pr-3">{t.lastTradingDay}</td>
               <td className="py-2 pr-1.5 text-right tabular-nums sm:pr-3">{t.daysLived}</td>
-              <td className="py-2 pr-1.5 text-right whitespace-nowrap tabular-nums sm:pr-3">{formatPeak(t)}</td>
+              <td data-missing={t.peakVolumeUsd === null ? "true" : undefined} className="py-2 pr-1.5 text-right whitespace-nowrap tabular-nums sm:pr-3">
+                {formatPeak(t)}
+              </td>
               <td className="py-2 text-right tabular-nums">{t.observedIn}</td>
             </tr>
           ))}

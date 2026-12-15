@@ -18,6 +18,16 @@ sent to the coordinator).**
 2. ~~**A billed key for `GEMINI_API_KEY`**~~ (superseded by "art via OpenAI", Dec 9) (first item of the next group). Unblocks the moving 3D objects (D-064).
 3. **Vercel `DEMO_WALLETS`** (Design and product group). Needed before the Wave C push serves the fourth demo wallet.
 
+## Busy wallets (D-091)
+Ready when: the `fix/busy-wallets` PR is merged and deployed.
+- [ ] **Vercel production env `BUSY_WALLET_TX_CAP=10000`**, then one busy wallet through the app. Check the job's public
+      diagnostics (no error, fetch-events under about 50 s, Helius calls about 220) and that the deck's cut line reads
+      "10,000 transactions". Unset it to roll back; running jobs keep the cap they started with.
+- [ ] **Optional: `DAILY_HELIUS_CALL_BUDGET`** above 2,000 if the Helius plan's credits allow it: each 10,000-transaction
+      report spends about 220 calls, so about nine of them a day trip the breaker for every new wallet.
+- [ ] **Infisical access on the VPS, or a Vercel preview bypass token.** The busy-wallets lane had neither, so new fetch
+      code could only be exercised on production after merge (two of three allowed real runs used on today's code).
+
 ## Accounts, spend and keys
 Ready when: now. Nothing in the repo depends on the order.
 - [x] **Done (Dec 9): free Upstash space.** The coordinator deleted the 164 `helius:txs:v1:*` keys from the Mac. Dec 9: cube approved deleting `helius:txs:v1:*` only; the VPS has no
@@ -62,6 +72,12 @@ Ready when: now. Nothing in the repo depends on the order.
 
 ## Data: sample, wallets, cNFT
 Ready when: `sampler-run-300` and `wallet-scout` have reported (see `docs/research/wallet-scout.md` and the sampler doc).
+- [ ] Blink for the devnet card mint (Dec 15, solana-native lane). The code is on branch `solana/blink` (`actions.json`
+      plus GET/POST `/api/actions/mint/[shareId]`), held off `main` because it is only proven in a devnet simulation.
+      Two things only you can do: (1) fund a throwaway devnet key at https://faucet.solana.com (the RPC airdrop on
+      `api.devnet.solana.com` answers 410 "faucet is closed"), so one real signed mint proves it end to end; (2) say
+      "ship the Blink", after which it deploys and `https://dial.to/?action=solana-action:<prod>/api/actions/mint/<shareId>&cluster=devnet`
+      is checked. Unfurling on X also needs registration in the Dialect registry (https://dial.to/register).
 - [ ] Demo pool (D-085, Dec 14): the brief wanted 2 to 3 named wallets people recognise and a pool of 6 to 8. The VPS has
       no provider keys, so the pool is the four wallets already baked, none with a `.sol` name. To grow it: pick the
       wallets (for a named one, check its `.sol` name resolves to the address, e.g. `curl -s
@@ -103,6 +119,11 @@ Ready when: `sampler-run-300` and `wallet-scout` have reported (see `docs/resear
 
 ## Design and product
 Ready when: the six-slide deck is on production (slide-model-7 plus the deck visual pass in `docs/plans/next-lanes.md`).
+- [ ] **Positioning call (Dec 15, wave 2): the deck is the product, the receipt is the proof.** Texts now lead with
+  the finding (the costliest sale with its chart, the dead tokens with their dates, head to head). The receipt, schema,
+  `llms.txt` and MCP get one short section lower down instead of the opening. This shifts emphasis away from the earlier
+  "the receipt is the house" line. "Not another 2026 Wrapped" stays as the kicker (cube, Dec 15, in `docs/VISION.md`).
+  Confirm the receipt-as-proof emphasis, and it goes into `docs/VISION.md`.
 - [ ] Confirm D-023: the seven slides and their order in `docs/design/screens.md` section 1.
 - [ ] Share card amounts: dollar figures are shown by default; `hideAmounts` exists, default false (D-027). Flip it?
 - [ ] Tone on the graveyard and what-if slides (screens.md section 8): deadpan as written, or softer.

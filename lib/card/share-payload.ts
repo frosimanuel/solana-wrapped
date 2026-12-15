@@ -19,6 +19,11 @@ export interface ShareMoments {
     readonly soldAt: string;
     readonly missedUsd?: number;
     readonly split?: boolean;
+    /**
+     * Days from the sale to the peak, as the what-if slide reads it ("5 days before it went 12x"). Absent on shares stored
+     * before Dec 15 and when the report has no peak date: the card then says "before it went 12x".
+     */
+    readonly daysBetween?: number;
   };
   /** The priced sell-then-fall with the biggest saving. */
   readonly dodged?: {
@@ -166,6 +171,7 @@ function buildMoments(report: Report, shown: ShownMoments, pool: readonly TokenR
       soldAt: chosen.soldAt,
       missedUsd: chosen.missedUsd,
       ...(isSplit ? { split: true } : {}),
+      ...(chosen.daysBetween === undefined ? {} : { daysBetween: chosen.daysBetween }),
     };
   }
   if (shown.saleKind !== "missed") missed = undefined;

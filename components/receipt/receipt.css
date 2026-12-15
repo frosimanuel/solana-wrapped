@@ -362,3 +362,30 @@
   padding-top: 20px;
   border-top: 1px solid var(--receipt-rule);
 }
+
+/* Data sources: one entry per endpoint; the path wraps, the sentence carries the meaning. */
+.receipt-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.receipt-sources li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.receipt-sources-attr {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--receipt-quiet);
+}

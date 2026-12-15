@@ -1,3 +1,4 @@
+import { reconcileReport } from "@/lib/report/consistency";
 import type { Report } from "@/lib/report/types";
 import {
   LEDGER_COST_BASIS_METHOD,
@@ -131,7 +132,11 @@ function byActivity(a: LedgerPosition, b: LedgerPosition): number {
  * Pure: a Report (plus, when the pipeline kept one, the price stage's seed) to a Ledger. No clock, no cache, no
  * provider. lastSyncedAt is the report's generatedAt, the moment the underlying data was pulled.
  */
-export function buildLedger(report: Report, options: BuildLedgerOptions = {}): Ledger {
+export function buildLedger(reportArg: Report, options: BuildLedgerOptions = {}): Ledger {
+  // One report, one story (lib/report/consistency.ts): the books read the reconciled report, as the deck
+  // (lib/slides/view-model.ts), the receipt (lib/receipt/build.ts) and the share card do. A token the wallet traded after
+  // its candle death date is not in the graveyard here either.
+  const report = reconcileReport(reportArg);
   const names = reportSymbols(report);
   const name = (mint: string): string => names.get(mint) ?? options.symbols?.[mint] ?? shortMint(mint);
   const { seed } = options;

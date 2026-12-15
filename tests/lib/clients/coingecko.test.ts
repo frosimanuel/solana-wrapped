@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { createMemoryCache } from "@/lib/cache/memory";
-import { createCoinGeckoClient } from "@/lib/clients/coingecko";
+import { coingeckoFamilyOf, createCoinGeckoClient } from "@/lib/clients/coingecko";
 import type { FetchImpl } from "@/lib/clients/fetch-with-budget";
 
 const KEY = "test-key-not-real";
@@ -191,5 +191,80 @@ describe("getTokenPrices", () => {
     expect(Object.keys(first.prices)).toHaveLength(150);
     await client.getTokenPrices(mints);
     expect(f.urls).toHaveLength(2);
+  });
+});
+
+const POOL = "6UmmUiYoBjSrhakAobJw8BvkmJtDVxaeBtbt7rxWo1mg";
+const WSOL_MINT = "So11111111111111111111111111111111111111112";
+
+function poolsBody(): unknown {
+  return {
+    data: [
+      {
+        id: `solana_${POOL}`,
+        type: "pool",
+        attributes: { address: POOL, pool_created_at: "2026-03-01T00:00:00Z", reserve_in_usd: "1234.5" },
+        relationships: {
+          base_token: { data: { id: `solana_${WIF}`, type: "token" } },
+          quote_token: { data: { id: `solana_${WSOL_MINT}`, type: "token" } },
+          dex: { data: { id: "pump-fun", type: "dex" } },
+        },
+      },
+    ],
+  };
+}
+
+function candleBody(timestamps: readonly number[]): unknown {
+  return { data: { attributes: { ohlcv_list: timestamps.map((t) => [t, 1, 2, 0.5, 1.5, 100]) } } };
+}
+
+describe("getTokenPools", () => {
+  it("parses address, dex, creation time, reserve and the base/quote mints", async () => {
+    const f = fake(() => json(poolsBody()));
+    const pools = await makeClient(f).getTokenPools(WIF);
+    expect(pools).toEqual([
+      { address: POOL, dexId: "pump-fun", createdAtUnix: Date.UTC(2026, 2, 1) / 1000, reserveUsd: 1234.5, baseMint: WIF, quoteMint: WSOL_MINT },
+    ]);
+    expect(f.urls[0]).toContain(`/onchain/networks/solana/tokens/${WIF}/pools`);
+  });
+
+  it("a 404 is an empty list and a repeat is served from the cache", async () => {
+    const f = fake(() => json({}, 404));
+    const client = makeClient(f);
+    expect(await client.getTokenPools(WIF)).toEqual([]);
+    expect(await client.getTokenPools(WIF)).toEqual([]);
+    expect(f.urls).toHaveLength(1);
+  });
+});
+
+describe("getPoolDayCandleHistory", () => {
+  it("prices the token (token=<mint>, usd), pages with before_timestamp and reports the pool endpoint", async () => {
+    const day = 86_400;
+    const f = fake((url) => (url.searchParams.has("before_timestamp") ? json(candleBody([1000 * day, 999 * day])) : json(candleBody([1002 * day, 1001 * day]))));
+    const history = await makeClient(f).getPoolDayCandleHistory(POOL, WIF, { windowStartUnix: 900 * day });
+    expect(f.urls).toHaveLength(3);
+    const first = new URL(f.urls[0] ?? "");
+    expect(first.pathname).toBe(`/api/v3/onchain/networks/solana/pools/${POOL}/ohlcv/day`);
+    expect(first.searchParams.get("token")).toBe(WIF);
+    expect(first.searchParams.get("currency")).toBe("usd");
+    expect(new URL(f.urls[1] ?? "").searchParams.get("before_timestamp")).toBe(String(1001 * day - day));
+    expect(history.endpoint).toBe(`onchain/networks/solana/pools/${POOL}/ohlcv/day`);
+    expect(history.candles.map((c) => c.timestamp)).toEqual([999, 1000, 1001, 1002].map((d) => d * day));
+  });
+
+  it("a 404 is empty candles", async () => {
+    const f = fake(() => json({}, 404));
+    const history = await makeClient(f).getPoolDayCandleHistory(POOL, WIF, { windowStartUnix: 0 });
+    expect(history.candles).toEqual([]);
+    expect(f.urls).toHaveLength(1);
+  });
+
+  it("budget families collapse the pool and mint segments to stable strings", async () => {
+    const f = fake((url) => (url.pathname.endsWith("/pools") ? json(poolsBody()) : json(candleBody([86_400]))));
+    const client = makeClient(f);
+    await client.getTokenPools(WIF);
+    await client.getPoolDayCandleHistory(POOL, WIF, { windowStartUnix: 86_400 });
+    const families = coingeckoFamilyOf(f.urls[0] ?? "") + " | " + coingeckoFamilyOf(f.urls[1] ?? "");
+    expect(families).toBe("onchain/networks/solana/tokens/{mint}/pools | onchain/networks/solana/pools/{mint}/ohlcv/day");
   });
 });

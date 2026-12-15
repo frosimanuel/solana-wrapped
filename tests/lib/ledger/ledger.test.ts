@@ -234,6 +234,15 @@ describe("books row model", () => {
     expect(bookRow({ ...seeded, holdingValueUsd: null }).cells.find((c) => c.field === "holdingValueUsd")?.text).toBe(NO_PRICE);
   });
 
+  it("shows a token's symbol uppercase as the deck does, keeping the ledger value and a short-mint name as they are", () => {
+    const p = buildLedger(fixture(MIHAO)).positions.find((x) => x.symbol === "mihao");
+    if (p === undefined) throw new Error("missing mihao position");
+    const cell = bookRow(p).cells.find((c) => c.field === "symbol");
+    expect(cell).toMatchObject({ value: "mihao", text: "MIHAO" });
+    const unnamed = { ...p, symbol: `${p.mint.slice(0, 4)}…${p.mint.slice(-4)}` };
+    expect(bookRow(unnamed).cells.find((c) => c.field === "symbol")?.text).toBe(unnamed.symbol);
+  });
+
   it("signs PnL", () => {
     expect(formatSignedMoney(12)).toMatch(/^\+/);
     expect(formatSignedMoney(-12)).toMatch(/^−/);
