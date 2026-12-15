@@ -378,6 +378,59 @@ describe("StoryShell v2: chrome", () => {
     expect(short.style.bottom).toBe("");
   });
 
+  // Fallback-video capture (2026-12-15): on the card screen, scrolled to the handoff block, the card's "THE ONE THAT GOT
+  // AWAY / 12x" slid under the segment bar and the close link. A scrolling body starts below the top chrome too, with a
+  // 1rem pad, so at scroll 0 its first line sits where the free body's padding put it and scrolled text is clipped at the
+  // bar's edge (a 12 px fade in stage.css). A body that fits still spans the stage behind the chrome.
+  it("a body that scrolls starts below the top chrome; one that fits still spans the whole stage", () => {
+    const ch = vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(600);
+    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const bottom = this.tagName === "P" ? 700 : 0;
+      return { top: 0, bottom, left: 0, right: 0, width: 0, height: bottom, x: 0, y: 0, toJSON: () => ({}) };
+    });
+    try {
+      render(<StoryShell slides={slides} />);
+      const body = screen.getByTestId("slide-body");
+      expect(body.getAttribute("data-reserve-foot")).toBe("true");
+      expect(body.style.top).toContain("var(--chrome-top");
+      expect(body.className).toContain("pt-4");
+      expect(body.className).not.toContain("var(--chrome-top");
+    } finally {
+      rect.mockRestore();
+      ch.mockRestore();
+    }
+    cleanup();
+    render(<StoryShell slides={slides} />);
+    const short = screen.getByTestId("slide-body");
+    expect(short.style.top).toBe("");
+    expect(short.className).toContain("pt-[calc(var(--chrome-top,0px)+1rem)]");
+    const css = readFileSync(join(process.cwd(), "components/stage/stage.css"), "utf8");
+    expect(css).toMatch(/\[data-testid="slide-body"\]\[data-reserve-foot="true"\]\s*\{\s*mask-image: linear-gradient\(to bottom, transparent, #000 12px\)/);
+  });
+
+  // The measure reads content from the layer's top: once a reserving body moves down by the chrome height, a measure from
+  // the body's own top read the content that much shorter, dropped the reservation, and the two states flipped forever.
+  it("keeps the reservation once the body has moved below the top chrome", () => {
+    const ch = vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(600);
+    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const reservedBody = this.getAttribute("data-testid") === "slide-body" && this.getAttribute("data-reserve-foot") === "true";
+      const top = reservedBody ? 52 : 0;
+      const bottom = this.tagName === "P" ? 640 : top;
+      return { top, bottom, left: 0, right: 0, width: 0, height: bottom - top, x: 0, y: top, toJSON: () => ({}) };
+    });
+    try {
+      render(<StoryShell slides={slides} />);
+      const body = screen.getByTestId("slide-body");
+      act(() => {
+        window.dispatchEvent(new Event("resize"));
+      });
+      expect(body.getAttribute("data-reserve-foot")).toBe("true");
+    } finally {
+      rect.mockRestore();
+      ch.mockRestore();
+    }
+  });
+
   // Layout lane (2026-12-09): the quiz reserves its answer in an invisible, aria-hidden copy, and the receipt's torn edge is
   // padding under its last row. Both ran under the share pill and the footer at 1280x800 and 375x812 because the measure
   // skipped aria-hidden text and only read text boxes. `data-keep-clear` marks a box that must never sit under the footer.

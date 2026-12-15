@@ -104,6 +104,17 @@ const SCREEN_STYLE = {
   "--grain-opacity": 0,
 } as React.CSSProperties;
 
+/**
+ * A body that scrolls is boxed between the chrome bands: it starts below the top chrome and stops above the footer, so
+ * scrolled content is clipped at their edges and never slides under the segment bar, the close link or the share pill.
+ * The 1rem top pad plus the box's offset puts the first line exactly where the free body's padding puts it.
+ */
+const RESERVED_STYLE = { ...SCREEN_STYLE, top: "var(--chrome-top,0px)", bottom: "var(--chrome-bottom,0px)" } as React.CSSProperties;
+/** PL2: the reserved body pads its bottom by the More cue height (3rem), so the cue never covers the last line. */
+const RESERVED_PAD = "pt-4 pb-12";
+/** A body that fits spans the whole stage, behind the chrome (art reaches the edges), and pads past the chrome instead. */
+const FREE_PAD = "pt-[calc(var(--chrome-top,0px)+1rem)] pb-[calc(var(--chrome-bottom,0px)+3rem)]";
+
 function focusHeading(root: HTMLElement | null): void {
   const heading = root?.querySelector<HTMLElement>("h1, h2");
   if (heading === undefined || heading === null) return;
@@ -129,7 +140,11 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
   const [settledIds, setSettledIds] = useState<ReadonlySet<string>>(() => new Set());
   const [signal, setSignal] = useState(0);
   const [moreVisible, setMoreVisible] = useState(false);
-  /** The body scrolls: its box then stops above the footer controls instead of running under them (no overlap at any height). */
+  /**
+   * The body scrolls: its box then stops above the footer controls and starts below the top chrome (segment bar and close),
+   * instead of running under them (no overlap at any height). At scroll 0 the text sits exactly where the padding put it;
+   * scrolled, it is clipped at the chrome's edge rather than sliding under the bar (fallback-video capture, card slide).
+   */
   const [reserveFoot, setReserveFoot] = useState(false);
   /** Heights of the chrome above and below the screen. The slide body spans the whole stage and pads past them. */
   const [chromeBox, setChromeBox] = useState({ top: 0, bottom: 0 });
@@ -390,7 +405,9 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
     const foot = footRef.current?.offsetHeight ?? 0;
     // Where the readable content really ends, in body coordinates. The slide's own box can end above its text (a child that
     // does not shrink), so scrollHeight alone misses it; art is aria-hidden and may reach under the footer.
-    const bodyTop = body.getBoundingClientRect().top;
+    // Measured from the layer's top, not the body's: a reserving body starts below the top chrome, and a measure taken from
+    // its own top would read the content that much shorter and flip the reservation off again.
+    const bodyTop = (layer ?? body).getBoundingClientRect().top;
     // A `data-keep-clear` box (space a slide reserves for a reveal, a torn paper edge) counts even when it is aria-hidden or
     // holds no text of its own: it must never sit under the footer either.
     let contentBottom = 0;
@@ -620,10 +637,10 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
                 onScroll={updateMore}
                 data-reserve-foot={reserveFoot ? "true" : "false"}
                 data-fade-foot={fadesFoot ? "true" : "false"}
-                style={reserveFoot ? { ...SCREEN_STYLE, bottom: "var(--chrome-bottom,0px)" } : SCREEN_STYLE}
+                style={reserveFoot ? RESERVED_STYLE : SCREEN_STYLE}
                 className={cn(
-                  "field inset-0 flex min-h-0 flex-col gap-6 overflow-y-auto px-6 pt-[calc(var(--chrome-top,0px)+1rem)]",
-                  reserveFoot ? "pb-12" : "pb-[calc(var(--chrome-bottom,0px)+3rem)]",
+                  "field inset-0 flex min-h-0 flex-col gap-6 overflow-y-auto px-6",
+                  reserveFoot ? RESERVED_PAD : FREE_PAD,
                 )}
               >
                 <SettleProvider settled={isSettled} active={arrived} signal={signal} paused={paused} onSettle={settleCurrent}>
@@ -639,10 +656,10 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
                 ref={outRef}
                 aria-hidden="true"
                 inert
-                style={outgoing?.reserveFoot === true ? { ...SCREEN_STYLE, bottom: "var(--chrome-bottom,0px)" } : SCREEN_STYLE}
+                style={outgoing?.reserveFoot === true ? RESERVED_STYLE : SCREEN_STYLE}
                 className={cn(
-                  "field pointer-events-none inset-0 flex min-h-0 flex-col gap-6 overflow-hidden px-6 pt-[calc(var(--chrome-top,0px)+1rem)]",
-                  outgoing?.reserveFoot === true ? "pb-12" : "pb-[calc(var(--chrome-bottom,0px)+3rem)]",
+                  "field pointer-events-none inset-0 flex min-h-0 flex-col gap-6 overflow-hidden px-6",
+                  outgoing?.reserveFoot === true ? RESERVED_PAD : FREE_PAD,
                   outgoingTheme,
                 )}
               >
