@@ -194,6 +194,9 @@ export interface PageStrings {
   readonly shareOf: (digits: string) => string;
   /** The link to the other language, written in that language. */
   readonly switchLabel: string;
+  /** The short block near the top that points to /w/<address>/ask (an English page in both locales). */
+  readonly askBody: string;
+  readonly askLink: string;
 }
 
 export interface ReceiptStrings {
@@ -426,6 +429,8 @@ const en: ReceiptStrings = {
     days: (c, digits) => `${digits} ${plural(c, "day", "days")}`,
     shareOf: (digits) => `${digits} of 1`,
     switchLabel: "Leer en español",
+    askBody: "Every number here names its field, so any AI can answer questions about your year from it.",
+    askLink: "Ask an AI about this receipt →",
   },
 };
 
@@ -692,6 +697,8 @@ const es: ReceiptStrings = {
     days: (c, digits) => `${digits} ${plural(c, "día", "días")}`,
     shareOf: (digits) => `${digits} de 1`,
     switchLabel: "Read in English",
+    askBody: "Cada número de acá nombra su campo, así que cualquier IA puede responder preguntas sobre tu año a partir de él.",
+    askLink: "Preguntale a una IA por este recibo (en inglés) →",
   },
 };
 
