@@ -10,6 +10,7 @@ import { SHARED } from "@/lib/motion/beats";
 import { atStyle, listStyle } from "@/lib/motion/delays";
 import { cn } from "@/lib/utils";
 import type { RoundWinner, VersusPlayer, VersusResult, VersusRound } from "@/lib/versus/compare";
+import { duelLabel, duelShareText, postOnXHref } from "@/lib/versus/share-text";
 
 /** The source line under the rounds. Every dollar figure in a round is priced with CoinGecko (README, provenance). */
 export const VERSUS_SOURCE_LINE = "Activity read from Solana via Helius. Every dollar figure priced with CoinGecko.";
@@ -27,7 +28,9 @@ const ROUNDS_STEP_MS = 50;
 function Player({ player, side, isWinner }: { readonly player: VersusPlayer; readonly side: "a" | "b"; readonly isWinner: boolean }): React.JSX.Element {
   return (
     <div data-slot={`versus-player-${side}`} className={cn("flex min-w-0 flex-1 flex-col gap-1", side === "b" && "items-end text-right")}>
-      <span className="type-tag break-all">{player.handle}</span>
+      <Link data-slot={`versus-deck-${side}`} href={`/w/${player.address}`} className="type-tag break-all underline underline-offset-4">
+        {player.handle}
+      </Link>
       <span className="text-meta text-text-2">{player.persona ?? "No persona yet"}</span>
       {isWinner ? (
         <span data-slot="versus-crown" className="type-tag text-[color:var(--accent-2)]">
@@ -87,31 +90,77 @@ function isWinner(winner: RoundWinner, side: "a" | "b"): boolean {
   return winner === side;
 }
 
+type ShareState = "idle" | "copied";
+
+/**
+ * Sends the duel: the native share sheet where there is one, otherwise the link goes to the clipboard and the button
+ * says so. A cancelled sheet changes nothing; a sheet that fails for any other reason falls back to the clipboard.
+ */
+async function sendDuel(text: string, url: string): Promise<ShareState> {
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({ text, url });
+      return "idle";
+    } catch (error) {
+      const cancelled = error instanceof DOMException && error.name === "AbortError";
+      if (cancelled) return "idle";
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    return "copied";
+  } catch {
+    return "idle";
+  }
+}
+
+/**
+ * The bar pinned under the scrolling sheet: one full-width send button and three small links. It is a sibling of the
+ * scroll area in the stage's column, not an overlay, so the last round and the attribution can never sit under it.
+ */
+function SendBar({ result, shareUrl }: { readonly result: VersusResult; readonly shareUrl: string }): React.JSX.Element {
+  const [state, setState] = useState<ShareState>("idle");
+  const text = duelShareText(result);
+
+  async function onSend(): Promise<void> {
+    const next = await sendDuel(text, shareUrl);
+    setState(next);
+    if (next === "copied") window.setTimeout(() => setState("idle"), COPIED_MS);
+  }
+
+  return (
+    <div data-slot="versus-send-bar" className="relative z-20 flex shrink-0 flex-col gap-2 border-t border-line bg-[color:var(--field)] px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-10">
+      <button
+        type="button"
+        data-testid="send-duel"
+        onClick={() => void onSend()}
+        className="type-tag inline-flex h-12 w-full items-center justify-center bg-[color:var(--ink)] px-6 text-[color:var(--field)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ink)]"
+      >
+        <span aria-live="polite">{state === "copied" ? "Link copied" : "Send the duel"}</span>
+      </button>
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+        <a href={postOnXHref(text, shareUrl)} target="_blank" rel="noopener noreferrer" className="text-meta underline underline-offset-4">
+          Post on X
+        </a>
+        <Link href={`/vs?a=${encodeURIComponent(result.a.address)}`} className="text-meta underline underline-offset-4">
+          Try another opponent
+        </Link>
+        <Link href="/?focus=address" className="text-meta underline underline-offset-4">
+          See your own year
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export interface VersusViewProps {
   readonly result: VersusResult;
-  /** Absolute URL of this match, for the copy button. */
+  /** Absolute canonical URL of this match (`/vs/<a>/<b>`), for "Send the duel" and "Post on X". */
   readonly shareUrl: string;
 }
 
 /** The versus screen: the two players, the scoreboard, every round and the verdict, on the night field. */
 export function VersusView({ result, shareUrl }: VersusViewProps): React.JSX.Element {
-  const [copied, setCopied] = useState(false);
-
-  async function onShare(): Promise<void> {
-    const text = `${result.verdict} Solana Wrapped, head to head.`;
-    try {
-      if (typeof navigator.share === "function") {
-        await navigator.share({ title: "Solana Wrapped: head to head", text, url: shareUrl });
-        return;
-      }
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), COPIED_MS);
-    } catch {
-      // A cancelled share sheet or a blocked clipboard changes nothing on screen.
-    }
-  }
-
   return (
     <Stage field="night" frame="sheet">
       <div data-night-controls="" data-slot="versus" className="relative flex min-h-0 flex-1 flex-col gap-6 overflow-x-hidden overflow-y-auto px-6 pt-8 pb-8 [container-type:inline-size] md:px-10 md:pt-10">
@@ -138,6 +187,17 @@ export function VersusView({ result, shareUrl }: VersusViewProps): React.JSX.Ele
             </p>
             <Player player={result.b} side="b" isWinner={isWinner(result.winner, "b")} />
           </div>
+          <p data-slot="versus-labels" data-m="rise" style={asStyle(atStyle(SHARED.headerRuleStartMs))} className="flex items-baseline justify-between gap-3">
+            <span data-side="a" className="type-tag text-[color:var(--accent-2)]">
+              {duelLabel(result, "a")}
+            </span>
+            <span aria-hidden="true" className="text-meta text-text-2">
+              vs
+            </span>
+            <span data-side="b" className="type-tag text-right text-[color:var(--accent-2)]">
+              {duelLabel(result, "b")}
+            </span>
+          </p>
           <p data-slot="versus-verdict" data-m="rise" style={asStyle(atStyle(SHARED.headerRuleStartMs))} className="text-body font-extrabold tracking-[-0.02em]">
             {result.verdict}
           </p>
@@ -149,18 +209,6 @@ export function VersusView({ result, shareUrl }: VersusViewProps): React.JSX.Ele
           ))}
         </ol>
 
-        <div className="relative z-10 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <button
-            type="button"
-            onClick={() => void onShare()}
-            className="type-tag inline-flex min-h-12 items-center justify-center bg-[color:var(--ink)] px-6 text-[color:var(--field)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ink)]"
-          >
-            {copied ? "Link copied" : "Share the match"}
-          </button>
-          <Link href={`/vs?a=${encodeURIComponent(result.a.address)}`} className="type-tag underline underline-offset-4">
-            Rematch someone else
-          </Link>
-        </div>
         <div className="relative z-10 flex flex-wrap gap-x-6 gap-y-2">
           <Link href={`/w/${result.a.address}`} className="text-meta underline underline-offset-4">
             Open {result.a.handle}&apos;s full year
@@ -176,6 +224,7 @@ export function VersusView({ result, shareUrl }: VersusViewProps): React.JSX.Ele
           <p className="type-footer">Public on-chain data. Not financial advice.</p>
         </footer>
       </div>
+      <SendBar result={result} shareUrl={shareUrl} />
     </Stage>
   );
 }
