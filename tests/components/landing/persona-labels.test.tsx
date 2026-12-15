@@ -68,6 +68,6 @@ describe("landing sample chips carry the persona (R3-04)", () => {
     // R4-11: the keyed poster (transparent ground), not the card's object-on-black still.
     expect(poster?.getAttribute("src")).toContain("landing-poster.webp");
     expect(screen.getByLabelText(/^solana wallet$/i)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Connect wallet" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Connect wallet" })).toBeTruthy();
   });
 });
