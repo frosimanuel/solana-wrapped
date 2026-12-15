@@ -29,7 +29,7 @@ describe("ConnectButtonView", () => {
   it("shows a quiet Connect wallet trigger with a one-line hint and no dialog until it is clicked", () => {
     render(<ConnectButtonView wallets={[]} address={null} onConnect={noop} onDisconnect={noop} />);
     expect(screen.getByRole("button", { name: "Connect wallet" })).toBeTruthy();
-    expect(screen.getByText(/phantom, solflare, backpack and more/i)).toBeTruthy();
+    expect(screen.getByText(/any solana wallet/i)).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryAllByRole("link")).toHaveLength(0);
   });

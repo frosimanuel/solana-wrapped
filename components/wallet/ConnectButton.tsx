@@ -108,7 +108,7 @@ export function ConnectButtonView({
       <button type="button" data-slot="connect-wallet" className={WORD} onClick={() => setOpen(true)}>
         Connect wallet
       </button>
-      <span className="-mt-2">Phantom, Solflare, Backpack and more</span>
+      <span className="-mt-2">Any Solana wallet</span>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
