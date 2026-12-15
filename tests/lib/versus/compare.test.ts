@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { reportSchema, type Report } from "@/lib/report/types";
-import { compareReports, ROUND_IDS, versusPath } from "@/lib/versus/compare";
+import { compareFigures, compareReports, ROUND_IDS, versusPath } from "@/lib/versus/compare";
 
 const MIHAO = "5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ";
 const SMALL_WIN = "28K7hJPL1KQx1ioTa2tUwA5Kzie9C5dCkFTDTuMYRV8K";
@@ -49,13 +49,13 @@ describe("compareReports", () => {
 
   it("a lower graveyard wins the graveyard round", () => {
     const base = load(SMALL_WIN);
-    const result = compareReports(withMetrics(base, { "graveyard.deadCount": 1 }), withMetrics(base, { "graveyard.deadCount": 6 }));
+    const result = compareFigures(withMetrics(base, { "graveyard.deadCount": 1 }), withMetrics(base, { "graveyard.deadCount": 6 }));
     expect(result.rounds.find((r) => r.id === "graveyard")?.winner).toBe("a");
   });
 
   it("a decided round hands out its award and a tie hands out nothing", () => {
     const base = load(SMALL_WIN);
-    const decided = compareReports(withMetrics(base, { "graveyard.deadCount": 1 }), withMetrics(base, { "graveyard.deadCount": 6 }));
+    const decided = compareFigures(withMetrics(base, { "graveyard.deadCount": 1 }), withMetrics(base, { "graveyard.deadCount": 6 }));
     const graveyard = decided.rounds.find((r) => r.id === "graveyard");
     expect(graveyard?.award).toBe("Clean Hands");
     expect(graveyard?.roast).toBe("Graveyard Keeper");
@@ -80,7 +80,7 @@ describe("compareReports", () => {
   it("skips a round that neither report can answer", () => {
     const base = load(LOSER);
     const stripped: Report = { ...base, metrics: Object.fromEntries(Object.entries(base.metrics ?? {}).filter(([k]) => k !== "graveyard.deadCount")) };
-    const result = compareReports(stripped, stripped);
+    const result = compareFigures(stripped, stripped);
     expect(result.rounds.some((r) => r.id === "graveyard")).toBe(false);
   });
 
@@ -97,21 +97,21 @@ describe("versusPath", () => {
   });
   it("roasts the money rounds only when the other side lost money, so a roast never says something false", () => {
     const base = load(SMALL_WIN);
-    const bothUp = compareReports(withMetrics(base, { "pnl.totalUsd": 9000, "pnl.vsSolUsd": 8000 }), withMetrics(base, { "pnl.totalUsd": 4000, "pnl.vsSolUsd": 3000 }));
+    const bothUp = compareFigures(withMetrics(base, { "pnl.totalUsd": 9000, "pnl.vsSolUsd": 8000 }), withMetrics(base, { "pnl.totalUsd": 4000, "pnl.vsSolUsd": 3000 }));
     expect(bothUp.rounds.find((r) => r.id === "year-result")).toMatchObject({ winner: "a", award: "Bag Secured", roast: null });
     expect(bothUp.rounds.find((r) => r.id === "vs-sol")).toMatchObject({ winner: "a", award: "Beat the Index", roast: null });
-    const loserDown = compareReports(withMetrics(base, { "pnl.totalUsd": 9000, "pnl.vsSolUsd": 8000 }), withMetrics(base, { "pnl.totalUsd": -400, "pnl.vsSolUsd": -300 }));
+    const loserDown = compareFigures(withMetrics(base, { "pnl.totalUsd": 9000, "pnl.vsSolUsd": 8000 }), withMetrics(base, { "pnl.totalUsd": -400, "pnl.vsSolUsd": -300 }));
     expect(loserDown.rounds.find((r) => r.id === "year-result")?.roast).toBe("Exit Liquidity");
     expect(loserDown.rounds.find((r) => r.id === "vs-sol")?.roast).toBe("Should Have Held SOL");
   });
 
   it("a winner who left nothing on the table is not said to have sold too early", () => {
     const base = load(SMALL_WIN);
-    const zero = compareReports(withMetrics(base, { "counterfactual.missedUsd": 0 }), withMetrics(base, { "counterfactual.missedUsd": 9672 }));
+    const zero = compareFigures(withMetrics(base, { "counterfactual.missedUsd": 0 }), withMetrics(base, { "counterfactual.missedUsd": 9672 }));
     const round = zero.rounds.find((r) => r.id === "left-on-table");
     expect(round?.line).toBe(`${zero.a.handle} left nothing on the table.`);
     expect(round?.roast).toBe("Biggest Fumble");
-    const some = compareReports(withMetrics(base, { "counterfactual.missedUsd": 300 }), withMetrics(base, { "counterfactual.missedUsd": 9672 }));
+    const some = compareFigures(withMetrics(base, { "counterfactual.missedUsd": 300 }), withMetrics(base, { "counterfactual.missedUsd": 9672 }));
     expect(some.rounds.find((r) => r.id === "left-on-table")?.line).toBe(`${some.a.handle} sold too early for less.`);
   });
 });

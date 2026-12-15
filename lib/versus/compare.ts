@@ -1,7 +1,8 @@
 import { cardModelForReport } from "@/lib/card/slide-model";
 import { formatCount, formatMoney, formatMultiple } from "@/lib/content/format";
+import { reconcileReport } from "@/lib/report/consistency";
 import type { Report } from "@/lib/report/types";
-import { shortAddress } from "@/lib/slides/view-model";
+import { shortAddress, toSlideViewModel } from "@/lib/slides/view-model";
 
 /**
  * "You vs a friend": two finished reports, played as rounds. Pure over the reports' own render-time metrics, so every
@@ -282,8 +283,23 @@ function verdictLine(winner: RoundWinner, a: VersusPlayer, b: VersusPlayer, scor
   return `${w.handle} takes it, ${won} rounds to ${lost}.`;
 }
 
-/** Plays every round both reports can answer, in ROUND_IDS order, and scores them. */
-export function compareReports(ra: Report, rb: Report): VersusResult {
+/**
+ * The report as the wallet's own deck tells it: reconciled (lib/report/consistency.ts, as the deck, the receipt, the
+ * books and the share card read it), with the metrics the deck computes at render time (`toSlideViewModel`) in place of
+ * the ones stored at bake time. A stored report baked before a consistency rule still carries the old figures (mihao's
+ * baked `graveyard.deadCount` 4 and `pnl.vsSolUsd` on a cut report, where the deck says 3 dead and shows no SOL
+ * comparison), so the stored metrics are never read here.
+ */
+export function versusReport(report: Report): Report {
+  const reconciled = reconcileReport(report);
+  return { ...reconciled, metrics: { ...toSlideViewModel(reconciled).metrics } };
+}
+
+/**
+ * Plays every round both reports' metrics can answer, in ROUND_IDS order, and scores them. Reads `report.metrics` as
+ * given: callers with a stored or fresh report use `compareReports`, which reads the deck's own figures.
+ */
+export function compareFigures(ra: Report, rb: Report): VersusResult {
   const a = playerOf(ra);
   const b = playerOf(rb);
   const rounds = ROUNDS.map((def) => playRound(def, ra, rb, a, b)).filter((r): r is VersusRound => r !== null);
@@ -295,6 +311,11 @@ export function compareReports(ra: Report, rb: Report): VersusResult {
   if (score.a > score.b) winner = "a";
   if (score.b > score.a) winner = "b";
   return { a, b, rounds, score, winner, verdict: verdictLine(winner, a, b, score) };
+}
+
+/** Plays two wallets' reports as their own decks tell them (`versusReport`): no figure the deck does not show. */
+export function compareReports(ra: Report, rb: Report): VersusResult {
+  return compareFigures(versusReport(ra), versusReport(rb));
 }
 
 /** The shareable path of a versus page. */
