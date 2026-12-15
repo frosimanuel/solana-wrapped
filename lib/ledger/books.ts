@@ -152,12 +152,21 @@ export function bookGroups(ledger: Ledger): readonly BookGroup[] {
 }
 
 /**
- * The one sentence at the top of a report-only ledger: what the page cannot compute and the missing field that stops it.
- * Null for a full ledger, which computes all of it.
+ * The first line of a report-only ledger: what the saved wrap kept, which is what the tables below show (wave 2: the page
+ * leads with what it shows, not with what it cannot). Null for a full ledger, whose table speaks for itself.
+ */
+export function keptNote(ledger: Ledger): string | null {
+  if (ledger.source !== "report") return null;
+  return "Your saved wrap kept swap counts, volume and death dates.";
+}
+
+/**
+ * The second line of a report-only ledger, still above the tables: what the page cannot compute and the missing field
+ * that stops it. Null for a full ledger, which computes all of it.
  */
 export function limitsNote(ledger: Ledger): string | null {
   if (ledger.source !== "report") return null;
-  return "We can't show what you paid, what you got back, your profit or loss, or what you still hold for any token here: your saved wrap kept swap counts, volume and death dates, but not the amount and price of each swap, and that math needs both.";
+  return "We can't show what you paid, what you got back, your profit or loss, or what you still hold for any token here: the wrap did not keep the amount and price of each swap, and that math needs both.";
 }
 
 /** One footer fact: the text shown and the ledger path it comes from. */

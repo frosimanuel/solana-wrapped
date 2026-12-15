@@ -1,5 +1,5 @@
 import { Attribution } from "@/components/landing/Attribution";
-import { bookGroups, bookRows, footerFacts, limitsNote, sourceNote } from "@/lib/ledger/books";
+import { bookGroups, bookRows, footerFacts, keptNote, limitsNote, sourceNote } from "@/lib/ledger/books";
 import type { Ledger } from "@/lib/ledger/types";
 import { BookGroups } from "./BookGroups";
 import { BooksFooter } from "./BooksFooter";
@@ -39,6 +39,9 @@ export function BooksView({ ledger }: BooksViewProps): React.JSX.Element {
         <TokenTable rows={bookRows(ledger)} initialSort="pnlUsd" />
       ) : (
         <>
+          <p className="max-w-3xl text-body" data-slot="books-kept">
+            {keptNote(ledger)}
+          </p>
           <p className="max-w-3xl border-l-2 border-rule pl-3 text-meta" data-slot="books-limits">
             {limits}
           </p>

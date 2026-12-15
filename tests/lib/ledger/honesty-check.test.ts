@@ -49,12 +49,27 @@ describe("books from the saved wrap alone (honest path)", () => {
   const PLTR = "2yfYzpFxvVUHmke4dgxereN24V4BNwEPjnRscs6dpump";
   const WSB_ROW = /data-group="other"[\s\S]*?<\/section>/;
 
-  it("leads with the one sentence that names what it cannot compute and the missing field", () => {
+  it("keeps, above the tables, the one sentence that names what it cannot compute and the missing field", () => {
     const { html } = render(MIHAO);
     const limits = html.match(/data-slot="books-limits"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? "";
     expect(limits).toMatch(/profit or loss/);
+    expect(limits).toMatch(/what you paid/);
+    expect(limits).toMatch(/what you still hold/);
     expect(limits).toMatch(/amount and price of each swap/);
     expect(html.indexOf('data-slot="books-limits"')).toBeLessThan(html.indexOf("<section"));
+  });
+
+  // Wave 2 (two judges: the secondary pages "lead with apologies"): the page opens with what the wrap kept, which is what
+  // the tables show, and the limits sentence is the second paragraph, still above every table. Same facts, new order.
+  it("leads with what the wrap kept, then the limits sentence, both above the tables", () => {
+    for (const address of FIXTURES) {
+      const { html } = render(address);
+      const kept = html.indexOf('data-slot="books-kept"');
+      expect(kept, address).toBeGreaterThan(-1);
+      expect(html.match(/data-slot="books-kept"[^>]*>([\s\S]*?)<\/p>/)?.[1]).toBe("Your saved wrap kept swap counts, volume and death dates.");
+      expect(kept).toBeLessThan(html.indexOf('data-slot="books-limits"'));
+      expect(html.indexOf('data-slot="books-limits"')).toBeLessThan(html.indexOf("<section"));
+    }
   });
 
   it("shows no money column at all, and no bare dash anywhere in a cell", () => {

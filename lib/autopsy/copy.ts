@@ -2,6 +2,13 @@ import type { ExclusionReason, TokenDeaths } from "./schema";
 
 export const METHOD_URL = "https://github.com/frosimanuel/solana-wrapped/blob/main/docs/specs/token-deaths-v1.md";
 
+/**
+ * What a "not kept" peak means, in plain words (docs/specs/token-deaths-v1.md, source `baked-report`): the rule ran on
+ * real CoinGecko day candles during the demo bake, which stored the death date but not the candles.
+ */
+export const NOT_KEPT_NOTE =
+  "\u201cNot kept\u201d means we read that token\u2019s CoinGecko daily candles when we built the demo wallets but did not save them: its last $100 day was recorded then, its busiest day was not.";
+
 /** Each reason reads after its count: "1 was …", "3 were …". */
 const REASON_TEXT: Readonly<Record<ExclusionReason, { readonly one: string; readonly many: string }>> = {
   "death-date-before-a-wallet-trade": {

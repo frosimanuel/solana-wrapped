@@ -6,7 +6,7 @@ import { Attribution } from "@/components/landing/Attribution";
 import "@/components/landing/night-controls.css";
 import "@/components/autopsy/autopsy.css";
 import { Stage } from "@/components/stage/Stage";
-import { exclusionSentence, METHOD_URL, plural } from "@/lib/autopsy/copy";
+import { exclusionSentence, METHOD_URL, NOT_KEPT_NOTE, plural } from "@/lib/autopsy/copy";
 import { TOKEN_DEATHS_DATA_PATH, TOKEN_DEATHS_SCHEMA_PATH, tokenDeathsSchema } from "@/lib/autopsy/schema";
 import { fontVariables } from "@/lib/slides/fonts";
 import rawDataset from "@/public/data/token-deaths.v1.json";
@@ -19,6 +19,7 @@ export const metadata: Metadata = {
 export default function AutopsyPage(): React.JSX.Element {
   const dataset = tokenDeathsSchema.parse(rawDataset);
   const { rule, tokens } = dataset;
+  const hasUnkeptPeak = tokens.some((t) => t.peakVolumeUsd === null);
   return (
     <main id="main" className={`${fontVariables} flex flex-1 flex-col font-sans`}>
       <Stage field="night" frame="sheet">
@@ -45,11 +46,19 @@ export default function AutopsyPage(): React.JSX.Element {
               Method and limits
             </a>
           </p>
-          <p data-slot="autopsy-exclusions" className="type-footer relative z-10 max-w-[64ch] border-l-2 border-[color:var(--accent-2)] pl-3 opacity-85">
-            {exclusionSentence(dataset)}
-          </p>
           <div className="relative z-10">
             <DeathTable tokens={tokens} />
+          </div>
+          {/* Wave 2: the table leads; what was left out, and what a "not kept" peak means, follow it. Same words, new place. */}
+          <div data-slot="autopsy-disclosure" className="relative z-10 flex max-w-[64ch] flex-col gap-2 border-l-2 border-[color:var(--accent-2)] pl-3 opacity-85">
+            {hasUnkeptPeak ? (
+              <p data-slot="autopsy-not-kept" className="type-footer">
+                {NOT_KEPT_NOTE}
+              </p>
+            ) : null}
+            <p data-slot="autopsy-exclusions" className="type-footer">
+              {exclusionSentence(dataset)}
+            </p>
           </div>
           <ul data-slot="autopsy-files" className="relative z-10 flex flex-wrap gap-x-6 gap-y-2 type-tag">
             <li>
