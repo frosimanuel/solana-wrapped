@@ -7,13 +7,15 @@ import { Stage } from "@/components/stage/Stage";
 import { resolveSiteUrl } from "@/lib/site-url";
 import { fontVariables } from "@/lib/slides/fonts";
 import {
-  WHY_APIS_BODY,
+  WHY_APIS,
   WHY_APIS_HEADING,
+  WHY_APIS_PULL,
   WHY_CONTRAST,
   WHY_CONTRAST_HEADING,
   WHY_CONTRAST_OURS_LABEL,
   WHY_CONTRAST_TYPICAL_LABEL,
   WHY_CTA,
+  WHY_DESCRIPTION,
   WHY_EXAMPLE_SOURCE,
   WHY_EXAMPLES_HEADING,
   WHY_EXPORT_HREF,
@@ -26,14 +28,15 @@ import {
   WHY_STEPS_HEADING,
   WHY_SUBLINE,
   WHY_TAKE_OUT_HEADING,
+  WHY_TAKE_OUT_NOTE,
   WHY_TITLE,
   whyExamples,
   whyTakeOut,
 } from "@/lib/why/content";
 
 export const metadata: Metadata = {
-  title: `${WHY_TITLE}: ${WHY_HEADLINE}`,
-  description: WHY_SUBLINE,
+  title: WHY_TITLE,
+  description: WHY_DESCRIPTION,
 };
 
 /** Section heading: the product's mono tag, one size, over a thin rule (why.css). */
@@ -46,8 +49,8 @@ function SectionHeading({ id, children }: { readonly id: string; readonly childr
 }
 
 /**
- * `/why`, the brand page: one quiet column on the night field. What it does, how it differs from a 2026 Wrapped, why it
- * takes both APIs, what you take out, two real wallets as data, one way in. Words come from lib/why/content.ts; the two
+ * `/why`, the brand page: one quiet column on the night field. What it does, how it differs from a 2026 Wrapped, how
+ * we know (both APIs), what you take out, two real wallets, one way in. Words come from lib/why/content.ts; the two
  * wallet lines are their baked reports' card moments, never typed figures.
  */
 export default function WhyPage(): React.JSX.Element {
@@ -122,7 +125,15 @@ export default function WhyPage(): React.JSX.Element {
 
             <section aria-labelledby="why-apis" data-slot="why-apis" className="why-section flex flex-col gap-4">
               <SectionHeading id="why-apis">{WHY_APIS_HEADING}</SectionHeading>
-              <p className="type-body">{WHY_APIS_BODY}</p>
+              {WHY_APIS.map((line) => (
+                <p key={line.name} className="type-body">
+                  <strong className="font-semibold">{line.name}</strong>
+                  {line.rest}
+                </p>
+              ))}
+              <p data-slot="why-apis-pull" className="type-sentence font-semibold text-balance">
+                {WHY_APIS_PULL}
+              </p>
             </section>
 
             <section aria-labelledby="why-export" data-slot="why-export" className="why-section flex flex-col gap-4">
@@ -130,7 +141,10 @@ export default function WhyPage(): React.JSX.Element {
               <dl className="flex flex-col gap-4">
                 {takeOut.map((item) => (
                   <div key={item.name} data-slot="why-takeout" className="flex flex-col gap-1">
-                    <dt className="type-body font-semibold">{item.name}</dt>
+                    <dt className="type-body">
+                      <strong className="font-semibold">{item.name}</strong>
+                      {item.format === null ? null : <span className="opacity-80"> · {item.format}</span>}
+                    </dt>
                     <dd className="type-body opacity-90">{item.contains}</dd>
                     <dd>
                       <code className="why-code type-footer">{item.where}</code>
@@ -138,6 +152,9 @@ export default function WhyPage(): React.JSX.Element {
                   </div>
                 ))}
               </dl>
+              <p data-slot="why-takeout-note" className="type-footer opacity-80">
+                {WHY_TAKE_OUT_NOTE}
+              </p>
               {WHY_EXPORT_LIVE ? (
                 <Link href={WHY_EXPORT_HREF} data-slot="why-export-link" className="why-link type-tag self-start">
                   {WHY_EXPORT_LABEL} <span aria-hidden="true">→</span>
@@ -159,15 +176,15 @@ export default function WhyPage(): React.JSX.Element {
                       </Link>
                       {example.field === null ? null : (
                         <p data-slot="why-example-field" className="type-footer opacity-80">
-                          In the receipt: <code className="why-code">{example.field}</code>, {WHY_EXAMPLE_SOURCE}.
+                          <code className="why-code">{example.field}</code> · {WHY_EXAMPLE_SOURCE}
                         </p>
                       )}
                       <span className="type-footer flex flex-wrap gap-x-4">
                         <Link href={example.href} className="why-link">
-                          Deck
+                          Open the deck <span aria-hidden="true">→</span>
                         </Link>
                         <Link href={example.receiptHref} className="why-link">
-                          Receipt
+                          Open the receipt <span aria-hidden="true">→</span>
                         </Link>
                       </span>
                     </li>

@@ -36,6 +36,8 @@
   display: inline-flex;
   min-height: 24px;
   align-items: center;
+  /* inline-flex drops the space before the arrow span; the gap puts it back. */
+  gap: 0.35em;
 }
 
 .why-link:hover,

@@ -13,8 +13,10 @@ import WhyPage, { metadata } from "@/app/why/page";
 import { DISCOVERY_LINKS } from "@/components/landing/DiscoveryLinks";
 import { DEMO_POOL } from "@/lib/report/demo-pool";
 import {
+  WHY_APIS_PULL,
   WHY_CONTRAST,
   WHY_CTA,
+  WHY_DESCRIPTION,
   WHY_EXAMPLE_ADDRESSES,
   WHY_EXPORT_HREF,
   WHY_EXPORT_LIVE,
@@ -24,6 +26,7 @@ import {
   WHY_SECONDARY_LINKS,
   WHY_SUBLINE,
   WHY_STEPS,
+  WHY_TAKE_OUT_NOTE,
   whyExamples,
   whyTakeOut,
 } from "@/lib/why/content";
@@ -80,17 +83,19 @@ describe("/why", () => {
     });
   });
 
-  it("names both APIs in Why both APIs", () => {
+  it("names both APIs in How we know, then the pull line", () => {
     const { container } = render(<WhyPage />);
     const apis = container.querySelector('[data-slot="why-apis"]')!.textContent ?? "";
     expect(apis).toContain("Helius");
     expect(apis).toContain("CoinGecko");
+    expect(container.querySelector('[data-slot="why-apis-pull"]')?.textContent).toBe(WHY_APIS_PULL);
   });
 
-  it("lists the five things you take out, with where each lives, and links Export everything to the example wallet", () => {
+  it("lists what you take out, with where each lives, the no-guessing note, and links Export everything to the example wallet", () => {
     const { container } = render(<WhyPage />);
     const items = whyTakeOut("https://example.test");
-    expect(items.map((i) => i.name)).toEqual(["Receipt", "Ledger", "Schema", "llms.txt", "MCP server"]);
+    expect(items.map((i) => i.name)).toEqual(["Receipt", "Ledger", "For any AI."]);
+    expect(container.querySelector('[data-slot="why-takeout-note"]')?.textContent).toBe(WHY_TAKE_OUT_NOTE);
     expect(items.at(-1)!.where).toBe("claude mcp add --transport http solana-wrapped https://example.test/api/mcp");
     expect(container.querySelectorAll('[data-slot="why-takeout"]')).toHaveLength(items.length);
     const exportLink = container.querySelector('[data-slot="why-export-link"]');
@@ -133,9 +138,14 @@ describe("/why", () => {
     for (const href of hrefs) expect(pool.has(href.split("/")[2] ?? "")).toBe(true);
   });
 
-  it("titles the page and describes it with the subline", () => {
-    expect(String(metadata.title)).toContain("Why Solwrap");
-    expect(metadata.description).toBe(WHY_SUBLINE);
+  it("titles the page and describes it in the copy's own words", () => {
+    expect(String(metadata.title)).toBe("Why Solwrap");
+    expect(metadata.description).toBe(WHY_DESCRIPTION);
+  });
+
+  it("mentions CSV only while the export lane is live", () => {
+    const { container } = render(<WhyPage />);
+    expect((container.textContent ?? "").includes("CSV")).toBe(WHY_EXPORT_LIVE);
   });
 });
 

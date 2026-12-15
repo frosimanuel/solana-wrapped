@@ -21,27 +21,38 @@ export const WHY_KICKER = "Not another 2026 Wrapped.";
 export const WHY_HEADLINE = "Your Solana trades, priced. All of it yours.";
 export const WHY_SUBLINE =
   "Helius shows what you did. CoinGecko shows what it was worth, before and after. We join them, and you take the data anywhere.";
+/** The meta description and the OG image's alt text. */
+export const WHY_DESCRIPTION = "Not another 2026 Wrapped. Your Solana trades, priced with CoinGecko, and yours to take out.";
+
+/**
+ * Lane `export` builds `/w/<address>/export` and the ledger CSV in parallel (both 404 on production when the copy was
+ * checked). While this is true the page mentions CSV and links the export page; set it false and the copy's four
+ * fallback lines take over (step 3, contrast row 5, the Ledger row, the first quiet link). Nothing else changes.
+ */
+export const WHY_EXPORT_LIVE: boolean = true;
 
 export interface WhyStep {
-  /** The bold lead ("Paste a wallet"). */
+  /** The bold lead ("Paste a wallet."). */
   readonly lead: string;
-  /** The rest, starting with its own space or punctuation. */
+  /** The rest, starting with its own space. */
   readonly rest: string;
 }
 
 export const WHY_STEPS_HEADING = "What it does";
 export const WHY_STEPS: readonly WhyStep[] = [
-  { lead: "Paste a wallet", rest: " or a name.sns. Or connect one." },
+  { lead: "Paste a wallet.", rest: " An address or a name.sns. Nothing to sign." },
   {
-    lead: "We join two APIs.",
-    rest: " Helius: every swap, token, amount and time. CoinGecko: each token’s price every day before and after, and the day it died.",
+    lead: "See what it cost you.",
+    rest: " The sale that cost you the most, with its chart. The tokens that died, with the day.",
   },
-  { lead: "See it.", rest: " The deck opens on the sale that cost you the most." },
-  { lead: "Take it out.", rest: " Download the receipt and the ledger, or let any AI query it." },
+  {
+    lead: "Take it all out.",
+    rest: WHY_EXPORT_LIVE ? " Receipt, ledger, CSV. Or let any AI query it." : " Receipt and ledger. Or let any AI query it.",
+  },
 ];
 
 export interface WhyContrastRow {
-  /** What a 2026 Wrapped gives you. */
+  /** What a generic year-in-review gives you (names no product). */
   readonly typical: string;
   /** What Solwrap gives you instead. */
   readonly ours: string;
@@ -52,60 +63,81 @@ export const WHY_CONTRAST_TYPICAL_LABEL = "A 2026 Wrapped";
 export const WHY_CONTRAST_OURS_LABEL = "Solwrap";
 /** At most five rows (the brief). A test holds the cap. */
 export const WHY_CONTRAST: readonly WhyContrastRow[] = [
-  { typical: "Slides you swipe and forget", ours: "The data under your year. The deck is one view of it" },
-  { typical: "A screenshot you can’t reuse", ours: "A receipt you download (Markdown or JSON), every number with its source" },
-  { typical: "Totals and a persona", ours: "A ledger: each token’s swaps, volume and death date, plus your result vs just holding SOL" },
-  { typical: "A closed app", ours: "A published schema, an llms.txt, and an MCP server any AI can query" },
-  { typical: "Big-name coins", ours: "Long-tail pump.fun coins too, priced from CoinGecko onchain pools" },
+  { typical: "What you did", ours: "What it cost you: your sales checked against the 30 days after, with the chart" },
+  { typical: "Your top tokens", ours: "Your dead ones too, with the day each stopped trading" },
+  { typical: "Coins with a price page", ours: "Long-tail pump.fun coins too, priced from CoinGecko onchain pools" },
+  { typical: "Numbers you take on trust", ours: "A receipt: every number names its source" },
+  {
+    typical: "Ends at the last slide",
+    ours: WHY_EXPORT_LIVE
+      ? "Yours to take out: Markdown, JSON, CSV, or an MCP server any AI can query"
+      : "Yours to take out: Markdown, JSON, or an MCP server any AI can query",
+  },
 ];
 
-export const WHY_APIS_HEADING = "Why both APIs";
-export const WHY_APIS_BODY =
-  "Helius knows what the wallet did. CoinGecko knows what each token was worth, every day, and when it died. Neither alone can say what your sales cost you, how you did against just holding SOL, or when your tokens died. Joined, they can.";
+export interface WhyApiLine {
+  /** The API's name, set bold. */
+  readonly name: string;
+  /** What it brings, starting with its own space. */
+  readonly rest: string;
+}
 
-/**
- * Lane `export` builds `/w/<address>/export` and the ledger CSV in parallel (both 404 on production when the copy was
- * checked). They show while this is true; if that lane slips, set it false and both drop out, nothing else changes.
- */
-export const WHY_EXPORT_LIVE: boolean = true;
+export const WHY_APIS_HEADING = "How we know";
+export const WHY_APIS: readonly WhyApiLine[] = [
+  { name: "Helius", rest: " shows what the wallet did: every swap, with its token, amount and time." },
+  {
+    name: "CoinGecko",
+    rest: " shows what each token was worth every day before and after, long-tail pump.fun coins included, and the day it died.",
+  },
+];
+/** The section's pull line, on its own line. */
+export const WHY_APIS_PULL = "Neither can say what a sale cost you. Joined, they can.";
 
 export interface WhyTakeOut {
+  /** "Receipt", "Ledger", "For any AI." */
   readonly name: string;
+  /** The formats ("Markdown or JSON."); null when the row names none. */
+  readonly format: string | null;
   /** What it holds, naming only fields the reports fill (no per-trade prices, no per-token profit). */
   readonly contains: string;
-  /** Where it lives, as a path pattern or a command. */
+  /** Where it lives, as a path pattern or a command (not copy: the concrete handle, set small in mono). */
   readonly where: string;
 }
 
 export const WHY_TAKE_OUT_HEADING = "What you take out";
+/** The section's one honesty statement (the copy: keep it whatever else is cut). */
+export const WHY_TAKE_OUT_NOTE = "Where a report holds no figure, the cell stays empty. We don’t guess.";
 
 /** The example wallet's export page (lane `export`). */
 export const WHY_EXPORT_HREF = `${EXAMPLE_WALLET_HREF}/export`;
 export const WHY_EXPORT_LABEL = "Export everything";
 
-const LEDGER_CONTAINS = "Per token: swaps, volume, first and last activity, death date. Per day: swaps and the hold-SOL line. JSON.";
-
-/** The five things you take out. The MCP command is built from the site origin, the same one the receipt page prints. */
+/** The three things you take out. The MCP command is built from the site origin, the same one the receipt page prints. */
 export function whyTakeOut(siteOrigin: string): readonly WhyTakeOut[] {
   return [
     {
       name: "Receipt",
-      contains: "Every number the deck states, with its source endpoint, method and window, plus what we could not see. Markdown or JSON.",
+      format: "Markdown or JSON.",
+      contains: "Every number in the deck, with its source, method and window. And what we could not price.",
       where: "/api/receipt/<address>?format=md|json",
     },
     {
       name: "Ledger",
-      contains: WHY_EXPORT_LIVE ? `${LEDGER_CONTAINS} Also as CSV.` : LEDGER_CONTAINS,
+      format: WHY_EXPORT_LIVE ? "JSON or CSV." : "JSON.",
+      contains: "Per token in your books: swaps, volume, first and last trade, death date.",
       where: "/w/<address>/books/ledger.json",
     },
-    { name: "Schema", contains: "The receipt format, documented field by field.", where: "/schema/receipt.v1.json" },
-    { name: "llms.txt", contains: "How an AI should read all of the above.", where: "/llms.txt" },
-    { name: "MCP server", contains: "Claude or any MCP client can query your receipt.", where: mcpAddCommand(siteOrigin) },
+    {
+      name: "For any AI.",
+      format: null,
+      contains: "A published schema, an llms.txt and an MCP server.",
+      where: mcpAddCommand(siteOrigin),
+    },
   ];
 }
 
-export const WHY_EXAMPLES_HEADING = "Real wallets, as data";
-export const WHY_EXAMPLE_SOURCE = "priced from CoinGecko onchain daily closes";
+export const WHY_EXAMPLES_HEADING = "Two real wallets";
+export const WHY_EXAMPLE_SOURCE = "CoinGecko onchain daily closes";
 
 export interface WhyLink {
   readonly href: string;
@@ -114,9 +146,10 @@ export interface WhyLink {
 
 export const WHY_CTA: WhyLink = { href: "/", label: "Find yours" };
 export const WHY_SECONDARY_LINKS: readonly WhyLink[] = [
-  { href: `${EXAMPLE_WALLET_HREF}/receipt`, label: "Open a real receipt" },
-  { href: `${EXAMPLE_WALLET_HREF}/books/ledger.json`, label: "Download a ledger" },
-  { href: `${EXAMPLE_WALLET_HREF}/ask`, label: "Ask an AI" },
+  WHY_EXPORT_LIVE
+    ? { href: WHY_EXPORT_HREF, label: "Export a real wallet’s data" }
+    : { href: `${EXAMPLE_WALLET_HREF}/receipt`, label: "Open a real receipt" },
+  { href: `${EXAMPLE_WALLET_HREF}/ask`, label: "Ask an AI about it" },
 ];
 
 /** The two wallets the page quotes, both baked pool wallets (a `/w/` link to anything else would start a paid job). */
