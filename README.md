@@ -484,8 +484,12 @@ copy or rounding change instead of a re-bake.
 - Prices are daily candles. Trades in tokens CoinGecko has no price history for are not valued.
 - No rank is shown: the sample is 59 wallets and the floor is 100.
 - New wallets need both API keys, and a free Helius key is untested.
-- Wallet connect has not been checked with Phantom on a real phone. The recorded devnet mint used a test Wallet
-  Standard wallet in an automated browser.
+- Wallet connect is verified in a real browser (Chromium): the picker lists Phantom, Solflare, Backpack, Glow and
+  Nightly with install links, plus any wallet registered through Wallet Standard, and with a Wallet Standard test wallet
+  both a refused and an accepted connection behave, and the connection carries into a deck. A devnet mint ran from production through the
+  app's own flow: [asset `HAgixuVgw4A7V55Aa3mVbVg4P361Ce2ULX2UNsydFzek`](https://explorer.solana.com/address/HAgixuVgw4A7V55Aa3mVbVg4P361Ce2ULX2UNsydFzek?cluster=devnet).
+  Not checked: the real Phantom, Solflare, Backpack, Glow or Nightly extensions, and any physical phone (including
+  the in-app browser hand-off).
 - The mint runs on devnet only and needs devnet SOL from a faucet.
 - On the baked wallets the books page cannot show bought, sold, PnL or held: their saved reports keep no per-swap
   amount or price. The page says so at the top and shows only what the reports kept.
