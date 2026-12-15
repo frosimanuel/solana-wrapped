@@ -130,7 +130,8 @@ export interface PageStrings {
   readonly dateHeader: string;
   /** Caption tail before the field path: "62 rows, from". */
   readonly captionRows: (rows: string) => string;
-  readonly scrollHint: (rows: string) => string;
+  readonly rowsHint: (rows: string) => string;
+  readonly scrollInside: string;
   readonly limitsHeading: string;
   readonly limitsNone: string;
   readonly takeHeading: string;
@@ -325,7 +326,8 @@ const en: ReceiptStrings = {
     seriesValueHeader: { usd: "SOL in USD", swaps: "Swaps" },
     dateHeader: "Date (UTC)",
     captionRows: (rows) => `${rows} rows, from`,
-    scrollHint: (rows) => `${rows} rows · scroll inside the table`,
+    rowsHint: (rows) => `${rows} rows`,
+    scrollInside: "scroll inside the table",
     limitsHeading: "What this receipt does not cover",
     limitsNone: "No gaps were recorded for this report.",
     takeHeading: "Take it with you",
@@ -553,7 +555,8 @@ const es: ReceiptStrings = {
     seriesValueHeader: { usd: "SOL en USD", swaps: "Swaps" },
     dateHeader: "Fecha (UTC)",
     captionRows: (rows) => `${rows} filas, de`,
-    scrollHint: (rows) => `${rows} filas · deslizá dentro de la tabla`,
+    rowsHint: (rows) => `${rows} filas`,
+    scrollInside: "deslizá dentro de la tabla",
     limitsHeading: "Lo que este recibo no cubre",
     limitsNone: "No se registraron faltantes para este reporte.",
     takeHeading: "Llevátelo",

@@ -7,6 +7,7 @@ import type { Receipt, ReceiptAmount, ReceiptSection, ReceiptSeries } from "@/li
 import { CopyPromptButton } from "./CopyPromptButton";
 import { CoverageBlock, CoverageLimits } from "./CoverageBlock";
 import { Stamp } from "./Stamp";
+import { TableScroll } from "./TableScroll";
 import { amountLabel, amountText, methodTag, seriesValueText, shortAddress, windowInWords } from "./receipt-format";
 import "./receipt.css";
 
@@ -129,7 +130,7 @@ function SeriesTable({ series, t }: { readonly series: ReceiptSeries; readonly t
   return (
     <div className="receipt-table-block">
       <h3 className="receipt-h3">{series.label}</h3>
-      <div role="region" aria-labelledby={captionId} tabIndex={0} className="receipt-table-scroll" data-slot="receipt-table">
+      <TableScroll labelledBy={captionId} rowsText={t.page.rowsHint(String(series.points.length))} scrollText={t.page.scrollInside}>
         <table className="receipt-table">
           <caption id={captionId}>
             {series.label}. {t.page.captionRows(String(series.points.length))} <code className="receipt-path">{series.path}</code>
@@ -151,10 +152,7 @@ function SeriesTable({ series, t }: { readonly series: ReceiptSeries; readonly t
             ))}
           </tbody>
         </table>
-      </div>
-      <p className="receipt-scroll-hint" aria-hidden="true">
-        {t.page.scrollHint(String(series.points.length))}
-      </p>
+      </TableScroll>
     </div>
   );
 }
