@@ -7,11 +7,14 @@ import fkeyJson from "@/fixtures/report/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tg
 import { SettleProvider, type SettleProviderProps } from "@/components/stage/SettleProvider";
 import { WrappedHero, tagRepeatsUnit } from "@/components/slides/WrappedHero";
 import { PHASE_START_MS } from "@/lib/motion/phases";
-import { COUNT_DURATION_MS } from "@/lib/motion/count-curve";
 import { reportSchema } from "@/lib/report/types";
 import { toSlideViewModel, type Hero } from "@/lib/slides/view-model";
 
 const REVEAL_MS = PHASE_START_MS.reveal;
+/** Wave 2 one-tap: the hero is final and fully opaque within this many ms of the screen becoming active. */
+const HERO_FINAL_BY_MS = 600;
+/** The landing fade in WrappedHero (LAND_MS). */
+const LAND_MS = 120;
 const SETTLED_MS = PHASE_START_MS.settled;
 
 function heroesOf(json: unknown): Hero[] {
@@ -66,15 +69,15 @@ describe("WrappedHero", () => {
     expect(COUNTED.length).toBeGreaterThan(3);
   });
 
-  it("lands byte-equal on hero.text for every counting hero in the three fixtures", () => {
+  // Wave 2 one-tap: the busiest day read "19 trades" and the rhythm "3 days" at 600 ms for a real 94 and 62.
+  it("shows only the final hero.text at every frame for every hero in the three fixtures, never a partial count", () => {
     for (const hero of COUNTED) {
       const { container, unmount } = mount(hero);
-      advance(REVEAL_MS + 400);
-      const mid = number(container).textContent;
+      for (let ms = 0; ms <= SETTLED_MS + 500; ms += 50) {
+        expect(number(container).textContent).toBe(hero.text);
+        advance(50);
+      }
       expect(number(container).style.opacity).toBe("1");
-      advance(5000);
-      expect(number(container).textContent).toBe(hero.text);
-      expect(mid).not.toBeNull();
       unmount();
     }
   });
@@ -90,11 +93,12 @@ describe("WrappedHero", () => {
     }
   });
 
-  it("counts through other values on the way to the final text", () => {
+  it("never counts: a counting hero reads its final text before, during and after the landing", () => {
     const { container } = mount(countHero);
-    advance(REVEAL_MS + 600);
-    expect(number(container).textContent).not.toBe(countHero.text);
-    advance(5000);
+    expect(number(container).textContent).toBe(countHero.text);
+    advance(REVEAL_MS + 10);
+    expect(number(container).textContent).toBe(countHero.text);
+    advance(REVEAL_MS);
     expect(number(container).textContent).toBe(countHero.text);
   });
 
@@ -112,15 +116,13 @@ describe("WrappedHero", () => {
     }
   });
 
-  // R1-03: the count starts at the reveal and lands before the clock settles, so the settled phase never cuts it.
-  it("lands the count before the clock reaches the settled phase", () => {
-    expect(REVEAL_MS + COUNT_DURATION_MS).toBeLessThanOrEqual(SETTLED_MS);
+  // Wave 2 one-tap: the hero lands at the reveal and its fade ends well inside 600 ms of the screen becoming active.
+  it("lands at the reveal, so it is final and fully opaque within 600 ms of arrival", () => {
+    expect(REVEAL_MS + LAND_MS).toBeLessThanOrEqual(HERO_FINAL_BY_MS - 80);
     const { container } = mount(countHero);
-    // Step into reveal first: one act() over the whole span would only flush React (and start the count) at its end.
     advance(REVEAL_MS + 10);
-    advance(COUNT_DURATION_MS / 2);
-    expect(number(container).textContent).not.toBe(countHero.text);
-    advance(SETTLED_MS + 20 - (REVEAL_MS + 10 + COUNT_DURATION_MS / 2));
+    expect(number(container).style.opacity).toBe("1");
+    expect(number(container).style.transition).toContain(`${LAND_MS}ms`);
     expect(number(container).textContent).toBe(countHero.text);
   });
 

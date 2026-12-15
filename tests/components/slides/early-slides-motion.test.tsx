@@ -24,20 +24,21 @@ function figureText(container: HTMLElement, index: number): string {
   return figures[index]?.textContent ?? "";
 }
 
-describe("HeroNumber count", () => {
-  it("shows sign, glyph and unit from the first frame, at zero", () => {
+// Wave 2 one-tap: the figure no longer counts up from zero; a partial figure read as the real one on the frame a judge saw.
+describe("HeroNumber figure", () => {
+  it("shows sign, glyph and the final figure from the first frame", () => {
     const { container } = render(<HeroNumber value="+$5.7K" a11yLabel="x" tone="gain" signed />);
     expect(container.textContent).toContain("▲");
-    expect(figureText(container, 0)).toBe("▲$0.0K");
+    expect(figureText(container, 0)).toBe("▲$5.7K");
   });
-  it("jumps to the final value when the settle signal changes", () => {
+  it("is already final before a settle signal, and stays final after it", () => {
     const ui = (signal: number): React.JSX.Element => (
       <SettleProvider signal={signal}>
         <HeroNumber value="+$5.7K" a11yLabel="x" tone="gain" signed />
       </SettleProvider>
     );
     const { container, rerender } = render(ui(0));
-    expect(figureText(container, 0)).toBe("▲$0.0K");
+    expect(figureText(container, 0)).toBe("▲$5.7K");
     act(() => rerender(ui(1)));
     expect(figureText(container, 0)).toBe("▲$5.7K");
   });

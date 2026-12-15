@@ -1,8 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useScreenActive, useSettled, useSettleSignal } from "@/components/stage/use-settle";
-import { useCountTo } from "@/lib/motion/use-count-to";
+import { useScreenActive, useSettled } from "@/components/stage/use-settle";
 import { cn } from "@/lib/utils";
 
 export type Tone = "neutral" | "gain" | "loss" | "grave";
@@ -71,7 +69,10 @@ export interface HeroNumberProps {
   readonly signed?: boolean;
   /** The one accent block of the slide, behind the figure. Radius 0, never animated. */
   readonly accent?: boolean;
-  /** Count the digits up (motion.md section 5). Off for ranks, multiples and anything that is not a balance or a count. */
+  /**
+   * Hold the slot empty while the screen is not yet active (the wipe), then show the final figure on arrival. The digits
+   * never count up (wave 2 one-tap: a count shows partial figures on the frame a judge sees). Off: always shown.
+   */
   readonly count?: boolean;
   /** `display` (default) is the one giant figure of a screen. `headline` is 40px, for a screen that already has its display figure. */
   readonly size?: "display" | "headline";
@@ -84,24 +85,14 @@ export interface HeroNumberProps {
 }
 
 /**
- * The count of the figure. `useCountTo` holds 80 ms, then lands at 1,000 ms, byte-equal on `shown`, with sign and unit
- * from frame 1. A settled screen, or a settle tap (the signal changes), jumps to the end. While the screen is not
- * active (the wipe) the slot is empty: `hidden` is true and the caller paints it at opacity 0, keeping its width.
- * The target is a placeholder: `format` returns the already formatted string, which is the final frame.
+ * The figure is always the final string. While the screen is not active (the wipe) the slot is empty: `hidden` is true
+ * and the caller paints it at opacity 0, keeping its width. A settled screen shows it at once.
  */
 function useHeroCount(shown: string, enabled: boolean): { readonly text: string; readonly hidden: boolean } {
   const active = useScreenActive();
   const settled = useSettled();
-  const signal = useSettleSignal();
-  const format = useCallback((): string => shown, [shown]);
-  const { text, phase, settle } = useCountTo({ target: 1, format, active: enabled && active && !settled });
-  const [firstSignal] = useState(signal);
-  const mustSettle = settled || signal !== firstSignal;
-  useEffect(() => {
-    if (mustSettle) settle();
-  }, [mustSettle, settle]);
-  if (!enabled || mustSettle) return { text: shown, hidden: false };
-  return { text, hidden: phase === "idle" };
+  if (!enabled || settled) return { text: shown, hidden: false };
+  return { text: shown, hidden: !active };
 }
 
 export function HeroNumber({ value, a11yLabel, tone = "neutral", signed = false, accent = false, count = true, size = "display", fit = false, className }: HeroNumberProps): React.JSX.Element {

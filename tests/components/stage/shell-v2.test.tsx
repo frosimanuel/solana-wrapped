@@ -82,17 +82,16 @@ afterEach(cleanup);
 describe("StoryShell v2: wipe", () => {
   it("wipes up going forward: outgoing screen stays mounted, settled, until the wipe ends", () => {
     render(<StoryShell slides={slides} />);
-    fireEvent.keyDown(window, { key: "ArrowRight" }); // settles intro
-    fireEvent.keyDown(window, { key: "ArrowRight" }); // advances
+    fireEvent.keyDown(window, { key: "ArrowRight" }); // one press moves on (wave 2 one-tap, supersedes D-040)
     expect(wipes).toHaveLength(1);
     expect(wipes[0]?.options.dir).toBe("fwd");
     const out = screen.getByTestId("slide-body-out");
     expect(out.textContent).toContain("heading intro");
     expect(out.getAttribute("data-settled")).toBe("true");
-    expect(probe("totals")).toBe("false|false|1");
+    expect(probe("totals")).toBe("false|false|0");
     finishWipe();
     expect(screen.queryByTestId("slide-body-out")).toBeNull();
-    expect(probe("totals")).toBe("false|true|1");
+    expect(probe("totals")).toBe("false|true|0");
   });
 
   it("wipes down going back", () => {
@@ -125,22 +124,18 @@ describe("StoryShell v2: wipe", () => {
   });
 });
 
-describe("StoryShell v2: interrupts (motion.md 5.1)", () => {
-  it("a tap while beats run settles the screen and does not advance; the next tap advances", () => {
+describe("StoryShell v2: interrupts (one tap moves on; supersedes D-040, motion.md 5.1)", () => {
+  it("a tap while beats run moves on in the same gesture, and the screen it leaves is settled", () => {
     render(<StoryShell slides={slides} />);
     expect(probe("intro")).toBe("false|true|0");
     fireEvent.click(screen.getByTestId("tap-next"));
-    expect(screen.getByTestId("slide-body").textContent).toContain("heading intro");
-    expect(probe("intro")).toBe("true|true|1");
-    expect(screen.getByTestId("slide-body").getAttribute("data-settled")).toBe("true");
-    expect(wipes).toHaveLength(0);
-    fireEvent.click(screen.getByTestId("tap-next"));
     expect(wipes).toHaveLength(1);
+    expect(screen.getByTestId("slide-body-out").getAttribute("data-settled")).toBe("true");
+    expect(screen.getByTestId("slide-body").textContent).toContain("heading totals");
   });
 
   it("a tap during a wipe does not cut it short: the next screen waits behind it", () => {
     render(<StoryShell slides={slides} />);
-    fireEvent.click(screen.getByTestId("tap-next"));
     fireEvent.click(screen.getByTestId("tap-next"));
     expect(wipes).toHaveLength(1);
     fireEvent.click(screen.getByTestId("tap-next"));
@@ -157,10 +152,10 @@ describe("StoryShell v2: interrupts (motion.md 5.1)", () => {
   it("Space and Enter follow the same rule as a tap", () => {
     render(<StoryShell slides={slides} />);
     fireEvent.keyDown(window, { key: " " });
-    expect(probe("intro")).toBe("true|true|1");
-    expect(wipes).toHaveLength(0);
-    fireEvent.keyDown(window, { key: "Enter" });
     expect(wipes).toHaveLength(1);
+    finishWipe();
+    fireEvent.keyDown(window, { key: "Enter" });
+    expect(wipes).toHaveLength(2);
   });
 
   it("End, Home, Next, segments and swipes always move; during a wipe the newest one waits for it", () => {
@@ -183,14 +178,16 @@ describe("StoryShell v2: interrupts (motion.md 5.1)", () => {
     expect(screen.getByTestId("slide-body-out")).toBe(live);
   });
 
-  it("the signal increments on every settle tap, never goes down across screens", () => {
+  it("a tap on the last screen settles it and bumps the signal; the signal never goes down across screens", () => {
     render(<StoryShell slides={slides} />);
     fireEvent.click(screen.getByTestId("tap-next"));
+    finishWipe();
     fireEvent.click(screen.getByTestId("tap-next"));
     finishWipe();
-    expect(probe("totals")).toBe("false|true|1");
+    expect(probe("card")).toBe("false|true|0");
     fireEvent.click(screen.getByTestId("tap-next"));
-    expect(probe("totals")).toBe("true|true|2");
+    expect(wipes).toHaveLength(2);
+    expect(probe("card")).toBe("true|true|1");
   });
 });
 
@@ -198,17 +195,15 @@ describe("StoryShell v2: seen set and Replay", () => {
   it("a screen already seen mounts settled", () => {
     render(<StoryShell slides={slides} />);
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    fireEvent.keyDown(window, { key: "ArrowRight" });
     finishWipe();
     fireEvent.keyDown(window, { key: "ArrowLeft" });
     finishWipe();
     expect(screen.getByTestId("slide-body").textContent).toContain("heading intro");
-    expect(probe("intro")).toBe("true|true|1");
+    expect(probe("intro")).toBe("true|true|0");
   });
 
   it("Replay wipes up to slide 1 with a fresh seen set", () => {
     render(<StoryShell slides={slides} />);
-    fireEvent.keyDown(window, { key: "ArrowRight" });
     fireEvent.keyDown(window, { key: "ArrowRight" });
     finishWipe();
     fireEvent.keyDown(window, { key: "End" });
@@ -562,8 +557,7 @@ describe("StoryShell v2: end row on the last slide", () => {
   it("the end row comes in with the card and has no separate staging delay", () => {
     render(<StoryShell slides={slides} />);
     for (let i = 0; i < 2; i += 1) {
-      fireEvent.keyDown(window, { key: "ArrowRight" }); // settles the screen
-      fireEvent.keyDown(window, { key: "ArrowRight" }); // advances
+      fireEvent.keyDown(window, { key: "ArrowRight" }); // one press moves on
       if (i === 0) finishWipe();
     }
     // The footer is already rendered during the existing transition to the card.

@@ -10,8 +10,8 @@ import { toSlideViewModel } from "@/lib/slides/view-model";
 import { SOL_COMPARISON_LABEL, SOL_PROVENANCE_LINE } from "@/lib/slides/copy";
 import { ATTRIBUTION_TEXT } from "@/lib/content/attribution";
 
-// The shell's first key press on a screen with beats settles it instead of moving on (motion.md 5.1). These tests
-// walk the deck, so they run in the motion-off mode, where every screen is already settled.
+// These tests walk the deck in the motion-off mode, where every screen is already settled and one press moves on.
+// Since wave 2 one-tap that holds with motion on too, except on an unanswered quiz.
 beforeEach(() => window.localStorage.setItem("sw:reduce-motion", "1"));
 afterEach(() => {
   cleanup();

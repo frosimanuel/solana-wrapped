@@ -20,7 +20,7 @@ import { resolveTransition } from "@/lib/motion/transitions/plan";
 import { runTransition } from "@/lib/motion/transitions/run";
 import type { HandoffOut, TransitionHandle, TransitionPlan } from "@/lib/motion/transitions/types";
 import { FIELDS, type FieldName } from "@/lib/design/fields";
-import { SHARED, beatsFor } from "@/lib/motion/beats";
+import { SHARED } from "@/lib/motion/beats";
 import { cn } from "@/lib/utils";
 import type { ProvenanceView } from "@/lib/slides/view-model";
 
@@ -83,6 +83,12 @@ interface Outgoing {
   /** The leaving screen keeps the footer space it had, so its text does not drop while it fades. */
   readonly reserveFoot: boolean;
 }
+
+/**
+ * Screens that wait for an answer. While unanswered, a forward tap reveals the answer (no verdict) instead of moving on;
+ * the next tap moves. Every other screen moves on at the first tap (wave 2 one-tap, superseding D-040).
+ */
+const WAITS_FOR_ANSWER: ReadonlySet<string> = new Set(["quiz"]);
 
 /** A move asked for while a transition runs: it waits for that one to finish instead of cutting it short. */
 interface QueuedMove {
@@ -438,21 +444,25 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
     };
   }, [updateMore, index, chromeBox.bottom, isTransitioning, reserveFoot]);
 
-  /** A tap, Space, Enter or ArrowRight: motion.md 5.1. The first one settles; the next one moves. */
+  /**
+   * A tap, Space, Enter or ArrowRight moves on in one gesture: `goTo` marks the screen it leaves settled, so coming back
+   * shows it final. Supersedes D-040 (motion.md 5.1, "the first tap settles"). An unanswered quiz keeps its gate, and
+   * the last screen has nowhere to go, so there the tap settles.
+   */
   const forward = useCallback(
     (fromKey: boolean): void => {
-      const settleHere = settleCurrent;
       if (outgoing !== null) {
         // Mid-transition: the tap means "the next one", queued behind the fade that is still running.
         if (index < last) goTo(index + 1);
         return;
       }
-      const hasBeats = beatsFor(slideId) !== null;
-      if (hasBeats && !isSettled) {
-        settleHere();
+      const waitsForAnswer = WAITS_FOR_ANSWER.has(slideId) && !isSettled;
+      if (waitsForAnswer) {
+        settleCurrent();
         return;
       }
       if (index === last) {
+        if (!isSettled) settleCurrent();
         if (fromKey) watchAgainRef.current?.focus();
         return;
       }
@@ -617,6 +627,7 @@ export function StoryShell({ slides, initialIndex = 0, onIndexChange, archetypeW
               <div
                 id="slide-content"
                 data-testid="slide-body"
+                data-slide-key={screen.id}
                 data-field={slideField}
                 data-settled={isSettled ? "true" : "false"}
                 data-run={arrived ? "true" : "false"}

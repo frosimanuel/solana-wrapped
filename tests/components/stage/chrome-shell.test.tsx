@@ -91,8 +91,7 @@ describe("field follows the slide (section 3)", () => {
 describe("transition direction (D-042) and no flood (R2-17)", () => {
   it("passes forward and back to the plan, as a crossfade with no flood node", () => {
     render(<StoryShell slides={slides} initialIndex={2} />);
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    // trades is not settled yet: the first press settles, a second moves on.
+    // One press moves on, settled or not (wave 2 one-tap, supersedes D-040).
     fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(wipes[wipes.length - 1]?.options.dir).toBe("fwd");
     expect(screen.queryByTestId("flood")).toBeNull();
