@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const push = vi.fn();
@@ -16,6 +16,7 @@ const SERVED = poolPicks();
 const VALID = "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   cleanup();
   window.history.replaceState({}, "", "/");
   push.mockReset();
@@ -162,5 +163,63 @@ describe("LandingForm", () => {
     expect(screen.getByRole("alert").textContent).toBe("That is not a valid Solana address.");
     expect(space?.querySelector("[data-slot='input-message']")?.textContent).not.toContain("Phantom");
     expect(input.getAttribute("aria-describedby")).toBe(screen.getByRole("alert").id);
+  });
+
+  describe("names (SNS)", () => {
+    const TOLY = "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY";
+
+    function answer(body: unknown, status = 200): ReturnType<typeof vi.fn> {
+      const fetchMock = vi.fn(async () => new Response(JSON.stringify(body), { status }));
+      vi.stubGlobal("fetch", fetchMock);
+      return fetchMock;
+    }
+
+    it("looks up a .sns name on the server and opens the wallet it points at", async () => {
+      const fetchMock = answer({ kind: "found", address: TOLY, name: "toly.sns", typed: "toly.sns", moved: false });
+      render(<LandingForm demoPool={SERVED} />);
+      submit(" Toly.SNS ");
+      await waitFor(() => expect(push).toHaveBeenCalledWith(`/w/${TOLY}`));
+      expect(fetchMock).toHaveBeenCalledWith("/api/sns/resolve?name=toly.sns", expect.anything());
+    });
+
+    it("says it is looking the name up while the server answers", async () => {
+      let reply = (_: Response): void => {};
+      vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((resolve) => {
+        reply = resolve;
+      })));
+      render(<LandingForm demoPool={SERVED} />);
+      submit("toly.sns");
+      expect(screen.getByRole("status").textContent).toBe("Looking up toly.sns…");
+      await act(async () => reply(new Response(JSON.stringify({ kind: "not-found" }), { status: 404 })));
+      expect(screen.getByRole("alert").textContent).toBe("No wallet uses toly.sns.");
+      expect(push).not.toHaveBeenCalled();
+    });
+
+    it("explains the .sol to .sns move before opening, and opens on the second press", async () => {
+      answer({ kind: "found", address: TOLY, name: "toly.sns", typed: "toly.sol", moved: true });
+      render(<LandingForm demoPool={SERVED} />);
+      submit("toly.sol");
+      await waitFor(() => expect(screen.getByText(/SNS moved \.sol names to \.sns in 2026\. toly\.sns is 86xC…2MMY/)).toBeTruthy());
+      expect(push).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole("button", { name: /show my year/i }));
+      expect(push).toHaveBeenCalledWith(`/w/${TOLY}`);
+    });
+
+    it("refuses a name owned by a program and says so", async () => {
+      answer({ kind: "not-a-wallet", name: "jup.sns" }, 422);
+      render(<LandingForm demoPool={SERVED} />);
+      submit("jup.sns");
+      await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("jup.sns belongs to a program, not a person's wallet."));
+      expect(push).not.toHaveBeenCalled();
+    });
+
+    it("falls back to asking for the address when the lookup fails", async () => {
+      vi.stubGlobal("fetch", vi.fn(async () => {
+        throw new TypeError("network");
+      }));
+      render(<LandingForm demoPool={SERVED} />);
+      submit("toly.sns");
+      await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Paste the wallet address instead."));
+    });
   });
 });
