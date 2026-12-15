@@ -25,8 +25,43 @@ Captured at 375 px from a local build of `dev` (63fad61), 2026-12-15.
 - **Live app:** https://solana-wrapped-rosy.vercel.app
 - **Demo:** <link> (silent with English captions; music is synthesized with ffmpeg for this video. Script:
   [docs/plans/demo-video-v5.md](docs/plans/demo-video-v5.md))
+- Built for **Long Tail: a CoinGecko API Hackathon on Solana**, Consumer Apps track.
 
-Built for **Long Tail: a CoinGecko API Hackathon on Solana**, Consumer Apps track.
+## What you can do with your year
+
+The deck is the hook. A finished year also gives you four things to do with it, with no sign-up. Each example below
+is mihao's year, as production serves it today.
+
+- **Ask any AI about it.** One command connects Claude to the app's read-only MCP server:
+
+  ```bash
+  claude mcp add --transport http solana-wrapped https://solana-wrapped-rosy.vercel.app/api/mcp
+  ```
+
+  Then ask "Why does 5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ's 2026 stop on November 13?". The `get_receipt` tool hands Claude the receipt, which
+  answers with its field: "Covers January 1 to November 13: we stop reading a wallet at 5,000 transactions.
+  (`truncated`)". Ask "how much did selling MIHAO early cost?" and the answer is `extras.counterfactuals[41].missedUsd`,
+  $9,671.54, a 12.20x peak 5 days after the November 10 sale. Any app that adds an MCP server by URL can use the same
+  URL. No MCP? [Download the receipt](https://solana-wrapped-rosy.vercel.app/api/receipt/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ) and paste it into any assistant with
+  [the one-line prompt](#the-receipt-behind-every-number) first.
+- **Duel a friend.** [mihao against FKey](https://solana-wrapped-rosy.vercel.app/vs/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND) ends 5 rounds to 1: 640 swaps
+  against 24, $68,315 moved against $1,199, and $9,672 left on the table against $0. Pick a sample opponent or paste any address or `name.sns`, then "Send the duel" or post it on X.
+- **The receipt, with every source.** [mihao's receipt](https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/receipt) puts every number
+  next to its source, method and window. The $9,672 is `extras.counterfactuals[41].missedUsd`, priced from CoinGecko
+  `onchain/networks/solana/tokens/{mint}/ohlcv/day`. It ends with what the report could not see (here, 60 of 161
+  tokens priced and the cut at 5,000 transactions) and a Data sources block. Also in Spanish (`?lang=es`), as Markdown or
+  JSON with a [schema](https://solana-wrapped-rosy.vercel.app/schema/receipt.v1.json).
+- **Your books.** [mihao's books](https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books) list the most traded tokens (MIHAO: 50 swaps,
+  $12,565 moved; ANAKIN: 48 swaps, $7,035) and the graveyard with first-traded and death dates (PLTR: 2026-03-04 to
+  2026-09-10), with a [JSON ledger](https://solana-wrapped-rosy.vercel.app/w/5FZfE9ZpV1R5KLdXQkrVsVGwFJrifysCsvZSPmBCftiJ/books/ledger.json) to download. On the eight
+  baked wallets the saved report kept no per-swap price, so the page says plainly that it cannot show profit per
+  token.
+
+| | | |
+|---|---|---|
+| ![Head to head on a phone: mihao (5FZf…ftiJ, The One That Got Away, winner) against FKey (FKey…C4ND, The Token Tourist), 5:1. Rounds: 640 swaps vs 24, 62 active days vs 4, $68,315 vs $1,199 moved, +$4,552 vs −$355 made. Buttons: Send the duel, Post on X, Try another opponent, See your own year](docs/media/final/vs-mihao-fkey-390.jpg) | ![mihao's receipt on a phone: "Your year, line by line", wallet 5FZf…ftiJ, January 1 to November 13 2026, prices from CoinGecko daily closes, trades from Helius, 60 of 161 tokens priced, history ends November 13 at the 5,000-transaction cap](docs/media/final/receipt-mihao-390.jpg) | ![mihao's books on a phone: Download the ledger (JSON); a note that the saved wrap kept swap counts, volume and death dates but not what was paid or got back; most traded MIHAO 50 swaps $12,565, ANAKIN 48 swaps $7,035](docs/media/final/books-mihao-390.jpg) |
+
+Captured at 390 px on production (`main` a678c18), 2026-12-15.
 
 ## Try it with no keys
 
@@ -101,8 +136,8 @@ figure on the screen. On a missed sale, the highest close (days under $100 of vo
 stated peak day, and when the sale price is stored, peak ÷ sale price must equal the multiple within 0.5%. On a
 dodged sale, the lowest close must fall on the low day and match the drop. Otherwise no chart is drawn. Tests:
 `tests/lib/slides/regret-chart.test.ts` ("seriesMatchesCounterfactual (the honesty guard)"; a tampered series
-yields no chart). Of the baked wallets, mihao's What if carries the chart (34 daily closes); the others show the
-screen without one.
+yields no chart). Five of the eight baked wallets carry the chart: mihao (MIHAO, 34 daily closes), 6rq8 (ZCAT),
+3YNc (TESTICLE), HEHu and 5anm (MOGZ, a dodged sale). FKey and 28K7 show the screen without one, and HfzG has no What if.
 
 **Honest limits, stated where they apply:**
 - Each wallet prices at most 60 tokens (`MAX_PRICED_MINTS`), its most valuable, to protect the shared call budget.
@@ -205,14 +240,15 @@ SOL legs use the SOL price of that day. "Held SOL" compares each buy with holdin
   (`lib/solana/mint/flow.ts`) checks the devnet balance first (0.004 SOL), asks the wallet through the
   `solana:signTransaction` feature for `solana:devnet`, sends, confirms, and links the asset and the transaction on
   Solana Explorer. Nothing touches mainnet.
-- **Recorded end to end on devnet** on 2026-12-15, through the app's own flow (picker → connect → mihao's card →
-  "Mint it on devnet" → the wallet signs → devnet confirms):
-  [asset `8DpV…eb`](https://explorer.solana.com/address/8DpVdGo8k98GbEMssWudxWDDR7LAy9XgKoogBQNSYDeb?cluster=devnet),
-  [transaction](https://explorer.solana.com/tx/4fkMcB3TwyxL7xw4kCsKnRSBXaUH8GbYdVRwrckCfovGDasQCQ12ZfRVhTAvD7EeiMMJ8ijmXBEpYsZzwF34mSjq?cluster=devnet).
-  It cost 0.0022 devnet SOL. The signing wallet in that run was a test Wallet Standard wallet in an automated
-  browser, not Phantom. This asset was minted from a local server, so its metadata link points there.
+- **Recorded end to end on devnet** on 2026-12-15 from the live site, through the app's own flow (picker → connect →
+  mihao's last screen → More → "Mint it on devnet" → the wallet signs → devnet confirms):
+  [asset `HAgi…Fzek`](https://explorer.solana.com/address/HAgixuVgw4A7V55Aa3mVbVg4P361Ce2ULX2UNsydFzek?cluster=devnet),
+  [transaction](https://explorer.solana.com/tx/45CJhtAdanUdPkbuCE4bJihpvWKVxAnZbE1ugUQ44xL84dcKxxgy8sf44MyxcvJyPFetHyvK7gn4VRDSBRJb6udC?cluster=devnet).
+  It cost about 0.0023 devnet SOL, fee included. The asset's metadata link points at the live site, so Explorer shows
+  its name and image ("Solana Wrapped 2026 · 12x"). The signing wallet in that run was a test Wallet Standard wallet
+  in an automated browser, not Phantom.
 - **Try the mint.** Switch Phantom to Testnet Mode (Settings, Developer Settings) on Solana devnet, get free devnet
-  SOL at https://faucet.solana.com, open your deck, connect on the card screen and press "Mint it on devnet".
+  SOL at https://faucet.solana.com, open your deck, connect, then on the last screen open More and press "Mint it on devnet".
 
 ## Why both APIs
 
@@ -231,7 +267,7 @@ The deck opens on the finding. After a one-question guess (often "how much did s
 screen shows what that sale really cost or saved, then the tokens that died. Only then come the rest of the year, who
 you were as a trader, and your card (decision D-093). A screen with no data is skipped, with a floor of 10 when the
 data allows it. The eight baked decks, counted from the real view model (`lib/slides/view-model.ts`) and pinned by
-`tests/lib/slides/deck-real.test.ts` (the four heavy decks' pins follow this order from PR #43):
+`tests/lib/slides/deck-real.test.ts`:
 
 | Wallet | Screens |
 |---|---|
