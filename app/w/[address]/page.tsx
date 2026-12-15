@@ -8,6 +8,7 @@ import { realSampleProvenance } from "@/lib/report/percentile/provenance";
 import { reportSchema } from "@/lib/report/types";
 import { fontVariables } from "@/lib/slides/fonts";
 import { slideExtrasSchema } from "@/lib/slides/extras";
+import { regretChartFor } from "@/lib/slides/regret-chart";
 import { toSlideViewModel } from "@/lib/slides/view-model";
 
 export const metadata: Metadata = { title: "Your Solana year, wrapped" };
@@ -31,7 +32,7 @@ export default async function WalletPage({ params, searchParams }: PageProps): P
         <a href="#slide-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-text focus:p-3 focus:text-bg">
           Skip to the slide
         </a>
-        <Deck model={model} cardModel={cardModelForReport(demoParsed)} />
+        <Deck model={model} cardModel={cardModelForReport(demoParsed)} regretChart={regretChartFor(demoParsed.extras)} />
       </main>
     );
   }

@@ -1,4 +1,5 @@
 import "server-only";
+import { regretSeriesFromPricing } from "@/lib/report/regret-series";
 import { ApiError } from "@/lib/api/errors";
 import type { Cache } from "@/lib/cache/types";
 import { createCoinGeckoClient, type CoinGeckoClient, type RawCandle, type SolPricePoint, type TokenPool, type TokenInfo } from "@/lib/clients/coingecko";
@@ -592,7 +593,8 @@ function priceStage(deps: StageDeps): Stage {
         graveyard.push({ mint: t.mint, status: status.status, diedOn: status.diedOn, firstTradedAt: new Date(touch * 1000).toISOString().slice(0, 10) });
       }
 
-      const summary = summarize({ events, ledger: priced.ledger, counterfactuals: priced.counterfactuals, sol, series, graveyard, asOf: priced.asOf });
+      const regret = regretSeriesFromPricing({ headline: priced.counterfactuals.headline, series, sol, symbol: priced.counterfactuals.headline?.item.mint ?? "", asOfDay: priced.asOf.toISOString().slice(0, 10), fetchedAt: priced.asOf.toISOString() });
+      const summary = { ...summarize({ events, ledger: priced.ledger, counterfactuals: priced.counterfactuals, sol, series, graveyard, asOf: priced.asOf }), ...(regret === null ? {} : { regretSeries: regret }) };
       const ledgerSeed =
         ctx.env.LEDGER_V1 === "1"
           ? buildLedgerSeed({

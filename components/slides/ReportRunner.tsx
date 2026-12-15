@@ -15,6 +15,7 @@ import type { Report } from "@/lib/report/types";
 import { LOADING_LINES, type ErrorCase } from "@/lib/slides/copy";
 import { EXAMPLE_WALLET_HREF } from "@/lib/slides/demo";
 import { runReportJob, type PollProgress } from "@/lib/slides/report-client";
+import { regretChartFor } from "@/lib/slides/regret-chart";
 import { toSlideViewModel } from "@/lib/slides/view-model";
 
 /** Index of the loading line whose text matches. Lines are found by wording, so dropping or reordering one cannot leave a stage pointing past the end. */
@@ -205,6 +206,7 @@ export function ReportRunner({ address, sampleWallets }: ReportRunnerProps): Rea
               model={model}
               getJobId={getJobId}
               cardModel={cardModelForReport(phase.report)}
+              regretChart={regretChartFor(phase.report.extras)}
               initialKey={phase.initialKey}
               onSlideChange={(key) => writeScreenParam(key, key === model.slides[0]?.key)}
             />

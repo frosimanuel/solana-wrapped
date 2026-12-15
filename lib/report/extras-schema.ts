@@ -57,6 +57,37 @@ export const tokenFactSchema = z.object({
   graduatedAt: isoDate.optional(),
 });
 
+/**
+ * The lead what-if sale's daily closes (wave 2, regret chart). One `onchain/networks/solana/tokens/{mint}/ohlcv/day` page,
+ * the same endpoint and pool choice the counterfactual was priced from, trimmed to the sale day minus 10 days through
+ * the end of the counterfactual's own window. Optional: a report without it renders the what-if slide as before.
+ * lib/slides/regret-chart.ts checks it against the stored counterfactual before anything is drawn.
+ */
+export const regretSeriesSchema = z.object({
+  kind: z.enum(["missed", "dodged"]),
+  mint: z.string().min(1),
+  symbol: z.string().min(1),
+  /** The token endpoint picks the pool itself and its response does not name it, so this is null for that endpoint. */
+  pool: z.string().nullable(),
+  /** `meta.base.coingecko_coin_id` of the same response; null when the token has no CoinGecko coin page. */
+  coinId: z.string().nullable(),
+  currency: z.literal("usd"),
+  source: z.literal("coingecko-onchain-ohlcv-day"),
+  saleDate: isoDate,
+  /** Missed: the peak day. Dodged: the day of the lowest close. Null when the token stopped trading after the sale. */
+  peakDate: isoDate.nullable(),
+  /** Last day of the counterfactual's window: sale + 30 days, or the day before the report when that is earlier. */
+  windowEnd: isoDate,
+  /** [day, USD close], oldest first. Days without trades are absent (sparse OHLCV). */
+  closes: z.array(z.tuple([isoDate, z.number().positive()])).max(64),
+  /** Window days under the graveyard volume floor: a peak never falls on one of them (same rule as the counterfactual). */
+  thinDays: z.array(isoDate).optional(),
+  /** Live reports only: the sale's own USD price, from the trade the counterfactual was built on. */
+  salePriceUsd: z.number().positive().optional(),
+  fetchedAt: z.string().min(1),
+});
+export type RegretSeries = z.infer<typeof regretSeriesSchema>;
+
 export const reportExtrasSchema = z.object({
   totals: z.object({
     tokenCount: z.number().int().nonnegative(),
@@ -205,6 +236,7 @@ export const reportExtrasSchema = z.object({
       asOf: z.string().min(1),
     })
     .optional(),
+  regretSeries: regretSeriesSchema.optional(),
   pnlTotalUsd: z.number().optional(),
   pnlUnrealizedShare: z.number().min(0).max(1).optional(),
   coverage: z
