@@ -1,0 +1,284 @@
+{
+  "kind": "solana-wrapped/ask-transcripts",
+  "version": 1,
+  "address": "6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe",
+  "capturedOn": "2026-12-15",
+  "receiptFormatVersion": 1,
+  "mcpServer": "https://solana-wrapped-rosy.vercel.app/api/mcp",
+  "client": {
+    "name": "Claude Code",
+    "version": "2.1.322",
+    "mode": "headless (claude -p), fresh session per question, no project files, no memory"
+  },
+  "editing": "None. Prompts, tool calls and answers are copied verbatim from the session's stream-json output. Tool results are summarised (size, sha256, first 240 characters) because a full receipt is up to 100 KB.",
+  "transcripts": [
+    {
+      "id": "money",
+      "question": "Where did my money go in 2026?",
+      "prompt": "My Solana wallet is 6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe. Where did my money go in 2026?",
+      "startedAt": "2026-12-15T18:57:50Z",
+      "model": "claude-opus-5-5",
+      "toolsAvailable": [
+        "Read",
+        "mcp__solana-wrapped__explain_field",
+        "mcp__solana-wrapped__get_autopsy",
+        "mcp__solana-wrapped__get_receipt",
+        "mcp__solana-wrapped__list_demo_wallets"
+      ],
+      "steps": [
+        {
+          "kind": "tool_call",
+          "id": "toolu_01YD81eSBXkDeyeR3Pc537hA",
+          "name": "mcp__solana-wrapped__get_receipt",
+          "input": {
+            "address": "6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe"
+          },
+          "result": {
+            "isError": false,
+            "chars": 1514,
+            "sha256": "fc86959301182b64367991da68effea0962408779b00fb3bfa248d5b563c8418",
+            "head": "Error: result (99,595 characters across 952 lines) exceeds maximum allowed tokens. Output has been saved to /home/dev/.claude/projects/-tmp-claude-1001--home-dev-orca-workspaces-solana-wrapped-w3-ask-proof-b498649c-f9cc-4ea8-b7b8-f550feb8b7"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "id": "toolu_01CffcDHD6PbeVqc9CYVFZdF",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/dev/.claude/projects/-tmp-claude-1001--home-dev-orca-workspaces-solana-wrapped-w3-ask-proof-b498649c-f9cc-4ea8-b7b8-f550feb8b790-scratchpad-askrun-cwd/ca3fec24-c648-4677-a49d-163873c6f22e/tool-results/mcp-solana-wrapped-get_receipt-1797361072403.txt",
+            "limit": 280
+          },
+          "result": {
+            "isError": false,
+            "chars": 27367,
+            "sha256": "687e0c0540a8de34b391ca765ed3270018e9274fa35bf036aafc0ba8ef0517f9",
+            "head": "1\t# Solana Wrapped receipt\n2\t\n3\t- Wallet: `6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe`\n4\t- Window: 2026-01-01 to 2026-12-15, UTC (2026 so far)\n5\t- Report generated: 2026-12-15T15:02:44.237Z\n6\t- Coverage: 13,985 transactions read, 60 of 84"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "id": "toolu_01WDw6dZjx4M1rgeq5FvcxqW",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/dev/.claude/projects/-tmp-claude-1001--home-dev-orca-workspaces-solana-wrapped-w3-ask-proof-b498649c-f9cc-4ea8-b7b8-f550feb8b790-scratchpad-askrun-cwd/ca3fec24-c648-4677-a49d-163873c6f22e/tool-results/mcp-solana-wrapped-get_receipt-1797361072403.txt",
+            "offset": 560,
+            "limit": 400
+          },
+          "result": {
+            "isError": false,
+            "chars": 26887,
+            "sha256": "19c20ddfd5cb6fc4b9ea3b52393947d9d254e064d003da04d6b93a4af13bf729",
+            "head": "560\t| `extras.counterfactuals[136].daysBetween` | Sold, then it climbed: days from sale to peak | onboard | `5ubruMYpgKqw9ip5J1qrXbVGmMdn2VCsMg421B4bpump` | 2026-10-17 | 1 | days |\n561\t| `extras.counterfactuals[137].missedUsd` | Sold, then "
+          }
+        },
+        {
+          "kind": "text",
+          "text": "Short answer: according to this receipt, your trading didn't lose money in 2026. It's up overall. But the receipt only counts swaps, so it can't tell you where money went if you sent it out of the wallet.\n\n## What the receipt shows (Jan 1 – Dec 15, 2026, UTC)\n\n**Overall result**\n- Total profit or loss on tokens sold and still held: **+$176,130.06** (`extras.pnlTotalUsd`). Almost all of it is from tokens you've already sold: **$175,870.79** (`sections[0].realizedPnlUsd`).\n- If you had just held SOL instead: **−$14,019.01** (`extras.solStory.holdSolResultUsd`). SOL fell from $124.52 to $55.85 (`extras.solStory.solFromUsd` / `solToUsd`).\n\n**How much you traded**\n- **2,677 trades** (`sections[0].tradeCount`) across **729 tokens** (`extras.totals.tokenCount`) on **195 days** (`extras.totals.activeDays`), moving **$1,335,102.74** in total (`extras.totals.volumeUsd`).\n- Only **30.8%** of your priced sales were above what you paid (`extras.sellStats.winRate`). A few big wins carried the year.\n\n**Where the gains came from**\n- Your best trade was **Punch**: **+$184,337.10**, or 166.76x (`extras.win.profitUsd`, `extras.win.multiple`). That one trade is bigger than your whole net result, so everything else added up to a small net loss.\n\n**Where money leaked**\n- Toughest trade: **TRUMP**, **−$14,407.08**, sold the same day you bought it (`extras.loss.lossUsd`, `extras.loss.holdDays` = 0).\n- Network fees: **$11.16** (0.1115 SOL) (`extras.fees.usd`, `extras.fees.sol`).\n- Your typical hold was **0 days** (`extras.holds.medianDays`). You mostly traded in and out within a day.\n\n**\"Selling too early\" is a what-if, not a loss**\n- The **$1,120,609.26** \"left behind\" (`extras.sellStats.missedTotalUsd`) compares what you sold for with the highest daily close in the 30 days after. Most of it is one ZCAT sale on Aug 31: **$887,042.67** (`extras.counterfactuals[11].missedUsd`). This is money you could have made, not money that left your wallet. On the other side, selling before tokens fell saved you **$75,401.71** (`extras.sellStats.savedTotalUsd`).\n\n## What the receipt can't tell you\n- **Transfers out of the wallet.** The receipt has no field for SOL or tokens sent to other addresses, exchanges or bridges. If your balance is lower than you expected, that's the most likely gap, and you'd need a block explorer to trace it.\n- **Most tokens have no price.** Only 60 of 840 tokens could be priced (`pricingBudgetHit`). In 4,849 cases the report couldn't see what you paid (`noBasis`), so those trades are left out of profit. The +$176K figure is incomplete.\n- **Jito tips** (`extras.fees.tipsUsd`) and **swap or launchpad fees** (`extras.fees.swapFeesUsd`) aren't broken out. Swap fees are already baked into each trade's result.\n- **1 Jupiter perps transaction** isn't counted (`perpsTxCount`).\n- **No profit or loss by day or week** (`extras.rhythm.dailyResultUsd` is null), so I can't tell you when you gained or lost."
+        }
+      ],
+      "answer": "Short answer: according to this receipt, your trading didn't lose money in 2026. It's up overall. But the receipt only counts swaps, so it can't tell you where money went if you sent it out of the wallet.\n\n## What the receipt shows (Jan 1 – Dec 15, 2026, UTC)\n\n**Overall result**\n- Total profit or loss on tokens sold and still held: **+$176,130.06** (`extras.pnlTotalUsd`). Almost all of it is from tokens you've already sold: **$175,870.79** (`sections[0].realizedPnlUsd`).\n- If you had just held SOL instead: **−$14,019.01** (`extras.solStory.holdSolResultUsd`). SOL fell from $124.52 to $55.85 (`extras.solStory.solFromUsd` / `solToUsd`).\n\n**How much you traded**\n- **2,677 trades** (`sections[0].tradeCount`) across **729 tokens** (`extras.totals.tokenCount`) on **195 days** (`extras.totals.activeDays`), moving **$1,335,102.74** in total (`extras.totals.volumeUsd`).\n- Only **30.8%** of your priced sales were above what you paid (`extras.sellStats.winRate`). A few big wins carried the year.\n\n**Where the gains came from**\n- Your best trade was **Punch**: **+$184,337.10**, or 166.76x (`extras.win.profitUsd`, `extras.win.multiple`). That one trade is bigger than your whole net result, so everything else added up to a small net loss.\n\n**Where money leaked**\n- Toughest trade: **TRUMP**, **−$14,407.08**, sold the same day you bought it (`extras.loss.lossUsd`, `extras.loss.holdDays` = 0).\n- Network fees: **$11.16** (0.1115 SOL) (`extras.fees.usd`, `extras.fees.sol`).\n- Your typical hold was **0 days** (`extras.holds.medianDays`). You mostly traded in and out within a day.\n\n**\"Selling too early\" is a what-if, not a loss**\n- The **$1,120,609.26** \"left behind\" (`extras.sellStats.missedTotalUsd`) compares what you sold for with the highest daily close in the 30 days after. Most of it is one ZCAT sale on Aug 31: **$887,042.67** (`extras.counterfactuals[11].missedUsd`). This is money you could have made, not money that left your wallet. On the other side, selling before tokens fell saved you **$75,401.71** (`extras.sellStats.savedTotalUsd`).\n\n## What the receipt can't tell you\n- **Transfers out of the wallet.** The receipt has no field for SOL or tokens sent to other addresses, exchanges or bridges. If your balance is lower than you expected, that's the most likely gap, and you'd need a block explorer to trace it.\n- **Most tokens have no price.** Only 60 of 840 tokens could be priced (`pricingBudgetHit`). In 4,849 cases the report couldn't see what you paid (`noBasis`), so those trades are left out of profit. The +$176K figure is incomplete.\n- **Jito tips** (`extras.fees.tipsUsd`) and **swap or launchpad fees** (`extras.fees.swapFeesUsd`) aren't broken out. Swap fees are already baked into each trade's result.\n- **1 Jupiter perps transaction** isn't counted (`perpsTxCount`).\n- **No profit or loss by day or week** (`extras.rhythm.dailyResultUsd` is null), so I can't tell you when you gained or lost.",
+      "numTurns": 4,
+      "durationMs": 18475
+    },
+    {
+      "id": "costliest-sale",
+      "question": "Which sale cost me the most, and how do you know?",
+      "prompt": "My Solana wallet is 6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe. Which sale cost me the most, and how do you know?",
+      "startedAt": "2026-12-15T18:57:50Z",
+      "model": "claude-opus-5-5",
+      "toolsAvailable": [
+        "Read",
+        "mcp__solana-wrapped__explain_field",
+        "mcp__solana-wrapped__get_autopsy",
+        "mcp__solana-wrapped__get_receipt",
+        "mcp__solana-wrapped__list_demo_wallets"
+      ],
+      "steps": [
+        {
+          "kind": "tool_call",
+          "id": "toolu_01XyVMsCCCK35AiyS9uDMmeP",
+          "name": "mcp__solana-wrapped__get_receipt",
+          "input": {
+            "address": "6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe"
+          },
+          "result": {
+            "isError": false,
+            "chars": 1514,
+            "sha256": "905021770ff71079b751451249fb1438cb8a6418d697d6d655678a8c113606eb",
+            "head": "Error: result (99,595 characters across 952 lines) exceeds maximum allowed tokens. Output has been saved to /home/dev/.claude/projects/-tmp-claude-1001--home-dev-orca-workspaces-solana-wrapped-w3-ask-proof-b498649c-f9cc-4ea8-b7b8-f550feb8b7"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "id": "toolu_01Wrygx1AFQ4PNg7apaLDQ1H",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/dev/.claude/projects/-tmp-claude-1001--home-dev-orca-workspaces-solana-wrapped-w3-ask-proof-b498649c-f9cc-4ea8-b7b8-f550feb8b790-scratchpad-askrun-cwd/ff5714b2-da52-4596-80ba-f3a1b7df85ed/tool-results/mcp-solana-wrapped-get_receipt-1797361072337.txt",
+            "limit": 277
+          },
+          "result": {
+            "isError": false,
+            "chars": 26839,
+            "sha256": "6a360ca91069ce1b8a4ee52defedf53cc5e03e147adf8581a0b5069b83bd713f",
+            "head": "1\t# Solana Wrapped receipt\n2\t\n3\t- Wallet: `6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe`\n4\t- Window: 2026-01-01 to 2026-12-15, UTC (2026 so far)\n5\t- Report generated: 2026-12-15T15:02:44.237Z\n6\t- Coverage: 13,985 transactions read, 60 of 84"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "id": "toolu_01F8NzixHQGoUsmoc3bnNEYp",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/dev/.claude/projects/-tmp-claude-1001--home-dev-orca-workspaces-solana-wrapped-w3-ask-proof-b498649c-f9cc-4ea8-b7b8-f550feb8b790-scratchpad-askrun-cwd/ff5714b2-da52-4596-80ba-f3a1b7df85ed/tool-results/mcp-solana-wrapped-get_receipt-1797361072337.txt",
+            "offset": 278,
+            "limit": 340
+          },
+          "result": {
+            "isError": true,
+            "chars": 378,
+            "sha256": "398e1692a82e0ac64de610275c0fb1b6ffd1c431f5a05895006820daad5ea483",
+            "head": "File content (35796 tokens) exceeds maximum allowed tokens (25000). Use offset and limit parameters to read specific portions of the file, or search for specific content instead of reading the whole file. To read it anyway, up to what still"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "id": "toolu_01NkWH8DZFXY3LGBib5GMBDb",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/dev/.claude/projects/-tmp-claude-1001--home-dev-orca-workspaces-solana-wrapped-w3-ask-proof-b498649c-f9cc-4ea8-b7b8-f550feb8b790-scratchpad-askrun-cwd/ff5714b2-da52-4596-80ba-f3a1b7df85ed/tool-results/mcp-solana-wrapped-get_receipt-1797361072337.txt",
+            "offset": 618,
+            "limit": 335
+          },
+          "result": {
+            "isError": false,
+            "chars": 16830,
+            "sha256": "b8298908a49d2b7d5f944dc33dde65405a48f041f9225f6901821d1451c820b3",
+            "head": "618\t| `extras.counterfactuals[162].dropPct` | Sold before a fall: percent it fell | Impeach | `F2xQeTCTqnczXxXQaBWAfDpUnpxn4wQHRPSqvUYJpump` | 2026-11-05 | 92.96 | percent |\n619\t| `extras.counterfactuals[163].savedUsd` | Sold before a fall:"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "**Short answer:** it depends what you mean by \"cost\". Your receipt answers two different questions, and they point to different sales.\n\n### 1. Biggest actual loss: TRUMP, sold 2026-12-14, about **−$14,407**\n- `extras.loss.lossUsd` = **$14,407.08** for TRUMP (mint `6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN`), dated 2026-12-14.\n- `extras.loss.holdDays` = **0**. You bought and sold it on the same day.\n- How it's worked out: the sale price minus your **moving-average cost basis**, with both sides priced at CoinGecko's daily close on the trade day. This is the deck's \"toughest trade\".\n\n### 2. Most money left behind: ZCAT, sold 2026-08-31, about **$887,043**\n- `extras.counterfactuals[11].missedUsd` = **$887,042.67** for ZCAT (mint `HcRLc9VDgjLeK154xDawfb1dmVJ98DoSqcwTHGqiDeJR`).\n- `extras.counterfactuals[11].multiple` = **1,066.81×**. That's ZCAT's peak price divided by your sale price.\n- `extras.counterfactuals[11].daysBetween` = **6**. The peak came 6 days after you sold.\n- How it's worked out: what you sold, valued at the highest daily close in the 30 days after the sale, minus what you got for it. This wasn't a realized loss. It's the gain you gave up by selling.\n\n**Why I'm confident it's the largest:** `extras.sellStats.missedTotalUsd` = $1,120,609.26 is the total left behind across all your sales. Take away ZCAT's $887,043 and only about $233,567 remains for every other sale combined, so no other sale can be bigger. The deck's \"What if\" headline ($887,043) and its intro (\"ZCAT: the one you let go too early\") point to the same sale.\n\n### Limits of these numbers\n- **Pricing is incomplete:** only 60 of 840 tokens have prices (`pricingBudgetHit`). A sale of an unpriced token, possibly a worse one, can't appear in either figure.\n- **Missing cost basis:** in 4,849 cases the receipt couldn't see what you paid (`noBasis`), so those are left out of profit and loss.\n- **Daily closing prices:** the actual fill prices aren't used. On a same-day round trip like TRUMP, your real loss could differ from $14,407.\n- **Fees and other trades:** Jito tips aren't measured, and your 1 perps transaction isn't counted.\n\nSo among sales the receipt could price, TRUMP was your biggest realized loss and ZCAT was by far your most expensive early exit."
+        }
+      ],
+      "answer": "**Short answer:** it depends what you mean by \"cost\". Your receipt answers two different questions, and they point to different sales.\n\n### 1. Biggest actual loss: TRUMP, sold 2026-12-14, about **−$14,407**\n- `extras.loss.lossUsd` = **$14,407.08** for TRUMP (mint `6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN`), dated 2026-12-14.\n- `extras.loss.holdDays` = **0**. You bought and sold it on the same day.\n- How it's worked out: the sale price minus your **moving-average cost basis**, with both sides priced at CoinGecko's daily close on the trade day. This is the deck's \"toughest trade\".\n\n### 2. Most money left behind: ZCAT, sold 2026-08-31, about **$887,043**\n- `extras.counterfactuals[11].missedUsd` = **$887,042.67** for ZCAT (mint `HcRLc9VDgjLeK154xDawfb1dmVJ98DoSqcwTHGqiDeJR`).\n- `extras.counterfactuals[11].multiple` = **1,066.81×**. That's ZCAT's peak price divided by your sale price.\n- `extras.counterfactuals[11].daysBetween` = **6**. The peak came 6 days after you sold.\n- How it's worked out: what you sold, valued at the highest daily close in the 30 days after the sale, minus what you got for it. This wasn't a realized loss. It's the gain you gave up by selling.\n\n**Why I'm confident it's the largest:** `extras.sellStats.missedTotalUsd` = $1,120,609.26 is the total left behind across all your sales. Take away ZCAT's $887,043 and only about $233,567 remains for every other sale combined, so no other sale can be bigger. The deck's \"What if\" headline ($887,043) and its intro (\"ZCAT: the one you let go too early\") point to the same sale.\n\n### Limits of these numbers\n- **Pricing is incomplete:** only 60 of 840 tokens have prices (`pricingBudgetHit`). A sale of an unpriced token, possibly a worse one, can't appear in either figure.\n- **Missing cost basis:** in 4,849 cases the receipt couldn't see what you paid (`noBasis`), so those are left out of profit and loss.\n- **Daily closing prices:** the actual fill prices aren't used. On a same-day round trip like TRUMP, your real loss could differ from $14,407.\n- **Fees and other trades:** Jito tips aren't measured, and your 1 perps transaction isn't counted.\n\nSo among sales the receipt could price, TRUMP was your biggest realized loss and ZCAT was by far your most expensive early exit.",
+      "numTurns": 5,
+      "durationMs": 18927
+    },
+    {
+      "id": "dead-tokens",
+      "question": "Which of my tokens died, and when?",
+      "prompt": "My Solana wallet is 6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe. Which of my tokens died, and when?",
+      "startedAt": "2026-12-15T18:57:50Z",
+      "model": "claude-opus-5-5",
+      "toolsAvailable": [
+        "Read",
+        "mcp__solana-wrapped__explain_field",
+        "mcp__solana-wrapped__get_autopsy",
+        "mcp__solana-wrapped__get_receipt",
+        "mcp__solana-wrapped__list_demo_wallets"
+      ],
+      "steps": [
+        {
+          "kind": "tool_call",
+          "id": "toolu_016vMbWrLoYLfkGK8KdYyTn9",
+          "name": "mcp__solana-wrapped__get_receipt",
+          "input": {
+            "address": "6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe"
+          },
+          "result": {
+            "isError": false,
+            "chars": 1514,
+            "sha256": "e6625fa3337b75ee0ae0343ff235227421070c1decc8a653b64080fdac2840b3",
+            "head": "Error: result (99,595 characters across 952 lines) exceeds maximum allowed tokens. Output has been saved to /home/dev/.claude/projects/-tmp-claude-1001--home-dev-orca-workspaces-solana-wrapped-w3-ask-proof-b498649c-f9cc-4ea8-b7b8-f550feb8b7"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "No grep tool here; I'll read in chunks."
+        },
+        {
+          "kind": "tool_call",
+          "id": "toolu_017RFu99VhrfNnGQ5JGafKvz",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/dev/.claude/projects/-tmp-claude-1001--home-dev-orca-workspaces-solana-wrapped-w3-ask-proof-b498649c-f9cc-4ea8-b7b8-f550feb8b790-scratchpad-askrun-cwd/a161b212-b933-4b0e-ae56-6d063912d1e3/tool-results/mcp-solana-wrapped-get_receipt-1797361072361.txt",
+            "limit": 277
+          },
+          "result": {
+            "isError": false,
+            "chars": 26839,
+            "sha256": "6a360ca91069ce1b8a4ee52defedf53cc5e03e147adf8581a0b5069b83bd713f",
+            "head": "1\t# Solana Wrapped receipt\n2\t\n3\t- Wallet: `6rq8QHA89oeaPix1jUP7raHJ9HwNejUVCzwdwmpqcMhe`\n4\t- Window: 2026-01-01 to 2026-12-15, UTC (2026 so far)\n5\t- Report generated: 2026-12-15T15:02:44.237Z\n6\t- Coverage: 13,985 transactions read, 60 of 84"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "id": "toolu_01P8rnTo93U1f3VVbBrJ2NP7",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/dev/.claude/projects/-tmp-claude-1001--home-dev-orca-workspaces-solana-wrapped-w3-ask-proof-b498649c-f9cc-4ea8-b7b8-f550feb8b790-scratchpad-askrun-cwd/a161b212-b933-4b0e-ae56-6d063912d1e3/tool-results/mcp-solana-wrapped-get_receipt-1797361072361.txt",
+            "offset": 278,
+            "limit": 277
+          },
+          "result": {
+            "isError": true,
+            "chars": 378,
+            "sha256": "8f0530f5df41a52b738ae2ce83f6f0d54a2eb081e1877d95becca42fea80b1c9",
+            "head": "File content (29201 tokens) exceeds maximum allowed tokens (25000). Use offset and limit parameters to read specific portions of the file, or search for specific content instead of reading the whole file. To read it anyway, up to what still"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "id": "toolu_012gVtv52w91u72ynNTxGAT2",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/dev/.claude/projects/-tmp-claude-1001--home-dev-orca-workspaces-solana-wrapped-w3-ask-proof-b498649c-f9cc-4ea8-b7b8-f550feb8b790-scratchpad-askrun-cwd/a161b212-b933-4b0e-ae56-6d063912d1e3/tool-results/mcp-solana-wrapped-get_receipt-1797361072361.txt",
+            "offset": 555,
+            "limit": 400
+          },
+          "result": {
+            "isError": false,
+            "chars": 27781,
+            "sha256": "ae1bc0b880229f919bb70fca6ef8fccd4472ea13b79b376a6abed6f518623573",
+            "head": "555\t| `extras.counterfactuals[135].missedUsd` | Sold, then it climbed: dollars left behind | ZCAT | `HcRLc9VDgjLeK154xDawfb1dmVJ98DoSqcwTHGqiDeJR` | 2026-10-17 | $327.37 | USD |\n556\t| `extras.counterfactuals[135].multiple` | Sold, then it c"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "id": "toolu_01WWpapmi2s12KmPfiLQMCQ5",
+          "name": "mcp__solana-wrapped__explain_field",
+          "input": {
+            "path": "extras.graveyardDetails"
+          },
+          "result": {
+            "isError": true,
+            "chars": 231,
+            "sha256": "32b578780b1c7bc657ea1a713781ecc7defccbedc8712e0a788d4909547e3ee4",
+            "head": "The receipt has no field `extras` at the top level. Fields there: receipt, address, generatedAt, window, coverage, sections, series, amounts, limits, unmeasured. Schema: https://solana-wrapped-rosy.vercel.app/schema/receipt.v1.json"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "id": "toolu_01JAZqmYZdUFE6GBjn9TYehC",
+          "name": "mcp__solana-wrapped__explain_field",
+          "input": {
+            "path": "amounts[].date"
+          },
+          "result": {
+            "isError": false,
+            "chars": 339,
+            "sha256": "6be4061843d90c47be15c9325532c4b8738e5c66a566d05d8f95ec60a8b1f236",
+            "head": "{\n  \"path\": \"amounts.date\",\n  \"type\": \"string\",\n  \"nullable\": false,\n  \"required\": false,\n  \"description\": \"The date for this row, when the row has one (for example the day a token stopped trading).\",\n  \"allowedValues\": null,\n  \"pattern\": n"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "Your receipt shows **2 of your 25 most-traded tokens** have stopped trading:\n\n| Token | Mint | Died on | Lived after your first trade |\n| --- | --- | --- | --- |\n| **PIGEONS** | `2pwCdsf3KmoQFihDDtxMyPwrTJmimTA8sTBBn57robN6` | 2026-10-08 | 30 days (`extras.graveyardDetails[0].livedDays`) |\n| **BAG** | `7pBPhnFP39W8WF7Wo5QPDvDR9avQ1me8QAUHqStHapzh` | 2026-11-06 | 55 days (`extras.graveyardDetails[1].livedDays`) |\n\nThe date in each row is the token's last day with at least $100 of trading volume, based on CoinGecko daily candles. The schema describes this row date as \"the day a token stopped trading.\"\n\n**What this doesn't cover:**\n- **Only your top 25 tokens were checked.** You traded 729 tokens this year (`extras.totals.tokenCount`), and the graveyard only looks at the 25 you traded most. Others may have died too, but the receipt can't tell you which.\n- **Prices ran out partway.** The report hit its CoinGecko lookup limit, so only 60 of 840 tokens have prices (`pricingBudgetHit`). Another 778 times a token had no daily price history (`noPriceHistory`). Without price and volume data, the app can't tell whether a token died.\n- **A token you traded after its \"death\" date isn't counted as dead,** so a token you were still trading wouldn't show up here.\n- **There are no dollar figures for these losses.** The receipt doesn't say what you paid for PIGEONS or BAG or what you lost on them."
+        }
+      ],
+      "answer": "Your receipt shows **2 of your 25 most-traded tokens** have stopped trading:\n\n| Token | Mint | Died on | Lived after your first trade |\n| --- | --- | --- | --- |\n| **PIGEONS** | `2pwCdsf3KmoQFihDDtxMyPwrTJmimTA8sTBBn57robN6` | 2026-10-08 | 30 days (`extras.graveyardDetails[0].livedDays`) |\n| **BAG** | `7pBPhnFP39W8WF7Wo5QPDvDR9avQ1me8QAUHqStHapzh` | 2026-11-06 | 55 days (`extras.graveyardDetails[1].livedDays`) |\n\nThe date in each row is the token's last day with at least $100 of trading volume, based on CoinGecko daily candles. The schema describes this row date as \"the day a token stopped trading.\"\n\n**What this doesn't cover:**\n- **Only your top 25 tokens were checked.** You traded 729 tokens this year (`extras.totals.tokenCount`), and the graveyard only looks at the 25 you traded most. Others may have died too, but the receipt can't tell you which.\n- **Prices ran out partway.** The report hit its CoinGecko lookup limit, so only 60 of 840 tokens have prices (`pricingBudgetHit`). Another 778 times a token had no daily price history (`noPriceHistory`). Without price and volume data, the app can't tell whether a token died.\n- **A token you traded after its \"death\" date isn't counted as dead,** so a token you were still trading wouldn't show up here.\n- **There are no dollar figures for these losses.** The receipt doesn't say what you paid for PIGEONS or BAG or what you lost on them.",
+      "numTurns": 7,
+      "durationMs": 16717
+    }
+  ]
+}
