@@ -40,7 +40,8 @@ describe("setup lines", () => {
       const model = vm(w.json);
       // 5FZf is cut at the transaction cap: its opener names the stretch it covers, never the year (R4b).
       expect(slide(model, "intro").setup).toBe(w.name === "5Fz" ? "Part of your 2026" : "Your year");
-      expect(slide(model, "totals").setup).toBe("First, the receipt.");
+      // Wave 2: What if and the graveyard open the deck, so the receipt opens the rest of it ("stretch" on a cut report, R4b).
+      expect(slide(model, "totals").setup).toBe(w.name === "5Fz" ? "The rest of your stretch." : "The rest of your year.");
       expect(slide(model, "card").setup).toBe("Here is your card.");
       for (const s of model.slides) expect(s.setup.length, `${w.name} ${s.key}`).toBeGreaterThan(0);
     }

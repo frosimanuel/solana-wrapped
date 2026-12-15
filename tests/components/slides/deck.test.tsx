@@ -29,8 +29,9 @@ describe("Deck (demo wallet)", () => {
       expect(screen.getByTestId("slide-body").textContent?.length).toBeGreaterThan(0);
       fireEvent.keyDown(window, { key: "ArrowRight" });
     }
-    // The old eight keep their order; the Wave C screens the demo extras can build sit between them (deck-real.test.ts pins the baked decks).
-    const oldEight = ["intro", "totals", "trades", "graveyard", "what-if", "percentile", "persona", "card"];
+    // The old eight in deck order (wave 2, deck-open: What if and the graveyard right after the quiz); the Wave C screens the
+    // demo extras can build sit between them (deck-real.test.ts pins the baked decks).
+    const oldEight = ["intro", "what-if", "graveyard", "totals", "trades", "percentile", "persona", "card"];
     expect(model.slides.map((x) => x.key).filter((k) => oldEight.includes(k))).toEqual(oldEight);
   });
 
