@@ -183,7 +183,7 @@ describe("LandingForm", () => {
     });
 
     it("says it is looking the name up while the server answers", async () => {
-      let reply = (_: Response): void => {};
+      let reply: (response: Response) => void = () => {};
       vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((resolve) => {
         reply = resolve;
       })));
