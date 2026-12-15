@@ -104,7 +104,7 @@ describe("landing below the fold: More than a Wrapped (wave 3, landing-utility)"
     expect(askTile("https://example.test").command).toBe(mcpAddCommand("https://example.test"));
     const { container } = render(<Landing />);
     const command = container.querySelector("[data-slot=landing-utility-command]");
-    expect(command?.textContent).toBe("claude mcp add --transport http solana-wrapped https://example.test/api/mcp");
+    expect(command?.textContent).toBe("claude mcp add --transport http solwrap https://example.test/api/mcp");
     expect(command?.className).toContain("type-footer");
   });
 

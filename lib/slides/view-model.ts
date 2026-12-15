@@ -572,7 +572,7 @@ export interface PersonaData {
 }
 export type PersonaSlide = Common<"persona"> & { readonly data: PersonaData | null };
 
-/** Wave 3 (deck-utility): the screen after the card, four doors with one line each from this report. Always has data. */
+/** Wave 3 (deck-utility): the screen after the card, five doors with one line each from this report. Always has data. */
 export type UtilitySlide = Common<"utility"> & { readonly data: UtilityBeat };
 
 /** Keys added in Wave C, each with its own view type above. */
