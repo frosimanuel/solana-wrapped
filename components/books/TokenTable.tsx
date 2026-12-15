@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { DESKTOP_HINT_CLASS } from "@/components/slides/TapHint";
+import { DESKTOP_HINT_CLASS } from "@/components/slides/hint-classes";
 import { Input } from "@/components/ui/input";
 import { BOOK_COLUMNS, BOOK_HEADERS, type BookCell, type BookField, type BookRow } from "@/lib/ledger/books";
 

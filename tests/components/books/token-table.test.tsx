@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { TokenTable } from "@/components/books/TokenTable";
-import { DESKTOP_HINT_CLASS } from "@/components/slides/TapHint";
+import { DESKTOP_HINT_CLASS } from "@/components/slides/hint-classes";
 import { BOOK_COLUMNS, type BookRow } from "@/lib/ledger/books";
 
 afterEach(cleanup);
@@ -46,5 +48,21 @@ describe("TokenTable rows", () => {
       expect(classes).toContain("focus-visible:outline-solid");
       expect(classes).toContain("focus-visible:outline-ring");
     }
+  });
+});
+
+describe("the books bundle does not pull in the deck's tap hint", () => {
+  const root = process.cwd();
+
+  it("TokenTable takes the hint classes from the plain module, not the client TapHint file", () => {
+    const source = readFileSync(join(root, "components/books/TokenTable.tsx"), "utf8");
+    expect(source).toContain('from "@/components/slides/hint-classes"');
+    expect(source).not.toContain('from "@/components/slides/TapHint"');
+  });
+
+  it("hint-classes is a leaf module: no client directive, no imports", () => {
+    const source = readFileSync(join(root, "components/slides/hint-classes.ts"), "utf8");
+    expect(source).not.toContain('"use client"');
+    expect(source).not.toMatch(/^import /m);
   });
 });
