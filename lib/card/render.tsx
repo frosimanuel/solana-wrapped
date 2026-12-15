@@ -100,7 +100,7 @@ export function titleSize(title: string, variant: CardVariant): number {
  * whole in Anton.
  */
 function Hero({ hero, layout }: { readonly hero: HeroParts; readonly layout: Layout }): ReactElement {
-  const { figure, rest } = hero;
+  const { figure, rest, line } = hero;
   if (figure === null) {
     return (
       <div style={{ display: "flex", width: layout.column, fontFamily: displayFamily, fontWeight: 400, fontSize: layout.heroSentencePx, lineHeight: 1.02, color: INK }}>
@@ -114,6 +114,11 @@ function Hero({ hero, layout }: { readonly hero: HeroParts; readonly layout: Lay
       <div style={{ display: "flex", fontFamily, fontWeight: fontWeights.extrabold, fontSize: layout.heroRestPx, lineHeight: 1.18, color: INK, marginTop: layout.rowPadY }}>
         {rest}
       </div>
+      {line === undefined ? null : (
+        <div style={{ display: "flex", fontFamily, fontWeight: fontWeights.extrabold, fontSize: layout.rowPx, lineHeight: 1.2, color: INK_SOFT, marginTop: layout.rowPadY / 2 }}>
+          {line}
+        </div>
+      )}
     </div>
   );
 }

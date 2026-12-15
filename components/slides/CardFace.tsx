@@ -121,13 +121,24 @@ export function cardFaceContent(data: CardData, model: CardModel | null | undefi
   };
 }
 
-/** The hero: the figure in the display face and accent, the short label under it; a figure-less hero set whole. */
+/**
+ * The hero: the figure in the display face and accent, the short label under it, and (a missed sale, wave 2) the line
+ * that names the sale and its multiple; a figure-less hero set whole.
+ */
 function HeroText({ hero }: { readonly hero: HeroParts }): React.JSX.Element {
-  const { figure, rest } = hero;
+  const { figure, rest, line } = hero;
   if (figure === null) return <span className="card-v4-sentence">{rest}</span>;
   return (
     <>
       <span className="card-v4-figure">{figure}</span> <span className="card-v4-rest">{rest}</span>
+      {line === undefined ? null : (
+        <>
+          {" "}
+          <span className="card-v4-line" data-testid="card-hero-line">
+            {line}
+          </span>
+        </>
+      )}
     </>
   );
 }

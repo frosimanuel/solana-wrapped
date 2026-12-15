@@ -4,6 +4,7 @@ import { formatSolGap, formatSolMoney, isSolTie, roundSolFigures } from "@/lib/c
 import { formatDate, formatDateShort, formatDropPct, formatMoney, formatMultiple, truncateDisplay } from "@/lib/content/format";
 import { displayLabel, fitLabel } from "@/lib/content/token-label";
 import type { ArchetypeId } from "@/lib/slides/archetype";
+import { MISSED_HERO_LABEL, missedHeroLine } from "./copy";
 
 export type LineTone = "gain" | "loss" | "neutral";
 
@@ -45,10 +46,11 @@ export interface CardModel {
    */
   readonly heroIndex: number;
   /**
-   * R2-04: the hero row as it is set big: a short figure ("12x", "$339", "40") and the words under it. Same facts as the
-   * row (D-072): for a missed sale the label re-orders the row's own words around the multiple; for every other row it
-   * is the row after its leading figure. `figure` is null when the row has no figure (it is set whole). Null when
-   * there is no hero row.
+   * R2-04: the hero row as it is set big: a short figure ("$9,672", "$339", "40") and the words under it. For a missed
+   * sale with a dollar figure (wave 2, supersedes D-072 for `missed`) the figure is the left-behind amount the row already
+   * names, the label is "left behind" and `line` carries the sale and its multiple ("Sold MIHAO 5 days before it went
+   * 12x."). For every other row it is the row after its leading figure. `figure` is null when the row has no figure (it
+   * is set whole). Null when there is no hero row.
    */
   readonly hero: HeroParts | null;
   /** The archetype the persona screen showed, for the persona still; null wherever `archetype` is null. */
@@ -277,6 +279,10 @@ interface Lead {
    * so the hero re-orders the same facts around it). Absent: `label`.
    */
   readonly heroLabel?: string;
+  /** The big figure when it is not `headline` (a missed sale leads with its dollars, wave 2). Absent: `headline`. */
+  readonly heroFigure?: string;
+  /** The sentence under the hero label (a missed sale: "Sold MIHAO 5 days before it went 12x."). */
+  readonly heroLine?: string;
 }
 
 const MISSED_MIN_RATIO = 2;
@@ -308,8 +314,19 @@ function missedLead(m: ShareMoments["missed"], sol: ShareMoments["sol"], hideAmo
   const heroLabel = `after you sold ${sold}${onDate(m.soldAt)}`;
   const hasMoney = !hideAmounts && m.missedUsd !== undefined && Number.isFinite(m.missedUsd) && m.missedUsd >= 1;
   if (hasMoney && m.missedUsd !== undefined) {
-    const more = `about ${momentMoney(m.missedUsd, sol)} more`;
-    return { moment: "missed", headline: formatMultiple(m.multiple), label: `${label}, ${more}`, heroLabel: `${heroLabel}, ${more}` };
+    // Wave 2: the card leads with the dollars, the figure people repeat. The same string the row and the what-if slide
+    // print ("$9,672"), set big over "left behind", and the multiple once, in the line under it.
+    const money = momentMoney(m.missedUsd, sol);
+    const more = `about ${money} more`;
+    const multiple = formatMultiple(m.multiple);
+    return {
+      moment: "missed",
+      headline: multiple,
+      label: `${label}, ${more}`,
+      heroFigure: money,
+      heroLabel: MISSED_HERO_LABEL,
+      heroLine: missedHeroLine(symbolOr(m.symbol, "a token"), multiple, m.daysBetween, m.split === true),
+    };
   }
   return { moment: "missed", headline: formatMultiple(m.multiple), label, heroLabel };
 }
@@ -506,8 +523,10 @@ function heroOf(rows: readonly string[], heroIndex: number, leadIndex: number, l
   const row = heroIndex >= 0 ? rows[heroIndex] : undefined;
   if (row === undefined) return null;
   const isLeadWithLabel = heroIndex === leadIndex && lead.heroLabel !== undefined;
-  if (isLeadWithLabel && lead.heroLabel !== undefined) return { figure: lead.headline, rest: lead.heroLabel };
-  return heroParts(row);
+  if (!isLeadWithLabel || lead.heroLabel === undefined) return heroParts(row);
+  const figure = lead.heroFigure ?? lead.headline;
+  if (lead.heroLine === undefined) return { figure, rest: lead.heroLabel };
+  return { figure, rest: lead.heroLabel, line: lead.heroLine };
 }
 
 export interface HeroParts {
@@ -515,6 +534,8 @@ export interface HeroParts {
   readonly figure: string | null;
   /** The rest of the row after the figure, or the whole row when there is no figure. */
   readonly rest: string;
+  /** A sentence set under the figure and its label (a missed sale: "Sold MIHAO 5 days before it went 12x."). */
+  readonly line?: string;
 }
 
 /** A leading figure: optional sign, optional $, digits, an optional K/M/B, % or x suffix, then a space. */
