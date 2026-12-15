@@ -34,7 +34,10 @@ describe("/autopsy", () => {
     expect(download.getAttribute("href")).toBe("/data/token-deaths.v1.json");
     expect(download.hasAttribute("download")).toBe(true);
     expect(screen.getByRole("link", { name: "Schema (JSON Schema)" }).getAttribute("href")).toBe("/data/token-deaths.v1.schema.json");
-    expect(screen.getByRole("link", { name: "Method and limits" }).getAttribute("href")).toContain("docs/specs/token-deaths-v1.md");
+    // Two on purpose since 3242e4d: one closing the intro sentence, one in the links list. Both must point at the spec.
+    const methodLinks = screen.getAllByRole("link", { name: "Method and limits" });
+    expect(methodLinks).toHaveLength(2);
+    for (const link of methodLinks) expect(link.getAttribute("href")).toContain("docs/specs/token-deaths-v1.md");
     expect(screen.getByRole("link", { name: ATTRIBUTION_TEXT })).toBeTruthy();
   });
 

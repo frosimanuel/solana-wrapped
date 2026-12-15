@@ -1,12 +1,15 @@
 import { formatCount, formatMoney } from "@/lib/content/format";
-import type { Ledger, LedgerPosition } from "./types";
+import type { Ledger, LedgerPosition, LedgerSource } from "./types";
 
 /**
  * "Your books": the table model. Pure and shared by the page, the table and `pnpm ledger:check`, so what is rendered is
  * exactly what is checked. Every cell names the ledger field it shows (`field`) and carries that field's raw value.
  */
+/** The full table's columns, for a ledger the pricing stage kept (every field tracked). */
 export const BOOK_COLUMNS = ["symbol", "boughtUsd", "soldUsd", "pnlUsd", "holdingValueUsd", "swaps", "lastActivity", "status"] as const;
-export type BookField = (typeof BOOK_COLUMNS)[number];
+
+/** Every ledger field a books cell can show: the full table's columns plus the report-only groups' columns. */
+export type BookField = (typeof BOOK_COLUMNS)[number] | "volumeUsd" | "firstActivity" | "deathDate";
 
 export const BOOK_HEADERS: Readonly<Record<BookField, string>> = {
   symbol: "Token",
@@ -15,9 +18,15 @@ export const BOOK_HEADERS: Readonly<Record<BookField, string>> = {
   pnlUsd: "PnL",
   holdingValueUsd: "Held",
   swaps: "Swaps",
+  volumeUsd: "Volume",
+  firstActivity: "First traded",
   lastActivity: "Last day",
+  deathDate: "Died",
   status: "Status",
 };
+
+/** Money columns: what a report-only ledger can never fill, because the saved wrap keeps no per-swap amount or price. */
+export const MONEY_FIELDS: ReadonlySet<BookField> = new Set(["boughtUsd", "soldUsd", "pnlUsd", "holdingValueUsd"]);
 
 export interface BookCell {
   readonly field: BookField;
@@ -30,7 +39,15 @@ export interface BookRow {
   readonly cells: readonly BookCell[];
 }
 
+/** Kept for callers that still want "no value" as a glyph. No books cell renders it: a missing value says why instead. */
 export const EMPTY_CELL = "—";
+
+/** A report-only ledger's missing value: the saved wrap did not keep that field. */
+export const NOT_KEPT = "not kept";
+/** A full ledger's missing money value: the token had no price to value it at. */
+export const NO_PRICE = "no price";
+/** A full ledger's missing count or date: no swap recorded it. */
+export const NO_SWAP = "no swap";
 
 export function formatSignedMoney(value: number): string {
   if (value === 0) return formatMoney(0);
@@ -38,26 +55,93 @@ export function formatSignedMoney(value: number): string {
   return `${sign}${formatMoney(value)}`;
 }
 
-function cellText(field: BookField, value: string | number | null): string {
-  if (value === null) return EMPTY_CELL;
+/** Why a cell has no value, in one or two words. Never a bare dash. */
+export function missingText(field: BookField, source: LedgerSource): string {
+  if (source === "report") return NOT_KEPT;
+  if (MONEY_FIELDS.has(field) || field === "volumeUsd") return NO_PRICE;
+  return NO_SWAP;
+}
+
+function presentText(field: BookField, value: string | number): string {
   if (typeof value === "string") return value;
   if (field === "pnlUsd") return formatSignedMoney(value);
   if (field === "swaps") return formatCount(value);
   return formatMoney(value);
 }
 
-export function bookRow(p: LedgerPosition): BookRow {
-  return {
-    mint: p.mint,
-    cells: BOOK_COLUMNS.map((field) => {
-      const value = p[field];
-      return { field, value, text: cellText(field, value) };
-    }),
-  };
+/** One cell: the ledger field it shows, that field's raw value, and the text on screen. */
+export function bookCell(p: LedgerPosition, field: BookField, source: LedgerSource = p.source): BookCell {
+  const value = p[field];
+  const text = value === null ? missingText(field, source) : presentText(field, value);
+  return { field, value, text };
+}
+
+export function bookRow(p: LedgerPosition, columns: readonly BookField[] = BOOK_COLUMNS): BookRow {
+  return { mint: p.mint, cells: columns.map((field) => bookCell(p, field)) };
 }
 
 export function bookRows(ledger: Ledger): readonly BookRow[] {
-  return ledger.positions.map(bookRow);
+  return ledger.positions.map((p) => bookRow(p));
+}
+
+/** One block of a report-only ledger: the tokens that share the fields the saved wrap kept for them. */
+export interface BookGroup {
+  readonly id: "traded" | "graveyard" | "other";
+  readonly title: string;
+  readonly blurb: string;
+  readonly columns: readonly BookField[];
+  readonly rows: readonly BookRow[];
+}
+
+/** Most swaps first; ties by mint so the order is stable. */
+function bySwaps(a: LedgerPosition, b: LedgerPosition): number {
+  const diff = (b.swaps ?? 0) - (a.swaps ?? 0);
+  if (diff !== 0) return diff;
+  return a.mint < b.mint ? -1 : 1;
+}
+
+/**
+ * A report-only ledger, split by what the saved wrap kept: its most-traded tokens (swaps and volume, most swaps first), the tokens that
+ * died (first trade and death date), and any other token it names (first and last day). A token that is both
+ * most-traded and dead shows in both. Empty groups are dropped. Every position lands in at least one group.
+ */
+export function bookGroups(ledger: Ledger): readonly BookGroup[] {
+  const traded = ledger.positions.filter((p) => p.swaps !== null).sort(bySwaps);
+  const dead = ledger.positions.filter((p) => p.deathDate !== null);
+  const other = ledger.positions.filter((p) => p.swaps === null && p.deathDate === null);
+  const groups: BookGroup[] = [
+    {
+      id: "traded",
+      title: "Most traded",
+      blurb: "How many times you swapped each token, and the dollars that moved through it (bought plus sold).",
+      columns: ["symbol", "swaps", "volumeUsd"],
+      rows: traded.map((p) => bookRow(p, ["symbol", "swaps", "volumeUsd"])),
+    },
+    {
+      id: "graveyard",
+      title: "Graveyard",
+      blurb: "Tokens that stopped trading: the day you first traded each one, and its last day with real trading volume.",
+      columns: ["symbol", "firstActivity", "deathDate"],
+      rows: dead.map((p) => bookRow(p, ["symbol", "firstActivity", "deathDate"])),
+    },
+    {
+      id: "other",
+      title: "Also in your wrap",
+      blurb: "Named elsewhere in your wrap, for example as your last swap of the year.",
+      columns: ["symbol", "firstActivity", "lastActivity"],
+      rows: other.map((p) => bookRow(p, ["symbol", "firstActivity", "lastActivity"])),
+    },
+  ];
+  return groups.filter((g) => g.rows.length > 0);
+}
+
+/**
+ * The one sentence at the top of a report-only ledger: what the page cannot compute and the missing field that stops it.
+ * Null for a full ledger, which computes all of it.
+ */
+export function limitsNote(ledger: Ledger): string | null {
+  if (ledger.source !== "report") return null;
+  return "We can't show what you paid, what you got back, your profit or loss, or what you still hold for any token here: your saved wrap kept swap counts, volume and death dates, but not the amount and price of each swap, and that math needs both.";
 }
 
 /** One footer fact: the text shown and the ledger path it comes from. */
@@ -94,5 +178,5 @@ export function sourceNote(ledger: Ledger): string {
   if (ledger.source === "pricing-ledger") {
     return "Every token you swapped this year, with moving-average cost basis. Priced swaps only.";
   }
-  return "Built from your saved wrap, which keeps only its headline tokens, their swap counts and the tokens that died. It does not keep buys, sells or PnL per token, so those show a dash.";
+  return "Built from your saved wrap. A cell that says \u201cnot kept\u201d is a field the wrap did not save for that token.";
 }

@@ -6,7 +6,9 @@
  *   2. the export (the JSON the ledger.json route sends) round-trips to the same ledger and carries coverage;
  *   3. the books screen, rendered by the same component the page uses, shows no number that is not a ledger field:
  *      every table cell matches its ledger field's value and formatting, every footer fact matches its ledger path,
- *      and once the tagged elements are removed no digit is left on the screen.
+ *      and once the tagged elements are removed no digit is left on the screen;
+ *   4. no cell is a bare dash (a missing value says why), every position is on screen at least once, and a ledger built
+ *      from the report alone shows none of the money columns it cannot compute and says so in its limits sentence.
  * Zero provider calls and zero cache access: everything is pure. Exit 1 on any failure.
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -15,7 +17,7 @@ import { isDeepStrictEqual } from "node:util";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BooksView } from "@/components/books/BooksView";
-import { bookRow, footerFacts } from "@/lib/ledger/books";
+import { bookCell, EMPTY_CELL, footerFacts, limitsNote, MONEY_FIELDS, type BookField } from "@/lib/ledger/books";
 import { buildLedger } from "@/lib/ledger/build";
 import { buildLedgerSeed } from "@/lib/ledger/seed";
 import { ledgerSchema, type Ledger } from "@/lib/ledger/types";
@@ -60,16 +62,15 @@ export function checkRenderedBooks(ledger: Ledger, html: string): string[] {
   let rest = html;
 
   const rowRe = /<tr[^>]*data-mint="([^"]+)"[^>]*>([\s\S]*?)<\/tr>/g;
-  let rowsSeen = 0;
+  const mintsSeen = new Set<string>();
   for (const row of html.matchAll(rowRe)) {
-    rowsSeen += 1;
     const mint = row[1] ?? "";
+    mintsSeen.add(mint);
     const position = byMint.get(mint);
     if (position === undefined) {
       problems.push(`row for ${mint} has no ledger position`);
       continue;
     }
-    const expected = bookRow(position);
     const cellRe = /<td[^>]*data-field="([^"]+)"[^>]*data-value="([^"]*)"[^>]*>([\s\S]*?)<\/td>/g;
     for (const cell of (row[2] ?? "").matchAll(cellRe)) {
       const field = cell[1] ?? "";
@@ -79,12 +80,22 @@ export function checkRenderedBooks(ledger: Ledger, html: string): string[] {
       if (raw === undefined) problems.push(`${mint}: cell "${field}" is not a ledger field`);
       const rawText = raw === null || raw === undefined ? "" : String(raw);
       if (rawText !== value) problems.push(`${mint}.${field}: rendered value ${value} != ledger ${rawText}`);
-      const want = expected.cells.find((c) => c.field === field)?.text;
+      const want = raw === undefined ? undefined : bookCell(position, field as BookField).text;
       if (want !== text) problems.push(`${mint}.${field}: rendered text "${text}" != "${want ?? "?"}"`);
+      if (text.trim() === EMPTY_CELL) problems.push(`${mint}.${field}: bare dash instead of a reason`);
+      if (ledger.source === "report" && MONEY_FIELDS.has(field as BookField)) {
+        problems.push(`${mint}.${field}: a report-only ledger cannot compute this column, so it must not be on screen`);
+      }
     }
     rest = rest.replace(row[0], "");
   }
-  if (rowsSeen !== ledger.positions.length) problems.push(`rendered ${rowsSeen} rows for ${ledger.positions.length} positions`);
+  for (const p of ledger.positions) if (!mintsSeen.has(p.mint)) problems.push(`position ${p.mint} is not on screen`);
+
+  const limits = limitsNote(ledger);
+  const limitsRe = /<p[^>]*data-slot="books-limits"[^>]*>([\s\S]*?)<\/p>/;
+  const limitsShown = html.match(limitsRe);
+  if (limits !== null && decode(limitsShown?.[1] ?? "") !== limits) problems.push("report-only ledger: the limits sentence is missing or changed");
+  if (limits === null && limitsShown !== null) problems.push("full ledger: shows a limits sentence it does not need");
 
   const texts = expectedTexts(ledger);
   const tagRe = /<span[^>]*data-path="([^"]+)"[^>]*data-value="([^"]*)"[^>]*>([\s\S]*?)<\/span>|<span[^>]*data-path="([^"]+)"[^>]*>([\s\S]*?)<\/span>/g;

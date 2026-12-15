@@ -26,9 +26,10 @@ afterEach(() => {
 });
 
 describe("books screen", () => {
-  it.each(FIXTURES)("%s: one tagged row per position, coverage footer, attribution", (address) => {
+  it.each(FIXTURES)("%s: every position on screen, coverage footer, attribution", (address) => {
     const { html, ledger } = render(address);
-    expect(html.match(/<tr[^>]*data-mint=/g)?.length).toBe(ledger.positions.length);
+    const shown = new Set([...html.matchAll(/<tr[^>]*data-mint="([^"]+)"/g)].map((m) => m[1]));
+    expect(shown).toEqual(new Set(ledger.positions.map((p) => p.mint)));
     expect(html).toContain('data-path="lastSyncedAt"');
     expect(html).toContain('data-path="coverage.transactions"');
     expect(html).toContain("CoinGecko");
@@ -36,13 +37,60 @@ describe("books screen", () => {
   });
 });
 
-describe("books default sort", () => {
-  it("a report-only ledger opens sorted by swaps, most first, since it has no PnL per token", () => {
+/** Text of the <td> for this mint and field inside one group's section. */
+function cellIn(html: string, group: string, mint: string, field: string): string | undefined {
+  const section = html.match(new RegExp(`<section[^>]*data-group="${group}"[^>]*>([\\s\\S]*?)</section>`))?.[1] ?? "";
+  const row = section.match(new RegExp(`<tr[^>]*data-mint="${mint}"[^>]*>([\\s\\S]*?)</tr>`))?.[1] ?? "";
+  return row.match(new RegExp(`<td[^>]*data-field="${field}"[^>]*>([\\s\\S]*?)</td>`))?.[1];
+}
+
+describe("books from the saved wrap alone (honest path)", () => {
+  const MIHAO_TOKEN = "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump";
+  const PLTR = "2yfYzpFxvVUHmke4dgxereN24V4BNwEPjnRscs6dpump";
+  const WSB_ROW = /data-group="other"[\s\S]*?<\/section>/;
+
+  it("leads with the one sentence that names what it cannot compute and the missing field", () => {
     const { html } = render(MIHAO);
-    expect(html).toMatch(/aria-sort="descending"[^>]*>Swaps</);
-    const swaps = [...html.matchAll(/data-field="swaps" data-value="(\d*)"/g)].map((m) => m[1]).filter((v) => v !== "").map(Number);
-    expect(swaps.length).toBeGreaterThan(1);
-    expect(swaps).toEqual([...swaps].sort((a, b) => b - a));
+    const limits = html.match(/data-slot="books-limits"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? "";
+    expect(limits).toMatch(/profit or loss/);
+    expect(limits).toMatch(/amount and price of each swap/);
+    expect(html.indexOf('data-slot="books-limits"')).toBeLessThan(html.indexOf("<section"));
+  });
+
+  it("shows no money column at all, and no bare dash anywhere in a cell", () => {
+    for (const address of FIXTURES) {
+      const { html } = render(address);
+      expect(html).not.toMatch(/data-field="(boughtUsd|soldUsd|pnlUsd|holdingValueUsd)"/);
+      expect(html).not.toMatch(/<td[^>]*>—<\/td>/);
+      expect(html).not.toMatch(/Cost basis/);
+    }
+  });
+
+  it("mihao: known values per group", () => {
+    const { html } = render(MIHAO);
+    expect(cellIn(html, "traded", MIHAO_TOKEN, "swaps")).toBe("50");
+    expect(cellIn(html, "traded", MIHAO_TOKEN, "volumeUsd")).toBe("$12,565");
+    expect(cellIn(html, "graveyard", PLTR, "firstActivity")).toBe("2026-03-04");
+    expect(cellIn(html, "graveyard", PLTR, "deathDate")).toBe("2026-09-10");
+    expect(html.match(WSB_ROW)?.[0]).toMatch(/2026-11-13/);
+    expect(html.match(WSB_ROW)?.[0]).toMatch(/not kept/);
+  });
+
+  it("most traded opens with the most swaps", () => {
+    const { html } = render(MIHAO);
+    const section = html.match(/data-group="traded"[\s\S]*?<\/section>/)?.[0] ?? "";
+    const swaps = [...section.matchAll(/data-field="swaps" data-value="(\d+)"/g)].map((m) => Number(m[1]));
+    expect(swaps).toEqual([50, 48, 33, 26, 16]);
+  });
+
+  it("a token both most-traded and dead shows in both groups", () => {
+    const { html, ledger } = render("FKeyMdbp17V4jcmKUENpA6z33aUrfyVSZ9UMy8tgc4ND");
+    const both = ledger.positions.filter((p) => p.swaps !== null && p.deathDate !== null);
+    expect(both.length).toBeGreaterThan(0);
+    for (const p of both) {
+      expect(cellIn(html, "traded", p.mint, "swaps")).toBeDefined();
+      expect(cellIn(html, "graveyard", p.mint, "deathDate")).toBe(p.deathDate ?? "");
+    }
   });
 });
 
@@ -61,6 +109,16 @@ describe("pnpm ledger:check catches lies", () => {
     expect(checkRenderedBooks(lied, html).join()).toMatch(/swaps/);
     const report = reportSchema.parse(JSON.parse(readFileSync(path.resolve(process.cwd(), `fixtures/report/${MIHAO}.json`), "utf8")));
     expect(checkLedgerAndExport({ ...ledger, coverage: null }, report).join()).toMatch(/coverage/);
+  });
+
+  it("flags a bare dash, a money column on a report-only ledger, a dropped limits sentence and a missing position", () => {
+    const { html, ledger } = render(MIHAO);
+    expect(checkRenderedBooks(ledger, html.replace(/(data-field="volumeUsd"[^>]*>)[^<]*</, "$1—<")).join()).toMatch(/bare dash/);
+    const withMoney = html.replace('<td data-field="swaps"', '<td data-field="pnlUsd" data-value="">not kept</td><td data-field="swaps"');
+    expect(checkRenderedBooks(ledger, withMoney).join()).toMatch(/cannot compute/);
+    expect(checkRenderedBooks(ledger, html.replace(/<p[^>]*data-slot="books-limits"[^>]*>[\s\S]*?<\/p>/, "")).join()).toMatch(/limits sentence/);
+    const extra = { ...ledger, positions: [...ledger.positions, { ...ledger.positions[0]!, mint: "Extra1111111111111111111111111111111" }] };
+    expect(checkRenderedBooks(extra, html).join()).toMatch(/not on screen/);
   });
 });
 
