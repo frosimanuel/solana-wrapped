@@ -70,12 +70,13 @@ describe("the real deck, from the baked reports", () => {
   });
 
   // The four heavy wallets baked 2026-12-15 (BUSY_WALLET_TX_CAP=15000, whole year, not cut). Newer bakes carry
-  // extras.nfts, so their decks show the NFT screen; 6rq8 also keeps two new small-print facts, so it gets the ticker.
+  // extras.nfts, so their decks show the NFT screen; 6rq8 also keeps two new small-print facts, so it gets the ticker. Since the
+  // deck-open change (06e884d) what-if and the graveyard follow the quiz, as on the other baked decks.
   it.each([
-    [HEAVY_6RQ8, ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "nfts", "ticker", "solyear", "trades", "graveyard", "what-if", "persona", "card"]],
-    [HEAVY_3YNC, ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "nfts", "solyear", "trades", "what-if", "persona", "card"]],
-    [HEAVY_HEHU, ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "nfts", "solyear", "trades", "graveyard", "what-if", "persona", "card"]],
-    [HEAVY_5ANM, ["intro", "quiz", "totals", "busiest", "rhythm", "top5", "nfts", "solyear", "trades", "what-if", "persona", "card"]],
+    [HEAVY_6RQ8, ["intro", "quiz", "what-if", "graveyard", "totals", "busiest", "rhythm", "top5", "nfts", "ticker", "solyear", "trades", "persona", "card"]],
+    [HEAVY_3YNC, ["intro", "quiz", "what-if", "totals", "busiest", "rhythm", "top5", "nfts", "solyear", "trades", "persona", "card"]],
+    [HEAVY_HEHU, ["intro", "quiz", "what-if", "graveyard", "totals", "busiest", "rhythm", "top5", "nfts", "solyear", "trades", "persona", "card"]],
+    [HEAVY_5ANM, ["intro", "quiz", "what-if", "totals", "busiest", "rhythm", "top5", "nfts", "solyear", "trades", "persona", "card"]],
   ] as const)("%s (heavy, 2026-12-15 bake): screens in the planned order", (address, keys) => {
     const model = bakedModel(address);
     expect(model.shape).toBe("heavy");
