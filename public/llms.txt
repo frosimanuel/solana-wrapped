@@ -34,7 +34,11 @@ Eight wallets are always available, with no expiry (`list_demo_wallets` returns 
 
 - [MCP endpoint](/api/mcp): a remote MCP server, Streamable HTTP, stateless, JSON answers, no sign-in. Add it to Claude Code with `claude mcp add --transport http solana-wrapped https://solana-wrapped-rosy.vercel.app/api/mcp`; any app that adds an MCP server by URL can use the same URL.
 - Tools, all read-only:
-  - `get_receipt(address, format: md|json, lang: en|es)`: the receipt above, byte for byte the same as the download.
+  - `get_receipt(address, format: md|json, lang: en|es, view: summary|full, section, page)`: the receipt above.
+    - Default `view: summary`: every section and every figure that is not part of a list, the 5 largest entries of each long list (the biggest missed and saved sales), no dated tables, and a closing note that names what was left out. It is under 20 KB as Markdown (30 KB as JSON) for every demo wallet, so a client reads it in one call. A busy wallet's full receipt is 100 KB or more, over what clients such as Claude Code pass to the model at once.
+    - `section`: one part only. It takes a deck section key from the summary's note (`what-if`, `graveyard`, `trades`, `top5`, `totals`, ...), `amounts` for every named amount, or `daily` for the dated tables. `page` steps through long sections, 100 amounts a page.
+    - `view: full`: the whole receipt, byte for byte the same as the download.
+    - Cut views as JSON are compact and wrapped as `{"view","note",…,"receipt"}`. Their rows are the receipt's own rows, unchanged.
   - `list_demo_wallets()`: the eight always-available wallets, with links to each deck and receipt.
   - `explain_field(path)`: what a receipt JSON field means, from the JSON Schema (for example `window.truncatedAt` or `amounts[].unit`).
   - `get_autopsy()`: the public token-death dataset behind [/autopsy](/autopsy), with its rule, sources and what was left out.
