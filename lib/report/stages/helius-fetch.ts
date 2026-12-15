@@ -18,6 +18,39 @@ import type { NormalizeInput } from "./normalize";
  */
 export const HISTORY_TX_CAP = 5000;
 
+/**
+ * Highest cap BUSY_WALLET_TX_CAP may set (D-091). Bound by size: 10,000 transactions in one month normalize to a 3.7 MB
+ * events blob (busy-wallet.test.ts), so 15,000 stays under the 8 MB cache request guard with room to spare.
+ */
+export const MAX_HISTORY_TX_CAP = 15_000;
+
+/** Environment name of the raised cap (D-091). Unset, empty or invalid keeps HISTORY_TX_CAP. */
+export const BUSY_WALLET_TX_CAP_ENV = "BUSY_WALLET_TX_CAP";
+
+/** Parsed Events batches in flight at once inside one month (D-091). The Helius limiter still bounds the rate. */
+export const LABEL_CONCURRENCY = 3;
+
+/**
+ * Most Helius calls fetch-events makes in one step (D-091). The client refuses its 201st call (maxCalls 200), and with
+ * Parsed Events batches in flight together a 40 s step at 5 calls a second could reach it, so the step yields well before.
+ */
+export const MAX_FETCH_CALLS_PER_STEP = 150;
+
+/** Labels held in memory before they go to a blob, so one step's labels never make one oversized cache value. */
+export const LABEL_FLUSH_ENTRIES = 1_800;
+
+/**
+ * The cap a new report runs with (D-091). Oldest first in every case, so a raised cap only moves the cut later: it never
+ * changes how the transactions before the old cut are read. Never below HISTORY_TX_CAP, never above MAX_HISTORY_TX_CAP.
+ */
+export function readHistoryTxCap(env: Readonly<Record<string, string | undefined>>): number {
+  const raw = env[BUSY_WALLET_TX_CAP_ENV];
+  if (raw === undefined || raw.trim() === "") return HISTORY_TX_CAP;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return HISTORY_TX_CAP;
+  return Math.min(MAX_HISTORY_TX_CAP, Math.max(HISTORY_TX_CAP, Math.floor(n)));
+}
+
 /** Start of the report window: 2026-01-01T00:00:00Z. */
 export const HISTORY_FROM_SECONDS = Date.UTC(2026, 0, 1) / 1000;
 
@@ -299,6 +332,8 @@ export interface AdvanceMonthInput {
   readonly shouldYield: () => boolean;
   /** Called after every paid call (a page or a Parsed Events batch). */
   readonly onUnit: () => void;
+  /** Parsed Events batches sent at once. Defaults to LABEL_CONCURRENCY; 1 is the old one-at-a-time order. */
+  readonly labelConcurrency?: number;
 }
 
 export type AdvanceMonthResult =
@@ -387,9 +422,18 @@ async function cacheMonth(cache: Cache, key: string, entry: MonthEntry, ttl: num
   }
 }
 
+/** Up to `count` consecutive 60-signature batches starting at `from`. */
+function nextBatches(signatures: readonly string[], from: number, count: number): readonly (readonly string[])[] {
+  const batches: string[][] = [];
+  for (let start = from; start < signatures.length && batches.length < count; start += PARSED_EVENTS_BATCH_SIZE) {
+    batches.push(signatures.slice(start, start + PARSED_EVENTS_BATCH_SIZE));
+  }
+  return batches;
+}
+
 /**
  * Fetches one month in resumable units: one getTransactionsForAddress page or one Parsed Events batch at a time, asking
- * `shouldYield` before each. On a yield the pages and labels gathered so far go to `blobs` and a cursor comes back; the
+ * `shouldYield` before each (Parsed Events batches go LABEL_CONCURRENCY at a time, so the check is per group). On a yield the pages and labels gathered so far go to `blobs` and a cursor comes back; the
  * next call with that cursor continues where this one stopped. The calls made over all resumptions are the same as one
  * uninterrupted pass (same pages, same 60-signature batches), so splitting a month across steps costs nothing extra.
  */
@@ -459,18 +503,37 @@ export async function advanceMonth(input: AdvanceMonthInput): Promise<AdvanceMon
   const toLabel = isComplete ? sorted : sorted.slice(0, remaining);
   const signatures = toLabel.filter((tx) => isSignedByWallet(tx, address)).map((tx) => tx.transaction.signatures[0] as string);
 
+  const concurrency = Math.max(1, Math.floor(input.labelConcurrency ?? LABEL_CONCURRENCY));
   while (!cursor.labelFailed && cursor.labeledSignatures < signatures.length) {
     if (input.shouldYield()) return yieldHere();
-    const batch = signatures.slice(cursor.labeledSignatures, cursor.labeledSignatures + PARSED_EVENTS_BATCH_SIZE);
-    try {
-      const result = await client.parseTransactions(batch);
-      newLabels.push(...result.entries.map(slimParsedEntry));
-      cursor = { ...cursor, labeledSignatures: cursor.labeledSignatures + batch.length, parsedEventsCalls: cursor.parsedEventsCalls + result.calls };
-    } catch {
-      // Labels are optional: amounts come from wallet deltas, so a parser outage must not fail the report.
-      cursor = { ...cursor, labelFailed: true };
+    // The same 60-signature batches as one at a time, sent `concurrency` at once; entries keep batch order.
+    const batches = nextBatches(signatures, cursor.labeledSignatures, concurrency);
+    const settled = await Promise.allSettled(batches.map((batch) => client.parseTransactions(batch)));
+    for (let i = 0; i < batches.length; i += 1) input.onUnit();
+    let calls = 0;
+    let sent = 0;
+    let failed = false;
+    const entries: ParsedEventEntry[] = [];
+    for (const [i, outcome] of settled.entries()) {
+      if (outcome.status === "rejected") {
+        failed = true;
+        continue;
+      }
+      calls += outcome.value.calls;
+      sent += (batches[i] as readonly string[]).length;
+      entries.push(...outcome.value.entries.map(slimParsedEntry));
     }
-    input.onUnit();
+    if (failed) {
+      // Labels are optional: amounts come from wallet deltas, so a parser outage must not fail the report.
+      cursor = { ...cursor, labelFailed: true, parsedEventsCalls: cursor.parsedEventsCalls + calls };
+      continue;
+    }
+    newLabels.push(...entries);
+    cursor = { ...cursor, labeledSignatures: cursor.labeledSignatures + sent, parsedEventsCalls: cursor.parsedEventsCalls + calls };
+    if (newLabels.length >= LABEL_FLUSH_ENTRIES) {
+      await blobs.set(labelBlob(bucket.key, cursor.labelChunks), newLabels.splice(0));
+      cursor = { ...cursor, labelChunks: cursor.labelChunks + 1 };
+    }
   }
 
   const labeled = !cursor.labelFailed;

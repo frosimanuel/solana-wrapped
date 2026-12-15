@@ -18,6 +18,16 @@ sent to the coordinator).**
 2. ~~**A billed key for `GEMINI_API_KEY`**~~ (superseded by "art via OpenAI", Dec 9) (first item of the next group). Unblocks the moving 3D objects (D-064).
 3. **Vercel `DEMO_WALLETS`** (Design and product group). Needed before the Wave C push serves the fourth demo wallet.
 
+## Busy wallets (D-091)
+Ready when: the `fix/busy-wallets` PR is merged and deployed.
+- [ ] **Vercel production env `BUSY_WALLET_TX_CAP=10000`**, then one busy wallet through the app. Check the job's public
+      diagnostics (no error, fetch-events under about 50 s, Helius calls about 220) and that the deck's cut line reads
+      "10,000 transactions". Unset it to roll back; running jobs keep the cap they started with.
+- [ ] **Optional: `DAILY_HELIUS_CALL_BUDGET`** above 2,000 if the Helius plan's credits allow it: each 10,000-transaction
+      report spends about 220 calls, so about nine of them a day trip the breaker for every new wallet.
+- [ ] **Infisical access on the VPS, or a Vercel preview bypass token.** The busy-wallets lane had neither, so new fetch
+      code could only be exercised on production after merge (two of three allowed real runs used on today's code).
+
 ## Accounts, spend and keys
 Ready when: now. Nothing in the repo depends on the order.
 - [x] **Done (Dec 9): free Upstash space.** The coordinator deleted the 164 `helius:txs:v1:*` keys from the Mac. Dec 9: cube approved deleting `helius:txs:v1:*` only; the VPS has no
